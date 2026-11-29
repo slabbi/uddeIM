@@ -838,7 +838,6 @@ DEFINE ('_UDDEIM_RECIPIENTSFOUND', 'Empfänger gefunden');
 DEFINE ('_UDDEADM_MAILSYSTEM_MOSMAIL', 'wie Joomla Mail');
 DEFINE ('_UDDEADM_MAILSYSTEM_PHPMAIL', 'php mail (Standard)');
 DEFINE ('_UDDEADM_MAILSYSTEM_HEAD', 'Nachrichtensystem');
-DEFINE ('_UDDEADM_MAILSYSTEM_EXP', 'Auswahl des Nachrichtensystem, das uddeIM zum Versenden von Benachrichtigungen verwenden soll.');
 DEFINE ('_UDDEADM_SHOWGROUPS_HEAD', 'Zeige Joomla Gruppen');
 DEFINE ('_UDDEADM_SHOWGROUPS_EXP', 'Zeige Joomla Gruppen als Auswahl in Systemnachrichten.');
 DEFINE ('_UDDEADM_ALLOWFORWARDS_HEAD', 'Weiterleiten von Nachrichten');
