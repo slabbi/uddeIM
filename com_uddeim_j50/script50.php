@@ -151,7 +151,7 @@ function uddeIM_com_install() {
 	$config->blockgroups = '';
 	$config->pubblockgroups = '';
 
-    $suser = Factory::getApplication()->getIdentity()->id; 
+    $suser = Factory::getApplication()->getIdentity()?->id ?? ''; 
 	$config->hideusers = $suser;
 	$config->pubhideusers = $suser;
 	$config->attachmentgroups = '';
