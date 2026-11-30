@@ -188,10 +188,11 @@ function uddeIMcreateLists($myself, $item_id, $listid, $limit, $limitstart, $con
 
 	$total = 0;
 	if ($lids) { $total = substr_count($lids, ",")+1; }
-	$limmessage = "";
+	$limmessage = _UDDEIM_LISTSLIMIT_1.$config->maxonlists.")";
 	if ($total>=$config->maxonlists) {
-	    $limmessage = $total>$config->maxonlists ? _UDDEIM_LISTSLIMIT_3.$config->maxonlists."!"._UDDEIM_LISTSLIMIT_TRUNC
-                                                 : _UDDEIM_LISTSLIMIT_1.$config->maxonlists.")";
+	     if($total>$config->maxonlists) {
+			 $limmessage = _UDDEIM_LISTSLIMIT_3.$config->maxonlists."!"._UDDEIM_LISTSLIMIT_NOSAVE;
+		 }
 		echo "<div id='uddeim-toplines'><p>".$limmessage."</p></div>\n";
 	}
 
