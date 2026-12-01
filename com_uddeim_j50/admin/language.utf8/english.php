@@ -689,7 +689,7 @@ DEFINE ('_UDDEADM_VERSIONCHECK_EXP', 'This contacts uddeIM developer website to 
 DEFINE ('_UDDEADM_VERSIONCHECK_CHECK', 'CHECK NOW');
 DEFINE ('_UDDEADM_VERSIONCHECK_ERROR', 'Unable to receive version information.');
 DEFINE ('_UDDEIM_NOSUCHLIST', 'Contact list not found!');
-DEFINE ('_UDDEIM_LISTSLIMIT_1', 'Maximum number of recipients exceeded (max. ');
+DEFINE ('_UDDEIM_LISTSLIMIT_1', 'Maximum number of recipients reached (max. ');
 DEFINE ('_UDDEADM_MAXONLISTS_HEAD', 'Max. number of entries');
 DEFINE ('_UDDEADM_MAXONLISTS_EXP', 'Max. number of entries allowed per contact list.');
 DEFINE ('_UDDEIM_LISTSNOTENABLED', 'Contact lists are not enabled');
