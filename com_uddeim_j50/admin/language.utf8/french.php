@@ -694,7 +694,7 @@ DEFINE ('_UDDEADM_VERSIONCHECK_EXP', 'Cette option contacte le site de développ
 DEFINE ('_UDDEADM_VERSIONCHECK_CHECK', 'Vérifier');
 DEFINE ('_UDDEADM_VERSIONCHECK_ERROR', 'Impossible de recevoir le numéro de la version actuelle.');
 DEFINE ('_UDDEIM_NOSUCHLIST', 'Pas de liste de contact trouvée!');
-DEFINE ('_UDDEIM_LISTSLIMIT_1', 'Vous avez dépassé le nombre maximum de destinataires (max. ');
+DEFINE ('_UDDEIM_LISTSLIMIT_1', 'Vous avez atteint le nombre maximum de destinataires (max. ');
 DEFINE ('_UDDEADM_MAXONLISTS_HEAD', 'Nombre max. de destinataires');
 DEFINE ('_UDDEADM_MAXONLISTS_EXP', 'Nombre max. de destinataires dans une liste de contacts.');
 DEFINE ('_UDDEIM_LISTSNOTENABLED', 'Listes de contacts désactivées');
