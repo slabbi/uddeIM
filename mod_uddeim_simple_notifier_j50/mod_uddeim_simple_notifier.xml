@@ -27,6 +27,7 @@
         <language tag="en-GB">language/en-GB/en-GB.mod_uddeim_simple_notifier.ini</language>
         <language tag="de-DE">language/de-DE/de-DE.mod_uddeim_simple_notifier.ini</language>
 		<language tag="pl-PL">language/pl-PL/pl-PL.mod_uddeim_simple_notifier.ini</language>
+		<language tag="nl-NL">language/nl-NL/nl-NL.mod_uddeim_simple_notifier.ini</language>
     </languages>
 
     

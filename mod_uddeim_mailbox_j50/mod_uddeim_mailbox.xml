@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="module" version="1.6.0" client="site" method="upgrade">
-	<name>uddeIM Mailbox</name>
+	<name>MOD_UDDEIM_MAILBOX_NAME</name>
 	<creationDate>2022-08-23</creationDate>
 	<author>Stephan Slabihoud</author>
 	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt.</copyright>
@@ -8,52 +8,57 @@
 	<authorEmail>ssl@gmx.de</authorEmail>
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
 	<version>5.5</version>
-	<description>uddeIM Mailbox module</description>
+	<description>MOD_UDDEIM_MAILBOX_XML_DESCRIPTION</description>
 	<files>
 		<filename module="mod_uddeim_mailbox">mod_uddeim_mailbox.php</filename>
 		<filename>mod_uddeim_mailbox.xml</filename>
+		<folder>language</folder>
 	</files>
+	<languages>
+		<language tag="en-GB">language/en-GB/en-GB.mod_uddeim_mailbox.ini</language>
+		<language tag="nl-NL">language/nl-NL/nl-NL.mod_uddeim_mailbox.ini</language>
+	</languages>
 	<config>
 		<fields name="params">
 			<fieldset name="basic">
-				<field name="uddshowicons" type="list" default="0" label="Show Icons" description="Show menu icons before descriptions - notice: 'new'xxx templates have no usable gif.icons, so fontawesome is used">
-					<option value="0">No</option>
-                    			<option value="1">default icons</option>
-                    			<option value="2">template icons</option>
-                    			<option value="3">Fontawesome</option>
+				<field name="uddshowicons" type="list" default="0" label="MOD_UDDEIM_MAILBOX_UDDSHOWICONS_LABEL" description="MOD_UDDEIM_MAILBOX_UDDSHOWICONS_DESC">
+					<option value="0">JNO</option>
+					<option value="1">MOD_UDDEIM_MAILBOX_OPTION_DEFAULT_ICONS</option>
+					<option value="2">MOD_UDDEIM_MAILBOX_OPTION_TEMPLATE_ICONS</option>
+					<option value="3">MOD_UDDEIM_MAILBOX_OPTION_FONTAWESOME</option>
 				</field>
-				<field name="uddshownew" type="radio" default="1" class="btn-group btn-group-yesno" label="Show New Status" description="Show number of new mesages">
-					<option value="1">Yes</option>
-					<option value="0">No</option>
+				<field name="uddshownew" type="radio" default="1" class="btn-group btn-group-yesno" label="MOD_UDDEIM_MAILBOX_UDDSHOWNEW_LABEL" description="MOD_UDDEIM_MAILBOX_UDDSHOWNEW_DESC">
+					<option value="1">JYES</option>
+					<option value="0">JNO</option>
 				</field>
-				<field name="uddshowinbox" type="radio" default="1" class="btn-group" label="Show Inbox" description="Show Inbox Statusline or use Postbox (plugin required)">
-					<option value="1">Yes</option>
-                    <option value="0">No</option>
-                    <option value="2">use Postbox plugin</option>
+				<field name="uddshowinbox" type="radio" default="1" class="btn-group" label="MOD_UDDEIM_MAILBOX_UDDSHOWINBOX_LABEL" description="MOD_UDDEIM_MAILBOX_UDDSHOWINBOX_DESC">
+					<option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                    <option value="2">MOD_UDDEIM_MAILBOX_OPTION_USE_POSTBOX_PLUGIN</option>
 				</field>
-				<field name="uddshowoutbox" type="radio" default="1" showon="uddshowinbox!:2" class="btn-group" label="Show Outbox" description="Show Outbox Statusline">
-					<option value="1">Yes</option>
-					<option value="0">No</option>
+				<field name="uddshowoutbox" type="radio" default="1" showon="uddshowinbox!:2" class="btn-group" label="MOD_UDDEIM_MAILBOX_UDDSHOWOUTBOX_LABEL" description="MOD_UDDEIM_MAILBOX_UDDSHOWOUTBOX_DESC">
+					<option value="1">JYES</option>
+					<option value="0">JNO</option>
 				</field>
-                <field name="uddshowcompose" type="radio" default="1" class="btn-group" label="Show Compose link" description="Show link to compose a new message">
-					<option value="1">Yes</option>
-					<option value="0">No</option>
+                <field name="uddshowcompose" type="radio" default="1" class="btn-group" label="MOD_UDDEIM_MAILBOX_UDDSHOWCOMPOSE_LABEL" description="MOD_UDDEIM_MAILBOX_UDDSHOWCOMPOSE_DESC">
+					<option value="1">JYES</option>
+					<option value="0">JNO</option>
 				</field>
-				<field name="uddshowtrashcan" type="radio" default="1" class="btn-group" label="Show Trashcan" description="Show Trashcan Statusline">
-					<option value="1">Yes</option>
-					<option value="0">No</option>
+				<field name="uddshowtrashcan" type="radio" default="1" class="btn-group" label="MOD_UDDEIM_MAILBOX_UDDSHOWTRASHCAN_LABEL" description="MOD_UDDEIM_MAILBOX_UDDSHOWTRASHCAN_DESC">
+					<option value="1">JYES</option>
+					<option value="0">JNO</option>
 				</field>
-				<field name="uddshowarchive" type="radio" default="1" class="btn-group" label="Show Archive" description="Show Archive Statusline">
-					<option value="1">Yes</option>
-					<option value="0">No</option>
+				<field name="uddshowarchive" type="radio" default="1" class="btn-group" label="MOD_UDDEIM_MAILBOX_UDDSHOWARCHIVE_LABEL" description="MOD_UDDEIM_MAILBOX_UDDSHOWARCHIVE_DESC">
+					<option value="1">JYES</option>
+					<option value="0">JNO</option>
 				</field>	
-				<field name="uddshowcontacts" type="radio" default="1" class="btn-group" label="Show Contacts" description="Show link to contacts">
-					<option value="1">Yes</option>
-					<option value="0">No</option>
+				<field name="uddshowcontacts" type="radio" default="1" class="btn-group" label="MOD_UDDEIM_MAILBOX_UDDSHOWCONTACTS_LABEL" description="MOD_UDDEIM_MAILBOX_UDDSHOWCONTACTS_DESC">
+					<option value="1">JYES</option>
+					<option value="0">JNO</option>
 				</field>                
-				<field name="uddshowsettings" type="radio" default="1" class="btn-group btn-group-yesno" label="Show Settings" description="Show link to settings">
-					<option value="1">Yes</option>
-					<option value="0">No</option>
+				<field name="uddshowsettings" type="radio" default="1" class="btn-group btn-group-yesno" label="MOD_UDDEIM_MAILBOX_UDDSHOWSETTINGS_LABEL" description="MOD_UDDEIM_MAILBOX_UDDSHOWSETTINGS_DESC">
+					<option value="1">JYES</option>
+					<option value="0">JNO</option>
 				</field>
 			</fieldset>
 			<fieldset name="advanced">

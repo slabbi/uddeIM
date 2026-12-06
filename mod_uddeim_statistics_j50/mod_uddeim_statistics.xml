@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="module" version="1.6.0" client="site" method="upgrade">
-	<name>uddeIM Statistics</name>
+	<name>MOD_UDDEIM_STATISTICS_NAME</name>
 	<creationDate>2017-10-01</creationDate>
 	<author>Stephan Slabihoud</author>
 	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt.</copyright>
@@ -8,29 +8,34 @@
 	<authorEmail>ssl@gmx.de</authorEmail>
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
 	<version>5.1</version>
-	<description>uddeIM Statistics module</description>
+	<description>MOD_UDDEIM_STATISTICS_XML_DESCRIPTION</description>
 	<files>
 		<filename module="mod_uddeim_statistics">mod_uddeim_statistics.php</filename>
 		<filename>mod_uddeim_statistics.xml</filename>
+		<folder>language</folder>
 	</files>
+	<languages>
+		<language tag="en-GB">language/en-GB/en-GB.mod_uddeim_statistics.ini</language>
+		<language tag="nl-NL">language/nl-NL/nl-NL.mod_uddeim_statistics.ini</language>
+	</languages>
 	<config>
 		<fields name="params">
 			<fieldset name="basic">
-				<field name="uddshowall" type="radio" default="1" label="Show all" description="Count all messages">
-					<option value="1">Yes</option>
-					<option value="0">No</option>
+				<field name="uddshowall" type="radio" default="1" label="MOD_UDDEIM_STATISTICS_UDDSHOWALL_LABEL" description="MOD_UDDEIM_STATISTICS_UDDSHOWALL_DESC">
+					<option value="1">JYES</option>
+					<option value="0">JNO</option>
 				</field>
-				<field name="uddshow7" type="radio" default="1" label="Show 7 days" description="Count messages of the last 7 days">
-					<option value="1">Yes</option>
-					<option value="0">No</option>
+				<field name="uddshow7" type="radio" default="1" label="MOD_UDDEIM_STATISTICS_UDDSHOW7_LABEL" description="MOD_UDDEIM_STATISTICS_UDDSHOW7_DESC">
+					<option value="1">JYES</option>
+					<option value="0">JNO</option>
 				</field>
-				<field name="uddshow30" type="radio" default="1" label="Show 30 days" description="Count messages of the last 30 days">
-					<option value="1">Yes</option>
-					<option value="0">No</option>
+				<field name="uddshow30" type="radio" default="1" label="MOD_UDDEIM_STATISTICS_UDDSHOW30_LABEL" description="MOD_UDDEIM_STATISTICS_UDDSHOW30_DESC">
+					<option value="1">JYES</option>
+					<option value="0">JNO</option>
 				</field>
-				<field name="uddshow365" type="radio" default="1" label="Show 365 days" description="Count messages of the last 365 days">
-					<option value="1">Yes</option>
-					<option value="0">No</option>
+				<field name="uddshow365" type="radio" default="1" label="MOD_UDDEIM_STATISTICS_UDDSHOW365_LABEL" description="MOD_UDDEIM_STATISTICS_UDDSHOW365_DESC">
+					<option value="1">JYES</option>
+					<option value="0">JNO</option>
 				</field>
 			</fieldset>
 			<fieldset name="advanced">

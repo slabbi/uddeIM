@@ -59,6 +59,8 @@
 			<language tag="de-DE">language/de-DE/de-DE.com_uddeim.sys.ini</language>
             <language tag="fr-FR">language/fr-FR/fr-FR.com_uddeim.ini</language>
 			<language tag="fr-FR">language/fr-FR/fr-FR.com_uddeim.sys.ini</language>
+			<language tag="nl-NL">language/nl-NL/nl-NL.com_uddeim.ini</language>
+			<language tag="nl-NL">language/nl-NL/nl-NL.com_uddeim.sys.ini</language>
 		</languages>
 		<menu img="class:uddeim-menuicon">COM_UDDEIM_MENU</menu>
         <submenu>
