@@ -588,24 +588,23 @@ function uddeIMdoPublicShowAllUsers($config) {
 	if ($config->pubhideusers)
 		$hide = "AND a.id NOT IN (".uddeIMquoteSmart($config->pubhideusers).") ";
 
-	$hide2 = "";
-	if ($config->pubblockgroups)
-		$hide2 = "AND gid NOT IN (".uddeIMquoteSmart($config->pubblockgroups).") ";
+	$hide2 = uddeIMpublicGroupExclusion($config->pubblockgroups);
 
+	// These settings hide names in the public All users list only.
+	// Use the same Joomla group categories as the registered user list.
 	switch ($config->pubhideallusers) {
-		case 3:		// special users
-			$sql="SELECT a.".($config->pubrealnames ? "name" : "username")." AS displayname FROM `#__users` AS a, `#__uddeim_emn` AS b WHERE a.id=b.userid AND b.public=1 AND a.block=0 AND gid NOT IN (19,20,21,23,24,25) ".$hide.$hide2."ORDER BY a.".($config->pubrealnames ? "name" : "username");
+		case 3: // special users
+			$hide2 .= uddeIMpublicGroupExclusion('3,4,5,6,7,8,'.$config->groupsadmin.','.$config->groupsspecial);
 			break;
-		case 2:		// admins
-			$sql="SELECT a.".($config->pubrealnames ? "name" : "username")." AS displayname FROM `#__users` AS a, `#__uddeim_emn` AS b WHERE a.id=b.userid AND b.public=1 AND a.block=0 AND gid NOT IN (24,25) ".$hide.$hide2."ORDER BY a.".($config->pubrealnames ? "name" : "username");
+		case 2: // admins
+			$hide2 .= uddeIMpublicGroupExclusion('7,8,'.$config->groupsadmin);
 			break;
-		case 1:		// superadmins
-			$sql="SELECT a.".($config->pubrealnames ? "name" : "username")." AS displayname FROM `#__users` AS a, `#__uddeim_emn` AS b WHERE a.id=b.userid AND b.public=1 AND a.block=0 AND gid NOT IN (25) ".$hide.$hide2."ORDER BY a.".($config->pubrealnames ? "name" : "username");
-			break;
-		default:	// none
-			$sql="SELECT a.".($config->pubrealnames ? "name" : "username")." AS displayname FROM `#__users` AS a, `#__uddeim_emn` AS b WHERE a.id=b.userid AND b.public=1 AND a.block=0 ".$hide.$hide2."ORDER BY a.".($config->pubrealnames ? "name" : "username");
+		case 1: // superadmins
+			$hide2 .= uddeIMpublicGroupExclusion('8');
 			break;
 	}
+
+	$sql="SELECT a.".($config->pubrealnames ? "name" : "username")." AS displayname FROM `#__users` AS a, `#__uddeim_emn` AS b WHERE a.id=b.userid AND b.public=1 AND a.block=0 ".$hide.$hide2."ORDER BY a.".($config->pubrealnames ? "name" : "username");
 
 	$database->setQuery($sql);
 	$rows=$database->loadObjectList();
