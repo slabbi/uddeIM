@@ -1791,7 +1791,7 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 		echo "<input type='checkbox' value='1' name='tobedeletedsent' />"._UDDEIM_TRASHORIGINALSENT."&nbsp;";
 	}
 	if($config->allowcopytome && !$dwf_sysgm) {
-		echo "<input type='checkbox' value='1' name='copytome' />"._UDDEIM_SENDCOPYTOME."&nbsp;";
+		echo "<label><input type='checkbox' value='1' name='copytome' />&nbsp;"._UDDEIM_SENDCOPYTOME."</label>&nbsp;";
 	}
 	if($config->addccline && $config->allowmultipleuser && !$dwf_sysgm) {
 		echo "<span title='"._UDDEIM_ADDCCINFO_TITLE."'>";
