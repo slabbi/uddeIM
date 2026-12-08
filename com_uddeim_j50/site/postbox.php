@@ -469,6 +469,8 @@ function uddeIMshowPostboxUser($myself, $userid, $item_id, $limit, $limitstart, 
 	}
 
     $conuser = $allmessages[0]->toid == $myself ? $allmessages[0]->fromname : $allmessages[0]->toname;
+	// Match the conversation overview identity, including grouped public users.
+	$conuser = uddeIMevaluateUsername($conuser, $userid, NULL);
 
 	echo "<form method='post' name='messages' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=inboxfork&Itemid=".$item_id)."'>\n";
 	// now open the inbox container and table; write table headings
