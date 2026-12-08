@@ -1,112 +1,114 @@
-## Table of contents
-* [General info](#general-info)
-* [Technologies](#technologies)
-* [Setup](#setup)
+# uddeIM – Private Messaging for Joomla
 
-## General info
-This project was created by a great Joomla and Joomlapolis (Community Builder) contributor @slabbi (https://github.com/slabbi).
-With this repository we want to help to keep this great project updated to work with all versions of Joomla
-	
-## Technologies
+![uddeIM logo](https://raw.githubusercontent.com/slabbi/uddeIM/0dd9e9f7f415acf531b6f97975de8a0ed0ad77d6/com_uddeim_j50/site/templates/images/uddeim_logo.png)
 
-Project is created with:
-* Mambo 1.x
-* Joomla version: 1.x
-* Joomla version: 2.x
-* Joomla version: 3.x
-* Joomla version: 4.x
-* Joomla version: 5.x
+uddeIM (udde Instant Messages) is a private messaging extension for the Joomla content management system. It allows users to exchange messages directly within a website and offers optional modules and integrations, including integration with Community Builder.
 
-* Community Builder version: X.y
+[Download uddeIM](https://github.com/slabbi/uddeIM/releases) · [Documentation](https://github.com/slabbi/uddeIM/tree/main/README) · [FAQ (PDF)](https://github.com/slabbi/uddeIM/blob/main/README/FAQ.pdf) · [Issue tracker](https://github.com/slabbi/uddeIM/issues)
 
-All Joomla versions work with diffrent PHP and mostly mySQL versions out there.
-Of course, we recommend to stay updated, so please update your Joomla to the most recent version.
-	
-## Setup
-To run this project, You need a Joomla CMS system. You will need to install the packages according to the Joomla version you have.
+## Features
 
-Install com_uddeim (_j16, _j30, _j50) with the component installer and create a link in the menu for registered users (set the access level to "public users" when you plan to enable uddeIM's public frontend feature) to this component.
+- Send, receive, reply to and manage private messages.
+- Inbox, outbox and trash, with optional message archiving.
+- User blocking and configurable messaging options.
+- Optional email and on-site notifications, attachments and additional templates.
+- Optional modules and Community Builder integrations.
 
-Please read "README uddeIM x.x" for more information.
+Available features depend on the installed extensions, their versions and the site configuration.
 
-Note: A package without "_" suffix can be used with Joomla 1.0 and 1.5 only! The suffix "_j16" indicates that this package can be used with Joomla 1.6, 1.7 and 2.5. The suffix "_j30" indicates that this package can be used with Joomla 3.0 and above, "_j50" for Joomla 5.0 and above. Community Builder ("cb_" and "cb2_") packages can be used with all Joomla versions.
+## Requirements and compatibility
 
-* com_uddeim        the main component for Joomla 1.0, 1.5
-* com_uddeim_j16    the main component for Joomla 1.6, 1.7, 2.5
-* com_uddeim_j30    the main component for Joomla 3.x
-* com_uddeim_j40    the main component for Joomla 4.x
-* com_uddeim_j50    the main component for Joomla 5.x
+For uddeIM 5.6.3, the [official update metadata](https://github.com/slabbi/uddeIM/blob/main/uddeim_update.xml) declares the following targets:
 
-### uddeIM
+| Requirement | Details |
+| --- | --- |
+| Joomla | 5.x and 6.x |
+| PHP | 8.1 minimum for the component; also meet the requirements of your Joomla version |
+| Database | MySQL or MariaDB, meeting the requirements of your Joomla version; the component ships a MySQL-driver schema |
+| Component source | `com_uddeim_j50` |
 
-#### com_uddeim (COMPONENT)
-com_uddeim        uddeIM - the main component
+The `j50` name identifies the package family, not a Joomla 5-only restriction. Check release notes before installing or updating, including the compatibility of optional extensions. Community Builder is not required for the core messaging component.
 
-#### mod_uddeim (MODULE)
-A message notifier module. Install this module with the module installer. The module provides popup notifications introduced with uddeIM 0.8.
+## Installation
 
-#### mod_uddeim_mailbox (MODULE)
-A mailbox module for uddeIM. Install this module with the module installer. The module shows some statistics and links to the inbox, outbox, trashcan, archive, settings and compose form.
-Note: This module does several database queries. Do not install when you have performance problems on your server.
+1. Download the appropriate distribution from [GitHub Releases](https://github.com/slabbi/uddeIM/releases).
+2. If the download is marked unzip-first, extract the outer archive and locate `com_uddeim_j50.zip` for this component generation.
+3. Install the component using Joomla's administrator extension installer.
+4. Open uddeIM in the Joomla administrator interface and review its settings.
+5. Create a menu item for uddeIM, normally with access restricted to registered users.
+6. Test sending and receiving messages using two ordinary registered accounts.
 
-#### mod_uddeim_statistics (MODULE)
-A statistics module for uddeIM. Install this module with the module installer. The module shows some statistics about numbers of PMs written with uddeIM (all, last 7/30/365 days).
-Note: This module does several database queries. Do not install when you have performance problems on your server.
+Install and configure optional extensions separately as needed. Public frontend messaging is a separate configuration choice; do not enable public access unintentionally.
 
-#### plug_uddeim_contentlink (PLUGIN)
-A content mambot/plugin which creates a simple link allowing to compose a message to a certain user. Please refer to the FAQ for more information about this Joomla plugin.
+## Updates
 
-#### plug_uddeim_searchbot (PLUGIN)
-A search mambot/plugin which integrates uddeIM into Joomla search. Note: It does not search inside obfuscated, encrypted or encoded messages. Please refer to the FAQ for more information about this Joomla plugin.
+Back up your website and database before updating. Review the release notes and test the update on a staging site where possible. Update the existing component rather than uninstalling it as a routine upgrade step.
 
-### plug_uddeim_hooks (PLUGIN)
-A system plugin which enables the uddeIM hook mechanism. Please refer to the FAQ for more information about this Joomla plugin.
+The component declares a Joomla update site. Check the release-specific installation instructions before applying an update, and verify your configuration, message history and enabled integrations afterwards.
 
-### Commnity Builder
+## Optional Joomla extensions
 
-#### Community Builder PMS Plugin
+Optional extensions are available for the j50 package family. Check the contents of your release download, install only what you need, and verify compatibility with your Joomla version.
 
-cb_plug_pms_uddeim                 (COMMUNITY BUILDER 1.x PLUGIN)
-cb2_plug_pms_uddeim                (COMMUNITY BUILDER 2.x PLUGIN)
+| Extension | Purpose |
+| --- | --- |
+| `mod_uddeim_j50.zip` | Message notifications |
+| `mod_uddeim_simple_notifier_j50.zip` | Notification icon and optional new-message count |
+| `mod_uddeim_mailbox_j50.zip` | Mailbox navigation and message counters |
+| `mod_uddeim_statistics_j50.zip` | Aggregate messaging statistics |
+| `plug_uddeim_contentlink_j50.zip` | Links to compose a message to a user from content |
+| `plug_uddeim_hooks_j50.zip` | uddeIM hook integration |
 
-A plugin for the Community Builder that allows to send a "Quick message" from a user's profile. Install this with the plugin installer in CB. You have also to publish and configure a tab in CB.
+The mailbox and statistics modules perform additional database queries; consider their impact on busy sites.
 
-Note: This plugin does currently not recognize the timedelay and CAPTCHA settings. So do only use the "Quick message" feature when you do not need CAPTCHA or timedelay protection.
+## Community Builder integration
 
-You can also use plug_pms_mypmspro instead (note that it does not offer all features of plug_pms_uddeim).
-plug_pms_uddeim is the uddeIM-only (extended) version of plug_pms_mypmspro.
+Four optional Community Builder plugins are available in the j50 package family:
 
-#### Community Builder PMS Inbox Plugin
+| Package | Purpose |
+| --- | --- |
+| `cb2_plug_pms_uddeim_j50.zip` | Private messaging integration, including Quick Message |
+| `cb2_plug_pms_uddeim_inbox_j50.zip` | Inbox profile tab |
+| `cb2_plug_pms_uddeim_blocking_j50.zip` | Blocking profile tab |
+| `cb2_plug_pms_uddeim_profilelink_j50.zip` | Profile link to the compose page |
 
-cb_plug_pms_uddeim_inbox           (COMMUNITY BUILDER 1.x PLUGIN)
-cb2_plug_pms_uddeim_inbox          (COMMUNITY BUILDER 2.x PLUGIN)
+Install Community Builder plugins using Community Builder's plugin installer. Configure and publish the relevant tabs where required. Check the specific plugin's requirements and behaviour before enabling it; in particular, do not assume profile-based message submission enforces the same options as the main compose form.
 
-A plugin for the Community Builder that shows the content of the inbox in a profile tab. Install this with the plugin installer in CB and you have also to publish and configure a tab in CB.
+## Templates
 
-#### Community Builder PMS Blocking Plugin
+uddeIM supports message interface templates. The core component includes a templates directory. Historical distributions also documented additional template packs; check availability and compatibility before using them. Back up custom templates before upgrading.
 
-cb_plug_pms_uddeim_blocking        (COMMUNITY BUILDER 1.x PLUGIN)
-cb2_plug_pms_uddeim_blocking       (COMMUNITY BUILDER 2.x PLUGIN)
+## Documentation and support
 
-This plugin adds a "Blocking" tab so you can block and unblock users quite easy. Note that the same functionality is already implemented in the uddeIM main component (to block a user open a message and choose "block user", to unblock users open the settings and choose the users you want to unblock).
+- [README and historical installation guides](https://github.com/slabbi/uddeIM/tree/main/README)
+- [Historical FAQ (PDF)](https://github.com/slabbi/uddeIM/blob/main/README/FAQ.pdf)
+- [Release downloads and notes](https://github.com/slabbi/uddeIM/releases)
+- [Issues and bug reports](https://github.com/slabbi/uddeIM/issues)
 
-#### Community Builder PMS Profile link Plugin
-cb_plug_pms_uddeim_profilelink     (COMMUNITY BUILDER 1.x PLUGIN)
-cb2_plug_pms_uddeim_profilelink    (COMMUNITY BUILDER 2.x PLUGIN)
+The historical documents contain information for earlier Joomla versions. Use the instructions relevant to your installed version.
 
-This plugin adds a simple link that points to the uddeIM compose page to the users' profile page. Please read the FAQ for more information about this plugin (you may also use CB's field substitution feature for that).
+When reporting a problem, include your Joomla, PHP and uddeIM versions, the affected extension and steps to reproduce it. Remove personal data, message contents, passwords and other secrets from screenshots and logs.
 
-### Templates
-uddeim_templates (ADDITIONAL TEMPLATES)
-Templates for uddeIM. Upload these templates into \components\com_uddeim\templates\
+## Historical source
 
+The repository preserves source from earlier generations of Mambo and Joomla:
 
-## Important:
+| Source family | Historical platform |
+| --- | --- |
+| `com_uddeim` | Joomla 1.0 / 1.5 |
+| `com_uddeim_j16` | Joomla 1.6 / 1.7 / 2.5 |
+| `com_uddeim_j30` | Joomla 3.x |
+| `com_uddeim_j40` | Joomla 4.x |
+| `com_uddeim_j50` | Joomla 5.x / 6.x (current component target metadata) |
 
-Check the README folder and read the README before you install uddeIM!
+Historical source is retained for reference. This table is not a promise of ongoing support for retired platforms.
 
-There is also a comprehensive FAQ (https://github.com/slabbi/uddeIM/blob/main/README/FAQ.pdf) that explains most problems:
- - SQL error messages
- - problems with the character encoding
- - and lots of more...
+## Contributing
 
+To report bugs or propose contributions, use the [issue tracker](https://github.com/slabbi/uddeIM/issues) and [pull requests](https://github.com/slabbi/uddeIM/pulls). Keep changes focused, describe how they were tested and preserve existing attribution and licence notices.
+
+## Licence and credits
+
+The core component declares the [GNU General Public License, version 3](https://github.com/slabbi/uddeIM/blob/main/LICENSES/gpl-3.0.txt), with source headers permitting version 3 or later where stated. Several bundled modules and plugins declare GPL version 2. Other extensions, assets and historical documents may have their own licence and copyright notices. Consult the [LICENSES directory](https://github.com/slabbi/uddeIM/tree/main/LICENSES) and the corresponding source files, and preserve their notices.
+
+uddeIM is maintained by [Stephan Slabihoud](https://github.com/slabbi), building on the original work of Benjamin Zweifel (uddeIM 0.5b, 2006), with Joomla 5 contributions credited to joomod.de. The Simple Notifier module credits Michał Prochaczek. Thanks to the translators, testers and contributors who have supported the project over the years.
