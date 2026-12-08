@@ -263,7 +263,12 @@ function uddeIMgetItemidComponent($component, $config) {
 
     $component .= ($component == 'com_uddeim') ? '&view' : '';
                                  //assuming MIN(id) is the first published main menu item for uddeim
-	$sql="SELECT COUNT(id) as ids, MIN(id) as menuid FROM `#__menu` WHERE link LIKE '%".$component."%' AND published=1 AND access".($gid==1 ? "=" : "<=").$gid;
+	$accessFilter = "access".($gid==1 ? "=" : "<=").$gid;
+	if ($component === 'com_uddeim&view' && Factory::getApplication()->isClient('site')) {
+		$levels = array_map('intval', Factory::getApplication()->getIdentity()->getAuthorisedViewLevels());
+		$accessFilter = 'client_id=0 AND '.($levels ? 'access IN ('.implode(',', $levels).')' : '1=0');
+	}
+	$sql="SELECT COUNT(id) as ids, MIN(id) as menuid FROM `#__menu` WHERE link LIKE '%".$component."%' AND published=1 AND ".$accessFilter;
 	if (uddeIMcheckJversion()>=2)          // J1.6
 		$sql.=" AND language IN (" . $database->Quote($lang->get('tag')) . ",'*')";
 	//$sql.=" LIMIT 1"; //no limit needed as count in select returns only 1 row
