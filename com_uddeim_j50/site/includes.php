@@ -1703,14 +1703,21 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 
 	// ================================== TEXTBOX/TEXTCOUNTER ==============================
 
+	$messageErrorAttrs = "";
+	if ($dwf_errorcode==4) {
+		$emptyMessage = defined('_UDDEIM_PM_EMPTYMESSAGE') ? _UDDEIM_PM_EMPTYMESSAGE : 'Empty message.';
+		echo "<div id='uddeim-empty-message-error' class='alert alert-danger' role='alert'>".htmlspecialchars($emptyMessage, ENT_QUOTES, $config->charset)."</div>";
+		$messageErrorAttrs = "aria-invalid='true' aria-describedby='uddeim-empty-message-error' ";
+	}
+
 	if($config->showtextcounter && $config->maxlength) {
 		$uc = ($config->showtextcounter) ? "textCount(document.sendeform.pmessage,document.sendeform.characterstyped,".$config->maxlength.");" : "";
-		echo "<textarea name='pmessage' ".$errorstyle."class='inputbox' rows='".(int)$config->rows."' cols='".(int)$config->cols."' onkeydown='".$uc."' onkeyup='".$uc."'>".$pmessage."</textarea>";
+		echo "<textarea name='pmessage' ".$messageErrorAttrs.$errorstyle."class='inputbox' rows='".(int)$config->rows."' cols='".(int)$config->cols."' onkeydown='".$uc."' onkeyup='".$uc."'>".$pmessage."</textarea>";
 		echo "<div class='uddeim-textcounter'>";
 		echo "<input style='background-color: lightgray;' readonly='readonly' type='text' name='characterstyped' size='4' maxlength='4' value='".$config->maxlength."' /> "._UDDEIM_CHARSLEFT;
 		echo "</div>";
 	} else {
-		echo "<textarea name='pmessage' ".$errorstyle."class='inputbox' rows='".(int)$config->rows."' cols='".(int)$config->cols."'>".$pmessage."</textarea>";
+		echo "<textarea name='pmessage' ".$messageErrorAttrs.$errorstyle."class='inputbox' rows='".(int)$config->rows."' cols='".(int)$config->cols."'>".$pmessage."</textarea>";
 	}
 
 	// ================================== FILE UPLOAD ==============================
