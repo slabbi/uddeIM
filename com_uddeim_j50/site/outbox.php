@@ -465,7 +465,7 @@ function uddeIMshowOutmessage($myself, $item_id, $messageid, $isforward, $cryptp
 	if ($isforward && $config->allowforwards) {	// it is a forward 
 		// show reply form
 		if(!$trashmessage) { // but only if not already moved to trash
-			$tbackto = uddeIMmosGetParam($_SERVER, 'HTTP_REFERER', null);
+			$tbackto = uddeIMmosGetParam($_SERVER, 'HTTP_REFERER', '') ?? '';
 			if(stristr($tbackto, "com_uddeim")) {
 				$tbackto="";
 			}
