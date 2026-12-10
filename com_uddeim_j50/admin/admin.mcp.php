@@ -239,6 +239,7 @@ function uddeIMshowMCP($option, $task, $act, $config) {
 	<input type="hidden" name="id" value="" />
 	<input type="hidden" name="boxchecked" value="0" />
 	<input type="hidden" name="hidemainmenu" value="0" />
+<?php echo \Joomla\CMS\HTML\HTMLHelper::_('form.token'); ?>
 </form>
 <?php
 }

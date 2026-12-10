@@ -123,7 +123,7 @@ switch ($task) {
 					mosMenuBar::custom( 'spamcontrol', 'edit.png', 'edit_f2.png', _UDDEIM_TOOLBAR_SPAMCONTROL, false );
             */
             mosMenuBar::startTable();
-            mosMenuBar::custom( 'usersettings', 'edit.png', 'edit_f2.png', _UDDEIM_TOOLBAR_USERSETTINGS, false );
+            mosMenuBar::link($index."?option=com_uddeim&task=usersettings", _UDDEIM_TOOLBAR_USERSETTINGS, 'edit');
 			mosMenuBar::save( 'savesettings', _UDDEIM_TOOLBAR_SAVE );
 			mosMenuBar::cancel();
 			mosMenuBar::spacer();

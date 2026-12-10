@@ -573,7 +573,7 @@ function uddeIMdoShowAllUsers($myself, $my_gid, $config, $mode, $enabled=1, $def
 	} elseif ($mode==2) {				// AUTOFORWARDING BOX
 		$allnames="<select size=\"1\" class=\"inputbox\" name=\"autoforwardid\"".($enabled==1 ? "" : " disabled=\"disabled\"").">";
 		foreach ($rows as $row) {
-			$allnames.="<option value=\"".$row->id."\"".($defaultvalue==$row->id ? " selected=\"selected\"" : "").">".$row->displayname."</option>";
+			$allnames.="<option value=\"".$row->id."\"".($defaultvalue==$row->id ? " selected=\"selected\"" : "").">".htmlspecialchars($row->displayname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')."</option>";
 		}
 		$allnames.="</select>";
 

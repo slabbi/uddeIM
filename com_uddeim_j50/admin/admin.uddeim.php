@@ -63,8 +63,14 @@ clearstatcache(TRUE,$pathtoadmin."/config.class.php");
 
 require($pathtoadmin."/config.class.php");			// configuration file
 $config = new uddeimconfigclass();
+// The shared configuration class already loaded the database.
+$storedContext = clone $config;
 uddeIMcheckConfig($pathtouser, $pathtoadmin, $config);
+require_once $pathtoadmin.'/ConfigContextPolicy.php';
 $usedlanguage = uddeIMloadLanguage($pathtoadmin, $config);
+$language = Factory::getApplication()->getLanguage();
+$language->load('com_uddeim', JPATH_ADMINISTRATOR, 'en-GB', false, true);
+$language->load('com_uddeim', JPATH_ADMINISTRATOR, $language->getTag(), true, false);
 
 uddeIMcompTitle(""._UDDEADM_UDDEIM."");
 
@@ -88,6 +94,12 @@ if (uddeIMcheckJversion()>=4) {	// Joomla >=2.5
 		$redirecturl = uddeIMredirectIndex();
 		uddeIMmosRedirect($redirecturl, $mosmsg);
 	}
+}
+
+// Reading global settings and snapshots requires the same permission as saving them.
+if ($task === 'settings' && !Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+    Factory::getApplication()->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+    return;
 }
 
 $act	= uddeIMmosGetParam($_REQUEST, 'act', '');
@@ -116,6 +128,303 @@ if (uddeIMcheckJversion()>=5) {
 	}
 	if ($css)
 		uddeIMaddCSS($css);
+}
+
+
+// Manual configuration snapshots; no message or file backup.
+if ($task === 'settings' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['backup_action'])) {
+    if (!\Joomla\CMS\Session\Session::checkToken('post') || !Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+        Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_MAINTENANCE_REFUSED'), 'warning');
+        return;
+    }
+    require_once $pathtoadmin.'/DatabaseConfigMaintenance.php';
+    $service = new DatabaseConfigMaintenance(uddeIMgetDatabase(), new DatabaseConfigReader(uddeIMgetDatabase(), $config));
+    try {
+        $action = $_POST['backup_action'];
+        if ($action === 'backup' && is_string($_POST['backup_description'] ?? null)) {
+            $service->backup($_POST['backup_description']);
+            $message = Text::_('COM_UDDEIM_CONFIG_BACKUP_CREATED');
+        } elseif (in_array($action, ['restore','delete'], true) && ($_POST['backup_confirm'] ?? '') === '1' && is_string($_POST['backup_id'] ?? null) && preg_match('/^[1-9][0-9]{0,17}$/D', $_POST['backup_id'])) {
+            $id = (int) $_POST['backup_id'];
+            if ($action === 'restore') { $service->restore($id); Factory::getApplication()->getSession()->set('com_uddeim.archive_decision', false); $message = Text::_('COM_UDDEIM_CONFIG_BACKUP_RESTORED'); }
+            else { $service->delete($id); $message = Text::_('COM_UDDEIM_CONFIG_BACKUP_DELETED'); }
+        } else { throw new DomainException('Select a backup and confirm the action.'); }
+        Factory::getApplication()->enqueueMessage($message, 'message');
+    } catch (DomainException|JsonException $e) {
+        Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_BACKUP_REFUSED'), 'warning');
+    }
+    Factory::getApplication()->redirect(uddeIMredirectIndex().'?option=com_uddeim&task=settings');
+    return;
+}
+
+// Save configuration fields; omitted values remain unchanged.
+if ($task === 'savesettings' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    if (!\Joomla\CMS\Session\Session::checkToken('post') || !Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+        Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_REFUSED'), 'warning');
+        return;
+    }
+    require_once $pathtoadmin.'/DatabaseConfigWriter.php';
+    try {
+        $reader = new DatabaseConfigReader(uddeIMgetDatabase(), $config);
+        $archiveDisabled = (new DatabaseConfigWriter(uddeIMgetDatabase(), $reader))->save($_POST, (string)Factory::getApplication()->get('secret'));
+        if ($archiveDisabled) Factory::getApplication()->getSession()->set('com_uddeim.archive_decision', true);
+        elseif (($_POST['config_allowarchive'] ?? null) === '1') Factory::getApplication()->getSession()->set('com_uddeim.archive_decision', false);
+        Factory::getApplication()->enqueueMessage(_UDDEADM_SETTINGSSAVED, 'message');
+    } catch (StaleConfigFormException $e) {
+        Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_STALE'), 'warning');
+    } catch (DomainException|JsonException $e) {
+        Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_INVALID'), 'warning');
+    }
+    Factory::getApplication()->redirect(uddeIMredirectIndex().'?option=com_uddeim&task=settings');
+    return;
+}
+// Separate archive decision; never move messages as a Save side effect.
+if ($task === 'settings' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['archive_decision'])) {
+    $app=Factory::getApplication();
+    if (!\Joomla\CMS\Session\Session::checkToken('post') || !$app->getIdentity()->authorise('core.admin','com_uddeim') || !$app->getSession()->get('com_uddeim.archive_decision') || $storedContext->allowarchive!==0 || !in_array($_POST['archive_decision'],['leave','inbox'],true)) {
+        $app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ARCHIVE_REFUSED'),'warning'); return;
+    }
+    if ($_POST['archive_decision']==='inbox') {
+        // Same update as the original archive choice, only after explicit POST confirmation.
+        uddeIMgetDatabase()->setQuery('UPDATE #__uddeim SET archived=0 WHERE archived=1')->execute();
+    }
+    $app->getSession()->set('com_uddeim.archive_decision', false);
+    $app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ARCHIVE_COMPLETED'),'message');
+    $app->redirect(uddeIMredirectIndex().'?option=com_uddeim&task=settings'); return;
+}
+// Keep the original maintenance links, but never run a destructive action on GET.
+$pruneActions = [
+    'maintenanceprune' => [_UDDEADM_MAINTENANCEDEL_HEAD, _UDDEADM_MAINTENANCEDEL_EXP, _UDDEADM_MAINTENANCEDEL_ERASE, 'uddeIMdoPrune', _UDDEADM_PRUNE_DONE],
+    'filemaintenanceprune' => [_UDDEADM_FILEMAINTENANCEDEL_HEAD, _UDDEADM_FILEMAINTENANCEDEL_EXP, _UDDEADM_FILEMAINTENANCEDEL_ERASE, 'uddeIMdoFilePrune', _UDDEADM_FILEPRUNE_DONE],
+];
+if (is_string($task) && isset($pruneActions[$task])) {
+    $app = Factory::getApplication();
+    $method = $_SERVER['REQUEST_METHOD'] ?? '';
+    $token = \Joomla\CMS\Session\Session::getFormToken();
+    [$title, $description, $button, $handler, $done] = $pruneActions[$task];
+    $valid = $option === 'com_uddeim' && $act === '' && $app->getIdentity()->authorise('core.admin', 'com_uddeim');
+    if ($valid && $method === 'GET' && $_POST === []) {
+        echo '<h2>'.$title.'</h2><p class="alert alert-warning">'.$description.'</p>';
+        echo '<form method="post" action="'.htmlspecialchars(uddeIMredirectIndex(), ENT_QUOTES, 'UTF-8').'">';
+        echo '<input type="hidden" name="option" value="com_uddeim"><input type="hidden" name="task" value="'.$task.'">';
+        echo \Joomla\CMS\HTML\HTMLHelper::_('form.token');
+        echo '<button type="submit" name="confirm_prune" value="1" class="btn btn-danger me-2">'.$button.'</button>';
+        echo '<a class="btn btn-secondary" href="'.htmlspecialchars(uddeIMredirectIndex().'?option=com_uddeim&task=settings', ENT_QUOTES, 'UTF-8').'">'.Text::_('JCANCEL').'</a></form>';
+        return;
+    }
+    $allowed = ['option'=>'com_uddeim', 'task'=>$task, 'confirm_prune'=>'1', $token=>'1'];
+    if ($valid && $method === 'POST' && count($_POST) === count($allowed) && !array_diff_key($_POST, $allowed)) {
+        foreach ($allowed as $name=>$value) if (($_POST[$name] ?? null) !== $value) $valid = false;
+        if ($valid && \Joomla\CMS\Session\Session::checkToken('post')) {
+            $handler($config);
+            $app->enqueueMessage($done, 'message');
+            $app->redirect(uddeIMredirectIndex().'?option=com_uddeim&task=settings');
+            return;
+        }
+    }
+    $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+    return;
+}
+// Restore the original maintenance and import routes without destructive GET requests.
+$legacyAction = ($task === 'maintenance' && $act === 'trash')
+    || ($task === 'maintenancefix' && $act === 'fix') || $task === 'importpms';
+if ($legacyAction) {
+    $app = Factory::getApplication();
+    $method = $_SERVER['REQUEST_METHOD'] ?? '';
+    $request = $method === 'POST' ? $_POST : $_GET;
+    $token = \Joomla\CMS\Session\Session::getFormToken();
+    $allowed = ['option'=>'com_uddeim', 'task'=>$task, 'act'=>$act];
+    $valid = $option === 'com_uddeim' && $app->getIdentity()->authorise('core.admin', 'com_uddeim');
+    $start = $count = 0;
+    if ($task === 'importpms') {
+        $valid = $valid && is_string($act) && preg_match('/^(?:[1-9]|1[0-5])$/D', $act)
+            && in_array((int)$act, uddeIMcheckPMStype(), true);
+        if (isset($request['importstart']) || isset($request['importcount'])) {
+            $from = $request['importstart'] ?? null;
+            $size = $request['importcount'] ?? null;
+            if (!is_string($from) || !preg_match('/^(0|[1-9][0-9]{0,8})$/D', $from) || $size !== '5000') $valid = false;
+            else { $start = (int)$from; $count = (int)$size; $allowed += ['importstart'=>$from,'importcount'=>$size]; }
+        }
+        $title = _UDDEADM_IMPORT_HEADER;
+        $description = _UDDEADM_IMPORT_HELP;
+        $button = _UDDEADM_IMPORT_CAPS;
+    } elseif ($task === 'maintenancefix') {
+        $title = _UDDEADM_MAINTENANCEFIX_HEAD;
+        $description = _UDDEADM_MAINTENANCEFIX_EXP;
+        $button = _UDDEADM_MAINTENANCE_FIX;
+    } else {
+        $title = _UDDEADM_MAINTENANCE_HEAD;
+        $description = _UDDEADM_MAINTENANCE_EXP;
+        $button = _UDDEADM_MAINTENANCE_TRASH;
+    }
+    if ($method === 'POST') $allowed += ['confirm_legacy'=>'1',$token=>'1'];
+    if (count($request) !== count($allowed) || array_diff_key($request, $allowed)) $valid = false;
+    foreach ($allowed as $name=>$value) if (($request[$name] ?? null) !== $value) $valid = false;
+    if ($valid && $method === 'GET' && $_POST === []) {
+        echo '<h2>'.$title.'</h2><p class="alert alert-warning">'.$description.'</p>';
+        echo '<form method="post" action="'.htmlspecialchars(uddeIMredirectIndex(), ENT_QUOTES, 'UTF-8').'">';
+        foreach ($allowed as $name=>$value) echo '<input type="hidden" name="'.htmlspecialchars($name, ENT_QUOTES, 'UTF-8').'" value="'.htmlspecialchars($value, ENT_QUOTES, 'UTF-8').'">';
+        echo \Joomla\CMS\HTML\HTMLHelper::_('form.token');
+        echo '<button type="submit" name="confirm_legacy" value="1" class="btn btn-danger me-2">'.$button.'</button>';
+        echo '<a class="btn btn-secondary" href="'.htmlspecialchars(uddeIMredirectIndex().'?option=com_uddeim&task=settings', ENT_QUOTES, 'UTF-8').'">'.Text::_('JCANCEL').'</a></form>';
+        return;
+    }
+    if ($valid && $method === 'POST' && \Joomla\CMS\Session\Session::checkToken('post')) {
+        if ($task === 'importpms') uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $config);
+        elseif ($task === 'maintenancefix') uddeIMmaintenanceCheckFix($option, $task, $act, $config);
+        else uddeIMmaintenanceCheckTrash($option, $task, $act, $config);
+        return;
+    }
+    $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+    return;
+}
+// Original list filters are read-only; permit only choices actually offered by those forms.
+$listTasks = ['usersettings', 'mcp', 'spamcontrol'];
+$method = $_SERVER['REQUEST_METHOD'] ?? '';
+// Existing row switches submit the same tokenized list form as its filters.
+$rowActions = ['status'=>'uddeIMchangeStatus', 'popup'=>'uddeIMchangePopup',
+    'public'=>'uddeIMchangePublic', 'locked'=>'uddeIMchangeLocked', 'moderated'=>'uddeIMchangeModerated'];
+$rowWrite = $method === 'POST' && $task === 'usersettings' && is_string($act) && isset($rowActions[$act]);
+$personalEdit = $method === 'POST' && in_array($task, ['editautoresponder','editautoforward'], true) && $act === '';
+$personalSave = $method === 'POST' && in_array($task, ['saveautoresponder','saveautoforward'], true) && $act === '';
+$filterPost = $method === 'POST' && (in_array($task, $listTasks, true) || $personalEdit) && ($act === '' || $rowWrite);
+if ($filterPost) {
+    $rules = ['option'=>['com_uddeim'], 'task'=>[$task], 'act'=>[$rowWrite ? $act : ''], 'id'=>[($rowWrite || $personalEdit) ? ($_POST['id'] ?? '') : ''],
+        'boxchecked'=>['0'], 'hidemainmenu'=>['0'], 'f_username'=>array_merge([''],range('a','z')),
+        'f_name'=>array_merge([''],range('a','z'))];
+    if ($task === 'usersettings' || $personalEdit) {
+        $rules += ['f_id'=>['','NULL','NOT NULL'], 'f_status'=>['','0','1','2','10','20']];
+        foreach (['f_popup','f_public','f_autor','f_autof','f_locked','f_moderated'] as $name) $rules[$name]=['','0','1'];
+    }
+    $token = \Joomla\CMS\Session\Session::getFormToken();
+    if (!\Joomla\CMS\Session\Session::checkToken('post')) $filterPost=false;
+    foreach ($_POST as $name=>$value) {
+        if ($name === $token && $value === '1') continue;
+        if (in_array($name,['limit','limitstart'],true)) {
+            if (!is_string($value) || !preg_match('/^(0|[1-9][0-9]{0,6})$/D',$value)) $filterPost=false;
+        } elseif (!isset($rules[$name]) || !is_string($value) || !in_array($value,$rules[$name],true)) $filterPost=false;
+    }
+    if (($_POST['task']??null)!==$task || ($_POST['option']??null)!=='com_uddeim') $filterPost=false;
+}
+if ($personalSave) {
+    $app = Factory::getApplication();
+    $token = \Joomla\CMS\Session\Session::getFormToken();
+    $kind = $task === 'saveautoresponder' ? 'autoresponder' : 'autoforward';
+    $check = $kind.'check';
+    $value = $kind === 'autoresponder' ? 'autorespondertext' : 'autoforwardid';
+    $valid = ($_POST['task'] ?? null) === $task && ($_POST['option'] ?? null) === 'com_uddeim'
+        && ($_POST['act'] ?? null) === '' && ($_POST[$token] ?? null) === '1'
+        && \Joomla\CMS\Session\Session::checkToken('post');
+    $rules = ['option'=>'com_uddeim','task'=>$task,'act'=>'','boxchecked'=>'0','hidemainmenu'=>'0',$token=>'1'];
+    foreach ($_POST as $name=>$posted) {
+        if (!is_string($posted)) { $valid = false; continue; }
+        if ($name === 'id' || $name === $value) continue;
+        if ($name === $check) { if ($posted !== '1') $valid = false; continue; }
+        if (!isset($rules[$name]) || $rules[$name] !== $posted) $valid = false;
+    }
+    if (isset($_POST[$check])) {
+        $posted = $_POST[$value] ?? null;
+        if (!is_string($posted)) $valid = false;
+        elseif ($kind === 'autoresponder' && !preg_match('//u', $posted)) $valid = false;
+        elseif ($kind === 'autoforward') {
+            if (!preg_match('/^[1-9][0-9]{0,9}$/D', $posted) || (float)$posted > 4294967295) $valid = false;
+            elseif ((int)uddeIMgetDatabase()->setQuery('SELECT COUNT(*) FROM #__users WHERE block=0 AND id='.(int)$posted)->loadResult() !== 1) $valid = false;
+        }
+    }
+    if (!$valid) {
+        $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+        return;
+    }
+}
+if ($rowWrite || $personalEdit || $personalSave) {
+    $app = Factory::getApplication();
+    $rowId = $_POST['id'] ?? null;
+    if ((!$personalSave && !$filterPost) || $option !== 'com_uddeim' || ($_POST['act'] ?? null) !== $act
+        || !$app->getIdentity()->authorise('core.admin', 'com_uddeim')
+        || !is_string($rowId) || !preg_match('/^[1-9][0-9]{0,9}$/D', $rowId) || (float)$rowId > 4294967295) {
+        $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+        return;
+    }
+    $db = uddeIMgetDatabase();
+    if ((int)$db->setQuery('SELECT COUNT(*) FROM #__uddeim_emn AS e INNER JOIN #__users AS u ON u.id=e.userid WHERE e.id='.(int)$rowId)->loadResult() !== 1) {
+        $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+        return;
+    }
+    if ($rowWrite) {
+        // Reuse the original change handler; redirect so refresh does not toggle again.
+        $rowActions[$act]($option, $task, (int)$rowId, $config);
+        $app->redirect(uddeIMredirectIndex().'?option=com_uddeim&task=usersettings');
+        return;
+    }
+}
+$readOnlyTasks = ['usersettings', 'mcp', 'spamcontrol', 'showstatistics', 'versioncheck'];
+$readOnlyTask = in_array($task, $readOnlyTasks, true) && $act === '' && (($method === 'GET' && $_POST === []) || $filterPost)
+    && Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim');
+$maintenanceCheck = in_array($task,['maintenance','maintenancefix'],true) && $act === 'check' && $_POST === []
+    && Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim');
+// Reuse original selection-based toolbar handlers after protected form validation.
+// Each action is restricted to the same record type shown by its original list.
+$selectedTables = [
+    'usersettingsnew' => ['#__users', ''],
+    'usersettingsremove' => ['#__users', ''],
+    'usermessagesremove' => ['#__users', ''],
+    'messagedeliver' => ['#__uddeim', ' AND `delayed`<>0'],
+    'messageremove' => ['#__uddeim', ' AND `delayed`<>0'],
+    'reportremove' => ['#__uddeim_spam', ''],
+    'spamremove' => ['#__uddeim_spam', ''],
+];
+$selectedWrite = isset($selectedTables[$task]);
+if ($selectedWrite) {
+    $app = Factory::getApplication();
+    $ids = $_POST['uddeid'] ?? null;
+    if ($method !== 'POST' || ($_POST['task'] ?? null) !== $task
+        || ($_POST['option'] ?? null) !== 'com_uddeim' || $option !== 'com_uddeim' || $act !== ''
+        || !$app->getIdentity()->authorise('core.admin', 'com_uddeim')
+        || !\Joomla\CMS\Session\Session::checkToken('post')
+        || !is_array($ids) || !$ids) {
+        $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+        return;
+    }
+    foreach ($ids as $selectedId) {
+        if (!is_string($selectedId) || !preg_match('/^[1-9][0-9]{0,9}$/D', $selectedId)
+            || (float)$selectedId > 4294967295) {
+            $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+            return;
+        }
+        $db = uddeIMgetDatabase();
+        [$table, $condition] = $selectedTables[$task];
+        if (!(int)$db->setQuery('SELECT COUNT(*) FROM '.$db->quoteName($table).' WHERE id='.(int)$selectedId.$condition)->loadResult()) {
+            $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+            return;
+        }
+    }
+    $uddeid = array_values(array_unique($ids));
+}
+// Cancel discards the submitted form and returns to the original administrator page.
+$cancelNavigation = $task === 'cancel' && $act === '' && in_array($method, ['GET', 'POST'], true);
+if (!(($task === 'settings' && $method === 'GET') || $readOnlyTask || ($maintenanceCheck && $method === 'GET') || $selectedWrite || $cancelNavigation || $personalEdit || $personalSave)) {
+    Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ACTION_UNAVAILABLE'), 'warning');
+    return;
+}
+require_once $pathtoadmin.'/DatabaseConfigWriter.php';
+// The runtime normalizes some legacy values. Display stored values for editable
+// text/number settings so a Save of an unrelated option does not normalize them.
+if ($task === 'settings') {
+    $storedFields = array_merge(array_keys(ConfigContextPolicy::choices()), ConfigContextPolicy::LIFECYCLE_FIELDS, [
+        'ReadMessagesLifespan', 'UnreadMessagesLifespan', 'SentMessagesLifespan',
+        'TrashLifespan', 'waitdays', 'firstwordsinbox', 'longwaitingdays', 'maxlength',
+        'maxarchive', 'perpage', 'maxrecipients', 'maxonlists', 'timedelay',
+        'rows', 'cols', 'width', 'maxsizeattachment', 'inboxlimit', 'maxattachments',
+        'charset', 'mailcharset', 'sysm_username', 'groupsadmin', 'groupsspecial',
+        'restrictcon', 'restrictrem', 'checkbanned', 'unblockCBconnections', 'rsslimit',
+        'usecaptcha', 'captchatype', 'captchalen',
+        'recaptchapub', 'recaptchaprv', 'cryptmode',
+        'allowedextensions', 'unprotectdownloads', 'pubemail', 'csrfprotection', 'showigoogle',
+    ]);
+    foreach ($storedFields as $name) $config->$name = $storedContext->$name;
+}
+if ($task === 'settings' && $storedContext->allowarchive===0 && Factory::getApplication()->getSession()->get('com_uddeim.archive_decision')) {
+    echo '<form method="post" action="'.htmlspecialchars(uddeIMredirectIndex(),ENT_QUOTES,'UTF-8').'" class="alert alert-warning"><p>'.Text::_('COM_UDDEIM_CONFIG_ARCHIVE_CHOICE').'</p><input type="hidden" name="option" value="com_uddeim"><input type="hidden" name="task" value="settings">'.\Joomla\CMS\HTML\HTMLHelper::_('form.token').'<button type="submit" name="archive_decision" value="leave" class="btn btn-secondary me-2">'.Text::_('COM_UDDEIM_CONFIG_ARCHIVE_LEAVE').'</button><button type="submit" name="archive_decision" value="inbox" class="btn btn-outline-primary">'.Text::_('COM_UDDEIM_CONFIG_ARCHIVE_INBOX').'</button></form>';
 }
 
 
@@ -162,236 +471,13 @@ switch ($task) {
 		uddeIMshowUsersettings($option, $task, $act, $config);
 		break;
 
-	case "convertconfig":
-		// convert config and recall admin
-		uddeIMconvertConfiguration($option, $task, $pathtoadmin, $configversion, $config);
-		break;
-
 	case "settings":
-		uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathtouser, $versionstring, $config);
+		uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathtouser, $versionstring, $config, $storedContext);
 		break;
 
-	case "savesettings":
-		$config->cryptkey = uddeIMmosGetParam ($_POST, 'config_cryptkey', 'uddeIMOpensslKey');
-		$config->datumsformat = uddeIMmosGetParam ($_POST, 'config_datumsformat', 'j M, H:i');
-		$config->ldatumsformat = uddeIMmosGetParam ($_POST, 'config_ldatumsformat', 'j F Y, H:i');  
-		$config->emn_sendermail = uddeIMmosGetParam ($_POST, 'config_emn_sendermail', 'webmaster');   
-		$config->emn_sendername = uddeIMquotestrip(uddeIMmosGetParam ($_POST, 'config_emn_sendername', 'Messaging'));  
-		$config->sysm_username = htmlspecialchars(uddeIMquotestrip(uddeIMmosGetParam ($_POST,'config_sysm_username', 'System')),ENT_QUOTES);   	
-		$config->charset = uddeIMmosGetParam($_POST,'config_charset');  	
-		$config->mailcharset = uddeIMmosGetParam($_POST,'config_mailcharset');  			
-		$config->emn_body_nomessage = uddeIMmosGetParam($_POST,'config_emn_body_nomessage', '');	
-		$config->emn_body_withmessage = uddeIMmosGetParam($_POST,'config_emn_body_withmessage', '');	
-		$config->emn_forgetmenot = uddeIMmosGetParam($_POST,'config_emn_forgetmenot', '');	
-		$config->export_format = uddeIMmosGetParam($_POST,'config_export_format', '');				
-		$config->showtitle = stripslashes(uddeIMmosGetParam($_POST,'config_showtitle', ''));
-		$config->templatedir = uddeIMmosGetParam($_POST,'config_templatedir');					
-		$config->quotedivider = uddeIMmosGetParam ($_POST, 'config_quotedivider', '__________');
-
-		$xxx=uddeIMmosGetParam ($_POST, 'config_blockgroups', array());  
-		if (!is_array( $xxx ))
-			$xxx = array();
-		$config->blockgroups = implode(",", $xxx);
-
-		$xxx=uddeIMmosGetParam ($_POST, 'config_pubblockgroups', array());  
-		if (!is_array( $xxx ))
-			$xxx = array();
-		$config->pubblockgroups = implode(",", $xxx);
-
-		$xxx=trim(uddeIMmosGetParam ($_POST, 'config_hideusers'));
-		if ($xxx) {
-			$xxx=explode(",", $xxx);
-			$xxx=array_map("intval", $xxx);
-			$xxx=implode(",", $xxx);
-		}
-		$config->hideusers = $xxx;
-
-		$xxx=trim(uddeIMmosGetParam ($_POST, 'config_pubhideusers'));
-		if ($xxx) {
-			$xxx=explode(",", $xxx);
-			$xxx=array_map("intval", $xxx);
-			$xxx=implode(",", $xxx);
-		}
-		$config->pubhideusers = $xxx;
-
-		$xxx=uddeIMmosGetParam ($_POST, 'config_attachmentgroups', array());  
-		if (!is_array( $xxx ))
-			$xxx = array();
-		$config->attachmentgroups = implode(",", $xxx);
-
-		$config->recaptchaprv = uddeIMmosGetParam($_POST,'config_recaptchaprv', '');
-		$config->recaptchapub = uddeIMmosGetParam($_POST,'config_recaptchapub', '');
-		$config->allowedextensions = uddeIMmosGetParam($_POST,'config_allowedextensions', '');
-		$config->badwords = uddeIMmosGetParam($_POST,'config_badwords', '');
-		$config->gravatard = uddeIMmosGetParam ($_POST, 'config_gravatard', '');		
-		$config->gravatarr = uddeIMmosGetParam ($_POST, 'config_gravatarr', 'g');		
-
-		$xxx=trim(uddeIMmosGetParam ($_POST, 'config_groupsadmin'));
-		if ($xxx) {
-			$xxx=explode(",", $xxx);
-			$xxx=array_map("intval", $xxx);
-			$xxx=implode(",", $xxx);
-		}
-		$config->groupsadmin = $xxx;
-
-		$xxx=trim(uddeIMmosGetParam ($_POST, 'config_groupsspecial'));
-		if ($xxx) {
-			$xxx=explode(",", $xxx);
-			$xxx=array_map("intval", $xxx);
-			$xxx=implode(",", $xxx);
-		}
-		$config->groupsspecial = $xxx;
-
-		$config->TrashLifespan = (float)uddeIMmosGetParam ($_POST, 'config_TrashLifespan', 2, _MOS_ALLOWRAW);	// otherwise we will not get a float (maybe $config->TrashLifespan = (float) $_POST['config_TrashLifespan'];)
-		$config->ReadMessagesLifespan = (int)uddeIMmosGetParam ($_POST, 'config_ReadMessagesLifespan', 36524);
-		$config->UnreadMessagesLifespan = (int)uddeIMmosGetParam ($_POST, 'config_UnreadMessagesLifespan', 36524);
-		$config->SentMessagesLifespan = (int)uddeIMmosGetParam ($_POST, 'config_SentMessagesLifespan', 36524);
-		$config->ReadMessagesLifespanNote = (int)uddeIMmosGetParam ($_POST, 'config_ReadMessagesLifespanNote', 0);
-		$config->UnreadMessagesLifespanNote = (int)uddeIMmosGetParam ($_POST, 'config_UnreadMessagesLifespanNote', 0);
-		$config->SentMessagesLifespanNote = (int)uddeIMmosGetParam ($_POST, 'config_SentMessagesLifespanNote', 0);
-		$config->TrashLifespanNote = (int)uddeIMmosGetParam ($_POST, 'config_TrashLifespanNote', 1);
-		$config->adminignitiononly = (int)uddeIMmosGetParam ($_POST, 'config_adminignitiononly', 1);
-		$config->pmsimportdone = (int)uddeIMmosGetParam ($_POST, 'config_pmsimportdone', 0);
-		$config->blockalert = (int)uddeIMmosGetParam ($_POST, 'config_blockalert', 0);
-		$config->blocksystem = (int)uddeIMmosGetParam ($_POST, 'config_blocksystem', 0);
-		$config->allowemailnotify = (int)uddeIMmosGetParam ($_POST, 'config_allowemailnotify', 0);
-		$config->notifydefault = (int) uddeIMmosGetParam ($_POST, 'config_notifydefault', 0);
-		$config->popupdefault = (int) uddeIMmosGetParam ($_POST, 'config_popupdefault', 0);
-		$config->allowsysgm = (int)uddeIMmosGetParam ($_POST, 'config_allowsysgm', 0);
-        $config->allowurltext = (int)uddeIMmosGetParam ($_POST, 'config_allowurltext', 0);
-		$config->emailwithmessage = (int)uddeIMmosGetParam ($_POST, 'config_emailwithmessage', 0);
-		$config->firstwordsinbox = (int)uddeIMmosGetParam ($_POST, 'config_firstwordsinbox', 40);
-		$config->longwaitingdays = (int)uddeIMmosGetParam ($_POST, 'config_longwaitingdays', 75);
-		$config->longwaitingemail = (int)uddeIMmosGetParam ($_POST, 'config_longwaitingemail', 0);
-		$config->maxlength = (int)uddeIMmosGetParam ($_POST, 'config_maxlength', 1200);
-		$config->showcblink = (int)uddeIMmosGetParam ($_POST, 'config_showcblink', 0);
-		$config->showmenulink = (int)uddeIMmosGetParam ($_POST, 'config_showmenulink', 0);
-		$config->showcbpic = (int)uddeIMmosGetParam ($_POST, 'config_showcbpic', 0);
-		$config->showonline = (int)uddeIMmosGetParam ($_POST, 'config_showonline', 1);
-		$config->allowarchive = (int)uddeIMmosGetParam ($_POST, 'config_allowarchive', 0);
-		$config->maxarchive = (int)uddeIMmosGetParam ($_POST, 'config_maxarchive', 100);
-		$config->allowcopytome = (int)uddeIMmosGetParam ($_POST, 'config_allowcopytome', 0);
-		$config->trashoriginal = (int)uddeIMmosGetParam ($_POST, 'config_trashoriginal', 1);
-		$config->perpage = (int)uddeIMmosGetParam ($_POST, 'config_perpage', 8);
-		$config->enabledownload = (int)uddeIMmosGetParam ($_POST, 'config_enabledownload', 0);
-		$config->inboxlimit = (int)uddeIMmosGetParam ($_POST, 'config_inboxlimit', 0);
-		$config->showinboxlimit = (int)uddeIMmosGetParam ($_POST, 'config_showinboxlimit',0);
-		$config->allowpopup = (int)uddeIMmosGetParam ($_POST, 'config_allowpopup', 0);
-		$config->allowbb = (int)uddeIMmosGetParam ($_POST, 'config_allowbb', 1);
-		$config->allowsmile = (int)uddeIMmosGetParam ($_POST, 'config_allowsmile', 1);
-		$config->animated = (int)uddeIMmosGetParam ($_POST, 'config_animated', 0);
-		$config->animatedex = (int)uddeIMmosGetParam ($_POST, 'config_animatedex', 0);
-		$config->showmenuicons = (int)uddeIMmosGetParam ($_POST, 'config_showmenuicons', 1);
-		$config->bottomlineicons = (int)uddeIMmosGetParam ($_POST, 'config_bottomlineicons', 1);
-		$config->actionicons = (int)uddeIMmosGetParam ($_POST, 'config_actionicons', 1);
-		$config->showconnex = (int)uddeIMmosGetParam ($_POST, 'config_showconnex', 0);
-		$config->showsettingslink = (int)uddeIMmosGetParam ($_POST, 'config_showsettingslink', 0);
-		$config->connex_listbox = (int)uddeIMmosGetParam ($_POST, 'config_connex_listbox', 0);
-		$config->forgetmenotstart = (int)uddeIMmosGetParam ($_POST, 'config_forgetmenotstart', 0);
-		$config->showabout = (int)uddeIMmosGetParam ($_POST, 'config_showabout', 0);
-		$config->emailtrafficenabled = (int)uddeIMmosGetParam ($_POST, 'config_emailtrafficenabled', 0);
-		$config->getpiclink = (int)uddeIMmosGetParam ($_POST, 'config_getpiclink', 0);
-		$config->realnames = (int)uddeIMmosGetParam ($_POST, 'config_realnames', 0);
-		$config->cryptmode = (int)uddeIMmosGetParam ($_POST, 'config_cryptmode', 0);
-		$config->modeshowallusers = (int)uddeIMmosGetParam ($_POST, 'config_modeshowallusers', 0);
-		$config->allowmultipleuser = (int)uddeIMmosGetParam ($_POST, 'config_allowmultipleuser', 0);
-		$config->connexallowmultipleuser = (int)uddeIMmosGetParam ($_POST, 'config_connexallowmultipleuser', 0);
-		$config->allowmultiplerecipients = (int)uddeIMmosGetParam ($_POST, 'config_allowmultiplerecipients', 0);
-		$config->showtextcounter = (int)uddeIMmosGetParam ($_POST, 'config_showtextcounter', 1);
-		$config->allowforwards = (int)uddeIMmosGetParam ($_POST, 'config_allowforwards', 1);
-		$config->showgroups = (int)uddeIMmosGetParam ($_POST, 'config_showgroups', 0);
-		$config->mailsystem = (int)uddeIMmosGetParam ($_POST, 'config_mailsystem', 0);
-		$config->maxrecipients = (int)uddeIMmosGetParam ($_POST, 'config_maxrecipients', 0);
-		$config->languagecharset = (int)uddeIMmosGetParam ($_POST, 'config_languagecharset', 0);
-		$config->usecaptcha = (int)uddeIMmosGetParam ($_POST, 'config_usecaptcha', 0);
-		$config->captchalen = (int)uddeIMmosGetParam ($_POST, 'config_captchalen', 4);
-		$config->pubfrontend = (int)uddeIMmosGetParam ($_POST, 'config_pubfrontend', 0);
-		$config->pubfrontenddefault = (int)uddeIMmosGetParam ($_POST, 'config_pubfrontenddefault', 0);
-		$config->pubmodeshowallusers = (int)uddeIMmosGetParam ($_POST, 'config_pubmodeshowallusers', 0);
-		$config->hideallusers = (int)uddeIMmosGetParam ($_POST, 'config_hideallusers', 0);
-		$config->pubhideallusers = (int)uddeIMmosGetParam ($_POST, 'config_pubhideallusers', 0);
-		$config->unblockCBconnections = (int)uddeIMmosGetParam ($_POST, 'config_unblockCBconnections', 1);
-		$config->CBgallery = (int)uddeIMmosGetParam ($_POST, 'config_CBgallery', 0);
-		$config->enablelists = (int)uddeIMmosGetParam ($_POST, 'config_enablelists', 0);
-		$config->maxonlists = (int)uddeIMmosGetParam ($_POST, 'config_maxonlists', 100);
-		$config->timedelay = (int)uddeIMmosGetParam ($_POST, 'config_timedelay', 0);
-		$config->pubrealnames = (int)uddeIMmosGetParam ($_POST, 'config_pubrealnames', 0);
-		$config->pubreplies = (int)uddeIMmosGetParam ($_POST, 'config_pubreplies', 0);
-		$config->pubemail = (int)uddeIMmosGetParam ($_POST, 'config_pubemail', 0);
-		$config->csrfprotection = (int)uddeIMmosGetParam ($_POST, 'config_csrfprotection', 0);
-		$config->trashrestriction = (int)uddeIMmosGetParam ($_POST, 'config_trashrestriction', 0);
-		$config->replytruncate = (int)uddeIMmosGetParam ($_POST, 'config_replytruncate', 0);
-		$config->allowflagged = (int)uddeIMmosGetParam ($_POST, 'config_allowflagged', 0);
-		$config->overwriteitemid = (int)uddeIMmosGetParam ($_POST, 'config_overwriteitemid', 0);
-		$config->useitemid = (int)uddeIMmosGetParam ($_POST, 'config_useitemid', 0);
-		$config->timezone = (float)uddeIMmosGetParam ($_POST, 'config_timezone', 0, _MOS_ALLOWRAW);	// otherwise we will not get a float
-		$config->pubuseautocomplete = (int)uddeIMmosGetParam ($_POST, 'config_pubuseautocomplete', 0);
-		$config->pubsearchinstring = (int)uddeIMmosGetParam ($_POST, 'config_pubsearchinstring', 1);
-        $config->useautocomplete = (int)uddeIMmosGetParam ($_POST, 'config_useautocomplete', 0);
-        $config->searchinstring = (int)uddeIMmosGetParam ($_POST, 'config_searchinstring', 1);
-        $config->autocompleter = (int)uddeIMmosGetParam ($_POST, 'config_autocompleter', 1);
-        $config->autocompletestart = (int)uddeIMmosGetParam ($_POST, 'config_autocompletestart', 1);
-        $config->autoresponder = (int)uddeIMmosGetParam ($_POST, 'config_autoresponder', 0);
-		$config->autoforward = (int)uddeIMmosGetParam ($_POST, 'config_autoforward', 0);
-		$config->rows = (int)uddeIMmosGetParam ($_POST, 'config_rows', 10);
-		$config->cols = (int)uddeIMmosGetParam ($_POST, 'config_cols', 60);
-		$config->width = (int)uddeIMmosGetParam ($_POST, 'config_width', 0);
-		$config->enablefilter = (int)uddeIMmosGetParam ($_POST, 'config_enablefilter', 0);
-		$config->enablereply = (int)uddeIMmosGetParam ($_POST, 'config_enablereply', 0);
-		$config->enablerss = (int)uddeIMmosGetParam ($_POST, 'config_enablerss', 0);
-		$config->showigoogle = (int)uddeIMmosGetParam ($_POST, 'config_showigoogle', 0);
-		$config->showhelp = (int)uddeIMmosGetParam ($_POST, 'config_showhelp', 0);
-		$config->separator = (int)uddeIMmosGetParam ($_POST, 'config_separator', 0);
-		$config->rsslimit = (int)uddeIMmosGetParam ($_POST, 'config_rsslimit', 20);
-		$config->restrictallusers = (int)uddeIMmosGetParam ($_POST, 'config_restrictallusers', 0);
-		$config->trashoriginalsent = (int)uddeIMmosGetParam ($_POST, 'config_trashoriginalsent', 0);
-		$config->reportspam = (int)uddeIMmosGetParam ($_POST, 'config_reportspam', 0);
-		$config->checkbanned = (int)uddeIMmosGetParam ($_POST, 'config_checkbanned', 0);
-		$config->enableattachment = (int)uddeIMmosGetParam ($_POST, 'config_enableattachment', 0);
-		$config->maxsizeattachment = (int)uddeIMmosGetParam ($_POST, 'config_maxsizeattachment', 16384);
-		$config->maxattachments = (int)uddeIMmosGetParam ($_POST, 'config_maxattachments', 1);
-		$config->fileadminignitiononly = (int)uddeIMmosGetParam ($_POST, 'config_fileadminignitiononly', 1);
-		$config->showlistattachment =(int)uddeIMmosGetParam ($_POST, 'config_showlistattachment', 1);
-		$config->showmenucount = (int)uddeIMmosGetParam ($_POST, 'config_showmenucount', 0);
-		$config->encodeheader = (int)uddeIMmosGetParam ($_POST, 'config_encodeheader', 0);
-		$config->enablesort = (int)uddeIMmosGetParam ($_POST, 'config_enablesort', 0);
-		$config->captchatype = (int)uddeIMmosGetParam ($_POST, 'config_captchatype', 0);
-		$config->unprotectdownloads = (int)uddeIMmosGetParam ($_POST, 'config_unprotectdownloads', 0);
-		$config->waitdays = (float)uddeIMmosGetParam ($_POST, 'config_waitdays', 0, _MOS_ALLOWRAW);
-		$config->avatarw = (int)uddeIMmosGetParam ($_POST, 'config_avatarw', 0);
-		$config->avatarh = (int)uddeIMmosGetParam ($_POST, 'config_avatarh', 0);
-		$config->gravatar = (int)uddeIMmosGetParam ($_POST, 'config_gravatar', 0);
-		$config->addccline = (int)uddeIMmosGetParam ($_POST, 'config_addccline', 0);
-		$config->modnewusers = (int)uddeIMmosGetParam ($_POST, 'config_modnewusers', 0);
-		$config->modpubusers = (int)uddeIMmosGetParam ($_POST, 'config_modpubusers', 0);
-		$config->restrictcon = (int)uddeIMmosGetParam ($_POST, 'config_restrictcon', 0);
-		$config->restrictrem = (int)uddeIMmosGetParam ($_POST, 'config_restrictrem', 0);
-		$config->stime = (int)uddeIMmosGetParam ($_POST, 'config_stime', 0);
-		$config->dontsefmsglink = (int)uddeIMmosGetParam ($_POST, 'config_dontsefmsglink', 0);
-		$config->enablepostbox = (int)uddeIMmosGetParam ($_POST, 'config_enablepostbox', 0);
-		$config->postboxfull = (int)uddeIMmosGetParam ($_POST, 'config_postboxfull', 0);
-		$config->postboxavatars = (int)uddeIMmosGetParam ($_POST, 'config_postboxavatars', 0);
-		$config->replytext = (int)uddeIMmosGetParam ($_POST, 'config_replytext', 1);
-        $config->saveconfigdb = (int)uddeIMmosGetParam ($_POST, 'config_saveconfigdb', 0);
-
-		$oldsetting_allowarchive=uddeIMmosGetParam ($_POST, 'oldsetting_allowarchive', 0);
-		$oldsetting_longwaitingemail= uddeIMmosGetParam ($_POST, 'oldsetting_longwaitingemail', 0);
-		$GLOBALS['oldsetting_allowarchive'] = $oldsetting_allowarchive;
-		$GLOBALS['oldsetting_longwaitingemail'] = $oldsetting_longwaitingemail;
-
-		uddeIMcheckConfig($pathtouser, $pathtoadmin, $config);
-		uddeIMsaveSettings($option, $task, $pathtoadmin, $config);
-		break;
-	
 	case "cancel":
 		$redirecturl = uddeIMredirectIndex();
 		uddeIMmosRedirect($redirecturl);
-	
-	case "importpms":
-		$start=(int)uddeIMmosGetParam ($_REQUEST, 'importstart', 0);
-		$count=(int)uddeIMmosGetParam ($_REQUEST, 'importcount', 0);
-		uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $config);
-		break;
 	
 	case "archivetotrash":
 		uddeIMarchivetoTrash($option, $task, $act, $config);
@@ -413,10 +499,6 @@ switch ($task) {
 		uddeIMfileMaintenancePrune($option, $task, $config);
 		break;
 
-	case "backuprestore":
-		uddeIMbackupRestoreConfig($option, $task, $act, $pathtoadmin, $config);		// act=emtpy, backup, restore
-		break;
-
 	case "versioncheck":
 		uddeIMversioncheck($option, $task, $checkversion, $checkhotfix);
 		break;
@@ -426,36 +508,9 @@ switch ($task) {
 		break;
 
 	default:
-		uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathtouser, $versionstring, $config);
+		uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathtouser, $versionstring, $config, $storedContext);
 		break;	
 }
-
-function uddeIMsaveSettings($option, $task, $pathtoadmin, $config) {
-	global $oldsetting_allowarchive, $oldsetting_longwaitingemail;
-
-	$database = uddeIMgetDatabase();
-	if(($oldsetting_longwaitingemail != $config->longwaitingemail) && ($config->longwaitingemail==1)) {
-		$config->forgetmenotstart=uddetime($config->timezone);
-	}
-	if (!uddeIMsaveConfig($pathtoadmin, $config))
-		return;
-
-    //save config to database
-    if ($config->saveconfigdb)
-    uddeIMbackupRestoreConfig($option, $task, 'backup', $pathtoadmin, $config, true); //true means: "during save, no redirect"
-
-	if($oldsetting_allowarchive==1 && $config->allowarchive==0) {
-		$mosmsg = _UDDEADM_SETTINGSSAVED;
-		$redirecturl = uddeIMredirectIndex()."?option=com_uddeim&task=archivetotrash";
-		uddeIMmosRedirect($redirecturl, $mosmsg);
-	}
-
-    $ocreset = function_exists('opcache_reset') ? opcache_reset() : 0;
-	$mosmsg=_UDDEADM_SETTINGSSAVED;
-	$redirecturl = uddeIMredirectIndex()."?option=com_uddeim&task=settings&ocr=".$ocreset;
-	uddeIMmosRedirect($redirecturl, $mosmsg);
-}
-
 
 function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $config) {
 	$database = uddeIMgetDatabase();
@@ -481,11 +536,11 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 		$allpms=$database->loadObjectList();
 		foreach($allpms as $thepms) {
 			// convert the usernames saved in the PMS messages to user IDs
-			$sql="SELECT id FROM `#__users` WHERE `username`='".$thepms->whofrom."'";
+			$sql="SELECT id FROM `#__users` WHERE `username`=".$database->quote((string)$thepms->whofrom);
 			$database->setQuery($sql);
 			$fromid=$database->loadResult();
 		
-			$sql="SELECT id FROM `#__users` WHERE `username`='".$thepms->whoto."'";
+			$sql="SELECT id FROM `#__users` WHERE `username`=".$database->quote((string)$thepms->whoto);
 			$database->setQuery($sql);
 			$toid=$database->loadResult();
 		
@@ -503,7 +558,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 			$toread=$thepms->readstate;
 		
 			if($fromid && $toid && $pmessage) {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.")";
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.")";
 				$database->setQuery( $sql );
 				$database->execute();
 			}
@@ -551,7 +606,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 			}
 
 			if($fromid && $toid && $pmessage) {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
 				$database->setQuery( $sql );
 				$database->execute();
 			}
@@ -564,11 +619,11 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 		$allpms=$database->loadObjectList();
 		foreach($allpms as $thepms) {
 			// convert the usernames saved in the PMS messages to user IDs
-			$sql="SELECT id FROM `#__users` WHERE `username`='".$thepms->whofrom."'";
+			$sql="SELECT id FROM `#__users` WHERE `username`=".$database->quote((string)$thepms->whofrom);
 			$database->setQuery($sql);
 			$fromid=$database->loadResult();
 		
-			$sql="SELECT id FROM `#__users` WHERE `username`='".$thepms->whoto."'";
+			$sql="SELECT id FROM `#__users` WHERE `username`=".$database->quote((string)$thepms->whoto);
 			$database->setQuery($sql);
 			$toid=$database->loadResult();
 		
@@ -594,7 +649,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 				$totrashdateoutbox=uddetime($config->timezone);
 
 			if($fromid && $toid && $pmessage) {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
 				$database->setQuery( $sql );
 				$database->execute();
 			}
@@ -607,11 +662,11 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 		$allpms=$database->loadObjectList();
 		foreach($allpms as $thepms) {
 			// convert the usernames saved in the PMS messages to user IDs
-			$sql="SELECT id FROM `#__users` WHERE `username`='".$thepms->whofrom."'";
+			$sql="SELECT id FROM `#__users` WHERE `username`=".$database->quote((string)$thepms->whofrom);
 			$database->setQuery($sql);
 			$fromid=$database->loadResult();
 		
-			$sql="SELECT id FROM `#__users` WHERE `username`='".$thepms->whoto."'";
+			$sql="SELECT id FROM `#__users` WHERE `username`=".$database->quote((string)$thepms->whoto);
 			$database->setQuery($sql);
 			$toid=$database->loadResult();
 		
@@ -628,7 +683,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 			$toread=$thepms->opened;
 		
 			if($fromid && $toid && $pmessage) {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.")";
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.")";
 				$database->setQuery( $sql );
 				$database->execute();
 			}
@@ -692,7 +747,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 
 			if($fromid && $toid && $pmessage) {
 				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, systemflag, disablereply, archived, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".
-						(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.", ".(int)$systemflag.", ".(int)$disablereply.", ".(int)$archived.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
+						(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.", ".(int)$systemflag.", ".(int)$disablereply.", ".(int)$archived.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
 				$database->setQuery( $sql );
 				$database->execute();
 			}
@@ -724,9 +779,9 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 				if ($fromid==$toid) {
 					$trashoffset=((float)$config->TrashLifespan)*86400;
 					$deletetime=uddetime($config->timezone)-$trashoffset;
-					$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.", 1, ".$deletetime.")";
+					$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.", 1, ".$deletetime.")";
 				} else {
-					$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.")";
+					$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.")";
 				}
 				$database->setQuery( $sql );
 				$database->execute();
@@ -769,7 +824,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 			}
 
 			if($fromid && $toid && $pmessage) {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
 				$database->setQuery( $sql );
 				$database->execute();
 			}
@@ -811,7 +866,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 			}
 
 			if($fromid && $toid && $pmessage) {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
 				$database->setQuery( $sql );
 				$database->execute();
 			}
@@ -824,11 +879,11 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 		$allpms=$database->loadObjectList();
 		foreach($allpms as $thepms) {
 			// convert the usernames saved in the PMS messages to user IDs
-			$sql="SELECT id FROM `#__users` WHERE `username`='".$thepms->whofrom."'";
+			$sql="SELECT id FROM `#__users` WHERE `username`=".$database->quote((string)$thepms->whofrom);
 			$database->setQuery($sql);
 			$fromid=$database->loadResult();
 		
-			$sql="SELECT id FROM `#__users` WHERE `username`='".$thepms->whoto."'";
+			$sql="SELECT id FROM `#__users` WHERE `username`=".$database->quote((string)$thepms->whoto);
 			$database->setQuery($sql);
 			$toid=$database->loadResult();
 		
@@ -845,7 +900,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 			$toread=$thepms->readstate;
 		
 			if($fromid && $toid && $pmessage) {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.")";
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.")";
 				$database->setQuery( $sql );
 				$database->execute();
 			}
@@ -858,11 +913,11 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 		$allpms=$database->loadObjectList();
 		foreach($allpms as $thepms) {
 			// convert the usernames saved in the PMS messages to user IDs
-			$sql="SELECT id FROM `#__users` WHERE `username`='".$thepms->whofrom."'";
+			$sql="SELECT id FROM `#__users` WHERE `username`=".$database->quote((string)$thepms->whofrom);
 			$database->setQuery($sql);
 			$fromid=$database->loadResult();
 		
-			$sql="SELECT id FROM `#__users` WHERE `username`='".$thepms->whoto."'";
+			$sql="SELECT id FROM `#__users` WHERE `username`=".$database->quote((string)$thepms->whoto);
 			$database->setQuery($sql);
 			$toid=$database->loadResult();
 		
@@ -888,7 +943,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 				$totrashdate=uddetime($config->timezone);
 
 			if($fromid && $toid && $pmessage) {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.")";
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.")";
 				$database->setQuery( $sql );
 				$database->execute();
 			}
@@ -901,11 +956,11 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 		$allpms=$database->loadObjectList();
 		foreach($allpms as $thepms) {
 			// convert the usernames saved in the PMS messages to user IDs
-			$sql="SELECT id FROM `#__users` WHERE `username`='".$thepms->whofrom."'";
+			$sql="SELECT id FROM `#__users` WHERE `username`=".$database->quote((string)$thepms->whofrom);
 			$database->setQuery($sql);
 			$fromid=$database->loadResult();
 		
-			$sql="SELECT id FROM `#__users` WHERE `username`='".$thepms->whoto."'";
+			$sql="SELECT id FROM `#__users` WHERE `username`=".$database->quote((string)$thepms->whoto);
 			$database->setQuery($sql);
 			$toid=$database->loadResult();
 		
@@ -938,7 +993,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 				$totrashdateoutbox=uddetime($config->timezone);
 
 			if($fromid && $toid && $pmessage) {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
 				$database->setQuery( $sql );
 				$database->execute();
 			}
@@ -951,11 +1006,11 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 		$allpms=$database->loadObjectList();
 		foreach($allpms as $thepms) {
 			// convert the usernames saved in the PMS messages to user IDs
-			$sql="SELECT id FROM `#__users` WHERE `username`='".$thepms->whofrom."'";
+			$sql="SELECT id FROM `#__users` WHERE `username`=".$database->quote((string)$thepms->whofrom);
 			$database->setQuery($sql);
 			$fromid=$database->loadResult();
 
-			$sql="SELECT id FROM `#__users` WHERE `username`='".$thepms->whoto."'";
+			$sql="SELECT id FROM `#__users` WHERE `username`=".$database->quote((string)$thepms->whoto);
 			$database->setQuery($sql);
 			$toid=$database->loadResult();
 
@@ -989,7 +1044,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 			}
 
 			if($fromid && $toid && $pmessage) {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
 				$database->setQuery( $sql );
 				$database->execute();
 			}
@@ -1036,7 +1091,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 				$totrashdateoutbox=uddetime($config->timezone);
 
 			if($fromid && $toid && $pmessage) {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
 				$database->setQuery( $sql );
 				$database->execute();
 			}
@@ -1071,7 +1126,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 			$totrashdateoutbox="NULL";
 
 			if($fromid && $toid && $pmessage) {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
 				$database->setQuery( $sql );
 				$database->execute();
 			}
@@ -1112,7 +1167,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 				$totrashdateoutbox=uddetime($config->timezone);
 
 			if($fromid && $toid && $pmessage) {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", '".$pmessage."', ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, toread, totrash, totrashdate, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", ".$database->quote(stripslashes($pmessage)).", ".$unixdate.", ".(int)$toread.", ".(int)$totrash.", ".$totrashdate.", ".(int)$totrashoutbox.", ".$totrashdateoutbox.")";
 				$database->setQuery( $sql );
 				$database->execute();
 			}
@@ -1120,9 +1175,10 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 	}
 
 /*********************************************************************************/
-// now set the config_pmsimportdone variable in the config file to true
+// Persist only the import completion flag, not the normalized runtime configuration.
+	require_once $pathtoadmin.'/DatabaseConfigMaintenance.php';
+	(new DatabaseConfigMaintenance($database, new DatabaseConfigReader($database, $config)))->markImportCompleted();
 	$config->pmsimportdone=1;
-	uddeIMsaveConfig($pathtoadmin, $config);
 
 	echo "<p>&nbsp;</p><p><span style='color: red;'>";
 	if ($count>0) {
@@ -1134,7 +1190,7 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 	echo "<p><a href=".uddeIMredirectIndex()."?option=com_uddeim>"._UDDEADM_CONTINUE."</a></p>";
 }
 
-function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathtouser, $uddeimversion, $config) {
+function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathtouser, $uddeimversion, $config, $storedContext) {
 	global $oldsetting_longwaitingemail,$configversion,$versionstring;
 
 	$database = uddeIMgetDatabase();
@@ -1222,20 +1278,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
     <tr>
     <td width="100%" colspan="3">
             <?php
-		// when the ftp layer is enabled it does not make any sense to ask if the file is writeable since this cannot be checked
-		$configdatei = "/administrator/components/com_uddeim/config.class.php";
-
-		if (!uddeIMisFtpLayer()) {
-			if (!uddeIMisWritable($configdatei)) {
-				echo "<p><b><span style='color: red;'>"._UDDEADM_CONFIGNOTWRITEABLE." $configdatei</span></b></p>";
-			} else {
-				echo "<p><b><span style='color: green;'>"._UDDEADM_CONFIGWRITEABLE." $configdatei</span></b>&ensp;-&ensp;";
-                                echo "<span style='color:red;'><i>".(isset($_GET['ocr']) ? ($_GET['ocr'] ? '<b>OPCache reset</b>' : _UDDEADM_CONFIGNOTE) : '')."</i></span></p>";
-
-			}
-		} else {
-			echo "<p><b><span style='color: blue;'>"._UDDEADM_CONFIG_FTPLAYER." $configdatei</span></b></p>";
-		}
+        echo '<p>'.Text::_('COM_UDDEIM_CONFIG_STORAGE_DATABASE').'</p>';
 
 		$ret = uddeIMcheckForValidDB($option, $task, $uddeimversion, $config);
 		if (!$ret)
@@ -1373,7 +1416,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			<?php uddeIMadmYesNo($config->restrictrem, 'config_restrictrem', !$config->restrictcon, _UDDEADM_RESTRICTREM_HEAD, _UDDEADM_RESTRICTREM_EXP); ?>
 		
 		        <?php uddeIMadmSelect($config->cryptmode, 'config_cryptmode', Array('4'=>_UDDEADM_CRYPT4, '3'=>_UDDEADM_CRYPT3, '2'=>_UDDEADM_CRYPT2, '1'=>_UDDEADM_CRYPT1, '0'=>_UDDEADM_CRYPT0), false, _UDDEADM_USEENCRYPTION, _UDDEADM_USEENCRYPTIONDESC, $adminstyle); ?>
-			<?php uddeIMadmText($config->cryptkey, 30, 'config_cryptkey', $config->cryptmode==0, _UDDEADM_OBFUSCATING_HEAD, _UDDEADM_OBFUSCATING_EXP); // BUGBUG: also cryptmode==3 ?>
+			<?php uddeIMadmCryptkey($storedContext->cryptkey); ?>
 		</table>
 <?php
 	$tabs->endTab(_UDDEADM_MESSAGES,"home");			
@@ -1497,6 +1540,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 					if ($is_cbe2)	$cbl[] = mosHTML::makeOption( '4', _UDDEADM_CBE );
 					if ($is_ag)		$cbl[] = mosHTML::makeOption( '3', _UDDEADM_AGORA );
 					$cbl[] = mosHTML::makeOption( '0', _UDDEADM_DISABLED );
+                    if (!in_array($config->showcblink, ConfigContextPolicy::choices()['showcblink'], true)) $cbl[] = mosHTML::makeOption((string)$config->showcblink, Text::_('COM_UDDEIM_CONFIG_STORED_UNAVAILABLE'));
 					$list_cbl = mosHTML::selectList( $cbl, 'config_showcblink', 'class="form-select" size="1"', 'value', 'text', $config->showcblink );
 					echo $list_cbl;
 					?>
@@ -1515,6 +1559,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
                   //if ($is_ku)		$sml[] = mosHTML::makeOption( '15', _UDDEADM_KUNENA5 );
 				  //if ($is_ku)		$sml[] = mosHTML::makeOption( '5', _UDDEADM_KUNENA );
 					$sml[] = mosHTML::makeOption( '0', _UDDEADM_DISABLED );
+                    if (!in_array($config->showmenulink, ConfigContextPolicy::choices()['showmenulink'], true)) $sml[] = mosHTML::makeOption((string)$config->showmenulink, Text::_('COM_UDDEIM_CONFIG_STORED_UNAVAILABLE'));
 					$list_sml = mosHTML::selectList( $sml, 'config_showmenulink', 'class="form-select" size="1"', 'value', 'text', $config->showmenulink );
 					echo $list_sml;
 					?>
@@ -1539,6 +1584,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 					if ($is_cbe2)	$cbp[] = mosHTML::makeOption( '4', _UDDEADM_CBE );
 					if ($is_ag)		$cbp[] = mosHTML::makeOption( '3', _UDDEADM_AGORA );
 					$cbp[] = mosHTML::makeOption( '0', _UDDEADM_DISABLED );
+                    if (!in_array($config->showcbpic, ConfigContextPolicy::choices()['showcbpic'], true)) $cbp[] = mosHTML::makeOption((string)$config->showcbpic, Text::_('COM_UDDEIM_CONFIG_STORED_UNAVAILABLE'));
 					$list_cbp = mosHTML::selectList( $cbp, 'config_showcbpic', 'class="form-select" size="1"', 'value', 'text', $config->showcbpic );
 					echo $list_cbp;
 					?>
@@ -1580,7 +1626,8 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 					$grd[] = mosHTML::makeOption( 'wavatar', 	_UDDEADM_GRWAVATAR );
 					$grd[] = mosHTML::makeOption( 'retro', 		_UDDEADM_GRRETRO );
 					$grd[] = mosHTML::makeOption( '',			_UDDEADM_GRDEFAULT );
-					$list_grd = mosHTML::selectList( $grd, 'config_gravatard', 'class="form-select" size="1"', 'value', 'text', $config->gravatard );
+					if (!in_array($config->gravatard, DatabaseConfigWriter::policy()['gravatard']['values'], true)) $grd[] = mosHTML::makeOption($config->gravatard, Text::_('COM_UDDEIM_CONFIG_STORED_CHOICE'));
+                    $list_grd = mosHTML::selectList( $grd, 'config_gravatard', 'class="form-select" size="1"', 'value', 'text', $config->gravatard );
 					echo $list_grd;
 					?>
 				</td>
@@ -1598,7 +1645,8 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 					$grr[] = mosHTML::makeOption( 'pg', _UDDEADM_GRPG );
 					$grr[] = mosHTML::makeOption( 'r', 	_UDDEADM_GRR );
 					$grr[] = mosHTML::makeOption( 'x', 	_UDDEADM_GRX );
-					$list_grr = mosHTML::selectList( $grr, 'config_gravatarr', 'class="form-select" size="1"', 'value', 'text', $config->gravatarr );
+					if (!in_array($config->gravatarr, DatabaseConfigWriter::policy()['gravatarr']['values'], true)) $grr[] = mosHTML::makeOption($config->gravatarr, Text::_('COM_UDDEIM_CONFIG_STORED_CHOICE'));
+                    $list_grr = mosHTML::selectList( $grr, 'config_gravatarr', 'class="form-select" size="1"', 'value', 'text', $config->gravatarr );
 					echo $list_grr;
 					?>
 				</td>
@@ -1656,6 +1704,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			<?php uddeIMadmYesNo($config->blocksystem, 'config_blocksystem', false, _UDDEADM_BLOCKSYSTEM_HEAD, _UDDEADM_BLOCKSYSTEM_EXP); ?>
 			<?php uddeIMadmYesNo($config->blockalert, 'config_blockalert', !$config->blocksystem, _UDDEADM_BLOCKALERT_HEAD, _UDDEADM_BLOCKALERT_EXP); ?>
 <?php
+			if (true) echo '<input type="hidden" name="config_blockgroups_present" value="1" />';
 			$xxx = explode(",", $config->blockgroups);
 			if ($xxx==FALSE)
 				$xxx = Array();
@@ -1701,6 +1750,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			</tr>										
 			<?php uddeIMadmYesNo($config->unblockCBconnections, 'config_unblockCBconnections', false, _UDDEADM_UNBLOCKCB_HEAD, _UDDEADM_UNBLOCKCB_EXP); ?>
 <?php
+			if ($plugin_public) echo '<input type="hidden" name="config_pubblockgroups_present" value="1" />';
 			$xxx = explode(",", $config->pubblockgroups);
 			if ($xxx==FALSE)
 				$xxx = Array();
@@ -1787,7 +1837,8 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 				$df[ 'M j, h:i a' ] =  'Aug 5, 10:40 pm';
 				$df[ 'Y-m-d H:i' ] =   '2007-08-05 22:40';
 				$df[ 'm/d/y h:i a' ] = '08/05/07 10:40 pm';
-				uddeIMadmSelect($config->datumsformat, 'config_datumsformat', $df, false, _UDDEADM_DATEFORMAT_HEAD, _UDDEADM_DATEFORMAT_EXP);
+				if (!array_key_exists($config->datumsformat,$df)) $df[$config->datumsformat]='Current stored date format';
+                uddeIMadmSelect($config->datumsformat, 'config_datumsformat', $df, false, _UDDEADM_DATEFORMAT_HEAD, _UDDEADM_DATEFORMAT_EXP);
 			?>
 			<?php 
 				$ldf = Array();
@@ -1819,7 +1870,8 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 				$ldf[ 'l, F j, Y - H:i' ] = 'Tuesday, August 5, 2005 - 22:40';
 				$ldf[ 'l, \d\e\n j F Y, H:i' ] = 'Tuesday, den 5 August 2007, 22:40';
 				$ldf[ 'l, \d\e\n j. F Y, H:i' ] = 'Tuesday, den 5. August 2007, 22:40';
-				uddeIMadmSelect($config->ldatumsformat, 'config_ldatumsformat', $ldf, false, _UDDEADM_LDATEFORMAT_HEAD, _UDDEADM_LDATEFORMAT_EXP);
+				if (!array_key_exists($config->ldatumsformat,$ldf)) $ldf[$config->ldatumsformat]='Current stored date format';
+                uddeIMadmSelect($config->ldatumsformat, 'config_ldatumsformat', $ldf, false, _UDDEADM_LDATEFORMAT_HEAD, _UDDEADM_LDATEFORMAT_EXP);
 			?>
 
 			<?php 
@@ -1921,6 +1973,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			<?php uddeIMadmYesNo($config->unprotectdownloads, 'config_unprotectdownloads', false, _UDDEADM_UNPROTECTATTACHMENT_HEAD, _UDDEADM_UNPROTECTATTACHMENT_EXP); ?>
 			<?php uddeIMadmYesNo($config->showlistattachment, 'config_showlistattachment', !$config->enableattachment, _UDDEADM_SHOWLISTATTACHMENT_HEAD, _UDDEADM_SHOWLISTATTACHMENT_EXP); ?>
 <?php
+			if ($plugin_attachment) echo '<input type="hidden" name="config_attachmentgroups_present" value="1" />';
 			$xxx = explode(",", $config->attachmentgroups);
 			if ($xxx==FALSE)
 				$xxx = Array();
@@ -2049,27 +2102,11 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 					echo "</p>";
 					echo "<p>&nbsp;</p>";
 
-					$oldpmsimportdone = $config->pmsimportdone;
-					if (!empty($pmsfounds)) {
-						switch($config->pmsimportdone) {
-							case 2:		// this should not happen here since tab is not visible when pmsimportdone=2
-							case 1:		echo "<p>"._UDDEADM_ALREADYIMPORTED."</p>";
-										break;
-						}
-					} else {
-						switch($config->pmsimportdone) {
-							case 1:		echo "<p>"._UDDEADM_PMSNOTFOUND."</p>";
-										$config->pmsimportdone=2;
-										break;
-							case 2:		echo "<p>"._UDDEADM_PMSNOTFOUND."</p>";
-										break;	// this should not happen here since tab is not visible when pmsimportdone=2
-							default:	echo "<p>"._UDDEADM_PMSNOTFOUND."</p>";
-										$config->pmsimportdone=2;			// ok, we can suppress the import tab next time
-										break;
-						}
-					}
-					if ($oldpmsimportdone!=$config->pmsimportdone) {
-						uddeIMsaveConfig($pathtoadmin, $config);
+					// Detection is read-only. Only a completed import may record import status.
+					if (empty($pmsfounds)) {
+						echo "<p>"._UDDEADM_PMSNOTFOUND."</p>";
+					} elseif ($config->pmsimportdone == 1) {
+						echo "<p>"._UDDEADM_ALREADYIMPORTED."</p>";
 					}
 ?>
 				</td>
@@ -2147,29 +2184,33 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 		}
 ?>
 <?php
-				$query = "SELECT value FROM `#__uddeim_config` WHERE varname='_backupdate'";
-				$database->setQuery($query);
-				$backupdate = $database->loadResult();
-?>
-                <!-- new:  backup to db on saving -->
-                <?php uddeIMadmYesNo($config->saveconfigdb, 'config_saveconfigdb', false, _UDDEADM_SAVECONFIGDB_HEAD, _UDDEADM_SAVECONFIGDB_EXP, $adminstyle); ?>
-
+                require_once __DIR__.'/DatabaseConfigMaintenance.php';
+                $maintenance = new DatabaseConfigMaintenance(uddeIMgetDatabase(), new DatabaseConfigReader(uddeIMgetDatabase(), $config));
+                $snapshots = $maintenance->listing();
+                ?>
                 <tr align="center" valign="middle">
-				<td align="left" valign="top">
-					<strong><?php echo _UDDEADM_BACKUPRESTORE_HEAD; ?></strong>
-				</td>
-				<td align="left" valign="top">
-					<?php
-						echo "<a class='btn btn-sm btn-success' href=".uddeIMredirectIndex()."?option=com_uddeim&task=backuprestore&act=backup>"._UDDEADM_BACKUPRESTORE_BACKUP."</a>&nbsp;";
-						if ($backupdate)
-						echo "<a class='btn btn-sm btn-outline-action' href=".uddeIMredirectIndex()."?option=com_uddeim&task=backuprestore&act=restore>"._UDDEADM_BACKUPRESTORE_RESTORE."</a>&nbsp;";
-					?>
-				</td>
-				<td align="left" valign="top" width="40%">
-					<?php echo _UDDEADM_BACKUPRESTORE_EXP;
-					if ($backupdate) echo "<br />"._UDDEADM_BACKUPRESTORE_DATE.$backupdate; ?>
-				</td>
-			</tr>
+                    <td align="left" valign="top"><strong><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_BACKUPS'), ENT_QUOTES, 'UTF-8'); ?></strong></td>
+                    <td align="left" valign="top">
+                        <div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
+                            <label for="backup_description" class="visually-hidden"><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_DESCRIPTION'), ENT_QUOTES, 'UTF-8'); ?></label>
+                            <input class="form-control" style="max-width:22rem" id="backup_description" name="backup_description" maxlength="255" placeholder="<?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_DESCRIPTION'), ENT_QUOTES, 'UTF-8'); ?>" />
+                            <button type="submit" formnovalidate name="backup_action" value="backup" class="btn btn-sm btn-success"><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_BACKUP'), ENT_QUOTES, 'UTF-8'); ?></button>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <label for="backup_id" class="visually-hidden"><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_SELECT_BACKUP'), ENT_QUOTES, 'UTF-8'); ?></label>
+                            <select class="form-select" style="width:15rem;max-width:100%" id="backup_id" name="backup_id">
+                                <option value=""><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_SELECT_BACKUP'), ENT_QUOTES, 'UTF-8'); ?></option>
+                                <?php foreach ($snapshots as $snapshot) { ?>
+                                <option value="<?php echo (int)$snapshot['id']; ?>"><?php echo htmlspecialchars($snapshot['created_at'].' — '.$snapshot['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></option>
+                                <?php } ?>
+                            </select>
+                            <button type="submit" formnovalidate name="backup_action" value="restore" class="btn btn-sm btn-outline-secondary"><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_RESTORE'), ENT_QUOTES, 'UTF-8'); ?></button>
+                            <button type="submit" formnovalidate name="backup_action" value="delete" class="btn btn-sm btn-outline-danger"><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_DELETE'), ENT_QUOTES, 'UTF-8'); ?></button>
+                        </div>
+                        <label class="mt-2"><input type="checkbox" name="backup_confirm" value="1" /> <?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_CONFIRM'), ENT_QUOTES, 'UTF-8'); ?></label>
+                    </td>
+                    <td align="left" valign="top" width="40%"><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_BACKUP_HELP'), ENT_QUOTES, 'UTF-8'); ?></td>
+                </tr>
 			<tr align="center" valign="middle">
 				<td align="left" valign="top">
 					<strong><?php echo _UDDEADM_VERSIONCHECK_HEAD; ?></strong>
@@ -2232,7 +2273,6 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 					For details, see the license at <a href="http://www.gnu.org/licenses/gpl.txt">www.gnu.org/licenses/gpl.txt</a>.</p>
 
 					<input type="hidden" name="config_version" value="<?php echo $config->version; ?>" />
-					<input type="hidden" name="config_pmsimportdone" value="<?php echo $config->pmsimportdone; ?>" /> 
 				</td>
 			</tr>
 		</table>
@@ -2249,6 +2289,9 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 	<input type="hidden" name="task" value="<?php echo $task;?>" />
 	<input type="hidden" name="boxchecked" value="0" />
 	<input type="hidden" name="hidemainmenu" value="0" />
+    <input type="hidden" name="settings_stamp" value="<?php echo (new DatabaseConfigReader($database, $storedContext))->formStamp($storedContext, (string)Factory::getApplication()->get('secret')); ?>" />
+    <?php echo \Joomla\CMS\HTML\HTMLHelper::_('form.token'); ?>
+    <script>document.querySelectorAll('#adminForm [name^="config_"]').forEach(function(field) { if (/^config_(blockgroups|pubblockgroups|attachmentgroups)(?:\[[0-9]+\]|_present)$/.test(field.name)) { const base=field.name.replace(/\[[0-9]+\]|_present$/,''); field.disabled=!document.querySelector('[name="'+base+'_present"]'); return; } if (!<?php echo json_encode(array_map(fn($name)=>'config_'.$name,array_merge(array_keys(DatabaseConfigWriter::policy()), array_keys(ConfigContextPolicy::choices()), ConfigContextPolicy::LIFECYCLE_FIELDS, DatabaseConfigWriter::GROUP_TEXT_FIELDS)), JSON_THROW_ON_ERROR); ?>.includes(field.name)) field.disabled = true; });</script>
 </form>
 	<br clear=all>
 <?php	
@@ -2269,6 +2312,21 @@ function uddeIMprintCond($cond, $text, $color, $strong=false) {
 }
 
 function uddeIMadmYesNo($value, $postvar, $condition, $head, $exp, $style='') {
+    $name=substr($postvar,7);
+    $choices=ConfigContextPolicy::choices();
+    if (isset($choices[$name]) && $choices[$name]===[0]) {
+        $options=[0=>_UDDEADM_NO];
+        if ((int)$value!==0) $options[(int)$value]=Text::_('COM_UDDEIM_CONFIG_STORED_UNAVAILABLE');
+        uddeIMadmSelect($value,$postvar,$options,true,$head,$exp,$style); return;
+    }
+
+    // A legacy non-binary value must not be changed merely by saving another field.
+    $rule = DatabaseConfigWriter::policy()[$name] ?? null;
+    if ((in_array($name, ConfigContextPolicy::LIFECYCLE_FIELDS, true) || (isset($choices[$name]) && $choices[$name] === [0,1]) || (($rule['kind'] ?? null) === 'choice' && $rule['values'] === ['0', '1'])) && !in_array((string)$value, ['0', '1'], true)) {
+        uddeIMadmSelect($value, $postvar, [0=>_UDDEADM_NO, 1=>_UDDEADM_YES], $condition, $head, $exp, $style);
+        return;
+    }
+
 	$tm = new mosHTML();
 	echo '<tr align="center" valign="middle">';
 	echo '<td align="left" valign="top"'.$style.'>';
@@ -2295,6 +2353,7 @@ function uddeIMadmSelect($value, $postvar, $options_arr, $condition, $head, $exp
 	echo '</td>';
 	echo '<td align="left" valign="top"'.$style.'>';
 	$local = Array();
+    if ((isset(DatabaseConfigWriter::policy()[substr($postvar,7)]) || isset(ConfigContextPolicy::choices()[substr($postvar,7)]) || in_array(substr($postvar,7), ConfigContextPolicy::LIFECYCLE_FIELDS, true)) && !array_key_exists($value,$options_arr)) $options_arr[$value]=Text::_('COM_UDDEIM_CONFIG_STORED_CHOICE');
 	foreach ($options_arr as $key => $val)
 		$local[] = $tm->makeOption( $key, $val );
 	echo $tm->selectList( $local, $postvar, 'class="form-select" size="1"', 'value', 'text', $value );
@@ -2305,13 +2364,49 @@ function uddeIMadmSelect($value, $postvar, $options_arr, $condition, $head, $exp
 	echo '</tr>';
 }
 
+function uddeIMadmCryptkey($value) {
+    $escape = static fn($text) => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    echo '<tr align="center" valign="middle"><td align="left" valign="top"><label for="uddeim-cryptkey">'._UDDEADM_OBFUSCATING_HEAD.'</label></td><td align="left" valign="top">';
+    echo '<div class="input-group"><input id="uddeim-cryptkey" type="password" name="config_cryptkey" class="form-control" size="30" autocomplete="off" disabled value="'.$escape($value).'">';
+    echo '<button id="uddeim-cryptkey-edit" type="button" class="btn btn-outline-secondary" aria-controls="uddeim-cryptkey-warning" aria-expanded="false" title="'.$escape(Text::_('COM_UDDEIM_CONFIG_KEY_EDIT')).'" aria-label="'.$escape(Text::_('COM_UDDEIM_CONFIG_KEY_EDIT')).'"><span class="icon-edit" aria-hidden="true"></span></button></div>';
+    echo '<div id="uddeim-cryptkey-warning" class="alert alert-warning mt-2" style="contain:inline-size;overflow-wrap:anywhere;" hidden><p>'.$escape(Text::_('COM_UDDEIM_CONFIG_KEY_WARNING')).'</p><label><input id="uddeim-cryptkey-confirm" type="checkbox" name="cryptkey_confirm" value="1" disabled> '.$escape(Text::_('COM_UDDEIM_CONFIG_KEY_CONFIRM')).'</label></div>';
+    echo '</td><td align="left" valign="top" width="40%">'._UDDEADM_OBFUSCATING_EXP.'</td></tr>';
+    echo <<<'HTML'
+<script>
+(function () {
+    const field = document.getElementById('uddeim-cryptkey');
+    const button = document.getElementById('uddeim-cryptkey-edit');
+    const warning = document.getElementById('uddeim-cryptkey-warning');
+    const confirm = document.getElementById('uddeim-cryptkey-confirm');
+    function lock() { field.value = field.defaultValue; field.disabled = true; field.type = 'password'; confirm.checked = false; }
+    button.addEventListener('click', function () {
+        warning.hidden = !warning.hidden;
+        button.setAttribute('aria-expanded', String(!warning.hidden));
+        confirm.disabled = warning.hidden;
+        if (warning.hidden) lock();
+        else confirm.focus();
+    });
+    confirm.addEventListener('change', function () {
+        if (!confirm.checked) { lock(); return; }
+        field.disabled = false; field.type = 'text'; field.focus();
+    });
+})();
+</script>
+HTML;
+}
+
 function uddeIMadmText($value, $size, $postvar, $condition, $head, $exp, $postfixtext='', $style='') {
+    $rules=DatabaseConfigWriter::policy();
+    $field=substr($postvar,7);
+    $display=isset($rules[$field]) || in_array($field, ['groupsadmin', 'groupsspecial'], true) ? (string)$value : uddeIMquotecode($value);
+    if ($field==='sysm_username') $display=html_entity_decode($display, ENT_QUOTES, 'UTF-8');
+    $display=htmlspecialchars($display, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 	echo '<tr align="center" valign="middle">';
 	echo '<td align="left" valign="top"'.$style.'>';
 	echo uddeIMprintCond($condition, $head, "gray", true);
 	echo '</td>';
 	echo '<td align="left" valign="top"'.$style.'>';
-	echo '<input type="text" name="'.$postvar.'" class="form-control" size="'.$size.'" value="'.uddeIMquotecode($value).'" />'.($postfixtext ? '<span class="uddpostfix">'.$postfixtext.'</span>' : '');
+	echo '<input type="text" name="'.$postvar.'" class="form-control" size="'.$size.'" value="'.$display.'" />'.($postfixtext ? '<span class="uddpostfix">'.$postfixtext.'</span>' : '');
 	echo '</td>';
 	echo '<td align="left" valign="top" width="40%"'.$style.'>';
 	echo uddeIMprintCond($condition, $exp, "gray");
@@ -2715,246 +2810,6 @@ function uddeIMfileMaintenancePrune($option, $task, $config) {
 	echo "<div style='text-align:left'>";
 	echo "<p><b>"._UDDEADM_FILEPRUNE_DONE."</b></p>";
 	echo "<p><b><a href=".uddeIMredirectIndex()."?option=com_uddeim>"._UDDEADM_CONTINUE."</a></b></p></div>";
-}
-
-function uddeIMconvertConfiguration($option, $task, $pathtoadmin, $expectedversion, $config) {
-	$database = uddeIMgetDatabase();
-	echo "<p><span style='color: red;'>"._UDDEADM_CFGFILE_NOTFOUND."<br /><br />"._UDDEADM_CFGFILE_FOUND." ".$config->version."<br />"._UDDEADM_CFGFILE_EXPECTED." ".$expectedversion."</span></p>\n";
-	echo "<p>"._UDDEADM_CFGFILE_CONVERTING."</p>";
-	echo "<p>";
-
-    if ($config->version<"2.6") {
-		echo _UDDEADM_CFGFILE_CONVERTING_0."<br />";
-	}
-	if ($config->version=="2.6") {
-		echo _UDDEADM_CFGFILE_CONVERTING_18."<br />";
-        uddeIMsaveConfig($pathtoadmin, $config, $bak = '_2.6');
-		$config->autocompleter = $config->autocompleter ?? 1;  //some config_2.6 may include autocompleter
-        $config->autocompletestart = $config->autocompletestart ?? 1;           //and autocompletestart
-        $config->saveconfigdb = 0;  //new setting to always backup config
-        $config->allowurltext = 0; //new setting to allow text in compose link
-        $config->version ="2.9";
-        //uddeIMsaveConfig($pathtoadmin, $config);
-        //uddeIMsaveSettings($option, $task, $pathtoadmin, $config)
-        //uddeIMbackupRestoreConfig($option, $task, 'backup', $pathtoadmin, $config, true); //true means: "during save, no redirect"
-	}
-    if ($config->version=="2.8") {
-        echo _UDDEADM_CFGFILE_CONVERTING_19."<br />";
-       uddeIMsaveConfig($pathtoadmin, $config, $bak = '_2.8');
-       $config->allowurltext = 0; //new setting to allow text in compose link
-       $config->version ="2.9";
-    }
-
-	echo "</p>";
-
-	// do the converting here
-	if (uddeIMsaveConfig($pathtoadmin, $config))
-		echo "<p>"._UDDEADM_CFGFILE_DONE."</p>";
-
-    clearstatcache(TRUE,$pathtoadmin."/config.class.php");
-    if (function_exists('opcache_reset'))
-    opcache_reset();
-
-	echo "<p><b><a class='btn btn-success' href=".uddeIMredirectIndex()."?option=com_uddeim>"._UDDEADM_CONTINUE."</a></b></p>";
-}
-
-function uddeIMbackupRestoreConfig($option, $task, $act, $pathtoadmin, $config, $onsave = false) {
-	$database = uddeIMgetDatabase();
-	if ($act=="backup") {
-		$backup = array();
-		$backup['_backupdate']					= uddeLdate(uddetime($config->timezone), $config, uddeIMgetUserTZ());
-		$backup['version'] 						= $config->version;
-		$backup['cryptkey'] 					= $config->cryptkey;
-		$backup['datumsformat'] 				= $config->datumsformat;
-		$backup['ldatumsformat'] 				= $config->ldatumsformat;
-		$backup['emn_sendermail'] 				= $config->emn_sendermail;
-		$backup['emn_sendername'] 				= $config->emn_sendername;
-		$backup['sysm_username'] 				= $config->sysm_username;
-		$backup['charset'] 						= $config->charset;
-		$backup['mailcharset'] 					= $config->mailcharset;
-		$backup['emn_body_nomessage'] 			= $config->emn_body_nomessage;
-		$backup['emn_body_withmessage'] 		= $config->emn_body_withmessage;
-		$backup['emn_forgetmenot'] 				= $config->emn_forgetmenot;
-		$backup['export_format'] 				= $config->export_format;
-		$backup['showtitle'] 					= $config->showtitle;
-		$backup['templatedir'] 					= $config->templatedir;
-		$backup['quotedivider'] 				= $config->quotedivider;
-		$backup['blockgroups'] 					= $config->blockgroups;
-		$backup['pubblockgroups'] 				= $config->pubblockgroups;
-		$backup['hideusers'] 					= $config->hideusers;
-		$backup['pubhideusers'] 				= $config->pubhideusers;
-		$backup['attachmentgroups'] 			= $config->attachmentgroups;
-		$backup['recaptchaprv'] 				= $config->recaptchaprv;
-		$backup['recaptchapub'] 				= $config->recaptchapub;
-		$backup['allowedextensions'] 			= $config->allowedextensions;
-		$backup['badwords'] 					= $config->badwords;
-		$backup['gravatard'] 					= $config->gravatard;
-		$backup['gravatarr'] 					= $config->gravatarr;
-		$backup['groupsadmin'] 					= $config->groupsadmin;
-		$backup['groupsspecial'] 				= $config->groupsspecial;
-
-		$backup['ReadMessagesLifespan']			= $config->ReadMessagesLifespan;
-		$backup['UnreadMessagesLifespan']		= $config->UnreadMessagesLifespan;
-		$backup['SentMessagesLifespan'] 		= $config->SentMessagesLifespan;
-		$backup['TrashLifespan'] 				= $config->TrashLifespan;
-		$backup['ReadMessagesLifespanNote'] 	= $config->ReadMessagesLifespanNote;
-		$backup['UnreadMessagesLifespanNote'] 	= $config->UnreadMessagesLifespanNote;
-		$backup['SentMessagesLifespanNote'] 	= $config->SentMessagesLifespanNote;
-		$backup['TrashLifespanNote'] 			= $config->TrashLifespanNote;
-		$backup['adminignitiononly'] 			= $config->adminignitiononly;
-		$backup['pmsimportdone'] 				= $config->pmsimportdone;
-		$backup['blockalert'] 					= $config->blockalert;
-		$backup['blocksystem'] 					= $config->blocksystem;
-		$backup['allowemailnotify'] 			= $config->allowemailnotify;
-		$backup['notifydefault'] 				= $config->notifydefault;
-		$backup['popupdefault'] 				= $config->popupdefault;
-		$backup['allowsysgm'] 					= $config->allowsysgm;
-        $backup['allowurltext'] 				= $config->allowurltext;
-		$backup['emailwithmessage'] 			= $config->emailwithmessage;
-		$backup['firstwordsinbox'] 				= $config->firstwordsinbox;
-		$backup['longwaitingdays'] 				= $config->longwaitingdays;
-		$backup['longwaitingemail'] 			= $config->longwaitingemail;
-		$backup['maxlength'] 					= $config->maxlength;
-		$backup['showcblink'] 					= $config->showcblink;
-		$backup['showmenulink'] 				= $config->showmenulink;
-		$backup['showcbpic'] 					= $config->showcbpic;
-		$backup['showonline'] 					= $config->showonline;
-		$backup['allowarchive']					= $config->allowarchive;
-		$backup['maxarchive'] 					= $config->maxarchive;
-		$backup['allowcopytome'] 				= $config->allowcopytome;
-		$backup['trashoriginal'] 				= $config->trashoriginal;
-		$backup['perpage'] 						= $config->perpage;
-		$backup['enabledownload'] 				= $config->enabledownload;
-		$backup['inboxlimit'] 					= $config->inboxlimit;
-		$backup['showinboxlimit'] 				= $config->showinboxlimit;
-		$backup['allowpopup'] 					= $config->allowpopup;
-		$backup['allowbb'] 						= $config->allowbb;
-		$backup['allowsmile'] 					= $config->allowsmile;
-		$backup['animated'] 					= $config->animated;
-		$backup['animatedex'] 					= $config->animatedex;
-		$backup['showmenuicons'] 				= $config->showmenuicons;
-		$backup['bottomlineicons'] 				= $config->bottomlineicons;
-		$backup['actionicons'] 					= $config->actionicons;
-		$backup['showconnex'] 					= $config->showconnex;
-		$backup['showsettingslink'] 			= $config->showsettingslink;
-		$backup['showabout'] 					= $config->showabout;
-		$backup['emailtrafficenabled'] 			= $config->emailtrafficenabled;
-		$backup['getpiclink'] 					= $config->getpiclink;
-		$backup['connex_listbox'] 				= $config->connex_listbox;
-		$backup['forgetmenotstart'] 			= $config->forgetmenotstart;
-		$backup['realnames'] 					= $config->realnames;
-		$backup['cryptmode'] 					= $config->cryptmode;
-		$backup['modeshowallusers'] 			= $config->modeshowallusers;
-		$backup['allowmultipleuser'] 			= $config->allowmultipleuser;
-		$backup['connexallowmultipleuser'] 		= $config->connexallowmultipleuser;
-		$backup['allowmultiplerecipients'] 		= $config->allowmultiplerecipients;
-		$backup['showtextcounter'] 				= $config->showtextcounter;
-		$backup['allowforwards'] 				= $config->allowforwards;
-		$backup['showgroups'] 					= $config->showgroups;
-		$backup['mailsystem'] 					= $config->mailsystem;
-		$backup['searchinstring'] 				= $config->searchinstring;
-		$backup['maxrecipients'] 				= $config->maxrecipients;
-		$backup['languagecharset'] 				= $config->languagecharset;
-		$backup['usecaptcha'] 					= $config->usecaptcha;
-		$backup['captchalen'] 					= $config->captchalen;
-		$backup['pubfrontend'] 					= $config->pubfrontend;
-		$backup['pubfrontenddefault'] 			= $config->pubfrontenddefault;
-		$backup['pubmodeshowallusers'] 			= $config->pubmodeshowallusers;
-		$backup['hideallusers'] 				= $config->hideallusers;
-		$backup['pubhideallusers'] 				= $config->pubhideallusers;
-		$backup['unblockCBconnections'] 		= $config->unblockCBconnections;
-		$backup['CBgallery'] 					= $config->CBgallery;
-		$backup['enablelists'] 					= $config->enablelists;
-		$backup['maxonlists'] 					= $config->maxonlists;
-		$backup['timedelay'] 					= $config->timedelay;
-		$backup['pubrealnames'] 				= $config->pubrealnames;
-		$backup['pubreplies'] 					= $config->pubreplies;
-		$backup['pubemail'] 					= $config->pubemail;
-		$backup['csrfprotection'] 				= $config->csrfprotection;
-		$backup['trashrestriction'] 			= $config->trashrestriction;
-		$backup['replytruncate'] 				= $config->replytruncate;
-		$backup['allowflagged'] 				= $config->allowflagged;
-		$backup['overwriteitemid'] 				= $config->overwriteitemid;
-		$backup['useitemid'] 					= $config->useitemid;
-		$backup['timezone'] 					= $config->timezone;
-		$backup['pubuseautocomplete'] 			= $config->pubuseautocomplete;
-		$backup['pubsearchinstring'] 			= $config->pubsearchinstring;
-        $backup['useautocomplete'] 				= $config->useautocomplete;
-        $backup['autocompleter'] 				= $config->autocompleter;
-        $backup['autocompletestart'] 		   	= $config->autocompletestart;
-		$backup['autoresponder'] 				= $config->autoresponder;
-		$backup['autoforward'] 					= $config->autoforward;
-		$backup['rows'] 						= $config->rows;
-		$backup['cols'] 						= $config->cols;
-		$backup['width'] 						= $config->width;
-		$backup['enablefilter'] 				= $config->enablefilter;
-		$backup['enablereply'] 					= $config->enablereply;
-		$backup['enablerss'] 					= $config->enablerss;
-		$backup['showigoogle'] 					= $config->showigoogle;
-		$backup['showhelp'] 					= $config->showhelp;
-		$backup['separator'] 					= $config->separator;
-		$backup['rsslimit'] 					= $config->rsslimit;
-		$backup['restrictallusers'] 			= $config->restrictallusers;
-		$backup['trashoriginalsent'] 			= $config->trashoriginalsent;
-		$backup['reportspam'] 					= $config->reportspam;
-		$backup['checkbanned'] 					= $config->checkbanned;
-		$backup['enableattachment']				= $config->enableattachment;
-		$backup['maxsizeattachment']			= $config->maxsizeattachment;
-		$backup['maxattachments']				= $config->maxattachments;
-		$backup['fileadminignitiononly'] 		= $config->fileadminignitiononly;
-		$backup['showlistattachment'] 			= $config->showlistattachment;
-		$backup['showmenucount'] 				= $config->showmenucount;
-		$backup['encodeheader'] 				= $config->encodeheader;
-		$backup['enablesort'] 					= $config->enablesort;
-		$backup['captchatype'] 					= $config->captchatype;
-		$backup['unprotectdownloads'] 			= $config->unprotectdownloads;
-		$backup['waitdays'] 					= $config->waitdays;
-		$backup['avatarw'] 						= $config->avatarw;
-		$backup['avatarh'] 						= $config->avatarh;
-		$backup['gravatar'] 					= $config->gravatar;
-		$backup['addccline'] 					= $config->addccline;
-		$backup['modnewusers'] 					= $config->modnewusers;
-		$backup['modpubusers'] 					= $config->modpubusers;
-		$backup['restrictcon'] 					= $config->restrictcon;
-		$backup['restrictrem'] 					= $config->restrictrem;
-		$backup['stime'] 						= $config->stime;
-		$backup['dontsefmsglink'] 				= $config->dontsefmsglink;
-		$backup['enablepostbox']				= $config->enablepostbox;
-		$backup['postboxfull']					= $config->postboxfull;
-		$backup['postboxavatars']				= $config->postboxavatars;
-		$backup['replytext']					= $config->replytext;
-        $backup['saveconfigdb']                 = $config->saveconfigdb;
-
-		$query = 'TRUNCATE TABLE `#__uddeim_config`';
-		$database->setQuery($query);
-		$database->execute();
-		foreach ($backup as $key => $value) {
-			$query = 'INSERT INTO `#__uddeim_config` ( varname, value ) VALUES ( '.$database->Quote($key).', '.$database->Quote($value).' )';
-			$database->setQuery($query);
-			$database->execute();
-		}
-
-        if ($onsave)
-        return true;
-
-		echo "<div style='text-align:left'>";
-		echo "<p><b>"._UDDEADM_BACKUP_DONE."</b></p>";
-		echo "<p><b><a href=".uddeIMredirectIndex()."?option=com_uddeim>"._UDDEADM_CONTINUE."</a></b></p></div>";
-    }
-	elseif ($act=="restore") {
-		$query = "SELECT varname, value FROM `#__uddeim_config`";
-        $database->setQuery($query);
-        $results = $database->loadObjectList();
-		$database->execute();
-        foreach ($results as $result) {
-			if (substr($result->varname,0,1)!='_')
-				$config->{$result->varname} = $result->value;
-		}
-		uddeIMsaveConfig($pathtoadmin, $config);
-		echo "<div style='text-align:left'>";
-		echo "<p><b>"._UDDEADM_RESTORE_DONE."</b></p>";
-		echo "<p><b><a href=".uddeIMredirectIndex()."?option=com_uddeim>"._UDDEADM_CONTINUE."</a></b></p></div>";
-	}
 }
 
 function uddeIMversioncheck($option, $task, $checkversion, $checkhotfix) {

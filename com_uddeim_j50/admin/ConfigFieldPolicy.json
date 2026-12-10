@@ -1,0 +1,949 @@
+{
+  "ReadMessagesLifespan": {
+    "kind": "integer",
+    "min": 1,
+    "max": 60000
+  },
+  "ReadMessagesLifespanNote": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "SentMessagesLifespan": {
+    "kind": "integer",
+    "min": 1,
+    "max": 60000
+  },
+  "SentMessagesLifespanNote": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "TrashLifespan": {
+    "kind": "decimal",
+    "min": 0.01,
+    "max": 60000
+  },
+  "TrashLifespanNote": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "UnreadMessagesLifespan": {
+    "kind": "integer",
+    "min": 1,
+    "max": 60000
+  },
+  "UnreadMessagesLifespanNote": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "actionicons": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "addccline": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "adminignitiononly": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  "allowbb": {
+    "kind": "choice",
+    "values": [
+      "2",
+      "1",
+      "0"
+    ]
+  },
+  "allowcopytome": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "allowedextensions": {
+    "kind": "legacytext"
+  },
+  "allowemailnotify": {
+    "kind": "choice",
+    "values": [
+      "2",
+      "1",
+      "0"
+    ]
+  },
+  "allowflagged": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "allowforwards": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "allowmultiplerecipients": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "allowmultipleuser": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "allowpopup": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "allowsmile": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "allowsysgm": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  "allowurltext": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "animated": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "animatedex": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "autocompleter": {
+    "kind": "choice",
+    "values": [
+      "1",
+      "2"
+    ]
+  },
+  "autocompletestart": {
+    "kind": "choice",
+    "values": [
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "autoforward": {
+    "kind": "choice",
+    "values": [
+      "2",
+      "3",
+      "1",
+      "0"
+    ]
+  },
+  "autoresponder": {
+    "kind": "choice",
+    "values": [
+      "2",
+      "1",
+      "0"
+    ]
+  },
+  "avatarh": {
+    "kind": "integer",
+    "min": 0
+  },
+  "avatarw": {
+    "kind": "integer",
+    "min": 0
+  },
+  "badwords": {
+    "kind": "text"
+  },
+  "blockalert": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "blocksystem": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "bottomlineicons": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "captchalen": {
+    "kind": "integer",
+    "min": 1,
+    "max": 8
+  },
+  "captchatype": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  "charset": {
+    "kind": "charset",
+    "values": [
+      "ISO-8859-1",
+      "ISO88591",
+      "ISO8859-1",
+      "ISO-8859-8",
+      "ISO8859-8",
+      "ISO-8859-15",
+      "ISO8859-15",
+      "UTF8",
+      "UTF-8",
+      "CP866",
+      "IBM866",
+      "866",
+      "CP1251",
+      "1251",
+      "WINDOWS-1251",
+      "WINDOWS1251",
+      "WIN-1251",
+      "CP1252",
+      "1252",
+      "WINDOWS-1252",
+      "WINDOWS1252",
+      "KOI8-R",
+      "KOI8R",
+      "KOI8-RU",
+      "BIG5",
+      "950",
+      "GB2312",
+      "936",
+      "BIG5-HKSCS",
+      "SHIFT_JIS",
+      "SJIS",
+      "932",
+      "EUC-JP",
+      "EUCJP"
+    ]
+  },
+  "checkbanned": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "cols": {
+    "kind": "integer",
+    "min": 10
+  },
+  "connex_listbox": {
+    "kind": "choice",
+    "values": [
+      "1",
+      "0"
+    ]
+  },
+  "cryptmode": {
+    "kind": "cryptmode"
+  },
+  "csrfprotection": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "datumsformat": {
+    "kind": "textchoice",
+    "values": [
+      "j. n. H:i",
+      "d.m. H:i",
+      "j.m.y H:i",
+      "d.m.y H:i",
+      "d.m.Y, H:i",
+      "j M, H:i",
+      "j. M H:i",
+      "j. M, H:i",
+      "j M y, H:i",
+      "j. M y H:i",
+      "j. M y, H:i",
+      "M j, H:i",
+      "M j, h:i a",
+      "Y-m-d H:i",
+      "m/d/y h:i a"
+    ]
+  },
+  "dontsefmsglink": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "emailtrafficenabled": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "emailwithmessage": {
+    "kind": "choice",
+    "values": [
+      "2",
+      "1",
+      "0"
+    ]
+  },
+  "emn_sendermail": {
+    "kind": "text"
+  },
+  "emn_sendername": {
+    "kind": "text"
+  },
+  "enablefilter": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "enablelists": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "enablereply": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "enablesort": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "encodeheader": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "fileadminignitiononly": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  "firstwordsinbox": {
+    "kind": "integer",
+    "min": 8,
+    "max": 1024
+  },
+  "gravatard": {
+    "kind": "textchoice",
+    "values": [
+      "404",
+      "mm",
+      "identicon",
+      "monsterid",
+      "wavatar",
+      "retro",
+      ""
+    ]
+  },
+  "gravatarr": {
+    "kind": "textchoice",
+    "values": [
+      "g",
+      "pg",
+      "r",
+      "x"
+    ]
+  },
+  "hideallusers": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "hideusers": {
+    "kind": "idlist"
+  },
+  "inboxlimit": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "languagecharset": {
+    "kind": "choice",
+    "values": [
+      "1",
+      "0"
+    ]
+  },
+  "ldatumsformat": {
+    "kind": "textchoice",
+    "values": [
+      "j M, H:i",
+      "j. M H:i",
+      "j. M, H:i",
+      "j F, H:i",
+      "j. F H:i",
+      "j. F, H:i",
+      "d.M. Y, H:i",
+      "j F Y, H:i",
+      "j. F Y H:i",
+      "j. F Y, H:i",
+      "M j, H:i",
+      "M j, h:i a",
+      "F j, Y - H:i",
+      "F j, Y - h:i a",
+      "Y-m-d H:i",
+      "m/d/y h:i a",
+      "D, j M - H:i",
+      "D, j. M - H:i",
+      "D, M j - H:i",
+      "D, M j - h:i a",
+      "l, j. F - H:i",
+      "l, j. F - h:i a",
+      "l, j. F Y - H:i",
+      "l, F j - H:i",
+      "l, F j - h:i a",
+      "l, F j, Y - H:i",
+      "l, \\d\\e\\n j F Y, H:i",
+      "l, \\d\\e\\n j. F Y, H:i"
+    ]
+  },
+  "longwaitingdays": {
+    "kind": "integer",
+    "min": 14,
+    "max": 32768
+  },
+  "mailcharset": {
+    "kind": "charset",
+    "values": [
+      "ISO8859-1",
+      "ISO88591",
+      "ISO-8859-1",
+      "ISO-8859-8",
+      "ISO8859-8",
+      "ISO-8859-15",
+      "ISO8859-15",
+      "UTF8",
+      "UTF-8",
+      "IBM866",
+      "866",
+      "CP866",
+      "CP1251",
+      "WINDOWS-1251",
+      "WINDOWS1251",
+      "WIN-1251",
+      "1251",
+      "CP1252",
+      "WINDOWS1252",
+      "WINDOWS-1252",
+      "1252",
+      "KOI8-RU",
+      "KOI8R",
+      "KOI8-R",
+      "BIG5",
+      "950",
+      "GB2312",
+      "936",
+      "BIG5-HKSCS",
+      "SJIS",
+      "SHIFT_JIS",
+      "932",
+      "EUC-JP",
+      "EUCJP"
+    ]
+  },
+  "mailsystem": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "4"
+    ]
+  },
+  "maxarchive": {
+    "kind": "integer",
+    "min": 10
+  },
+  "maxattachments": {
+    "kind": "integer",
+    "min": 0
+  },
+  "maxlength": {
+    "kind": "integer",
+    "min": 0,
+    "max": 65536
+  },
+  "maxonlists": {
+    "kind": "integer",
+    "min": 1
+  },
+  "maxrecipients": {
+    "kind": "integer",
+    "min": 0
+  },
+  "maxsizeattachment": {
+    "kind": "integer",
+    "min": 0
+  },
+  "modeshowallusers": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  "notifydefault": {
+    "kind": "choice",
+    "values": [
+      "2",
+      "1",
+      "0"
+    ]
+  },
+  "overwriteitemid": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "perpage": {
+    "kind": "integer",
+    "min": 0
+  },
+  "popupdefault": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "postboxavatars": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "postboxfull": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  "pubemail": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ],
+    "requires": "pfrontend"
+  },
+  "pubfrontenddefault": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ],
+    "requires": "pfrontend"
+  },
+  "pubhideallusers": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "requires": "pfrontend"
+  },
+  "pubhideusers": {
+    "kind": "idlist",
+    "requires": "pfrontend"
+  },
+  "pubmodeshowallusers": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2"
+    ],
+    "requires": "pfrontend"
+  },
+  "pubrealnames": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ],
+    "requires": "pfrontend"
+  },
+  "pubreplies": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ],
+    "requires": "pfrontend"
+  },
+  "pubsearchinstring": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ],
+    "requires": "pfrontend"
+  },
+  "pubuseautocomplete": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ],
+    "requires": "pfrontend"
+  },
+  "realnames": {
+    "kind": "choice",
+    "values": [
+      "1",
+      "0"
+    ]
+  },
+  "recaptchaprv": {
+    "kind": "recaptcha"
+  },
+  "recaptchapub": {
+    "kind": "recaptcha"
+  },
+  "replytext": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "replytruncate": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "restrictallusers": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  "restrictcon": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "restrictrem": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "rows": {
+    "kind": "integer",
+    "min": 1
+  },
+  "rsslimit": {
+    "kind": "integer",
+    "min": 0
+  },
+  "searchinstring": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "separator": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "showabout": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "showgroups": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "showhelp": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "showigoogle": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "showinboxlimit": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "showlistattachment": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "showmenucount": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "showmenuicons": {
+    "kind": "choice",
+    "values": [
+      "1",
+      "2",
+      "3",
+      "0"
+    ]
+  },
+  "showonline": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "showsettingslink": {
+    "kind": "choice",
+    "values": [
+      "2",
+      "1",
+      "0"
+    ]
+  },
+  "showtextcounter": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "showtitle": {
+    "kind": "text"
+  },
+  "stime": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "sysm_username": {
+    "kind": "text"
+  },
+  "templatedir": {
+    "kind": "textchoice",
+    "values": [
+      "default",
+      "default_ex",
+      "default_ex_pink",
+      "modernblue",
+      "modernlook",
+      "monoblue",
+      "monogram",
+      "monopink",
+      "monorange",
+      "newdark",
+      "newlook",
+      "newlook_green",
+      "newstyle",
+      "noir",
+      "tcplc"
+    ]
+  },
+  "timedelay": {
+    "kind": "integer",
+    "min": 0
+  },
+  "timezone": {
+    "kind": "decimal"
+  },
+  "trashoriginal": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "trashoriginalsent": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "trashrestriction": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  "unblockCBconnections": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "unprotectdownloads": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "useautocomplete": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "usecaptcha": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+    ]
+  },
+  "useitemid": {
+    "kind": "integer",
+    "min": 0
+  },
+  "waitdays": {
+    "kind": "decimal",
+    "min": 0,
+    "max": 360
+  },
+  "width": {
+    "kind": "integer",
+    "min": 0
+  }
+}

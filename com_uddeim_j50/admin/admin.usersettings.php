@@ -363,6 +363,7 @@ function uddeIMshowUsersettings($option, $task, $act, $config) {
 		echo "<input type=\"hidden\" name=\"limitstart\" value=\"".(int)$limitstart."\" />";
 	}
 ?>
+<?php echo \Joomla\CMS\HTML\HTMLHelper::_('form.token'); ?>
 </form>
 <?php
 }
@@ -434,7 +435,7 @@ function uddeIMsaveAutoresponder($option, $task, $act, $config) {
 	$emnid = intval( uddeIMmosGetParam( $_POST, 'id', '' ) );
 
 	$autorespondercheck = (int)uddeIMmosGetParam ($_POST, 'autorespondercheck', 0);
-	$autorespondertext  = uddeIMmosGetParam ($_POST, 'autorespondertext');
+	$autorespondertext  = uddeIMmosGetParam ($_POST, 'autorespondertext', '');
 
 	$autoresponder = 0;
 	if ($autorespondercheck)
@@ -448,7 +449,7 @@ function uddeIMsaveAutoresponder($option, $task, $act, $config) {
 	$database->execute();
 
 	if ($autoresponder>0) {
-		$sql="UPDATE `#__uddeim_emn` SET autorespondertext='".addslashes(strip_tags($autorespondertext))."' WHERE id=".(int)$emnid;
+		$sql="UPDATE `#__uddeim_emn` SET autorespondertext=".$database->quote(strip_tags($autorespondertext))." WHERE id=".(int)$emnid;
 		$database->setQuery($sql);
 		$database->execute();
 	}
@@ -496,7 +497,7 @@ function uddeIMeditAutoresponder($option, $task, $act, $config) {
 	if ($config->maxlength>0)		// because if 0 do not use any maxlength
 		$autorespondertext = uddeIM_utf8_substr($config->languagecharset, $autorespondertext, 0, $config->maxlength);
 
-	echo "<h4 style='text-align:left;'>"._UDDEIM_AUTORESPONDER.": ".$name." (".$username.")</h4>";
+	echo "<h4 style='text-align:left;'>"._UDDEIM_AUTORESPONDER.": ".htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')." (".htmlspecialchars($username, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').")</h4>";
 	echo "<p style='text-align:left;'>"._UDDEIM_AUTORESPONDER_EXP."</p>";
 	echo "<form name='adminForm' id='adminForm' method='post' action='".uddeIMredirectIndex()."' class='adminForm' style='text-align:left;'>";
 	echo '<input onclick="document.adminForm.autorespondercheck.checked ? document.adminForm.autorespondertext.disabled=false : document.adminForm.autorespondertext.disabled=true;" type="checkbox" '.$emn_responder_checkstatus.' value="1" name="autorespondercheck" />'._UDDEIM_EMN_AUTORESPONDER.'<br />';
@@ -508,6 +509,7 @@ function uddeIMeditAutoresponder($option, $task, $act, $config) {
 	echo '<input type="hidden" name="id" value="'.$emnid.'" />';
 	echo '<input type="hidden" name="boxchecked" value="0" />';
 	echo '<input type="hidden" name="hidemainmenu" value="0" />';
+	echo \Joomla\CMS\HTML\HTMLHelper::_('form.token');
 	echo "</form>";
 }
 
@@ -568,7 +570,7 @@ function uddeIMeditAutoforward($option, $task, $act, $config) {
 	$database->setQuery($sql);
 	$autoforwardid = (int)$database->loadResult();
 
-	echo "<h4 style='text-align:left;'>"._UDDEIM_AUTOFORWARD.": ".$name." (".$username.")</h4>";
+	echo "<h4 style='text-align:left;'>"._UDDEIM_AUTOFORWARD.": ".htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')." (".htmlspecialchars($username, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').")</h4>";
 	echo "<p style='text-align:left;'>"._UDDEIM_AUTOFORWARD_EXP."</p>";
 	echo "<form name='adminForm' id='adminForm' method='post' action='".uddeIMredirectIndex()."' class='adminForm' style='text-align:left;'>";
 	echo '<input onclick="document.adminForm.autoforwardcheck.checked ? document.adminForm.autoforwardid.disabled=false : document.adminForm.autoforwardid.disabled=true;" type="checkbox" '.$emn_forward_checkstatus.' value="1" name="autoforwardcheck" />'._UDDEIM_EMN_AUTOFORWARD.'<br />';
@@ -581,6 +583,7 @@ function uddeIMeditAutoforward($option, $task, $act, $config) {
 	echo '<input type="hidden" name="id" value="'.$emnid.'" />';
 	echo '<input type="hidden" name="boxchecked" value="0" />';
 	echo '<input type="hidden" name="hidemainmenu" value="0" />';
+	echo \Joomla\CMS\HTML\HTMLHelper::_('form.token');
 	echo "</form>";
 }
 

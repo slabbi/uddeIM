@@ -1,0 +1,196 @@
+<?php
+/**
+ * udde Instant Messages (uddeIM)
+ *
+ * Validate and persist administrator configuration changes.
+ *
+ * @license GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
+ * Original project copyright notices: see config.class.php.
+ */
+final class StaleConfigFormException extends DomainException {}
+
+final class DatabaseConfigWriter
+{
+    public const GROUP_TEXT_FIELDS = ['groupsadmin', 'groupsspecial'];
+    public function __construct(private \Joomla\Database\DatabaseInterface $db, private DatabaseConfigReader $reader) {}
+
+    public static function policy(): array
+    {
+        $rules = json_decode(file_get_contents(__DIR__.'/ConfigFieldPolicy.json'), true, 512, JSON_THROW_ON_ERROR);
+        if (!is_array($rules) || count($rules) !== 127) throw new DomainException('Unreviewed field policy.');
+        return $rules;
+    }
+
+    /** Validate new opaque CAPTCHA tokens; unchanged historical values remain intact. */
+    public static function validateRecaptchaReplacement(string $value): void
+    {
+        if (!preg_match('/\A[A-Za-z0-9_-]{0,255}\z/', $value)) throw new DomainException('Invalid CAPTCHA key.');
+    }
+
+    /** Existing modes only; never change the key or rewrite stored messages. */
+    public static function validateCryptmodeReplacement(int $mode, string $key): void
+    {
+        if (!in_array($mode, [0, 1, 2, 3, 4], true)) throw new DomainException('Invalid message encoding mode.');
+        if (in_array($mode, [1, 2, 4], true) && $key === '') throw new DomainException('Existing message key required.');
+    }
+
+    public static function changes(array $active, array $input): array
+    {
+        $next = $active;
+        // Explicitly confirmed key edits do not rewrite existing messages.
+        if (array_key_exists('config_cryptkey', $input)) {
+            $key = $input['config_cryptkey'];
+            if (!is_string($key)) throw new DomainException('Scalar message key required.');
+            if ($key !== $active['cryptkey']) {
+                if (($input['cryptkey_confirm'] ?? null) !== '1' || $key === '' || strlen($key) > 1024 || !mb_check_encoding($key, 'UTF-8') || preg_match('/[\x00-\x1f\x7f]/', $key) || uddeIMmosGetParam($input, 'config_cryptkey', '') !== $key) {
+                    throw new DomainException('Invalid or unconfirmed message key change.');
+                }
+                $next['cryptkey'] = $key;
+            }
+        }
+        foreach (self::policy() as $name => $rule) {
+            $key = 'config_'.$name;
+            if (!array_key_exists($key, $input)) continue; // omitted/disabled fields retain stored values
+            $value = $input[$key];
+            if (!is_string($value)) throw new DomainException('Scalar setting required.');
+            $old = (string)$active[$name];
+            if ($name === 'sysm_username') $old = html_entity_decode($old, ENT_QUOTES, 'UTF-8');
+            if ($value === $old) continue; // preserve historical choice and exact type
+            if (isset($rule['requires']) && !uddeIMcheckVersionPlugin($rule['requires'])) throw new DomainException('Required plugin unavailable.');
+            switch ($rule['kind']) {
+                case 'choice':
+                case 'textchoice':
+                    if (!in_array($value, $rule['values'], true)) throw new DomainException('Invalid selection.');
+                    $next[$name] = $rule['kind'] === 'choice' ? (int)$value : $value;
+                    break;
+                case 'integer':
+                    if (!preg_match('/^(0|-?[1-9][0-9]*)$/D', $value) || (string)(int)$value !== $value) throw new DomainException('Invalid integer.');
+                    $num = (int)$value;
+                    if (isset($rule['min'])) $num = max($rule['min'], $num);
+                    if (isset($rule['max'])) $num = min($rule['max'], $num);
+                    $next[$name] = $num;
+                    break;
+                case 'decimal':
+                    if (!preg_match('/^-?(?:0|[1-9][0-9]{0,11})(?:\.[0-9]{1,6})?$/D', $value)) throw new DomainException('Invalid decimal.');
+                    $num = (float)$value;
+                    if (isset($rule['min'])) $num = max($rule['min'], $num);
+                    if (isset($rule['max'])) $num = min($rule['max'], $num);
+                    $next[$name] = floor($num) === $num ? (int)$num : $num;
+                    break;
+                case 'charset':
+                    if ($value === '') $value = 'ISO8859-1';
+                    if (!in_array(strtoupper($value), $rule['values'], true)) throw new DomainException('Unknown charset.');
+                    $next[$name] = $value;
+                    break;
+                case 'idlist':
+                    if (strlen($value)>10000) throw new DomainException('ID list too long.');
+                    $value=trim($value);
+                    if ($value==='') { $next[$name]=''; break; }
+                    $ids=array_map('trim',explode(',',$value));
+                    foreach ($ids as $id) {
+                        if (!preg_match('/^[1-9][0-9]*$/D',$id) || (string)(int)$id!==$id) throw new DomainException('Invalid user ID.');
+                    }
+                    $next[$name]=implode(',',$ids);
+                    break;
+                case 'cryptmode':
+                    if (!in_array($value, ['0', '1', '2', '3', '4'], true)) throw new DomainException('Invalid message encoding mode.');
+                    self::validateCryptmodeReplacement((int)$value, $next['cryptkey']);
+                    $next[$name] = (int)$value;
+                    break;
+                case 'legacytext':
+                    // Same scalar trim and input filter as the original settings handler.
+                    $next[$name] = uddeIMmosGetParam($input, $key, '');
+                    break;
+                case 'recaptcha':
+                    self::validateRecaptchaReplacement($value);
+                    $next[$name] = $value;
+                    break;
+                case 'text':
+                    if (strlen($value)>1000 || !mb_check_encoding($value,'UTF-8') || preg_match('/[<>\x00-\x1f\x7f]/', $value)) throw new DomainException('Plain text required.');
+                    if ($name === 'emn_sendermail' && $value !== 'webmaster' && !filter_var($value,FILTER_VALIDATE_EMAIL)) throw new DomainException('Invalid sender address.');
+                    if (in_array($name,['emn_sendername','sysm_username'],true)) $value = str_replace(['"',"'",'\\'], '', $value);
+                    if ($name === 'sysm_username') {
+                        if (trim($value)==='') throw new DomainException('System name required.');
+                        $value = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+                    }
+                    $next[$name] = $value;
+                    break;
+                default: throw new DomainException('Unknown field rule.');
+            }
+        }
+        return $next;
+    }
+
+    /** Group checkboxes have a separate presence marker: absent is not an empty selection. */
+    public static function groupChanges(array $active, array $next, array $input, array $known): array
+    {
+        $known = array_map('strval', $known);
+        foreach (['blockgroups'=>null, 'pubblockgroups'=>'pfrontend', 'attachmentgroups'=>'attachment'] as $name=>$plugin) {
+            $key='config_'.$name;
+            if (!array_key_exists($key.'_present', $input)) continue;
+            if ($input[$key.'_present']!=='1') throw new DomainException('Invalid group selection marker.');
+            if ($plugin!==null && !uddeIMcheckVersionPlugin($plugin)) continue;
+            $submitted=$input[$key]??[];
+            if (!is_array($submitted) || count($submitted)>count($known)) throw new DomainException('Invalid group selection.');
+            $selected=[];
+            foreach ($submitted as $id) {
+                if (!is_string($id) || !in_array($id,$known,true) || in_array($id,$selected,true)) throw new DomainException('Unknown or duplicate group.');
+                $selected[]=$id;
+            }
+            $old=$active[$name]===''?[]:explode(',',$active[$name]);
+            $visible=array_values(array_intersect($old,$known));
+            if (array_diff($visible,$selected)===[] && array_diff($selected,$visible)===[]) continue;
+            // Do not discard historical IDs which are not offered by the current form.
+            if (array_diff($old,$known)!==[]) throw new DomainException('Historical group IDs require review before editing.');
+            $next[$name]=implode(',',array_intersect($known,$selected));
+        }
+        // Original administrative/special group text fields: preserve omitted and
+        // unchanged historical values; validate only an explicit replacement.
+        foreach (self::GROUP_TEXT_FIELDS as $name) {
+            $key = 'config_'.$name;
+            if (!array_key_exists($key, $input)) continue;
+            $value = $input[$key];
+            if (!is_string($value)) throw new DomainException('Scalar group list required.');
+            if ($value === $active[$name]) continue;
+            if (strlen($value) > 10000) throw new DomainException('Group list too long.');
+            $value = trim($value);
+            if ($value === '') { $next[$name] = ''; continue; }
+            $selected = array_map('trim', explode(',', $value));
+            if (count($selected) !== count(array_unique($selected)) || array_diff($selected, $known)) {
+                throw new DomainException('Unknown or duplicate group.');
+            }
+            $next[$name] = implode(',', $selected);
+        }
+        return $next;
+    }
+
+    public function save(array $input, string $secret): bool
+    {
+        $this->db->transactionStart();
+        try {
+            $raw = $this->db->setQuery('SELECT payload FROM ' . $this->db->quoteName('#__uddeim_config') . ' WHERE id=1 FOR UPDATE')->loadResult();
+            if (!is_string($raw)) throw new DomainException('Active configuration missing.');
+            $active = $this->reader->validate(json_decode($raw, true, 512, JSON_THROW_ON_ERROR));
+            $stamp = $input['settings_stamp'] ?? null;
+            if (!is_string($stamp) || !hash_equals($this->reader->formStamp($active, $secret), $stamp)) {
+                throw new StaleConfigFormException('Settings form is no longer current.');
+            }
+            require_once __DIR__.'/ConfigContextPolicy.php';
+            $next = ConfigContextPolicy::apply($active, self::changes($active, $input), $input);
+            $known=$this->db->setQuery('SELECT id FROM #__usergroups ORDER BY id')->loadColumn();
+            $next = $this->reader->validate(self::groupChanges($active,$next,$input,$known));
+            if ($next !== $active) {
+                $payload = json_encode($next, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+                $q = $this->db->getQuery(true)->update($this->db->quoteName('#__uddeim_config'))
+                    ->set($this->db->quoteName('payload') . ' = :payload')->where($this->db->quoteName('id') . ' = 1')
+                    ->bind(':payload', $payload);
+                $this->db->setQuery($q)->execute();
+            }
+            $this->db->transactionCommit();
+            return $active['allowarchive']===1 && $next['allowarchive']===0;
+        } catch (Throwable $e) {
+            $this->db->transactionRollback();
+            throw $e;
+        }
+    }
+}
