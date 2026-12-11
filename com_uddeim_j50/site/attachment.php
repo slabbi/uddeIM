@@ -102,9 +102,6 @@ function uddeIMhandleAttachments(&$uploadfile_temppathname, &$uploadfile_origina
 					$uploadfile_temppathname[$key] = $uploaddir.'/'.$filename.'_'.$id.'.'.$ext;
 				}
 
-                echo $name.' '.$temp['dirname'].' '.$filename.' '.$$ext;
-
-
 				if (!move_uploaded_file($tmp_name, $uploadfile_temppathname[$key])) {
 					if (file_exists($uploadfile_temppathname[$key]))
 						unlink($uploadfile_temppathname[$key]);
