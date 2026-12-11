@@ -287,7 +287,7 @@ function uddeIMshowOutmessage($myself, $item_id, $messageid, $isforward, $cryptp
 		$toname = uddeIMevaluateUsername($displaymessage->toname, $displaymessage->toid, $displaymessage->publicname);
 
 		// CRYPT
-		$cm = uddeIMgetMessage($displaymessage->message, $cryptpass, $displaymessage->cryptmode, $displaymessage->crypthash, $config->cryptkey);
+		$cm = uddeIMgetMessage($displaymessage->message, $cryptpass, $displaymessage->cryptmode, $displaymessage->crypthash, $config->cryptkey, $decryptSuccess);
 
 		// echo str_replace("&amp;#", "&#", nl2br(htmlspecialchars(stripslashes($cm), ENT_QUOTES, $config->charset)));
 		$dmessage = nl2br(htmlspecialchars(stripslashes($cm ?? ''), ENT_QUOTES, $config->charset));
@@ -301,7 +301,7 @@ function uddeIMshowOutmessage($myself, $item_id, $messageid, $isforward, $cryptp
 			$dmessage=uddeIMsmile_replace($dmessage, $config);
 		$bodystring=$dmessage;
 		
-		$replytomessage = uddeIMreplySuggestion($cm, $displaymessage, "", $toname, $isforward, "outbox", $config);
+		$replytomessage = $decryptSuccess ? uddeIMreplySuggestion($cm, $displaymessage, "", $toname, $isforward, "outbox", $config) : "";
 		// We used an placeholder above to insert the "reply suggestion" for the "mailto:" link
 		$urlbody = rawurlencode($replytomessage);
 
