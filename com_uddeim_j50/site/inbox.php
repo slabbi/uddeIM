@@ -363,7 +363,7 @@ function uddeIMshowMessage($myself, $item_id, $messageid, $isforward, $cryptpass
 			$personalsys = 1;
 
 		// CRYPT
-		$cm = uddeIMgetMessage($displaymessage->message, $cryptpass, $displaymessage->cryptmode, $displaymessage->crypthash, $config->cryptkey);
+		$cm = uddeIMgetMessage($displaymessage->message, $cryptpass, $displaymessage->cryptmode, $displaymessage->crypthash, $config->cryptkey, $decryptSuccess);
 
 		$dmessage = nl2br(htmlspecialchars(stripslashes($cm ?? ''), ENT_QUOTES, $config->charset));
 		$dmessage = str_replace("&amp;#", "&#", $dmessage);		// unicode workaround
@@ -566,8 +566,8 @@ function uddeIMshowMessage($myself, $item_id, $messageid, $isforward, $cryptpass
 			$disablereply = 1;					// ...no reply to copy2me messages
 	}
 
-	// read flag set to true, but only when its a forward
-	if (!$isforward)
+	// Mark as read only after successful decryption and display, not when forwarding.
+	if (!$isforward && $decryptSuccess)
 		uddeIMupdateToread($myself, $displaymessage->id, 1);
 
 	if ($config->inboxlimit) {				// there is a limit for inbox + archive
