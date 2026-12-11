@@ -13,11 +13,32 @@
 var uddeimW3CDOM = (document.createElement && document.getElementsByTagName);
 
 function textCount(field,counterfield,max) {
-	if (field.value.length > max) // if too long...trim it!
-		field.value = field.value.substring(0, max);
-	else
-	counterfield.value = max - field.value.length;
+	const points = Array.from(field.value);
+	if (points.length > max)
+		field.value = points.slice(0, max).join('');
+	counterfield.value = max - Math.min(points.length, max);
 }
+
+// Initialize the counter for existing reply or validation text without truncating it.
+function uddeIMInitializeTextCounter() {
+	const form = document.forms.sendeform;
+	if (form && form.elements.pmessage && form.elements.characterstyped) {
+		const counter = form.elements.characterstyped;
+		counter.value = Math.max(0, Number(counter.defaultValue) - Array.from(form.elements.pmessage.value).length);
+	}
+}
+if (document.readyState === 'loading')
+	document.addEventListener('DOMContentLoaded', uddeIMInitializeTextCounter);
+else
+	uddeIMInitializeTextCounter();
+window.addEventListener('pageshow', uddeIMInitializeTextCounter);
+
+// Recount after an IME composition is committed, even if no final key event follows.
+document.addEventListener('compositionend', function(event) {
+	const field = event.target;
+	if (field.name === 'pmessage' && field.form && field.form.name === 'sendeform' && field.form.elements.characterstyped)
+		field.dispatchEvent(new Event('input', {bubbles: true}));
+});
 function wiglwogl(uddeElement) { 
 	uddeForm = uddeElement.form; 
 	uddeElement = uddeForm.elements[uddeElement.name]; 
