@@ -540,7 +540,7 @@ function uddeIMdeleteMessageOutbox($myself, $messageid, $limit, $limitstart, $it
 
 function uddeIMdeleteOutbox($myself, $item_id, $arcmes, $limit, $limitstart, $config) {
 
-	if (empty($arcmes)) {
+	if (!is_array($arcmes) || empty($arcmes)) {
 		echo _UDDEIM_NOMSGSELECTED."<br /><a href='javascript:history.go(-1)'>"._UDDEIM_BACK."</a>";
 		return;
 	}
