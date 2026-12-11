@@ -377,7 +377,7 @@ function uddeIMshowMessage($myself, $item_id, $messageid, $isforward, $cryptpass
 		$bodystring = $dmessage;			// converted message for email body
 
 		$replytomessage = "";
-		if ($config->replytext)
+		if ($config->replytext && $decryptSuccess)
 			$replytomessage = uddeIMreplySuggestion($cm, $displaymessage, $fromname, "", $isforward, "inbox", $config);
 		// We used an placeholder above to insert the "reply suggestion" for the "mailto:" link
 		$urlbody = rawurlencode($replytomessage);
