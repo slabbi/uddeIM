@@ -131,6 +131,21 @@ function uddeIMgetGID($myself) {
 	return $my_gid;
 }
 
+// Exclude a public recipient if any of their Joomla groups is blocked.
+// Match uddeIMgetGID(): Guest (9) is treated as Public (1).
+function uddeIMpublicGroupExclusion($groups) {
+	$ids = array_filter(explode(',', $groups ?? ''), static function ($id) {
+		return ctype_digit($id) && (int)$id > 0 && (string)(int)$id === $id;
+	});
+	if (!$ids)
+		return '';
+
+	return " AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS um"
+		." INNER JOIN `#__usergroups` AS g ON g.id=um.group_id"
+		." WHERE um.user_id=a.id AND (CASE WHEN g.id IN (1,9) THEN 1 ELSE g.id END) IN ("
+		.implode(',', $ids).")) ";
+}
+
 function uddeIMgetNameFromUsername($username, $config) {
 	$database = uddeIMgetDatabase();
 	$sql="SELECT ".($config->realnames ? "name" : "username")." FROM `#__users` WHERE username = " . $database->Quote( $username );		// username only is correct here

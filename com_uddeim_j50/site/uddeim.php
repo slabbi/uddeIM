@@ -2748,7 +2748,7 @@ function uddeIMcompleteUserName($myself, $config){
 
 				$hide2 = "";
 				if ($config->pubblockgroups)
-					$hide2 = " AND a.gid NOT IN (".uddeIMquoteSmart($config->pubblockgroups).")";
+					$hide2 = uddeIMpublicGroupExclusion($config->pubblockgroups);
 
                 $query = sprintf( 'SELECT a.%1$s AS displayname FROM `#__users` AS a, `#__uddeim_emn` AS b
                                    WHERE a.id=b.userid AND b.public=1 AND a.block=0'.$hide.$hide2.' ORDER BY a.%1$s'   // no limit to get full list
