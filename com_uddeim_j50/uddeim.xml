@@ -86,6 +86,7 @@
 			<filename>ConfigFieldPolicy.json</filename>
 			<filename>ConfigInstallState.php</filename>
 			<filename>ConfigInstallStorage.php</filename>
+			<filename>UnicodeSchemaMigration.php</filename>
 			<filename>ConfigLiteralImport.php</filename>
 			<filename>DatabaseConfigMaintenance.php</filename>
 			<filename>DatabaseConfigReader.php</filename>

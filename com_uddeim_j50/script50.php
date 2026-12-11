@@ -58,7 +58,26 @@ class com_uddeimInstallerScript extends \stdClass
         catch (\ParseError $e) { return false; }
     }
 
+    // Existing supported schemas can be upgraded online; conversion is explicit maintenance.
+    private function inspectUnicodeUpgrade(): bool {
+        try {
+            $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+            UddeimUnicodeSchemaMigration::inspect($db);
+            return true;
+        } catch (\Throwable $e) { return $this->refuse('COM_UDDEIM_UNICODE_REVIEW'); }
+    }
+
+    private function verifyUnicodeReady(): bool {
+        try {
+            $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+            $plan = UddeimUnicodeSchemaMigration::inspect($db);
+            if (!$plan || $this->configMode !== 'fresh') return true;
+        } catch (\Throwable $e) { /* Do not display database details. */ }
+        return $this->refuse('COM_UDDEIM_UNICODE_REVIEW');
+    }
+
     function install($parent) {
+        if (!$this->verifyUnicodeReady()) return false;
         try {
             if ($this->configMode === 'retained') {
                 $this->storage()->upgradePublished();
@@ -76,6 +95,7 @@ class com_uddeimInstallerScript extends \stdClass
     }
 
     function update($parent) {
+        if (!$this->verifyUnicodeReady()) return false;
         try {
             $storage = $this->storage();
             if ($this->configMode === 'migration') {
@@ -100,7 +120,7 @@ class com_uddeimInstallerScript extends \stdClass
         }
         try {
             $source = $parent->getParent()->getPath('source') . '/admin/';
-            foreach (['ConfigDefaults','DatabaseConfigReader','ConfigInstallState','ConfigLiteralImport','ConfigInstallStorage'] as $name) require_once $source.$name.'.php';
+            foreach (['ConfigDefaults','DatabaseConfigReader','ConfigInstallState','ConfigLiteralImport','ConfigInstallStorage','UnicodeSchemaMigration'] as $name) require_once $source.$name.'.php';
             $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
             $state = ConfigInstallState::inspect($db)['state'];
             $file = JPATH_ADMINISTRATOR.'/components/com_uddeim/config.class.php';
@@ -108,6 +128,8 @@ class com_uddeimInstallerScript extends \stdClass
                 foreach ($db->getTableList() as $table) {
                     if ($table === $db->getPrefix().'uddeim' || str_starts_with($table, $db->getPrefix().'uddeim_')) return $this->refuse();
                 }
+                try { UddeimUnicodeSchemaMigration::assertConnection($db); }
+                catch (\Throwable $e) { return $this->refuse('COM_UDDEIM_UNICODE_REVIEW'); }
                 $this->configMode = 'fresh';
                 return true;
             }
@@ -120,6 +142,7 @@ class com_uddeimInstallerScript extends \stdClass
                 $registered = $db->setQuery('SELECT COUNT(*) FROM #__extensions WHERE type='.$db->quote('component').' AND element='.$db->quote('com_uddeim'))->loadResult();
                 if ((int)$registered !== 0) return $this->refuse();
                 $this->storage()->validatePublished(true);
+                if (!$this->inspectUnicodeUpgrade()) return false;
                 $this->configMode = 'retained';
                 return true;
             }
@@ -130,6 +153,7 @@ class com_uddeimInstallerScript extends \stdClass
                     return $this->refuse('COM_UDDEIM_CONFIG_INSTALL_CONFLICT');
                 }
                 $this->storage()->validatePublished(true);
+                if (!$this->inspectUnicodeUpgrade()) return false;
                 $this->configMode = 'update';
                 return true;
             }
@@ -141,6 +165,14 @@ class com_uddeimInstallerScript extends \stdClass
             // Stage and verify the full active settings and historical backup BEFORE file copy.
             // On interruption the stages remain; do not silently select a recovery file or reset.
             $storage = $this->storage();
+            if ($state === 'hold_staging') {
+                $storage->reviewStagedMigration($this->configValues);
+            } else {
+                // Validate a legacy configuration backup before any Unicode DDL.
+                $rows = $db->setQuery('SELECT varname,value FROM #__uddeim_config ORDER BY varname')->loadAssocList('varname','value');
+                if ($rows !== []) $reader->importLegacy($rows);
+            }
+            if (!$this->inspectUnicodeUpgrade()) return false;
             if ($state === 'legacy_shape') {
                 $storage->stage('migration', $this->configValues);
             }
@@ -164,6 +196,10 @@ class com_uddeimInstallerScript extends \stdClass
                 default => throw new \DomainException('Unknown configuration installation mode.'),
             };
             echo '<p>' . Text::_($message) . '</p>';
+            $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+            if (UddeimUnicodeSchemaMigration::inspect($db)) {
+                Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_UNICODE_PENDING'), 'warning');
+            }
             return true;
         } catch (\Throwable $e) { return $this->refuse(); }
     }
@@ -538,16 +574,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	// Now write a welcome message to the Admin
 	$userid = uddeIMgetUserID();
 	if ($userid) {
-		if ($config->languagecharset) {			// UTF-8 fix, not tested so far
-			$sql = "SET NAMES utf8;";
-			$database->setQuery($sql);
-			try {
-				$isok = $database->execute();
-			} catch(Exception $e) {
-				$isok = false;
-			}
-		}
-
 		$rightnow = uddetime($config->timezone);
 		$welcome_time = $rightnow;
 		$welcome_user = "uddeIM";

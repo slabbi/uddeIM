@@ -131,6 +131,54 @@ if (uddeIMcheckJversion()>=5) {
 }
 
 
+// Unicode database maintenance: inspection on GET, confirmed conversion on POST only.
+if ($task === 'unicodemaintenance') {
+    $app = Factory::getApplication();
+    $method = $_SERVER['REQUEST_METHOD'] ?? '';
+    if ($option !== 'com_uddeim' || $act !== '' || !$app->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+        $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+        return;
+    }
+    require_once __DIR__.'/UnicodeSchemaMigration.php';
+    $url = uddeIMredirectIndex().'?option=com_uddeim&task=settings';
+    $escape = static fn($key) => htmlspecialchars(Text::_($key), ENT_QUOTES, 'UTF-8');
+    $db = uddeIMgetDatabase();
+    if ($method === 'GET' && $_POST === []) {
+        echo '<h2>'.$escape('COM_UDDEIM_UNICODE_TITLE').'</h2>';
+        try {
+            $plan = UddeimUnicodeSchemaMigration::inspect($db);
+            echo '<p>'.$escape($plan ? 'COM_UDDEIM_UNICODE_PENDING' : 'COM_UDDEIM_UNICODE_READY').'</p>';
+            if ($plan) {
+                echo '<p>'.$escape('COM_UDDEIM_UNICODE_EFFECT').'</p>';
+                echo '<p>'.htmlspecialchars(Text::sprintf('COM_UDDEIM_UNICODE_TABLES', count($plan)), ENT_QUOTES, 'UTF-8').'</p>';
+                echo '<p class="alert alert-warning">'.$escape('COM_UDDEIM_UNICODE_ONLINE').'</p>';
+                echo '<form method="post" action="'.htmlspecialchars(uddeIMredirectIndex(), ENT_QUOTES, 'UTF-8').'">';
+                echo '<input type="hidden" name="option" value="com_uddeim"><input type="hidden" name="task" value="unicodemaintenance">';
+                echo \Joomla\CMS\HTML\HTMLHelper::_('form.token');
+                echo '<button type="submit" name="confirm_unicode" value="1" class="btn btn-primary me-2">'.$escape('COM_UDDEIM_UNICODE_CONVERT').'</button></form>';
+            }
+        } catch (\Throwable $e) {
+            echo '<p class="alert alert-warning">'.$escape('COM_UDDEIM_UNICODE_REVIEW').'</p>';
+        }
+        return;
+    }
+    if ($method !== 'POST' || ($_POST['confirm_unicode'] ?? '') !== '1' || !\Joomla\CMS\Session\Session::checkToken('post')) {
+        $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+        return;
+    }
+    try {
+        if (UddeimUnicodeSchemaMigration::migrateOnline($db)) {
+            $app->enqueueMessage(Text::_('COM_UDDEIM_UNICODE_READY'), 'message');
+        } else {
+            $app->enqueueMessage(Text::_('COM_UDDEIM_UNICODE_BUSY'), 'warning');
+        }
+    } catch (\Throwable $e) {
+        $app->enqueueMessage(Text::_('COM_UDDEIM_UNICODE_STOPPED'), 'warning');
+    }
+    $app->redirect($url);
+    return;
+}
+
 // Manual configuration snapshots; no message or file backup.
 if ($task === 'settings' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['backup_action'])) {
     if (!\Joomla\CMS\Session\Session::checkToken('post') || !Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim')) {
@@ -1193,7 +1241,12 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathtouser, $uddeimversion, $config, $storedContext) {
 	global $oldsetting_longwaitingemail,$configversion,$versionstring;
 
-	$database = uddeIMgetDatabase();
+    $database = uddeIMgetDatabase();
+    require_once __DIR__.'/UnicodeSchemaMigration.php';
+    $unicodeCount = null;
+    try { $unicodeCount = count(UddeimUnicodeSchemaMigration::inspect($database)); }
+    catch (\Throwable $e) { /* Keep settings accessible; no database details. */ }
+    $unicodeStatus = $unicodeCount === null ? 'COM_UDDEIM_UNICODE_REVIEW' : ($unicodeCount ? 'COM_UDDEIM_UNICODE_PENDING' : 'COM_UDDEIM_UNICODE_READY');
 
 	// Check for Attachment plugin
 	$plugin_attachment = 0;
@@ -1279,6 +1332,17 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
     <td width="100%" colspan="3">
             <?php
         echo '<p>'.Text::_('COM_UDDEIM_CONFIG_STORAGE_DATABASE').'</p>';
+        if ($unicodeCount > 0) {
+            echo '<div class="border rounded p-3 mb-3 text-start" role="status">';
+            echo '<p class="fw-bold mb-2">'.htmlspecialchars(Text::_('COM_UDDEIM_UNICODE_NOTICE'), ENT_QUOTES, 'UTF-8').'</p>';
+            foreach (['COM_UDDEIM_UNICODE_PENDING', 'COM_UDDEIM_UNICODE_EFFECT', 'COM_UDDEIM_UNICODE_ONLINE'] as $unicodeText) {
+                echo '<p class="mb-2">'.htmlspecialchars(Text::_($unicodeText), ENT_QUOTES, 'UTF-8').'</p>';
+            }
+            echo '<p class="small mb-2">'.htmlspecialchars(Text::sprintf('COM_UDDEIM_UNICODE_TABLES', $unicodeCount), ENT_QUOTES, 'UTF-8').'</p>';
+            echo '<div class="d-flex justify-content-end"><a class="btn btn-primary text-decoration-none" href="'.htmlspecialchars(uddeIMredirectIndex().'?option=com_uddeim&task=unicodemaintenance', ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars(Text::_('COM_UDDEIM_UNICODE_CONVERT'), ENT_QUOTES, 'UTF-8').'</a></div></div>';
+        } elseif ($unicodeCount === null) {
+            echo '<p class="alert alert-warning">'.htmlspecialchars(Text::_($unicodeStatus), ENT_QUOTES, 'UTF-8').'</p>';
+        }
 
 		$ret = uddeIMcheckForValidDB($option, $task, $uddeimversion, $config);
 		if (!$ret)
@@ -2122,7 +2186,15 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 
 	$tabs->startTab(_UDDEADM_MAINTENANCE,"maintenance-tab");
 ?>
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim" id="adminForm">
+        <table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim" id="adminForm">
+            <tr align="center" valign="middle">
+                <td align="left" valign="top"><strong><?php echo htmlspecialchars(Text::_('COM_UDDEIM_UNICODE_TITLE'), ENT_QUOTES, 'UTF-8'); ?></strong></td>
+                <td align="left" valign="top">
+                    <p class="<?php echo $unicodeCount === 0 ? 'text-success' : 'text-warning'; ?>"><?php echo htmlspecialchars(Text::_($unicodeStatus), ENT_QUOTES, 'UTF-8'); ?></p>
+                    <?php if ($unicodeCount > 0) echo '<p>'.htmlspecialchars(Text::sprintf('COM_UDDEIM_UNICODE_TABLES', $unicodeCount), ENT_QUOTES, 'UTF-8').'</p>'; ?>
+                </td>
+                <td align="left" valign="top" width="40%"><?php echo htmlspecialchars(Text::_('COM_UDDEIM_UNICODE_HELP'), ENT_QUOTES, 'UTF-8'); ?></td>
+            </tr>
 			<tr align="center" valign="middle">
 				<td align="left" valign="top">
 					<strong><?php echo _UDDEADM_MAINTENANCE_HEAD; ?></strong>
