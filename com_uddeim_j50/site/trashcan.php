@@ -234,11 +234,14 @@ function uddeIMrestoreMessage($myself, $messageid, $limit, $limitstart, $item_id
 		return;
 	}
 
+	$isarchived = uddeIMgetArchivedFromTrashedMessage($myself, $messageid);
+	// With archiving enabled, only recipient-side restores can consume archive quota.
+	$checkquota = !$config->allowarchive || (uddeIMgetTotrash($myself, $messageid) && ($isarchived || $config->inboxlimit));
 	$total = uddeIMgetArchiveCount($myself);
 	if ($config->inboxlimit && $config->allowarchive) {		// inbox + archive
 		$total = uddeIMgetInboxArchiveCount($myself);
 	}
-	if ($total >= $config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
+	if ($checkquota && $total >= $config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
 //		echo "<p>"._UDDEIM_ARC_SAVED_1.$total._UDDEIM_ARC_SAVED_2."</p>\n";
 //		echo "<p>"._UDDEIM_ARC_SAVED_3."</p>\n";
 		$mosmsg = _UDDEIM_LIMITREACHED;
@@ -247,7 +250,6 @@ function uddeIMrestoreMessage($myself, $messageid, $limit, $limitstart, $item_id
 
 	// WAS: check if the deleted message was in the archive,  but the archive in not longer enabled, so deny access to the message
 	// NOW: check if the deleted message was in the archive,  but the archive in not longer enabled, so unarchive message
-	$isarchived = uddeIMgetArchivedFromTrashedMessage($myself, $messageid);
 	if(!$config->allowarchive && $isarchived) {
 		uddeIMupdateArchived($messageid, 0);
 	}
