@@ -36,31 +36,33 @@ define('OSSL_AES_256_CTR' , 'AES-256-CTR');   // easy method
 define('CRYPT_HASH_MD5' , 'md5');
 define('CRYPT_HASH_SHA1', 'sha1');
 
-function uddeIMgetMessage($message, $cryptpass, $cryptmode, $crypthash, $cryptkey) {
+function uddeIMgetMessage($message, $cryptpass, $cryptmode, $crypthash, $cryptkey, &$success = null) {
+	$success = false;
 	$ret = "";
 	if ($cryptmode==1) {
-		if ($crypthash && md5($cryptkey)!=$crypthash)
+		if (!strlen($cryptkey ?? '') || ($crypthash && !hash_equals((string)$crypthash, md5($cryptkey))))
 			$ret = _UDDEIM_WRONGPW;
 		else
-			$ret = uddeIMdecrypt($message, $cryptkey, CRYPT_MODE_BASE64);
+			$ret = uddeIMdecrypt($message, $cryptkey, CRYPT_MODE_BASE64, $success);
 	} elseif ($cryptmode==2 && !strlen($cryptpass ?? '')) {
 		$ret = _UDDEIM_PASSWORDREQ;
 	} elseif ($cryptmode==2 && strlen($cryptpass)) {
-		if (md5($cryptpass)==$crypthash)
-			$ret = uddeIMdecrypt($message, $cryptpass, CRYPT_MODE_BASE64);
+		if (hash_equals((string)$crypthash, md5($cryptpass)))
+			$ret = uddeIMdecrypt($message, $cryptpass, CRYPT_MODE_BASE64, $success);
 		else
 			$ret = _UDDEIM_WRONGPASS;
 	} elseif ($cryptmode==3) {
-		$ret = uddeIMdecrypt($message, "", CRYPT_MODE_STOREBASE64);
+		$ret = uddeIMdecrypt($message, "", CRYPT_MODE_STOREBASE64, $success);
 	} elseif ($cryptmode==4 && !strlen($cryptpass ?? '')) {
 		$ret = _UDDEIM_PASSWORDREQ;
 	} elseif ($cryptmode==4 && strlen($cryptpass)) {
-		if (md5($cryptpass)==$crypthash)
-			$ret = uddeIMdecrypt($message, $cryptpass, CRYPT_MODE_OSSL_AES_256);
+		if (hash_equals((string)$crypthash, md5($cryptpass)))
+			$ret = uddeIMdecrypt($message, $cryptpass, CRYPT_MODE_OSSL_AES_256, $success);
 		else
 			$ret = _UDDEIM_WRONGPASS;
 	} else {
 		$ret = $message;
+		$success = ($cryptmode === 0 || $cryptmode === "0");
 	}
 	return $ret;
 }
@@ -91,7 +93,8 @@ function uddeIMencrypt($data,$key,$mode) {
 		return uddeIMdoEncodeHexadecimal(@$encrypt);
 }
 
-function uddeIMdecrypt($crypt,$key,$mode) {
+function uddeIMdecrypt($crypt,$key,$mode, &$success = null) {
+	$success = false;
 
 	$mode2 = $mode & 0x0f;
 	if ($mode2 == CRYPT_MODE_HEXADECIMAL)
@@ -100,14 +103,16 @@ function uddeIMdecrypt($crypt,$key,$mode) {
 		$crypt = (string)base64_decode($crypt);
 	
 	if ($mode>=0 && $mode<16) {
+		$success = true;
 		for ($i=0;$i<strlen($crypt);$i++)
 			@$data .= $crypt[$i] ^ $key[$i % strlen($key)];
 	}
 	elseif ($mode>=16 && $mode<32) {
 		@$data = $crypt;
+		$success = true;
 	}
     elseif ($mode>=32 && $mode<48) {
-		@$data = uddeIMdoDecrypt_OSSL($crypt, $key, OSSL_AES_256_CBC);
+		@$data = uddeIMdoDecrypt_OSSL($crypt, $key, OSSL_AES_256_CBC, $success);
 	}
 	return @$data;
 }
@@ -143,7 +148,7 @@ function uddeIMdoEncrypt_OSSL(string $data, string $key, string $method): string
     return $encrypted;
 }
 
-function uddeIMdoDecrypt_OSSL(string $data, string $key, string $method): string
+function uddeIMdoDecrypt_OSSL(string $data, string $key, string $method, &$success = null): string
 {
     $data = base64_decode($data);
     $ivsize = openssl_cipher_iv_length($method);
@@ -151,6 +156,6 @@ function uddeIMdoDecrypt_OSSL(string $data, string $key, string $method): string
     $iv = substr($data, 0, $ivsize);
 
     $data = openssl_decrypt(substr($data, $ivsize), $method, $key256, OPENSSL_RAW_DATA, $iv);
-    //return openssl_error_string();
+    $success = ($data !== false);
     return $data;
 }
