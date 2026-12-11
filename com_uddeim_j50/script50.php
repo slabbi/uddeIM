@@ -27,57 +27,147 @@ class com_uddeimInstallerScript extends \stdClass
 {
     public $release;
     public $minimum_joomla_release;
+    private string $configMode = '';
+    private array $configValues = [];
+
+    private string $stageDigest = '';
+
+    private function storage(): ConfigInstallStorage {
+        $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+        return new ConfigInstallStorage($db, new DatabaseConfigReader($db, new UddeimConfigDefaults()));
+    }
+
+    private function refuse(string $message = 'COM_UDDEIM_CONFIG_INSTALL_STOPPED'): bool {
+        Factory::getApplication()->enqueueMessage(Text::_($message), 'warning');
+        return false;
+    }
+
+    // A typed table alone does not prove that the installed component uses it.
+    // Compare the installed entry point with the supported database reader syntax,
+    // not the entire package or a particular release hash. Never execute either file.
+    private function isDatabaseEntryPoint(string $file, string $expected): bool {
+        if (!is_file($file) || is_link($file) || !is_readable($file) || filesize($file) > 1048576) return false;
+        $actual = file_get_contents($file);
+        $reference = file_get_contents($expected);
+        if (!is_string($actual) || !is_string($reference)) return false;
+        $syntax = static function (string $code): array {
+            $tokens = array_values(array_filter(token_get_all($code, TOKEN_PARSE), static fn($t) => !is_array($t) || !in_array($t[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)));
+            return array_map(static fn($t) => is_array($t) ? [$t[0], $t[0] === T_OPEN_TAG ? trim($t[1]) : $t[1]] : $t, $tokens);
+        };
+        try { return $syntax($actual) === $syntax($reference); }
+        catch (\ParseError $e) { return false; }
+    }
 
     function install($parent) {
-        echo '<p>' . Text::_('COM_UDDEIM_INSTALL_TEXT') . '</p>';
-		uddeIM_com_install();
+        try {
+            if ($this->configMode === 'retained') {
+                $this->storage()->upgradePublished();
+            } elseif ($this->configMode === 'fresh') {
+                uddeIM_com_install($this->storage());
+            } else return $this->refuse();
+            return true;
+        } catch (\Throwable $e) { return $this->refuse(); }
     }
- 
+
     function uninstall($parent) {
         echo '<p>' . Text::_('COM_UDDEIM_UNINSTALL_TEXT') . '</p>';
+        // Match the existing uninstall policy: do not drop uddeIM data tables.
+        return true;
     }
- 
+
     function update($parent) {
-        echo '<p>' . Text::_('COM_UDDEIM_UPDATE_TEXT') . '</p>';
+        try {
+            $storage = $this->storage();
+            if ($this->configMode === 'migration') {
+                // The old settings were already stored before Joomla replaced any files.
+                $storage->resumeStagedMigration($this->configValues, $this->stageDigest);
+            } elseif ($this->configMode === 'update') {
+                $storage->upgradePublished();
+            } else return $this->refuse();
+            return true;
+        } catch (\Throwable $e) { return $this->refuse(); }
     }
- 
+
     function preflight($type, $parent) {
-        // $type is the type of change (install, update or discover_install)
-        echo '<p>' . Text::_('COM_UDDEIM_PREFLIGHT_' . $type . '_TEXT') . '</p>';
-
+        // Uninstall must not depend on a working configuration reader.
+        if ($type === 'uninstall') return true;
         $ver = new Version();
-		// Installing component manifest file version
-		$this->release = $parent->getManifest()->version;
- 		// Manifest file minimum Joomla version
-		$this->minimum_joomla_release = $parent->getManifest()->attributes()->version;
-
-        if ( version_compare( $ver->getShortVersion(), $this->minimum_joomla_release, 'lt' ) ) {
+        $this->release = $parent->getManifest()->version;
+        $this->minimum_joomla_release = $parent->getManifest()->attributes()->version;
+        if (version_compare($ver->getShortVersion(), $this->minimum_joomla_release, 'lt')) {
             Factory::getApplication()->enqueueMessage('Cannot install uddeIM in a Joomla release prior to '.$this->minimum_joomla_release, 'warning');
             return false;
         }
-
-        if ( $type=='update' ) {
-        //save old config
-        copy(JPATH_SITE.'/administrator/components/com_uddeim/config.class.php',JPATH_SITE.'/administrator/components/com_uddeim/config.class_bak.php');
-            $oldRelease = $this->getParam('version');
-            $rel = $oldRelease . ' to ' . $this->release;
-            if ( version_compare( $this->release, $oldRelease, 'lt' ) ) {		// lt/le
-                Factory::getApplication()->enqueueMessage('Cannot upgrade ' . $rel, 'warning');
-                return false;
+        try {
+            $source = $parent->getParent()->getPath('source') . '/admin/';
+            foreach (['ConfigDefaults','DatabaseConfigReader','ConfigInstallState','ConfigLiteralImport','ConfigInstallStorage'] as $name) require_once $source.$name.'.php';
+            $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+            $state = ConfigInstallState::inspect($db)['state'];
+            $file = JPATH_ADMINISTRATOR.'/components/com_uddeim/config.class.php';
+            if ($type === 'install' && $state === 'empty_schema' && !file_exists($file)) {
+                foreach ($db->getTableList() as $table) {
+                    if ($table === $db->getPrefix().'uddeim' || str_starts_with($table, $db->getPrefix().'uddeim_')) return $this->refuse();
+                }
+                $this->configMode = 'fresh';
+                return true;
             }
-        }
-	}
- 
-    function postflight($type, $parent) {
-        // $type is the type of change (install, update or discover_install)
-        echo '<p>' . Text::_('COM_UDDEIM_POSTFLIGHT_' . $type . '_TEXT') . '</p>';
-        if ( $type=='update' ){
-        echo '<p>' . Text::_('COM_UDDEIM_BAKUP_TEXT') . '</p>';
-        if (function_exists('opcache_reset'))
-         opcache_reset();
-         }
+            if ($type === 'install' && $state === 'database_shape' && !file_exists($file) && !is_link($file)) {
+                // A normal uninstall leaves data behind. Require the complete original data-table set.
+                $tables = $db->getTableList();
+                foreach (['uddeim','uddeim_blocks','uddeim_emn','uddeim_userlists','uddeim_spam','uddeim_attachments'] as $name) {
+                    if (!in_array($db->getPrefix().$name, $tables, true)) return $this->refuse();
+                }
+                $registered = $db->setQuery('SELECT COUNT(*) FROM #__extensions WHERE type='.$db->quote('component').' AND element='.$db->quote('com_uddeim'))->loadResult();
+                if ((int)$registered !== 0) return $this->refuse();
+                $this->storage()->validatePublished(true);
+                $this->configMode = 'retained';
+                return true;
+            }
+            if ($type !== 'update' || version_compare((string)$this->release, (string)$this->getParam('version'), 'lt')) return $this->refuse();
+            if ($state === 'database_shape') {
+                // Refuse ambiguous old-file/new-table combinations before Joomla copies files.
+                if (!$this->isDatabaseEntryPoint($file, $source.'config.class.php')) {
+                    return $this->refuse('COM_UDDEIM_CONFIG_INSTALL_CONFLICT');
+                }
+                $this->storage()->validatePublished(true);
+                $this->configMode = 'update';
+                return true;
+            }
+            if (!in_array($state, ['legacy_shape', 'hold_staging'], true) || !is_file($file) || is_link($file)) return $this->refuse();
+            $raw = file_get_contents($file);
+            if (!is_string($raw)) return $this->refuse();
+            $reader = new DatabaseConfigReader($db, new UddeimConfigDefaults());
+            $this->configValues = ConfigLiteralImport::parse($raw, $reader);
+            // Stage and verify the full active settings and historical backup BEFORE file copy.
+            // On interruption the stages remain; do not silently select a recovery file or reset.
+            $storage = $this->storage();
+            if ($state === 'legacy_shape') {
+                $storage->stage('migration', $this->configValues);
+            }
+            // Retry only when the intact legacy file and complete staged rows agree.
+            // Partial stages or an already replaced config class are refused.
+            $this->stageDigest = $storage->reviewStagedMigration($this->configValues);
+            $this->configMode = 'migration';
+            return true;
+        } catch (\Throwable $e) { return $this->refuse(); }
     }
-	
+
+    function postflight($type, $parent) {
+        if ($type === 'uninstall') return true;
+        try {
+            $this->storage()->validatePublished();
+            if ($type === 'update' && function_exists('opcache_reset')) opcache_reset();
+            $message = match ($this->configMode) {
+                'migration' => 'COM_UDDEIM_CONFIG_INSTALL_MIGRATED',
+                'update', 'retained' => 'COM_UDDEIM_CONFIG_INSTALL_PRESERVED',
+                'fresh' => 'COM_UDDEIM_CONFIG_INSTALL_FRESH',
+                default => throw new \DomainException('Unknown configuration installation mode.'),
+            };
+            echo '<p>' . Text::_($message) . '</p>';
+            return true;
+        } catch (\Throwable $e) { return $this->refuse(); }
+    }
+
 	function getParam( $name ) {
 		$db = Factory::getContainer()->get('DatabaseDriver');
 		$db->setQuery('SELECT manifest_cache FROM `#__extensions` WHERE name = "uddeim"');
@@ -105,7 +195,7 @@ class com_uddeimInstallerScript extends \stdClass
 	}
 }
 
-function uddeIM_com_install() {
+function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$ver = new Version();
 
 	if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
@@ -118,7 +208,7 @@ function uddeIM_com_install() {
 	}
     $adminpath = uddeIMgetPath('absolute_path')."/administrator/components/com_uddeim/";
 
-	require_once($adminpath."config.class.php");
+	// ConfigDefaults was loaded from the validated installer source in preflight.
 	require_once($adminpath."admin.shared.php");
 	require_once($adminpath."admin.includes.php");
 
@@ -129,7 +219,7 @@ function uddeIM_com_install() {
 	$version = uddeIMgetVersion();
 	$pathtoadmin = uddeIMgetPath('admin');
 	$pathtouser  = uddeIMgetPath('user');
-	$config = new uddeimconfigclass();
+	$config = new UddeimConfigDefaults();
 
 	// set initial values
 	$config->cryptkey = 'uddeIMOpensslKey';
@@ -152,8 +242,8 @@ function uddeIM_com_install() {
 	$config->pubblockgroups = '';
 
     $suser = Factory::getApplication()->getIdentity()?->id ?? ''; 
-	$config->hideusers = $suser;
-	$config->pubhideusers = $suser;
+	$config->hideusers = (string)$suser;
+	$config->pubhideusers = (string)$suser;
 	$config->attachmentgroups = '';
 	$config->recaptchaprv = '';
 	$config->recaptchapub = '';
@@ -443,7 +533,7 @@ function uddeIM_com_install() {
 	}
 
 	// Now save these settings
-	uddeIMsaveConfig($pathtoadmin, $config);
+	$storage->prepare('fresh', array_diff_key(get_object_vars($config), array_flip(['version','flags','userid','usergid','cbitemid'])));
 
 	// Now write a welcome message to the Admin
 	$userid = uddeIMgetUserID();

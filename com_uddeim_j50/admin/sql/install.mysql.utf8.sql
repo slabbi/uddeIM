@@ -60,12 +60,6 @@ CREATE TABLE IF NOT EXISTS `#__uddeim_emn` (
   KEY `userid` (`userid`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
-CREATE TABLE IF NOT EXISTS `#__uddeim_config` (
-  `varname` tinytext NOT NULL,
-  `value` tinytext NOT NULL,
-  PRIMARY KEY  (`varname`(30))
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
-
 CREATE TABLE IF NOT EXISTS `#__uddeim_userlists` (
    `id` int(11) NOT NULL auto_increment,
    `userid` int(11) NOT NULL default '0',
