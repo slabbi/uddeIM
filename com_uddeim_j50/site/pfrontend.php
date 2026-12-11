@@ -822,7 +822,7 @@ function uddeIMdrawPublicWriteform($item_id, $backto, $fromname, $fromemail, $re
 
 	if($config->showtextcounter && $config->maxlength) {
 		$uc = ($config->showtextcounter) ? "textCount(document.sendeform.pmessage,document.sendeform.characterstyped,".$config->maxlength.");" : "";
-		echo "<textarea name='pmessage' ".$errorstyle."class='inputbox' rows='".(int)$config->rows."' cols='".(int)$config->cols."' onkeydown='".$uc."' onkeyup='".$uc."'>".$pmessage."</textarea>";
+		echo "<textarea name='pmessage' ".$errorstyle."class='inputbox' rows='".(int)$config->rows."' cols='".(int)$config->cols."' oninput='if (!event.isComposing) { ".$uc." }' onkeyup='if (!event.isComposing) { ".$uc." }'>".$pmessage."</textarea>";
 		echo "<div class='uddeim-textcounter'>";
 		echo "<input style='background-color: lightgray;' readonly='readonly' type='text' name='characterstyped' size='4' maxlength='4' value='".$config->maxlength."' /> "._UDDEIM_CHARSLEFT;
 		echo "</div>";
