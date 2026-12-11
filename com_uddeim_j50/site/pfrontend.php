@@ -298,12 +298,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 	$savetoid   = $to_id;
 	$savefromid = 0;			// This is '0' in public frontend
 
-	// CRYPT
-	if ($config->cryptmode>=1) {	// because of encoding do not use slashes
-		$savemessage=strip_tags($pmessage);
-	} else {
-		$savemessage=addslashes(strip_tags($pmessage));   // original 0.6+
-	}
+	$savemessage=strip_tags($pmessage);
 
 	// strip bbcodes
 	if (!$config->allowbb) {
@@ -312,7 +307,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 
 	// set message max length
 	if ($config->maxlength>0) { // because if 0 do not use any maxlength
-		$savemessage=substr($savemessage, 0, $config->maxlength);
+		$savemessage=uddeIM_utf8_substr($config->languagecharset, $savemessage, 0, $config->maxlength);
 	}
 
 	$fromname=addslashes(strip_tags($fromname));
@@ -332,7 +327,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 		$cm = uddeIMencrypt($savemessage,"",CRYPT_MODE_STOREBASE64);
 		$sql="INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode) VALUES (".(int)$delayed.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$savetoid.", '".$cm."', ".$savedatum.",1,".$savedatum.",3)";
 	} else {
-		$sql="INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox) VALUES (".(int)$delayed.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$savetoid.", '".$savemessage."', ".$savedatum.",1,".$savedatum.")";
+		$sql="INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox) VALUES (".(int)$delayed.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$savetoid.", ".$database->quote($savemessage).", ".$savedatum.",1,".$savedatum.")";
 	}
 	$database->setQuery($sql);
 	if (!$database->execute()) {
@@ -396,7 +391,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 				$cm = uddeIMencrypt($savemessagecopy,$thepass,$cipher);
 				$sql  = "INSERT INTO `#__uddeim` (fromid, toid, message, datum, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",".$themode.",'".md5($thepass)."')";
 			} else {
-				$sql  = "INSERT INTO `#__uddeim` (fromid, toid, message, datum) VALUES (".(int)$savefromid.", ".(int)$autoforwardid.", '".$savemessage."', ".$savedatum.")";
+				$sql  = "INSERT INTO `#__uddeim` (fromid, toid, message, datum) VALUES (".(int)$savefromid.", ".(int)$autoforwardid.", ".$database->quote($savemessage).", ".$savedatum.")";
 			}
 			$database->setQuery($sql);
 			if (!$database->execute()) {
@@ -456,11 +451,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 	// is the receiver currently online?
 	$currentlyonline = uddeIMisOnline($savetoid);
 
-	if ($config->cryptmode>=1) {
-		$email=stripslashes($savemessage);
-	} else {
-		$email=stripslashes(stripslashes($savemessage));	// without encoding remove the safety slashes
-	}
+	$email=$savemessage;
 
 	if($config->allowemailnotify==1) {
 		$ison = uddeIMgetEMNstatus($savetoid);
