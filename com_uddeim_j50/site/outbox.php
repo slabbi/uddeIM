@@ -569,6 +569,7 @@ function uddeIMrecallMessage($myself, $item_id, $messageid, $cryptpass, $config)
 	if(empty($displaymessages)) {
 		$mosmsg = _UDDEIM_COULDNOTRECALL;
 		uddeJSEFredirect("index.php?option=com_uddeim&task=outbox&Itemid=".$item_id, $mosmsg);
+		return;
 	}
 
 	$recipname = "";
@@ -579,10 +580,15 @@ function uddeIMrecallMessage($myself, $item_id, $messageid, $cryptpass, $config)
 		if ( uddeIMisPublicUser($themessage->toname,$themessage->toid) ) {
 			$mosmsg = _UDDEIM_COULDNOTRECALLPUBLIC;
 			uddeJSEFredirect("index.php?option=com_uddeim&task=outbox&Itemid=".$item_id, $mosmsg);
+			return;
 		}
 
 		// CRYPT
-		$recalled_message = uddeIMgetMessage($themessage->message, $cryptpass, $themessage->cryptmode, $themessage->crypthash, $config->cryptkey);
+		$recalled_message = uddeIMgetMessage($themessage->message, $cryptpass, $themessage->cryptmode, $themessage->crypthash, $config->cryptkey, $decryptSuccess);
+		if (!$decryptSuccess) {
+			uddeJSEFredirect("index.php?option=com_uddeim&task=outbox&Itemid=".$item_id, _UDDEIM_COULDNOTRECALL);
+			return;
+		}
 		$recalled_message = stripslashes($recalled_message ?? '');
 		$recipname 		  = uddeIMgetNameFromID($themessage->toid, $config);
 	}
