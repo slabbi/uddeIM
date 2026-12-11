@@ -1023,6 +1023,7 @@ function uddeIMselectInbox($myself, $limitstart, $limit, $config, $filter_user=0
 		$sort .= " ASC";		// 1= ASC
 	else
 		$sort .= " DESC";		// 0 = DESC
+	$sort .= ($sort_mode % 2) ? ", a.id ASC" : ", a.id DESC";
 
 //	if ($config->showlistattachment)
 //		$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname, c.id AS attid FROM (#__uddeim AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id) LEFT JOIN `#__uddeim_attachments` AS c ON a.id=c.mid WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=0".$filter." GROUP BY a.id".$sort." LIMIT ".(int)$limitstart.", ".(int)$limit;
@@ -1071,6 +1072,7 @@ function uddeIMselectArchive($myself, $limitstart, $limit, $config, $filter_user
 		$sort .= " ASC";		// 1= ASC
 	else
 		$sort .= " DESC";		// 0 = DESC
+	$sort .= ($sort_mode % 2) ? ", a.id ASC" : ", a.id DESC";
 
 //	if ($config->showlistattachment)
 //		$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname, c.id AS attid FROM (#__uddeim AS a FORCE INDEX(datum) LEFT JOIN `#__users` AS b ON a.fromid=b.id) LEFT JOIN `#__uddeim_attachments` AS c ON a.id=c.mid WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=1".$filter." GROUP BY a.id".$sort." LIMIT ".(int)$limitstart.", ".(int)$limit;
