@@ -956,7 +956,7 @@ function uddeIMdoOutboxHeader($myself, $displaymessage, $config) {
 
 function uddeIMdeletePostbox($myself, $arcmes, $limit, $limitstart, $item_id, $config) {
 
-	if (empty($arcmes)) {
+	if (!is_array($arcmes) || empty($arcmes)) {
 	    echo _UDDEIM_NOMSGSELECTED."<br /><a href='javascript:history.go(-1)'>"._UDDEIM_BACK."</a>";
 		return;
 	}
@@ -1004,7 +1004,7 @@ function uddeIMdeleteMessagePostbox($myself, $messageid, $userid, $box, $limit, 
 
 function uddeIMdeleteMessagePostboxMultiple($myself, $userid, $arcmes, $limit, $limitstart, $item_id, $config) {
 
-	if (empty($arcmes)) {
+	if (!is_array($arcmes) || empty($arcmes)) {
 		echo _UDDEIM_NOMSGSELECTED."<br /><a href='javascript:history.go(-1)'>"._UDDEIM_BACK."</a>";
 		return;
 	}
