@@ -33,14 +33,14 @@ CREATE TABLE IF NOT EXISTS `#__uddeim` (
   KEY `archived_totrash_toid_datum` (`archived`,`totrash`,`toid`,`datum`),
   KEY `systemflag` (`systemflag`),
   KEY `delayed` (`delayed`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `#__uddeim_blocks` (
   `id` int(10) unsigned NOT NULL auto_increment,
   `blocker` int(11) NOT NULL default '0',
   `blocked` int(11) NOT NULL default '0',
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `#__uddeim_emn` (
   `id` int(11) unsigned NOT NULL auto_increment,
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS `#__uddeim_emn` (
   `moderated` INT(1) NOT NULL DEFAULT '0',
   PRIMARY KEY  (`id`),
   KEY `userid` (`userid`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `#__uddeim_userlists` (
    `id` int(11) NOT NULL auto_increment,
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS `#__uddeim_userlists` (
    PRIMARY KEY  (`id`),
    KEY `userid` (`userid`),
    KEY `global` (`global`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `#__uddeim_spam` (
    `id` int(10) unsigned NOT NULL auto_increment,
@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS `#__uddeim_spam` (
    KEY `mid` (`mid`),
    KEY `fromid` (`fromid`),
    KEY `toid` (`toid`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `#__uddeim_attachments` (
    `id` int(10) unsigned NOT NULL auto_increment,
@@ -98,4 +98,4 @@ CREATE TABLE IF NOT EXISTS `#__uddeim_attachments` (
    KEY `mid` (`mid`),
    KEY `fileid` (`fileid`),
    KEY `datum` (`datum`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8 ;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 ;

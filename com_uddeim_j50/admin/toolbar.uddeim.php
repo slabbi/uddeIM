@@ -31,7 +31,7 @@ if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
 }
 require_once(uddeIMgetPath('absolute_path').'/administrator/components/com_uddeim/admin.shared.php');
 
-if (uddeIMcheckJversion()>=4) {	// Joomla >=2.5
+if ($task !== 'unicodemaintenance' && uddeIMcheckJversion()>=4) {	// Joomla >=2.5
 	// Options button. -> Action: "Configure"
 	if (Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim')) {
 		ToolBarHelper::preferences('com_uddeim');
@@ -71,6 +71,7 @@ switch ($task) {
 	case "convertconfig":
 	case "importpms":
 	case "archivetotrash":
+	case "unicodemaintenance":
 	case "maintenance":
 	case "maintenancefix":
 	case "maintenanceprune":
