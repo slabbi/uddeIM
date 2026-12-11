@@ -371,7 +371,7 @@ function uddeIMarchiveTrash($myself, $item_id, $arcmes, $limit, $limitstart, $co
 		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "archive");
 	}
 	
-	$n = count($arcmes);
+	$n = is_array($arcmes) ? count($arcmes) : 0;
 	if(!$n) {
 		echo _UDDEIM_NOMSGSELECTED."<br /><a href='javascript:history.go(-1)'>"._UDDEIM_BACK."</a>";
 		return;
@@ -400,7 +400,7 @@ function uddeIMarchiveDownload($myself, $item_id, $arcmes, $limit, $limitstart, 
 		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "archive");
 	}
 
-	$n = count($arcmes);
+	$n = is_array($arcmes) ? count($arcmes) : 0;
 	if(!$n) {
 		echo _UDDEIM_NOMSGSELECTED."<br /><a href='javascript:history.go(-1)'>"._UDDEIM_BACK."</a>";
 		return;
