@@ -1,0 +1,1278 @@
+{
+  "en": {
+    "title": "Emoji",
+    "limit": "Not enough characters remaining.",
+    "groups": [
+      {
+        "label": "Faces",
+        "items": [
+          {
+            "value": "😀",
+            "label": "Grinning face"
+          },
+          {
+            "value": "😃",
+            "label": "Happy face"
+          },
+          {
+            "value": "😄",
+            "label": "Smiling face"
+          },
+          {
+            "value": "😁",
+            "label": "Big grin"
+          },
+          {
+            "value": "😆",
+            "label": "Laughing"
+          },
+          {
+            "value": "😅",
+            "label": "Relieved laugh"
+          },
+          {
+            "value": "😂",
+            "label": "Tears of joy"
+          },
+          {
+            "value": "🤣",
+            "label": "Rolling on the floor laughing"
+          },
+          {
+            "value": "😊",
+            "label": "Warm smile"
+          },
+          {
+            "value": "🙂",
+            "label": "Slight smile"
+          },
+          {
+            "value": "🙃",
+            "label": "Upside-down face"
+          },
+          {
+            "value": "😉",
+            "label": "Wink"
+          },
+          {
+            "value": "😍",
+            "label": "Heart eyes"
+          },
+          {
+            "value": "🥰",
+            "label": "Smiling face with hearts"
+          },
+          {
+            "value": "😘",
+            "label": "Kiss"
+          },
+          {
+            "value": "😋",
+            "label": "Yummy"
+          },
+          {
+            "value": "😎",
+            "label": "Sunglasses"
+          },
+          {
+            "value": "🤩",
+            "label": "Star eyes"
+          },
+          {
+            "value": "🥳",
+            "label": "Party face"
+          },
+          {
+            "value": "🤔",
+            "label": "Thinking"
+          },
+          {
+            "value": "🤫",
+            "label": "Shushing"
+          },
+          {
+            "value": "🙄",
+            "label": "Eye roll"
+          },
+          {
+            "value": "😴",
+            "label": "Sleeping"
+          },
+          {
+            "value": "😮",
+            "label": "Surprised"
+          },
+          {
+            "value": "😢",
+            "label": "Sad"
+          },
+          {
+            "value": "😭",
+            "label": "Crying"
+          },
+          {
+            "value": "😡",
+            "label": "Angry"
+          },
+          {
+            "value": "😱",
+            "label": "Frightened"
+          }
+        ]
+      },
+      {
+        "label": "Gestures",
+        "items": [
+          {
+            "value": "👍",
+            "label": "Thumbs up"
+          },
+          {
+            "value": "👎",
+            "label": "Thumbs down"
+          },
+          {
+            "value": "👋",
+            "label": "Wave"
+          },
+          {
+            "value": "👏",
+            "label": "Clapping"
+          },
+          {
+            "value": "🙌",
+            "label": "Raised hands"
+          },
+          {
+            "value": "🙏",
+            "label": "Folded hands"
+          },
+          {
+            "value": "💪",
+            "label": "Strong"
+          },
+          {
+            "value": "👌",
+            "label": "OK hand"
+          },
+          {
+            "value": "✌️",
+            "label": "Victory hand"
+          },
+          {
+            "value": "🤝",
+            "label": "Handshake"
+          },
+          {
+            "value": "🤞",
+            "label": "Crossed fingers"
+          },
+          {
+            "value": "👊",
+            "label": "Fist"
+          }
+        ]
+      },
+      {
+        "label": "Symbols",
+        "items": [
+          {
+            "value": "❤️",
+            "label": "Red heart"
+          },
+          {
+            "value": "🧡",
+            "label": "Orange heart"
+          },
+          {
+            "value": "💛",
+            "label": "Yellow heart"
+          },
+          {
+            "value": "💚",
+            "label": "Green heart"
+          },
+          {
+            "value": "💙",
+            "label": "Blue heart"
+          },
+          {
+            "value": "💜",
+            "label": "Purple heart"
+          },
+          {
+            "value": "🤍",
+            "label": "White heart"
+          },
+          {
+            "value": "💔",
+            "label": "Broken heart"
+          },
+          {
+            "value": "⭐",
+            "label": "Star"
+          },
+          {
+            "value": "🔥",
+            "label": "Fire"
+          },
+          {
+            "value": "✅",
+            "label": "Check mark"
+          },
+          {
+            "value": "❌",
+            "label": "Cross mark"
+          },
+          {
+            "value": "❗",
+            "label": "Exclamation mark"
+          },
+          {
+            "value": "❓",
+            "label": "Question mark"
+          },
+          {
+            "value": "💯",
+            "label": "Hundred points"
+          }
+        ]
+      },
+      {
+        "label": "Everyday",
+        "items": [
+          {
+            "value": "🎉",
+            "label": "Confetti"
+          },
+          {
+            "value": "🎂",
+            "label": "Birthday cake"
+          },
+          {
+            "value": "🎁",
+            "label": "Gift"
+          },
+          {
+            "value": "🎈",
+            "label": "Balloon"
+          },
+          {
+            "value": "🏆",
+            "label": "Trophy"
+          },
+          {
+            "value": "☕",
+            "label": "Coffee"
+          },
+          {
+            "value": "🍀",
+            "label": "Four-leaf clover"
+          },
+          {
+            "value": "☀️",
+            "label": "Sun"
+          },
+          {
+            "value": "🌙",
+            "label": "Moon"
+          },
+          {
+            "value": "🌷",
+            "label": "Tulip"
+          },
+          {
+            "value": "💡",
+            "label": "Light bulb"
+          },
+          {
+            "value": "💬",
+            "label": "Speech bubble"
+          },
+          {
+            "value": "📅",
+            "label": "Calendar"
+          },
+          {
+            "value": "📌",
+            "label": "Pushpin"
+          },
+          {
+            "value": "📷",
+            "label": "Camera"
+          },
+          {
+            "value": "🎵",
+            "label": "Music"
+          },
+          {
+            "value": "⚽",
+            "label": "Football"
+          },
+          {
+            "value": "🏠",
+            "label": "House"
+          }
+        ]
+      }
+    ],
+    "category": "Emoji category"
+  },
+  "nl": {
+    "title": "Emoji’s",
+    "limit": "Niet genoeg tekens over.",
+    "groups": [
+      {
+        "label": "Gezichten",
+        "items": [
+          {
+            "value": "😀",
+            "label": "Lachend gezicht"
+          },
+          {
+            "value": "😃",
+            "label": "Blij"
+          },
+          {
+            "value": "😄",
+            "label": "Stralend"
+          },
+          {
+            "value": "😁",
+            "label": "Brede lach"
+          },
+          {
+            "value": "😆",
+            "label": "Hard lachen"
+          },
+          {
+            "value": "😅",
+            "label": "Opgelucht"
+          },
+          {
+            "value": "😂",
+            "label": "Tranen van het lachen"
+          },
+          {
+            "value": "🤣",
+            "label": "Rollend van het lachen"
+          },
+          {
+            "value": "😊",
+            "label": "Glimlach"
+          },
+          {
+            "value": "🙂",
+            "label": "Lichte glimlach"
+          },
+          {
+            "value": "🙃",
+            "label": "Ondersteboven"
+          },
+          {
+            "value": "😉",
+            "label": "Knipoog"
+          },
+          {
+            "value": "😍",
+            "label": "Hartjesogen"
+          },
+          {
+            "value": "🥰",
+            "label": "Verliefd"
+          },
+          {
+            "value": "😘",
+            "label": "Kusje"
+          },
+          {
+            "value": "😋",
+            "label": "Lekker"
+          },
+          {
+            "value": "😎",
+            "label": "Zonnebril"
+          },
+          {
+            "value": "🤩",
+            "label": "Sterrenogen"
+          },
+          {
+            "value": "🥳",
+            "label": "Feest"
+          },
+          {
+            "value": "🤔",
+            "label": "Denken"
+          },
+          {
+            "value": "🤫",
+            "label": "Stil"
+          },
+          {
+            "value": "🙄",
+            "label": "Ogen rollen"
+          },
+          {
+            "value": "😴",
+            "label": "Slapen"
+          },
+          {
+            "value": "😮",
+            "label": "Verbaasd"
+          },
+          {
+            "value": "😢",
+            "label": "Verdrietig"
+          },
+          {
+            "value": "😭",
+            "label": "Huilen"
+          },
+          {
+            "value": "😡",
+            "label": "Boos"
+          },
+          {
+            "value": "😱",
+            "label": "Geschrokken"
+          }
+        ]
+      },
+      {
+        "label": "Gebaren",
+        "items": [
+          {
+            "value": "👍",
+            "label": "Duim omhoog"
+          },
+          {
+            "value": "👎",
+            "label": "Duim omlaag"
+          },
+          {
+            "value": "👋",
+            "label": "Zwaaien"
+          },
+          {
+            "value": "👏",
+            "label": "Applaus"
+          },
+          {
+            "value": "🙌",
+            "label": "Handen omhoog"
+          },
+          {
+            "value": "🙏",
+            "label": "Dankjewel"
+          },
+          {
+            "value": "💪",
+            "label": "Sterk"
+          },
+          {
+            "value": "👌",
+            "label": "Oké"
+          },
+          {
+            "value": "✌️",
+            "label": "Vredesteken"
+          },
+          {
+            "value": "🤝",
+            "label": "Handdruk"
+          },
+          {
+            "value": "🤞",
+            "label": "Vingers gekruist"
+          },
+          {
+            "value": "👊",
+            "label": "Vuist"
+          }
+        ]
+      },
+      {
+        "label": "Symbolen",
+        "items": [
+          {
+            "value": "❤️",
+            "label": "Rood hart"
+          },
+          {
+            "value": "🧡",
+            "label": "Oranje hart"
+          },
+          {
+            "value": "💛",
+            "label": "Geel hart"
+          },
+          {
+            "value": "💚",
+            "label": "Groen hart"
+          },
+          {
+            "value": "💙",
+            "label": "Blauw hart"
+          },
+          {
+            "value": "💜",
+            "label": "Paars hart"
+          },
+          {
+            "value": "🤍",
+            "label": "Wit hart"
+          },
+          {
+            "value": "💔",
+            "label": "Gebroken hart"
+          },
+          {
+            "value": "⭐",
+            "label": "Ster"
+          },
+          {
+            "value": "🔥",
+            "label": "Vuur"
+          },
+          {
+            "value": "✅",
+            "label": "Vinkje"
+          },
+          {
+            "value": "❌",
+            "label": "Kruis"
+          },
+          {
+            "value": "❗",
+            "label": "Uitroepteken"
+          },
+          {
+            "value": "❓",
+            "label": "Vraagteken"
+          },
+          {
+            "value": "💯",
+            "label": "Honderd"
+          }
+        ]
+      },
+      {
+        "label": "Dagelijks",
+        "items": [
+          {
+            "value": "🎉",
+            "label": "Feestconfetti"
+          },
+          {
+            "value": "🎂",
+            "label": "Taart"
+          },
+          {
+            "value": "🎁",
+            "label": "Cadeau"
+          },
+          {
+            "value": "🎈",
+            "label": "Ballon"
+          },
+          {
+            "value": "🏆",
+            "label": "Trofee"
+          },
+          {
+            "value": "☕",
+            "label": "Koffie"
+          },
+          {
+            "value": "🍀",
+            "label": "Klavertje vier"
+          },
+          {
+            "value": "☀️",
+            "label": "Zon"
+          },
+          {
+            "value": "🌙",
+            "label": "Maan"
+          },
+          {
+            "value": "🌷",
+            "label": "Tulp"
+          },
+          {
+            "value": "💡",
+            "label": "Idee"
+          },
+          {
+            "value": "💬",
+            "label": "Gesprek"
+          },
+          {
+            "value": "📅",
+            "label": "Kalender"
+          },
+          {
+            "value": "📌",
+            "label": "Punaise"
+          },
+          {
+            "value": "📷",
+            "label": "Camera"
+          },
+          {
+            "value": "🎵",
+            "label": "Muziek"
+          },
+          {
+            "value": "⚽",
+            "label": "Voetbal"
+          },
+          {
+            "value": "🏠",
+            "label": "Huis"
+          }
+        ]
+      }
+    ],
+    "category": "Emoji-categorie"
+  },
+  "de": {
+    "title": "Emojis",
+    "limit": "Nicht genügend Zeichen verfügbar.",
+    "groups": [
+      {
+        "label": "Gesichter",
+        "items": [
+          {
+            "value": "😀",
+            "label": "Grinsendes Gesicht"
+          },
+          {
+            "value": "😃",
+            "label": "Fröhlich"
+          },
+          {
+            "value": "😄",
+            "label": "Lächelnd"
+          },
+          {
+            "value": "😁",
+            "label": "Breites Grinsen"
+          },
+          {
+            "value": "😆",
+            "label": "Lachend"
+          },
+          {
+            "value": "😅",
+            "label": "Erleichtert"
+          },
+          {
+            "value": "😂",
+            "label": "Freudentränen"
+          },
+          {
+            "value": "🤣",
+            "label": "Rollend vor Lachen"
+          },
+          {
+            "value": "😊",
+            "label": "Warmes Lächeln"
+          },
+          {
+            "value": "🙂",
+            "label": "Leichtes Lächeln"
+          },
+          {
+            "value": "🙃",
+            "label": "Umgedrehtes Gesicht"
+          },
+          {
+            "value": "😉",
+            "label": "Zwinkern"
+          },
+          {
+            "value": "😍",
+            "label": "Herzaugen"
+          },
+          {
+            "value": "🥰",
+            "label": "Gesicht mit Herzen"
+          },
+          {
+            "value": "😘",
+            "label": "Kuss"
+          },
+          {
+            "value": "😋",
+            "label": "Lecker"
+          },
+          {
+            "value": "😎",
+            "label": "Sonnenbrille"
+          },
+          {
+            "value": "🤩",
+            "label": "Sternenaugen"
+          },
+          {
+            "value": "🥳",
+            "label": "Partygesicht"
+          },
+          {
+            "value": "🤔",
+            "label": "Nachdenklich"
+          },
+          {
+            "value": "🤫",
+            "label": "Still"
+          },
+          {
+            "value": "🙄",
+            "label": "Augenrollen"
+          },
+          {
+            "value": "😴",
+            "label": "Schlafend"
+          },
+          {
+            "value": "😮",
+            "label": "Überrascht"
+          },
+          {
+            "value": "😢",
+            "label": "Traurig"
+          },
+          {
+            "value": "😭",
+            "label": "Weinend"
+          },
+          {
+            "value": "😡",
+            "label": "Wütend"
+          },
+          {
+            "value": "😱",
+            "label": "Erschrocken"
+          }
+        ]
+      },
+      {
+        "label": "Gesten",
+        "items": [
+          {
+            "value": "👍",
+            "label": "Daumen hoch"
+          },
+          {
+            "value": "👎",
+            "label": "Daumen runter"
+          },
+          {
+            "value": "👋",
+            "label": "Winken"
+          },
+          {
+            "value": "👏",
+            "label": "Klatschen"
+          },
+          {
+            "value": "🙌",
+            "label": "Erhobene Hände"
+          },
+          {
+            "value": "🙏",
+            "label": "Gefaltete Hände"
+          },
+          {
+            "value": "💪",
+            "label": "Stark"
+          },
+          {
+            "value": "👌",
+            "label": "OK-Zeichen"
+          },
+          {
+            "value": "✌️",
+            "label": "Friedenszeichen"
+          },
+          {
+            "value": "🤝",
+            "label": "Händedruck"
+          },
+          {
+            "value": "🤞",
+            "label": "Gekreuzte Finger"
+          },
+          {
+            "value": "👊",
+            "label": "Faust"
+          }
+        ]
+      },
+      {
+        "label": "Symbole",
+        "items": [
+          {
+            "value": "❤️",
+            "label": "Rotes Herz"
+          },
+          {
+            "value": "🧡",
+            "label": "Oranges Herz"
+          },
+          {
+            "value": "💛",
+            "label": "Gelbes Herz"
+          },
+          {
+            "value": "💚",
+            "label": "Grünes Herz"
+          },
+          {
+            "value": "💙",
+            "label": "Blaues Herz"
+          },
+          {
+            "value": "💜",
+            "label": "Violettes Herz"
+          },
+          {
+            "value": "🤍",
+            "label": "Weißes Herz"
+          },
+          {
+            "value": "💔",
+            "label": "Gebrochenes Herz"
+          },
+          {
+            "value": "⭐",
+            "label": "Stern"
+          },
+          {
+            "value": "🔥",
+            "label": "Feuer"
+          },
+          {
+            "value": "✅",
+            "label": "Häkchen"
+          },
+          {
+            "value": "❌",
+            "label": "Kreuz"
+          },
+          {
+            "value": "❗",
+            "label": "Ausrufezeichen"
+          },
+          {
+            "value": "❓",
+            "label": "Fragezeichen"
+          },
+          {
+            "value": "💯",
+            "label": "Hundert Punkte"
+          }
+        ]
+      },
+      {
+        "label": "Alltag",
+        "items": [
+          {
+            "value": "🎉",
+            "label": "Konfetti"
+          },
+          {
+            "value": "🎂",
+            "label": "Geburtstagstorte"
+          },
+          {
+            "value": "🎁",
+            "label": "Geschenk"
+          },
+          {
+            "value": "🎈",
+            "label": "Luftballon"
+          },
+          {
+            "value": "🏆",
+            "label": "Pokal"
+          },
+          {
+            "value": "☕",
+            "label": "Kaffee"
+          },
+          {
+            "value": "🍀",
+            "label": "Vierblättriges Kleeblatt"
+          },
+          {
+            "value": "☀️",
+            "label": "Sonne"
+          },
+          {
+            "value": "🌙",
+            "label": "Mond"
+          },
+          {
+            "value": "🌷",
+            "label": "Tulpe"
+          },
+          {
+            "value": "💡",
+            "label": "Glühbirne"
+          },
+          {
+            "value": "💬",
+            "label": "Sprechblase"
+          },
+          {
+            "value": "📅",
+            "label": "Kalender"
+          },
+          {
+            "value": "📌",
+            "label": "Pinnnadel"
+          },
+          {
+            "value": "📷",
+            "label": "Kamera"
+          },
+          {
+            "value": "🎵",
+            "label": "Musik"
+          },
+          {
+            "value": "⚽",
+            "label": "Fußball"
+          },
+          {
+            "value": "🏠",
+            "label": "Haus"
+          }
+        ]
+      }
+    ],
+    "category": "Emoji-Kategorie"
+  },
+  "fr": {
+    "title": "Émojis",
+    "limit": "Nombre de caractères restants insuffisant.",
+    "groups": [
+      {
+        "label": "Visages",
+        "items": [
+          {
+            "value": "😀",
+            "label": "Visage souriant"
+          },
+          {
+            "value": "😃",
+            "label": "Visage joyeux"
+          },
+          {
+            "value": "😄",
+            "label": "Grand sourire"
+          },
+          {
+            "value": "😁",
+            "label": "Sourire radieux"
+          },
+          {
+            "value": "😆",
+            "label": "Rire"
+          },
+          {
+            "value": "😅",
+            "label": "Rire soulagé"
+          },
+          {
+            "value": "😂",
+            "label": "Larmes de joie"
+          },
+          {
+            "value": "🤣",
+            "label": "Mort de rire"
+          },
+          {
+            "value": "😊",
+            "label": "Sourire chaleureux"
+          },
+          {
+            "value": "🙂",
+            "label": "Sourire léger"
+          },
+          {
+            "value": "🙃",
+            "label": "Visage à l’envers"
+          },
+          {
+            "value": "😉",
+            "label": "Clin d’œil"
+          },
+          {
+            "value": "😍",
+            "label": "Yeux en cœur"
+          },
+          {
+            "value": "🥰",
+            "label": "Visage avec des cœurs"
+          },
+          {
+            "value": "😘",
+            "label": "Bisou"
+          },
+          {
+            "value": "😋",
+            "label": "Délicieux"
+          },
+          {
+            "value": "😎",
+            "label": "Lunettes de soleil"
+          },
+          {
+            "value": "🤩",
+            "label": "Yeux étoilés"
+          },
+          {
+            "value": "🥳",
+            "label": "Visage festif"
+          },
+          {
+            "value": "🤔",
+            "label": "Réfléchir"
+          },
+          {
+            "value": "🤫",
+            "label": "Chut"
+          },
+          {
+            "value": "🙄",
+            "label": "Lever les yeux"
+          },
+          {
+            "value": "😴",
+            "label": "Dormir"
+          },
+          {
+            "value": "😮",
+            "label": "Surpris"
+          },
+          {
+            "value": "😢",
+            "label": "Triste"
+          },
+          {
+            "value": "😭",
+            "label": "Pleurer"
+          },
+          {
+            "value": "😡",
+            "label": "En colère"
+          },
+          {
+            "value": "😱",
+            "label": "Effrayé"
+          }
+        ]
+      },
+      {
+        "label": "Gestes",
+        "items": [
+          {
+            "value": "👍",
+            "label": "Pouce levé"
+          },
+          {
+            "value": "👎",
+            "label": "Pouce baissé"
+          },
+          {
+            "value": "👋",
+            "label": "Saluer"
+          },
+          {
+            "value": "👏",
+            "label": "Applaudir"
+          },
+          {
+            "value": "🙌",
+            "label": "Mains levées"
+          },
+          {
+            "value": "🙏",
+            "label": "Mains jointes"
+          },
+          {
+            "value": "💪",
+            "label": "Force"
+          },
+          {
+            "value": "👌",
+            "label": "Signe OK"
+          },
+          {
+            "value": "✌️",
+            "label": "Signe de victoire"
+          },
+          {
+            "value": "🤝",
+            "label": "Poignée de main"
+          },
+          {
+            "value": "🤞",
+            "label": "Doigts croisés"
+          },
+          {
+            "value": "👊",
+            "label": "Poing"
+          }
+        ]
+      },
+      {
+        "label": "Symboles",
+        "items": [
+          {
+            "value": "❤️",
+            "label": "Cœur rouge"
+          },
+          {
+            "value": "🧡",
+            "label": "Cœur orange"
+          },
+          {
+            "value": "💛",
+            "label": "Cœur jaune"
+          },
+          {
+            "value": "💚",
+            "label": "Cœur vert"
+          },
+          {
+            "value": "💙",
+            "label": "Cœur bleu"
+          },
+          {
+            "value": "💜",
+            "label": "Cœur violet"
+          },
+          {
+            "value": "🤍",
+            "label": "Cœur blanc"
+          },
+          {
+            "value": "💔",
+            "label": "Cœur brisé"
+          },
+          {
+            "value": "⭐",
+            "label": "Étoile"
+          },
+          {
+            "value": "🔥",
+            "label": "Feu"
+          },
+          {
+            "value": "✅",
+            "label": "Coche"
+          },
+          {
+            "value": "❌",
+            "label": "Croix"
+          },
+          {
+            "value": "❗",
+            "label": "Point d’exclamation"
+          },
+          {
+            "value": "❓",
+            "label": "Point d’interrogation"
+          },
+          {
+            "value": "💯",
+            "label": "Cent points"
+          }
+        ]
+      },
+      {
+        "label": "Quotidien",
+        "items": [
+          {
+            "value": "🎉",
+            "label": "Confettis"
+          },
+          {
+            "value": "🎂",
+            "label": "Gâteau d’anniversaire"
+          },
+          {
+            "value": "🎁",
+            "label": "Cadeau"
+          },
+          {
+            "value": "🎈",
+            "label": "Ballon"
+          },
+          {
+            "value": "🏆",
+            "label": "Trophée"
+          },
+          {
+            "value": "☕",
+            "label": "Café"
+          },
+          {
+            "value": "🍀",
+            "label": "Trèfle à quatre feuilles"
+          },
+          {
+            "value": "☀️",
+            "label": "Soleil"
+          },
+          {
+            "value": "🌙",
+            "label": "Lune"
+          },
+          {
+            "value": "🌷",
+            "label": "Tulipe"
+          },
+          {
+            "value": "💡",
+            "label": "Ampoule"
+          },
+          {
+            "value": "💬",
+            "label": "Bulle de dialogue"
+          },
+          {
+            "value": "📅",
+            "label": "Calendrier"
+          },
+          {
+            "value": "📌",
+            "label": "Punaise"
+          },
+          {
+            "value": "📷",
+            "label": "Appareil photo"
+          },
+          {
+            "value": "🎵",
+            "label": "Musique"
+          },
+          {
+            "value": "⚽",
+            "label": "Football"
+          },
+          {
+            "value": "🏠",
+            "label": "Maison"
+          }
+        ]
+      }
+    ],
+    "category": "Catégorie d’émojis"
+  }
+}

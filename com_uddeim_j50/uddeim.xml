@@ -16,6 +16,7 @@
 		<folder>ReCaptcha</folder>
 		<filename>archive.php</filename>
         <filename>attachment.php</filename>
+        <filename>emoji-picker.php</filename>
 		<filename>autoload.php</filename>
 		<filename>bbparser.php</filename>
 		<filename>captcha.php</filename>

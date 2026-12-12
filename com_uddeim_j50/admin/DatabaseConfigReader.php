@@ -40,6 +40,7 @@ final class DatabaseConfigReader
             if (in_array($key, ['TrashLifespan','waitdays','timezone'], true) && (is_int($values[$key]) || (is_float($values[$key]) && is_finite($values[$key])))) continue;
             if (gettype($values[$key]) !== $type) throw new DomainException('Configuration type mismatch');
         }
+        if (!in_array($values['allowemoji'], [0, 1], true)) throw new DomainException('Invalid emoji picker preference');
         ksort($values);
         return $values;
     }
