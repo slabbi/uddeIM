@@ -22,7 +22,7 @@ defined('_JEXEC') or die('Direct Access');
 class UddeimConfigDefaults extends stdClass {
   // List only explicitly reviewed new persistent fields here. Keep existing definitions.
   // Missing listed fields can be initialized from the packaged property defaults.
-  public const ADDITIVE_FIELDS = [];
+  public const ADDITIVE_FIELDS = ['allowemoji'];
   var $version = '2.9';
   var $cryptkey = 'uddeIMOpensslKey';
   var $datumsformat = 'j M, H:i';
@@ -89,6 +89,7 @@ class UddeimConfigDefaults extends stdClass {
   var $allowpopup = 0;
   var $allowbb = 1;
   var $allowsmile = 1;
+  var $allowemoji = 0;
   var $animated = 0;
   var $animatedex = 0;
   var $showmenuicons = 1;
