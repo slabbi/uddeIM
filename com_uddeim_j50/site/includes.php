@@ -1679,6 +1679,10 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 		uddeIMdoBB($config);
 		uddeIMdoSmileys($config, $num);
 	}
+	if ((int)($config->allowemoji ?? 0) === 1) {
+		require_once __DIR__ . "/emoji-picker.php";
+		UddeimEmojiPicker::render($config);
+	}
 
 		$errorstyle='';
 

@@ -17,7 +17,7 @@ final class DatabaseConfigWriter
     public static function policy(): array
     {
         $rules = json_decode(file_get_contents(__DIR__.'/ConfigFieldPolicy.json'), true, 512, JSON_THROW_ON_ERROR);
-        if (!is_array($rules) || count($rules) !== 127) throw new DomainException('Unreviewed field policy.');
+        if (!is_array($rules) || count($rules) !== 128) throw new DomainException('Unreviewed field policy.');
         return $rules;
     }
 

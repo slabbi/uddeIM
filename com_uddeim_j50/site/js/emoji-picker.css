@@ -1,0 +1,54 @@
+/* uddeIM native Unicode emoji picker. GPL-3.0-or-later. */
+.uddeim-emoji-picker { margin: .4rem 0; max-width: 100%; }
+.uddeim-emoji-picker > summary { cursor: pointer; padding: .3rem 0; }
+.uddeim-emoji-picker .uddeim-emoji-group { margin: .35rem 0; padding: .2rem; min-width: 0; border: 0; }
+.uddeim-emoji-picker .uddeim-emoji-group legend { float: none; width: auto; margin: 0 0 .2rem; font-size: .9rem; color: inherit; }
+.uddeim-emoji-picker .uddeim-emoji-grid { display: flex; flex-wrap: wrap; gap: .2rem; }
+.uddeim-emoji-picker .uddeim-emoji-button { display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; padding: 0; border: 1px solid currentColor; border-radius: .3rem; background: transparent; color: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer; }
+.uddeim-emoji-picker .uddeim-emoji-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.uddeim-emoji-picker .uddeim-emoji-status { display: block; font-size: .9rem; }
+
+/* Compact, template-aware category picker. */
+.uddeim-emoji-picker {
+  --uddeim-emoji-bg: #f8f9fa;
+  --uddeim-emoji-fg: #25282c;
+  --uddeim-emoji-border: #b6bdc5;
+  box-sizing: border-box;
+  color-scheme: light;
+  color: var(--uddeim-emoji-fg);
+  background: var(--uddeim-emoji-bg);
+  border: 1px solid var(--uddeim-emoji-border);
+  border-radius: .4rem;
+  padding: .25rem .5rem;
+}
+.uddeim-emoji-picker[data-theme="newdark"],
+[data-bs-theme="dark"] .uddeim-emoji-picker {
+  --uddeim-emoji-bg: #25282d;
+  --uddeim-emoji-fg: #f1f3f5;
+  --uddeim-emoji-border: #777e88;
+  color-scheme: dark;
+}
+.uddeim-emoji-picker [hidden] { display: none !important; }
+.uddeim-emoji-picker > summary { color: inherit; }
+.uddeim-emoji-picker .uddeim-emoji-category {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: .25rem 0;
+  padding: .25rem .5rem;
+  color: var(--uddeim-emoji-fg);
+  background: var(--uddeim-emoji-bg);
+  border: 1px solid var(--uddeim-emoji-border);
+  border-radius: .3rem;
+  font-size: .9rem;
+}
+.uddeim-emoji-picker .uddeim-emoji-panel {
+  max-height: min(12rem, 35vh);
+  overflow: auto;
+  padding: .2rem;
+}
+.uddeim-emoji-picker .uddeim-emoji-button { color: inherit; border-color: var(--uddeim-emoji-border); }
+.uddeim-emoji-picker .uddeim-emoji-category:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .uddeim-emoji-picker .uddeim-emoji-button { width: 44px; height: 44px; }
+  .uddeim-emoji-picker .uddeim-emoji-category { min-height: 44px; }
+}

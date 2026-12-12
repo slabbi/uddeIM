@@ -130,6 +130,13 @@
       "1"
     ]
   },
+  "allowemoji": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
   "allowsmile": {
     "kind": "choice",
     "values": [
