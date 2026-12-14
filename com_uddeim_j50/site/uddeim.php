@@ -590,7 +590,7 @@ switch ($task) {
 
 	case "unarchive":
 		require_once($pathtouser.'/archive.php');
-		uddeIMunarchiveMessage($userid, $messageid, $limit, $limitstart, $item_id, $config);
+		uddeIMunarchiveMessage($userid, $messageid, $limit, $limitstart, $item_id, $config, $listQuery);
 		break;
 
 	case "archivedownload":
