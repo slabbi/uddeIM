@@ -34,7 +34,7 @@ class UddeimConfigDefaults extends stdClass {
    * Migration values are fixed independently of future factory defaults.
    * Only historical import/update paths use this list, never normal reads.
    */
-  public const LEGACY_ADDITIONS = ['allowemoji' => 0];
+  public const UPGRADE_DEFAULTS = ['allowemoji' => 0];
   /** Public instance defaults only; runtime fields are never persisted. */
   public static function persistedDefaults(): array {
     $reflection = new ReflectionClass(static::class);

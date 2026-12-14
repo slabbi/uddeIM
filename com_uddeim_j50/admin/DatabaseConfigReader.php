@@ -12,14 +12,14 @@ final class DatabaseConfigReader
     private array $types;
     private array $toggles;
     private array $definitions;
-    private array $legacyAdditions;
+    private array $upgradeDefaults;
     public function __construct(private \Joomla\Database\DatabaseInterface $db, object $defaults)
     {
         // Use declared package defaults, never current values from a populated config object.
         $declared = $defaults::persistedDefaults();
         $this->types = array_map('gettype', $declared);
         $this->definitions = $defaults::preferenceDefinitions();
-        $this->legacyAdditions = $defaults::LEGACY_ADDITIONS;
+        $this->upgradeDefaults = $defaults::UPGRADE_DEFAULTS;
         $this->toggles = array_keys(array_filter($this->definitions, static fn($field) => $field['type'] === 'boolean'));
         foreach (['TrashLifespan','waitdays','timezone'] as $name) {
             if (!in_array($this->types[$name] ?? null, ['integer','double'], true)) throw new DomainException('Invalid decimal definition: '.$name);
@@ -31,8 +31,8 @@ final class DatabaseConfigReader
                 throw new DomainException('Unsupported configuration definition: '.$name);
             }
         }
-        if (array_diff_key($this->legacyAdditions, $this->types)) {
-            throw new DomainException('Unknown legacy addition definition.');
+        if (array_diff_key($this->upgradeDefaults, $this->types)) {
+            throw new DomainException('Unknown upgrade default definition.');
         }
         ksort($this->types);
     }
@@ -67,7 +67,7 @@ final class DatabaseConfigReader
     public function completeHistorical(array $values, ?array $current = null): array
     {
         if ($current !== null) $this->validate($current);
-        foreach ($this->legacyAdditions as $name => $default) {
+        foreach ($this->upgradeDefaults as $name => $default) {
             if (!array_key_exists($name, $values)) {
                 $values[$name] = $current === null ? $default : $current[$name];
             }
