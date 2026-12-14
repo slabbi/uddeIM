@@ -12,34 +12,46 @@ final class DatabaseConfigReader
     private array $types;
     private array $toggles;
     private array $definitions;
+    private array $legacyAdditions;
     public function __construct(private \Joomla\Database\DatabaseInterface $db, object $defaults)
     {
         // Use declared package defaults, never current values from a populated config object.
-        $declared = array_diff_key(get_class_vars(get_class($defaults)), array_flip(['version','flags','userid','usergid','cbitemid']));
+        $declared = $defaults::persistedDefaults();
         $this->types = array_map('gettype', $declared);
         $this->definitions = $defaults::preferenceDefinitions();
+        $this->legacyAdditions = $defaults::LEGACY_ADDITIONS;
         $this->toggles = array_keys(array_filter($this->definitions, static fn($field) => $field['type'] === 'boolean'));
         foreach (['TrashLifespan','waitdays','timezone'] as $name) {
-            if (!in_array($this->types[$name] ?? null, ['integer','double'], true)) throw new DomainException('Invalid decimal definition');
+            if (!in_array($this->types[$name] ?? null, ['integer','double'], true)) throw new DomainException('Invalid decimal definition: '.$name);
             $this->types[$name] = 'integer';
         }
-        // The existing 159 fields and reviewed emoji addition form the current payload.
-        if (count($this->types) !== 160 || !isset($this->types['allowemoji']) || array_diff($this->types, ['integer','string'])) {
-            throw new DomainException('Unreviewed source definition');
+        // Validate the actual declarations, not a release-specific field count.
+        foreach ($this->types as $name => $type) {
+            if (!in_array($type, ['integer','string'], true)) {
+                throw new DomainException('Unsupported configuration definition: '.$name);
+            }
+        }
+        if (array_diff_key($this->legacyAdditions, $this->types)) {
+            throw new DomainException('Unknown legacy addition definition.');
         }
         ksort($this->types);
     }
     public function validate(array $values): array
     {
-        if (array_diff_key($values,$this->types) || array_diff_key($this->types,$values)) {
-            throw new DomainException('Configuration shape mismatch');
+        $missing = array_keys(array_diff_key($this->types,$values));
+        if ($missing) throw new DomainException('Missing configuration fields: '.implode(', ', $missing));
+        $unknown = array_keys(array_diff_key($values,$this->types));
+        if ($unknown) {
+            // Report identifiers only, never arbitrary payload values or malformed keys.
+            $names = array_map(static fn($key) => is_string($key) && preg_match('/\A[A-Za-z_][A-Za-z0-9_]{0,63}\z/D', $key) ? $key : '[invalid identifier]', $unknown);
+            throw new DomainException('Unknown configuration fields: '.implode(', ', $names));
         }
         foreach ($this->types as $key=>$type) {
             if (in_array($key, ['TrashLifespan','waitdays','timezone'], true) && (is_int($values[$key]) || (is_float($values[$key]) && is_finite($values[$key])))) continue;
-            if (gettype($values[$key]) !== $type) throw new DomainException('Configuration type mismatch');
+            if (gettype($values[$key]) !== $type) throw new DomainException('Configuration type mismatch: '.$key);
         }
         foreach ($this->toggles as $name) {
-            if (!in_array($values[$name], [0, 1], true)) throw new DomainException('Invalid toggle preference');
+            if (!in_array($values[$name], [0, 1], true)) throw new DomainException('Invalid toggle preference: '.$name);
         }
         foreach ($this->definitions as $name => $definition) {
             if ($definition['type'] === 'integer' &&
@@ -51,12 +63,14 @@ final class DatabaseConfigReader
         ksort($values);
         return $values;
     }
-    /** Explicit compatibility for the reviewed emoji addition only. */
+    /** Historical import/update only; never repair missing values during normal reads. */
     public function completeHistorical(array $values, ?array $current = null): array
     {
         if ($current !== null) $this->validate($current);
-        if (!array_key_exists('allowemoji', $values)) {
-            $values['allowemoji'] = $current === null ? $this->definitions['allowemoji']['default'] : $current['allowemoji'];
+        foreach ($this->legacyAdditions as $name => $default) {
+            if (!array_key_exists($name, $values)) {
+                $values[$name] = $current === null ? $default : $current[$name];
+            }
         }
         return $this->validate($values);
     }

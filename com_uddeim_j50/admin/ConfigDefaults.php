@@ -29,8 +29,28 @@ final class UddeimPreference {
 
 class UddeimConfigDefaults extends stdClass {
   public const CONFIG_VERSION = '3.0';
+
+  /** Explicit additions for legacy payloads that predate release metadata.
+   * Migration values are fixed independently of future factory defaults.
+   * Only historical import/update paths use this list, never normal reads.
+   */
+  public const LEGACY_ADDITIONS = ['allowemoji' => 0];
+  /** Public instance defaults only; runtime fields are never persisted. */
+  public static function persistedDefaults(): array {
+    $reflection = new ReflectionClass(static::class);
+    $defaults = $reflection->getDefaultProperties();
+    $result = [];
+    foreach ($reflection->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
+      $name = $property->getName();
+      if ($property->isStatic() || in_array($name, ['version','flags','userid','usergid','cbitemid'], true)) continue;
+      if (!array_key_exists($name, $defaults)) throw new DomainException('Missing packaged default: '.$name);
+      $result[$name] = $defaults[$name];
+    }
+    return $result;
+  }
+
   public static function preferenceDefinitions(): array {
-    $declared = array_diff_key(get_class_vars(static::class), array_flip(['version','flags','userid','usergid','cbitemid']));
+    $declared = static::persistedDefaults();
     $result = [];
     foreach ((new ReflectionClass(static::class))->getProperties() as $property) {
       $markers = $property->getAttributes(UddeimPreference::class);

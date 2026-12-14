@@ -4,8 +4,6 @@ defined('_JEXEC') or die;
 /** Settings form presentation; the existing writer remains authoritative. */
 final class UddeimConfigForm
 {
-    private const PROVIDER_BINARY_FIELDS = ['CBgallery', 'connexallowmultipleuser', 'getpiclink', 'gravatar', 'showconnex', 'enableattachment', 'enablepostbox', 'reportspam', 'modnewusers', 'modpubusers', 'pubfrontend'];
-
     public static function create(object $config, array $labels, array $optionLabels = []): \Joomla\CMS\Form\Form
     {
         $form = new \Joomla\CMS\Form\Form('uddeim.settings');
@@ -24,7 +22,7 @@ final class UddeimConfigForm
                 foreach (['min', 'max'] as $bound) {
                     if (isset($rule[$bound])) $attributes[$bound] = $rule[$bound];
                 }
-            } elseif (in_array($key, self::PROVIDER_BINARY_FIELDS, true) || $key === 'enablerss') {
+            } elseif (in_array($key, ConfigContextPolicy::NATIVE_PROVIDER_BINARY_FIELDS, true) || $key === 'enablerss') {
                 self::populateProviderList($form, $key, $value);
             } elseif (in_array($key, ConfigContextPolicy::LIFECYCLE_FIELDS, true)) {
                 $field = $form->getField($name);
@@ -91,7 +89,7 @@ final class UddeimConfigForm
     private static function populateProviderList(\Joomla\CMS\Form\Form $form, string $key, int|string $value): void
     {
         $values = ConfigContextPolicy::choices()[$key] ?? [];
-        if ($key === 'enablerss' ? !in_array($values, [[0], [0, 1, 2]], true) : (!in_array($key, self::PROVIDER_BINARY_FIELDS, true) || !in_array($values, [[0], [0, 1]], true))) {
+        if ($key === 'enablerss' ? !in_array($values, [[0], [0, 1, 2]], true) : (!in_array($key, ConfigContextPolicy::NATIVE_PROVIDER_BINARY_FIELDS, true) || !in_array($values, [[0], [0, 1]], true))) {
             throw new \DomainException('Unexpected provider choices');
         }
         $labels = [0 => _UDDEADM_NO, 1 => _UDDEADM_YES];

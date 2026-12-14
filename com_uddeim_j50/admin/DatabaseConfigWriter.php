@@ -30,12 +30,57 @@ final class DatabaseConfigWriter
 
     public static function policy(): array
     {
-        $rules = json_decode(file_get_contents(__DIR__.'/ConfigFieldPolicy.json'), true, 512, JSON_THROW_ON_ERROR);
-        if (!is_array($rules) || count($rules) !== 128) throw new DomainException('Unreviewed field policy.');
+        $rules = self::declaredPolicy();
         // Form routes remain explicit; release metadata alone grants no write route.
         if (($rules['templatedir']['source'] ?? null) !== 'installed_templates') throw new DomainException('Unreviewed template policy.');
         $rules['templatedir']['values'] = self::templateNames(JPATH_SITE . '/components/com_uddeim/templates');
         return $rules;
+    }
+
+    /** Validate the field-name contract once per request, independently of field count. */
+    private static function declaredPolicy(): array
+    {
+        static $validated = null;
+        if ($validated !== null) return $validated;
+        require_once __DIR__.'/ConfigDefaults.php';
+        require_once __DIR__.'/ConfigContextPolicy.php';
+        $rules = json_decode(file_get_contents(__DIR__.'/ConfigFieldPolicy.json'), true, 512, JSON_THROW_ON_ERROR);
+        if (!is_array($rules) || array_is_list($rules)) throw new DomainException('Invalid field policy.');
+        $defaults = UddeimConfigDefaults::persistedDefaults();
+        $xml = simplexml_load_file(__DIR__.'/forms/settings.xml', \SimpleXMLElement::class, LIBXML_NONET);
+        if ($xml === false) throw new DomainException('Invalid settings form definition.');
+        $nodes = $xml->xpath('//field');
+        if (!$nodes) throw new DomainException('Missing settings form fields.');
+        $fields = [];
+        foreach ($nodes as $field) {
+            $name = (string)$field['name'];
+            $key = substr($name, 7);
+            if (!str_starts_with($name, 'config_') || !array_key_exists($key, $defaults) || isset($fields[$key])) {
+                throw new DomainException('Invalid or duplicate settings field: '.$name);
+            }
+            $fields[$key] = true;
+        }
+        // Provider, lifecycle and group fields retain their distinct write routes.
+        $special = array_merge(ConfigContextPolicy::NATIVE_PROVIDER_BINARY_FIELDS, ['enablerss'],
+            ConfigContextPolicy::LIFECYCLE_FIELDS, self::GROUP_TEXT_FIELDS);
+        $missingSpecial = array_diff($special, array_keys($fields));
+        if ($missingSpecial) throw new DomainException('Missing settings field: '.implode(', ', $missingSpecial));
+        $expected = array_diff_key($fields, array_fill_keys($special, true));
+        $missing = array_keys(array_diff_key($expected, $rules));
+        $unexpected = array_keys(array_diff_key($rules, $expected));
+        if ($missing) throw new DomainException('Missing field policy: '.implode(', ', $missing));
+        if ($unexpected) throw new DomainException('Unexpected field policy: '.implode(', ', $unexpected));
+        foreach ($rules as $name => $rule) {
+            $kind = is_array($rule) ? ($rule['kind'] ?? null) : null;
+            $valid = match ($kind) {
+                'choice', 'integer', 'cryptmode' => is_int($defaults[$name]),
+                'decimal' => is_int($defaults[$name]) || is_float($defaults[$name]),
+                'textchoice', 'charset', 'idlist', 'legacytext', 'recaptcha', 'text' => is_string($defaults[$name]),
+                default => false,
+            };
+            if (!$valid) throw new DomainException('Invalid field policy type: '.$name);
+        }
+        return $validated = $rules;
     }
 
     /** Installed template choices for both display and storage validation. */
