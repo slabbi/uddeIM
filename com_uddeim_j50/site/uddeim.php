@@ -343,6 +343,15 @@ if (!$omitDefaultOutput){
 	}
 	uddeIMaddCSS($css);
 
+	// Kunena wraps thumbnails in a span. Prevent the message-header table
+	// from collapsing the image under responsive max-width rules.
+	if ($config->showcbpic==16) {
+		Factory::getApplication()->getDocument()->getWebAssetManager()->addInlineStyle(
+			'#uddeim #uddeim-m .uddeim-messageheader table.innermost td span.uddeim-tn { display: inline-block; }'
+			. '#uddeim-m .uddeim-messageheader .uddeim-tn img { max-width: none; }'
+		);
+	}
+
 	$version = uddeIMgetVersion();
 
 // special css no  longer needed
