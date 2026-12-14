@@ -232,6 +232,15 @@ if ($config->enablesort) {
 	$sort_mode = (int)uddeIMmosGetParam ($_REQUEST, 'sort_mode', 0);
 }
 
+// Preserve the active list state when returning from message deletion actions.
+$listQuery = http_build_query(array_filter(array(
+    'filter_user' => $filter_user,
+    'filter_unread' => $filter_unread,
+    'filter_flagged' => $filter_flagged,
+    'sort_mode' => $sort_mode
+)), '', '&');
+$listQuery = $listQuery !== '' ? '&'.$listQuery : '';
+
 // load template css file
 if(!$config->templatedir) {
 	$config->templatedir="default";
@@ -497,12 +506,12 @@ switch ($task) {
 
 	case "delete":
 		require_once($pathtouser.'/inbox.php');
-		uddeIMdeleteMessageInbox($userid, $messageid, $limit, $limitstart, $item_id, $ret, $config);
+		uddeIMdeleteMessageInbox($userid, $messageid, $limit, $limitstart, $item_id, $ret, $config, $listQuery);
 		break;
 
 	case "muldelete":
 		require_once($pathtouser.'/inbox.php');
-		uddeIMdeleteInbox($userid, $item_id, $arcmes, $limit, $limitstart, $config);
+		uddeIMdeleteInbox($userid, $item_id, $arcmes, $limit, $limitstart, $config, $listQuery);
 		break;
 
 // --------------------------------------------------
@@ -535,12 +544,12 @@ switch ($task) {
 
 	case "deletefromoutbox":
 		require_once($pathtouser.'/outbox.php');
-		uddeIMdeleteMessageOutbox($userid, $messageid, $limit, $limitstart, $item_id, $ret, $config);
+		uddeIMdeleteMessageOutbox($userid, $messageid, $limit, $limitstart, $item_id, $ret, $config, $listQuery);
 		break;
 
 	case "outboxmuldelete":
 		require_once($pathtouser.'/outbox.php');
-		uddeIMdeleteOutbox($userid, $item_id, $arcmes, $limit, $limitstart, $config);
+		uddeIMdeleteOutbox($userid, $item_id, $arcmes, $limit, $limitstart, $config, $listQuery);
 		break;
 
 	case "recall":
@@ -591,7 +600,7 @@ switch ($task) {
 
 	case "archivetrash":
 		require_once ($pathtouser.'/archive.php');
-		uddeIMarchiveTrash($userid, $item_id, $arcmes, $limit, $limitstart, $config);
+		uddeIMarchiveTrash($userid, $item_id, $arcmes, $limit, $limitstart, $config, $listQuery);
 		break;
 
 // --------------------------------------------------
