@@ -43,10 +43,10 @@ function uddeIMselectPostbox($myself, $limitstart, $limit, $config, $filter_user
 	else
 		$sort .= " DESC";		// 0 = DESC
 
-	$sql = "SELECT count(id) AS cnt, MIN(toread) AS toread, MAX(readid) AS readid, MAX(flagged) AS flagged, MAX(flagid) AS flagid, MAX(datum) AS datum, id, displayname FROM (
-			(SELECT a.toid AS id, 1 AS toread, 0 AS readid, 0 AS flagged, 0 AS flagid, a.datum AS datum, b.".($config->realnames ? "name" : "username")." AS displayname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.toid=b.id WHERE a.fromid=".(int)$myself." AND a.totrashoutbox=0 )
+	$sql = "SELECT COUNT(DISTINCT messageid) AS cnt, MIN(toread) AS toread, MAX(readid) AS readid, MAX(flagged) AS flagged, MAX(flagid) AS flagid, MAX(datum) AS datum, id, displayname FROM (
+			(SELECT a.toid AS id, a.id AS messageid, 1 AS toread, 0 AS readid, 0 AS flagged, 0 AS flagid, a.datum AS datum, b.".($config->realnames ? "name" : "username")." AS displayname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.toid=b.id WHERE a.fromid=".(int)$myself." AND a.totrashoutbox=0 )
 			UNION
-			(SELECT a.fromid AS id, toread, CASE WHEN a.toread=0 THEN a.id ELSE 0 END AS readid, flagged, CASE WHEN a.flagged=1 THEN a.id ELSE 0 END AS flagid, a.datum AS datum, b.".($config->realnames ? "name" : "username")." AS displayname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=0 AND a.delayed=0 )
+			(SELECT a.fromid AS id, a.id AS messageid, toread, CASE WHEN a.toread=0 THEN a.id ELSE 0 END AS readid, flagged, CASE WHEN a.flagged=1 THEN a.id ELSE 0 END AS flagid, a.datum AS datum, b.".($config->realnames ? "name" : "username")." AS displayname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=0 AND a.delayed=0 )
 			) AS comb_table".$filter." GROUP BY id".$sort." LIMIT ".(int)$limitstart.", ".(int)$limit;
 	$database->setQuery($sql);
 	$value = $database->loadObjectList();
