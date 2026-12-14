@@ -389,6 +389,14 @@ if (!class_exists('uddeIMmosPageNav')) {
             return $this->getPagesCounter();
         }
         function writePagesLinks($link = null) {
+            if ($link !== null) {
+                $query = (new Uri($link))->getQuery(true);
+                foreach (['filter_user', 'filter_unread', 'filter_flagged', 'sort_mode'] as $key) {
+                    if (isset($query[$key])) {
+                        $this->setAdditionalUrlParam($key, (int) $query[$key]);
+                    }
+                }
+            }
             return $this->getPagesLinks();
         }
         function writeLeafsCounter() {
