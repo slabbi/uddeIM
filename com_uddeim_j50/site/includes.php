@@ -448,7 +448,7 @@ function uddeIMshowNoMessage($type, $filter_user, $filter_unread, $filter_flagge
 	}
 }
 
-function uddeIMprintFilter($myself, $uddeaction, $count, $item_id, $config, $filter_user, $filter_unread, $filter_flagged) {
+function uddeIMprintFilter($myself, $uddeaction, $count, $item_id, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode=0) {
 	$database = uddeIMgetDatabase();
 
 	$showfilter = $config->enablefilter && ($uddeaction=="inbox" || $uddeaction=="outbox" || $uddeaction=="archive");
@@ -479,6 +479,7 @@ function uddeIMprintFilter($myself, $uddeaction, $count, $item_id, $config, $fil
 	echo "</td>";
 	echo "<td align='right'>";
 	echo "<form name='filterform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=".$uddeaction."&Itemid=".$item_id)."'>";
+	echo "<input type='hidden' name='sort_mode' value='".(int)$sort_mode."' />";
 	echo "<span title='".$title."'>"._UDDEIM_FILTER."</span> ";
 	echo "<select name='filter_user'>\n";
 	echo "<option value='0'>"._UDDEIM_FILTER_ALL."</option>\n";

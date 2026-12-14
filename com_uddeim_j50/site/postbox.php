@@ -229,7 +229,7 @@ function uddeIMshowPostbox($myself, $item_id, $limit, $limitstart, $cryptpass, $
 	echo "<div id='uddeim-m'>\n";
 
 	if ($config->enablefilter==1 || $config->enablefilter==3)
-		uddeIMprintFilter($myself, 'postbox', $totalpostbox, $item_id, $config, $filter_user, $filter_unread, $filter_flagged);
+		uddeIMprintFilter($myself, 'postbox', $totalpostbox, $item_id, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
 
 	// if no messages:
 	if (empty($allmessages)) { // no messages to list
@@ -373,7 +373,7 @@ function uddeIMshowPostbox($myself, $item_id, $limit, $limitstart, $cryptpass, $
 	echo "</div>\n";
 
 	if ($config->enablefilter==2 || $config->enablefilter==3)
-		uddeIMprintFilter($myself, 'postbox', $totalpostbox, $item_id, $config, $filter_user, $filter_unread, $filter_flagged);
+		uddeIMprintFilter($myself, 'postbox', $totalpostbox, $item_id, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
 
 	echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', $limitreached, $config)."</div>\n";
 }
