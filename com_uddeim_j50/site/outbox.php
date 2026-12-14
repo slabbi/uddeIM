@@ -78,7 +78,7 @@ function uddeIMshowOutbox($myself, $item_id, $limit, $limitstart, $cryptpass, $c
 	echo "<div id='uddeim-m'>\n";
 
 	if ($config->enablefilter==1 || $config->enablefilter==3)
-		uddeIMprintFilter($myself, 'outbox', $total, $item_id, $config, $filter_user, $filter_unread, $filter_flagged);
+		uddeIMprintFilter($myself, 'outbox', $total, $item_id, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
 
 	// if no messages:
 	//if(count($allmessages)<1) { // no messages to list
@@ -256,7 +256,7 @@ function uddeIMshowOutbox($myself, $item_id, $limit, $limitstart, $cryptpass, $c
 	echo "</div>\n";
 
 	if ($config->enablefilter==2 || $config->enablefilter==3)
-		uddeIMprintFilter($myself, 'outbox', $total, $item_id, $config, $filter_user, $filter_unread, $filter_flagged);
+		uddeIMprintFilter($myself, 'outbox', $total, $item_id, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
 
 	echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 }
