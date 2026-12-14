@@ -8,6 +8,20 @@
  * Original project copyright notices: see config.class.php.
  */
 final class StaleConfigFormException extends DomainException {}
+final class UnknownConfigFormFieldException extends DomainException {}
+
+/** Field identifiers only; never include submitted values. */
+final class ConfigFieldValidationException extends DomainException
+{
+    public readonly array $fields;
+    public function __construct(public readonly array $errors)
+    {
+        parent::__construct('Invalid configuration fields.');
+        $this->fields = array_keys($errors);
+    }
+}
+
+final class ConfigFieldRuleException extends DomainException {}
 
 final class DatabaseConfigWriter
 {
@@ -18,7 +32,44 @@ final class DatabaseConfigWriter
     {
         $rules = json_decode(file_get_contents(__DIR__.'/ConfigFieldPolicy.json'), true, 512, JSON_THROW_ON_ERROR);
         if (!is_array($rules) || count($rules) !== 128) throw new DomainException('Unreviewed field policy.');
+        // Form routes remain explicit; release metadata alone grants no write route.
+        if (($rules['templatedir']['source'] ?? null) !== 'installed_templates') throw new DomainException('Unreviewed template policy.');
+        $rules['templatedir']['values'] = self::templateNames(JPATH_SITE . '/components/com_uddeim/templates');
         return $rules;
+    }
+
+    /** Installed template choices for both display and storage validation. */
+    public static function templateNames(string $root): array
+    {
+        $names = [];
+        if (!is_dir($root) || !is_readable($root)) return $names;
+        foreach (new \FilesystemIterator($root, \FilesystemIterator::SKIP_DOTS) as $entry) {
+            $name = $entry->getFilename();
+            if (!preg_match('/\A[a-zA-Z0-9_-]+\z/', $name) || preg_match('/images|admin|licenses/i', $name)) continue;
+            if ($entry->isLink() || !$entry->isDir() || !is_file($entry->getPathname() . '/css/uddeim.css')) continue;
+            $names[] = $name;
+        }
+        sort($names, SORT_STRING);
+        return $names;
+    }
+
+    /** Reject submitted preference names without a reviewed write route. */
+    public static function assertFormContract(array $input): void
+    {
+        require_once __DIR__.'/ConfigContextPolicy.php';
+        $allowed = array_fill_keys(array_map(static fn($name) => 'config_'.$name, array_merge(
+            array_keys(self::policy()), array_keys(ConfigContextPolicy::choices()),
+            ConfigContextPolicy::LIFECYCLE_FIELDS, self::GROUP_TEXT_FIELDS,
+            ['cryptkey', 'blockgroups', 'pubblockgroups', 'attachmentgroups',
+             'blockgroups_present', 'pubblockgroups_present', 'attachmentgroups_present',
+             // Historical hidden metadata: accepted but never written by this form.
+             'version', 'quotedivider', 'forgetmenotstart']
+        )), true);
+        foreach ($input as $key => $_) {
+            if (is_string($key) && str_starts_with($key, 'config_') && !isset($allowed[$key])) {
+                throw new UnknownConfigFormFieldException('Unsupported configuration form field.');
+            }
+        }
     }
 
     /** Validate new opaque CAPTCHA tokens; unchanged historical values remain intact. */
@@ -48,30 +99,32 @@ final class DatabaseConfigWriter
                 $next['cryptkey'] = $key;
             }
         }
+        $errors = [];
         foreach (self::policy() as $name => $rule) {
             $key = 'config_'.$name;
             if (!array_key_exists($key, $input)) continue; // omitted/disabled fields retain stored values
+            try {
             $value = $input[$key];
-            if (!is_string($value)) throw new DomainException('Scalar setting required.');
+            if (!is_string($value)) throw new ConfigFieldRuleException('scalar');
             $old = (string)$active[$name];
             if ($name === 'sysm_username') $old = html_entity_decode($old, ENT_QUOTES, 'UTF-8');
             if ($value === $old) continue; // preserve historical choice and exact type
-            if (isset($rule['requires']) && !uddeIMcheckVersionPlugin($rule['requires'])) throw new DomainException('Required plugin unavailable.');
+            if (isset($rule['requires']) && !uddeIMcheckVersionPlugin($rule['requires'])) throw new ConfigFieldRuleException('plugin');
             switch ($rule['kind']) {
                 case 'choice':
                 case 'textchoice':
-                    if (!in_array($value, $rule['values'], true)) throw new DomainException('Invalid selection.');
+                    if (!in_array($value, $rule['values'], true)) throw new ConfigFieldRuleException('choice');
                     $next[$name] = $rule['kind'] === 'choice' ? (int)$value : $value;
                     break;
                 case 'integer':
-                    if (!preg_match('/^(0|-?[1-9][0-9]*)$/D', $value) || (string)(int)$value !== $value) throw new DomainException('Invalid integer.');
+                    if (!preg_match('/^(0|-?[1-9][0-9]*)$/D', $value) || (string)(int)$value !== $value) throw new ConfigFieldRuleException('integer');
                     $num = (int)$value;
                     if (isset($rule['min'])) $num = max($rule['min'], $num);
                     if (isset($rule['max'])) $num = min($rule['max'], $num);
                     $next[$name] = $num;
                     break;
                 case 'decimal':
-                    if (!preg_match('/^-?(?:0|[1-9][0-9]{0,11})(?:\.[0-9]{1,6})?$/D', $value)) throw new DomainException('Invalid decimal.');
+                    if (!preg_match('/^-?(?:0|[1-9][0-9]{0,11})(?:\.[0-9]{1,6})?$/D', $value)) throw new ConfigFieldRuleException('decimal');
                     $num = (float)$value;
                     if (isset($rule['min'])) $num = max($rule['min'], $num);
                     if (isset($rule['max'])) $num = min($rule['max'], $num);
@@ -79,22 +132,22 @@ final class DatabaseConfigWriter
                     break;
                 case 'charset':
                     if ($value === '') $value = 'ISO8859-1';
-                    if (!in_array(strtoupper($value), $rule['values'], true)) throw new DomainException('Unknown charset.');
+                    if (!in_array(strtoupper($value), $rule['values'], true)) throw new ConfigFieldRuleException('charset');
                     $next[$name] = $value;
                     break;
                 case 'idlist':
-                    if (strlen($value)>10000) throw new DomainException('ID list too long.');
+                    if (strlen($value)>10000) throw new ConfigFieldRuleException('idlist');
                     $value=trim($value);
                     if ($value==='') { $next[$name]=''; break; }
                     $ids=array_map('trim',explode(',',$value));
                     foreach ($ids as $id) {
-                        if (!preg_match('/^[1-9][0-9]*$/D',$id) || (string)(int)$id!==$id) throw new DomainException('Invalid user ID.');
+                        if (!preg_match('/^[1-9][0-9]*$/D',$id) || (string)(int)$id!==$id) throw new ConfigFieldRuleException('idlist');
                     }
                     $next[$name]=implode(',',$ids);
                     break;
                 case 'cryptmode':
-                    if (!in_array($value, ['0', '1', '2', '3', '4'], true)) throw new DomainException('Invalid message encoding mode.');
-                    self::validateCryptmodeReplacement((int)$value, $next['cryptkey']);
+                    if (!in_array($value, ['0', '1', '2', '3', '4'], true)) throw new ConfigFieldRuleException('cryptmode');
+                    try { self::validateCryptmodeReplacement((int)$value, $next['cryptkey']); } catch (DomainException $e) { throw new ConfigFieldRuleException('cryptmode'); }
                     $next[$name] = (int)$value;
                     break;
                 case 'legacytext':
@@ -102,22 +155,26 @@ final class DatabaseConfigWriter
                     $next[$name] = uddeIMmosGetParam($input, $key, '');
                     break;
                 case 'recaptcha':
-                    self::validateRecaptchaReplacement($value);
+                    try { self::validateRecaptchaReplacement($value); } catch (DomainException $e) { throw new ConfigFieldRuleException('recaptcha'); }
                     $next[$name] = $value;
                     break;
                 case 'text':
-                    if (strlen($value)>1000 || !mb_check_encoding($value,'UTF-8') || preg_match('/[<>\x00-\x1f\x7f]/', $value)) throw new DomainException('Plain text required.');
-                    if ($name === 'emn_sendermail' && $value !== 'webmaster' && !filter_var($value,FILTER_VALIDATE_EMAIL)) throw new DomainException('Invalid sender address.');
+                    if (strlen($value)>1000 || !mb_check_encoding($value,'UTF-8') || preg_match('/[<>\x00-\x1f\x7f]/', $value)) throw new ConfigFieldRuleException('text');
+                    if ($name === 'emn_sendermail' && $value !== 'webmaster' && !filter_var($value,FILTER_VALIDATE_EMAIL)) throw new ConfigFieldRuleException('email');
                     if (in_array($name,['emn_sendername','sysm_username'],true)) $value = str_replace(['"',"'",'\\'], '', $value);
                     if ($name === 'sysm_username') {
-                        if (trim($value)==='') throw new DomainException('System name required.');
+                        if (trim($value)==='') throw new ConfigFieldRuleException('required');
                         $value = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
                     }
                     $next[$name] = $value;
                     break;
-                default: throw new DomainException('Unknown field rule.');
+                default: throw new LogicException('Unknown field rule.');
+            }
+            } catch (ConfigFieldRuleException $e) {
+                $errors[$name] = $e->getMessage();
             }
         }
+        if ($errors !== []) throw new ConfigFieldValidationException($errors);
         return $next;
     }
 
@@ -168,14 +225,13 @@ final class DatabaseConfigWriter
     {
         $this->db->transactionStart();
         try {
-            $raw = $this->db->setQuery('SELECT payload FROM ' . $this->db->quoteName('#__uddeim_config') . ' WHERE id=1 FOR UPDATE')->loadResult();
-            if (!is_string($raw)) throw new DomainException('Active configuration missing.');
+            $raw = $this->reader->storedPayload($this->db->setQuery('SELECT payload,config_version FROM ' . $this->db->quoteName('#__uddeim_config') . ' WHERE id=1 FOR UPDATE')->loadAssoc());
             $active = $this->reader->validate(json_decode($raw, true, 512, JSON_THROW_ON_ERROR));
             $stamp = $input['settings_stamp'] ?? null;
             if (!is_string($stamp) || !hash_equals($this->reader->formStamp($active, $secret), $stamp)) {
                 throw new StaleConfigFormException('Settings form is no longer current.');
             }
-            require_once __DIR__.'/ConfigContextPolicy.php';
+            self::assertFormContract($input);
             $next = ConfigContextPolicy::apply($active, self::changes($active, $input), $input);
             $known=$this->db->setQuery('SELECT id FROM #__usergroups ORDER BY id')->loadColumn();
             $next = $this->reader->validate(self::groupChanges($active,$next,$input,$known));
@@ -192,5 +248,27 @@ final class DatabaseConfigWriter
             $this->db->transactionRollback();
             throw $e;
         }
+    }
+}
+
+/** Review prototype: map trusted rule codes to Joomla translation keys. */
+final class UddeimValidationMessages
+{
+    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','charset','idlist','cryptmode','recaptcha'];
+    public static function key(string $code): string
+    {
+        return 'COM_UDDEIM_CONFIG_ERROR_' . strtoupper(in_array($code, self::CODES, true) ? $code : 'unknown');
+    }
+    public static function translate(array $errors, \Joomla\CMS\Language\Language $language): array
+    {
+        $result = [];
+        $policy = DatabaseConfigWriter::policy();
+        foreach ($errors as $field => $code) {
+            if (!is_string($field) || !isset($policy[$field]) || !is_string($code)) {
+                throw new LogicException('Invalid validation error contract.');
+            }
+            $result[$field] = $language->_(self::key($code));
+        }
+        return $result;
     }
 }

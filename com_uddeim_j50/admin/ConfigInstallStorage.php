@@ -24,17 +24,18 @@ final class ConfigInstallStorage
         $shape=ConfigInstallState::inspect($this->db)['state'];
         if (($mode==='fresh' && $shape!=='empty_schema')||($mode==='migration' && $shape!=='legacy_shape')||!in_array($mode,['fresh','migration'],true)) throw new DomainException('Unexpected install state');
         $active=$this->payload($values);
+        $version=$this->db->quote(UddeimConfigDefaults::CONFIG_VERSION);
         $historical=null;
         if ($mode==='migration') {
             $rows=$this->db->setQuery('SELECT varname,value FROM '.$this->name(''). ' ORDER BY varname')->loadAssocList('varname','value');
             if ($rows!==[]) $historical=$this->payload($this->reader->importLegacy($rows));
         }
         // Prevalidate before DDL. Unexpected interruption leaves staging for explicit review.
-        $this->sql('CREATE TABLE '.$this->name('_stage').' (id TINYINT PRIMARY KEY,payload LONGTEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
-        $this->sql('CREATE TABLE '.$this->name('_backups_stage').' (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,description VARCHAR(255) NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,payload LONGTEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
-        $this->sql('INSERT INTO '.$this->name('_stage').' (id,payload) VALUES (1,'.$active.')');
-        if ($mode==='migration') $this->sql('INSERT INTO '.$this->name('_backups_stage').' (description,payload) VALUES ('.$this->db->quote('Before migration').','.$active.')');
-        if ($historical!==null) $this->sql('INSERT INTO '.$this->name('_backups_stage').' (description,payload) VALUES ('.$this->db->quote('Imported legacy backup').','.$historical.')');
+        $this->sql('CREATE TABLE '.$this->name('_stage').' (id TINYINT PRIMARY KEY,payload LONGTEXT NOT NULL,config_version VARCHAR(16) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        $this->sql('CREATE TABLE '.$this->name('_backups_stage').' (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,description VARCHAR(255) NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,payload LONGTEXT NOT NULL,config_version VARCHAR(16) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        $this->sql('INSERT INTO '.$this->name('_stage').' (id,payload,config_version) VALUES (1,'.$active.','.$version.')');
+        if ($mode==='migration') $this->sql('INSERT INTO '.$this->name('_backups_stage').' (description,payload,config_version) VALUES ('.$this->db->quote('Before migration').','.$active.','.$version.')');
+        if ($historical!==null) $this->sql('INSERT INTO '.$this->name('_backups_stage').' (description,payload,config_version) VALUES ('.$this->db->quote('Imported legacy backup').','.$historical.','.$version.')');
         $this->validateMetadata('_stage','_backups_stage');
         $this->validateRows('_stage','_backups_stage');
         if ($this->progress !== null) ($this->progress)('staging_validated');
@@ -64,8 +65,8 @@ final class ConfigInstallStorage
         $legacy=$this->db->setQuery('SELECT varname,value FROM '.$this->name(''). ' ORDER BY varname')->loadAssocList();
         $old=array_column($legacy,'value','varname');
         if (count($old)!==count($legacy)) throw new DomainException('Duplicate legacy row');
-        $active=$this->db->setQuery('SELECT id,payload FROM '.$this->name('_stage').' ORDER BY id')->loadAssocList();
-        $backups=$this->db->setQuery('SELECT id,description,created_at,payload FROM '.$this->name('_backups_stage').' ORDER BY id')->loadAssocList();
+        $active=$this->db->setQuery('SELECT id,payload,config_version FROM '.$this->name('_stage').' ORDER BY id')->loadAssocList();
+        $backups=$this->db->setQuery('SELECT id,description,created_at,payload,config_version FROM '.$this->name('_backups_stage').' ORDER BY id')->loadAssocList();
         $expected=[$values]; $labels=['Before migration'];
         if ($old!==[]) { $expected[]=$this->reader->importLegacy($old); $labels[]='Imported legacy backup'; }
         if ($this->reader->validate(json_decode($active[0]['payload'],true,512,JSON_THROW_ON_ERROR))!==$values || count($backups)!==count($expected)) throw new DomainException('Staged values differ from original');
@@ -83,27 +84,52 @@ final class ConfigInstallStorage
         $this->publish('migration');
     }
 
-    private function validateRows(string $active, string $backups, bool $allowAdditions = false): void
+    private function validateRows(string $active, string $backups, bool $allowAdditions = false, bool $allowUnversioned = false): void
     {
-        $rows=$this->db->setQuery('SELECT id,payload FROM '.$this->name($active))->loadAssocList();
+        $rows=$this->db->setQuery('SELECT * FROM '.$this->name($active))->loadAssocList();
         if (count($rows)!==1||(string)$rows[0]['id']!=='1') throw new DomainException('Expected one active row');
-        $values = json_decode($rows[0]['payload'],true,512,JSON_THROW_ON_ERROR);
+        $check = function (array $row) use ($allowUnversioned): array {
+            // Only installer validation accepts pre-versioned or interrupted migration rows.
+            if (!$allowUnversioned || ($row['config_version'] ?? null) !== null) $this->reader->storedPayload($row);
+            return json_decode($row['payload'],true,512,JSON_THROW_ON_ERROR);
+        };
+        $values=$check($rows[0]);
         if ($allowAdditions) $this->reader->completeHistorical($values);
         else $this->reader->validate($values);
-        foreach ($this->db->setQuery('SELECT payload FROM '.$this->name($backups))->loadColumn() as $raw) {
-            $this->reader->completeHistorical(json_decode($raw,true,512,JSON_THROW_ON_ERROR));
+        foreach ($this->db->setQuery('SELECT * FROM '.$this->name($backups))->loadAssocList() as $row) {
+            $this->reader->completeHistorical($check($row));
         }
     }
-    public function validatePublished(bool $allowAdditions = false): void
+    public function validatePublished(bool $allowAdditions = false, bool $allowUnversioned = false): void
     {
         if (ConfigInstallState::inspect($this->db)['state']!=='database_shape') throw new DomainException('Unexpected published shape');
-        $this->validateMetadata('','_backups');
-        $this->validateRows('','_backups',$allowAdditions);
+        $this->validateMetadata('','_backups',$allowUnversioned);
+        $this->validateRows('','_backups',$allowAdditions,$allowUnversioned);
+    }
+
+    /** DDL commits implicitly. Validate both tables before each step; retry partial migration safely. */
+    private function upgradeVersionColumns(): void
+    {
+        $this->validatePublished(true,true);
+        foreach (['','_backups'] as $suffix) {
+            $columns=$this->db->setQuery('SHOW FULL COLUMNS FROM '.$this->name($suffix))->loadAssocList('Field');
+            if (!isset($columns['config_version'])) {
+                $this->sql('ALTER TABLE '.$this->name($suffix).' ADD config_version VARCHAR(16) NULL');
+                $columns=$this->db->setQuery('SHOW FULL COLUMNS FROM '.$this->name($suffix))->loadAssocList('Field');
+            }
+            $this->validatePublished(true,true);
+            if ($columns['config_version']['Null']==='YES') {
+                $this->sql('UPDATE '.$this->name($suffix).' SET config_version='.$this->db->quote(UddeimConfigDefaults::CONFIG_VERSION).' WHERE config_version IS NULL');
+                $this->sql('ALTER TABLE '.$this->name($suffix).' MODIFY config_version VARCHAR(16) NOT NULL');
+            }
+        }
+        $this->validatePublished(true);
     }
 
     /** Extend the active row only; keep historical snapshots byte-for-byte unchanged. */
     public function upgradePublished(): void
     {
+        $this->upgradeVersionColumns();
         $this->db->transactionStart();
         try {
             $raw = $this->db->setQuery('SELECT payload FROM '.$this->name(''). ' WHERE id=1 FOR UPDATE')->loadResult();
@@ -121,7 +147,7 @@ final class ConfigInstallStorage
             throw $e;
         }
     }
-    private function validateMetadata(string $active, string $backups): void
+    private function validateMetadata(string $active, string $backups, bool $allowUnversioned = false): void
     {
         foreach ([$active=>['id'=>'tinyint','payload'=>'longtext'],$backups=>['id'=>'bigint unsigned','description'=>'varchar(255)','created_at'=>'timestamp','payload'=>'longtext']] as $suffix=>$expected) {
             $table=$this->db->getPrefix().'uddeim_config'.$suffix;
@@ -129,10 +155,11 @@ final class ConfigInstallStorage
             if ($engine!=='InnoDB') throw new DomainException('Unexpected configuration storage engine');
             $columns=$this->db->setQuery('SHOW FULL COLUMNS FROM '.$this->name($suffix))->loadAssocList();
             $actual=[];
+            if (!$allowUnversioned || in_array('config_version',array_column($columns,'Field'),true)) $expected['config_version']='varchar(16)';
             foreach ($columns as $column) {
                 $type=preg_replace('/^(tinyint|bigint)\([0-9]+\)/','$1',$column['Type']);
                 $actual[$column['Field']]=$type;
-                if ($column['Null']!=='NO' || (in_array($column['Field'],['payload','description'],true) && !str_starts_with($column['Collation']??'','utf8mb4_'))) throw new DomainException('Unexpected configuration column definition');
+                if (($column['Null']!=='NO' && !($allowUnversioned && $column['Field']==='config_version' && $column['Null']==='YES')) || (in_array($column['Field'],['payload','description','config_version'],true) && !str_starts_with($column['Collation']??'','utf8mb4_'))) throw new DomainException('Unexpected configuration column definition');
                 if ($column['Field']==='id' && $column['Extra']!==($suffix===$active?'':'auto_increment')) throw new DomainException('Unexpected identity column');
                 if ($column['Field']==='created_at' && !in_array(strtolower($column['Default']??''),['current_timestamp()','current_timestamp'],true)) throw new DomainException('Unexpected timestamp default');
             }

@@ -101,7 +101,7 @@ class com_uddeimInstallerScript extends \stdClass
             if ($this->configMode === 'migration') {
                 // The old settings were already stored before Joomla replaced any files.
                 $storage->resumeStagedMigration($this->configValues, $this->stageDigest);
-            } elseif ($this->configMode === 'update') {
+            } elseif (in_array($this->configMode, ['update', 'recover'], true)) {
                 $storage->upgradePublished();
             } else return $this->refuse();
             return true;
@@ -141,20 +141,32 @@ class com_uddeimInstallerScript extends \stdClass
                 }
                 $registered = $db->setQuery('SELECT COUNT(*) FROM #__extensions WHERE type='.$db->quote('component').' AND element='.$db->quote('com_uddeim'))->loadResult();
                 if ((int)$registered !== 0) return $this->refuse();
-                $this->storage()->validatePublished(true);
+                $this->storage()->validatePublished(true,true);
                 if (!$this->inspectUnicodeUpgrade()) return false;
                 $this->configMode = 'retained';
                 return true;
             }
             if ($type !== 'update' || version_compare((string)$this->release, (string)$this->getParam('version'), 'lt')) return $this->refuse();
             if ($state === 'database_shape') {
-                // Refuse ambiguous old-file/new-table combinations before Joomla copies files.
-                if (!$this->isDatabaseEntryPoint($file, $source.'config.class.php')) {
+                // A fully versioned and validated database is authoritative. Never import
+                // settings from a secondary historical file when returning to this format.
+                $backup = dirname($file).'/config.class_bak.php';
+                if (is_link(dirname($file)) || is_link($file) || is_link($backup)
+                    || (file_exists($file) && (!is_file($file) || !is_readable($file)))
+                    || (file_exists($backup) && !is_file($backup))) {
                     return $this->refuse('COM_UDDEIM_CONFIG_INSTALL_CONFLICT');
                 }
-                $this->storage()->validatePublished(true);
+                $recover = !$this->isDatabaseEntryPoint($file, $source.'config.class.php');
+                if ($recover && !(!file_exists($file)
+                    && $this->isDatabaseEntryPoint($backup, $source.'config.class.php'))) {
+                    // Without a recognised reader, require the complete persisted version
+                    // contract; unversioned or partially migrated storage is not sufficient.
+                    $this->storage()->validatePublished(true);
+                } else {
+                    $this->storage()->validatePublished(true,true);
+                }
                 if (!$this->inspectUnicodeUpgrade()) return false;
-                $this->configMode = 'update';
+                $this->configMode = $recover ? 'recover' : 'update';
                 return true;
             }
             if (!in_array($state, ['legacy_shape', 'hold_staging'], true) || !is_file($file) || is_link($file)) return $this->refuse();
@@ -191,6 +203,7 @@ class com_uddeimInstallerScript extends \stdClass
             if ($type === 'update' && function_exists('opcache_reset')) opcache_reset();
             $message = match ($this->configMode) {
                 'migration' => 'COM_UDDEIM_CONFIG_INSTALL_MIGRATED',
+                'recover' => 'COM_UDDEIM_CONFIG_INSTALL_RECOVERED',
                 'update', 'retained' => 'COM_UDDEIM_CONFIG_INSTALL_PRESERVED',
                 'fresh' => 'COM_UDDEIM_CONFIG_INSTALL_FRESH',
                 default => throw new \DomainException('Unknown configuration installation mode.'),
@@ -259,7 +272,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 
 	// set initial values
 	$config->cryptkey = 'uddeIMOpensslKey';
-	$config->version = '2.9';
 	$config->datumsformat = 'j M, H:i';
 	$config->ldatumsformat = 'j F Y, H:i';
 	$config->emn_sendermail = 'webmaster';

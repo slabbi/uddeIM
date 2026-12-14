@@ -10,23 +10,21 @@
 final class DatabaseConfigReader
 {
     private array $types;
-    private array $additions;
+    private array $toggles;
+    private array $definitions;
     public function __construct(private \Joomla\Database\DatabaseInterface $db, object $defaults)
     {
         // Use declared package defaults, never current values from a populated config object.
         $declared = array_diff_key(get_class_vars(get_class($defaults)), array_flip(['version','flags','userid','usergid','cbitemid']));
         $this->types = array_map('gettype', $declared);
-        $names = $defaults::ADDITIVE_FIELDS;
-        if (!array_is_list($names) || array_filter($names, static fn($name) => !is_string($name)) ||
-            count(array_unique($names)) !== count($names) || array_diff($names, array_keys($declared))) {
-            throw new DomainException('Invalid additive definition list');
-        }
-        $this->additions = array_intersect_key($declared, array_flip($names));
+        $this->definitions = $defaults::preferenceDefinitions();
+        $this->toggles = array_keys(array_filter($this->definitions, static fn($field) => $field['type'] === 'boolean'));
         foreach (['TrashLifespan','waitdays','timezone'] as $name) {
             if (!in_array($this->types[$name] ?? null, ['integer','double'], true)) throw new DomainException('Invalid decimal definition');
             $this->types[$name] = 'integer';
         }
-        if (count($this->types) - count($this->additions) !== 159 || array_diff($this->types, ['integer','string'])) {
+        // The existing 159 fields and reviewed emoji addition form the current payload.
+        if (count($this->types) !== 160 || !isset($this->types['allowemoji']) || array_diff($this->types, ['integer','string'])) {
             throw new DomainException('Unreviewed source definition');
         }
         ksort($this->types);
@@ -40,19 +38,29 @@ final class DatabaseConfigReader
             if (in_array($key, ['TrashLifespan','waitdays','timezone'], true) && (is_int($values[$key]) || (is_float($values[$key]) && is_finite($values[$key])))) continue;
             if (gettype($values[$key]) !== $type) throw new DomainException('Configuration type mismatch');
         }
-        if (!in_array($values['allowemoji'], [0, 1], true)) throw new DomainException('Invalid emoji picker preference');
+        foreach ($this->toggles as $name) {
+            if (!in_array($values[$name], [0, 1], true)) throw new DomainException('Invalid toggle preference');
+        }
+        foreach ($this->definitions as $name => $definition) {
+            if ($definition['type'] === 'integer' &&
+                (($definition['min'] !== null && $values[$name] < $definition['min']) ||
+                 ($definition['max'] !== null && $values[$name] > $definition['max']))) {
+                throw new DomainException('Preference outside current range; explicit migration required: '.$name);
+            }
+        }
         ksort($values);
         return $values;
     }
-    /** Fill only explicitly introduced fields; do not conceal missing original values. */
+    /** Explicit compatibility for the reviewed emoji addition only. */
     public function completeHistorical(array $values, ?array $current = null): array
     {
-        if ($current !== null) $current = $this->validate($current);
-        foreach ($this->additions as $name => $default) {
-            if (!array_key_exists($name, $values)) $values[$name] = $current === null ? $default : $current[$name];
+        if ($current !== null) $this->validate($current);
+        if (!array_key_exists('allowemoji', $values)) {
+            $values['allowemoji'] = $current === null ? $this->definitions['allowemoji']['default'] : $current['allowemoji'];
         }
         return $this->validate($values);
     }
+
     public function importLegacy(array $rows): array
     {
         if (($rows['version'] ?? null) !== '2.9') throw new DomainException('Unsupported legacy format');
@@ -78,11 +86,18 @@ final class DatabaseConfigReader
         if ($secret === '') throw new DomainException('Configuration form secret unavailable.');
         return hash_hmac('sha256', json_encode($this->validate($values), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION), $secret);
     }
+    /** Runtime reads accept only the explicitly supported persisted format. */
+    public function storedPayload(?array $row): string
+    {
+        if (($row['config_version'] ?? null) !== UddeimConfigDefaults::CONFIG_VERSION || !is_string($row['payload'] ?? null)) {
+            throw new DomainException('Unsupported stored configuration version.');
+        }
+        return $row['payload'];
+    }
     public function read(object $defaults): object
     {
-        $query=$this->db->getQuery(true)->select($this->db->quoteName('payload'))->from($this->db->quoteName('#__uddeim_config'))->where($this->db->quoteName('id').' = 1');
-        $payload=$this->db->setQuery($query)->loadResult();
-        if (!is_string($payload)) throw new DomainException('No active configuration');
+        $query=$this->db->getQuery(true)->select($this->db->quoteName(['payload','config_version']))->from($this->db->quoteName('#__uddeim_config'))->where($this->db->quoteName('id').' = 1');
+        $payload=$this->storedPayload($this->db->setQuery($query)->loadAssoc());
         $values=$this->validate(json_decode($payload,true,512,JSON_THROW_ON_ERROR));
         $config=clone $defaults;
         foreach ($values as $key=>$value) $config->$key=$value;

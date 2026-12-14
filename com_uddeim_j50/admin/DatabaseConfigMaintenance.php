@@ -13,15 +13,14 @@ final class DatabaseConfigMaintenance
 
     public function listing(): array
     {
-        return $this->db->setQuery('SELECT id,description,created_at FROM ' . $this->db->quoteName('#__uddeim_config_backups') . ' ORDER BY id DESC')->loadAssocList();
+        return $this->db->setQuery('SELECT id,description,created_at,config_version FROM ' . $this->db->quoteName('#__uddeim_config_backups') . ' ORDER BY id DESC')->loadAssocList();
     }
 
     private function transaction(callable $work): mixed
     {
         $this->db->transactionStart();
         try {
-            $raw = $this->db->setQuery('SELECT payload FROM ' . $this->db->quoteName('#__uddeim_config') . ' WHERE id=1 FOR UPDATE')->loadResult();
-            if (!is_string($raw)) throw new DomainException('Active configuration missing.');
+            $raw = $this->reader->storedPayload($this->db->setQuery('SELECT payload,config_version FROM ' . $this->db->quoteName('#__uddeim_config') . ' WHERE id=1 FOR UPDATE')->loadAssoc());
             $active = $this->reader->validate(json_decode($raw, true, 512, JSON_THROW_ON_ERROR));
             $result = $work($active);
             $this->db->transactionCommit();
@@ -35,9 +34,10 @@ final class DatabaseConfigMaintenance
     private function snapshot(array $active, string $description): int
     {
         $payload = json_encode($active, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+        $version = UddeimConfigDefaults::CONFIG_VERSION;
         $q = $this->db->getQuery(true)->insert($this->db->quoteName('#__uddeim_config_backups'))
-            ->columns([$this->db->quoteName('description'), $this->db->quoteName('payload')])
-            ->values(':description, :payload')->bind(':description', $description)->bind(':payload', $payload);
+            ->columns([$this->db->quoteName('description'), $this->db->quoteName('payload'), $this->db->quoteName('config_version')])
+            ->values(':description, :payload, :version')->bind(':description', $description)->bind(':payload', $payload)->bind(':version', $version);
         $this->db->setQuery($q)->execute();
         return (int)$this->db->insertid();
     }
@@ -54,11 +54,9 @@ final class DatabaseConfigMaintenance
     private function target(int $id): string
     {
         if ($id < 1) throw new DomainException('Select a backup.');
-        $q = $this->db->getQuery(true)->select($this->db->quoteName('payload'))
+        $q = $this->db->getQuery(true)->select($this->db->quoteName(['payload','config_version']))
             ->from($this->db->quoteName('#__uddeim_config_backups'))->where('id = :id')->bind(':id', $id, \Joomla\Database\ParameterType::INTEGER);
-        $raw = $this->db->setQuery($q)->loadResult();
-        if (!is_string($raw)) throw new DomainException('Backup no longer exists.');
-        return $raw;
+        return $this->reader->storedPayload($this->db->setQuery($q)->loadAssoc());
     }
 
     public function restore(int $id): int
