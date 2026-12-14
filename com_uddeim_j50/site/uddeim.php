@@ -349,6 +349,7 @@ if (!$omitDefaultOutput){
 		Factory::getApplication()->getDocument()->getWebAssetManager()->addInlineStyle(
 			'#uddeim #uddeim-m .uddeim-messageheader table.innermost td span.uddeim-tn { display: inline-block; }'
 			. '#uddeim-m .uddeim-messageheader .uddeim-tn img { max-width: none; }'
+			. '#uddeim #uddeim-m .uddeim-messageheader table.innermost td img.uddeim-tn { max-width: none; }'
 		);
 	}
 
