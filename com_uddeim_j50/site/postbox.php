@@ -107,7 +107,7 @@ function uddeIMgetPostboxUserCount($myself, $userid, $filter_user=0, $filter_unr
 	$sql = "
 			SELECT count(a.id) 		 
 			FROM `#__uddeim` AS a 		 
-			WHERE (a.totrash=0    AND a.toid=".(int)$myself." AND a.fromid=".(int)$userid.$filter.")
+			WHERE (a.totrash=0    AND a.toid=".(int)$myself." AND a.fromid=".(int)$userid." AND a.archived=0 AND a.delayed=0".$filter.")
 			   OR (a.totrashoutbox=0 AND a.fromid=".(int)$myself." AND a.toid=".(int)$userid.$filterout.")";
 	$database->setQuery($sql);
 	$total = (int)$database->loadResult();
