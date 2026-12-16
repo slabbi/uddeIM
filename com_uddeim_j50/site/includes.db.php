@@ -24,7 +24,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
 
-function uddeIMsaveRAWmessage($fromid, $toid, $replyid, $message, $date, $config, $cryptmode=0, $pass="") {
+function uddeIMsaveRAWmessage($fromid, $toid, $replyid, $message, $date, $config, $cryptmode=0, $pass="", &$storedCryptmode = null) {
 	$database = uddeIMgetDatabase();
 
 	$themode = 0;
@@ -73,6 +73,7 @@ function uddeIMsaveRAWmessage($fromid, $toid, $replyid, $message, $date, $config
 		throw new Exception("SQL error when attempting to save a message. " . get_class($e));
 	}
 	$insID = $database->insertid();
+	$storedCryptmode = $themode;
 
 	return $insID;
 }
