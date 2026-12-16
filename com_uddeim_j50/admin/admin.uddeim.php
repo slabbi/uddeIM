@@ -1449,7 +1449,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 	$tabs->startTab(_UDDEADM_MESSAGES,"home");
 
 ?>
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim" id="adminForm">
+		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<?php uddeIMadmText($config->maxlength, 4, 'config_maxlength', false, _UDDEADM_MAXLENGTH_HEAD, _UDDEADM_MAXLENGTH_EXP, _UDDEIM_CHARS); ?>
 			<?php uddeIMadmYesNo($config->replytext, 'config_replytext', false, _UDDEADM_REPLYTEXT_HEAD, _UDDEADM_REPLYTEXT_EXP); ?>
 			<?php uddeIMadmYesNo($config->replytruncate, 'config_replytruncate', !$config->maxlength, _UDDEADM_TRUNCATE_HEAD, _UDDEADM_TRUNCATE_EXP); ?>
@@ -1492,7 +1492,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 
 	$tabs->startTab(_UDDEADM_DISPLAY,"display-tab");
 ?>
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim" id="adminForm">
+		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<?php uddeIMadmText($config->showtitle, 30, 'config_showtitle', false, _UDDEADM_SHOWTITLE_HEAD, _UDDEADM_SHOWTITLE_EXP); ?>
 			<?php
 				$tdirs = Array();
@@ -1561,7 +1561,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 
 	$tabs->startTab(_UDDEADM_DELETIONS,"delete-tab");
 ?>
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim" id="adminForm">
+		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<?php uddeIMadmYesNo($config->ReadMessagesLifespanNote, 'config_ReadMessagesLifespanNote', false, _UDDEADM_DELETEREADAFTERNOTE_HEAD, _UDDEADM_DELETEREADAFTERNOTE_EXP); ?>
 			<?php uddeIMadmText($config->ReadMessagesLifespan, 4, 'config_ReadMessagesLifespan', false, _UDDEADM_DELETEREADAFTER_HEAD, _UDDEADM_DELETEREADAFTER_EXP, _UDDEADM_DAYS); ?>
 
@@ -1584,7 +1584,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 
 	$tabs->startTab(_UDDEADM_INTEGRATION,"integration-tab");
 ?>
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim" id="adminForm">	
+		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">	
 			<?php uddeIMadmYesNo($config->showonline, 'config_showonline', false, _UDDEADM_SHOWONLINE_HEAD, _UDDEADM_SHOWONLINE_EXP); ?>
 			<?php uddeIMadmYesNo($config->allowpopup, 'config_allowpopup', false, _UDDEADM_POPUP_HEAD, _UDDEADM_POPUP_EXP); ?>
 			<?php uddeIMadmYesNo($config->popupdefault, 'config_popupdefault', false, _UDDEADM_POPUPDEFAULT_HEAD, _UDDEADM_POPUPDEFAULT_EXP); ?>
@@ -1729,7 +1729,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 
 	$tabs->startTab(_UDDEADM_EMAIL,"email-tab");
 ?>
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim" id="adminForm">		
+		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">		
 			<?php uddeIMadmSelect($config->allowemailnotify, 'config_allowemailnotify', Array('2'=>_UDDEADM_ADMINSONLY, '1'=>_UDDEADM_YES, '0'=>_UDDEADM_NO), false, _UDDEADM_ALLOWEMAILNOTIFY_HEAD, _UDDEADM_ALLOWEMAILNOTIFY_EXP); ?>
 			<?php uddeIMadmSelect($config->notifydefault, 'config_notifydefault', Array('2'=>_UDDEADM_NOTIFYDEF_2, '1'=>_UDDEADM_NOTIFYDEF_1, '0'=>_UDDEADM_NOTIFYDEF_0), false, _UDDEADM_NOTIFYDEFAULT_HEAD, _UDDEADM_NOTIFYDEFAULT_EXP); ?>
 			<?php uddeIMadmSelect($config->emailwithmessage, 'config_emailwithmessage', Array('2'=>_UDDEADM_ADDEMAIL_ADMIN, '1'=>_UDDEADM_YES, '0'=>_UDDEADM_NO), false, _UDDEADM_EMAILWITHMESSAGE_HEAD, _UDDEADM_EMAILWITHMESSAGE_EXP); ?>
@@ -1765,7 +1765,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 
 	$tabs->startTab(_UDDEADM_BLOCK,"block-tab");
 ?>		
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim" id="adminForm">
+		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<?php uddeIMadmYesNo($config->blocksystem, 'config_blocksystem', false, _UDDEADM_BLOCKSYSTEM_HEAD, _UDDEADM_BLOCKSYSTEM_EXP); ?>
 			<?php uddeIMadmYesNo($config->blockalert, 'config_blockalert', !$config->blocksystem, _UDDEADM_BLOCKALERT_HEAD, _UDDEADM_BLOCKALERT_EXP); ?>
 <?php
@@ -1868,7 +1868,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 	$tabs->startTab(_UDDEADM_ARCHIVE,"archive-tab");
 
 ?>
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim" id="adminForm">
+		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<?php uddeIMadmYesNo($config->allowarchive, 'config_allowarchive', false, _UDDEADM_ALLOWARCHIVE_HEAD, _UDDEADM_ALLOWARCHIVE_EXP); ?>
 			<?php uddeIMadmText($config->maxarchive, 4, 'config_maxarchive', false, _UDDEADM_MAXARCHIVE_HEAD, _UDDEADM_MAXARCHIVE_EXP); ?>
 			<?php uddeIMadmYesNo($config->inboxlimit, 'config_inboxlimit', false, _UDDEADM_INBOXLIMIT_HEAD, _UDDEADM_INBOXLIMIT_EXP); ?>
@@ -1884,7 +1884,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 
 	$tabs->startTab(_UDDEADM_DATESETTINGS,"date-tab");
 ?>
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim" id="adminForm">
+		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<?php 
 				$df = Array();
                 $df[ 'j. n. H:i' ] =   '5. 8. 22:40';
@@ -1954,7 +1954,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 	if ($plugin_public) {
 		$tabs->startTab(_UDDEADM_PUBLIC,"public-tab");
 ?>
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim" id="adminForm">
+		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<?php uddeIMadmYesNo($config->pubfrontend, 'config_pubfrontend', false, _UDDEADM_PUBFRONTEND_HEAD, _UDDEADM_PUBFRONTEND_EXP); ?>
 			<?php uddeIMadmSelect($config->pubfrontenddefault, 'config_pubfrontenddefault', Array('1'=>_UDDEADM_PUBDEF1, '0'=>_UDDEADM_PUBDEF0), !$config->pubfrontend, _UDDEADM_PUBFRONTENDDEF_HEAD, _UDDEADM_PUBFRONTENDDEF_EXP); ?>
 			<?php uddeIMadmSelect($config->pubmodeshowallusers, 'config_pubmodeshowallusers', Array('2'=>_UDDEADM_MODESHOWALLUSERS_2, '1'=>_UDDEADM_MODESHOWALLUSERS_1, '0'=>_UDDEADM_MODESHOWALLUSERS_0), !$config->pubfrontend, _UDDEADM_PUBMODESHOWALLUSERS_HEAD, _UDDEADM_PUBMODESHOWALLUSERS_EXP); ?>
@@ -1978,7 +1978,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 
 	$tabs->startTab(_UDDEADM_SYSTEM,"system-tab");
 ?>
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim" id="adminForm">
+		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<?php 
 				$temp  = _UDDEADM_ADMINIGNITIONONLY_EXP."<br />";
 				$temp .= "<a href=".uddeIMredirectIndex()."?option=com_uddeim&task=maintenanceprune>"._UDDEADM_MAINTENANCE_PRUNE."</a>";
@@ -2115,7 +2115,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 	if ($config->pmsimportdone<=1) {	// PMS found or already imported (=2 means suppress this tab, set when no PMS is found)
 		$tabs->startTab(_UDDEADM_IMPORT,"import-tab");
 ?>
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim" id="adminForm">
+		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<tr align="center" valign="middle">
 				<td align="left" valign="top">
 					<h2><?php echo _UDDEADM_IMPORT_HEADER; ?></h2>
@@ -2187,7 +2187,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 
 	$tabs->startTab(_UDDEADM_MAINTENANCE,"maintenance-tab");
 ?>
-        <table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim" id="adminForm">
+        <table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
             <tr align="center" valign="middle">
                 <td align="left" valign="top"><strong><?php echo htmlspecialchars(Text::_('COM_UDDEIM_UNICODE_TITLE'), ENT_QUOTES, 'UTF-8'); ?></strong></td>
                 <td align="left" valign="top">
@@ -2320,7 +2320,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 
 	$tabs->startTab(_UDDEADM_ABOUT,"about-tab");
 ?>
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm" id="adminForm">
+		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm">
 			<tr align="center" valign="middle">
 				<td align="left" valign="top">
 					<h2>uddeIM</h2>
@@ -2514,7 +2514,7 @@ function uddeIMarchivetoTrash($option, $task, $act, $config) {
 		</tr>
 	  </table>
 
-	  <table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm" id="adminForm">
+	  <table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm">
 		    <tr align="center" valign="middle">
 			    <td align="left" valign="top">
 						<?php
