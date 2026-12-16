@@ -19,6 +19,7 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
 $uddeim_isadmin = 1;
@@ -1422,31 +1423,11 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 <?php	
 	$adminstyle = ' style="border-top:1px solid lightgray; padding-top:1em"';
 
-	if (uddeIMcheckJversion()>=15) {	// not J5 - was Joomla 3.0, bug (not) fixed in Joomla 3.1
-		echo '<ul class="nav nav-tabs" id="submenu">';
-		echo ' <li class="active"><a data-toggle="tab" href="#home">'._UDDEADM_MESSAGES.'</a></li>';
-		echo ' <li><a data-toggle="tab" href="#display-tab">'._UDDEADM_DISPLAY.'</a></li>';
-		echo ' <li><a data-toggle="tab" href="#delete-tab">'._UDDEADM_DELETIONS.'</a></li>';
-		echo ' <li><a data-toggle="tab" href="#integration-tab">'._UDDEADM_INTEGRATION.'</a></li>';
-		echo ' <li><a data-toggle="tab" href="#email-tab">'._UDDEADM_EMAIL.'</a></li>';
-		echo ' <li><a data-toggle="tab" href="#block-tab">'._UDDEADM_BLOCK.'</a></li>';
-		echo ' <li><a data-toggle="tab" href="#archive-tab">'._UDDEADM_ARCHIVE.'</a></li>';
-		echo ' <li><a data-toggle="tab" href="#date-tab">'._UDDEADM_DATESETTINGS.'</a></li>';
-		if ($plugin_public)
-			echo ' <li><a data-toggle="tab" href="#public-tab">'._UDDEADM_PUBLIC.'</a></li>';
-		echo ' <li><a data-toggle="tab" href="#system-tab">'._UDDEADM_SYSTEM.'</a></li>';
-		if ($config->pmsimportdone<=1)
-			echo ' <li><a data-toggle="tab" href="#import-tab">'._UDDEADM_IMPORT.'</a></li>';
-		echo ' <li><a data-toggle="tab" href="#maintenance-tab">'._UDDEADM_MAINTENANCE.'</a></li>';
-		echo ' <li><a data-toggle="tab" href="#about-tab">'._UDDEADM_ABOUT.'</a></li>';
-		echo '</ul>';
-	}
 
 	// ==================MESSAGES======================================================================================
 
-	$tabs = new mosTabs( 1 );
-	$tabs->startPane( "uddeim" );
-	$tabs->startTab(_UDDEADM_MESSAGES,"home");
+	echo HTMLHelper::_('uitab.startTabSet', 'uddeim-settings', ['active' => 'uddeim-messages', 'recall' => true, 'breakpoint' => 768]);
+	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-messages', _UDDEADM_MESSAGES);
 
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
@@ -1484,13 +1465,13 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			<?php uddeIMadmCryptkey($storedContext->cryptkey); ?>
 		</table>
 <?php
-	$tabs->endTab(_UDDEADM_MESSAGES,"home");			
+	echo HTMLHelper::_('uitab.endTab');			
 
 
 	// ==============DISPLAY===========================================================================================
 
 
-	$tabs->startTab(_UDDEADM_DISPLAY,"display-tab");
+	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-display', _UDDEADM_DISPLAY);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<?php uddeIMadmText($config->showtitle, 30, 'config_showtitle', false, _UDDEADM_SHOWTITLE_HEAD, _UDDEADM_SHOWTITLE_EXP); ?>
@@ -1553,13 +1534,13 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			<?php uddeIMadmYesNo($config->searchinstring, 'config_searchinstring', !$config->useautocomplete, _UDDEADM_SEARCHINSTRING_HEAD, _UDDEADM_SEARCHINSTRING_EXP); ?>
 		</table>
 <?php
-	$tabs->endTab(_UDDEADM_DISPLAY,"display-tab");
+	echo HTMLHelper::_('uitab.endTab');
 
 
 	// ====================DELETIONS MESSAGES======================================================================
 
 
-	$tabs->startTab(_UDDEADM_DELETIONS,"delete-tab");
+	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-deletion', _UDDEADM_DELETIONS);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<?php uddeIMadmYesNo($config->ReadMessagesLifespanNote, 'config_ReadMessagesLifespanNote', false, _UDDEADM_DELETEREADAFTERNOTE_HEAD, _UDDEADM_DELETEREADAFTERNOTE_EXP); ?>
@@ -1576,13 +1557,13 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			<?php uddeIMadmSelect($config->trashrestriction, 'config_trashrestriction', Array('0'=>_UDDEADM_NOTRASHACCESS_0, '1'=>_UDDEADM_NOTRASHACCESS_1, '2'=>_UDDEADM_NOTRASHACCESS_2), false, _UDDEADM_NOTRASHACCESS_HEAD, _UDDEADM_NOTRASHACCESS_EXP); ?>
 		</table>
 <?php
-	$tabs->endTab(_UDDEADM_DELETIONS,"delete-tab");			
+	echo HTMLHelper::_('uitab.endTab');			
 
 
 	// ====================INTEGRATION================================================================================
 
 
-	$tabs->startTab(_UDDEADM_INTEGRATION,"integration-tab");
+	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-integration', _UDDEADM_INTEGRATION);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">	
 			<?php uddeIMadmYesNo($config->showonline, 'config_showonline', false, _UDDEADM_SHOWONLINE_HEAD, _UDDEADM_SHOWONLINE_EXP); ?>
@@ -1721,13 +1702,13 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			</tr>
 		</table>
 <?php
-	$tabs->endTab(_UDDEADM_INTEGRATION,"integration-tab");			
+	echo HTMLHelper::_('uitab.endTab');			
 
 
 	// ======================EMAIL=====================================================================================
 
 
-	$tabs->startTab(_UDDEADM_EMAIL,"email-tab");
+	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-email', _UDDEADM_EMAIL);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">		
 			<?php uddeIMadmSelect($config->allowemailnotify, 'config_allowemailnotify', Array('2'=>_UDDEADM_ADMINSONLY, '1'=>_UDDEADM_YES, '0'=>_UDDEADM_NO), false, _UDDEADM_ALLOWEMAILNOTIFY_HEAD, _UDDEADM_ALLOWEMAILNOTIFY_EXP); ?>
@@ -1757,13 +1738,13 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 
 		</table>
 <?php
-	$tabs->endTab(_UDDEADM_EMAIL,"email-tab");				
+	echo HTMLHelper::_('uitab.endTab');				
 
 
 	// ======================BLOCK======================================================================================
 
 
-	$tabs->startTab(_UDDEADM_BLOCK,"block-tab");
+	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-blocking', _UDDEADM_BLOCK);
 ?>		
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<?php uddeIMadmYesNo($config->blocksystem, 'config_blocksystem', false, _UDDEADM_BLOCKSYSTEM_HEAD, _UDDEADM_BLOCKSYSTEM_EXP); ?>
@@ -1859,13 +1840,13 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			</tr>										
 		</table>
 <?php			
-	$tabs->endTab(_UDDEADM_BLOCK,"block-tab");
+	echo HTMLHelper::_('uitab.endTab');
 
 
 	// ======================ARCHIVE=====================================================================================
 
 
-	$tabs->startTab(_UDDEADM_ARCHIVE,"archive-tab");
+	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-archive', _UDDEADM_ARCHIVE);
 
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
@@ -1876,13 +1857,13 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			<?php uddeIMadmYesNo($config->enabledownload, 'config_enabledownload', !$config->allowarchive, _UDDEADM_ENABLEDOWNLOAD_HEAD, _UDDEADM_ENABLEDOWNLOAD_EXP); ?>
 		</table>
 <?php	
-	$tabs->endTab(_UDDEADM_ARCHIVE, "archive-tab");	
+	echo HTMLHelper::_('uitab.endTab');	
 
 
 	// =====================DATE=======================================================================================
 
 
-	$tabs->startTab(_UDDEADM_DATESETTINGS,"date-tab");
+	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-datetime', _UDDEADM_DATESETTINGS);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<?php 
@@ -1945,14 +1926,14 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			?>
 		</table>														
 <?php
-	$tabs->endTab(_UDDEADM_DATESETTINGS, "date-tab");
+	echo HTMLHelper::_('uitab.endTab');
 
 
 	// ======================PUBLIC=====================================================================================
 
 
 	if ($plugin_public) {
-		$tabs->startTab(_UDDEADM_PUBLIC,"public-tab");
+		echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-public', _UDDEADM_PUBLIC);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<?php uddeIMadmYesNo($config->pubfrontend, 'config_pubfrontend', false, _UDDEADM_PUBFRONTEND_HEAD, _UDDEADM_PUBFRONTEND_EXP); ?>
@@ -1969,14 +1950,14 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			<?php uddeIMadmYesNo($config->pubsearchinstring, 'config_pubsearchinstring', !$config->pubuseautocomplete, _UDDEADM_SEARCHINSTRING_HEAD, _UDDEADM_SEARCHINSTRING_EXP); ?>
 		</table>
 <?php	
-		$tabs->endTab(_UDDEADM_PUBLIC, "public-tab");
+		echo HTMLHelper::_('uitab.endTab');
 	}
 
 
 	// =======================SYSTEM==================================================================================
 
 
-	$tabs->startTab(_UDDEADM_SYSTEM,"system-tab");
+	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-system', _UDDEADM_SYSTEM);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<?php 
@@ -2106,14 +2087,14 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			<?php uddeIMadmYesNo($config->postboxavatars, 'config_postboxavatars', !$config->enablepostbox, _UDDEADM_POSTBOXAVATARS_HEAD, _UDDEADM_POSTBOXAVATARS_EXP); ?>
 		</table>
 <?php	
-	$tabs->endTab(_UDDEADM_SYSTEM, "system-tab");	
+	echo HTMLHelper::_('uitab.endTab');	
 
 
 	// ======================IMPORT=================================================================================
 
 
 	if ($config->pmsimportdone<=1) {	// PMS found or already imported (=2 means suppress this tab, set when no PMS is found)
-		$tabs->startTab(_UDDEADM_IMPORT,"import-tab");
+		echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-import', _UDDEADM_IMPORT);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<tr align="center" valign="middle">
@@ -2178,14 +2159,14 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			</tr>
 		</table>
 <?php	
-		$tabs->endTab(_UDDEADM_IMPORT, "import-tab");
+		echo HTMLHelper::_('uitab.endTab');
 	}
 
 	
 	// ======================MAINTENANCE==============================================================================
 
 
-	$tabs->startTab(_UDDEADM_MAINTENANCE,"maintenance-tab");
+	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-maintenance', _UDDEADM_MAINTENANCE);
 ?>
         <table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
             <tr align="center" valign="middle">
@@ -2312,13 +2293,13 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			</tr>						
 		</table>														
 <?php
-	$tabs->endTab(_UDDEADM_MAINTENANCE, "maintenance-tab");
+	echo HTMLHelper::_('uitab.endTab');
 
 
 	// =====================ABOUT======================================================================================
 	
 
-	$tabs->startTab(_UDDEADM_ABOUT,"about-tab");
+	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-about', _UDDEADM_ABOUT);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm">
 			<tr align="center" valign="middle">
@@ -2350,13 +2331,13 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			</tr>
 		</table>
 <?php	
-	$tabs->endTab(_UDDEADM_ABOUT, "about-tab");
+	echo HTMLHelper::_('uitab.endTab');
 
 
 	// ======================END=======================================================================================
 
 
-	$tabs->endPane();
+	echo HTMLHelper::_('uitab.endTabSet');
 ?>
 	<input type="hidden" name="option" value="<?php echo $option; ?>" />
 	<input type="hidden" name="task" value="<?php echo $task;?>" />
