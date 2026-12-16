@@ -1110,7 +1110,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		// ##################################################################################################
 
 		uddeIMemit("onSaveMessage", Array( "fromid" => $savefromid, "toid" => $savetoid, "replyid" => $messageid ) );
-		$insID = uddeIMsaveRAWmessage($savefromid, $savetoid, $messageid, $savemessage, $savedatum, $config, $config->cryptmode, $cryptpass);
+		$insID = uddeIMsaveRAWmessage($savefromid, $savetoid, $messageid, $savemessage, $savedatum, $config, $config->cryptmode, $cryptpass, $storedCryptmode);
 
 		// update lastsent field (record already exists since we check this at the very beginning of this component)
 		uddeIMupdateEMNlastsent($myself, uddetime($config->timezone));
@@ -1319,12 +1319,12 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 
         $notify = '';
 
-		// BUGBUG: it would be better to have the correct cryptmode here (it might be 1 when no password has been entered, otherwise 2
+		// Use the actual stored mode, including the no-password fallback.
         if ($emailallowed && !$ismoderated) {     //send email if...
             if (($config->allowemailnotify==1) ||
                 ($config->allowemailnotify==2 && (uddeIMisAdmin($rec_gid) || uddeIMisAdmin2($rec_gid, $config))))
 
-        $notify = uddeIMdispatchEMN($insID, $item_id, $config->cryptmode, $savefromid, $savetoid, $email, $type, $config);
+        $notify = uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $savefromid, $savetoid, $email, $type, $config);
         }
 
 		if ($tobedeletedsent) {
