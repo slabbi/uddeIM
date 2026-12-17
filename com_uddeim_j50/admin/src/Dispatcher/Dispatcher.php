@@ -33,7 +33,6 @@ class Dispatcher extends ComponentDispatcher
         }
 
         // The old task=settings opens the native settings view.
-        // POST requests with task=settings (archive decision) still go to the legacy code.
         if ($task === 'settings' && \in_array($this->input->getCmd('view', ''), ['', 'settings'], true)
             && \in_array($this->input->getMethod(), ['GET', 'HEAD'], true)) {
             $this->input->set('task', '');

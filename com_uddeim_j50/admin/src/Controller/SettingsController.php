@@ -9,15 +9,14 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 
 /**
- * Global settings: save and cancel.
+ * Global settings: save, cancel and the archive choice.
  *
- * Moved from the legacy task switch in admin.uddeim.php. DatabaseConfigWriter
- * stays authoritative for validation and storage; the settings page itself is
- * still rendered by the legacy code (task=settings).
+ * DatabaseConfigWriter stays authoritative for validation and storage; the
+ * settings page is the native view=settings.
  */
 class SettingsController extends BaseController
 {
-    private const SETTINGS_URL = 'index.php?option=com_uddeim&task=settings';
+    private const SETTINGS_URL = 'index.php?option=com_uddeim&view=settings';
 
     /**
      * Save configuration fields; omitted values remain unchanged.
@@ -74,6 +73,48 @@ class SettingsController extends BaseController
         } catch (\DomainException|\JsonException $e) {
             $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_INVALID'), 'warning');
         }
+    }
+
+    /**
+     * After archiving was switched off: leave the archived messages, or move them
+     * back to the inbox. Asked once on the settings page, never done by Save itself.
+     */
+    public function archive(): void
+    {
+        $this->setRedirect(self::SETTINGS_URL);
+
+        $session  = $this->app->getSession();
+        $decision = $this->input->post->getCmd('archive_decision', '');
+
+        if (!$this->checkToken('post', false) || !$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')
+            || !$session->get('com_uddeim.archive_decision') || !\in_array($decision, ['leave', 'inbox'], true)) {
+            $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ARCHIVE_REFUSED'), 'warning');
+
+            return;
+        }
+
+        require JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.bootstrap.php';
+
+        // Only while archiving is still switched off.
+        if ($storedContext->allowarchive !== 0) {
+            $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ARCHIVE_REFUSED'), 'warning');
+
+            return;
+        }
+
+        if ($decision === 'inbox') {
+            // Same update as the original archive choice.
+            $db = uddeIMgetDatabase();
+            $db->setQuery(
+                $db->getQuery(true)
+                    ->update($db->quoteName('#__uddeim'))
+                    ->set($db->quoteName('archived') . ' = 0')
+                    ->where($db->quoteName('archived') . ' = 1')
+            )->execute();
+        }
+
+        $session->set('com_uddeim.archive_decision', false);
+        $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ARCHIVE_COMPLETED'), 'message');
     }
 
     /**

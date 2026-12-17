@@ -52,46 +52,6 @@ function uddeIMadminCSS($config, $pathtouser, $pathtoadmin, $pathtosite) {
 	}
 }
 
-// Settings page helpers (moved from admin.uddeim.php for the native settings view).
-function uddeIMprintCond($cond, $text, $color, $strong=false) {
-	if ($cond)	 echo "<span style='color: ".$color.";'>";
-	if ($strong) echo "<strong>";
-	echo $text;
-	if ($strong) echo "</strong>";
-	if ($cond)	 echo "</span>";
-}
-
-function uddeIMadmCryptkey($value) {
-    $escape = static fn($text) => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    echo '<tr align="center" valign="middle"><td align="left" valign="top"><label for="uddeim-cryptkey">'._UDDEADM_OBFUSCATING_HEAD.'</label></td><td align="left" valign="top">';
-    echo '<div class="input-group"><input id="uddeim-cryptkey" type="password" name="config_cryptkey" class="form-control" size="30" autocomplete="off" disabled value="'.$escape($value).'">';
-    echo '<button id="uddeim-cryptkey-edit" type="button" class="btn btn-outline-secondary" aria-controls="uddeim-cryptkey-warning" aria-expanded="false" title="'.$escape(Text::_('COM_UDDEIM_CONFIG_KEY_EDIT')).'" aria-label="'.$escape(Text::_('COM_UDDEIM_CONFIG_KEY_EDIT')).'"><span class="icon-edit" aria-hidden="true"></span></button></div>';
-    echo '<div id="uddeim-cryptkey-warning" class="alert alert-warning mt-2" style="contain:inline-size;overflow-wrap:anywhere;" hidden><p>'.$escape(Text::_('COM_UDDEIM_CONFIG_KEY_WARNING')).'</p><label><input id="uddeim-cryptkey-confirm" type="checkbox" name="cryptkey_confirm" value="1" disabled> '.$escape(Text::_('COM_UDDEIM_CONFIG_KEY_CONFIRM')).'</label></div>';
-    echo '</td><td align="left" valign="top" width="40%">'._UDDEADM_OBFUSCATING_EXP.'</td></tr>';
-    echo <<<'HTML'
-<script>
-(function () {
-    const field = document.getElementById('uddeim-cryptkey');
-    const button = document.getElementById('uddeim-cryptkey-edit');
-    const warning = document.getElementById('uddeim-cryptkey-warning');
-    const confirm = document.getElementById('uddeim-cryptkey-confirm');
-    function lock() { field.value = field.defaultValue; field.disabled = true; field.type = 'password'; confirm.checked = false; }
-    button.addEventListener('click', function () {
-        warning.hidden = !warning.hidden;
-        button.setAttribute('aria-expanded', String(!warning.hidden));
-        confirm.disabled = warning.hidden;
-        if (warning.hidden) lock();
-        else confirm.focus();
-    });
-    confirm.addEventListener('change', function () {
-        if (!confirm.checked) { lock(); return; }
-        field.disabled = false; field.type = 'text'; field.focus();
-    });
-})();
-</script>
-HTML;
-}
-
 function uddeIMcheckForValidDB($option, $task, $uddeimversion, $config) {
 	$database = uddeIMgetDatabase();
 

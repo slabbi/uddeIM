@@ -6,7 +6,9 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Settings;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Uddeim\Component\Uddeim\Administrator\Model\SettingsModel;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
 /** Global settings. Saving and cancelling are handled by SettingsController. */
@@ -18,6 +20,36 @@ class HtmlView extends LegacyHtmlView
     /** @var string */
     public $versionstring;
 
+    /** @var Form */
+    public $form;
+
+    /** @var array<string, string> fieldset name => tab title */
+    public $tabs = [];
+
+    /** @var string Form stamp: Save is refused when the settings changed in between */
+    public $stamp;
+
+    /** @var int|null Tables still to convert to utf8mb4, null when unknown */
+    public $unicodeCount;
+
+    /** @var bool Database tables are up to date */
+    public $validDatabase;
+
+    /** @var string[] Installed premium plugins that are out of date (legacy constants) */
+    public $outdatedPlugins = [];
+
+    /** @var bool A Joomla menu item for uddeIM exists */
+    public $hasMenuItem;
+
+    /** @var int|null Messages held for moderation; null without the Message Control Center */
+    public $heldMessages;
+
+    /** @var int|null Spam reports; null without spam control */
+    public $spamReports;
+
+    /** @var bool Show the choice what to do with archived messages */
+    public $archiveDecision;
+
     protected function prepare(array $legacy): void
     {
         // An outdated configuration must be converted first, as before.
@@ -25,6 +57,7 @@ class HtmlView extends LegacyHtmlView
             Factory::getApplication()->redirect('index.php?option=com_uddeim&task=convertconfig');
         }
 
+        $app = Factory::getApplication();
         $this->storedContext = $legacy['storedContext'];
         $this->versionstring = $legacy['versionstring'];
 
@@ -42,10 +75,56 @@ class HtmlView extends LegacyHtmlView
             'charset', 'mailcharset', 'sysm_username', 'groupsadmin', 'groupsspecial',
             'restrictcon', 'restrictrem', 'checkbanned', 'unblockCBconnections', 'rsslimit',
             'usecaptcha', 'captchatype', 'captchalen',
-            'recaptchapub', 'recaptchaprv', 'cryptmode',
+            'recaptchapub', 'recaptchaprv', 'cryptmode', 'cryptkey',
             'allowedextensions', 'unprotectdownloads', 'pubemail', 'csrfprotection', 'showigoogle',
         ]);
         foreach ($storedFields as $name) $config->$name = $storedContext->$name;
+
+        $publicPlugin = (bool) uddeIMcheckVersionPlugin('pfrontend');
+
+        /** @var SettingsModel $model */
+        $model      = $this->getModel();
+        $this->form = $model->getSettingsForm($config, $publicPlugin, (bool) uddeIMcheckVersionPlugin('attachment'));
+
+        foreach (SettingsModel::TABS as $fieldset => $title) {
+            if ($fieldset !== 'public' || $publicPlugin) {
+                $this->tabs[$fieldset] = \constant($title);
+            }
+        }
+
+        $db          = uddeIMgetDatabase();
+        $this->stamp = (new \DatabaseConfigReader($db, $storedContext))->formStamp($storedContext, (string) $app->get('secret'));
+
+        require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/UnicodeSchemaMigration.php';
+        try {
+            $this->unicodeCount = \count(\UddeimUnicodeSchemaMigration::inspect($db));
+        } catch (\Throwable $e) {
+            // Keep the settings accessible; no database details.
+            $this->unicodeCount = null;
+        }
+
+        $this->validDatabase = (bool) uddeIMcheckForValidDB('com_uddeim', 'settings', $this->versionstring, $config);
+
+        // Premium plugins that are installed but older than this uddeIM version.
+        $plugins = ['postbox' => '_UDDEADM_OOD_PB', 'mcp' => '_UDDEADM_OOD_MCP', 'spamcontrol' => '_UDDEADM_OOD_ASC',
+            'rss' => '_UDDEADM_OOD_RSS', 'pfrontend' => '_UDDEADM_OOD_PF', 'attachment' => '_UDDEADM_OOD_A'];
+        foreach ($plugins as $plugin => $text) {
+            if (uddeIMcheckPlugin($plugin) && !uddeIMcheckVersionPlugin($plugin)) {
+                $this->outdatedPlugins[] = \constant($text);
+            }
+        }
+
+        $this->hasMenuItem = (bool) uddeIMgetItemidComponent('com_uddeim', $config);
+
+        if (uddeIMcheckVersionPlugin('mcp')) {
+            $this->heldMessages = (int) $db->setQuery('SELECT COUNT(id) FROM `#__uddeim` WHERE `delayed` != 0')->loadResult();
+        }
+
+        if (uddeIMcheckVersionPlugin('spamcontrol')) {
+            $this->spamReports = (int) $db->setQuery('SELECT COUNT(a.id) FROM `#__uddeim_spam` AS a LEFT JOIN `#__uddeim` AS b ON a.mid = b.id')->loadResult();
+        }
+
+        $this->archiveDecision = $storedContext->allowarchive === 0 && $app->getSession()->get('com_uddeim.archive_decision');
     }
 
     protected function pageTitle(): string

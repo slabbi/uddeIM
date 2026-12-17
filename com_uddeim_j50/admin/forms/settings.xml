@@ -1,23 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<form>
-  <fieldset name="general">
+<form addfieldprefix="Uddeim\Component\Uddeim\Administrator\Field">
+  <fieldset name="messages">
     <field name="config_maxlength" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
-    <field name="config_allowemoji" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group" required="true">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_allowsmile" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_animated" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group" showon="config_allowsmile:1">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_animatedex" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group" showon="config_allowsmile:1[AND]config_animated:1">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
     <field name="config_replytext" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
@@ -27,6 +11,24 @@
       <option value="1">JYES</option>
     </field>
     <field name="config_showtextcounter" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group" showon="config_maxlength!:0" required="true">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_allowbb" type="list" class="form-select" required="true" />
+    <field name="config_realnames" type="list" class="form-select" required="true" />
+    <field name="config_allowsmile" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_allowemoji" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group" required="true">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_animated" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group" showon="config_allowsmile:1">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_animatedex" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group" showon="config_allowsmile:1[AND]config_animated:1">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
@@ -46,39 +48,39 @@
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
-    <field name="config_addccline" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_allowbb" type="list" class="form-select" required="true" />
-    <field name="config_realnames" type="list" class="form-select" required="true" />
-    <field name="config_separator" type="list" class="form-select" required="true" />
+    <field name="config_reportspam" type="list" class="form-select" />
+    <field name="config_badwords" type="text" class="form-control validate-uddeim-text" />
     <field name="config_allowmultiplerecipients" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option><option value="1">JYES</option>
     </field>
     <field name="config_maxrecipients" type="number" class="form-control validate-uddeim-number" step="1" required="true" showon="config_allowmultiplerecipients:1" />
+    <field name="config_addccline" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
     <field name="config_allowmultipleuser" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group" required="true" showon="config_allowmultiplerecipients:1">
       <option value="0">JNO</option><option value="1">JYES</option>
     </field>
+    <field name="config_connexallowmultipleuser" showon="config_allowmultiplerecipients:1" type="list" class="form-select" />
+    <field name="config_separator" type="list" class="form-select" required="true" />
     <field name="config_enablelists" type="list" class="form-select" required="true" showon="config_allowmultiplerecipients:1" />
     <field name="config_maxonlists" type="number" class="form-control validate-uddeim-number" step="1" required="true" showon="config_allowmultiplerecipients:1[AND]config_enablelists!:0" />
     <field name="config_restrictcon" type="list" class="form-select" />
     <field name="config_restrictrem" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group" required="true" showon="config_restrictcon!:0">
       <option value="0">JNO</option><option value="1">JYES</option>
     </field>
-    <field name="config_showmenuicons" type="list" class="form-select" required="true" />
-    <field name="config_enablefilter" type="list" class="form-select" required="true" />
-  </fieldset>
-  <fieldset name="email">
-    <field name="config_longwaitingdays" type="number" class="form-control validate-uddeim-number" step="1" required="true" showon="config_longwaitingemail:1" />
+    <field name="config_cryptmode" type="list" class="form-select" />
+    <field name="config_cryptkey" type="uddeimcryptkey" />
   </fieldset>
   <fieldset name="display">
     <field name="config_showtitle" type="text" class="form-control validate-uddeim-text" validationtext="COM_UDDEIM_CONFIG_TEXT_INVALID" />
-    <field name="config_showsettingslink" type="list" class="form-select" required="true" />
+    <field name="config_templatedir" type="list" class="form-select" />
+    <field name="config_showmenuicons" type="list" class="form-select" required="true" />
     <field name="config_showmenucount" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
+    <field name="config_showsettingslink" type="list" class="form-select" required="true" />
     <field name="config_actionicons" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
@@ -103,25 +105,51 @@
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
+    <field name="config_enablefilter" type="list" class="form-select" required="true" />
     <field name="config_enablesort" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
     <field name="config_perpage" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
     <field name="config_firstwordsinbox" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_cols" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_rows" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
     <field name="config_width" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_modeshowallusers" type="list" class="form-select" required="true" />
+    <field name="config_restrictallusers" type="list" class="form-select" required="true" />
+    <field name="config_hideallusers" type="list" class="form-select" required="true" />
+    <field name="config_hideusers" type="text" class="form-control" size="20" />
     <field name="config_useautocomplete" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option><option value="1">JYES</option>
     </field>
     <field name="config_searchinstring" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group" required="true" showon="config_useautocomplete:1">
       <option value="0">JNO</option><option value="1">JYES</option>
     </field>
-    <field name="config_modeshowallusers" type="list" class="form-select" required="true" />
-    <field name="config_restrictallusers" type="list" class="form-select" required="true" />
-    <field name="config_hideallusers" type="list" class="form-select" required="true" />
-    <field name="config_templatedir" type="list" class="form-select" />
-    <field name="config_cols" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
-    <field name="config_rows" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+  </fieldset>
+  <fieldset name="deletion">
+    <field name="config_ReadMessagesLifespanNote" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_ReadMessagesLifespan" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_UnreadMessagesLifespanNote" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_UnreadMessagesLifespan" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_SentMessagesLifespanNote" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_SentMessagesLifespan" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_TrashLifespanNote" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_TrashLifespan" type="number" class="form-control validate-uddeim-number" step="0.000001" required="true" />
+    <field name="config_trashrestriction" type="list" class="form-select" required="true" />
+  </fieldset>
+  <fieldset name="integration">
     <field name="config_showonline" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
@@ -134,6 +162,64 @@
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
+    <field name="config_showcblink" type="list" class="form-select" />
+    <field name="config_showmenulink" type="list" class="form-select" />
+    <field name="config_showcbpic" type="list" class="form-select" />
+    <field name="config_getpiclink" type="list" class="form-select" />
+    <field name="config_avatarw" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_avatarh" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_showconnex" type="list" class="form-select" />
+    <field name="config_connex_listbox" type="list" class="form-select" required="true" />
+    <field name="config_CBgallery" type="list" class="form-select" />
+    <field name="config_checkbanned" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_gravatar" type="list" class="form-select" />
+    <field name="config_gravatard" showon="config_gravatar:1" type="list" class="form-select" />
+    <field name="config_gravatarr" showon="config_gravatar:1" type="list" class="form-select" />
+  </fieldset>
+  <fieldset name="email">
+    <field name="config_allowemailnotify" type="list" class="form-select" required="true" />
+    <field name="config_notifydefault" type="list" class="form-select" required="true" />
+    <field name="config_emailwithmessage" type="list" class="form-select" required="true" />
+    <field name="config_longwaitingemail" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_longwaitingdays" type="number" class="form-control validate-uddeim-number" step="1" required="true" showon="config_longwaitingemail:1" />
+    <field name="config_emn_sendername" type="text" class="form-control validate-uddeim-text" validationtext="COM_UDDEIM_CONFIG_TEXT_INVALID" />
+    <field name="config_emn_sendermail" type="text" class="form-control validate-uddeim-text" validationtext="COM_UDDEIM_CONFIG_TEXT_INVALID" />
+    <field name="config_autoresponder" type="list" class="form-select" required="true" />
+    <field name="config_autoforward" type="list" class="form-select" required="true" />
+    <field name="config_dontsefmsglink" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_emailtrafficenabled" type="list" class="form-select" />
+  </fieldset>
+  <fieldset name="blocking">
+    <field name="config_blocksystem" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_blockalert" showon="config_blocksystem:1" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_blockgroups" type="uddeimgroups" />
+    <field name="config_unblockCBconnections" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_pubblockgroups" type="uddeimgroups" />
+  </fieldset>
+  <fieldset name="archive">
+    <field name="config_allowarchive" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_maxarchive" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
     <field name="config_inboxlimit" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
@@ -142,173 +228,108 @@
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
-    <field name="config_allowemailnotify" type="list" class="form-select" required="true" />
-    <field name="config_notifydefault" type="list" class="form-select" required="true" />
-    <field name="config_emailwithmessage" type="list" class="form-select" required="true" />
-    <field name="config_ReadMessagesLifespan" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
-    <field name="config_ReadMessagesLifespanNote" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+    <field name="config_enabledownload" showon="config_allowarchive:1" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
-    <field name="config_UnreadMessagesLifespan" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
-    <field name="config_UnreadMessagesLifespanNote" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_SentMessagesLifespan" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
-    <field name="config_SentMessagesLifespanNote" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_TrashLifespan" type="number" class="form-control validate-uddeim-number" step="0.000001" required="true" />
-    <field name="config_TrashLifespanNote" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_autocompleter" type="list" class="form-select" required="true" />
-    <field name="config_autocompletestart" type="list" class="form-select" required="true" />
-    <field name="config_autoresponder" type="list" class="form-select" required="true" />
-    <field name="config_autoforward" type="list" class="form-select" required="true" />
-    <field name="config_emn_sendername" type="text" class="form-control validate-uddeim-text" validationtext="COM_UDDEIM_CONFIG_TEXT_INVALID" />
-    <field name="config_encodeheader" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_dontsefmsglink" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_waitdays" type="number" class="form-control validate-uddeim-number" step="0.000001" required="true" />
+  </fieldset>
+  <fieldset name="datetime">
     <field name="config_datumsformat" type="list" class="form-select" required="true" />
     <field name="config_ldatumsformat" type="list" class="form-select" required="true" />
-    <field name="config_emn_sendermail" type="text" class="form-control validate-uddeim-text" validationtext="COM_UDDEIM_CONFIG_TEXT_INVALID" />
-    <field name="config_maxarchive" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
-    <field name="config_sysm_username" type="text" class="form-control validate-uddeim-text" validationtext="COM_UDDEIM_CONFIG_TEXT_INVALID" />
-    <field name="config_connex_listbox" type="list" class="form-select" required="true" />
-    <field name="config_avatarw" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
-    <field name="config_avatarh" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
-    <field name="config_postboxfull" type="list" class="form-select" required="true" />
-    <field name="config_postboxavatars" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_showlistattachment" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_maxsizeattachment" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
-    <field name="config_rsslimit" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
-    <field name="config_showigoogle" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_languagecharset" type="list" class="form-select" required="true" />
+    <field name="config_timezone" type="number" class="form-control validate-uddeim-number" step="0.000001" required="true" />
     <field name="config_stime" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
-    <field name="config_gravatard" type="list" class="form-select" />
-    <field name="config_gravatarr" type="list" class="form-select" />
-    <field name="config_badwords" type="text" class="form-control validate-uddeim-text" />
-    <field name="config_showgroups" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_allowsysgm" type="list" class="form-select" required="true" />
-    <field name="config_blockalert" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_blocksystem" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_checkbanned" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_timedelay" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
-    <field name="config_useitemid" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
-    <field name="config_timezone" type="number" class="form-control validate-uddeim-number" step="0.000001" required="true" />
-    <field name="config_trashrestriction" type="list" class="form-select" required="true" />
+  </fieldset>
+  <fieldset name="public">
+    <field name="config_pubfrontend" type="list" class="form-select" />
+    <field name="config_pubfrontenddefault" showon="config_pubfrontend:1" type="list" class="form-select" />
+    <field name="config_pubmodeshowallusers" showon="config_pubfrontend:1" type="list" class="form-select" />
+    <field name="config_pubrealnames" showon="config_pubfrontend:1" type="list" class="form-select" />
+    <field name="config_pubhideallusers" showon="config_pubfrontend:1" type="list" class="form-select" />
+    <field name="config_pubhideusers" showon="config_pubfrontend:1" type="text" class="form-control" size="10" />
     <field name="config_pubemail" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
-    <field name="config_pubfrontenddefault" type="list" class="form-select" />
-    <field name="config_pubhideallusers" type="list" class="form-select" />
-    <field name="config_pubmodeshowallusers" type="list" class="form-select" />
-    <field name="config_pubrealnames" type="list" class="form-select" />
-    <field name="config_pubreplies" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+    <field name="config_pubreplies" showon="config_pubfrontend:1" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
-    <field name="config_pubsearchinstring" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+    <field name="config_modpubusers" showon="config_pubfrontend:1" type="list" class="form-select" />
+    <field name="config_pubuseautocomplete" showon="config_pubfrontend:1" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
-    <field name="config_pubuseautocomplete" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+    <field name="config_pubsearchinstring" showon="config_pubfrontend:1[AND]config_pubuseautocomplete:1" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
-    <field name="config_emailtrafficenabled" type="list" class="form-select" />
-    <field name="config_charset" type="text" class="form-control" />
-    <field name="config_mailcharset" type="text" class="form-control" />
-    <field name="config_overwriteitemid" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
+  </fieldset>
+  <fieldset name="system">
     <field name="config_adminignitiononly" type="list" class="form-select" />
-    <field name="config_fileadminignitiononly" type="list" class="form-select" />
+    <field name="config_allowsysgm" type="list" class="form-select" required="true" />
+    <field name="config_showgroups" showon="config_allowsysgm!:0" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_groupsadmin" type="text" class="form-control" size="20" />
+    <field name="config_groupsspecial" type="text" class="form-control" size="20" />
+    <field name="config_mailsystem" type="list" class="form-select" />
+    <field name="config_sysm_username" type="text" class="form-control validate-uddeim-text" validationtext="COM_UDDEIM_CONFIG_TEXT_INVALID" />
     <field name="config_allowurltext" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group"><option value="0">JNO</option><option value="1">JYES</option></field>
-    <field name="config_maxattachments" type="list" class="form-select"><option value="3">3</option><option value="2">2</option><option value="1">1</option></field>
     <field name="config_usecaptcha" type="list" class="form-select" />
-    <field name="config_captchatype" type="list" class="form-select" />
-    <field name="config_captchalen" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
-    <field name="config_hideusers" type="text" class="form-control" size="20" />
-    <field name="config_pubhideusers" type="text" class="form-control" size="10" />
-    <field name="config_allowedextensions" type="text" class="form-control" size="40" />
-    <field name="config_unblockCBconnections" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_unprotectdownloads" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
+    <field name="config_captchalen" showon="config_usecaptcha!:0" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_captchatype" showon="config_usecaptcha!:0" type="list" class="form-select" />
+    <field name="config_recaptchapub" showon="config_usecaptcha!:0[AND]config_captchatype:2" type="text" class="form-control" size="40" />
+    <field name="config_recaptchaprv" showon="config_usecaptcha!:0[AND]config_captchatype:2" type="password" class="form-control" size="40" meter="false" rules="false" lock="false" autocomplete="off" />
     <field name="config_csrfprotection" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
-    <field name="config_recaptchapub" type="text" class="form-control" size="40" />
-    <field name="config_recaptchaprv" type="password" class="form-control" size="40" meter="false" rules="false" lock="false" autocomplete="off" />
-    <field name="config_cryptmode" type="list" class="form-select" />
-    <field name="config_mailsystem" type="list" class="form-select" />
-    <field name="config_groupsadmin" type="text" class="form-control" size="20" />
-    <field name="config_groupsspecial" type="text" class="form-control" size="20" />
-    <field name="config_allowarchive" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+    <field name="config_timedelay" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_waitdays" type="number" class="form-control validate-uddeim-number" step="0.000001" required="true" />
+    <field name="config_charset" type="text" class="form-control" />
+    <field name="config_mailcharset" type="text" class="form-control" />
+    <field name="config_encodeheader" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
-    <field name="config_enabledownload" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+    <field name="config_languagecharset" type="list" class="form-select" required="true" />
+    <field name="config_autocompleter" type="list" class="form-select" required="true" />
+    <field name="config_autocompletestart" type="list" class="form-select" required="true" />
+    <field name="config_overwriteitemid" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
-    <field name="config_longwaitingemail" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_CBgallery" type="list" class="form-select" />
-    <field name="config_connexallowmultipleuser" type="list" class="form-select" />
-    <field name="config_getpiclink" type="list" class="form-select" />
-    <field name="config_gravatar" type="list" class="form-select" />
-    <field name="config_showconnex" type="list" class="form-select" />
-    <field name="config_enableattachment" type="list" class="form-select" />
-    <field name="config_enablepostbox" type="list" class="form-select" />
-    <field name="config_reportspam" type="list" class="form-select" />
-    <field name="config_modnewusers" type="list" class="form-select" />
-    <field name="config_modpubusers" type="list" class="form-select" />
-    <field name="config_pubfrontend" type="list" class="form-select" />
+    <field name="config_useitemid" showon="config_overwriteitemid:1" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
     <field name="config_enablerss" type="list" class="form-select" />
+    <field name="config_showigoogle" showon="config_enablerss!:0" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_rsslimit" showon="config_enablerss!:0" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_enableattachment" type="list" class="form-select" />
+    <field name="config_unprotectdownloads" showon="config_enableattachment:1" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_showlistattachment" showon="config_enableattachment:1" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_attachmentgroups" showon="config_enableattachment:1" type="uddeimgroups" />
+    <field name="config_maxsizeattachment" showon="config_enableattachment:1" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_allowedextensions" showon="config_enableattachment:1" type="text" class="form-control" size="40" />
+    <field name="config_maxattachments" showon="config_enableattachment:1" type="list" class="form-select"><option value="3">3</option><option value="2">2</option><option value="1">1</option></field>
+    <field name="config_fileadminignitiononly" showon="config_enableattachment:1" type="list" class="form-select" />
+    <field name="config_modnewusers" type="list" class="form-select" />
+    <field name="config_enablepostbox" type="list" class="form-select" />
+    <field name="config_postboxfull" showon="config_enablepostbox:1" type="list" class="form-select" required="true" />
+    <field name="config_postboxavatars" showon="config_enablepostbox:1" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
   </fieldset>
 </form>

@@ -116,20 +116,6 @@ if ($task === 'settings' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && iss
     return;
 }
 
-// Separate archive decision; never move messages as a Save side effect.
-if ($task === 'settings' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['archive_decision'])) {
-    $app=Factory::getApplication();
-    if (!\Joomla\CMS\Session\Session::checkToken('post') || !$app->getIdentity()->authorise('core.admin','com_uddeim') || !$app->getSession()->get('com_uddeim.archive_decision') || $storedContext->allowarchive!==0 || !in_array($_POST['archive_decision'],['leave','inbox'],true)) {
-        $app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ARCHIVE_REFUSED'),'warning'); return;
-    }
-    if ($_POST['archive_decision']==='inbox') {
-        // Same update as the original archive choice, only after explicit POST confirmation.
-        uddeIMgetDatabase()->setQuery('UPDATE #__uddeim SET archived=0 WHERE archived=1')->execute();
-    }
-    $app->getSession()->set('com_uddeim.archive_decision', false);
-    $app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ARCHIVE_COMPLETED'),'message');
-    $app->redirect(uddeIMredirectIndex().'?option=com_uddeim&task=settings'); return;
-}
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 // The user settings list, its switches and the autoresponder/autoforward form are native
 // (view=usersettings, UsersettingsController, EmnController), and so is the Message Control
@@ -137,69 +123,11 @@ $method = $_SERVER['REQUEST_METHOD'] ?? '';
 // and the statistics (view=statistics), including their selection-based actions.
 // The maintenance check and actions and the PMS import are native too (view=maintenance&layout=check,
 // MaintenanceController, ImportController).
-// Save and Cancel of the settings are handled by SettingsController (settings.save / settings.cancel).
+// Save, Cancel and the archive choice of the settings are handled by SettingsController
+// (settings.save / settings.cancel / settings.archive).
 if (!($task === 'settings' && $method === 'GET')) {
     Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ACTION_UNAVAILABLE'), 'warning');
     return;
 }
-require_once $pathtoadmin.'/DatabaseConfigWriter.php';
-
-
-switch ($task) {
-
-	case "archivetotrash":
-		uddeIMarchivetoTrash($option, $task, $act, $config);
-		break;	
-
-	default:
-		// The settings page is a native view (view=settings).
-		Factory::getApplication()->redirect('index.php?option=com_uddeim&view=settings');
-		break;
-}
-
-function uddeIMarchivetoTrash($option, $task, $act, $config) {
-	$database = uddeIMgetDatabase();
-
-	if($act=="inbox") {
-		$rightnow=uddetime($config->timezone);
-		$sql="UPDATE `#__uddeim` SET archived=0 WHERE archived=1";
-		$database->setQuery($sql);
-		try {
-			$database->execute();
-		} catch(Exception $e) {
-			throw new Exception("SQL error when attempting to unarchive messages. " . get_class($e));
-		}
-		$mosmsg = _UDDEADM_ARCHIVETOTRASH_INBOX_DONE;
-		$redirecturl = uddeIMredirectIndex()."?option=com_uddeim&view=settings";
-		uddeIMmosRedirect($redirecturl, $mosmsg);
-	} else {
-
-?>
-
-	  <table cellpadding="4" cellspacing="0" border="0" width="100%">
-	  	<tr>
-    		<td width="100%" class="sectionname">
-			      <h4><?php echo _UDDEADM_SETTINGS; ?></h4>
-		    </td>
-		</tr>
-	  </table>
-
-	  <table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm">
-		    <tr align="center" valign="middle">
-			    <td align="left" valign="top">
-						<?php
-						echo "<p><b>"._UDDEADM_ARCHIVETOTRASH_INTRO."</b></p>";
-						echo "<p>";
-						echo "<a href='".uddeIMredirectIndex()."?option=com_uddeim&task=archivetotrash&act=inbox'>"._UDDEADM_ARCHIVETOTRASH_INBOX_LINK."</a><br />"._UDDEADM_ARCHIVETOTRASH_INBOX_EXP;
-						echo "</p>";
-						echo "<p>";
-						echo "<a href='".uddeIMredirectIndex()."?option=com_uddeim&amp;view=settings'>"._UDDEADM_ARCHIVETOTRASH_LEAVE_LINK."</a><br />"._UDDEADM_ARCHIVETOTRASH_LEAVE_EXP;
-						echo "</p>";
-						?>
-				</td>
-			</tr>
-	  </table>
-<?php			
-	}
-}
-
+// The settings page is a native view (view=settings).
+Factory::getApplication()->redirect('index.php?option=com_uddeim&view=settings');
