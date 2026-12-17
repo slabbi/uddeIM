@@ -26,6 +26,8 @@ final class ConfigFieldRuleException extends DomainException {}
 final class DatabaseConfigWriter
 {
     public const GROUP_TEXT_FIELDS = ['groupsadmin', 'groupsspecial'];
+    /** Form fields with their own write route: provider lists, group checkboxes and the message key. */
+    public const SPECIAL_FORM_FIELDS = ['showcblink', 'showcbpic', 'showmenulink', 'blockgroups', 'pubblockgroups', 'attachmentgroups', 'cryptkey'];
     public function __construct(private \Joomla\Database\DatabaseInterface $db, private DatabaseConfigReader $reader) {}
 
     public static function policy(): array
@@ -62,7 +64,7 @@ final class DatabaseConfigWriter
         }
         // Provider, lifecycle and group fields retain their distinct write routes.
         $special = array_merge(ConfigContextPolicy::NATIVE_PROVIDER_BINARY_FIELDS, ['enablerss'],
-            ConfigContextPolicy::LIFECYCLE_FIELDS, self::GROUP_TEXT_FIELDS);
+            ConfigContextPolicy::LIFECYCLE_FIELDS, self::GROUP_TEXT_FIELDS, self::SPECIAL_FORM_FIELDS);
         $missingSpecial = array_diff($special, array_keys($fields));
         if ($missingSpecial) throw new DomainException('Missing settings field: '.implode(', ', $missingSpecial));
         $expected = array_diff_key($fields, array_fill_keys($special, true));

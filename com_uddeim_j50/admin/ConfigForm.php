@@ -1,25 +1,44 @@
 <?php
 defined('_JEXEC') or die;
 
-/** Settings form presentation; the existing writer remains authoritative. */
+/** Settings form presentation; DatabaseConfigWriter stays authoritative for validation and storage. */
 final class UddeimConfigForm
 {
-    public static function create(object $config, array $labels, array $optionLabels = []): \Joomla\CMS\Form\Form
+    /**
+     * Set labels, descriptions, limits and options on the settings form
+     * (forms/settings.xml) and bind the stored values.
+     *
+     * @param array $labels       [label, description] per setting, in the legacy language constants
+     * @param array $optionLabels option texts per list setting
+     * @param array $units        unit shown after the label of number settings
+     */
+    public static function prepare(\Joomla\CMS\Form\Form $form, object $config, array $labels, array $optionLabels = [], array $units = []): \Joomla\CMS\Form\Form
     {
-        $form = new \Joomla\CMS\Form\Form('uddeim.settings');
-        if (!$form->loadFile(__DIR__ . '/forms/settings.xml')) {
-            throw new \RuntimeException('Cannot load settings form');
-        }
         $values = [];
         foreach ($labels as $key => [$label, $description]) {
             $rule = DatabaseConfigWriter::policy()[$key] ?? [];
             $value = $config->$key;
             $name = 'config_' . $key;
+            if (isset($units[$key]) && $units[$key] !== '') {
+                $label .= ' (' . $units[$key] . ')';
+            }
             // No 'default' attribute: Joomla's Registry treats an empty stored
             // string as missing and would render the factory default instead.
             $attributes = ['label' => $label, 'description' => $description,
                 'translateLabel' => 'false', 'translateDescription' => 'false'];
-            if (in_array(($rule['kind'] ?? null), ['integer', 'decimal'], true)) {
+            if (in_array($key, ['showcblink', 'showcbpic', 'showmenulink'], true)) {
+                self::populateIntegrationList($form, $key, $value);
+            } elseif (in_array($key, ['blockgroups', 'pubblockgroups', 'attachmentgroups'], true)) {
+                $field = $form->getField($name);
+                if (!$field || $field->type !== 'Uddeimgroups') {
+                    throw new \DomainException('Expected group checkboxes');
+                }
+            } elseif ($key === 'cryptkey') {
+                $field = $form->getField($name);
+                if (!$field || $field->type !== 'Uddeimcryptkey') {
+                    throw new \DomainException('Expected message key field');
+                }
+            } elseif (in_array(($rule['kind'] ?? null), ['integer', 'decimal'], true)) {
                 foreach (['min', 'max'] as $bound) {
                     if (isset($rule[$bound])) $attributes[$bound] = $rule[$bound];
                 }
@@ -70,22 +89,33 @@ final class UddeimConfigForm
         }
         return $form;
     }
-    /** Render the existing three-column admin row for a native form field. */
-    public static function renderRow(\Joomla\CMS\Form\Form $form, string $key, string $unit = '', bool $muted = false, bool $sectionStart = false): string
+    /**
+     * Profile link, avatar and menu link source: only the installed integrations
+     * are offered, plus "disabled". A stored source that is not installed stays
+     * visible as an extra option, so that Save keeps it.
+     */
+    private static function populateIntegrationList(\Joomla\CMS\Form\Form $form, string $key, int|string $value): void
     {
-        $field = $form->getField('config_' . $key);
-        if (!$field) {
-            throw new \RuntimeException('Missing settings field');
+        $names = [13 => _UDDEADM_CB2, 16 => _UDDEADM_KUNENA6, 8 => _UDDEADM_JOOCM, 7 => _UDDEADM_AUP,
+            6 => _UDDEADM_JOMSOCIAL, 4 => _UDDEADM_CBE, 3 => _UDDEADM_AGORA, 0 => _UDDEADM_DISABLED];
+        $choices = ConfigContextPolicy::choices()[$key] ?? null;
+        if (!is_array($choices) || !in_array(0, $choices, true) || array_diff($choices, array_keys($names))) {
+            throw new \DomainException('Unexpected integration choices');
         }
-        $condition = $field->showon;
-        $rel = $condition ? ' data-showon="' . htmlspecialchars(json_encode(\Joomla\CMS\Form\FormHelper::parseShowOnConditions($condition), JSON_THROW_ON_ERROR), ENT_QUOTES, 'UTF-8') . '"' : '';
-        $suffix = $unit === '' ? '' : '<span class="uddpostfix">' . htmlspecialchars($unit, ENT_QUOTES, 'UTF-8') . '</span>';
-        $tone = $muted ? ' class="text-body-secondary"' : '';
-        $style = $sectionStart ? ' style="border-top:1px solid lightgray; padding-top:1em"' : '';
-        return '<tr align="center" valign="middle"' . $rel . '>'
-            . '<td align="left" valign="top"' . $tone . $style . '>' . $field->label . '</td>'
-            . '<td align="left" valign="top"' . $style . '>' . $field->input . $suffix . '</td>'
-            . '<td align="left" valign="top" width="40%"' . $tone . $style . '>' . $field->description . '</td></tr>';
+        $xml = $form->getFieldXml('config_' . $key);
+        if (!$xml || (string)$xml['type'] !== 'list' || count($xml->option)) throw new \DomainException('Expected empty integration list');
+        $append = static function(string $value, string $label) use ($xml): void {
+            $option = $xml->addChild('option');
+            $option->addAttribute('value', $value);
+            dom_import_simplexml($option)->appendChild(dom_import_simplexml($option)->ownerDocument->createTextNode($label));
+        };
+        // Same order as before: the integrations first, "disabled" last.
+        foreach ($names as $id => $label) {
+            if (in_array($id, $choices, true)) $append((string)$id, $label);
+        }
+        if (!in_array((string)$value, array_map('strval', $choices), true)) {
+            $append((string)$value, \Joomla\CMS\Language\Text::_('COM_UDDEIM_CONFIG_STORED_UNAVAILABLE'));
+        }
     }
     private static function populateProviderList(\Joomla\CMS\Form\Form $form, string $key, int|string $value): void
     {
