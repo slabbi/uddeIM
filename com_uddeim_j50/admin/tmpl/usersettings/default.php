@@ -5,6 +5,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 
@@ -30,11 +31,13 @@ $tick = static function ($value, bool $default = false): string {
 };
 // A switch for one row: selects the row's checkbox and submits the task.
 $toggle = static function (int $i, string $task, string $content): string {
-    return '<button type="button" class="btn btn-link p-0 align-baseline" style="font-size:inherit" onclick="return Joomla.listItemTask(\'cb' . $i . '\',\'usersettings.' . $task . '\')">' . $content . '</button>';
+    return '<button type="button" class="btn btn-link p-0 align-baseline" style="font-size:inherit" title="' . htmlspecialchars(Text::_('COM_UDDEIM_USERSET_HELP_CLICK'), ENT_QUOTES, 'UTF-8') . '" onclick="return Joomla.listItemTask(\'cb' . $i . '\',\'usersettings.' . $task . '\')">' . $content . '</button>';
 };
 // Autoresponder and autoforward are still edited on legacy pages (see the two forms at the end).
 $edit = static function (string $form, $id, string $content): string {
-    return '<button type="submit" class="btn btn-link p-0 align-baseline" style="font-size:inherit" form="' . $form . '" name="id" value="' . (int) $id . '">' . $content . '</button>';
+    $title = Text::_($form === 'uddeimEditAutoresponder' ? 'COM_UDDEIM_USERSET_HELP_EDIT_AUTOR' : 'COM_UDDEIM_USERSET_HELP_EDIT_AUTOF');
+
+    return '<button type="submit" class="btn btn-link p-0 align-baseline" style="font-size:inherit" title="' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '" form="' . $form . '" name="id" value="' . (int) $id . '">' . $content . '</button>';
 };
 $date = static function ($value): string {
     if ($value === null) {
@@ -47,6 +50,22 @@ $e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, '
 ?>
 <form action="<?php echo Route::_('index.php?option=com_uddeim&view=usersettings'); ?>" method="post" name="adminForm" id="adminForm">
     <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
+
+    <details class="mb-3">
+        <summary><?php echo $e(Text::_('COM_UDDEIM_USERSET_HELP_TITLE')); ?></summary>
+        <dl class="row small mt-2 mb-0">
+        <?php foreach ([
+            '_UDDEADM_USERSET_NOTIFICATION' => 'NOTIFICATION', '_UDDEADM_USERSET_POPUP' => 'POPUP',
+            '_UDDEADM_USERSET_PUBLIC' => 'PUBLIC', '_UDDEADM_USERSET_AUTOR' => 'AUTOR', '_UDDEADM_USERSET_AUTOF' => 'AUTOF',
+            '_UDDEADM_USERSET_MODERATE' => 'MODERATE', '_UDDEADM_USERSET_LOCKED' => 'LOCKED',
+        ] as $column => $key) : ?>
+            <dt class="col-sm-2"><?php echo constant($column); ?></dt>
+            <dd class="col-sm-10"><?php echo $e(Text::_('COM_UDDEIM_USERSET_HELP_' . $key)); ?></dd>
+        <?php endforeach; ?>
+        </dl>
+        <p class="small mb-1"><?php echo $e(Text::sprintf('COM_UDDEIM_USERSET_HELP_DATES', _UDDEADM_USERSET_LASTACCESS, _UDDEADM_USERSET_LASTSENT)); ?></p>
+        <p class="small mb-0"><?php echo $e(Text::sprintf('COM_UDDEIM_USERSET_HELP_DEFAULTS', _UDDEIM_TOOLBAR_CREATESETTINGS)); ?></p>
+    </details>
 
     <table class="table table-sm adminlist" id="uddeimUsersettingsList">
         <thead>
