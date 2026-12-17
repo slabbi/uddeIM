@@ -100,7 +100,7 @@ $unicodeStatus = $this->unicodeStatus;
 				</td>
 				<td align="left" valign="top">
 					<?php
-						echo "<a class='btn btn-sm btn-secondary' href=".uddeIMredirectIndex()."?option=com_uddeim&task=showstatistics>"._UDDEADM_STATISTICS_CHECK."</a>";
+						echo "<a class='btn btn-sm btn-secondary' href=".uddeIMredirectIndex()."?option=com_uddeim&view=statistics>"._UDDEADM_STATISTICS_CHECK."</a>";
 					?>
 				</td>
 				<td align="left" valign="top" width="40%">
