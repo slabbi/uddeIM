@@ -18,7 +18,7 @@ use Joomla\CMS\Dispatcher\ComponentDispatcher;
 class Dispatcher extends ComponentDispatcher
 {
     /** Administrator views that are already native MVC. */
-    private const NATIVE_VIEWS = ['settings', 'import', 'maintenance', 'about'];
+    private const NATIVE_VIEWS = ['settings', 'import', 'maintenance', 'about', 'usersettings'];
 
     public function dispatch()
     {
@@ -33,6 +33,13 @@ class Dispatcher extends ComponentDispatcher
             && \in_array($this->input->getMethod(), ['GET', 'HEAD'], true)) {
             $this->input->set('task', '');
             $this->input->set('view', 'settings');
+            $task = '';
+        }
+
+        // Old links to the user settings (task=usersettings) open the native list.
+        if ($task === 'usersettings' && \in_array($this->input->getMethod(), ['GET', 'HEAD'], true)) {
+            $this->input->set('task', '');
+            $this->input->set('view', 'usersettings');
             $task = '';
         }
 

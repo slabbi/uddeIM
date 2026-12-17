@@ -221,23 +221,17 @@ if ($legacyAction) {
     return;
 }
 // Original list filters are read-only; permit only choices actually offered by those forms.
-$listTasks = ['usersettings', 'mcp', 'spamcontrol'];
+$listTasks = ['mcp', 'spamcontrol'];
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
-// Existing row switches submit the same tokenized list form as its filters.
-$rowActions = ['status'=>'uddeIMchangeStatus', 'popup'=>'uddeIMchangePopup',
-    'public'=>'uddeIMchangePublic', 'locked'=>'uddeIMchangeLocked', 'moderated'=>'uddeIMchangeModerated'];
-$rowWrite = $method === 'POST' && $task === 'usersettings' && is_string($act) && isset($rowActions[$act]);
+// The user settings list and its row switches are native (view=usersettings, UsersettingsController);
+// its autoresponder/autoforward links post only option, task, act, id, boxchecked, hidemainmenu and the token.
 $personalEdit = $method === 'POST' && in_array($task, ['editautoresponder','editautoforward'], true) && $act === '';
 $personalSave = $method === 'POST' && in_array($task, ['saveautoresponder','saveautoforward'], true) && $act === '';
-$filterPost = $method === 'POST' && (in_array($task, $listTasks, true) || $personalEdit) && ($act === '' || $rowWrite);
+$filterPost = $method === 'POST' && (in_array($task, $listTasks, true) || $personalEdit) && $act === '';
 if ($filterPost) {
-    $rules = ['option'=>['com_uddeim'], 'task'=>[$task], 'act'=>[$rowWrite ? $act : ''], 'id'=>[($rowWrite || $personalEdit) ? ($_POST['id'] ?? '') : ''],
+    $rules = ['option'=>['com_uddeim'], 'task'=>[$task], 'act'=>[''], 'id'=>[$personalEdit ? ($_POST['id'] ?? '') : ''],
         'boxchecked'=>['0'], 'hidemainmenu'=>['0'], 'f_username'=>array_merge([''],range('a','z')),
         'f_name'=>array_merge([''],range('a','z'))];
-    if ($task === 'usersettings' || $personalEdit) {
-        $rules += ['f_id'=>['','NULL','NOT NULL'], 'f_status'=>['','0','1','2','10','20']];
-        foreach (['f_popup','f_public','f_autor','f_autof','f_locked','f_moderated'] as $name) $rules[$name]=['','0','1'];
-    }
     $token = \Joomla\CMS\Session\Session::getFormToken();
     if (!\Joomla\CMS\Session\Session::checkToken('post')) $filterPost=false;
     foreach ($_POST as $name=>$value) {
@@ -278,7 +272,7 @@ if ($personalSave) {
         return;
     }
 }
-if ($rowWrite || $personalEdit || $personalSave) {
+if ($personalEdit || $personalSave) {
     $app = Factory::getApplication();
     $rowId = $_POST['id'] ?? null;
     if ((!$personalSave && !$filterPost) || $option !== 'com_uddeim' || ($_POST['act'] ?? null) !== $act
@@ -292,14 +286,8 @@ if ($rowWrite || $personalEdit || $personalSave) {
         $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
         return;
     }
-    if ($rowWrite) {
-        // Reuse the original change handler; redirect so refresh does not toggle again.
-        $rowActions[$act]($option, $task, (int)$rowId, $config);
-        $app->redirect(uddeIMredirectIndex().'?option=com_uddeim&task=usersettings');
-        return;
-    }
 }
-$readOnlyTasks = ['usersettings', 'mcp', 'spamcontrol', 'showstatistics', 'versioncheck'];
+$readOnlyTasks = ['mcp', 'spamcontrol', 'showstatistics', 'versioncheck'];
 $readOnlyTask = in_array($task, $readOnlyTasks, true) && $act === '' && (($method === 'GET' && $_POST === []) || $filterPost)
     && Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim');
 $maintenanceCheck = in_array($task,['maintenance','maintenancefix'],true) && $act === 'check' && $_POST === []
@@ -388,9 +376,6 @@ switch ($task) {
 		break;
 	case "saveautoforward":
 		uddeIMsaveAutoforward($option, $task, $act, $config);
-		break;
-	case "usersettings":
-		uddeIMshowUsersettings($option, $task, $act, $config);
 		break;
 
 	case "archivetotrash":
