@@ -15,8 +15,9 @@ final class UddeimConfigForm
             $rule = DatabaseConfigWriter::policy()[$key] ?? [];
             $value = $config->$key;
             $name = 'config_' . $key;
-            $attributes = ['default' => (new UddeimConfigDefaults())->$key,
-                'label' => $label, 'description' => $description,
+            // No 'default' attribute: Joomla's Registry treats an empty stored
+            // string as missing and would render the factory default instead.
+            $attributes = ['label' => $label, 'description' => $description,
                 'translateLabel' => 'false', 'translateDescription' => 'false'];
             if (in_array(($rule['kind'] ?? null), ['integer', 'decimal'], true)) {
                 foreach (['min', 'max'] as $bound) {
@@ -127,6 +128,5 @@ final class UddeimConfigForm
         };
         foreach ($values as $allowed) $append($allowed, $labels[$allowed]);
         if (!in_array((string)$value, $values, true)) $append((string)$value, \Joomla\CMS\Language\Text::_('COM_UDDEIM_CONFIG_STORED_CHOICE'));
-        $form->setFieldAttribute($name, 'default', (string)(new UddeimConfigDefaults())->$key);
     }
 }
