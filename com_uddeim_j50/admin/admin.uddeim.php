@@ -248,9 +248,6 @@ $maintenanceCheck = in_array($task,['maintenance','maintenancefix'],true) && $ac
 // Reuse original selection-based toolbar handlers after protected form validation.
 // Each action is restricted to the same record type shown by its original list.
 $selectedTables = [
-    'usersettingsnew' => ['#__users', ''],
-    'usersettingsremove' => ['#__users', ''],
-    'usermessagesremove' => ['#__users', ''],
     'messagedeliver' => ['#__uddeim', ' AND `delayed`<>0'],
     'messageremove' => ['#__uddeim', ' AND `delayed`<>0'],
     'reportremove' => ['#__uddeim_spam', ''],
@@ -310,14 +307,6 @@ switch ($task) {
 		uddeIMremoveMessage($option, $task, $uddeid, $config);
 		break;
 
-	// User settings
-	case "usermessagesremove":
-		uddeIMusermessagesremove($option, $task, $uddeid, $config);
-		break;
-	case "usersettingsremove":
-	case "usersettingsnew":
-		uddeIMdolistEMN($option, $task, $uddeid, $config);
-		break;
 
 	case "archivetotrash":
 		uddeIMarchivetoTrash($option, $task, $act, $config);

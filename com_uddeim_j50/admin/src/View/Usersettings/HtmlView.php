@@ -47,10 +47,9 @@ class HtmlView extends LegacyHtmlView
     protected function addToolbar(): void
     {
         ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle());
-        // These three actions still run in the legacy code; they get the selected users as uddeid[].
-        ToolbarHelper::addNew('usersettingsnew', _UDDEIM_TOOLBAR_CREATESETTINGS, true);
-        ToolbarHelper::deleteList('', 'usersettingsremove', _UDDEIM_TOOLBAR_REMOVESETTINGS);
-        ToolbarHelper::deleteList('', 'usermessagesremove', _UDDEIM_TOOLBAR_TRASHMSGS);
+        ToolbarHelper::addNew('usersettings.create', _UDDEIM_TOOLBAR_CREATESETTINGS, true);
+        ToolbarHelper::deleteList('COM_UDDEIM_USERSET_REMOVE_CONFIRM', 'usersettings.remove', _UDDEIM_TOOLBAR_REMOVESETTINGS);
+        ToolbarHelper::deleteList('COM_UDDEIM_USERSET_TRASH_CONFIRM', 'usersettings.trashMessages', _UDDEIM_TOOLBAR_TRASHMSGS);
         ToolbarHelper::link('index.php?option=com_uddeim&view=settings', 'JTOOLBAR_BACK', 'arrow-left');
     }
 }

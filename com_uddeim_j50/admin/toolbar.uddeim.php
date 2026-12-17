@@ -69,7 +69,6 @@ switch ($task) {
 		mosMenuBar::spacer();
 		mosMenuBar::endTable();
 		break;
-	case "usermessagesremove":
 	case "convertconfig":
 	case "archivetotrash":
 	case "unicodemaintenance":

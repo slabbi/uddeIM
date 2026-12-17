@@ -22,7 +22,6 @@ require_once($pathtoadmin."/admin.shared.php");
 require_once($pathtouser.'/includes.php');
 require_once($pathtouser.'/includes.db.php');
 require_once($pathtoadmin."/admin.includes.php");
-require_once($pathtoadmin."/admin.usersettings.php");
 require_once($pathtouser."/crypt.class.php");
 
 global $configversion,$versionstring;

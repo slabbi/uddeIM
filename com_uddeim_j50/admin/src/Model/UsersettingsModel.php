@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
+use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
 
 /**
  * All Joomla users with their uddeIM settings (#__uddeim_emn).
@@ -126,5 +127,131 @@ class UsersettingsModel extends ListModel
         $query->order($db->quoteName($ordering) . ' ' . $direction);
 
         return $query;
+    }
+
+    /**
+     * Only ids of existing Joomla users, each once.
+     *
+     * @param  array  $ids  Posted user ids
+     *
+     * @return int[]
+     */
+    public function existingUserIds(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn ($id) => $id > 0)));
+
+        if (!$ids) {
+            return [];
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('id'))
+            ->from($db->quoteName('#__users'))
+            ->whereIn($db->quoteName('id'), $ids);
+
+        return array_map('intval', $db->setQuery($query)->loadColumn());
+    }
+
+    /**
+     * Create a settings row with the site defaults for users that have none.
+     *
+     * @return int Number of rows created
+     */
+    public function createSettings(array $userIds): int
+    {
+        $config  = LegacyBootstrap::load()['config'];
+        $db      = $this->getDatabase();
+        $created = 0;
+
+        foreach ($userIds as $userId) {
+            if ($this->hasSettings($userId)) {
+                continue;
+            }
+
+            $row = (object) [
+                'userid'            => (int) $userId,
+                'status'            => (int) $config->notifydefault,
+                'popup'             => (int) $config->popupdefault,
+                'public'            => (int) $config->pubfrontenddefault,
+                'autorespondertext' => '',
+            ];
+            $db->insertObject('#__uddeim_emn', $row);
+            $created++;
+        }
+
+        return $created;
+    }
+
+    /**
+     * Delete the settings rows of these users; they fall back to the site defaults.
+     *
+     * @return int Number of rows removed
+     */
+    public function removeSettings(array $userIds): int
+    {
+        if (!$userIds) {
+            return 0;
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->delete($db->quoteName('#__uddeim_emn'))
+            ->whereIn($db->quoteName('userid'), $userIds);
+        $db->setQuery($query)->execute();
+
+        return (int) $db->getAffectedRows();
+    }
+
+    /**
+     * Move all sent and received messages of these users to the trash,
+     * exactly like the former legacy action.
+     *
+     * @return int[] [sent, received] messages moved
+     */
+    public function trashMessages(array $userIds): array
+    {
+        if (!$userIds) {
+            return [0, 0];
+        }
+
+        $config = LegacyBootstrap::load()['config'];
+        $now    = (int) uddetime($config->timezone);
+        $db     = $this->getDatabase();
+
+        $query = $db->getQuery(true)
+            ->update($db->quoteName('#__uddeim'))
+            ->set($db->quoteName('totrashoutbox') . ' = 1')
+            ->set($db->quoteName('totrashdateoutbox') . ' = :now')
+            ->where($db->quoteName('totrashoutbox') . ' = 0')
+            ->whereIn($db->quoteName('fromid'), $userIds)
+            ->bind(':now', $now, ParameterType::INTEGER);
+        $db->setQuery($query)->execute();
+        $sent = (int) $db->getAffectedRows();
+
+        $query = $db->getQuery(true)
+            ->update($db->quoteName('#__uddeim'))
+            ->set($db->quoteName('totrash') . ' = 1')
+            ->set($db->quoteName('toread') . ' = 1')
+            ->set($db->quoteName('totrashdate') . ' = :now')
+            ->where($db->quoteName('totrash') . ' = 0')
+            ->whereIn($db->quoteName('toid'), $userIds)
+            ->bind(':now', $now, ParameterType::INTEGER);
+        $db->setQuery($query)->execute();
+        $received = (int) $db->getAffectedRows();
+
+        return [$sent, $received];
+    }
+
+    private function hasSettings(int $userId): bool
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__uddeim_emn'))
+            ->where($db->quoteName('userid') . ' = :userid')
+            ->bind(':userid', $userId, ParameterType::INTEGER);
+
+        return (int) $db->setQuery($query)->loadResult() > 0;
     }
 }
