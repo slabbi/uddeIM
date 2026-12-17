@@ -10,15 +10,23 @@ use Joomla\CMS\Dispatcher\ComponentDispatcher;
 /**
  * Administrator dispatcher for uddeIM.
  *
- * Runs the existing legacy entry file exactly like Joomla's
- * LegacyComponentDispatcher did before this component had a service
- * provider. The component language is already loaded by the parent
- * constructor. Requests move to MVC controllers in later steps.
+ * Requests in controller.task format go to the MVC controllers in src/Controller.
+ * All other requests run the existing legacy entry file exactly like Joomla's
+ * LegacyComponentDispatcher did before this component had a service provider.
+ * The component language is already loaded by the parent constructor.
  */
 class Dispatcher extends ComponentDispatcher
 {
     public function dispatch()
     {
+        // Converted requests use Joomla's controller.task format
+        // (for example settings.save) and run through the standard MVC path.
+        if (str_contains($this->input->getCmd('task', ''), '.')) {
+            parent::dispatch();
+
+            return;
+        }
+
         // No checkAccess() here on purpose: the legacy entry file performs its
         // own core.manage check and message, so behaviour stays identical.
         $path = JPATH_BASE . '/components/com_uddeim/uddeim.php';

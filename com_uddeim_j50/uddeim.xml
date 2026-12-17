@@ -78,6 +78,7 @@
 			<folder>language.utf8</folder>
 			<filename>access.xml</filename>
 			<filename>uddeim.php</filename>
+			<filename>admin.bootstrap.php</filename>
 			<filename>admin.includes.php</filename>
             <filename>admin.mcp.php</filename>
 			<filename>admin.shared.php</filename>
