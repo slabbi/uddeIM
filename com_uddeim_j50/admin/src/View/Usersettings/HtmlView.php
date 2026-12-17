@@ -34,7 +34,8 @@ class HtmlView extends LegacyHtmlView
         $this->pagination    = $model->getPagination();
         $this->state         = $model->getState();
         $this->filterForm    = $model->getFilterForm();
-        $this->activeFilters = $model->getActiveFilters();
+        // The search box is always visible; only a real filter opens the Filter Options panel.
+        $this->activeFilters = array_diff_key($model->getActiveFilters(), ['search' => true]);
     }
 
     protected function pageTitle(): string

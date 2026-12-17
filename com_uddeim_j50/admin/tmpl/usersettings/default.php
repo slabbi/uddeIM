@@ -46,7 +46,7 @@ $date = static function ($value): string {
 $e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_uddeim&view=usersettings'); ?>" method="post" name="adminForm" id="adminForm">
-    <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this, 'options' => ['filtersHidden' => false]]); ?>
+    <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
 
     <table class="table table-sm adminlist" id="uddeimUsersettingsList">
         <thead>
