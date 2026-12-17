@@ -33,11 +33,11 @@ $tick = static function ($value, bool $default = false): string {
 $toggle = static function (int $i, string $task, string $content): string {
     return '<button type="button" class="btn btn-link p-0 align-baseline" style="font-size:inherit" title="' . htmlspecialchars(Text::_('COM_UDDEIM_USERSET_HELP_CLICK'), ENT_QUOTES, 'UTF-8') . '" onclick="return Joomla.listItemTask(\'cb' . $i . '\',\'usersettings.' . $task . '\')">' . $content . '</button>';
 };
-// Autoresponder and autoforward are still edited on legacy pages (see the two forms at the end).
-$edit = static function (string $form, $id, string $content): string {
-    $title = Text::_($form === 'uddeimEditAutoresponder' ? 'COM_UDDEIM_USERSET_HELP_EDIT_AUTOR' : 'COM_UDDEIM_USERSET_HELP_EDIT_AUTOF');
+// Autoresponder and autoforward open the edit form of the row.
+$edit = static function (string $titleKey, $id, string $content): string {
+    $url = Route::_('index.php?option=com_uddeim&task=emn.edit&id=' . (int) $id);
 
-    return '<button type="submit" class="btn btn-link p-0 align-baseline" style="font-size:inherit" title="' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '" form="' . $form . '" name="id" value="' . (int) $id . '">' . $content . '</button>';
+    return '<a href="' . $url . '" title="' . htmlspecialchars(Text::_($titleKey), ENT_QUOTES, 'UTF-8') . '">' . $content . '</a>';
 };
 $date = static function ($value): string {
     if ($value === null) {
@@ -98,8 +98,8 @@ $e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, '
                 <td><?php echo $hasSettings ? $toggle($i, 'status', $statusText($row->status)) : '(' . $statusText($config->notifydefault) . ')'; ?></td>
                 <td><?php echo $hasSettings ? $toggle($i, 'popup', $tick($row->popup)) : $tick($config->popupdefault, true); ?></td>
                 <td><?php echo $hasSettings ? $toggle($i, 'public', $tick($row->public)) : $tick($config->pubfrontenddefault, true); ?></td>
-                <td><?php echo $hasSettings ? $edit('uddeimEditAutoresponder', $row->id, $tick($row->autoresponder)) : $tick(0, true); ?></td>
-                <td><?php echo $hasSettings ? $edit('uddeimEditAutoforward', $row->id, $tick($row->autoforward)) : $tick(0, true); ?></td>
+                <td><?php echo $hasSettings ? $edit('COM_UDDEIM_USERSET_HELP_EDIT_AUTOR', $row->id, $tick($row->autoresponder)) : $tick(0, true); ?></td>
+                <td><?php echo $hasSettings ? $edit('COM_UDDEIM_USERSET_HELP_EDIT_AUTOF', $row->id, $tick($row->autoforward)) : $tick(0, true); ?></td>
                 <td><?php echo $hasSettings ? $toggle($i, 'moderated', $tick($row->moderated)) : $tick(0, true); ?></td>
                 <td><?php echo $hasSettings ? $toggle($i, 'locked', $tick($row->locked)) : $tick(0, true); ?></td>
                 <td><?php echo $date($row->remindersent); ?></td>
@@ -117,13 +117,3 @@ $e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, '
     <input type="hidden" name="option" value="com_uddeim">
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>
-<?php foreach (['uddeimEditAutoresponder' => 'editautoresponder', 'uddeimEditAutoforward' => 'editautoforward'] as $formId => $formTask) : ?>
-<form action="index.php" method="post" id="<?php echo $formId; ?>">
-    <input type="hidden" name="option" value="com_uddeim">
-    <input type="hidden" name="task" value="<?php echo $formTask; ?>">
-    <input type="hidden" name="act" value="">
-    <input type="hidden" name="boxchecked" value="0">
-    <input type="hidden" name="hidemainmenu" value="0">
-    <?php echo HTMLHelper::_('form.token'); ?>
-</form>
-<?php endforeach; ?>

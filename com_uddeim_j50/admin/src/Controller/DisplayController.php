@@ -22,6 +22,20 @@ class DisplayController extends BaseController
             throw new \Joomla\CMS\Access\Exception\NotAllowed($this->app->getLanguage()->_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
+        // The edit form is only reachable through emn.edit (Joomla's edit-id check).
+        $view = $this->input->getCmd('view', $this->default_view);
+        $id   = $this->input->getInt('id');
+
+        if ($view === 'emn' && !$this->checkEditId('com_uddeim.edit.emn', $id)) {
+            if (!\count($this->app->getMessageQueue())) {
+                $this->setMessage(\Joomla\CMS\Language\Text::sprintf('JLIB_APPLICATION_ERROR_UNHELD_ID', $id), 'error');
+            }
+
+            $this->setRedirect('index.php?option=com_uddeim&view=usersettings');
+
+            return false;
+        }
+
         return parent::display($cachable, $urlparams);
     }
 }
