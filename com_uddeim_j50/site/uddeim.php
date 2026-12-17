@@ -2480,7 +2480,7 @@ function uddeIMshowAbout($myself, $item_id, $versionstring, $usedlanguage, $conf
 
 	echo "<p>This is free software and you may redistribute it under the GPL.<br />";
 	echo "uddeIM comes with absolutely no warranty. For details, see the license at <a href='http://www.gnu.org/licenses/gpl.txt'>www.gnu.org/licenses/gpl.txt</a>.</p>\n";
-	echo "<p>For the latest uddeIM version, go to<br /><a href='http://www.slabihoud.de/software/'>http://www.slabihoud.de/software/</a></p>\n";
+	echo "<p>For the latest uddeIM version, go to<br /><a href='https://github.com/slabbi/uddeIM'>https://github.com/slabbi/uddeIM</a></p>\n";
 	echo "</div>\n";
 	echo "</div>\n";
 	echo "<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'about', 'none', $config)."</div>\n";

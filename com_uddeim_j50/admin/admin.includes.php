@@ -18,12 +18,6 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
-function uddeIMprintNoPlugin($cond) {
-	if (!$cond) {
-		echo '<br /><a href="http://www.slabihoud.de/uddeim_premium.htm" target="_new"><span style="color:#B08080">'._UDDEADM_NOPREMIUM.'</span></a>';
-	}
-}
-
 function uddeIMcheckPMS() {
 	$database = uddeIMgetDatabase();
 	$prefix = uddeIMgetDBprefix();

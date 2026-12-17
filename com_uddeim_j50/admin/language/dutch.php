@@ -278,7 +278,6 @@ DEFINE ('_UDDEADM_PRUNE_DONE', 'Het bijwerken van de berichten is voltooid.');
 DEFINE ('_UDDEADM_FILEPRUNE_DONE', 'Het opruimen van bijlagen is voltooid.');
 DEFINE ('_UDDEADM_FOLDERCREATE_ERROR', 'Fout bij het aanmaken van een map: ');
 DEFINE ('_UDDEADM_ATTINSTALL_WRITEFAILED', 'Fout bij het aanmaken van een bestand: ');
-DEFINE ('_UDDEADM_ATTINSTALL_IGNORE', 'Je kunt deze fout negeren als je de premium plug-in voor bijlagen niet hebt (zie de FAQ).');
 DEFINE ('_UDDEADM_ATTACHMENTGROUPS_HEAD', 'Toegestane groepen');
 DEFINE ('_UDDEADM_ATTACHMENTGROUPS_EXP', 'Gebruikersgroepen die bijlagen mogen versturen.');
 DEFINE ('_UDDEIM_SELECT', 'Selecteer');
@@ -355,9 +354,6 @@ DEFINE ('_UDDEADM_TRASHORIGINALSENT_HEAD', 'Verwijder verstuurde bericht');
 DEFINE ('_UDDEADM_TRASHORIGINALSENT_EXP', 'Indien geactiveerd zal dit een selectievakje naast de \'Verstuur\' knop getiteld \'verwijder bericht\' tonen welke niet standaard aangevinkt is. Gebruiker kan de keuze aanvinken als het bericht verwijderd kan worden na het versturen.');
 DEFINE ('_UDDEIM_TRASHORIGINALSENT', 'verwijder bericht');
 DEFINE ('_UDDEADM_CFGFILE_CONVERTING_4', '...standaard waarde voor verwijder het verstuurde bericht, rapporteer spam');
-DEFINE ('_UDDEADM_VERSIONCHECK_IMPORTANT', 'Belangrijke links:');
-DEFINE ('_UDDEADM_VERSIONCHECK_HOTFIX', 'Hotfix');
-DEFINE ('_UDDEADM_VERSIONCHECK_NONE', 'Geen');
 DEFINE ('_UDDEADM_MAINTENANCEFIX_HEAD', 'Compatibiliteitsonderhoud');
 DEFINE ('_UDDEADM_MAINTENANCEFIX_EXP', 'uddeIM gebruikt twee XML-bestanden om installatie op Joomla 1.0 en 1.5 mogelijk te maken. Op Joomla 1.5 is één XML-bestand niet nodig, waardoor Extensiebeheer ten onrechte een compatibiliteitswaarschuwing toont. Na het verwijderen van de overbodige bestanden verdwijnt deze waarschuwing.');
 DEFINE ('_UDDEADM_MAINTENANCE_FIX', "REPAREER");
@@ -379,7 +375,6 @@ DEFINE ('_UDDEAIM_ADDEMAIL_TITLE', 'Sluit het volledige bericht in bij e-mail in
 
 // New: 1.6
 DEFINE ('_UDDEIM_NOLISTSELECTED', 'Geen gebruikerslijst geselecteerd!');
-DEFINE ('_UDDEADM_NOPREMIUM', 'Premiumplug-in niet geïnstalleerd');
 DEFINE ('_UDDEIM_LISTGLOBAL_CREATOR', 'Ontwerper:');
 DEFINE ('_UDDEIM_LISTGLOBAL_ENTRIES', 'Inzendingen');
 DEFINE ('_UDDEIM_LISTGLOBAL_TYPE', 'Type');
@@ -573,7 +568,6 @@ DEFINE ('_UDDEADM_TIMEZONE_HEAD', 'Aanpassen tijdzone');
 DEFINE ('_UDDEADM_TIMEZONE_EXP', 'als uddeIM de verkeerde tijd toont kun je hier de instellingen voor de tijdzone aanpassen. Normaal gesproken, als alles goed is ingesteld, zou dit 0 moeten zijn. Toch kunnen er omstandigheden voorkomen waarin je deze waarde aan dient te passen.');
 
 DEFINE ('_UDDEADM_HOURS', 'uur');
-DEFINE ('_UDDEADM_VERSIONCHECK', 'Versie informatie:');
 DEFINE ('_UDDEADM_STATISTICS', 'Statistieken:');
 DEFINE ('_UDDEADM_STATISTICS_HEAD', 'Toon statistieken');
 DEFINE ('_UDDEADM_STATISTICS_EXP', 'Dit laat enkele statistieken zien zoals het aantal opgeslagen berichten etc.');
@@ -651,15 +645,8 @@ DEFINE ('_UDDEIM_ERRORINFROMNAME', 'Fout in naam van verzender');
 DEFINE ('_UDDEIM_ERRORINEMAIL', 'Fout in e-mail addres');
 DEFINE ('_UDDEIM_YOURNAME', 'Je naam:');
 DEFINE ('_UDDEIM_YOUREMAIL', 'Je e-mail:');
-DEFINE ('_UDDEADM_VERSIONCHECK_USING', 'Je gebruikt uddeIM ');
-DEFINE ('_UDDEADM_VERSIONCHECK_LATEST', 'Je gebruikt al de nieuwste versie van uddeIM.');
-DEFINE ('_UDDEADM_VERSIONCHECK_CURRENT', 'De huidige versie is ');
 DEFINE ('_UDDEADM_VERSIONCHECK_INFO', 'Update informatie:');
-DEFINE ('_UDDEADM_VERSIONCHECK_HEAD', 'Controleer op updates');
-DEFINE ('_UDDEADM_VERSIONCHECK_EXP', 'Hiermee wordt contact gelegd met de website van de ontwikkelaar van om informatie te krijgen over de huidige uddeIM versie.');
 
-DEFINE ('_UDDEADM_VERSIONCHECK_CHECK', 'CONTROLEER NU');
-DEFINE ('_UDDEADM_VERSIONCHECK_ERROR', 'De versie-informatie kon niet worden opgehaald.');
 DEFINE ('_UDDEIM_NOSUCHLIST', 'Contactlijst niet gevonden!');
 DEFINE ('_UDDEIM_LISTSLIMIT_1', 'Maximum aantal ontvangers overschreden (max. ');
 DEFINE ('_UDDEADM_MAXONLISTS_HEAD', 'Max. aantal items');

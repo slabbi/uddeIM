@@ -326,7 +326,6 @@ DEFINE ('_UDDEADM_PRUNE_DONE', 'Nachrichten bereinigt.');
 DEFINE ('_UDDEADM_FILEPRUNE_DONE', 'Dateianhänge bereinigt.');
 DEFINE ('_UDDEADM_FOLDERCREATE_ERROR', 'Fehler beim Erzeugen des Ordners: ');
 DEFINE ('_UDDEADM_ATTINSTALL_WRITEFAILED', 'Fehler beim Schreiben folgender Datei: ');
-DEFINE ('_UDDEADM_ATTINSTALL_IGNORE', 'Sie können diesen Fehler ignorieren, wenn Sie das Premium Plugin für Dateianhänge nicht besitzen (siehe FAQ).');
 DEFINE ('_UDDEADM_ATTACHMENTGROUPS_HEAD', 'Erlaubte Gruppen');
 DEFINE ('_UDDEADM_ATTACHMENTGROUPS_EXP', 'Gruppen, die Dateianhänge versenden dürfen.');
 DEFINE ('_UDDEIM_SELECT', 'Auswahl');
@@ -402,9 +401,6 @@ DEFINE ('_UDDEADM_TRASHORIGINALSENT_HEAD', 'Direktes Löschen einer Nachricht er
 DEFINE ('_UDDEADM_TRASHORIGINALSENT_EXP', 'Wenn diese Funktion aktiviert ist, erscheint neben der \'Senden\'-Schaltfläche eine Checkbox \'direkt löschen\'. Benutzer können diese anwählen, um eine Nachricht direkt nach dem Versenden zu löschen.');
 DEFINE ('_UDDEIM_TRASHORIGINALSENT', 'direkt löschen');
 DEFINE ('_UDDEADM_CFGFILE_CONVERTING_4', '...setze Standardeinstellung für direktes Löschen, melde SPAM, CB Sperrungen');
-DEFINE ('_UDDEADM_VERSIONCHECK_IMPORTANT', 'Wichtige Links:');
-DEFINE ('_UDDEADM_VERSIONCHECK_HOTFIX', 'Hotfix');
-DEFINE ('_UDDEADM_VERSIONCHECK_NONE', 'Keine');
 DEFINE ('_UDDEADM_MAINTENANCEFIX_HEAD', "Kompatibilitätswarnung korrigieren");
 DEFINE ('_UDDEADM_MAINTENANCEFIX_EXP', "uddeIM benutzt zwei XML Installer, damit die Pakete unter Joomla 1.0 und 1.5 installiert werden können. Unter Joomla 1.5 wird der XML Installer für Joomla 1.0 nicht benötigt und erzeugt im Extension Manager eine falsche Inkompatibilitätswarnung. Diese Funktion entfernt den unnötigen XML Installer, so dass die (falsche) Warnung nicht mehr angezeigt wird.");
 DEFINE ('_UDDEADM_MAINTENANCE_FIX', "KORRIGIEREN");
@@ -426,7 +422,6 @@ DEFINE ('_UDDEAIM_ADDEMAIL_TITLE', 'Gesamte Nachricht der E-Mail Benachrichtigun
 
 // New: 1.6
 DEFINE ('_UDDEIM_NOLISTSELECTED', 'Keine Benutzerliste ausgewählt!');
-DEFINE ('_UDDEADM_NOPREMIUM', 'Premium Plugin nicht installiert');
 DEFINE ('_UDDEIM_LISTGLOBAL_CREATOR', 'Erstellt von:');
 DEFINE ('_UDDEIM_LISTGLOBAL_ENTRIES', 'Anz.');
 DEFINE ('_UDDEIM_LISTGLOBAL_TYPE', 'Typ');
@@ -615,7 +610,6 @@ DEFINE ('_UDDEADM_CRYPT3', 'Base64 kodiert');
 DEFINE ('_UDDEADM_TIMEZONE_HEAD', 'Zeitzone anpassen');
 DEFINE ('_UDDEADM_TIMEZONE_EXP', 'Wenn uddeIM die falsche Uhrzeit anzeigt, dann kann die Zeitzone hiermit angepasst werden. Normalerweise, wenn alles korrekt konfiguriert wurde, sollte hier eine Null stehen. Trotzdem mag es Fälle geben, bei denen dieser Wert angepasst werden muss.');
 DEFINE ('_UDDEADM_HOURS', 'Stunden');
-DEFINE ('_UDDEADM_VERSIONCHECK', 'Versionsinformation:');
 DEFINE ('_UDDEADM_STATISTICS', 'Statistiken:');
 DEFINE ('_UDDEADM_STATISTICS_HEAD', 'Zeige Statistiken');
 DEFINE ('_UDDEADM_STATISTICS_EXP', 'Zeigt einige Statistiken, wie die Anzahl der gespeicherten Nachrichten, an.');
@@ -687,14 +681,7 @@ DEFINE ('_UDDEIM_ERRORINFROMNAME', 'Fehler in Absender');
 DEFINE ('_UDDEIM_ERRORINEMAIL', 'Fehler in E-Mail Adresse');
 DEFINE ('_UDDEIM_YOURNAME', 'Ihr Name:');
 DEFINE ('_UDDEIM_YOUREMAIL', 'Ihre E-Mail:');
-DEFINE ('_UDDEADM_VERSIONCHECK_USING', 'Sie verwenden uddeIM ');
-DEFINE ('_UDDEADM_VERSIONCHECK_LATEST', 'Sie haben bereits die aktuelle Version von uddeIM installiert.');
-DEFINE ('_UDDEADM_VERSIONCHECK_CURRENT', 'Die aktuelle Version ist ');
 DEFINE ('_UDDEADM_VERSIONCHECK_INFO', 'Update Informationen:');
-DEFINE ('_UDDEADM_VERSIONCHECK_HEAD', 'Prüfe auf Updates');
-DEFINE ('_UDDEADM_VERSIONCHECK_EXP', 'Hiermit kontaktieren Sie die uddeIM Entwicklerwebsite, um Informationen über die aktuelle Version zu erhalten.');
-DEFINE ('_UDDEADM_VERSIONCHECK_CHECK', 'PRÜFEN');
-DEFINE ('_UDDEADM_VERSIONCHECK_ERROR', 'Kann Versionsdaten nicht herunterladen.');
 DEFINE ('_UDDEIM_NOSUCHLIST', 'Kontaktliste nicht vorhanden!');
 DEFINE ('_UDDEIM_LISTSLIMIT_1', 'Maximale Anzahl von Empfängern erreicht (max. ');
 DEFINE ('_UDDEADM_MAXONLISTS_HEAD', 'Max. Kontakte pro Liste');
