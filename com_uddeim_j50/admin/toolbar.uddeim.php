@@ -42,15 +42,6 @@ switch ($task) {
 		mosMenuBar::spacer();
 		mosMenuBar::endTable();
 		break;
-	case "maintenance":
-	case "maintenancefix":
-	case "maintenanceprune":
-	case "filemaintenanceprune":
-		mosMenuBar::startTable();
-		mosMenuBar::back(_UDDEIM_TOOLBAR_BACK, $index."?option=$option&view=maintenance");
-		mosMenuBar::spacer();
-		mosMenuBar::endTable();
-		break;
 	case "convertconfig":
 	case "archivetotrash":
 	case "unicodemaintenance":

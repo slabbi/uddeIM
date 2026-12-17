@@ -5,9 +5,10 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Maintenance;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
-/** Database and file maintenance, Unicode status, version check and statistics. */
+/** Database and file maintenance, Unicode status, updates and statistics; layout "check" shows the check report. */
 class HtmlView extends LegacyHtmlView
 {
     /** @var int|null Number of tables still needing the Unicode update, null if unknown */
@@ -16,8 +17,17 @@ class HtmlView extends LegacyHtmlView
     /** @var string Language key for the Unicode status */
     public $unicodeStatus;
 
+    /** @var array|null Check report (layout "check") */
+    public $report;
+
     protected function prepare(array $legacy): void
     {
+        if ($this->getLayout() === 'check') {
+            $this->report = $this->getModel()->getReport();
+
+            return;
+        }
+
         require_once $legacy['pathtoadmin'] . '/UnicodeSchemaMigration.php';
 
         try {
@@ -33,6 +43,19 @@ class HtmlView extends LegacyHtmlView
 
     protected function pageTitle(): string
     {
-        return _UDDEADM_MAINTENANCE;
+        return $this->getLayout() === 'check' ? _UDDEADM_MAINTENANCE_HEAD : _UDDEADM_MAINTENANCE;
+    }
+
+    /** The check report returns to the Maintenance page. */
+    protected function addToolbar(): void
+    {
+        if ($this->getLayout() !== 'check') {
+            parent::addToolbar();
+
+            return;
+        }
+
+        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle());
+        ToolbarHelper::link('index.php?option=com_uddeim&view=maintenance', 'JTOOLBAR_BACK', 'arrow-left');
     }
 }

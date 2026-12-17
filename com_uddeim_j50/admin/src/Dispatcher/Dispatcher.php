@@ -45,6 +45,18 @@ class Dispatcher extends ComponentDispatcher
             $task = '';
         }
 
+        // Old maintenance links never run an action: task=maintenance&act=check opens the
+        // check report, the other former maintenance tasks open the Maintenance page.
+        if (\in_array($task, ['maintenance', 'maintenancefix', 'maintenanceprune', 'filemaintenanceprune'], true)
+            && \in_array($this->input->getMethod(), ['GET', 'HEAD'], true)) {
+            $check = $task === 'maintenance' && $this->input->getCmd('act', '') === 'check';
+            $this->input->set('task', '');
+            $this->input->set('act', '');
+            $this->input->set('view', 'maintenance');
+            $this->input->set('layout', $check ? 'check' : 'default');
+            $task = '';
+        }
+
         if (str_contains($task, '.') || ($task === '' && \in_array($this->input->getCmd('view', ''), self::NATIVE_VIEWS, true))) {
             parent::dispatch();
 
