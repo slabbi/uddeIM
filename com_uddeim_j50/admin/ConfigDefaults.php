@@ -19,11 +19,88 @@
 /** Packaged configuration defaults and explicit additive field definitions for Joomla 5 and 6. */
 defined('_JEXEC') or die('Direct Access');
 
+// Preference metadata does not implicitly migrate storage or toggle runtime features.
+#[\Attribute(\Attribute::TARGET_PROPERTY)]
+final class UddeimPreference {
+  public function __construct(public string $type, public ?string $introduced = null,
+      public bool $editable = true, public ?string $revised = null,
+      public ?int $min = null, public ?int $max = null, public string $status = 'active') {}
+}
+
 class UddeimConfigDefaults extends stdClass {
-  // List only explicitly reviewed new persistent fields here. Keep existing definitions.
-  // Missing listed fields can be initialized from the packaged property defaults.
-  public const ADDITIVE_FIELDS = ['allowemoji'];
-  var $version = '2.9';
+  public const CONFIG_VERSION = '3.0';
+
+  /** Explicit additions for legacy payloads that predate release metadata.
+   * Migration values are fixed independently of future factory defaults.
+   * Only historical import/update paths use this list, never normal reads.
+   */
+  public const UPGRADE_DEFAULTS = ['allowemoji' => 0];
+  /** Public instance defaults only; runtime fields are never persisted. */
+  public static function persistedDefaults(): array {
+    $reflection = new ReflectionClass(static::class);
+    $defaults = $reflection->getDefaultProperties();
+    $result = [];
+    foreach ($reflection->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
+      $name = $property->getName();
+      if ($property->isStatic() || in_array($name, ['version','flags','userid','usergid','cbitemid'], true)) continue;
+      if (!array_key_exists($name, $defaults)) throw new DomainException('Missing packaged default: '.$name);
+      $result[$name] = $defaults[$name];
+    }
+    return $result;
+  }
+
+  public static function preferenceDefinitions(): array {
+    $declared = static::persistedDefaults();
+    $result = [];
+    foreach ((new ReflectionClass(static::class))->getProperties() as $property) {
+      $markers = $property->getAttributes(UddeimPreference::class);
+      if (!$markers) continue;
+      $name = $property->getName();
+      if (count($markers) !== 1 || $property->isStatic() || !$property->isPublic() || !array_key_exists($name, $declared)) {
+        throw new DomainException('Invalid preference definition: '.$name);
+      }
+      $args = $markers[0]->getArguments();
+      if (array_diff(array_keys($args), ['type','introduced','editable','revised','min','max','status']) ||
+          !isset($args['type']) || !is_string($args['type']) ||
+          (array_key_exists('editable', $args) && !is_bool($args['editable']))) {
+        throw new DomainException('Invalid preference arguments: '.$name);
+      }
+      $type = $args['type'];
+      $introduced = $args['introduced'] ?? null;
+      $revised = $args['revised'] ?? null;
+      foreach ([$introduced, $revised] as $release) {
+        if ($release !== null && (!is_string($release) || !preg_match('/\A[0-9]+\.[0-9]+\.[0-9]+(?:-(?:alpha|beta|rc)[0-9]+)?\z/D', $release))) {
+          throw new DomainException('Invalid preference release: '.$name);
+        }
+      }
+      if ($introduced !== null && $revised !== null && version_compare($revised, $introduced, '<')) {
+        throw new DomainException('Invalid release order: '.$name);
+      }
+      $status = $args['status'] ?? 'active';
+      if ((array_key_exists('status', $args) && !is_string($args['status'])) || !in_array($status, ['active','disabled','deprecated','obsolete'], true)) {
+        throw new DomainException('Invalid preference status: '.$name);
+      }
+      $editable = $args['editable'] ?? true;
+      $default = $declared[$name];
+      $min = $args['min'] ?? null;
+      $max = $args['max'] ?? null;
+      if (($min !== null || $max !== null) && ($type !== 'integer' ||
+          ($min !== null && !is_int($min)) || ($max !== null && !is_int($max)) ||
+          ($min !== null && $max !== null && $min > $max))) {
+        throw new DomainException('Invalid preference range: '.$name);
+      }
+      $valid = match ($type) {
+        'boolean' => in_array($default, [0, 1], true),
+        'integer' => is_int($default) && ($min === null || $default >= $min) && ($max === null || $default <= $max),
+        'string' => !$editable && is_string($default),
+        default => false,
+      };
+      if (!$valid) throw new DomainException('Unsupported preference type or default: '.$name);
+      $result[$name] = compact('default','type','editable','introduced','revised','min','max','status');
+    }
+    return $result;
+  }
+  var $version = self::CONFIG_VERSION;
   var $cryptkey = 'uddeIMOpensslKey';
   var $datumsformat = 'j M, H:i';
   var $ldatumsformat = 'j F Y, H:i';
@@ -89,6 +166,7 @@ class UddeimConfigDefaults extends stdClass {
   var $allowpopup = 0;
   var $allowbb = 1;
   var $allowsmile = 1;
+  #[UddeimPreference(type: 'boolean', introduced: '5.7.0')]
   var $allowemoji = 0;
   var $animated = 0;
   var $animatedex = 0;

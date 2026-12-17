@@ -9,6 +9,7 @@
  */
 final class ConfigContextPolicy
 {
+    public const NATIVE_PROVIDER_BINARY_FIELDS = ['CBgallery', 'connexallowmultipleuser', 'getpiclink', 'gravatar', 'showconnex', 'enableattachment', 'enablepostbox', 'reportspam', 'modnewusers', 'modpubusers', 'pubfrontend'];
     public const LIFECYCLE_FIELDS = ['allowarchive','enabledownload','longwaitingemail'];
     public static function choices(): array
     {

@@ -862,23 +862,7 @@
   },
   "templatedir": {
     "kind": "textchoice",
-    "values": [
-      "default",
-      "default_ex",
-      "default_ex_pink",
-      "modernblue",
-      "modernlook",
-      "monoblue",
-      "monogram",
-      "monopink",
-      "monorange",
-      "newdark",
-      "newlook",
-      "newlook_green",
-      "newstyle",
-      "noir",
-      "tcplc"
-    ]
+    "source": "installed_templates"
   },
   "timedelay": {
     "kind": "integer",

@@ -23,7 +23,7 @@ final class ConfigInstallState
         $present = static fn(string $name): bool => array_key_exists($name, $tables);
         if (!$present($active) && !$present($backups) && !$present($legacy)) return 'empty_schema';
         if ($shape($active, ['varname','value']) && !$present($backups) && !$present($legacy)) return 'legacy_shape';
-        if ($shape($active, ['id','payload']) && $shape($backups, ['id','description','created_at','payload']) && (!$present($legacy) || $shape($legacy, ['varname','value']))) return 'database_shape';
+        if (($shape($active, ['id','payload']) || $shape($active, ['id','payload','config_version'])) && ($shape($backups, ['id','description','created_at','payload']) || $shape($backups, ['id','description','created_at','payload','config_version'])) && (!$present($legacy) || $shape($legacy, ['varname','value']))) return 'database_shape';
         return 'hold_ambiguous';
     }
 

@@ -44,7 +44,7 @@ require_once($pathtoadmin."/admin.includes.php");
 require_once($pathtoadmin."/admin.usersettings.php");
 require_once($pathtouser."/crypt.class.php");
 
-global $configversion,$versionstring;  //$configversion	= "2.8";
+global $configversion,$versionstring;
 
 if ($plugin=uddeIMcheckPlugin('mcp'))
 	require_once($plugin);
@@ -180,29 +180,9 @@ if ($task === 'unicodemaintenance') {
     return;
 }
 
-// Manual configuration snapshots; no message or file backup.
+// Manual configuration snapshot actions are not exposed in the administrator UI.
 if ($task === 'settings' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['backup_action'])) {
-    if (!\Joomla\CMS\Session\Session::checkToken('post') || !Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim')) {
-        Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_MAINTENANCE_REFUSED'), 'warning');
-        return;
-    }
-    require_once $pathtoadmin.'/DatabaseConfigMaintenance.php';
-    $service = new DatabaseConfigMaintenance(uddeIMgetDatabase(), new DatabaseConfigReader(uddeIMgetDatabase(), $config));
-    try {
-        $action = $_POST['backup_action'];
-        if ($action === 'backup' && is_string($_POST['backup_description'] ?? null)) {
-            $service->backup($_POST['backup_description']);
-            $message = Text::_('COM_UDDEIM_CONFIG_BACKUP_CREATED');
-        } elseif (in_array($action, ['restore','delete'], true) && ($_POST['backup_confirm'] ?? '') === '1' && is_string($_POST['backup_id'] ?? null) && preg_match('/^[1-9][0-9]{0,17}$/D', $_POST['backup_id'])) {
-            $id = (int) $_POST['backup_id'];
-            if ($action === 'restore') { $service->restore($id); Factory::getApplication()->getSession()->set('com_uddeim.archive_decision', false); $message = Text::_('COM_UDDEIM_CONFIG_BACKUP_RESTORED'); }
-            else { $service->delete($id); $message = Text::_('COM_UDDEIM_CONFIG_BACKUP_DELETED'); }
-        } else { throw new DomainException('Select a backup and confirm the action.'); }
-        Factory::getApplication()->enqueueMessage($message, 'message');
-    } catch (DomainException|JsonException $e) {
-        Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_BACKUP_REFUSED'), 'warning');
-    }
-    Factory::getApplication()->redirect(uddeIMredirectIndex().'?option=com_uddeim&task=settings');
+    Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_MAINTENANCE_REFUSED'), 'warning');
     return;
 }
 
@@ -212,6 +192,7 @@ if ($task === 'savesettings' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_REFUSED'), 'warning');
         return;
     }
+    Factory::getApplication()->setUserState('com_uddeim.edit.settings.data', null);
     require_once $pathtoadmin.'/DatabaseConfigWriter.php';
     try {
         $reader = new DatabaseConfigReader(uddeIMgetDatabase(), $config);
@@ -221,6 +202,137 @@ if ($task === 'savesettings' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         Factory::getApplication()->enqueueMessage(_UDDEADM_SETTINGSSAVED, 'message');
     } catch (StaleConfigFormException $e) {
         Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_STALE'), 'warning');
+    } catch (UnknownConfigFormFieldException $e) {
+        Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_UNKNOWN_FIELD'), 'warning');
+    } catch (ConfigFieldValidationException $e) {
+        $app = Factory::getApplication();
+        $labels = [
+            'restrictcon' => _UDDEADM_RESTRICTCON_HEAD,
+            'restrictrem' => _UDDEADM_RESTRICTREM_HEAD,
+            'allowmultiplerecipients' => _UDDEADM_ALLOWMULTIPLERECIPIENTS_HEAD,
+            'maxrecipients' => _UDDEADM_MAXRECIPIENTS_HEAD,
+            'allowmultipleuser' => _UDDEADM_ALLOWMULTIPLEUSER_HEAD,
+            'enablelists' => _UDDEADM_ENABLELISTS_HEAD,
+            'maxonlists' => _UDDEADM_MAXONLISTS_HEAD,
+            'replytext' => _UDDEADM_REPLYTEXT_HEAD,
+            'replytruncate' => _UDDEADM_TRUNCATE_HEAD,
+            'showtextcounter' => _UDDEADM_SHOWTEXTCOUNTER_HEAD,
+            'trashoriginal' => _UDDEADM_TRASHORIGINAL_HEAD,
+            'trashoriginalsent' => _UDDEADM_TRASHORIGINALSENT_HEAD,
+            'allowcopytome' => _UDDEADM_COPYTOME_HEAD,
+            'allowforwards' => _UDDEADM_ALLOWFORWARDS_HEAD,
+            'addccline' => _UDDEADM_CC_HEAD,
+            'allowbb' => _UDDEADM_ALLOWBB_HEAD,
+            'realnames' => _UDDEADM_NAMESTEXT,
+            'separator' => _UDDEADM_SEPARATOR_HEAD,
+            'showmenuicons' => _UDDEADM_SHOWMENUICONS1_HEAD,
+            'enablefilter' => _UDDEADM_FILTER_HEAD,
+            'showmenucount' => _UDDEADM_SHOWMENUCOUNT_HEAD,
+            'actionicons' => _UDDEADM_SHOWACTIONICONS_HEAD,
+            'bottomlineicons' => _UDDEADM_SHOWBOTTOMICONS_HEAD,
+            'showabout' => _UDDEADM_SHOWABOUT_HEAD,
+            'showhelp' => _UDDEADM_SHOWHELP_HEAD,
+            'allowflagged' => _UDDEADM_ALLOWFLAGGED_HEAD,
+            'enablereply' => _UDDEADM_PMNAV_HEAD,
+            'enablesort' => _UDDEADM_ENABLESORT_HEAD,
+            'perpage' => _UDDEADM_PERPAGE_HEAD,
+            'firstwordsinbox' => _UDDEADM_FIRSTWORDSINBOX_HEAD,
+            'width' => _UDDEADM_WIDTH_HEAD,
+            'useautocomplete' => _UDDEADM_USEAUTOCOMPLETE_HEAD,
+            'searchinstring' => _UDDEADM_SEARCHINSTRING_HEAD,
+            'modeshowallusers' => _UDDEADM_MODESHOWALLUSERS_HEAD,
+            'restrictallusers' => _UDDEADM_RESTRALLUSERS_HEAD,
+            'hideallusers' => _UDDEADM_HIDEALLUSERS_HEAD,
+            'templatedir' => _UDDEADM_TEMPLATEDIR_HEAD,
+            'cols' => Text::_('COM_UDDEIM_CONFIG_COLS'),
+            'rows' => Text::_('COM_UDDEIM_CONFIG_ROWS'),
+            'showonline' => _UDDEADM_SHOWONLINE_HEAD,
+            'allowpopup' => _UDDEADM_POPUP_HEAD,
+            'popupdefault' => _UDDEADM_POPUPDEFAULT_HEAD,
+            'inboxlimit' => _UDDEADM_INBOXLIMIT_HEAD,
+            'showinboxlimit' => _UDDEADM_SHOWINBOXLIMIT_HEAD,
+            'allowemailnotify' => _UDDEADM_ALLOWEMAILNOTIFY_HEAD,
+            'notifydefault' => _UDDEADM_NOTIFYDEFAULT_HEAD,
+            'emailwithmessage' => _UDDEADM_EMAILWITHMESSAGE_HEAD,
+            'ReadMessagesLifespan' => _UDDEADM_DELETEREADAFTER_HEAD,
+            'ReadMessagesLifespanNote' => _UDDEADM_DELETEREADAFTERNOTE_HEAD,
+            'UnreadMessagesLifespan' => _UDDEADM_DELETEUNREADAFTER_HEAD,
+            'UnreadMessagesLifespanNote' => _UDDEADM_DELETEUNREADAFTERNOTE_HEAD,
+            'SentMessagesLifespan' => _UDDEADM_DELETESENTAFTER_HEAD,
+            'SentMessagesLifespanNote' => _UDDEADM_DELETESENTAFTERNOTE_HEAD,
+            'TrashLifespan' => _UDDEADM_DELETETRASHAFTER_HEAD,
+            'TrashLifespanNote' => _UDDEADM_DELETETRASHAFTERNOTE_HEAD,
+            'autocompleter' => _UDDEADM_AUTOCOMPLETER_HEAD,
+            'autocompletestart' => _UDDEADM_AUTOCOMPLETESTART_HEAD,
+            'autoresponder' => _UDDEADM_AUTORESPONDER_HEAD,
+            'autoforward' => _UDDEADM_AUTOFORWARD_HEAD,
+            'emn_sendername' => _UDDEADM_EMN_SENDERNAME_HEAD,
+            'encodeheader' => _UDDEADM_ENCODEHEADER_HEAD,
+            'dontsefmsglink' => _UDDEADM_DONTSEFMSGLINK_HEAD,
+            'waitdays' => _UDDEADM_WAITDAYS_HEAD,
+            'datumsformat' => _UDDEADM_DATEFORMAT_HEAD,
+            'ldatumsformat' => _UDDEADM_LDATEFORMAT_HEAD,
+            'emn_sendermail' => _UDDEADM_EMN_SENDERMAIL_HEAD,
+            'maxarchive' => _UDDEADM_MAXARCHIVE_HEAD,
+            'sysm_username' => _UDDEADM_SYSM_USERNAME_HEAD,
+            'connex_listbox' => _UDDEADM_CONLISTBOX,
+            'avatarw' => Text::_('COM_UDDEIM_CONFIG_AVATAR_WIDTH'),
+            'avatarh' => Text::_('COM_UDDEIM_CONFIG_AVATAR_HEIGHT'),
+            'postboxfull' => _UDDEADM_POSTBOXFULL_HEAD,
+            'postboxavatars' => _UDDEADM_POSTBOXAVATARS_HEAD,
+            'showlistattachment' => _UDDEADM_SHOWLISTATTACHMENT_HEAD,
+            'maxsizeattachment' => _UDDEADM_MAXSIZEATTACHMENT_HEAD,
+            'rsslimit' => _UDDEADM_RSSLIMIT_HEAD,
+            'showigoogle' => _UDDEADM_SHOWIGOOGLE_HEAD,
+            'languagecharset' => _UDDEADM_LANGUAGECHARSET_HEAD,
+            'stime' => _UDDEADM_STIME_HEAD,
+            'gravatard' => _UDDEADM_GRAVATARD_HEAD,
+            'gravatarr' => _UDDEADM_GRAVATARR_HEAD,
+            'badwords' => _UDDEADM_BADWORDS_HEAD,
+            'showgroups' => _UDDEADM_SHOWGROUPS_HEAD,
+            'allowsysgm' => _UDDEADM_ALLOWTOALL2_HEAD,
+            'blockalert' => _UDDEADM_BLOCKALERT_HEAD,
+            'blocksystem' => _UDDEADM_BLOCKSYSTEM_HEAD,
+            'checkbanned' => _UDDEADM_CBBANNED_HEAD,
+            'timedelay' => _UDDEADM_TIMEDELAY_HEAD,
+            'useitemid' => _UDDEADM_USEITEMID_HEAD,
+            'timezone' => _UDDEADM_TIMEZONE_HEAD,
+            'trashrestriction' => _UDDEADM_NOTRASHACCESS_HEAD,
+            'pubemail' => _UDDEADM_PUBEMAIL_HEAD,
+            'pubfrontenddefault' => _UDDEADM_PUBFRONTENDDEF_HEAD,
+            'pubhideallusers' => _UDDEADM_PUBHIDEALLUSERS_HEAD,
+            'pubmodeshowallusers' => _UDDEADM_PUBMODESHOWALLUSERS_HEAD,
+            'pubrealnames' => _UDDEADM_PUBNAMESTEXT,
+            'pubreplies' => _UDDEADM_PUBREPLYS_HEAD,
+            'pubsearchinstring' => _UDDEADM_SEARCHINSTRING_HEAD,
+            'pubuseautocomplete' => _UDDEADM_USEAUTOCOMPLETE_HEAD,
+            'emailtrafficenabled' => _UDDEADM_STOPALLEMAIL_HEAD,
+            'charset' => _UDDEADM_CHARSET_HEAD,
+            'mailcharset' => _UDDEADM_MAILCHARSET_HEAD,
+            'overwriteitemid' => _UDDEADM_OVERWRITEITEMID_HEAD,
+            'adminignitiononly' => _UDDEADM_ADMINIGNITIONONLY_HEAD,
+            'fileadminignitiononly' => _UDDEADM_FILEADMINIGNITIONONLY_HEAD,
+            'allowurltext' => _UDDEADM_ALLOWURLTEXT_HEAD,
+            'maxattachments' => _UDDEADM_MAXATTACHMENTS_HEAD,
+            'maxlength' => _UDDEADM_MAXLENGTH_HEAD,
+            'showtitle' => _UDDEADM_SHOWTITLE_HEAD,
+            'longwaitingdays' => _UDDEADM_LONGWAITINGDAYS_HEAD,
+            'showsettingslink' => _UDDEADM_SHOWSETTINGSLINK_HEAD,
+            'allowemoji' => Text::_('COM_UDDEIM_EMOJI_ENABLE'),
+        ];
+        $feedback = [];
+        foreach (UddeimValidationMessages::translate($e->errors, $app->getLanguage()) as $field => $message) {
+            $feedback[$field] = ['label' => $labels[$field] ?? $field, 'message' => $message];
+        }
+        // Only reviewed, non-sensitive migrated fields; never persist arbitrary POST data.
+        $draft = [];
+        foreach (['cols', 'rows', 'showonline', 'allowpopup', 'popupdefault', 'inboxlimit', 'showinboxlimit', 'allowemailnotify', 'notifydefault', 'emailwithmessage', 'ReadMessagesLifespan', 'ReadMessagesLifespanNote', 'UnreadMessagesLifespan', 'UnreadMessagesLifespanNote', 'SentMessagesLifespan', 'SentMessagesLifespanNote', 'TrashLifespan', 'TrashLifespanNote', 'autocompleter', 'autocompletestart', 'autoresponder', 'autoforward', 'emn_sendername', 'encodeheader', 'dontsefmsglink', 'waitdays', 'datumsformat', 'ldatumsformat', 'emn_sendermail', 'maxarchive', 'sysm_username', 'connex_listbox', 'avatarw', 'avatarh', 'postboxfull', 'postboxavatars', 'showlistattachment', 'maxsizeattachment', 'rsslimit', 'showigoogle', 'languagecharset', 'stime', 'gravatard', 'gravatarr', 'restrictcon', 'hideallusers', 'restrictallusers', 'modeshowallusers', 'searchinstring', 'useautocomplete', 'width', 'firstwordsinbox', 'perpage', 'enablesort', 'enablereply', 'allowflagged', 'showhelp', 'showabout', 'bottomlineicons', 'actionicons', 'showmenucount', 'enablefilter', 'showmenuicons', 'restrictrem', 'allowmultiplerecipients', 'maxrecipients', 'allowmultipleuser', 'enablelists', 'maxonlists', 'replytext', 'separator', 'realnames', 'allowbb', 'addccline', 'allowforwards', 'allowcopytome', 'trashoriginalsent', 'trashoriginal', 'showtextcounter', 'replytruncate', 'maxlength', 'showtitle', 'showsettingslink', 'allowemoji', 'allowsmile', 'animated', 'animatedex', 'longwaitingdays'] as $key) {
+            $value = $_POST['config_' . $key] ?? null;
+            if (is_string($value) && strlen($value) <= 1000 && preg_match('//u', $value) && !preg_match('/[\x00-\x1f\x7f]/', $value)) {
+                $draft[$key] = $value;
+            }
+        }
+        $app->setUserState('com_uddeim.edit.settings.data', ['stamp' => $_POST['settings_stamp'], 'values' => $draft, 'feedback' => $feedback]);
     } catch (DomainException|JsonException $e) {
         Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_INVALID'), 'warning');
     }
@@ -525,6 +637,7 @@ switch ($task) {
 		break;
 
 	case "cancel":
+        Factory::getApplication()->setUserState('com_uddeim.edit.settings.data', null);
 		$redirecturl = uddeIMredirectIndex();
 		uddeIMmosRedirect($redirecturl);
 	
@@ -1240,6 +1353,114 @@ function uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $co
 }
 
 function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathtouser, $uddeimversion, $config, $storedContext) {
+    $app = Factory::getApplication();
+    $entry = $app->getUserState('com_uddeim.edit.settings.data', null);
+    $app->setUserState('com_uddeim.edit.settings.data', null);
+    $stamp = (new DatabaseConfigReader(uddeIMgetDatabase(), $storedContext))->formStamp($storedContext, (string)$app->get('secret'));
+    $feedback = [];
+    if ($entry !== null && hash_equals($stamp, $entry['stamp'])) {
+        $app->getDocument()->addScriptOptions('uddeim.validationDraft', $entry['values']);
+        $feedback = $entry['feedback'];
+    }
+    $app->getDocument()->addScriptOptions('uddeim.validationFeedback', $feedback);
+    $wa = $app->getDocument()->getWebAssetManager();
+    $wa->useScript('form.validate');
+    $wa->useScript('showon');
+    $wa->addInlineScript(<<<'JS'
+(() => {
+    const init = () => {
+        const form = document.querySelector('form#adminForm');
+        if (!form || !document.formvalidator) return;
+        document.formvalidator.setHandler('uddeim-number', (value, field) => field.checkValidity());
+        // Only conditional required controls owned by the shared renderer.
+        const owned = new WeakSet();
+        const sync = row => {
+            if (!row.matches('tr[data-showon]')) return;
+            row.querySelectorAll('input[required], select[required], textarea[required]').forEach(field => {
+                if (row.classList.contains('hidden')) {
+                    if (!field.disabled) {
+                        owned.add(field);
+                        field.setAttribute('disabled', 'disabled');
+                    }
+                } else if (owned.has(field)) {
+                    field.removeAttribute('disabled');
+                    owned.delete(field);
+                }
+            });
+        };
+        form.addEventListener('joomla:showon-hide', e => sync(e.target));
+        form.addEventListener('joomla:showon-show', e => sync(e.target));
+        form.querySelectorAll('tr[data-showon]').forEach(sync);
+        const validator = document.formvalidator;
+        validator.setHandler('uddeim-text', value => new TextEncoder().encode(value).length <= 1000 && !/[<>\u0000-\u001f\u007f]/u.test(value));
+ const summary=document.createElement('section'); summary.id='uddeim-validation-summary'; summary.setAttribute('role','status'); summary.className='alert alert-danger py-2 mb-2'; summary.style.position='sticky'; summary.style.top='0'; summary.style.zIndex='5'; summary.hidden=true; form.prepend(summary);
+ let attempted=false;
+ const serverErrors=new Map(Object.entries(Joomla.getOptions('uddeim.validationFeedback', {})));
+ const errors=()=>[...form.elements].filter(e=>e.name.startsWith('config_')&&!e.disabled&&e.getAttribute('aria-invalid')==='true');
+ const refresh=()=>{
+  const fields=errors(); summary.replaceChildren(); summary.hidden=!fields.length&&!serverErrors.size;
+  document.querySelectorAll('[data-uddeim-errors]').forEach(t=>{delete t.dataset.uddeimErrors; t.querySelector('.uddeim-error-count')?.remove();});
+  for(const field of fields){
+   const label=form.querySelector('label[for="'+CSS.escape(field.id)+'"]');
+   const panel=field.closest('[role=tabpanel]');
+   const tab=panel&&[...document.querySelectorAll('[aria-controls]')].find(t=>t.getAttribute('aria-controls')===panel.id);
+   if(tab)tab.dataset.uddeimErrors=String(Number(tab.dataset.uddeimErrors||0)+1);
+   const link=document.createElement('button'); link.type='button'; link.className='btn btn-link'; const cleanLabel=label?.cloneNode(true);
+   cleanLabel?.querySelectorAll('.form-control-feedback').forEach(e=>e.remove());
+   const title=document.createElement('span'); title.className='fw-semibold'; title.textContent=cleanLabel?.textContent.trim()||field.name;
+   const detail=document.createElement('span'); detail.className='ms-2'; detail.textContent=label?.querySelector('.form-control-feedback')?.textContent.trim()||'';
+   link.className='btn btn-link d-block text-start py-0 px-1'; link.append(title,detail);
+   link.addEventListener('click',()=>{if(tab)tab.click();field.focus()}); summary.append(link);
+  }
+  for(const [key, error] of serverErrors){
+   const field=[...form.elements].find(e=>e.name==='config_'+key&&!e.disabled);
+   const panel=field?.closest('[role=tabpanel]');
+   const tab=panel&&[...document.querySelectorAll('[aria-controls]')].find(t=>t.getAttribute('aria-controls')===panel.id);
+   if(tab)tab.dataset.uddeimErrors=String(Number(tab.dataset.uddeimErrors||0)+1);
+   const link=document.createElement(field?'button':'div');
+   if(field){link.type='button';link.className='btn btn-link d-block text-start py-0 px-1';link.addEventListener('click',()=>{if(tab)tab.click();field.focus()});}
+   const title=document.createElement('span');title.className='fw-semibold';title.textContent=error.label;
+   const detail=document.createElement('span');detail.className='ms-2';detail.textContent=error.message;
+   link.append(title,detail);summary.append(link);
+  }
+  document.querySelectorAll('[data-uddeim-errors]').forEach(t=>{const badge=document.createElement('span');badge.className='badge bg-danger ms-1 uddeim-error-count';badge.textContent=t.dataset.uddeimErrors;t.append(badge);});
+ };
+ document.querySelector('#toolbar-save')?.addEventListener('click',()=>{attempted=true;serverErrors.clear();refresh()});
+ form.addEventListener('joomla:showon-hide',()=>{if(attempted)refresh()});
+ form.addEventListener('input',e=>{if(e.target.name?.startsWith('config_')){const removed=serverErrors.delete(e.target.name.slice(7));if(attempted&&!e.target.disabled)validator.validate(e.target);if(attempted||removed)refresh()}});
+
+        // Restore only representable values into controls, never into the stored config.
+        for (const [key, value] of Object.entries(Joomla.getOptions('uddeim.validationDraft', {}))) {
+            const controls = [...form.elements].filter(e => e.name === 'config_' + key);
+            const radio = controls.find(e => e.type === 'radio' && e.value === value);
+            if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change', {bubbles:true})); }
+            else if (controls.length === 1) {
+                const field = controls[0];
+                if (field.type === 'text' || field.type === 'number' || (field.tagName === 'SELECT' && [...field.options].some(o => o.value === value))) {
+                    field.value = value;
+                    field.dispatchEvent(new Event('change', {bubbles:true}));
+                }
+            }
+        }
+        refresh();
+        const toolbar = document.querySelector('#toolbar-save');
+        if (toolbar) toolbar.addEventListener('click', () => {
+            const field = form.querySelector('[aria-invalid="true"]');
+            if (!field) return;
+            const panel = field.closest('[role="tabpanel"]');
+            if (panel && panel.id && !field.getClientRects().length) {
+                const tab = [...document.querySelectorAll('[aria-controls]')].find(el => el.getAttribute('aria-controls') === panel.id);
+                if (tab) tab.click();
+            }
+            field.focus({preventScroll:true});
+            summary.scrollIntoView({block:'nearest'});
+        });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once: true});
+    else init();
+})();
+JS, [], [], ['form.validate']);
+
 	global $oldsetting_longwaitingemail,$configversion,$versionstring;
 
     $database = uddeIMgetDatabase();
@@ -1307,7 +1528,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 
 ?>
 
-  <form action="<?php echo uddeIMredirectIndex(); ?>" method="POST" name="adminForm" id="adminForm">
+  <form action="<?php echo uddeIMredirectIndex(); ?>" method="POST" name="adminForm" id="adminForm" class="form-validate">
   <input type="hidden" name="oldsetting_allowarchive" value="<?php echo $oldsetting_allowarchive; ?>" />
   <input type="hidden" name="oldsetting_longwaitingemail" value="<?php echo $oldsetting_longwaitingemail; ?>" />
   <input type="hidden" name="config_quotedivider" value="<?php echo $config->quotedivider; ?>" />
@@ -1431,37 +1652,214 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
-			<?php uddeIMadmText($config->maxlength, 4, 'config_maxlength', false, _UDDEADM_MAXLENGTH_HEAD, _UDDEADM_MAXLENGTH_EXP, _UDDEIM_CHARS); ?>
-			<?php uddeIMadmYesNo($config->replytext, 'config_replytext', false, _UDDEADM_REPLYTEXT_HEAD, _UDDEADM_REPLYTEXT_EXP); ?>
-			<?php uddeIMadmYesNo($config->replytruncate, 'config_replytruncate', !$config->maxlength, _UDDEADM_TRUNCATE_HEAD, _UDDEADM_TRUNCATE_EXP); ?>
-			<?php uddeIMadmYesNo($config->showtextcounter, 'config_showtextcounter', !$config->maxlength, _UDDEADM_SHOWTEXTCOUNTER_HEAD, _UDDEADM_SHOWTEXTCOUNTER_EXP); ?>
-			<?php uddeIMadmSelect($config->allowbb, 'config_allowbb', Array('2'=>_UDDEADM_YES, '1'=>_UDDEADM_FONTFORMATONLY, '0'=>_UDDEADM_NO), false, _UDDEADM_ALLOWBB_HEAD, _UDDEADM_ALLOWBB_EXP); ?>
-			<?php uddeIMadmSelect($config->realnames, 'config_realnames', Array('1'=>_UDDEADM_REALNAMES, '0'=>_UDDEADM_USERNAMES), false, _UDDEADM_NAMESTEXT, _UDDEADM_NAMESDESC); ?>
-			<?php uddeIMadmYesNo($config->allowsmile, 'config_allowsmile', false, _UDDEADM_ALLOWSMILE_HEAD, _UDDEADM_ALLOWSMILE_EXP, $adminstyle); ?>
-			<?php uddeIMadmYesNo($config->allowemoji, 'config_allowemoji', false, Text::_('COM_UDDEIM_EMOJI_ENABLE'), Text::_('COM_UDDEIM_EMOJI_ENABLE_DESC'), $adminstyle); ?>
-			<?php uddeIMadmYesNo($config->animated, 'config_animated', !$config->allowsmile, _UDDEADM_ANIMATED_HEAD, _UDDEADM_ANIMATED_EXP); ?>
-			<?php uddeIMadmYesNo($config->animatedex, 'config_animatedex', !$config->allowsmile || !$config->animated, _UDDEADM_ANIMATEDEX_HEAD, _UDDEADM_ANIMATEDEX_EXP); ?>
+			<?php
+                require_once __DIR__ . '/ConfigForm.php';
+                $labels = ['maxlength' => [_UDDEADM_MAXLENGTH_HEAD, _UDDEADM_MAXLENGTH_EXP], 'allowemoji' => [Text::_('COM_UDDEIM_EMOJI_ENABLE'), Text::_('COM_UDDEIM_EMOJI_ENABLE_DESC')]];
+                $binarySmileys = true;
+                foreach (['allowsmile', 'animated', 'animatedex'] as $key) {
+                    $binarySmileys = $binarySmileys && in_array((string) $config->$key, ['0', '1'], true);
+                }
+                if ($binarySmileys) {
+                    $labels += ['allowsmile' => [_UDDEADM_ALLOWSMILE_HEAD, _UDDEADM_ALLOWSMILE_EXP], 'animated' => [_UDDEADM_ANIMATED_HEAD, _UDDEADM_ANIMATED_EXP], 'animatedex' => [_UDDEADM_ANIMATEDEX_HEAD, _UDDEADM_ANIMATEDEX_EXP]];
+                }
+                $binaryReminder = in_array((string) $config->longwaitingemail, ['0', '1'], true);
+                if ($binaryReminder) $labels['longwaitingdays'] = [_UDDEADM_LONGWAITINGDAYS_HEAD, _UDDEADM_LONGWAITINGDAYS_EXP];
+                $labels['showtitle'] = [_UDDEADM_SHOWTITLE_HEAD, _UDDEADM_SHOWTITLE_EXP];
+                $labels['showsettingslink'] = [_UDDEADM_SHOWSETTINGSLINK_HEAD, _UDDEADM_SHOWSETTINGSLINK_EXP];
+                if (in_array((string) $config->replytext, ['0', '1'], true)) $labels['replytext'] = [_UDDEADM_REPLYTEXT_HEAD, _UDDEADM_REPLYTEXT_EXP];
+                if (in_array((string) $config->replytruncate, ['0', '1'], true)) $labels['replytruncate'] = [_UDDEADM_TRUNCATE_HEAD, _UDDEADM_TRUNCATE_EXP];
+                if (in_array((string) $config->showtextcounter, ['0', '1'], true)) $labels['showtextcounter'] = [_UDDEADM_SHOWTEXTCOUNTER_HEAD, _UDDEADM_SHOWTEXTCOUNTER_EXP];
+                if (in_array((string) $config->trashoriginal, ['0', '1'], true)) $labels['trashoriginal'] = [_UDDEADM_TRASHORIGINAL_HEAD, _UDDEADM_TRASHORIGINAL_EXP];
+                if (in_array((string) $config->trashoriginalsent, ['0', '1'], true)) $labels['trashoriginalsent'] = [_UDDEADM_TRASHORIGINALSENT_HEAD, _UDDEADM_TRASHORIGINALSENT_EXP];
+                if (in_array((string) $config->allowcopytome, ['0', '1'], true)) $labels['allowcopytome'] = [_UDDEADM_COPYTOME_HEAD, _UDDEADM_COPYTOME_EXP];
+                if (in_array((string) $config->allowforwards, ['0', '1'], true)) $labels['allowforwards'] = [_UDDEADM_ALLOWFORWARDS_HEAD, _UDDEADM_ALLOWFORWARDS_EXP];
+                if (in_array((string) $config->addccline, ['0', '1'], true)) $labels['addccline'] = [_UDDEADM_CC_HEAD, _UDDEADM_CC_EXP];
+                $labels['allowbb'] = [_UDDEADM_ALLOWBB_HEAD, _UDDEADM_ALLOWBB_EXP];
+                $labels['realnames'] = [_UDDEADM_NAMESTEXT, _UDDEADM_NAMESDESC];
+                $labels['separator'] = [_UDDEADM_SEPARATOR_HEAD, _UDDEADM_SEPARATOR_EXP];
+                $nativeRecipients = in_array((string) $config->allowmultiplerecipients, ['0', '1'], true)
+                    && in_array((string) $config->allowmultipleuser, ['0', '1'], true)
+                    && preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->maxrecipients)
+                    && preg_match('/^[1-9][0-9]*$/D', (string) $config->maxonlists);
+                if ($nativeRecipients) {
+                    $labels['allowmultiplerecipients'] = [_UDDEADM_ALLOWMULTIPLERECIPIENTS_HEAD, _UDDEADM_ALLOWMULTIPLERECIPIENTS_EXP];
+                    $labels['maxrecipients'] = [_UDDEADM_MAXRECIPIENTS_HEAD, _UDDEADM_MAXRECIPIENTS_EXP];
+                    $labels['allowmultipleuser'] = [_UDDEADM_ALLOWMULTIPLEUSER_HEAD, _UDDEADM_ALLOWMULTIPLEUSER_EXP];
+                    $labels['enablelists'] = [_UDDEADM_ENABLELISTS_HEAD, _UDDEADM_ENABLELISTS_EXP];
+                    $labels['maxonlists'] = [_UDDEADM_MAXONLISTS_HEAD, _UDDEADM_MAXONLISTS_EXP];
+                }
+                $nativeRestrictions = ($is_js || $is_cb || $is_cbe)
+                    && in_array((string) $config->restrictcon, ['0', '1', '2', '3'], true)
+                    && in_array((string) $config->restrictrem, ['0', '1'], true);
+                if ($nativeRestrictions) {
+                    $labels['restrictcon'] = [_UDDEADM_RESTRICTCON_HEAD, _UDDEADM_RESTRICTCON_EXP];
+                    $labels['restrictrem'] = [_UDDEADM_RESTRICTREM_HEAD, _UDDEADM_RESTRICTREM_EXP];
+                }
+                $labels['showmenuicons'] = [_UDDEADM_SHOWMENUICONS1_HEAD, _UDDEADM_SHOWMENUICONS1_EXP];
+                $labels['enablefilter'] = [_UDDEADM_FILTER_HEAD, _UDDEADM_FILTER_EXP];
+                if (in_array((string) $config->showmenucount, ['0', '1'], true)) $labels['showmenucount'] = [_UDDEADM_SHOWMENUCOUNT_HEAD, _UDDEADM_SHOWMENUCOUNT_EXP];
+                if (in_array((string) $config->actionicons, ['0', '1'], true)) $labels['actionicons'] = [_UDDEADM_SHOWACTIONICONS_HEAD, _UDDEADM_SHOWACTIONICONS_EXP];
+                if (in_array((string) $config->bottomlineicons, ['0', '1'], true)) $labels['bottomlineicons'] = [_UDDEADM_SHOWBOTTOMICONS_HEAD, _UDDEADM_SHOWBOTTOMICONS_EXP];
+                if (in_array((string) $config->showabout, ['0', '1'], true)) $labels['showabout'] = [_UDDEADM_SHOWABOUT_HEAD, _UDDEADM_SHOWABOUT_EXP];
+                if (in_array((string) $config->showhelp, ['0', '1'], true)) $labels['showhelp'] = [_UDDEADM_SHOWHELP_HEAD, _UDDEADM_SHOWHELP_EXP];
+                if (in_array((string) $config->allowflagged, ['0', '1'], true)) $labels['allowflagged'] = [_UDDEADM_ALLOWFLAGGED_HEAD, _UDDEADM_ALLOWFLAGGED_EXP];
+                if (in_array((string) $config->enablereply, ['0', '1'], true)) $labels['enablereply'] = [_UDDEADM_PMNAV_HEAD, _UDDEADM_PMNAV_EXP];
+                if (in_array((string) $config->enablesort, ['0', '1'], true)) $labels['enablesort'] = [_UDDEADM_ENABLESORT_HEAD, _UDDEADM_ENABLESORT_EXP];
+                if (preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->perpage) && $config->perpage >= 0) $labels['perpage'] = [_UDDEADM_PERPAGE_HEAD, _UDDEADM_PERPAGE_EXP];
+                if (preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->firstwordsinbox) && $config->firstwordsinbox >= 8 && $config->firstwordsinbox <= 1024) $labels['firstwordsinbox'] = [_UDDEADM_FIRSTWORDSINBOX_HEAD, _UDDEADM_FIRSTWORDSINBOX_EXP];
+                if (preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->width) && $config->width >= 0) $labels['width'] = [_UDDEADM_WIDTH_HEAD, _UDDEADM_WIDTH_EXP];
+                if (in_array((string) $config->useautocomplete, ['0', '1'], true) && in_array((string) $config->searchinstring, ['0', '1'], true)) {
+                    $labels['useautocomplete'] = [_UDDEADM_USEAUTOCOMPLETE_HEAD, _UDDEADM_USEAUTOCOMPLETE_EXP];
+                    $labels['searchinstring'] = [_UDDEADM_SEARCHINSTRING_HEAD, _UDDEADM_SEARCHINSTRING_EXP];
+                }
+                $labels['modeshowallusers'] = [_UDDEADM_MODESHOWALLUSERS_HEAD, _UDDEADM_MODESHOWALLUSERS_EXP];
+                $labels['restrictallusers'] = [_UDDEADM_RESTRALLUSERS_HEAD, _UDDEADM_RESTRALLUSERS_EXP];
+                $labels['hideallusers'] = [_UDDEADM_HIDEALLUSERS_HEAD, _UDDEADM_HIDEALLUSERS_EXP];
+                $labels['templatedir'] = [_UDDEADM_TEMPLATEDIR_HEAD, _UDDEADM_TEMPLATEDIR_EXP];
+                $templateNames = DatabaseConfigWriter::policy()['templatedir']['values'];
+                if (preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->cols) && $config->cols >= 10 && preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->rows) && $config->rows >= 1) {
+                    $labels['cols'] = [Text::_('COM_UDDEIM_CONFIG_COLS'), ''];
+                    $labels['rows'] = [Text::_('COM_UDDEIM_CONFIG_ROWS'), ''];
+                }
+                if (in_array((string) $config->showonline, ['0', '1'], true)) $labels['showonline'] = [_UDDEADM_SHOWONLINE_HEAD, _UDDEADM_SHOWONLINE_EXP];
+                if (in_array((string) $config->allowpopup, ['0', '1'], true)) $labels['allowpopup'] = [_UDDEADM_POPUP_HEAD, _UDDEADM_POPUP_EXP];
+                if (in_array((string) $config->popupdefault, ['0', '1'], true)) $labels['popupdefault'] = [_UDDEADM_POPUPDEFAULT_HEAD, _UDDEADM_POPUPDEFAULT_EXP];
+                if (in_array((string) $config->inboxlimit, ['0', '1'], true)) $labels['inboxlimit'] = [_UDDEADM_INBOXLIMIT_HEAD, _UDDEADM_INBOXLIMIT_EXP];
+                if (in_array((string) $config->showinboxlimit, ['0', '1'], true)) $labels['showinboxlimit'] = [_UDDEADM_SHOWINBOXLIMIT_HEAD, _UDDEADM_SHOWINBOXLIMIT_EXP];
+                $labels['allowemailnotify'] = [_UDDEADM_ALLOWEMAILNOTIFY_HEAD, _UDDEADM_ALLOWEMAILNOTIFY_EXP];
+                $labels['notifydefault'] = [_UDDEADM_NOTIFYDEFAULT_HEAD, _UDDEADM_NOTIFYDEFAULT_EXP];
+                $labels['emailwithmessage'] = [_UDDEADM_EMAILWITHMESSAGE_HEAD, _UDDEADM_EMAILWITHMESSAGE_EXP];
+                if (preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->ReadMessagesLifespan) && $config->ReadMessagesLifespan >= 1 && $config->ReadMessagesLifespan <= 60000) $labels['ReadMessagesLifespan'] = [_UDDEADM_DELETEREADAFTER_HEAD, _UDDEADM_DELETEREADAFTER_EXP];
+                if (in_array((string) $config->ReadMessagesLifespanNote, ['0', '1'], true)) $labels['ReadMessagesLifespanNote'] = [_UDDEADM_DELETEREADAFTERNOTE_HEAD, _UDDEADM_DELETEREADAFTERNOTE_EXP];
+                if (preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->UnreadMessagesLifespan) && $config->UnreadMessagesLifespan >= 1 && $config->UnreadMessagesLifespan <= 60000) $labels['UnreadMessagesLifespan'] = [_UDDEADM_DELETEUNREADAFTER_HEAD, _UDDEADM_DELETEUNREADAFTER_EXP];
+                if (in_array((string) $config->UnreadMessagesLifespanNote, ['0', '1'], true)) $labels['UnreadMessagesLifespanNote'] = [_UDDEADM_DELETEUNREADAFTERNOTE_HEAD, _UDDEADM_DELETEUNREADAFTERNOTE_EXP];
+                if (preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->SentMessagesLifespan) && $config->SentMessagesLifespan >= 1 && $config->SentMessagesLifespan <= 60000) $labels['SentMessagesLifespan'] = [_UDDEADM_DELETESENTAFTER_HEAD, _UDDEADM_DELETESENTAFTER_EXP];
+                if (in_array((string) $config->SentMessagesLifespanNote, ['0', '1'], true)) $labels['SentMessagesLifespanNote'] = [_UDDEADM_DELETESENTAFTERNOTE_HEAD, _UDDEADM_DELETESENTAFTERNOTE_EXP];
+                if (preg_match('/^(0|[1-9][0-9]*)(?:\.[0-9]{1,6})?$/D', (string) $config->TrashLifespan) && $config->TrashLifespan >= 0.01 && $config->TrashLifespan <= 60000) $labels['TrashLifespan'] = [_UDDEADM_DELETETRASHAFTER_HEAD, _UDDEADM_DELETETRASHAFTER_EXP];
+                if (in_array((string) $config->TrashLifespanNote, ['0', '1'], true)) $labels['TrashLifespanNote'] = [_UDDEADM_DELETETRASHAFTERNOTE_HEAD, _UDDEADM_DELETETRASHAFTERNOTE_EXP];
+                $labels['autocompleter'] = [_UDDEADM_AUTOCOMPLETER_HEAD, _UDDEADM_AUTOCOMPLETER_EXP];
+                $labels['autocompletestart'] = [_UDDEADM_AUTOCOMPLETESTART_HEAD, _UDDEADM_AUTOCOMPLETESTART_EXP];
+                $labels['autoresponder'] = [_UDDEADM_AUTORESPONDER_HEAD, _UDDEADM_AUTORESPONDER_EXP];
+                $labels['autoforward'] = [_UDDEADM_AUTOFORWARD_HEAD, _UDDEADM_AUTOFORWARD_EXP];
+                $labels['emn_sendername'] = [_UDDEADM_EMN_SENDERNAME_HEAD, _UDDEADM_EMN_SENDERNAME_EXP];
+                if (in_array((string) $config->encodeheader, ['0', '1'], true)) $labels['encodeheader'] = [_UDDEADM_ENCODEHEADER_HEAD, _UDDEADM_ENCODEHEADER_EXP];
+                if (in_array((string) $config->dontsefmsglink, ['0', '1'], true)) $labels['dontsefmsglink'] = [_UDDEADM_DONTSEFMSGLINK_HEAD, _UDDEADM_DONTSEFMSGLINK_EXP];
+                if (preg_match('/^(0|[1-9][0-9]*)(?:\.[0-9]{1,6})?$/D', (string) $config->waitdays) && $config->waitdays >= 0 && $config->waitdays <= 360) $labels['waitdays'] = [_UDDEADM_WAITDAYS_HEAD, _UDDEADM_WAITDAYS_EXP];
+                $labels['datumsformat'] = [_UDDEADM_DATEFORMAT_HEAD, _UDDEADM_DATEFORMAT_EXP];
+                $labels['ldatumsformat'] = [_UDDEADM_LDATEFORMAT_HEAD, _UDDEADM_LDATEFORMAT_EXP];
+                $temp = _UDDEADM_EMN_SENDERMAIL_EXP;
+				if ($config->mailsystem==1) {	// mosMail
+					if (preg_match("/[\w\.\-]+@\w+[\w\.\-]*?\.\w+/", $config->emn_sendermail )==false) {
+						$temp .= _UDDEADM_EMN_SENDERMAIL_WARNING;
+					}
+				}
+                $labels['emn_sendermail'] = [_UDDEADM_EMN_SENDERMAIL_HEAD, $temp];
+                if (preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->maxarchive) && $config->maxarchive >= 10) $labels['maxarchive'] = [_UDDEADM_MAXARCHIVE_HEAD, _UDDEADM_MAXARCHIVE_EXP];
+                $labels['sysm_username'] = [_UDDEADM_SYSM_USERNAME_HEAD, _UDDEADM_SYSM_USERNAME_EXP];
+                $labels['connex_listbox'] = [_UDDEADM_CONLISTBOX, _UDDEADM_CONLISTBOXDESC];
+                if (preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->avatarw) && $config->avatarw >= 0 && preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->avatarh) && $config->avatarh >= 0) {
+                    $labels['avatarw'] = [Text::_('COM_UDDEIM_CONFIG_AVATAR_WIDTH'), ''];
+                    $labels['avatarh'] = [Text::_('COM_UDDEIM_CONFIG_AVATAR_HEIGHT'), ''];
+                }
+                $labels['postboxfull'] = [_UDDEADM_POSTBOXFULL_HEAD, _UDDEADM_POSTBOXFULL_EXP];
+                if (in_array((string) $config->postboxavatars, ['0', '1'], true)) $labels['postboxavatars'] = [_UDDEADM_POSTBOXAVATARS_HEAD, _UDDEADM_POSTBOXAVATARS_EXP];
+                if (in_array((string) $config->showlistattachment, ['0', '1'], true)) $labels['showlistattachment'] = [_UDDEADM_SHOWLISTATTACHMENT_HEAD, _UDDEADM_SHOWLISTATTACHMENT_EXP];
+                if (preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->maxsizeattachment) && $config->maxsizeattachment >= 0) $labels['maxsizeattachment'] = [_UDDEADM_MAXSIZEATTACHMENT_HEAD, _UDDEADM_MAXSIZEATTACHMENT_EXP];
+                if (preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->rsslimit) && $config->rsslimit >= 0) $labels['rsslimit'] = [_UDDEADM_RSSLIMIT_HEAD, _UDDEADM_RSSLIMIT_EXP];
+                if (in_array((string) $config->showigoogle, ['0', '1'], true)) $labels['showigoogle'] = [_UDDEADM_SHOWIGOOGLE_HEAD, _UDDEADM_SHOWIGOOGLE_EXP];
+                $labels['languagecharset'] = [_UDDEADM_LANGUAGECHARSET_HEAD, _UDDEADM_LANGUAGECHARSET_EXP];
+                if (in_array((string) $config->stime, ['0', '1'], true)) $labels['stime'] = [_UDDEADM_STIME_HEAD, _UDDEADM_STIME_EXP];
+                $labels['gravatard'] = [_UDDEADM_GRAVATARD_HEAD, _UDDEADM_GRAVATARD_EXP];
+                $labels['gravatarr'] = [_UDDEADM_GRAVATARR_HEAD, _UDDEADM_GRAVATARR_EXP];
+                $labels['badwords'] = [_UDDEADM_BADWORDS_HEAD, _UDDEADM_BADWORDS_EXP];
+                if (in_array((string) $config->showgroups, ['0', '1'], true)) $labels['showgroups'] = [_UDDEADM_SHOWGROUPS_HEAD, _UDDEADM_SHOWGROUPS_EXP];
+                $labels['allowsysgm'] = [_UDDEADM_ALLOWTOALL2_HEAD, _UDDEADM_ALLOWTOALL2_EXP];
+                if (in_array((string) $config->blockalert, ['0', '1'], true)) $labels['blockalert'] = [_UDDEADM_BLOCKALERT_HEAD, _UDDEADM_BLOCKALERT_EXP];
+                if (in_array((string) $config->blocksystem, ['0', '1'], true)) $labels['blocksystem'] = [_UDDEADM_BLOCKSYSTEM_HEAD, _UDDEADM_BLOCKSYSTEM_EXP];
+                if (in_array((string) $config->checkbanned, ['0', '1'], true)) $labels['checkbanned'] = [_UDDEADM_CBBANNED_HEAD, _UDDEADM_CBBANNED_EXP];
+                if (preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->timedelay) && $config->timedelay >= 0) $labels['timedelay'] = [_UDDEADM_TIMEDELAY_HEAD, _UDDEADM_TIMEDELAY_EXP];
+                if (preg_match('/^(0|[1-9][0-9]*)$/D', (string) $config->useitemid) && $config->useitemid >= 0) $labels['useitemid'] = [_UDDEADM_USEITEMID_HEAD, _UDDEADM_USEITEMID_EXP];
+                if (preg_match('/^-?(0|[1-9][0-9]*)(?:\.[0-9]{1,6})?$/D', (string) $config->timezone)) $labels['timezone'] = [_UDDEADM_TIMEZONE_HEAD, _UDDEADM_TIMEZONE_EXP];
+                $labels['trashrestriction'] = [_UDDEADM_NOTRASHACCESS_HEAD, _UDDEADM_NOTRASHACCESS_EXP];
+                if (in_array((string) $config->pubemail, ['0', '1'], true)) $labels['pubemail'] = [_UDDEADM_PUBEMAIL_HEAD, _UDDEADM_PUBEMAIL_EXP];
+                $labels['pubfrontenddefault'] = [_UDDEADM_PUBFRONTENDDEF_HEAD, _UDDEADM_PUBFRONTENDDEF_EXP];
+                $labels['pubhideallusers'] = [_UDDEADM_PUBHIDEALLUSERS_HEAD, _UDDEADM_PUBHIDEALLUSERS_EXP];
+                $labels['pubmodeshowallusers'] = [_UDDEADM_PUBMODESHOWALLUSERS_HEAD, _UDDEADM_PUBMODESHOWALLUSERS_EXP];
+                $labels['pubrealnames'] = [_UDDEADM_PUBNAMESTEXT, _UDDEADM_PUBNAMESDESC];
+                if (in_array((string) $config->pubreplies, ['0', '1'], true)) $labels['pubreplies'] = [_UDDEADM_PUBREPLYS_HEAD, _UDDEADM_PUBREPLYS_EXP];
+                if (in_array((string) $config->pubsearchinstring, ['0', '1'], true)) $labels['pubsearchinstring'] = [_UDDEADM_SEARCHINSTRING_HEAD, _UDDEADM_SEARCHINSTRING_EXP];
+                if (in_array((string) $config->pubuseautocomplete, ['0', '1'], true)) $labels['pubuseautocomplete'] = [_UDDEADM_USEAUTOCOMPLETE_HEAD, _UDDEADM_USEAUTOCOMPLETE_EXP];
+                $labels['emailtrafficenabled'] = [_UDDEADM_STOPALLEMAIL_HEAD, _UDDEADM_STOPALLEMAIL_EXP];
+                $labels['charset'] = [_UDDEADM_CHARSET_HEAD, _UDDEADM_CHARSET_EXP];
+                $labels['mailcharset'] = [_UDDEADM_MAILCHARSET_HEAD, _UDDEADM_MAILCHARSET_EXP];
+                if (in_array((string) $config->overwriteitemid, ['0', '1'], true)) $labels['overwriteitemid'] = [_UDDEADM_OVERWRITEITEMID_HEAD, _UDDEADM_OVERWRITEITEMID_EXP];
+                $labels['adminignitiononly'] = [_UDDEADM_ADMINIGNITIONONLY_HEAD, _UDDEADM_ADMINIGNITIONONLY_EXP];
+                $labels['fileadminignitiononly'] = [_UDDEADM_FILEADMINIGNITIONONLY_HEAD, _UDDEADM_FILEADMINIGNITIONONLY_EXP];
+                if (in_array((string) $config->allowurltext, ['0', '1'], true)) $labels['allowurltext'] = [_UDDEADM_ALLOWURLTEXT_HEAD, _UDDEADM_ALLOWURLTEXT_EXP];
+                if (in_array((string) $config->maxattachments, ['1', '2', '3'], true)) $labels['maxattachments'] = [_UDDEADM_MAXATTACHMENTS_HEAD, _UDDEADM_MAXATTACHMENTS_EXP.uddeIMnoPremium(!$plugin_attachment)];
+                $labels['usecaptcha'] = [_UDDEADM_USECAPTCHA_HEAD, _UDDEADM_USECAPTCHA_EXP];
+                $labels['captchatype'] = [_UDDEADM_CAPTCHATYPE_HEAD, _UDDEADM_CAPTCHATYPE_EXP];
+                if (preg_match('/^[1-8]$/D', (string) $config->captchalen)) $labels['captchalen'] = [_UDDEADM_CAPTCHALEN_HEAD, _UDDEADM_CAPTCHALEN_EXP];
+                $labels['hideusers'] = [_UDDEADM_HIDEUSERS_HEAD, _UDDEADM_HIDEUSERS_EXP];
+                $labels['pubhideusers'] = [_UDDEADM_PUBHIDEUSERS_HEAD, _UDDEADM_PUBHIDEUSERS_EXP];
+                $labels['allowedextensions'] = [_UDDEADM_ALLOWEDEXTENSIONS_HEAD, _UDDEADM_ALLOWEDEXTENSIONS_EXP];
+                if (in_array((string) $config->unblockCBconnections, ['0', '1'], true)) $labels['unblockCBconnections'] = [_UDDEADM_UNBLOCKCB_HEAD, _UDDEADM_UNBLOCKCB_EXP];
+                if (in_array((string) $config->unprotectdownloads, ['0', '1'], true)) $labels['unprotectdownloads'] = [_UDDEADM_UNPROTECTATTACHMENT_HEAD, _UDDEADM_UNPROTECTATTACHMENT_EXP];
+                if (in_array((string) $config->csrfprotection, ['0', '1'], true)) $labels['csrfprotection'] = [_UDDEADM_CSRFPROTECTION_HEAD, _UDDEADM_CSRFPROTECTION_EXP];
+                $labels['recaptchapub'] = [_UDDEADM_RECAPTCHAPUB_HEAD, _UDDEADM_RECAPTCHAPUB_EXP];
+                $labels['recaptchaprv'] = [_UDDEADM_RECAPTCHAPRV_HEAD, _UDDEADM_RECAPTCHAPRV_EXP];
+                $labels['cryptmode'] = [_UDDEADM_USEENCRYPTION, _UDDEADM_USEENCRYPTIONDESC];
+                $labels['mailsystem'] = [_UDDEADM_MAILSYSTEM_HEAD, _UDDEADM_MAILSYSTEM_EXP];
+                $labels['groupsadmin'] = [_UDDEADM_GROUPSADMIN_HEAD, _UDDEADM_GROUPSADMIN_EXP];
+                $labels['groupsspecial'] = [_UDDEADM_GROUPSSPECIAL_HEAD, _UDDEADM_GROUPSSPECIAL_EXP];
+                if (in_array((string) $config->allowarchive, ['0', '1'], true)) $labels['allowarchive'] = [_UDDEADM_ALLOWARCHIVE_HEAD, _UDDEADM_ALLOWARCHIVE_EXP];
+                if (in_array((string) $config->enabledownload, ['0', '1'], true)) $labels['enabledownload'] = [_UDDEADM_ENABLEDOWNLOAD_HEAD, _UDDEADM_ENABLEDOWNLOAD_EXP];
+                if (in_array((string) $config->longwaitingemail, ['0', '1'], true)) $labels['longwaitingemail'] = [_UDDEADM_LONGWAITINGEMAIL_HEAD, _UDDEADM_LONGWAITINGEMAIL_EXP];
+                $labels['CBgallery'] = [_UDDEADM_CBGALLERY_HEAD, _UDDEADM_CBGALLERY_EXP];
+                $labels['connexallowmultipleuser'] = [_UDDEADM_CBALLOWMULTIPLEUSER_HEAD, _UDDEADM_CBALLOWMULTIPLEUSER_EXP];
+                $labels['getpiclink'] = [_UDDEADM_THUMBLISTS_HEAD, _UDDEADM_THUMBLISTS_EXP];
+                $labels['gravatar'] = [_UDDEADM_GRAVATAR_HEAD, _UDDEADM_GRAVATAR_EXP];
+                $labels['showconnex'] = [_UDDEADM_SHOWCONNEX_HEAD, _UDDEADM_SHOWCONNEX_EXP];
+                $labels['enableattachment'] = [_UDDEADM_ENABLEATTACHMENT_HEAD, _UDDEADM_ENABLEATTACHMENT_EXP.uddeIMnoPremium(!$plugin_attachment)];
+                $labels['enablepostbox'] = [_UDDEADM_POSTBOX_HEAD, _UDDEADM_POSTBOX_EXP.uddeIMnoPremium(!$plugin_postbox)];
+                $labels['reportspam'] = [_UDDEADM_REPORTSPAM_HEAD, _UDDEADM_REPORTSPAM_EXP.uddeIMnoPremium(!$plugin_spamcontrol)];
+                $labels['modnewusers'] = [_UDDEADM_MODNEWUSERS_HEAD, _UDDEADM_MODNEWUSERS_EXP.uddeIMnoPremium(!$plugin_mcp)];
+                $labels['modpubusers'] = [_UDDEADM_MODPUBUSERS_HEAD, _UDDEADM_MODNEWUSERS_EXP];
+                $labels['pubfrontend'] = [_UDDEADM_PUBFRONTEND_HEAD, _UDDEADM_PUBFRONTEND_EXP];
+                $labels['enablerss'] = [_UDDEADM_ENABLERSS_HEAD, _UDDEADM_ENABLERSS_EXP.uddeIMnoPremium(!$plugin_rss)];
+                $settingsForm = UddeimConfigForm::create($config, $labels, ['cryptmode' => ['4'=>_UDDEADM_CRYPT4, '3'=>_UDDEADM_CRYPT3, '2'=>_UDDEADM_CRYPT2, '1'=>_UDDEADM_CRYPT1, '0'=>_UDDEADM_CRYPT0], 'mailsystem' => ['1'=>_UDDEADM_MAILSYSTEM_MOSMAIL, '0'=>_UDDEADM_MAILSYSTEM_PHPMAIL, '4'=>'php mail - force \r\n [header]'], 'captchatype' => ['0'=>_UDDEADM_CAPTCHA_INTERNAL, '1'=>_UDDEADM_CAPTCHA_NUM, '2'=>_UDDEADM_CAPTCHA_RECAPTCHA2], 'usecaptcha' => ['4'=>_UDDEADM_CAPTCHAF4, '3'=>_UDDEADM_CAPTCHAF3, '2'=>_UDDEADM_CAPTCHAF2, '1'=>_UDDEADM_CAPTCHAF1, '0'=>_UDDEADM_CAPTCHAF0], 'fileadminignitiononly' => ['1' => _UDDEADM_FILEADMINIGNITIONONLY_YES, '0' => _UDDEADM_FILEADMINIGNITIONONLY_NO, '2' => _UDDEADM_FILEADMINIGNITIONONLY_MANUALLY], 'adminignitiononly' => ['1' => _UDDEADM_ADMINIGNITIONONLY_YES, '0' => _UDDEADM_ADMINIGNITIONONLY_NO, '2' => _UDDEADM_ADMINIGNITIONONLY_MANUALLY], 'emailtrafficenabled' => ['0' => _UDDEADM_YES, '1' => _UDDEADM_NO], 'pubrealnames' => ['1' => _UDDEADM_REALNAMES, '0' => _UDDEADM_USERNAMES], 'pubmodeshowallusers' => ['2' => _UDDEADM_MODESHOWALLUSERS_2, '1' => _UDDEADM_MODESHOWALLUSERS_1, '0' => _UDDEADM_MODESHOWALLUSERS_0], 'pubhideallusers' => ['3' => _UDDEADM_HIDEALLUSERS_3, '2' => _UDDEADM_HIDEALLUSERS_2, '1' => _UDDEADM_HIDEALLUSERS_1, '0' => _UDDEADM_HIDEALLUSERS_0], 'pubfrontenddefault' => ['1' => _UDDEADM_PUBDEF1, '0' => _UDDEADM_PUBDEF0], 'trashrestriction' => ['0' => _UDDEADM_NOTRASHACCESS_0, '1' => _UDDEADM_NOTRASHACCESS_1, '2' => _UDDEADM_NOTRASHACCESS_2], 'allowsysgm' => ['2' => _UDDEADM_ALLOWTOALL2_2, '1' => _UDDEADM_ALLOWTOALL2_1, '0' => _UDDEADM_ALLOWTOALL2_0], 'gravatarr' => ['g' => _UDDEADM_GRG, 'pg' => _UDDEADM_GRPG, 'r' => _UDDEADM_GRR, 'x' => _UDDEADM_GRX], 'gravatard' => ['404' => _UDDEADM_GR404, 'mm' => _UDDEADM_GRMM, 'identicon' => _UDDEADM_GRIDENTICON, 'monsterid' => _UDDEADM_GRMONSTERID, 'wavatar' => _UDDEADM_GRWAVATAR, 'retro' => _UDDEADM_GRRETRO, '' => _UDDEADM_GRDEFAULT], 'languagecharset' => ['1' => _UDDEADM_LANGUAGECHARSET_UTF8, '0' => _UDDEADM_LANGUAGECHARSET_DEFAULT], 'postboxfull' => ['2' => _UDDEADM_POSTBOXFULL_2, '1' => _UDDEADM_POSTBOXFULL_1, '0' => _UDDEADM_POSTBOXFULL_0], 'connex_listbox' => [1 => _UDDEADM_LISTBOX, 0 => _UDDEADM_TABLE], 'ldatumsformat' => ['j M, H:i' => '5 Aug, 22:40', 'j. M H:i' => '5. Aug 22:40', 'j. M, H:i' => '5. Aug, 22:40', 'j F, H:i' => '5 August, 22:40', 'j. F H:i' => '5. August 22:40', 'j. F, H:i' => '5. August, 22:40', 'd.M. Y, H:i' => '05.Aug. 2007, 22:40', 'j F Y, H:i' => '5 August 2007, 22:40', 'j. F Y H:i' => '5. August 2007 22:40', 'j. F Y, H:i' => '5. August 2007, 22:40', 'M j, H:i' => 'Aug 5, 22:40', 'M j, h:i a' => 'Aug 5, 10:40 pm', 'F j, Y - H:i' => 'August 5, 2007 - 22:40', 'F j, Y - h:i a' => 'August 5, 2007 - 10:40 pm', 'Y-m-d H:i' => '2007-08-05 22:40', 'm/d/y h:i a' => '08/05/07 10:40 pm', 'D, j M - H:i' => 'Tue, 5 Aug - 22:40', 'D, j. M - H:i' => 'Tue, 5. Aug - 22:40', 'D, M j - H:i' => 'Tue, Aug 5 - 22:40', 'D, M j - h:i a' => 'Tue, Aug 5 - 10:40 pm', 'l, j. F - H:i' => 'Tuesday, 5. August - 22:40', 'l, j. F - h:i a' => 'Tuesday, 5. August - 10:40 pm', 'l, j. F Y - H:i' => 'Tuesday, 5. August 2007 - 22:40', 'l, F j - H:i' => 'Tuesday, August 5 - 22:40', 'l, F j - h:i a' => 'Tuesday, August 5 - 10:40 pm', 'l, F j, Y - H:i' => 'Tuesday, August 5, 2005 - 22:40', 'l, \d\e\n j F Y, H:i' => 'Tuesday, den 5 August 2007, 22:40', 'l, \d\e\n j. F Y, H:i' => 'Tuesday, den 5. August 2007, 22:40'], 'datumsformat' => ['j. n. H:i' => '5. 8. 22:40', 'd.m. H:i' => '05.08. 22:40', 'j.m.y H:i' => '5.08.07 22:40', 'd.m.y H:i' => '05.08.07 22:40', 'd.m.Y, H:i' => '05.08.2007, 22:40', 'j M, H:i' => '5 Aug, 22:40', 'j. M H:i' => '5. Aug 22:40', 'j. M, H:i' => '5. Aug, 22:40', 'j M y, H:i' => '5 Aug 07, 22:40', 'j. M y H:i' => '5. Aug 07 22:40', 'j. M y, H:i' => '5. Aug 07, 22:40', 'M j, H:i' => 'Aug 5, 22:40', 'M j, h:i a' => 'Aug 5, 10:40 pm', 'Y-m-d H:i' => '2007-08-05 22:40', 'm/d/y h:i a' => '08/05/07 10:40 pm'], 'autoforward' => [2 => _UDDEADM_ADMINSONLY, 3 => _UDDEADM_AUTOFORWARD_SPECIAL, 1 => _UDDEADM_YES, 0 => _UDDEADM_NO], 'autoresponder' => [2 => _UDDEADM_ADMINSONLY, 1 => _UDDEADM_YES, 0 => _UDDEADM_NO], 'autocompletestart' => [1 => 1, 2 => 2, 3 => 3], 'autocompleter' => [1 => _UDDEADM_AUTOCOMPLETER_1, 2 => _UDDEADM_AUTOCOMPLETER_2], 'emailwithmessage' => [2 => _UDDEADM_ADDEMAIL_ADMIN, 1 => _UDDEADM_YES, 0 => _UDDEADM_NO], 'notifydefault' => [2 => _UDDEADM_NOTIFYDEF_2, 1 => _UDDEADM_NOTIFYDEF_1, 0 => _UDDEADM_NOTIFYDEF_0], 'allowemailnotify' => [2 => _UDDEADM_ADMINSONLY, 1 => _UDDEADM_YES, 0 => _UDDEADM_NO], 'templatedir' => array_combine($templateNames, $templateNames), 'hideallusers' => [0 => _UDDEADM_HIDEALLUSERS_0, 1 => _UDDEADM_HIDEALLUSERS_1, 2 => _UDDEADM_HIDEALLUSERS_2, 3 => _UDDEADM_HIDEALLUSERS_3], 'restrictallusers' => [0 => _UDDEADM_RESTRALLUSERS_0, 1 => _UDDEADM_RESTRALLUSERS_1, 2 => _UDDEADM_RESTRALLUSERS_2], 'modeshowallusers' => [0 => _UDDEADM_MODESHOWALLUSERS_0, 1 => _UDDEADM_MODESHOWALLUSERS_1, 2 => _UDDEADM_MODESHOWALLUSERS_2], 'enablefilter' => [0 => _UDDEADM_FILTER_P0, 1 => _UDDEADM_FILTER_P1, 2 => _UDDEADM_FILTER_P2, 3 => _UDDEADM_FILTER_P3], 'showmenuicons' => [1 => _UDDEIM_MENUICONS_P1, 2 => _UDDEIM_MENUICONS_P2, 3 => _UDDEIM_MENUICONS_P3, 0 => _UDDEIM_MENUICONS_P0], 'restrictcon' => [3 => _UDDEADM_RESTRICTCON3, 2 => _UDDEADM_RESTRICTCON2, 1 => _UDDEADM_RESTRICTCON1, 0 => _UDDEADM_RESTRICTCON0], 'enablelists' => [3 => _UDDEADM_ENABLELISTS_3, 2 => _UDDEADM_ENABLELISTS_2, 1 => _UDDEADM_ENABLELISTS_1, 0 => _UDDEADM_ENABLELISTS_0], 'separator' => [1 => _UDDEADM_SEPARATOR_P1, 0 => _UDDEADM_SEPARATOR_P0], 'realnames' => [1 => _UDDEADM_REALNAMES, 0 => _UDDEADM_USERNAMES], 'allowbb' => [2 => _UDDEADM_YES, 1 => _UDDEADM_FONTFORMATONLY, 0 => _UDDEADM_NO], 'showsettingslink' => [2 => _UDDEADM_SHOWSETTINGS_ATBOTTOM, 1 => _UDDEADM_YES, 0 => _UDDEADM_NO]]);
+                ?>
+                <?php echo UddeimConfigForm::renderRow($settingsForm, 'maxlength', _UDDEIM_CHARS); ?>
+			<?php if (isset($labels['replytext'])): echo UddeimConfigForm::renderRow($settingsForm, 'replytext'); else: ?><?php uddeIMadmYesNo($config->replytext, 'config_replytext', false, _UDDEADM_REPLYTEXT_HEAD, _UDDEADM_REPLYTEXT_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['replytruncate'])): echo UddeimConfigForm::renderRow($settingsForm, 'replytruncate'); else: ?><?php uddeIMadmYesNo($config->replytruncate, 'config_replytruncate', !$config->maxlength, _UDDEADM_TRUNCATE_HEAD, _UDDEADM_TRUNCATE_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['showtextcounter'])): echo UddeimConfigForm::renderRow($settingsForm, 'showtextcounter'); else: ?><?php uddeIMadmYesNo($config->showtextcounter, 'config_showtextcounter', !$config->maxlength, _UDDEADM_SHOWTEXTCOUNTER_HEAD, _UDDEADM_SHOWTEXTCOUNTER_EXP); ?><?php endif; ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'allowbb'); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'realnames'); ?>
+			<?php if ($binarySmileys): echo UddeimConfigForm::renderRow($settingsForm, 'allowsmile'); else: ?><?php uddeIMadmYesNo($config->allowsmile, 'config_allowsmile', false, _UDDEADM_ALLOWSMILE_HEAD, _UDDEADM_ALLOWSMILE_EXP, $adminstyle); ?><?php endif; ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'allowemoji'); ?>
+			<?php if ($binarySmileys): echo UddeimConfigForm::renderRow($settingsForm, 'animated'); else: ?><?php uddeIMadmYesNo($config->animated, 'config_animated', !$config->allowsmile, _UDDEADM_ANIMATED_HEAD, _UDDEADM_ANIMATED_EXP); ?><?php endif; ?>
+			<?php if ($binarySmileys): echo UddeimConfigForm::renderRow($settingsForm, 'animatedex'); else: ?><?php uddeIMadmYesNo($config->animatedex, 'config_animatedex', !$config->allowsmile || !$config->animated, _UDDEADM_ANIMATEDEX_HEAD, _UDDEADM_ANIMATEDEX_EXP); ?><?php endif; ?>
 
-			<?php uddeIMadmYesNo($config->trashoriginal, 'config_trashoriginal', false, _UDDEADM_TRASHORIGINAL_HEAD, _UDDEADM_TRASHORIGINAL_EXP, $adminstyle); ?>
-			<?php uddeIMadmYesNo($config->trashoriginalsent, 'config_trashoriginalsent', false, _UDDEADM_TRASHORIGINALSENT_HEAD, _UDDEADM_TRASHORIGINALSENT_EXP); ?>
-			<?php uddeIMadmYesNo($config->allowcopytome, 'config_allowcopytome', false, _UDDEADM_COPYTOME_HEAD, _UDDEADM_COPYTOME_EXP); ?>
-			<?php uddeIMadmYesNo($config->allowforwards, 'config_allowforwards', false, _UDDEADM_ALLOWFORWARDS_HEAD, _UDDEADM_ALLOWFORWARDS_EXP); ?>
-			<?php uddeIMadmYesNo($config->reportspam, 'config_reportspam', !$plugin_spamcontrol, _UDDEADM_REPORTSPAM_HEAD, _UDDEADM_REPORTSPAM_EXP.uddeIMnoPremium(!$plugin_spamcontrol)); ?>
-			<?php uddeIMadmText($config->badwords, 40, 'config_badwords', false, _UDDEADM_BADWORDS_HEAD, _UDDEADM_BADWORDS_EXP); ?>
+			<?php if (isset($labels['trashoriginal'])): echo UddeimConfigForm::renderRow($settingsForm, 'trashoriginal'); else: ?><?php uddeIMadmYesNo($config->trashoriginal, 'config_trashoriginal', false, _UDDEADM_TRASHORIGINAL_HEAD, _UDDEADM_TRASHORIGINAL_EXP, $adminstyle); ?><?php endif; ?>
+			<?php if (isset($labels['trashoriginalsent'])): echo UddeimConfigForm::renderRow($settingsForm, 'trashoriginalsent'); else: ?><?php uddeIMadmYesNo($config->trashoriginalsent, 'config_trashoriginalsent', false, _UDDEADM_TRASHORIGINALSENT_HEAD, _UDDEADM_TRASHORIGINALSENT_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['allowcopytome'])): echo UddeimConfigForm::renderRow($settingsForm, 'allowcopytome'); else: ?><?php uddeIMadmYesNo($config->allowcopytome, 'config_allowcopytome', false, _UDDEADM_COPYTOME_HEAD, _UDDEADM_COPYTOME_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['allowforwards'])): echo UddeimConfigForm::renderRow($settingsForm, 'allowforwards'); else: ?><?php uddeIMadmYesNo($config->allowforwards, 'config_allowforwards', false, _UDDEADM_ALLOWFORWARDS_HEAD, _UDDEADM_ALLOWFORWARDS_EXP); ?><?php endif; ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'reportspam', '', !$plugin_spamcontrol); ?>
+			<?php if (isset($labels['badwords'])): echo UddeimConfigForm::renderRow($settingsForm, 'badwords', '', false); else: ?><?php uddeIMadmText($config->badwords, 40, 'config_badwords', false, _UDDEADM_BADWORDS_HEAD, _UDDEADM_BADWORDS_EXP); ?><?php endif; ?>
 
-			<?php uddeIMadmYesNo($config->allowmultiplerecipients, 'config_allowmultiplerecipients', false, _UDDEADM_ALLOWMULTIPLERECIPIENTS_HEAD, _UDDEADM_ALLOWMULTIPLERECIPIENTS_EXP, $adminstyle); ?>
-			<?php uddeIMadmText($config->maxrecipients, 4, 'config_maxrecipients', !$config->allowmultiplerecipients, _UDDEADM_MAXRECIPIENTS_HEAD, _UDDEADM_MAXRECIPIENTS_EXP); ?>
-			<?php uddeIMadmYesNo($config->addccline, 'config_addccline', false, _UDDEADM_CC_HEAD, _UDDEADM_CC_EXP); ?>
-			<?php uddeIMadmYesNo($config->allowmultipleuser, 'config_allowmultipleuser', !$config->allowmultiplerecipients, _UDDEADM_ALLOWMULTIPLEUSER_HEAD, _UDDEADM_ALLOWMULTIPLEUSER_EXP); ?>
-			<?php uddeIMadmYesNo($config->connexallowmultipleuser, 'config_connexallowmultipleuser', (!$is_cb && !$is_cbe2) || !$config->allowmultiplerecipients, _UDDEADM_CBALLOWMULTIPLEUSER_HEAD, _UDDEADM_CBALLOWMULTIPLEUSER_EXP); ?>
-			<?php uddeIMadmSelect($config->separator, 'config_separator', Array('1'=>_UDDEADM_SEPARATOR_P1, '0'=>_UDDEADM_SEPARATOR_P0), false, _UDDEADM_SEPARATOR_HEAD, _UDDEADM_SEPARATOR_EXP); ?>
+			<?php if ($nativeRecipients): echo UddeimConfigForm::renderRow($settingsForm, 'allowmultiplerecipients'); else: ?><?php uddeIMadmYesNo($config->allowmultiplerecipients, 'config_allowmultiplerecipients', false, _UDDEADM_ALLOWMULTIPLERECIPIENTS_HEAD, _UDDEADM_ALLOWMULTIPLERECIPIENTS_EXP, $adminstyle); ?><?php endif; ?>
+			<?php if ($nativeRecipients): echo UddeimConfigForm::renderRow($settingsForm, 'maxrecipients'); else: ?><?php uddeIMadmText($config->maxrecipients, 4, 'config_maxrecipients', !$config->allowmultiplerecipients, _UDDEADM_MAXRECIPIENTS_HEAD, _UDDEADM_MAXRECIPIENTS_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['addccline'])): echo UddeimConfigForm::renderRow($settingsForm, 'addccline'); else: ?><?php uddeIMadmYesNo($config->addccline, 'config_addccline', false, _UDDEADM_CC_HEAD, _UDDEADM_CC_EXP); ?><?php endif; ?>
+			<?php if ($nativeRecipients): echo UddeimConfigForm::renderRow($settingsForm, 'allowmultipleuser'); else: ?><?php uddeIMadmYesNo($config->allowmultipleuser, 'config_allowmultipleuser', !$config->allowmultiplerecipients, _UDDEADM_ALLOWMULTIPLEUSER_HEAD, _UDDEADM_ALLOWMULTIPLEUSER_EXP); ?><?php endif; ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'connexallowmultipleuser', '', (!$is_cb && !$is_cbe2) || !$config->allowmultiplerecipients); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'separator'); ?>
 
-			<?php uddeIMadmSelect($config->enablelists, 'config_enablelists', Array('3'=>_UDDEADM_ENABLELISTS_3, '2'=>_UDDEADM_ENABLELISTS_2, '1'=>_UDDEADM_ENABLELISTS_1, '0'=>_UDDEADM_ENABLELISTS_0), !$config->allowmultiplerecipients, _UDDEADM_ENABLELISTS_HEAD, _UDDEADM_ENABLELISTS_EXP, $adminstyle); ?>
-			<?php uddeIMadmText($config->maxonlists, 4, 'config_maxonlists', !$config->enablelists || !$config->allowmultiplerecipients, _UDDEADM_MAXONLISTS_HEAD, _UDDEADM_MAXONLISTS_EXP); ?>
-			<?php uddeIMadmSelect($config->restrictcon, 'config_restrictcon', Array('3'=>_UDDEADM_RESTRICTCON3, '2'=>_UDDEADM_RESTRICTCON2, '1'=>_UDDEADM_RESTRICTCON1, '0'=>_UDDEADM_RESTRICTCON0), (!$is_js && !$is_cb && !$is_cbe), _UDDEADM_RESTRICTCON_HEAD, _UDDEADM_RESTRICTCON_EXP); ?>
-			<?php uddeIMadmYesNo($config->restrictrem, 'config_restrictrem', !$config->restrictcon, _UDDEADM_RESTRICTREM_HEAD, _UDDEADM_RESTRICTREM_EXP); ?>
+			<?php if ($nativeRecipients): echo UddeimConfigForm::renderRow($settingsForm, 'enablelists'); else: ?><?php uddeIMadmSelect($config->enablelists, 'config_enablelists', Array('3'=>_UDDEADM_ENABLELISTS_3, '2'=>_UDDEADM_ENABLELISTS_2, '1'=>_UDDEADM_ENABLELISTS_1, '0'=>_UDDEADM_ENABLELISTS_0), !$config->allowmultiplerecipients, _UDDEADM_ENABLELISTS_HEAD, _UDDEADM_ENABLELISTS_EXP, $adminstyle); ?><?php endif; ?>
+			<?php if ($nativeRecipients): echo UddeimConfigForm::renderRow($settingsForm, 'maxonlists'); else: ?><?php uddeIMadmText($config->maxonlists, 4, 'config_maxonlists', !$config->enablelists || !$config->allowmultiplerecipients, _UDDEADM_MAXONLISTS_HEAD, _UDDEADM_MAXONLISTS_EXP); ?><?php endif; ?>
+			<?php if ($nativeRestrictions): echo UddeimConfigForm::renderRow($settingsForm, 'restrictcon'); else: ?><?php uddeIMadmSelect($config->restrictcon, 'config_restrictcon', Array('3'=>_UDDEADM_RESTRICTCON3, '2'=>_UDDEADM_RESTRICTCON2, '1'=>_UDDEADM_RESTRICTCON1, '0'=>_UDDEADM_RESTRICTCON0), (!$is_js && !$is_cb && !$is_cbe), _UDDEADM_RESTRICTCON_HEAD, _UDDEADM_RESTRICTCON_EXP); ?><?php endif; ?>
+			<?php if ($nativeRestrictions): echo UddeimConfigForm::renderRow($settingsForm, 'restrictrem'); else: ?><?php uddeIMadmYesNo($config->restrictrem, 'config_restrictrem', !$config->restrictcon, _UDDEADM_RESTRICTREM_HEAD, _UDDEADM_RESTRICTREM_EXP); ?><?php endif; ?>
 		
-		        <?php uddeIMadmSelect($config->cryptmode, 'config_cryptmode', Array('4'=>_UDDEADM_CRYPT4, '3'=>_UDDEADM_CRYPT3, '2'=>_UDDEADM_CRYPT2, '1'=>_UDDEADM_CRYPT1, '0'=>_UDDEADM_CRYPT0), false, _UDDEADM_USEENCRYPTION, _UDDEADM_USEENCRYPTIONDESC, $adminstyle); ?>
+		        <?php echo UddeimConfigForm::renderRow($settingsForm, 'cryptmode'); ?>
 			<?php uddeIMadmCryptkey($storedContext->cryptkey); ?>
 		</table>
 <?php
@@ -1474,43 +1872,37 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-display', _UDDEADM_DISPLAY);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
-			<?php uddeIMadmText($config->showtitle, 30, 'config_showtitle', false, _UDDEADM_SHOWTITLE_HEAD, _UDDEADM_SHOWTITLE_EXP); ?>
-			<?php
-				$tdirs = Array();
-				$dir = $pathtouser."/templates";
-				if ($hd = opendir($dir)) {
-					while ($sz = readdir($hd)) { 
-						if (!preg_match("/\./",$sz) && !preg_match("/images|admin|licenses/i",$sz))
-							$tdirs[] = $sz;
-					}
-					closedir($hd);
-				}
-				asort($tdirs);
-				$remodir = Array();
-				foreach($tdirs as $tdir) {
-					$lastdiradded=$tdir;
-					$remodir[ $tdir ] = $tdir;
-				}
-				uddeIMadmSelect($config->templatedir, 'config_templatedir', $remodir, false, _UDDEADM_TEMPLATEDIR_HEAD, _UDDEADM_TEMPLATEDIR_EXP);
-			?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'showtitle'); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'templatedir'); ?>
 
-			<?php uddeIMadmSelect($config->showmenuicons, 'config_showmenuicons', Array('1'=>_UDDEIM_MENUICONS_P1, '2'=>_UDDEIM_MENUICONS_P2, '3'=>_UDDEIM_MENUICONS_P3, '0'=>_UDDEIM_MENUICONS_P0), false, _UDDEADM_SHOWMENUICONS1_HEAD, _UDDEADM_SHOWMENUICONS1_EXP, $adminstyle); ?>
-			<?php uddeIMadmYesNo($config->showmenucount, 'config_showmenucount', false, _UDDEADM_SHOWMENUCOUNT_HEAD, _UDDEADM_SHOWMENUCOUNT_EXP); ?>
-			<?php uddeIMadmSelect($config->showsettingslink, 'config_showsettingslink', Array('2'=>_UDDEADM_SHOWSETTINGS_ATBOTTOM, '1'=>_UDDEADM_YES, '0'=>_UDDEADM_NO), false, _UDDEADM_SHOWSETTINGSLINK_HEAD, _UDDEADM_SHOWSETTINGSLINK_EXP); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'showmenuicons'); ?>
+			<?php if (isset($labels['showmenucount'])): echo UddeimConfigForm::renderRow($settingsForm, 'showmenucount'); else: ?><?php uddeIMadmYesNo($config->showmenucount, 'config_showmenucount', false, _UDDEADM_SHOWMENUCOUNT_HEAD, _UDDEADM_SHOWMENUCOUNT_EXP); ?><?php endif; ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'showsettingslink'); ?>
 
-			<?php uddeIMadmYesNo($config->actionicons, 'config_actionicons', false, _UDDEADM_SHOWACTIONICONS_HEAD, _UDDEADM_SHOWACTIONICONS_EXP, $adminstyle); ?>
-			<?php uddeIMadmYesNo($config->bottomlineicons, 'config_bottomlineicons', false, _UDDEADM_SHOWBOTTOMICONS_HEAD, _UDDEADM_SHOWBOTTOMICONS_EXP); ?>
-			<?php uddeIMadmYesNo($config->showabout, 'config_showabout', false, _UDDEADM_SHOWABOUT_HEAD, _UDDEADM_SHOWABOUT_EXP); ?>
-			<?php uddeIMadmYesNo($config->showhelp, 'config_showhelp', false, _UDDEADM_SHOWHELP_HEAD, _UDDEADM_SHOWHELP_EXP); ?>
+			<?php if (isset($labels['actionicons'])): echo UddeimConfigForm::renderRow($settingsForm, 'actionicons'); else: ?><?php uddeIMadmYesNo($config->actionicons, 'config_actionicons', false, _UDDEADM_SHOWACTIONICONS_HEAD, _UDDEADM_SHOWACTIONICONS_EXP, $adminstyle); ?><?php endif; ?>
+			<?php if (isset($labels['bottomlineicons'])): echo UddeimConfigForm::renderRow($settingsForm, 'bottomlineicons'); else: ?><?php uddeIMadmYesNo($config->bottomlineicons, 'config_bottomlineicons', false, _UDDEADM_SHOWBOTTOMICONS_HEAD, _UDDEADM_SHOWBOTTOMICONS_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['showabout'])): echo UddeimConfigForm::renderRow($settingsForm, 'showabout'); else: ?><?php uddeIMadmYesNo($config->showabout, 'config_showabout', false, _UDDEADM_SHOWABOUT_HEAD, _UDDEADM_SHOWABOUT_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['showhelp'])): echo UddeimConfigForm::renderRow($settingsForm, 'showhelp'); else: ?><?php uddeIMadmYesNo($config->showhelp, 'config_showhelp', false, _UDDEADM_SHOWHELP_HEAD, _UDDEADM_SHOWHELP_EXP); ?><?php endif; ?>
 
-			<?php uddeIMadmYesNo($config->allowflagged, 'config_allowflagged', false, _UDDEADM_ALLOWFLAGGED_HEAD, _UDDEADM_ALLOWFLAGGED_EXP, $adminstyle); ?>
-			<?php uddeIMadmYesNo($config->enablereply, 'config_enablereply', false, _UDDEADM_PMNAV_HEAD, _UDDEADM_PMNAV_EXP); ?>
+			<?php if (isset($labels['allowflagged'])): echo UddeimConfigForm::renderRow($settingsForm, 'allowflagged'); else: ?><?php uddeIMadmYesNo($config->allowflagged, 'config_allowflagged', false, _UDDEADM_ALLOWFLAGGED_HEAD, _UDDEADM_ALLOWFLAGGED_EXP, $adminstyle); ?><?php endif; ?>
+			<?php if (isset($labels['enablereply'])): echo UddeimConfigForm::renderRow($settingsForm, 'enablereply'); else: ?><?php uddeIMadmYesNo($config->enablereply, 'config_enablereply', false, _UDDEADM_PMNAV_HEAD, _UDDEADM_PMNAV_EXP); ?><?php endif; ?>
 
-			<?php uddeIMadmSelect($config->enablefilter, 'config_enablefilter', Array('0'=>_UDDEADM_FILTER_P0, '1'=>_UDDEADM_FILTER_P1, '2'=>_UDDEADM_FILTER_P2, '3'=>_UDDEADM_FILTER_P3), false, _UDDEADM_FILTER_HEAD, _UDDEADM_FILTER_EXP, $adminstyle); ?>
-			<?php uddeIMadmYesNo($config->enablesort, 'config_enablesort', false, _UDDEADM_ENABLESORT_HEAD, _UDDEADM_ENABLESORT_EXP); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'enablefilter'); ?>
+			<?php if (isset($labels['enablesort'])): echo UddeimConfigForm::renderRow($settingsForm, 'enablesort'); else: ?><?php uddeIMadmYesNo($config->enablesort, 'config_enablesort', false, _UDDEADM_ENABLESORT_HEAD, _UDDEADM_ENABLESORT_EXP); ?><?php endif; ?>
 
-			<?php uddeIMadmText($config->perpage, 4, 'config_perpage', false, _UDDEADM_PERPAGE_HEAD, _UDDEADM_PERPAGE_EXP, "", $adminstyle); ?>
-			<?php uddeIMadmText($config->firstwordsinbox, 4, 'config_firstwordsinbox', false, _UDDEADM_FIRSTWORDSINBOX_HEAD, _UDDEADM_FIRSTWORDSINBOX_EXP); ?>
+			<?php if (isset($labels['perpage'])): echo UddeimConfigForm::renderRow($settingsForm, 'perpage'); else: ?><?php uddeIMadmText($config->perpage, 4, 'config_perpage', false, _UDDEADM_PERPAGE_HEAD, _UDDEADM_PERPAGE_EXP, "", $adminstyle); ?><?php endif; ?>
+			<?php if (isset($labels['firstwordsinbox'])): echo UddeimConfigForm::renderRow($settingsForm, 'firstwordsinbox'); else: ?><?php uddeIMadmText($config->firstwordsinbox, 4, 'config_firstwordsinbox', false, _UDDEADM_FIRSTWORDSINBOX_HEAD, _UDDEADM_FIRSTWORDSINBOX_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['cols'], $labels['rows'])): ?>
+            <tr align="center" valign="middle">
+                <td align="left" valign="top"><strong><?php echo _UDDEADM_COLSROWS_HEAD; ?></strong></td>
+                <td align="left" valign="top"><div class="d-flex flex-wrap gap-2">
+                    <?php foreach (['cols', 'rows'] as $dimension): $field = $settingsForm->getField('config_' . $dimension); ?>
+                    <div><?php echo $field->label . $field->input; ?></div>
+                    <?php endforeach; ?>
+                </div></td>
+                <td align="left" valign="top" width="40%"><?php echo _UDDEADM_COLSROWS_EXP; ?></td>
+            </tr>
+            <?php else: ?>
 			<tr align="center" valign="middle">
 				<td align="left" valign="top">
 					<strong><?php echo _UDDEADM_COLSROWS_HEAD; ?></strong>
@@ -1523,15 +1915,16 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 					<?php echo _UDDEADM_COLSROWS_EXP; ?>
 				</td>
 			</tr>
-			<?php uddeIMadmText($config->width, 4, 'config_width', false, _UDDEADM_WIDTH_HEAD, _UDDEADM_WIDTH_EXP,'px'); ?>
+            <?php endif; ?>
+			<?php if (isset($labels['width'])): echo UddeimConfigForm::renderRow($settingsForm, 'width', 'px'); else: ?><?php uddeIMadmText($config->width, 4, 'config_width', false, _UDDEADM_WIDTH_HEAD, _UDDEADM_WIDTH_EXP,'px'); ?><?php endif; ?>
 
-			<?php uddeIMadmSelect($config->modeshowallusers, 'config_modeshowallusers', Array('2'=>_UDDEADM_MODESHOWALLUSERS_2, '1'=>_UDDEADM_MODESHOWALLUSERS_1, '0'=>_UDDEADM_MODESHOWALLUSERS_0), false, _UDDEADM_MODESHOWALLUSERS_HEAD, _UDDEADM_MODESHOWALLUSERS_EXP, $adminstyle); ?>
-			<?php uddeIMadmSelect($config->restrictallusers, 'config_restrictallusers', Array('0'=>_UDDEADM_RESTRALLUSERS_0, '1'=>_UDDEADM_RESTRALLUSERS_1, '2'=>_UDDEADM_RESTRALLUSERS_2), false, _UDDEADM_RESTRALLUSERS_HEAD, _UDDEADM_RESTRALLUSERS_EXP); ?>
-			<?php uddeIMadmSelect($config->hideallusers, 'config_hideallusers', Array('3'=>_UDDEADM_HIDEALLUSERS_3, '2'=>_UDDEADM_HIDEALLUSERS_2, '1'=>_UDDEADM_HIDEALLUSERS_1, '0'=>_UDDEADM_HIDEALLUSERS_0), false, _UDDEADM_HIDEALLUSERS_HEAD, _UDDEADM_HIDEALLUSERS_EXP); ?>
-			<?php uddeIMadmText($config->hideusers, 20, 'config_hideusers', false, _UDDEADM_HIDEUSERS_HEAD, _UDDEADM_HIDEUSERS_EXP); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'modeshowallusers'); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'restrictallusers'); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'hideallusers'); ?>
+			<?php if (isset($labels['hideusers'])): echo UddeimConfigForm::renderRow($settingsForm, 'hideusers', '', false); else: ?><?php uddeIMadmText($config->hideusers, 20, 'config_hideusers', false, _UDDEADM_HIDEUSERS_HEAD, _UDDEADM_HIDEUSERS_EXP); ?><?php endif; ?>
 			
-			<?php uddeIMadmYesNo($config->useautocomplete, 'config_useautocomplete', false, _UDDEADM_USEAUTOCOMPLETE_HEAD, _UDDEADM_USEAUTOCOMPLETE_EXP, $adminstyle); ?>
-			<?php uddeIMadmYesNo($config->searchinstring, 'config_searchinstring', !$config->useautocomplete, _UDDEADM_SEARCHINSTRING_HEAD, _UDDEADM_SEARCHINSTRING_EXP); ?>
+			<?php if (isset($labels['useautocomplete'])): echo UddeimConfigForm::renderRow($settingsForm, 'useautocomplete'); else: ?><?php uddeIMadmYesNo($config->useautocomplete, 'config_useautocomplete', false, _UDDEADM_USEAUTOCOMPLETE_HEAD, _UDDEADM_USEAUTOCOMPLETE_EXP, $adminstyle); ?><?php endif; ?>
+			<?php if (isset($labels['searchinstring'])): echo UddeimConfigForm::renderRow($settingsForm, 'searchinstring'); else: ?><?php uddeIMadmYesNo($config->searchinstring, 'config_searchinstring', !$config->useautocomplete, _UDDEADM_SEARCHINSTRING_HEAD, _UDDEADM_SEARCHINSTRING_EXP); ?><?php endif; ?>
 		</table>
 <?php
 	echo HTMLHelper::_('uitab.endTab');
@@ -1543,18 +1936,18 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-deletion', _UDDEADM_DELETIONS);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
-			<?php uddeIMadmYesNo($config->ReadMessagesLifespanNote, 'config_ReadMessagesLifespanNote', false, _UDDEADM_DELETEREADAFTERNOTE_HEAD, _UDDEADM_DELETEREADAFTERNOTE_EXP); ?>
-			<?php uddeIMadmText($config->ReadMessagesLifespan, 4, 'config_ReadMessagesLifespan', false, _UDDEADM_DELETEREADAFTER_HEAD, _UDDEADM_DELETEREADAFTER_EXP, _UDDEADM_DAYS); ?>
+			<?php if (isset($labels['ReadMessagesLifespanNote'])): echo UddeimConfigForm::renderRow($settingsForm, 'ReadMessagesLifespanNote'); else: ?><?php uddeIMadmYesNo($config->ReadMessagesLifespanNote, 'config_ReadMessagesLifespanNote', false, _UDDEADM_DELETEREADAFTERNOTE_HEAD, _UDDEADM_DELETEREADAFTERNOTE_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['ReadMessagesLifespan'])): echo UddeimConfigForm::renderRow($settingsForm, 'ReadMessagesLifespan', _UDDEADM_DAYS); else: ?><?php uddeIMadmText($config->ReadMessagesLifespan, 4, 'config_ReadMessagesLifespan', false, _UDDEADM_DELETEREADAFTER_HEAD, _UDDEADM_DELETEREADAFTER_EXP, _UDDEADM_DAYS); ?><?php endif; ?>
 
-			<?php uddeIMadmYesNo($config->UnreadMessagesLifespanNote, 'config_UnreadMessagesLifespanNote', false, _UDDEADM_DELETEUNREADAFTERNOTE_HEAD, _UDDEADM_DELETEUNREADAFTERNOTE_EXP, $adminstyle); ?>
-			<?php uddeIMadmText($config->UnreadMessagesLifespan, 4, 'config_UnreadMessagesLifespan', false, _UDDEADM_DELETEUNREADAFTER_HEAD, _UDDEADM_DELETEUNREADAFTER_EXP, _UDDEADM_DAYS); ?>
+			<?php if (isset($labels['UnreadMessagesLifespanNote'])): echo UddeimConfigForm::renderRow($settingsForm, 'UnreadMessagesLifespanNote'); else: ?><?php uddeIMadmYesNo($config->UnreadMessagesLifespanNote, 'config_UnreadMessagesLifespanNote', false, _UDDEADM_DELETEUNREADAFTERNOTE_HEAD, _UDDEADM_DELETEUNREADAFTERNOTE_EXP, $adminstyle); ?><?php endif; ?>
+			<?php if (isset($labels['UnreadMessagesLifespan'])): echo UddeimConfigForm::renderRow($settingsForm, 'UnreadMessagesLifespan', _UDDEADM_DAYS); else: ?><?php uddeIMadmText($config->UnreadMessagesLifespan, 4, 'config_UnreadMessagesLifespan', false, _UDDEADM_DELETEUNREADAFTER_HEAD, _UDDEADM_DELETEUNREADAFTER_EXP, _UDDEADM_DAYS); ?><?php endif; ?>
 
-			<?php uddeIMadmYesNo($config->SentMessagesLifespanNote, 'config_SentMessagesLifespanNote', false, _UDDEADM_DELETESENTAFTERNOTE_HEAD, _UDDEADM_DELETESENTAFTERNOTE_EXP, $adminstyle); ?>
-			<?php uddeIMadmText($config->SentMessagesLifespan, 4, 'config_SentMessagesLifespan', false, _UDDEADM_DELETESENTAFTER_HEAD, _UDDEADM_DELETESENTAFTER_EXP, _UDDEADM_DAYS); ?>
+			<?php if (isset($labels['SentMessagesLifespanNote'])): echo UddeimConfigForm::renderRow($settingsForm, 'SentMessagesLifespanNote'); else: ?><?php uddeIMadmYesNo($config->SentMessagesLifespanNote, 'config_SentMessagesLifespanNote', false, _UDDEADM_DELETESENTAFTERNOTE_HEAD, _UDDEADM_DELETESENTAFTERNOTE_EXP, $adminstyle); ?><?php endif; ?>
+			<?php if (isset($labels['SentMessagesLifespan'])): echo UddeimConfigForm::renderRow($settingsForm, 'SentMessagesLifespan', _UDDEADM_DAYS); else: ?><?php uddeIMadmText($config->SentMessagesLifespan, 4, 'config_SentMessagesLifespan', false, _UDDEADM_DELETESENTAFTER_HEAD, _UDDEADM_DELETESENTAFTER_EXP, _UDDEADM_DAYS); ?><?php endif; ?>
 
-			<?php uddeIMadmYesNo($config->TrashLifespanNote, 'config_TrashLifespanNote', false, _UDDEADM_DELETETRASHAFTERNOTE_HEAD, _UDDEADM_DELETETRASHAFTERNOTE_EXP, $adminstyle); ?>
-			<?php uddeIMadmText($config->TrashLifespan, 4, 'config_TrashLifespan', false, _UDDEADM_DELETETRASHAFTER_HEAD, _UDDEADM_DELETETRASHAFTER_EXP, _UDDEADM_DAYS); ?>
-			<?php uddeIMadmSelect($config->trashrestriction, 'config_trashrestriction', Array('0'=>_UDDEADM_NOTRASHACCESS_0, '1'=>_UDDEADM_NOTRASHACCESS_1, '2'=>_UDDEADM_NOTRASHACCESS_2), false, _UDDEADM_NOTRASHACCESS_HEAD, _UDDEADM_NOTRASHACCESS_EXP); ?>
+			<?php if (isset($labels['TrashLifespanNote'])): echo UddeimConfigForm::renderRow($settingsForm, 'TrashLifespanNote'); else: ?><?php uddeIMadmYesNo($config->TrashLifespanNote, 'config_TrashLifespanNote', false, _UDDEADM_DELETETRASHAFTERNOTE_HEAD, _UDDEADM_DELETETRASHAFTERNOTE_EXP, $adminstyle); ?><?php endif; ?>
+			<?php if (isset($labels['TrashLifespan'])): echo UddeimConfigForm::renderRow($settingsForm, 'TrashLifespan', _UDDEADM_DAYS); else: ?><?php uddeIMadmText($config->TrashLifespan, 4, 'config_TrashLifespan', false, _UDDEADM_DELETETRASHAFTER_HEAD, _UDDEADM_DELETETRASHAFTER_EXP, _UDDEADM_DAYS); ?><?php endif; ?>
+			<?php if (isset($labels['trashrestriction'])): echo UddeimConfigForm::renderRow($settingsForm, 'trashrestriction', '', false); else: ?><?php uddeIMadmSelect($config->trashrestriction, 'config_trashrestriction', Array('0'=>_UDDEADM_NOTRASHACCESS_0, '1'=>_UDDEADM_NOTRASHACCESS_1, '2'=>_UDDEADM_NOTRASHACCESS_2), false, _UDDEADM_NOTRASHACCESS_HEAD, _UDDEADM_NOTRASHACCESS_EXP); ?><?php endif; ?>
 		</table>
 <?php
 	echo HTMLHelper::_('uitab.endTab');			
@@ -1566,9 +1959,9 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-integration', _UDDEADM_INTEGRATION);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">	
-			<?php uddeIMadmYesNo($config->showonline, 'config_showonline', false, _UDDEADM_SHOWONLINE_HEAD, _UDDEADM_SHOWONLINE_EXP); ?>
-			<?php uddeIMadmYesNo($config->allowpopup, 'config_allowpopup', false, _UDDEADM_POPUP_HEAD, _UDDEADM_POPUP_EXP); ?>
-			<?php uddeIMadmYesNo($config->popupdefault, 'config_popupdefault', false, _UDDEADM_POPUPDEFAULT_HEAD, _UDDEADM_POPUPDEFAULT_EXP); ?>
+			<?php if (isset($labels['showonline'])): echo UddeimConfigForm::renderRow($settingsForm, 'showonline'); else: ?><?php uddeIMadmYesNo($config->showonline, 'config_showonline', false, _UDDEADM_SHOWONLINE_HEAD, _UDDEADM_SHOWONLINE_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['allowpopup'])): echo UddeimConfigForm::renderRow($settingsForm, 'allowpopup'); else: ?><?php uddeIMadmYesNo($config->allowpopup, 'config_allowpopup', false, _UDDEADM_POPUP_HEAD, _UDDEADM_POPUP_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['popupdefault'])): echo UddeimConfigForm::renderRow($settingsForm, 'popupdefault'); else: ?><?php uddeIMadmYesNo($config->popupdefault, 'config_popupdefault', false, _UDDEADM_POPUPDEFAULT_HEAD, _UDDEADM_POPUPDEFAULT_EXP); ?><?php endif; ?>
 
 			<tr align="center" valign="middle">
 				<td align="left" valign="top"<?php echo $adminstyle; ?>>
@@ -1639,7 +2032,18 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 					<?php echo _UDDEADM_SHOWPIC_EXP; ?>
 				</td>
 			</tr>
-			<?php uddeIMadmYesNo($config->getpiclink, 'config_getpiclink', (!$is_cb && !$is_cbe2 && !$is_fb && !$is_ag && !$is_ku && !$is_cm && !$is_nb && !$is_js && !$is_aup), _UDDEADM_THUMBLISTS_HEAD, _UDDEADM_THUMBLISTS_EXP); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'getpiclink', '', (!$is_cb && !$is_cbe2 && !$is_fb && !$is_ag && !$is_ku && !$is_cm && !$is_nb && !$is_js && !$is_aup)); ?>
+			<?php if (isset($labels['avatarw'], $labels['avatarh'])): ?>
+            <tr align="center" valign="middle">
+                <td align="left" valign="top"><strong><?php echo _UDDEADM_AVATARWH_HEAD; ?></strong></td>
+                <td align="left" valign="top"><div class="d-flex flex-wrap gap-2">
+                    <?php foreach (['avatarw', 'avatarh'] as $dimension): $field = $settingsForm->getField('config_' . $dimension); ?>
+                    <div><?php echo $field->label . $field->input; ?></div>
+                    <?php endforeach; ?>
+                </div></td>
+                <td align="left" valign="top" width="40%"><?php echo _UDDEADM_AVATARWH_EXP; ?></td>
+            </tr>
+            <?php else: ?>
 			<tr align="center" valign="middle">
 				<td align="left" valign="top">
 					<strong><?php echo _UDDEADM_AVATARWH_HEAD; ?></strong>
@@ -1652,54 +2056,16 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 					<?php echo _UDDEADM_AVATARWH_EXP; ?>
 				</td>
 			</tr>
-			<?php uddeIMadmYesNo($config->showconnex, 'config_showconnex', (!$is_js && !$is_cb && !$is_cbe2), _UDDEADM_SHOWCONNEX_HEAD, _UDDEADM_SHOWCONNEX_EXP); ?>
-			<?php uddeIMadmSelect($config->connex_listbox, 'config_connex_listbox', Array('1'=>_UDDEADM_LISTBOX, '0'=>_UDDEADM_TABLE), false, _UDDEADM_CONLISTBOX, _UDDEADM_CONLISTBOXDESC); ?>
+            <?php endif; ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'showconnex', '', (!$is_js && !$is_cb && !$is_cbe2)); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'connex_listbox'); ?>
 
-			<?php uddeIMadmYesNo($config->CBgallery, 'config_CBgallery', (!$is_cb && !$is_cbe2), _UDDEADM_CBGALLERY_HEAD, _UDDEADM_CBGALLERY_EXP, $adminstyle); ?>
-			<?php uddeIMadmYesNo($config->checkbanned, 'config_checkbanned', (!$is_cb && !$is_cbe2), _UDDEADM_CBBANNED_HEAD, _UDDEADM_CBBANNED_EXP); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'CBgallery', '', (!$is_cb && !$is_cbe2), true); ?>
+			<?php if (isset($labels['checkbanned'])): echo UddeimConfigForm::renderRow($settingsForm, 'checkbanned', '', (!$is_cb && !$is_cbe2)); else: ?><?php uddeIMadmYesNo($config->checkbanned, 'config_checkbanned', (!$is_cb && !$is_cbe2), _UDDEADM_CBBANNED_HEAD, _UDDEADM_CBBANNED_EXP); ?><?php endif; ?>
 
-			<?php uddeIMadmYesNo($config->gravatar, 'config_gravatar', (!$is_cb && !$is_cbe && !$is_cbe2 && !$is_fb && !$is_ag && !$is_ku && !$is_nb && !$is_cm), _UDDEADM_GRAVATAR_HEAD, _UDDEADM_GRAVATAR_EXP, $adminstyle); ?>
-			<tr align="center" valign="middle">
-				<td align="left" valign="top">
-<?php				echo uddeIMprintCond((!$config->gravatar || $is_nb), _UDDEADM_GRAVATARD_HEAD, "gray", true); ?>
-				</td>
-				<td align="left" valign="top">
-					<?php
-					$grd[] = mosHTML::makeOption( '404', 		_UDDEADM_GR404 );
-					$grd[] = mosHTML::makeOption( 'mm', 		_UDDEADM_GRMM );
-					$grd[] = mosHTML::makeOption( 'identicon', 	_UDDEADM_GRIDENTICON );
-					$grd[] = mosHTML::makeOption( 'monsterid', 	_UDDEADM_GRMONSTERID );
-					$grd[] = mosHTML::makeOption( 'wavatar', 	_UDDEADM_GRWAVATAR );
-					$grd[] = mosHTML::makeOption( 'retro', 		_UDDEADM_GRRETRO );
-					$grd[] = mosHTML::makeOption( '',			_UDDEADM_GRDEFAULT );
-					if (!in_array($config->gravatard, DatabaseConfigWriter::policy()['gravatard']['values'], true)) $grd[] = mosHTML::makeOption($config->gravatard, Text::_('COM_UDDEIM_CONFIG_STORED_CHOICE'));
-                    $list_grd = mosHTML::selectList( $grd, 'config_gravatard', 'class="form-select" size="1"', 'value', 'text', $config->gravatard );
-					echo $list_grd;
-					?>
-				</td>
-				<td align="left" valign="top" width="40%">
-<?php				echo uddeIMprintCond((!$config->gravatar || $is_nb), _UDDEADM_GRAVATARD_EXP, "gray", false); ?>
-				</td>
-			</tr>
-			<tr align="center" valign="middle">
-				<td align="left" valign="top">
-<?php				echo uddeIMprintCond((!$config->gravatar || $is_nb), _UDDEADM_GRAVATARR_HEAD, "gray", true); ?>
-				</td>
-				<td align="left" valign="top">
-					<?php
-					$grr[] = mosHTML::makeOption( 'g', 	_UDDEADM_GRG );
-					$grr[] = mosHTML::makeOption( 'pg', _UDDEADM_GRPG );
-					$grr[] = mosHTML::makeOption( 'r', 	_UDDEADM_GRR );
-					$grr[] = mosHTML::makeOption( 'x', 	_UDDEADM_GRX );
-					if (!in_array($config->gravatarr, DatabaseConfigWriter::policy()['gravatarr']['values'], true)) $grr[] = mosHTML::makeOption($config->gravatarr, Text::_('COM_UDDEIM_CONFIG_STORED_CHOICE'));
-                    $list_grr = mosHTML::selectList( $grr, 'config_gravatarr', 'class="form-select" size="1"', 'value', 'text', $config->gravatarr );
-					echo $list_grr;
-					?>
-				</td>
-				<td align="left" valign="top" width="40%">
-<?php				echo uddeIMprintCond((!$config->gravatar || $is_nb), _UDDEADM_GRAVATARR_EXP, "gray", false); ?>
-				</td>
-			</tr>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'gravatar', '', (!$is_cb && !$is_cbe && !$is_cbe2 && !$is_fb && !$is_ag && !$is_ku && !$is_nb && !$is_cm), true); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'gravatard', '', !$config->gravatar || $is_nb); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'gravatarr', '', !$config->gravatar || $is_nb); ?>
 		</table>
 <?php
 	echo HTMLHelper::_('uitab.endTab');			
@@ -1711,30 +2077,22 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-email', _UDDEADM_EMAIL);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">		
-			<?php uddeIMadmSelect($config->allowemailnotify, 'config_allowemailnotify', Array('2'=>_UDDEADM_ADMINSONLY, '1'=>_UDDEADM_YES, '0'=>_UDDEADM_NO), false, _UDDEADM_ALLOWEMAILNOTIFY_HEAD, _UDDEADM_ALLOWEMAILNOTIFY_EXP); ?>
-			<?php uddeIMadmSelect($config->notifydefault, 'config_notifydefault', Array('2'=>_UDDEADM_NOTIFYDEF_2, '1'=>_UDDEADM_NOTIFYDEF_1, '0'=>_UDDEADM_NOTIFYDEF_0), false, _UDDEADM_NOTIFYDEFAULT_HEAD, _UDDEADM_NOTIFYDEFAULT_EXP); ?>
-			<?php uddeIMadmSelect($config->emailwithmessage, 'config_emailwithmessage', Array('2'=>_UDDEADM_ADDEMAIL_ADMIN, '1'=>_UDDEADM_YES, '0'=>_UDDEADM_NO), false, _UDDEADM_EMAILWITHMESSAGE_HEAD, _UDDEADM_EMAILWITHMESSAGE_EXP); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'allowemailnotify'); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'notifydefault'); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'emailwithmessage'); ?>
 
-			<?php uddeIMadmYesNo($config->longwaitingemail, 'config_longwaitingemail', false, _UDDEADM_LONGWAITINGEMAIL_HEAD, _UDDEADM_LONGWAITINGEMAIL_EXP, $adminstyle); ?>
-			<?php uddeIMadmText($config->longwaitingdays, 4, 'config_longwaitingdays', !$config->longwaitingemail, _UDDEADM_LONGWAITINGDAYS_HEAD, _UDDEADM_LONGWAITINGDAYS_EXP, _UDDEADM_DAYS); ?>
+			<?php if (in_array((string) $config->longwaitingemail, ['0', '1'], true)) echo UddeimConfigForm::renderRow($settingsForm, 'longwaitingemail', '', false); else uddeIMadmYesNo($config->longwaitingemail, 'config_longwaitingemail', false, _UDDEADM_LONGWAITINGEMAIL_HEAD, _UDDEADM_LONGWAITINGEMAIL_EXP, $adminstyle); ?>
+			<?php if ($binaryReminder): echo UddeimConfigForm::renderRow($settingsForm, 'longwaitingdays', _UDDEADM_DAYS); else: ?><?php uddeIMadmText($config->longwaitingdays, 4, 'config_longwaitingdays', !$config->longwaitingemail, _UDDEADM_LONGWAITINGDAYS_HEAD, _UDDEADM_LONGWAITINGDAYS_EXP, _UDDEADM_DAYS); ?><?php endif; ?>
 
-			<?php uddeIMadmText($config->emn_sendername, 20, 'config_emn_sendername', false, _UDDEADM_EMN_SENDERNAME_HEAD, _UDDEADM_EMN_SENDERNAME_EXP, '', $adminstyle); ?>
-			<?php
-				$temp = _UDDEADM_EMN_SENDERMAIL_EXP;
-				if ($config->mailsystem==1) {	// mosMail
-					if (preg_match("/[\w\.\-]+@\w+[\w\.\-]*?\.\w+/", $config->emn_sendermail )==false) {
-						$temp .= _UDDEADM_EMN_SENDERMAIL_WARNING;
-					}
-				}
-				uddeIMadmText($config->emn_sendermail, 20, 'config_emn_sendermail', false, _UDDEADM_EMN_SENDERMAIL_HEAD, $temp);
-			?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'emn_sendername'); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'emn_sendermail'); ?>
 
-			<?php uddeIMadmSelect($config->autoresponder, 'config_autoresponder', Array('2'=>_UDDEADM_ADMINSONLY, '1'=>_UDDEADM_YES, '0'=>_UDDEADM_NO), false, _UDDEADM_AUTORESPONDER_HEAD, _UDDEADM_AUTORESPONDER_EXP, $adminstyle); ?>
-			<?php uddeIMadmSelect($config->autoforward, 'config_autoforward', Array('2'=>_UDDEADM_ADMINSONLY, '3'=>_UDDEADM_AUTOFORWARD_SPECIAL, '1'=>_UDDEADM_YES, '0'=>_UDDEADM_NO), false, _UDDEADM_AUTOFORWARD_HEAD, _UDDEADM_AUTOFORWARD_EXP); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'autoresponder'); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'autoforward'); ?>
 
-			<?php uddeIMadmYesNo($config->dontsefmsglink, 'config_dontsefmsglink', false, _UDDEADM_DONTSEFMSGLINK_HEAD, _UDDEADM_DONTSEFMSGLINK_EXP, $adminstyle); ?>
+			<?php if (isset($labels['dontsefmsglink'])): echo UddeimConfigForm::renderRow($settingsForm, 'dontsefmsglink'); else: ?><?php uddeIMadmYesNo($config->dontsefmsglink, 'config_dontsefmsglink', false, _UDDEADM_DONTSEFMSGLINK_HEAD, _UDDEADM_DONTSEFMSGLINK_EXP, $adminstyle); ?><?php endif; ?>
 
-			<?php uddeIMadmSelect($config->emailtrafficenabled, 'config_emailtrafficenabled', Array('0'=>_UDDEADM_YES, '1'=>_UDDEADM_NO), false, _UDDEADM_STOPALLEMAIL_HEAD, _UDDEADM_STOPALLEMAIL_EXP, $adminstyle); ?>
+			<?php if (isset($labels['emailtrafficenabled'])): echo UddeimConfigForm::renderRow($settingsForm, 'emailtrafficenabled', '', false); else: ?><?php uddeIMadmSelect($config->emailtrafficenabled, 'config_emailtrafficenabled', Array('0'=>_UDDEADM_YES, '1'=>_UDDEADM_NO), false, _UDDEADM_STOPALLEMAIL_HEAD, _UDDEADM_STOPALLEMAIL_EXP, $adminstyle); ?><?php endif; ?>
 
 		</table>
 <?php
@@ -1747,8 +2105,8 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-blocking', _UDDEADM_BLOCK);
 ?>		
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
-			<?php uddeIMadmYesNo($config->blocksystem, 'config_blocksystem', false, _UDDEADM_BLOCKSYSTEM_HEAD, _UDDEADM_BLOCKSYSTEM_EXP); ?>
-			<?php uddeIMadmYesNo($config->blockalert, 'config_blockalert', !$config->blocksystem, _UDDEADM_BLOCKALERT_HEAD, _UDDEADM_BLOCKALERT_EXP); ?>
+			<?php if (isset($labels['blocksystem'])): echo UddeimConfigForm::renderRow($settingsForm, 'blocksystem', '', false); else: ?><?php uddeIMadmYesNo($config->blocksystem, 'config_blocksystem', false, _UDDEADM_BLOCKSYSTEM_HEAD, _UDDEADM_BLOCKSYSTEM_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['blockalert'])): echo UddeimConfigForm::renderRow($settingsForm, 'blockalert', '', !$config->blocksystem); else: ?><?php uddeIMadmYesNo($config->blockalert, 'config_blockalert', !$config->blocksystem, _UDDEADM_BLOCKALERT_HEAD, _UDDEADM_BLOCKALERT_EXP); ?><?php endif; ?>
 <?php
 			if (true) echo '<input type="hidden" name="config_blockgroups_present" value="1" />';
 			$xxx = explode(",", $config->blockgroups);
@@ -1794,7 +2152,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 					<?php echo _UDDEADM_BLOCKGROUPS_EXP; ?>
 				</td>
 			</tr>										
-			<?php uddeIMadmYesNo($config->unblockCBconnections, 'config_unblockCBconnections', false, _UDDEADM_UNBLOCKCB_HEAD, _UDDEADM_UNBLOCKCB_EXP); ?>
+			<?php if (isset($labels['unblockCBconnections'])): echo UddeimConfigForm::renderRow($settingsForm, 'unblockCBconnections'); else: ?><?php uddeIMadmYesNo($config->unblockCBconnections, 'config_unblockCBconnections', false, _UDDEADM_UNBLOCKCB_HEAD, _UDDEADM_UNBLOCKCB_EXP); ?><?php endif; ?>
 <?php
 			if ($plugin_public) echo '<input type="hidden" name="config_pubblockgroups_present" value="1" />';
 			$xxx = explode(",", $config->pubblockgroups);
@@ -1850,11 +2208,11 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
-			<?php uddeIMadmYesNo($config->allowarchive, 'config_allowarchive', false, _UDDEADM_ALLOWARCHIVE_HEAD, _UDDEADM_ALLOWARCHIVE_EXP); ?>
-			<?php uddeIMadmText($config->maxarchive, 4, 'config_maxarchive', false, _UDDEADM_MAXARCHIVE_HEAD, _UDDEADM_MAXARCHIVE_EXP); ?>
-			<?php uddeIMadmYesNo($config->inboxlimit, 'config_inboxlimit', false, _UDDEADM_INBOXLIMIT_HEAD, _UDDEADM_INBOXLIMIT_EXP); ?>
-			<?php uddeIMadmYesNo($config->showinboxlimit, 'config_showinboxlimit', false, _UDDEADM_SHOWINBOXLIMIT_HEAD, _UDDEADM_SHOWINBOXLIMIT_EXP); ?>
-			<?php uddeIMadmYesNo($config->enabledownload, 'config_enabledownload', !$config->allowarchive, _UDDEADM_ENABLEDOWNLOAD_HEAD, _UDDEADM_ENABLEDOWNLOAD_EXP); ?>
+			<?php if (in_array((string) $config->allowarchive, ['0', '1'], true)) echo UddeimConfigForm::renderRow($settingsForm, 'allowarchive', '', false); else uddeIMadmYesNo($config->allowarchive, 'config_allowarchive', false, _UDDEADM_ALLOWARCHIVE_HEAD, _UDDEADM_ALLOWARCHIVE_EXP); ?>
+			<?php if (isset($labels['maxarchive'])): echo UddeimConfigForm::renderRow($settingsForm, 'maxarchive'); else: ?><?php uddeIMadmText($config->maxarchive, 4, 'config_maxarchive', false, _UDDEADM_MAXARCHIVE_HEAD, _UDDEADM_MAXARCHIVE_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['inboxlimit'])): echo UddeimConfigForm::renderRow($settingsForm, 'inboxlimit'); else: ?><?php uddeIMadmYesNo($config->inboxlimit, 'config_inboxlimit', false, _UDDEADM_INBOXLIMIT_HEAD, _UDDEADM_INBOXLIMIT_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['showinboxlimit'])): echo UddeimConfigForm::renderRow($settingsForm, 'showinboxlimit'); else: ?><?php uddeIMadmYesNo($config->showinboxlimit, 'config_showinboxlimit', false, _UDDEADM_SHOWINBOXLIMIT_HEAD, _UDDEADM_SHOWINBOXLIMIT_EXP); ?><?php endif; ?>
+			<?php if (in_array((string) $config->enabledownload, ['0', '1'], true)) echo UddeimConfigForm::renderRow($settingsForm, 'enabledownload', '', !$config->allowarchive); else uddeIMadmYesNo($config->enabledownload, 'config_enabledownload', !$config->allowarchive, _UDDEADM_ENABLEDOWNLOAD_HEAD, _UDDEADM_ENABLEDOWNLOAD_EXP); ?>
 		</table>
 <?php	
 	echo HTMLHelper::_('uitab.endTab');	
@@ -1866,63 +2224,12 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 	echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-datetime', _UDDEADM_DATESETTINGS);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
-			<?php 
-				$df = Array();
-                $df[ 'j. n. H:i' ] =   '5. 8. 22:40';
-                $df[ 'd.m. H:i' ] =    '05.08. 22:40';
-                $df[ 'j.m.y H:i' ] =   '5.08.07 22:40';
-                $df[ 'd.m.y H:i' ] =   '05.08.07 22:40';
-                $df[ 'd.m.Y, H:i' ] =  '05.08.2007, 22:40';
-				$df[ 'j M, H:i' ] =    '5 Aug, 22:40';
-				$df[ 'j. M H:i' ] =    '5. Aug 22:40';
-				$df[ 'j. M, H:i' ] =   '5. Aug, 22:40';
-				$df[ 'j M y, H:i' ] =  '5 Aug 07, 22:40';
-				$df[ 'j. M y H:i' ] =  '5. Aug 07 22:40';
-				$df[ 'j. M y, H:i' ] = '5. Aug 07, 22:40';
-				$df[ 'M j, H:i' ] =    'Aug 5, 22:40';
-				$df[ 'M j, h:i a' ] =  'Aug 5, 10:40 pm';
-				$df[ 'Y-m-d H:i' ] =   '2007-08-05 22:40';
-				$df[ 'm/d/y h:i a' ] = '08/05/07 10:40 pm';
-				if (!array_key_exists($config->datumsformat,$df)) $df[$config->datumsformat]='Current stored date format';
-                uddeIMadmSelect($config->datumsformat, 'config_datumsformat', $df, false, _UDDEADM_DATEFORMAT_HEAD, _UDDEADM_DATEFORMAT_EXP);
-			?>
-			<?php 
-				$ldf = Array();
-				$ldf[ 'j M, H:i' ] =        '5 Aug, 22:40';
-				$ldf[ 'j. M H:i' ] =        '5. Aug 22:40';
-				$ldf[ 'j. M, H:i' ] =       '5. Aug, 22:40';
-				$ldf[ 'j F, H:i' ] =        '5 August, 22:40';
-				$ldf[ 'j. F H:i' ] =        '5. August 22:40';
-				$ldf[ 'j. F, H:i' ] =       '5. August, 22:40';
-                $ldf[ 'd.M. Y, H:i' ] =     '05.Aug. 2007, 22:40';
-				$ldf[ 'j F Y, H:i' ] =      '5 August 2007, 22:40';
-				$ldf[ 'j. F Y H:i' ] =      '5. August 2007 22:40';
-				$ldf[ 'j. F Y, H:i' ] =     '5. August 2007, 22:40';
-				$ldf[ 'M j, H:i' ] =        'Aug 5, 22:40';
-				$ldf[ 'M j, h:i a' ] =      'Aug 5, 10:40 pm';
-				$ldf[ 'F j, Y - H:i' ] =    'August 5, 2007 - 22:40';
-				$ldf[ 'F j, Y - h:i a' ] =  'August 5, 2007 - 10:40 pm';
-				$ldf[ 'Y-m-d H:i' ] =       '2007-08-05 22:40';
-				$ldf[ 'm/d/y h:i a' ] =     '08/05/07 10:40 pm';
-				$ldf[ 'D, j M - H:i' ] =    'Tue, 5 Aug - 22:40';
-				$ldf[ 'D, j. M - H:i' ] =   'Tue, 5. Aug - 22:40';
-				$ldf[ 'D, M j - H:i' ] =    'Tue, Aug 5 - 22:40';
-				$ldf[ 'D, M j - h:i a' ] =  'Tue, Aug 5 - 10:40 pm';
-				$ldf[ 'l, j. F - H:i' ] =   'Tuesday, 5. August - 22:40';
-				$ldf[ 'l, j. F - h:i a' ] = 'Tuesday, 5. August - 10:40 pm';
-				$ldf[ 'l, j. F Y - H:i' ] = 'Tuesday, 5. August 2007 - 22:40';
-				$ldf[ 'l, F j - H:i' ] =    'Tuesday, August 5 - 22:40';
-				$ldf[ 'l, F j - h:i a' ] =  'Tuesday, August 5 - 10:40 pm';
-				$ldf[ 'l, F j, Y - H:i' ] = 'Tuesday, August 5, 2005 - 22:40';
-				$ldf[ 'l, \d\e\n j F Y, H:i' ] = 'Tuesday, den 5 August 2007, 22:40';
-				$ldf[ 'l, \d\e\n j. F Y, H:i' ] = 'Tuesday, den 5. August 2007, 22:40';
-				if (!array_key_exists($config->ldatumsformat,$ldf)) $ldf[$config->ldatumsformat]='Current stored date format';
-                uddeIMadmSelect($config->ldatumsformat, 'config_ldatumsformat', $ldf, false, _UDDEADM_LDATEFORMAT_HEAD, _UDDEADM_LDATEFORMAT_EXP);
-			?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'datumsformat'); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'ldatumsformat'); ?>
 
 			<?php 
-				uddeIMadmText($config->timezone, 3, 'config_timezone', false, _UDDEADM_TIMEZONE_HEAD, _UDDEADM_TIMEZONE_EXP, _UDDEADM_HOURS, $adminstyle);
-				uddeIMadmYesNo($config->stime, 'config_stime', false, _UDDEADM_STIME_HEAD, _UDDEADM_STIME_EXP);
+                if (isset($labels['timezone'])) { echo UddeimConfigForm::renderRow($settingsForm, 'timezone', _UDDEADM_HOURS, false); } else { uddeIMadmText($config->timezone, 3, 'config_timezone', false, _UDDEADM_TIMEZONE_HEAD, _UDDEADM_TIMEZONE_EXP, _UDDEADM_HOURS, $adminstyle); }
+                if (isset($labels['stime'])) { echo UddeimConfigForm::renderRow($settingsForm, 'stime', '', false); } else { uddeIMadmYesNo($config->stime, 'config_stime', false, _UDDEADM_STIME_HEAD, _UDDEADM_STIME_EXP); }
 			?>
 		</table>														
 <?php
@@ -1936,18 +2243,18 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 		echo HTMLHelper::_('uitab.addTab', 'uddeim-settings', 'uddeim-public', _UDDEADM_PUBLIC);
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
-			<?php uddeIMadmYesNo($config->pubfrontend, 'config_pubfrontend', false, _UDDEADM_PUBFRONTEND_HEAD, _UDDEADM_PUBFRONTEND_EXP); ?>
-			<?php uddeIMadmSelect($config->pubfrontenddefault, 'config_pubfrontenddefault', Array('1'=>_UDDEADM_PUBDEF1, '0'=>_UDDEADM_PUBDEF0), !$config->pubfrontend, _UDDEADM_PUBFRONTENDDEF_HEAD, _UDDEADM_PUBFRONTENDDEF_EXP); ?>
-			<?php uddeIMadmSelect($config->pubmodeshowallusers, 'config_pubmodeshowallusers', Array('2'=>_UDDEADM_MODESHOWALLUSERS_2, '1'=>_UDDEADM_MODESHOWALLUSERS_1, '0'=>_UDDEADM_MODESHOWALLUSERS_0), !$config->pubfrontend, _UDDEADM_PUBMODESHOWALLUSERS_HEAD, _UDDEADM_PUBMODESHOWALLUSERS_EXP); ?>
-			<?php uddeIMadmSelect($config->pubrealnames, 'config_pubrealnames', Array('1'=>_UDDEADM_REALNAMES, '0'=>_UDDEADM_USERNAMES), !$config->pubfrontend, _UDDEADM_PUBNAMESTEXT, _UDDEADM_PUBNAMESDESC); ?>
-			<?php uddeIMadmSelect($config->pubhideallusers, 'config_pubhideallusers', Array('3'=>_UDDEADM_HIDEALLUSERS_3, '2'=>_UDDEADM_HIDEALLUSERS_2, '1'=>_UDDEADM_HIDEALLUSERS_1, '0'=>_UDDEADM_HIDEALLUSERS_0), !$config->pubfrontend, _UDDEADM_PUBHIDEALLUSERS_HEAD, _UDDEADM_PUBHIDEALLUSERS_EXP); ?>
-			<?php uddeIMadmText($config->pubhideusers, 10, 'config_pubhideusers', !$config->pubfrontend, _UDDEADM_PUBHIDEUSERS_HEAD, _UDDEADM_PUBHIDEUSERS_EXP, 'ID'); ?>
-			<?php uddeIMadmYesNo($config->pubemail, 'config_pubemail', !$config->pubemail, _UDDEADM_PUBEMAIL_HEAD, _UDDEADM_PUBEMAIL_EXP); ?>
-			<?php uddeIMadmYesNo($config->pubreplies, 'config_pubreplies', !$config->pubfrontend, _UDDEADM_PUBREPLYS_HEAD, _UDDEADM_PUBREPLYS_EXP); ?>
-			<?php uddeIMadmYesNo($config->modpubusers, 'config_modpubusers', !$config->pubfrontend, _UDDEADM_MODPUBUSERS_HEAD, _UDDEADM_MODNEWUSERS_EXP); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'pubfrontend', '', false); ?>
+			<?php if (isset($labels['pubfrontenddefault'])): echo UddeimConfigForm::renderRow($settingsForm, 'pubfrontenddefault', '', !$config->pubfrontend); else: ?><?php uddeIMadmSelect($config->pubfrontenddefault, 'config_pubfrontenddefault', Array('1'=>_UDDEADM_PUBDEF1, '0'=>_UDDEADM_PUBDEF0), !$config->pubfrontend, _UDDEADM_PUBFRONTENDDEF_HEAD, _UDDEADM_PUBFRONTENDDEF_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['pubmodeshowallusers'])): echo UddeimConfigForm::renderRow($settingsForm, 'pubmodeshowallusers', '', !$config->pubfrontend); else: ?><?php uddeIMadmSelect($config->pubmodeshowallusers, 'config_pubmodeshowallusers', Array('2'=>_UDDEADM_MODESHOWALLUSERS_2, '1'=>_UDDEADM_MODESHOWALLUSERS_1, '0'=>_UDDEADM_MODESHOWALLUSERS_0), !$config->pubfrontend, _UDDEADM_PUBMODESHOWALLUSERS_HEAD, _UDDEADM_PUBMODESHOWALLUSERS_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['pubrealnames'])): echo UddeimConfigForm::renderRow($settingsForm, 'pubrealnames', '', !$config->pubfrontend); else: ?><?php uddeIMadmSelect($config->pubrealnames, 'config_pubrealnames', Array('1'=>_UDDEADM_REALNAMES, '0'=>_UDDEADM_USERNAMES), !$config->pubfrontend, _UDDEADM_PUBNAMESTEXT, _UDDEADM_PUBNAMESDESC); ?><?php endif; ?>
+			<?php if (isset($labels['pubhideallusers'])): echo UddeimConfigForm::renderRow($settingsForm, 'pubhideallusers', '', !$config->pubfrontend); else: ?><?php uddeIMadmSelect($config->pubhideallusers, 'config_pubhideallusers', Array('3'=>_UDDEADM_HIDEALLUSERS_3, '2'=>_UDDEADM_HIDEALLUSERS_2, '1'=>_UDDEADM_HIDEALLUSERS_1, '0'=>_UDDEADM_HIDEALLUSERS_0), !$config->pubfrontend, _UDDEADM_PUBHIDEALLUSERS_HEAD, _UDDEADM_PUBHIDEALLUSERS_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['pubhideusers'])): echo UddeimConfigForm::renderRow($settingsForm, 'pubhideusers', 'ID', !$config->pubfrontend); else: ?><?php uddeIMadmText($config->pubhideusers, 10, 'config_pubhideusers', !$config->pubfrontend, _UDDEADM_PUBHIDEUSERS_HEAD, _UDDEADM_PUBHIDEUSERS_EXP, 'ID'); ?><?php endif; ?>
+			<?php if (isset($labels['pubemail'])): echo UddeimConfigForm::renderRow($settingsForm, 'pubemail', '', !$config->pubemail); else: ?><?php uddeIMadmYesNo($config->pubemail, 'config_pubemail', !$config->pubemail, _UDDEADM_PUBEMAIL_HEAD, _UDDEADM_PUBEMAIL_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['pubreplies'])): echo UddeimConfigForm::renderRow($settingsForm, 'pubreplies', '', !$config->pubfrontend); else: ?><?php uddeIMadmYesNo($config->pubreplies, 'config_pubreplies', !$config->pubfrontend, _UDDEADM_PUBREPLYS_HEAD, _UDDEADM_PUBREPLYS_EXP); ?><?php endif; ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'modpubusers', '', !$config->pubfrontend); ?>
 
-			<?php uddeIMadmYesNo($config->pubuseautocomplete, 'config_pubuseautocomplete', !$config->pubfrontend, _UDDEADM_USEAUTOCOMPLETE_HEAD, _UDDEADM_USEAUTOCOMPLETE_EXP, $adminstyle); ?>
-			<?php uddeIMadmYesNo($config->pubsearchinstring, 'config_pubsearchinstring', !$config->pubuseautocomplete, _UDDEADM_SEARCHINSTRING_HEAD, _UDDEADM_SEARCHINSTRING_EXP); ?>
+			<?php if (isset($labels['pubuseautocomplete'])): echo UddeimConfigForm::renderRow($settingsForm, 'pubuseautocomplete', '', !$config->pubfrontend); else: ?><?php uddeIMadmYesNo($config->pubuseautocomplete, 'config_pubuseautocomplete', !$config->pubfrontend, _UDDEADM_USEAUTOCOMPLETE_HEAD, _UDDEADM_USEAUTOCOMPLETE_EXP, $adminstyle); ?><?php endif; ?>
+			<?php if (isset($labels['pubsearchinstring'])): echo UddeimConfigForm::renderRow($settingsForm, 'pubsearchinstring', '', !$config->pubuseautocomplete); else: ?><?php uddeIMadmYesNo($config->pubsearchinstring, 'config_pubsearchinstring', !$config->pubuseautocomplete, _UDDEADM_SEARCHINSTRING_HEAD, _UDDEADM_SEARCHINSTRING_EXP); ?><?php endif; ?>
 		</table>
 <?php	
 		echo HTMLHelper::_('uitab.endTab');
@@ -1963,61 +2270,59 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			<?php 
 				$temp  = _UDDEADM_ADMINIGNITIONONLY_EXP."<br />";
 				$temp .= "<a href=".uddeIMredirectIndex()."?option=com_uddeim&task=maintenanceprune>"._UDDEADM_MAINTENANCE_PRUNE."</a>";
-				uddeIMadmSelect($config->adminignitiononly, 'config_adminignitiononly', Array('1'=>_UDDEADM_ADMINIGNITIONONLY_YES, '0'=>_UDDEADM_ADMINIGNITIONONLY_NO, '2'=>_UDDEADM_ADMINIGNITIONONLY_MANUALLY), false, _UDDEADM_ADMINIGNITIONONLY_HEAD, $temp);
+				$settingsForm->setFieldAttribute('config_adminignitiononly', 'description', $temp);
+                echo UddeimConfigForm::renderRow($settingsForm, 'adminignitiononly', '', false);
 			?>
 
-			<?php uddeIMadmSelect($config->allowsysgm, 'config_allowsysgm', Array('2'=>_UDDEADM_ALLOWTOALL2_2, '1'=>_UDDEADM_ALLOWTOALL2_1, '0'=>_UDDEADM_ALLOWTOALL2_0), false, _UDDEADM_ALLOWTOALL2_HEAD, _UDDEADM_ALLOWTOALL2_EXP); ?>
-            <?php uddeIMadmYesNo($config->showgroups, 'config_showgroups', !$config->allowsysgm, _UDDEADM_SHOWGROUPS_HEAD, _UDDEADM_SHOWGROUPS_EXP); ?>
-            <?php uddeIMadmText($config->groupsadmin, 20, 'config_groupsadmin', false, _UDDEADM_GROUPSADMIN_HEAD, _UDDEADM_GROUPSADMIN_EXP); ?>
-			<?php uddeIMadmText($config->groupsspecial, 20, 'config_groupsspecial', false, _UDDEADM_GROUPSSPECIAL_HEAD, _UDDEADM_GROUPSSPECIAL_EXP); ?>
+			<?php if (isset($labels['allowsysgm'])): echo UddeimConfigForm::renderRow($settingsForm, 'allowsysgm', '', false); else: ?><?php uddeIMadmSelect($config->allowsysgm, 'config_allowsysgm', Array('2'=>_UDDEADM_ALLOWTOALL2_2, '1'=>_UDDEADM_ALLOWTOALL2_1, '0'=>_UDDEADM_ALLOWTOALL2_0), false, _UDDEADM_ALLOWTOALL2_HEAD, _UDDEADM_ALLOWTOALL2_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['showgroups'])): echo UddeimConfigForm::renderRow($settingsForm, 'showgroups', '', !$config->allowsysgm); else: ?><?php uddeIMadmYesNo($config->showgroups, 'config_showgroups', !$config->allowsysgm, _UDDEADM_SHOWGROUPS_HEAD, _UDDEADM_SHOWGROUPS_EXP); ?><?php endif; ?>
+            <?php echo UddeimConfigForm::renderRow($settingsForm, 'groupsadmin'); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'groupsspecial'); ?>
 
-			<?php uddeIMadmSelect($config->mailsystem, 'config_mailsystem', Array('1'=>_UDDEADM_MAILSYSTEM_MOSMAIL, '0'=>_UDDEADM_MAILSYSTEM_PHPMAIL, '4'=>'php mail - force \r\n [header]', '2'=>'php mail [debug on Error]', '3'=>'php mail Info [debug All]'), false, _UDDEADM_MAILSYSTEM_HEAD, _UDDEADM_MAILSYSTEM_EXP); ?>
-			<?php uddeIMadmText($config->sysm_username, 20, 'config_sysm_username', false, _UDDEADM_SYSM_USERNAME_HEAD, _UDDEADM_SYSM_USERNAME_EXP); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'mailsystem'); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'sysm_username'); ?>
 
-            <?php uddeIMadmYesNo($config->allowurltext, 'config_allowurltext', false, _UDDEADM_ALLOWURLTEXT_HEAD, _UDDEADM_ALLOWURLTEXT_EXP); ?>
+            <?php if (isset($labels['allowurltext'])): echo UddeimConfigForm::renderRow($settingsForm, 'allowurltext'); else: ?><?php uddeIMadmYesNo($config->allowurltext, 'config_allowurltext', false, _UDDEADM_ALLOWURLTEXT_HEAD, _UDDEADM_ALLOWURLTEXT_EXP); ?><?php endif; ?>
 
-            <?php uddeIMadmSelect($config->usecaptcha, 'config_usecaptcha', Array('4'=>_UDDEADM_CAPTCHAF4, '3'=>_UDDEADM_CAPTCHAF3, '2'=>_UDDEADM_CAPTCHAF2, '1'=>_UDDEADM_CAPTCHAF1, '0'=>_UDDEADM_CAPTCHAF0), false, _UDDEADM_USECAPTCHA_HEAD, _UDDEADM_USECAPTCHA_EXP, $adminstyle); ?>
-			<?php uddeIMadmText($config->captchalen, 4, 'config_captchalen', !$config->usecaptcha, _UDDEADM_CAPTCHALEN_HEAD, _UDDEADM_CAPTCHALEN_EXP); ?>
-			<?php uddeIMadmSelect($config->captchatype, 'config_captchatype', Array('0'=>_UDDEADM_CAPTCHA_INTERNAL, '1'=>_UDDEADM_CAPTCHA_NUM, '2'=>_UDDEADM_CAPTCHA_RECAPTCHA2), !$config->usecaptcha, _UDDEADM_CAPTCHATYPE_HEAD, _UDDEADM_CAPTCHATYPE_EXP); ?>
-			<?php uddeIMadmText($config->recaptchapub, 40, 'config_recaptchapub', !$config->usecaptcha, _UDDEADM_RECAPTCHAPUB_HEAD, _UDDEADM_RECAPTCHAPUB_EXP); ?>
-			<?php uddeIMadmText($config->recaptchaprv, 40, 'config_recaptchaprv', !$config->usecaptcha, _UDDEADM_RECAPTCHAPRV_HEAD, _UDDEADM_RECAPTCHAPRV_EXP); ?>
-			<?php uddeIMadmYesNo($config->csrfprotection, 'config_csrfprotection', false, _UDDEADM_CSRFPROTECTION_HEAD, _UDDEADM_CSRFPROTECTION_EXP); ?>
+            <?php if (isset($labels['usecaptcha'])): echo UddeimConfigForm::renderRow($settingsForm, 'usecaptcha', '', false); else: ?><?php uddeIMadmSelect($config->usecaptcha, 'config_usecaptcha', Array('4'=>_UDDEADM_CAPTCHAF4, '3'=>_UDDEADM_CAPTCHAF3, '2'=>_UDDEADM_CAPTCHAF2, '1'=>_UDDEADM_CAPTCHAF1, '0'=>_UDDEADM_CAPTCHAF0), false, _UDDEADM_USECAPTCHA_HEAD, _UDDEADM_USECAPTCHA_EXP, $adminstyle); ?><?php endif; ?>
+			<?php if (isset($labels['captchalen'])): echo UddeimConfigForm::renderRow($settingsForm, 'captchalen', '', !$config->usecaptcha); else: ?><?php uddeIMadmText($config->captchalen, 4, 'config_captchalen', !$config->usecaptcha, _UDDEADM_CAPTCHALEN_HEAD, _UDDEADM_CAPTCHALEN_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['captchatype'])): echo UddeimConfigForm::renderRow($settingsForm, 'captchatype', '', !$config->usecaptcha); else: ?><?php uddeIMadmSelect($config->captchatype, 'config_captchatype', Array('0'=>_UDDEADM_CAPTCHA_INTERNAL, '1'=>_UDDEADM_CAPTCHA_NUM, '2'=>_UDDEADM_CAPTCHA_RECAPTCHA2), !$config->usecaptcha, _UDDEADM_CAPTCHATYPE_HEAD, _UDDEADM_CAPTCHATYPE_EXP); ?><?php endif; ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'recaptchapub', '', !$config->usecaptcha); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'recaptchaprv', '', !$config->usecaptcha); ?>
+			<?php if (isset($labels['csrfprotection'])): echo UddeimConfigForm::renderRow($settingsForm, 'csrfprotection'); else: ?><?php uddeIMadmYesNo($config->csrfprotection, 'config_csrfprotection', false, _UDDEADM_CSRFPROTECTION_HEAD, _UDDEADM_CSRFPROTECTION_EXP); ?><?php endif; ?>
 
-			<?php uddeIMadmText($config->timedelay, 4, 'config_timedelay', false, _UDDEADM_TIMEDELAY_HEAD, _UDDEADM_TIMEDELAY_EXP, _UDDEADM_SECONDS, $adminstyle); ?>
-			<?php uddeIMadmText($config->waitdays, 4, 'config_waitdays', false, _UDDEADM_WAITDAYS_HEAD, _UDDEADM_WAITDAYS_EXP, _UDDEADM_DAYS); ?>
+			<?php if (isset($labels['timedelay'])): echo UddeimConfigForm::renderRow($settingsForm, 'timedelay', _UDDEADM_SECONDS, false); else: ?><?php uddeIMadmText($config->timedelay, 4, 'config_timedelay', false, _UDDEADM_TIMEDELAY_HEAD, _UDDEADM_TIMEDELAY_EXP, _UDDEADM_SECONDS, $adminstyle); ?><?php endif; ?>
+			<?php if (isset($labels['waitdays'])): echo UddeimConfigForm::renderRow($settingsForm, 'waitdays', _UDDEADM_DAYS); else: ?><?php uddeIMadmText($config->waitdays, 4, 'config_waitdays', false, _UDDEADM_WAITDAYS_HEAD, _UDDEADM_WAITDAYS_EXP, _UDDEADM_DAYS); ?><?php endif; ?>
 
-			<?php uddeIMadmText($config->charset, 10, 'config_charset', false, _UDDEADM_CHARSET_HEAD, _UDDEADM_CHARSET_EXP, '', $adminstyle); ?>
-			<?php uddeIMadmText($config->mailcharset, 10, 'config_mailcharset', false, _UDDEADM_MAILCHARSET_HEAD, _UDDEADM_MAILCHARSET_EXP); ?>
-			<?php uddeIMadmYesNo($config->encodeheader, 'config_encodeheader', false, _UDDEADM_ENCODEHEADER_HEAD, _UDDEADM_ENCODEHEADER_EXP); ?>
-			<?php uddeIMadmSelect($config->languagecharset, 'config_languagecharset', Array('1'=>_UDDEADM_LANGUAGECHARSET_UTF8, '0'=>_UDDEADM_LANGUAGECHARSET_DEFAULT), false, _UDDEADM_LANGUAGECHARSET_HEAD, _UDDEADM_LANGUAGECHARSET_EXP); ?>
+			<?php if (isset($labels['charset'])): echo UddeimConfigForm::renderRow($settingsForm, 'charset', '', false); else: ?><?php uddeIMadmText($config->charset, 10, 'config_charset', false, _UDDEADM_CHARSET_HEAD, _UDDEADM_CHARSET_EXP, '', $adminstyle); ?><?php endif; ?>
+			<?php if (isset($labels['mailcharset'])): echo UddeimConfigForm::renderRow($settingsForm, 'mailcharset', '', false); else: ?><?php uddeIMadmText($config->mailcharset, 10, 'config_mailcharset', false, _UDDEADM_MAILCHARSET_HEAD, _UDDEADM_MAILCHARSET_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['encodeheader'])): echo UddeimConfigForm::renderRow($settingsForm, 'encodeheader'); else: ?><?php uddeIMadmYesNo($config->encodeheader, 'config_encodeheader', false, _UDDEADM_ENCODEHEADER_HEAD, _UDDEADM_ENCODEHEADER_EXP); ?><?php endif; ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'languagecharset', '', false); ?>
 
-			<?php uddeIMadmSelect($config->autocompleter, 'config_autocompleter', Array('1'=>_UDDEADM_AUTOCOMPLETER_1, '2'=>_UDDEADM_AUTOCOMPLETER_2), false, _UDDEADM_AUTOCOMPLETER_HEAD, _UDDEADM_AUTOCOMPLETER_EXP, $adminstyle); ?>
-            <?php uddeIMadmSelect($config->autocompletestart, 'config_autocompletestart', Array('1'=>1, '2'=>2, '3'=>3), false, _UDDEADM_AUTOCOMPLETESTART_HEAD, _UDDEADM_AUTOCOMPLETESTART_EXP); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'autocompleter'); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'autocompletestart'); ?>
 
 			<?php
 				$temp  = _UDDEADM_OVERWRITEITEMID_EXP." ";
 				$found = uddeIMgetItemidComponent("com_uddeim", $config);
 //
 				$temp .= _UDDEADM_OVERWRITEITEMID_CURRENT.$found;
-				uddeIMadmYesNo($config->overwriteitemid, 'config_overwriteitemid', false, _UDDEADM_OVERWRITEITEMID_HEAD, $temp, $adminstyle);
+				if (isset($labels['overwriteitemid'])) {
+                    $settingsForm->setFieldAttribute('config_overwriteitemid', 'description', $temp);
+                    echo UddeimConfigForm::renderRow($settingsForm, 'overwriteitemid');
+                } else { uddeIMadmYesNo($config->overwriteitemid, 'config_overwriteitemid', false, _UDDEADM_OVERWRITEITEMID_HEAD, $temp, $adminstyle); }
 			?>
-			<?php uddeIMadmText($config->useitemid, 3, 'config_useitemid', !$config->overwriteitemid, _UDDEADM_USEITEMID_HEAD, _UDDEADM_USEITEMID_EXP,'ID uddeIM'); ?>
+			<?php if (isset($labels['useitemid'])): echo UddeimConfigForm::renderRow($settingsForm, 'useitemid', 'ID uddeIM', !$config->overwriteitemid); else: ?><?php uddeIMadmText($config->useitemid, 3, 'config_useitemid', !$config->overwriteitemid, _UDDEADM_USEITEMID_HEAD, _UDDEADM_USEITEMID_EXP,'ID uddeIM'); ?><?php endif; ?>
 
 			<?php
-				$arss = Array();
-				if ($plugin_rss) {
-					$arss['2'] = _UDDEADM_ADMINSONLY;
-					$arss['1'] = _UDDEADM_YES;
-				}
-				$arss['0'] = _UDDEADM_NO;
-				uddeIMadmSelect($config->enablerss, 'config_enablerss', $arss, false, _UDDEADM_ENABLERSS_HEAD, _UDDEADM_ENABLERSS_EXP.uddeIMnoPremium(!$plugin_rss), $adminstyle);
+				echo UddeimConfigForm::renderRow($settingsForm, 'enablerss', '', false, true);
 			?>
-			<?php uddeIMadmYesNo($config->showigoogle, 'config_showigoogle', !$config->enablerss, _UDDEADM_SHOWIGOOGLE_HEAD, _UDDEADM_SHOWIGOOGLE_EXP); ?>
-			<?php uddeIMadmText($config->rsslimit, 4, 'config_rsslimit', !$config->enablerss, _UDDEADM_RSSLIMIT_HEAD, _UDDEADM_RSSLIMIT_EXP); ?>
+			<?php if (isset($labels['showigoogle'])): echo UddeimConfigForm::renderRow($settingsForm, 'showigoogle', '', !$config->enablerss); else: ?><?php uddeIMadmYesNo($config->showigoogle, 'config_showigoogle', !$config->enablerss, _UDDEADM_SHOWIGOOGLE_HEAD, _UDDEADM_SHOWIGOOGLE_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['rsslimit'])): echo UddeimConfigForm::renderRow($settingsForm, 'rsslimit', '', !$config->enablerss); else: ?><?php uddeIMadmText($config->rsslimit, 4, 'config_rsslimit', !$config->enablerss, _UDDEADM_RSSLIMIT_HEAD, _UDDEADM_RSSLIMIT_EXP); ?><?php endif; ?>
 
-			<?php uddeIMadmYesNo($config->enableattachment, 'config_enableattachment', false, _UDDEADM_ENABLEATTACHMENT_HEAD, _UDDEADM_ENABLEATTACHMENT_EXP.uddeIMnoPremium(!$plugin_attachment), $adminstyle); ?>
-			<?php uddeIMadmYesNo($config->unprotectdownloads, 'config_unprotectdownloads', false, _UDDEADM_UNPROTECTATTACHMENT_HEAD, _UDDEADM_UNPROTECTATTACHMENT_EXP); ?>
-			<?php uddeIMadmYesNo($config->showlistattachment, 'config_showlistattachment', !$config->enableattachment, _UDDEADM_SHOWLISTATTACHMENT_HEAD, _UDDEADM_SHOWLISTATTACHMENT_EXP); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'enableattachment', '', false, true); ?>
+			<?php if (isset($labels['unprotectdownloads'])): echo UddeimConfigForm::renderRow($settingsForm, 'unprotectdownloads'); else: ?><?php uddeIMadmYesNo($config->unprotectdownloads, 'config_unprotectdownloads', false, _UDDEADM_UNPROTECTATTACHMENT_HEAD, _UDDEADM_UNPROTECTATTACHMENT_EXP); ?><?php endif; ?>
+			<?php if (isset($labels['showlistattachment'])): echo UddeimConfigForm::renderRow($settingsForm, 'showlistattachment', '', !$config->enableattachment); else: ?><?php uddeIMadmYesNo($config->showlistattachment, 'config_showlistattachment', !$config->enableattachment, _UDDEADM_SHOWLISTATTACHMENT_HEAD, _UDDEADM_SHOWLISTATTACHMENT_EXP); ?><?php endif; ?>
 <?php
 			if ($plugin_attachment) echo '<input type="hidden" name="config_attachmentgroups_present" value="1" />';
 			$xxx = explode(",", $config->attachmentgroups);
@@ -2065,26 +2370,27 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 <?php				echo uddeIMprintCond(!$config->enableattachment, _UDDEADM_ATTACHMENTGROUPS_EXP, "gray", false); ?>
 				</td>
 			</tr>										
-			<?php uddeIMadmText($config->maxsizeattachment, 10, 'config_maxsizeattachment', !$config->enableattachment, _UDDEADM_MAXSIZEATTACHMENT_HEAD, _UDDEADM_MAXSIZEATTACHMENT_EXP,'bytes'); ?>
-			<?php uddeIMadmText($config->allowedextensions, 40, 'config_allowedextensions', !$config->enableattachment, _UDDEADM_ALLOWEDEXTENSIONS_HEAD, _UDDEADM_ALLOWEDEXTENSIONS_EXP); ?>
+			<?php if (isset($labels['maxsizeattachment'])): echo UddeimConfigForm::renderRow($settingsForm, 'maxsizeattachment', 'bytes', !$config->enableattachment); else: ?><?php uddeIMadmText($config->maxsizeattachment, 10, 'config_maxsizeattachment', !$config->enableattachment, _UDDEADM_MAXSIZEATTACHMENT_HEAD, _UDDEADM_MAXSIZEATTACHMENT_EXP,'bytes'); ?><?php endif; ?>
+			<?php if (isset($labels['allowedextensions'])): echo UddeimConfigForm::renderRow($settingsForm, 'allowedextensions', '', !$config->enableattachment); else: ?><?php uddeIMadmText($config->allowedextensions, 40, 'config_allowedextensions', !$config->enableattachment, _UDDEADM_ALLOWEDEXTENSIONS_HEAD, _UDDEADM_ALLOWEDEXTENSIONS_EXP); ?><?php endif; ?>
 			<?php 
 				$amatt = Array();
 				$amatt['3'] = "3";
 				$amatt['2'] = "2";
 				$amatt['1'] = "1";
-				uddeIMadmSelect($config->maxattachments, 'config_maxattachments', $amatt, !$config->enableattachment, _UDDEADM_MAXATTACHMENTS_HEAD, _UDDEADM_MAXATTACHMENTS_EXP.uddeIMnoPremium(!$plugin_attachment));
+				if (isset($labels['maxattachments'])) { echo UddeimConfigForm::renderRow($settingsForm, 'maxattachments', '', !$config->enableattachment); } else { uddeIMadmSelect($config->maxattachments, 'config_maxattachments', $amatt, !$config->enableattachment, _UDDEADM_MAXATTACHMENTS_HEAD, _UDDEADM_MAXATTACHMENTS_EXP.uddeIMnoPremium(!$plugin_attachment)); }
 			?>
 			<?php 
 				$temp  = _UDDEADM_FILEADMINIGNITIONONLY_EXP."<br />";
 				$temp .= "<a href=".uddeIMredirectIndex()."?option=com_uddeim&task=filemaintenanceprune>"._UDDEADM_FILEMAINTENANCE_PRUNE."</a>";
-				uddeIMadmSelect($config->fileadminignitiononly, 'config_fileadminignitiononly', Array('1'=>_UDDEADM_FILEADMINIGNITIONONLY_YES, '0'=>_UDDEADM_FILEADMINIGNITIONONLY_NO, '2'=>_UDDEADM_FILEADMINIGNITIONONLY_MANUALLY), !$config->enableattachment, _UDDEADM_FILEADMINIGNITIONONLY_HEAD, $temp);
+				$settingsForm->setFieldAttribute('config_fileadminignitiononly', 'description', $temp);
+                echo UddeimConfigForm::renderRow($settingsForm, 'fileadminignitiononly', '', !$config->enableattachment);
 			?>
 
-			<?php uddeIMadmYesNo($config->modnewusers, 'config_modnewusers', !$plugin_mcp, _UDDEADM_MODNEWUSERS_HEAD, _UDDEADM_MODNEWUSERS_EXP.uddeIMnoPremium(!$plugin_mcp), $adminstyle); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'modnewusers', '', !$plugin_mcp, true); ?>
 
-			<?php uddeIMadmYesNo($config->enablepostbox, 'config_enablepostbox', !$plugin_postbox, _UDDEADM_POSTBOX_HEAD, _UDDEADM_POSTBOX_EXP.uddeIMnoPremium(!$plugin_postbox), $adminstyle); ?>
-			<?php uddeIMadmSelect($config->postboxfull, 'config_postboxfull', Array('2'=>_UDDEADM_POSTBOXFULL_2, '1'=>_UDDEADM_POSTBOXFULL_1, '0'=>_UDDEADM_POSTBOXFULL_0), !$config->enablepostbox, _UDDEADM_POSTBOXFULL_HEAD, _UDDEADM_POSTBOXFULL_EXP); ?>
-			<?php uddeIMadmYesNo($config->postboxavatars, 'config_postboxavatars', !$config->enablepostbox, _UDDEADM_POSTBOXAVATARS_HEAD, _UDDEADM_POSTBOXAVATARS_EXP); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'enablepostbox', '', !$plugin_postbox, true); ?>
+			<?php echo UddeimConfigForm::renderRow($settingsForm, 'postboxfull', '', !$config->enablepostbox); ?>
+			<?php if (isset($labels['postboxavatars'])): echo UddeimConfigForm::renderRow($settingsForm, 'postboxavatars', '', !$config->enablepostbox); else: ?><?php uddeIMadmYesNo($config->postboxavatars, 'config_postboxavatars', !$config->enablepostbox, _UDDEADM_POSTBOXAVATARS_HEAD, _UDDEADM_POSTBOXAVATARS_EXP); ?><?php endif; ?>
 		</table>
 <?php	
 	echo HTMLHelper::_('uitab.endTab');	
@@ -2237,34 +2543,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 <?php
 		}
 ?>
-<?php
-                require_once __DIR__.'/DatabaseConfigMaintenance.php';
-                $maintenance = new DatabaseConfigMaintenance(uddeIMgetDatabase(), new DatabaseConfigReader(uddeIMgetDatabase(), $config));
-                $snapshots = $maintenance->listing();
-                ?>
-                <tr align="center" valign="middle">
-                    <td align="left" valign="top"><strong><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_BACKUPS'), ENT_QUOTES, 'UTF-8'); ?></strong></td>
-                    <td align="left" valign="top">
-                        <div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
-                            <label for="backup_description" class="visually-hidden"><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_DESCRIPTION'), ENT_QUOTES, 'UTF-8'); ?></label>
-                            <input class="form-control" style="max-width:22rem" id="backup_description" name="backup_description" maxlength="255" placeholder="<?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_DESCRIPTION'), ENT_QUOTES, 'UTF-8'); ?>" />
-                            <button type="submit" formnovalidate name="backup_action" value="backup" class="btn btn-sm btn-success"><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_BACKUP'), ENT_QUOTES, 'UTF-8'); ?></button>
-                        </div>
-                        <div class="d-flex flex-wrap gap-2 align-items-center">
-                            <label for="backup_id" class="visually-hidden"><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_SELECT_BACKUP'), ENT_QUOTES, 'UTF-8'); ?></label>
-                            <select class="form-select" style="width:15rem;max-width:100%" id="backup_id" name="backup_id">
-                                <option value=""><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_SELECT_BACKUP'), ENT_QUOTES, 'UTF-8'); ?></option>
-                                <?php foreach ($snapshots as $snapshot) { ?>
-                                <option value="<?php echo (int)$snapshot['id']; ?>"><?php echo htmlspecialchars($snapshot['created_at'].' — '.$snapshot['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></option>
-                                <?php } ?>
-                            </select>
-                            <button type="submit" formnovalidate name="backup_action" value="restore" class="btn btn-sm btn-outline-secondary"><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_RESTORE'), ENT_QUOTES, 'UTF-8'); ?></button>
-                            <button type="submit" formnovalidate name="backup_action" value="delete" class="btn btn-sm btn-outline-danger"><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_DELETE'), ENT_QUOTES, 'UTF-8'); ?></button>
-                        </div>
-                        <label class="mt-2"><input type="checkbox" name="backup_confirm" value="1" /> <?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_CONFIRM'), ENT_QUOTES, 'UTF-8'); ?></label>
-                    </td>
-                    <td align="left" valign="top" width="40%"><?php echo htmlspecialchars(Text::_('COM_UDDEIM_CONFIG_BACKUP_HELP'), ENT_QUOTES, 'UTF-8'); ?></td>
-                </tr>
+
 			<tr align="center" valign="middle">
 				<td align="left" valign="top">
 					<strong><?php echo _UDDEADM_VERSIONCHECK_HEAD; ?></strong>
@@ -2305,7 +2584,7 @@ function uddeIMshowSettings($option, $task, $usedlanguage, $pathtoadmin, $pathto
 			<tr align="center" valign="middle">
 				<td align="left" valign="top">
 					<h2>uddeIM</h2>
-					<?php echo "<p><span style='color: red;'>".($versionstring ?? 'uddeIM 5.3')." - config ".($configversion ?? '2.8')."</span></p>\n"; ?>
+					<?php echo "<p><span style='color: red;'>".($versionstring ?? 'uddeIM')." - config ".($configversion ?? UddeimConfigDefaults::CONFIG_VERSION)."</span></p>\n"; ?>
 
 					<p><b>uddeIM (Instant Messsages)</b><br />
 					PMS component for Joomla 5+<br />

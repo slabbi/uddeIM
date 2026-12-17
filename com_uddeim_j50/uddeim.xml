@@ -8,7 +8,7 @@
     <authorEmail>ssl@gmx.de</authorEmail>
     <authorUrl>https://github.com/slabbi/uddeIM</authorUrl>
     <version>5.6.3</version>
-    <description>uddeIM Instant Messages for Joomla_5</description>
+    <description>uddeIM Instant Messages for Joomla 5 and 6</description>
 	<files folder="site">
 		<folder>views</folder>
 		<folder>js</folder>
@@ -92,6 +92,8 @@
 			<filename>DatabaseConfigMaintenance.php</filename>
 			<filename>DatabaseConfigReader.php</filename>
 			<filename>DatabaseConfigWriter.php</filename>
+            <filename>ConfigForm.php</filename>
+            <folder>forms</folder>
 			<filename>config.xml</filename>
 			<filename>index.html</filename>
 			<filename>toolbar.uddeim.php</filename>
