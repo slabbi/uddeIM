@@ -32,7 +32,8 @@ function uddeIMinitGetPicLink($config) {
 		case 5:	
 		case 9:	
 		case 11:
-		case 12:	$id = uddeIMgetItemidComponent("com_kunena", $config);			// KUNENA, KUNENA 1.6+, 2.0, 3.0
+		case 12:
+		case 16:	$id = uddeIMgetItemidComponent("com_kunena", $config);			// KUNENA, KUNENA 1.6+, 2.0, 3.0
 					break;
 		case 6:		$id = uddeIMgetItemidComponent("com_community", $config);		// JOMSOCIAL
 					break;
@@ -67,6 +68,28 @@ function uddeIMgetPicLink($ofanid, $ofaname, $config) {	// PICTURE + LINK
 	return $gimmeback;
 }
 
+
+// Kunena 6+ uses namespaced classes; keep the older providers unchanged.
+function uddeIMgetKunena6User($userid) {
+	if ((int)$userid <= 0 || !uddeIMgetUserExists((int)$userid)
+		|| !\Joomla\CMS\Component\ComponentHelper::isEnabled('com_kunena')
+		|| !class_exists(\Kunena\Forum\Libraries\Forum\KunenaForum::class)
+		|| !class_exists(\Kunena\Forum\Libraries\User\KunenaUserHelper::class)) {
+		return null;
+	}
+	if (!\Kunena\Forum\Libraries\Forum\KunenaForum::installed()) {
+		return null;
+	}
+	static $ready = false;
+	if (!$ready) {
+		if (method_exists(\Kunena\Forum\Libraries\Forum\KunenaForum::class, 'loadApi')) {
+			\Kunena\Forum\Libraries\Forum\KunenaForum::loadApi();
+		}
+		\Kunena\Forum\Libraries\Forum\KunenaForum::setup();
+		$ready = true;
+	}
+	return \Kunena\Forum\Libraries\User\KunenaUserHelper::get((int)$userid);
+}
 
 function uddeIMgetLinkOnly($ofanid, $ofaname, $config) {	// LINK only
 	$database = uddeIMgetDatabase();
@@ -110,6 +133,12 @@ function uddeIMgetLinkOnly($ofanid, $ofaname, $config) {	// LINK only
 		$gimmeback = "<a href='".uddeIMsefRelToAbs("index.php?option=com_kunena&func=profile&userid=".(int)$ofanid.$itemid)."'>".$ofaname."</a>";
 	} elseif ($config->showcblink==12) {	// KUNENA 3.0
 		$gimmeback = "<a href='".uddeIMsefRelToAbs("index.php?option=com_kunena&func=profile&userid=".(int)$ofanid.$itemid)."'>".$ofaname."</a>";
+	} elseif ($config->showcblink==16) {	// KUNENA 6.0+
+		$gimmeback = $ofaname;
+		$user = uddeIMgetKunena6User($ofanid);
+		if ($user && ($url = $user->getURL(false))) {
+			$gimmeback = '<a href="'.htmlspecialchars($url, ENT_QUOTES, 'UTF-8').'">'.$ofaname.'</a>';
+		}
 	} elseif ($config->showcblink==13) {	// CB 2.0
 
 		global $_PLUGINS;
@@ -491,6 +520,16 @@ function uddeIMgetPicOnly($ofanid, $config, $noanchor=false) {		// PIC only
 				$gimmeback = uddeIMgetLinkOnly($ofanid, $imgurl, $config);
 
 		} 
+	} elseif ($config->showcbpic==16) {	// KUNENA 6.0+
+		$user = uddeIMgetKunena6User($ofanid);
+		if ($user) {
+			$width = max(1, (int)($config->avatarw ?: 80));
+			$height = max(1, (int)($config->avatarh ?: $width));
+			$imgurl = $user->getAvatarImage('uddeim-tn', $width, $height);
+			if ($imgurl) {
+				$gimmeback = $noanchor ? $imgurl : uddeIMgetLinkOnly($ofanid, $imgurl, $config);
+			}
+		}
 	} elseif ($config->showcbpic==13) {	// CB 2.0
 
 		global $_PLUGINS;
