@@ -1,14 +1,27 @@
 <?php
 // uddeIM - GNU/GPLv3, see LICENSES folder.
-// Moved unchanged from the former "Import" tab of the global settings.
+// Moved from the former "Import" tab of the global settings.
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
+use Uddeim\Component\Uddeim\Administrator\Model\ImportModel;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Import\HtmlView $this */
 $config = $this->config;
-$database = $this->database;
+
+// An import adds messages: POST with a token and a confirmation, never a plain link.
+$import = function (int $source, int $batch, string $label, string $class): string {
+    return '<form action="' . Route::_('index.php?option=com_uddeim') . '" method="post" class="d-inline"'
+        . ' onsubmit="return confirm(' . $this->escape(json_encode(Text::_('COM_UDDEIM_IMPORT_CONFIRM'))) . ');">'
+        . '<input type="hidden" name="task" value="import.import">'
+        . '<input type="hidden" name="source" value="' . $source . '">'
+        . '<input type="hidden" name="batch" value="' . $batch . '">'
+        . HTMLHelper::_('form.token')
+        . '<button type="submit" class="btn btn-sm ' . $class . '">' . $label . '</button></form>';
+};
 ?>
 		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
 			<tr align="center" valign="middle">
@@ -20,41 +33,18 @@ $database = $this->database;
 			<tr align="center" valign="middle">				
 				<td align="left" valign="top">
 <?php
-					$pmsfounds = uddeIMcheckPMStype();
+					$pmsfounds = array_keys($this->sources);
 
 					echo "<p>"._UDDEADM_PMSFOUND."</p>";
 					echo "<p>";
-					foreach ($pmsfounds as $pmsfound) {
-						$importlink = "<a href=".uddeIMredirectIndex()."?option=com_uddeim&task=importpms&act=".(int)$pmsfound.">"._UDDEADM_IMPORT_CAPS."</a>";
-						echo $importlink.": ".uddeIMnamePMS($pmsfound)." (";
-						switch($pmsfound) {
-							case  1: $sql = "SELECT count(id) FROM `#__pms`"; break;
-							case  2: $sql = "SELECT count(id) FROM `#__pms`"; break;
-							case  3: $sql = "SELECT count(id) FROM `#__jim`"; break;
-							case  4: $sql = "SELECT count(id) FROM `#__abim_data`"; break;
-							case  5: $sql = "SELECT count(*) FROM `#__jam` AS m LEFT JOIN `#__jam_receivers` AS r ON r.mid=m.id WHERE draft=0"; break;
-							case  6: $sql = "SELECT count(id) FROM `#__mypms`"; break;
-							case  7: $sql = "SELECT count(m.id) FROM `#__missus` AS m JOIN `#__missus_receipt` AS r WHERE m.id = r.id AND m.is_draft=0"; break;
-							case  8: $sql = "SELECT count(id) FROM `#__primezilla_inbox`"; break;
-							case  9: $sql = "SELECT count(id) FROM `#__pms`"; break;
-							case 10: $sql = "SELECT count(id) FROM `#__mypms`"; break;
-							case 11: $sql = "SELECT count(id) FROM `#__jim`"; break;
-							case 12: $sql = "SELECT count(id) FROM `#__pms`"; break;
-							case 13: $sql = "SELECT count(*) FROM `#__community_msg_recepient`"; break;
-							case 14: $sql = "SELECT count(n) FROM `#__messaging`"; break;
-							case 15: $sql = "SELECT count(id) FROM `#__cdpuremessenger`"; break;
-						}
-						$database->setQuery($sql);
-						$allpms=(int)$database->loadResult();
+					foreach ($this->sources as $pmsfound => $allpms) {
+						echo $import($pmsfound, 0, _UDDEADM_IMPORT_CAPS, 'btn-primary').' '.$this->escape(uddeIMnamePMS($pmsfound))." (";
 						echo $allpms." "._UDDEADM_MESSAGES.") ";
 
-						$count = 5000;
-						if ($allpms>$count) {
-							$cnt = 1;
+						if ($allpms > ImportModel::BATCH) {
 							echo _UDDEADM_IMPORT_PARTIAL." ";
-							for ($start = 0; $start < $allpms; $start+=$count) {
-								$importlink = "<a href='".uddeIMredirectIndex()."?option=com_uddeim&task=importpms&act=".(int)$pmsfound."&importstart=".(int)$start."&importcount=".(int)$count."'>[".$cnt++."]</a> ";
-								echo $importlink;
+							for ($batch = 1; ($batch - 1) * ImportModel::BATCH < $allpms; $batch++) {
+								echo $import($pmsfound, $batch, '['.$batch.']', 'btn-outline-secondary').' ';
 							}
 						}
 						echo "<br />";

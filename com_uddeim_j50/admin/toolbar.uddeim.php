@@ -36,12 +36,6 @@ if ($task !== 'unicodemaintenance' && uddeIMcheckJversion()>=4) {	// Joomla >=2.
 $index = uddeIMredirectIndex();
 
 switch ($task) {
-	case "importpms":
-		mosMenuBar::startTable();
-		mosMenuBar::back(_UDDEIM_TOOLBAR_BACK, $index."?option=$option&view=import");
-		mosMenuBar::spacer();
-		mosMenuBar::endTable();
-		break;
 	case "convertconfig":
 	case "archivetotrash":
 	case "unicodemaintenance":
