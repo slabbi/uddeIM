@@ -10,8 +10,8 @@ use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 /** Import messages from other PMS components. */
 class HtmlView extends LegacyHtmlView
 {
-    /** @var \Joomla\Database\DatabaseInterface */
-    public $database;
+    /** @var array<int, int> source type => number of messages */
+    public $sources = [];
 
     protected function prepare(array $legacy): void
     {
@@ -20,7 +20,7 @@ class HtmlView extends LegacyHtmlView
             throw new \Exception($this->getLanguage()->_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
         }
 
-        $this->database = uddeIMgetDatabase();
+        $this->sources = $this->getModel()->getSources();
     }
 
     protected function pageTitle(): string

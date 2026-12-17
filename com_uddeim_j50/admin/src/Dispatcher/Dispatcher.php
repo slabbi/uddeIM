@@ -45,6 +45,14 @@ class Dispatcher extends ComponentDispatcher
             $task = '';
         }
 
+        // The old import link (task=importpms) opens the Import page; importing is import.import (POST).
+        if ($task === 'importpms' && \in_array($this->input->getMethod(), ['GET', 'HEAD'], true)) {
+            $this->input->set('task', '');
+            $this->input->set('act', '');
+            $this->input->set('view', 'import');
+            $task = '';
+        }
+
         // Old maintenance links never run an action: task=maintenance&act=check opens the
         // check report, the other former maintenance tasks open the Maintenance page.
         if (\in_array($task, ['maintenance', 'maintenancefix', 'maintenanceprune', 'filemaintenanceprune'], true)
