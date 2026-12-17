@@ -17,7 +17,7 @@ class HtmlView extends LegacyHtmlView
     {
         // 2 = no other PMS found: the page was hidden as a tab before.
         if ($legacy['config']->pmsimportdone > 1) {
-            throw new \Exception($this->getLanguage()->_('JERROR_PAGE_NOT_FOUND'), 404);
+            throw new \Exception($this->getLanguage()->_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
         }
 
         $this->database = uddeIMgetDatabase();
