@@ -1,41 +1,68 @@
 <?php
 // uddeIM - GNU/GPLv3, see LICENSES folder.
-// Moved unchanged from the former "About" tab of the global settings.
 
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\About\HtmlView $this */
-$versionstring = $this->versionstring;
-$configversion = $this->configversion;
-$usedlanguage = $this->usedlanguage;
 ?>
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm">
-			<tr align="center" valign="middle">
-				<td align="left" valign="top">
-					<h2>uddeIM</h2>
-					<?php echo "<p><span style='color: red;'>".($versionstring ?? 'uddeIM')." - config ".($configversion ?? UddeimConfigDefaults::CONFIG_VERSION)."</span></p>\n"; ?>
-
-					<p><b>uddeIM (Instant Messsages)</b><br />
-					PMS component for Joomla 5+<br />
-					&copy; 2007-2014 Stephan Slabihoud, &copy; 2005-2006 by Benjamin Zweifel<br />
-                    <b>version 5</b> (Joomla5):  2024  by joomod.de</p>
-
-					<p>Language file: <?php echo $usedlanguage; ?></p>
-					<?php echo "<p>"._UDDEADM_TRANSLATORS_CREDITS."</p>"; ?>
-
-					<p><b>Thanks in advance...</b><br />
-					You can use and distribute uddeIM freely, but if you really find it useful, a small donation would be 
-					very appreciated. uddeIM is the result of hard work, spending hours developing and testing this component.
-					If you feel that you would like to give a donation for your use of uddeIM, or just because you want to 
-					support uddeIM for future updates, please make a small donation using the Paypal buttons below.</p>
-					
-					<p>This version is based on uddeIM 0.5b which has been written by Benjamin Zweifel in 2006.</p>
-
-					<p>uddeIM comes with absolutely no warranty.<br />
-					For details, see the license at <a href="http://www.gnu.org/licenses/gpl.txt">www.gnu.org/licenses/gpl.txt</a>.</p>
-
-				</td>
-			</tr>
-		</table>
+<div class="row">
+	<div class="col-lg-7">
+		<div class="card mb-3">
+			<div class="card-body">
+				<h2 class="card-title">uddeIM</h2>
+				<p class="lead"><?php echo Text::_('COM_UDDEIM_ABOUT_DESCRIPTION'); ?></p>
+				<p>
+					&copy; 2007-2014 Stephan Slabihoud, &copy; 2005-2006 by Benjamin Zweifel<br>
+					<strong>version 5</strong> (Joomla 5): 2024 by joomod.de
+				</p>
+				<p><?php echo Text::_('COM_UDDEIM_ABOUT_BASED_ON'); ?></p>
+				<p><?php echo _UDDEADM_TRANSLATORS_CREDITS; ?></p>
+			</div>
+		</div>
+		<div class="card mb-3">
+			<div class="card-body">
+				<h3 class="card-title"><?php echo Text::_('COM_UDDEIM_ABOUT_SUPPORT_TITLE'); ?></h3>
+				<p class="mb-0"><?php echo Text::_('COM_UDDEIM_ABOUT_SUPPORT'); ?></p>
+			</div>
+		</div>
+		<div class="card mb-3">
+			<div class="card-body">
+				<h3 class="card-title"><?php echo Text::_('COM_UDDEIM_ABOUT_LICENSE_TITLE'); ?></h3>
+				<p class="mb-0"><?php echo Text::sprintf('COM_UDDEIM_ABOUT_LICENSE', '<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPL</a>'); ?></p>
+			</div>
+		</div>
+		<div class="card mb-3">
+			<div class="card-body">
+				<h3 class="card-title"><?php echo Text::_('COM_UDDEIM_ABOUT_THIRDPARTY_TITLE'); ?></h3>
+				<p><?php echo Text::sprintf('COM_UDDEIM_ABOUT_THIRDPARTY', '<a href="https://github.com/slabbi/uddeIM/tree/main/LICENSES" target="_blank" rel="noopener noreferrer">LICENSES</a>'); ?></p>
+				<ul class="mb-0">
+					<li>KOLOBOK smileys (modified): Copyright (C) 2004 Kolobok Smiles, <a href="http://www.kolobok.us" target="_blank" rel="noopener noreferrer">www.kolobok.us</a></li>
+					<li>Silk icons: Mark James, <a href="http://www.famfamfam.com/lab/icons/silk/" target="_blank" rel="noopener noreferrer">famfamfam.com</a>, Creative Commons Attribution 2.5</li>
+					<li>reCAPTCHA PHP library: &copy; 2007 reCAPTCHA, &copy; 2019 Google Inc., BSD 3-Clause License</li>
+					<li>Monofont (CAPTCHA font): Larabie Fonts, freeware</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+	<div class="col-lg-5">
+		<div class="card mb-3">
+			<div class="card-body">
+				<h3 class="card-title"><?php echo Text::_('COM_UDDEIM_ABOUT_INFO_TITLE'); ?></h3>
+				<dl class="row mb-0">
+					<dt class="col-sm-5"><?php echo Text::_('COM_UDDEIM_ABOUT_VERSION'); ?></dt>
+					<dd class="col-sm-7"><?php echo $this->escape($this->version); ?></dd>
+					<dt class="col-sm-5"><?php echo Text::_('COM_UDDEIM_ABOUT_CONFIG_VERSION'); ?></dt>
+					<dd class="col-sm-7"><?php echo $this->escape($this->configversion); ?></dd>
+					<dt class="col-sm-5"><?php echo Text::_('COM_UDDEIM_ABOUT_LANGUAGE_FILE'); ?></dt>
+					<dd class="col-sm-7"><?php echo $this->escape($this->usedlanguage); ?></dd>
+					<dt class="col-sm-5"><?php echo Text::_('COM_UDDEIM_ABOUT_JOOMLA_VERSION'); ?></dt>
+					<dd class="col-sm-7"><?php echo $this->escape($this->joomlaversion); ?></dd>
+					<dt class="col-sm-5"><?php echo Text::_('COM_UDDEIM_ABOUT_PHP_VERSION'); ?></dt>
+					<dd class="col-sm-7 mb-0"><?php echo $this->escape($this->phpversion); ?></dd>
+				</dl>
+			</div>
+		</div>
+	</div>
+</div>
