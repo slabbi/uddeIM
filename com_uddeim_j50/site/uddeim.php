@@ -232,6 +232,15 @@ if ($config->enablesort) {
 	$sort_mode = (int)uddeIMmosGetParam ($_REQUEST, 'sort_mode', 0);
 }
 
+// Preserve the active list state when returning from message deletion actions.
+$listQuery = http_build_query(array_filter(array(
+    'filter_user' => $filter_user,
+    'filter_unread' => $filter_unread,
+    'filter_flagged' => $filter_flagged,
+    'sort_mode' => $sort_mode
+)), '', '&');
+$listQuery = $listQuery !== '' ? '&'.$listQuery : '';
+
 // load template css file
 if(!$config->templatedir) {
 	$config->templatedir="default";
@@ -497,12 +506,12 @@ switch ($task) {
 
 	case "delete":
 		require_once($pathtouser.'/inbox.php');
-		uddeIMdeleteMessageInbox($userid, $messageid, $limit, $limitstart, $item_id, $ret, $config);
+		uddeIMdeleteMessageInbox($userid, $messageid, $limit, $limitstart, $item_id, $ret, $config, $listQuery);
 		break;
 
 	case "muldelete":
 		require_once($pathtouser.'/inbox.php');
-		uddeIMdeleteInbox($userid, $item_id, $arcmes, $limit, $limitstart, $config);
+		uddeIMdeleteInbox($userid, $item_id, $arcmes, $limit, $limitstart, $config, $listQuery);
 		break;
 
 // --------------------------------------------------
@@ -535,12 +544,12 @@ switch ($task) {
 
 	case "deletefromoutbox":
 		require_once($pathtouser.'/outbox.php');
-		uddeIMdeleteMessageOutbox($userid, $messageid, $limit, $limitstart, $item_id, $ret, $config);
+		uddeIMdeleteMessageOutbox($userid, $messageid, $limit, $limitstart, $item_id, $ret, $config, $listQuery);
 		break;
 
 	case "outboxmuldelete":
 		require_once($pathtouser.'/outbox.php');
-		uddeIMdeleteOutbox($userid, $item_id, $arcmes, $limit, $limitstart, $config);
+		uddeIMdeleteOutbox($userid, $item_id, $arcmes, $limit, $limitstart, $config, $listQuery);
 		break;
 
 	case "recall":
@@ -581,7 +590,7 @@ switch ($task) {
 
 	case "unarchive":
 		require_once($pathtouser.'/archive.php');
-		uddeIMunarchiveMessage($userid, $messageid, $limit, $limitstart, $item_id, $config);
+		uddeIMunarchiveMessage($userid, $messageid, $limit, $limitstart, $item_id, $config, $listQuery);
 		break;
 
 	case "archivedownload":
@@ -591,7 +600,7 @@ switch ($task) {
 
 	case "archivetrash":
 		require_once ($pathtouser.'/archive.php');
-		uddeIMarchiveTrash($userid, $item_id, $arcmes, $limit, $limitstart, $config);
+		uddeIMarchiveTrash($userid, $item_id, $arcmes, $limit, $limitstart, $config, $listQuery);
 		break;
 
 // --------------------------------------------------
@@ -1101,7 +1110,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		// ##################################################################################################
 
 		uddeIMemit("onSaveMessage", Array( "fromid" => $savefromid, "toid" => $savetoid, "replyid" => $messageid ) );
-		$insID = uddeIMsaveRAWmessage($savefromid, $savetoid, $messageid, $savemessage, $savedatum, $config, $config->cryptmode, $cryptpass);
+		$insID = uddeIMsaveRAWmessage($savefromid, $savetoid, $messageid, $savemessage, $savedatum, $config, $config->cryptmode, $cryptpass, $storedCryptmode);
 
 		// update lastsent field (record already exists since we check this at the very beginning of this component)
 		uddeIMupdateEMNlastsent($myself, uddetime($config->timezone));
@@ -1310,12 +1319,12 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 
         $notify = '';
 
-		// BUGBUG: it would be better to have the correct cryptmode here (it might be 1 when no password has been entered, otherwise 2
+		// Use the actual stored mode, including the no-password fallback.
         if ($emailallowed && !$ismoderated) {     //send email if...
             if (($config->allowemailnotify==1) ||
                 ($config->allowemailnotify==2 && (uddeIMisAdmin($rec_gid) || uddeIMisAdmin2($rec_gid, $config))))
 
-        $notify = uddeIMdispatchEMN($insID, $item_id, $config->cryptmode, $savefromid, $savetoid, $email, $type, $config);
+        $notify = uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $savefromid, $savetoid, $email, $type, $config);
         }
 
 		if ($tobedeletedsent) {
