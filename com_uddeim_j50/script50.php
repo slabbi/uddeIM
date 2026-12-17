@@ -31,6 +31,14 @@ class com_uddeimInstallerScript extends \stdClass
     private array $configValues = [];
 
     private string $stageDigest = '';
+    private string $policyFile = '';
+    private array $convertedValues = [];
+
+    // Historical values the native settings form cannot show are converted once (issue #241).
+    private function convertLegacyValues(ConfigInstallStorage $storage): void {
+        $policy = json_decode((string) file_get_contents($this->policyFile), true, 512, JSON_THROW_ON_ERROR);
+        $this->convertedValues = $storage->convertLegacyValues($policy);
+    }
 
     private function storage(): ConfigInstallStorage {
         $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
@@ -80,7 +88,9 @@ class com_uddeimInstallerScript extends \stdClass
         if (!$this->verifyUnicodeReady()) return false;
         try {
             if ($this->configMode === 'retained') {
-                $this->storage()->upgradePublished();
+                $storage = $this->storage();
+                $storage->upgradePublished();
+                $this->convertLegacyValues($storage);
             } elseif ($this->configMode === 'fresh') {
                 uddeIM_com_install($this->storage());
             } else return $this->refuse();
@@ -104,6 +114,7 @@ class com_uddeimInstallerScript extends \stdClass
             } elseif (in_array($this->configMode, ['update', 'recover'], true)) {
                 $storage->upgradePublished();
             } else return $this->refuse();
+            $this->convertLegacyValues($storage);
             return true;
         } catch (\Throwable $e) { return $this->refuse(); }
     }
@@ -120,7 +131,8 @@ class com_uddeimInstallerScript extends \stdClass
         }
         try {
             $source = $parent->getParent()->getPath('source') . '/admin/';
-            foreach (['ConfigDefaults','DatabaseConfigReader','ConfigInstallState','ConfigLiteralImport','ConfigInstallStorage','UnicodeSchemaMigration'] as $name) require_once $source.$name.'.php';
+            foreach (['ConfigDefaults','DatabaseConfigReader','ConfigInstallState','ConfigLiteralImport','ConfigInstallStorage','ConfigValueNormalizer','UnicodeSchemaMigration'] as $name) require_once $source.$name.'.php';
+            $this->policyFile = $source.'ConfigFieldPolicy.json';
             $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
             $state = ConfigInstallState::inspect($db)['state'];
             $file = JPATH_ADMINISTRATOR.'/components/com_uddeim/config.class.php';
@@ -209,6 +221,9 @@ class com_uddeimInstallerScript extends \stdClass
                 default => throw new \DomainException('Unknown configuration installation mode.'),
             };
             echo '<p>' . Text::_($message) . '</p>';
+            if ($this->convertedValues !== []) {
+                Factory::getApplication()->enqueueMessage(Text::sprintf('COM_UDDEIM_CONFIG_INSTALL_CONVERTED', count($this->convertedValues), UddeimConfigValueNormalizer::describe($this->convertedValues)), 'notice');
+            }
             $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
             if (UddeimUnicodeSchemaMigration::inspect($db)) {
                 Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_UNICODE_PENDING'), 'warning');
