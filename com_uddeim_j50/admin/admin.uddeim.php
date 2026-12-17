@@ -223,13 +223,11 @@ if ($legacyAction) {
 // Original list filters are read-only; permit only choices actually offered by those forms.
 $listTasks = ['mcp', 'spamcontrol'];
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
-// The user settings list and its row switches are native (view=usersettings, UsersettingsController);
-// its autoresponder/autoforward links post only option, task, act, id, boxchecked, hidemainmenu and the token.
-$personalEdit = $method === 'POST' && in_array($task, ['editautoresponder','editautoforward'], true) && $act === '';
-$personalSave = $method === 'POST' && in_array($task, ['saveautoresponder','saveautoforward'], true) && $act === '';
-$filterPost = $method === 'POST' && (in_array($task, $listTasks, true) || $personalEdit) && $act === '';
+// The user settings list, its switches and the autoresponder/autoforward form are native
+// (view=usersettings, UsersettingsController, EmnController).
+$filterPost = $method === 'POST' && in_array($task, $listTasks, true) && $act === '';
 if ($filterPost) {
-    $rules = ['option'=>['com_uddeim'], 'task'=>[$task], 'act'=>[''], 'id'=>[$personalEdit ? ($_POST['id'] ?? '') : ''],
+    $rules = ['option'=>['com_uddeim'], 'task'=>[$task], 'act'=>[''], 'id'=>[''],
         'boxchecked'=>['0'], 'hidemainmenu'=>['0'], 'f_username'=>array_merge([''],range('a','z')),
         'f_name'=>array_merge([''],range('a','z'))];
     $token = \Joomla\CMS\Session\Session::getFormToken();
@@ -241,51 +239,6 @@ if ($filterPost) {
         } elseif (!isset($rules[$name]) || !is_string($value) || !in_array($value,$rules[$name],true)) $filterPost=false;
     }
     if (($_POST['task']??null)!==$task || ($_POST['option']??null)!=='com_uddeim') $filterPost=false;
-}
-if ($personalSave) {
-    $app = Factory::getApplication();
-    $token = \Joomla\CMS\Session\Session::getFormToken();
-    $kind = $task === 'saveautoresponder' ? 'autoresponder' : 'autoforward';
-    $check = $kind.'check';
-    $value = $kind === 'autoresponder' ? 'autorespondertext' : 'autoforwardid';
-    $valid = ($_POST['task'] ?? null) === $task && ($_POST['option'] ?? null) === 'com_uddeim'
-        && ($_POST['act'] ?? null) === '' && ($_POST[$token] ?? null) === '1'
-        && \Joomla\CMS\Session\Session::checkToken('post');
-    $rules = ['option'=>'com_uddeim','task'=>$task,'act'=>'','boxchecked'=>'0','hidemainmenu'=>'0',$token=>'1'];
-    foreach ($_POST as $name=>$posted) {
-        if (!is_string($posted)) { $valid = false; continue; }
-        if ($name === 'id' || $name === $value) continue;
-        if ($name === $check) { if ($posted !== '1') $valid = false; continue; }
-        if (!isset($rules[$name]) || $rules[$name] !== $posted) $valid = false;
-    }
-    if (isset($_POST[$check])) {
-        $posted = $_POST[$value] ?? null;
-        if (!is_string($posted)) $valid = false;
-        elseif ($kind === 'autoresponder' && !preg_match('//u', $posted)) $valid = false;
-        elseif ($kind === 'autoforward') {
-            if (!preg_match('/^[1-9][0-9]{0,9}$/D', $posted) || (float)$posted > 4294967295) $valid = false;
-            elseif ((int)uddeIMgetDatabase()->setQuery('SELECT COUNT(*) FROM #__users WHERE block=0 AND id='.(int)$posted)->loadResult() !== 1) $valid = false;
-        }
-    }
-    if (!$valid) {
-        $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
-        return;
-    }
-}
-if ($personalEdit || $personalSave) {
-    $app = Factory::getApplication();
-    $rowId = $_POST['id'] ?? null;
-    if ((!$personalSave && !$filterPost) || $option !== 'com_uddeim' || ($_POST['act'] ?? null) !== $act
-        || !$app->getIdentity()->authorise('core.admin', 'com_uddeim')
-        || !is_string($rowId) || !preg_match('/^[1-9][0-9]{0,9}$/D', $rowId) || (float)$rowId > 4294967295) {
-        $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
-        return;
-    }
-    $db = uddeIMgetDatabase();
-    if ((int)$db->setQuery('SELECT COUNT(*) FROM #__uddeim_emn AS e INNER JOIN #__users AS u ON u.id=e.userid WHERE e.id='.(int)$rowId)->loadResult() !== 1) {
-        $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
-        return;
-    }
 }
 $readOnlyTasks = ['mcp', 'spamcontrol', 'showstatistics', 'versioncheck'];
 $readOnlyTask = in_array($task, $readOnlyTasks, true) && $act === '' && (($method === 'GET' && $_POST === []) || $filterPost)
@@ -331,7 +284,7 @@ if ($selectedWrite) {
     $uddeid = array_values(array_unique($ids));
 }
 // Save and Cancel of the settings are handled by SettingsController (settings.save / settings.cancel).
-if (!(($task === 'settings' && $method === 'GET') || $readOnlyTask || ($maintenanceCheck && $method === 'GET') || $selectedWrite || $personalEdit || $personalSave)) {
+if (!(($task === 'settings' && $method === 'GET') || $readOnlyTask || ($maintenanceCheck && $method === 'GET') || $selectedWrite)) {
     Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ACTION_UNAVAILABLE'), 'warning');
     return;
 }
@@ -364,18 +317,6 @@ switch ($task) {
 	case "usersettingsremove":
 	case "usersettingsnew":
 		uddeIMdolistEMN($option, $task, $uddeid, $config);
-		break;
-	case "editautoresponder":
-		uddeIMeditAutoresponder($option, $task, $act, $config);
-		break;
-	case "saveautoresponder":
-		uddeIMsaveAutoresponder($option, $task, $act, $config);
-		break;
-	case "editautoforward":
-		uddeIMeditAutoforward($option, $task, $act, $config);
-		break;
-	case "saveautoforward":
-		uddeIMsaveAutoforward($option, $task, $act, $config);
 		break;
 
 	case "archivetotrash":

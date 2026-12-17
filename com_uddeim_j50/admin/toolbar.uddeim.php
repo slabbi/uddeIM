@@ -88,18 +88,4 @@ switch ($task) {
 //		mosMenuBar::spacer();
 //		mosMenuBar::endTable();
 //		break;
-	case "editautoresponder":
-		mosMenuBar::startTable();
-		mosMenuBar::save( 'saveautoresponder', _UDDEIM_TOOLBAR_SAVE );
-		mosMenuBar::back("Back", $index."?option=$option&view=usersettings");
-		mosMenuBar::spacer();
-		mosMenuBar::endTable();
-		break;
-	case "editautoforward":
-		mosMenuBar::startTable();
-		mosMenuBar::save( 'saveautoforward', _UDDEIM_TOOLBAR_SAVE );
-		mosMenuBar::back("Back", $index."?option=$option&view=usersettings");
-		mosMenuBar::spacer();
-		mosMenuBar::endTable();
-		break;
 }

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+	<fieldset name="autoresponder">
+		<field
+			name="id"
+			type="hidden"
+			filter="integer"
+		/>
+		<field
+			name="autoresponder"
+			type="radio"
+			layout="joomla.form.field.radio.switcher"
+			label="COM_UDDEIM_EMN_AUTORESPONDER_LABEL"
+			default="0"
+			filter="integer"
+			>
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+		<field
+			name="autorespondertext"
+			type="textarea"
+			label="COM_UDDEIM_EMN_AUTORESPONDER_TEXT_LABEL"
+			rows="4"
+			cols="60"
+			filter="string"
+			showon="autoresponder:1"
+		/>
+	</fieldset>
+	<fieldset name="autoforward">
+		<field
+			name="autoforward"
+			type="radio"
+			layout="joomla.form.field.radio.switcher"
+			label="COM_UDDEIM_EMN_AUTOFORWARD_LABEL"
+			default="0"
+			filter="integer"
+			>
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+		<field
+			name="autoforwardid"
+			type="user"
+			label="COM_UDDEIM_EMN_AUTOFORWARD_USER_LABEL"
+			filter="integer"
+			showon="autoforward:1"
+		/>
+	</fieldset>
+</form>
