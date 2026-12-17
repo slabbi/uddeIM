@@ -247,14 +247,8 @@ class com_uddeimInstallerScript extends \stdClass
 function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$ver = new Version();
 
-	if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-		require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
-		require_once(JPATH_SITE.'/administrator/components/com_uddeim/admin.uddeimlib50.php');
-	} else {
-		global $mainframe;
-		require_once($mainframe->getCfg('absolute_path').'/components/com_uddeim/uddeimlib50.php');
-		require_once($mainframe->getCfg('absolute_path').'/administrator/components/com_uddeim/admin.uddeimlib50.php');
-	}
+	require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
+	require_once(JPATH_SITE.'/administrator/components/com_uddeim/admin.uddeimlib50.php');
     $adminpath = uddeIMgetPath('absolute_path')."/administrator/components/com_uddeim/";
 
 	// ConfigDefaults was loaded from the validated installer source in preflight.

@@ -22,12 +22,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 //			new parameter "$onerecipient", used when $recipients=="one" 
 
 $uddeim_isadmin = 0;
-if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-	require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
-} else {
-	global $mainframe;
-	require_once($mainframe->getCfg('absolute_path').'/components/com_uddeim/uddeimlib50.php');
-}
+require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 require_once( uddeIMgetPath('admin')."/config.class.php" );
 require_once( uddeIMgetPath('admin')."/admin.shared.php" );
 require_once( uddeIMgetPath('user') ."/includes.php" );
