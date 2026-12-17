@@ -155,12 +155,7 @@ function uddeIMrssOutputHeader($versionstring) {
 	$sitename = uddeIMgetSitename();
 	$live_site = uddeIMgetPath('live_site');
 
-	if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-		$encoding = "utf-8";
-	} else {
-		$temp = split("=", _ISO);
-		$encoding = $temp[1];
-	}
+	$encoding = "utf-8";
 	header('Content-type: application/xml');
 	echo "<?xml version=\"1.0\" encoding=\"".$encoding."\"?>\n";
 	echo "<!DOCTYPE rss PUBLIC \"-//Netscape Communications//DTD RSS 0.91//EN\"\n";

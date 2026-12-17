@@ -21,14 +21,8 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 use Joomla\CMS\Factory;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 
-if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-	require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
-	require_once(JPATH_SITE.'/administrator/components/com_uddeim/admin.uddeimlib50.php');
-} else {
-	global $mainframe;
-	require_once($mainframe->getCfg('absolute_path').'/components/com_uddeim/uddeimlib50.php');
-	require_once($mainframe->getCfg('absolute_path').'/administrator/components/com_uddeim/admin.uddeimlib50.php');
-}
+require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
+require_once(JPATH_SITE.'/administrator/components/com_uddeim/admin.uddeimlib50.php');
 require_once(uddeIMgetPath('absolute_path').'/administrator/components/com_uddeim/admin.shared.php');
 
 if ($task !== 'unicodemaintenance' && uddeIMcheckJversion()>=4) {	// Joomla >=2.5

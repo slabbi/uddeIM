@@ -23,12 +23,7 @@ use Joomla\CMS\Input\Input;
 use Joomla\CMS\Filter\InputFilter;
 
 $uddeim_isadmin = 0;
-if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-	require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
-} else {
-	global $mainframe;
-	require_once($mainframe->getCfg('absolute_path').'/components/com_uddeim/uddeimlib50.php');
-}
+require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 
 $pathtoadmin = uddeIMgetPath('admin');
 $pathtouser  = uddeIMgetPath('user');

@@ -20,12 +20,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 
 $uddeim_isadmin = 0;
-if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-	require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
-} else {
-	global $mainframe;
-	require_once($mainframe->getCfg('absolute_path').'/components/com_uddeim/uddeimlib50.php');
-}
+require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 require_once(uddeIMgetPath('absolute_path')."/administrator/components/com_uddeim/config.class.php");
 
 // '1': Keep all messages
