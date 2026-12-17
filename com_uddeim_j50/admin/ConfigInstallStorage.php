@@ -147,6 +147,33 @@ final class ConfigInstallStorage
             throw $e;
         }
     }
+    /**
+     * Convert historical values that the native settings form cannot show.
+     * The previous active row is kept as a snapshot. Returns name => [old, new].
+     */
+    public function convertLegacyValues(array $policy): array
+    {
+        $this->validatePublished();
+        $this->db->transactionStart();
+        try {
+            $raw = $this->db->setQuery('SELECT payload FROM '.$this->name(''). ' WHERE id=1 FOR UPDATE')->loadResult();
+            if (!is_string($raw)) throw new DomainException('Active configuration missing');
+            $old = $this->reader->validate(json_decode($raw,true,512,JSON_THROW_ON_ERROR));
+            [$next, $changes] = UddeimConfigValueNormalizer::normalize($old, $policy, UddeimConfigDefaults::persistedDefaults());
+            if ($changes !== []) {
+                $version = $this->db->quote(UddeimConfigDefaults::CONFIG_VERSION);
+                $this->sql('INSERT INTO '.$this->name('_backups').' (description,payload,config_version) VALUES ('.$this->db->quote('Before value conversion').','.$this->payload($old).','.$version.')');
+                $this->sql('UPDATE '.$this->name(''). ' SET payload='.$this->payload($next).' WHERE id=1');
+            }
+            $this->validatePublished();
+            $this->db->transactionCommit();
+            return $changes;
+        } catch (\Throwable $e) {
+            $this->db->transactionRollback();
+            throw $e;
+        }
+    }
+
     private function validateMetadata(string $active, string $backups, bool $allowUnversioned = false): void
     {
         foreach ([$active=>['id'=>'tinyint','payload'=>'longtext'],$backups=>['id'=>'bigint unsigned','description'=>'varchar(255)','created_at'=>'timestamp','payload'=>'longtext']] as $suffix=>$expected) {
