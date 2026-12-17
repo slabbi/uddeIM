@@ -1,0 +1,30 @@
+<?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+
+namespace Uddeim\Component\Uddeim\Administrator\View\Import;
+
+defined('_JEXEC') or die;
+
+use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
+
+/** Import messages from other PMS components. */
+class HtmlView extends LegacyHtmlView
+{
+    /** @var \Joomla\Database\DatabaseInterface */
+    public $database;
+
+    protected function prepare(array $legacy): void
+    {
+        // 2 = no other PMS found: the page was hidden as a tab before.
+        if ($legacy['config']->pmsimportdone > 1) {
+            throw new \Exception($this->getLanguage()->_('JERROR_PAGE_NOT_FOUND'), 404);
+        }
+
+        $this->database = uddeIMgetDatabase();
+    }
+
+    protected function pageTitle(): string
+    {
+        return _UDDEADM_IMPORT;
+    }
+}
