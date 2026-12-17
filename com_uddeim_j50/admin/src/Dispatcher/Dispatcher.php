@@ -10,18 +10,24 @@ use Joomla\CMS\Dispatcher\ComponentDispatcher;
 /**
  * Administrator dispatcher for uddeIM.
  *
- * Requests in controller.task format go to the MVC controllers in src/Controller.
+ * Requests in controller.task format and native views go through Joomla's MVC.
  * All other requests run the existing legacy entry file exactly like Joomla's
  * LegacyComponentDispatcher did before this component had a service provider.
  * The component language is already loaded by the parent constructor.
  */
 class Dispatcher extends ComponentDispatcher
 {
+    /** Administrator views that are already native MVC. */
+    private const NATIVE_VIEWS = ['import', 'maintenance', 'about'];
+
     public function dispatch()
     {
-        // Converted requests use Joomla's controller.task format
-        // (for example settings.save) and run through the standard MVC path.
-        if (str_contains($this->input->getCmd('task', ''), '.')) {
+        // Converted requests use Joomla's controller.task format (for example
+        // settings.save) or name a native view (for example view=maintenance)
+        // and run through the standard MVC path.
+        $task = $this->input->getCmd('task', '');
+
+        if (str_contains($task, '.') || ($task === '' && \in_array($this->input->getCmd('view', ''), self::NATIVE_VIEWS, true))) {
             parent::dispatch();
 
             return;

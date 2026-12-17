@@ -61,18 +61,28 @@ switch ($task) {
 		mosMenuBar::spacer();
 		mosMenuBar::endTable();
 		break;
-	case "usermessagesremove":
-	case "convertconfig":
 	case "importpms":
-	case "archivetotrash":
-	case "unicodemaintenance":
+		mosMenuBar::startTable();
+		mosMenuBar::back(_UDDEIM_TOOLBAR_BACK, $index."?option=$option&view=import");
+		mosMenuBar::spacer();
+		mosMenuBar::endTable();
+		break;
 	case "maintenance":
 	case "maintenancefix":
 	case "maintenanceprune":
 	case "filemaintenanceprune":
 	case "versioncheck":
-	case "backuprestore":
 	case "showstatistics":
+		mosMenuBar::startTable();
+		mosMenuBar::back(_UDDEIM_TOOLBAR_BACK, $index."?option=$option&view=maintenance");
+		mosMenuBar::spacer();
+		mosMenuBar::endTable();
+		break;
+	case "usermessagesremove":
+	case "convertconfig":
+	case "archivetotrash":
+	case "unicodemaintenance":
+	case "backuprestore":
 		mosMenuBar::startTable();
 		mosMenuBar::back(_UDDEIM_TOOLBAR_BACK, $index."?option=$option&task=settings");
 		mosMenuBar::spacer();
@@ -113,6 +123,11 @@ switch ($task) {
             */
             mosMenuBar::startTable();
             mosMenuBar::link($index."?option=com_uddeim&task=usersettings", _UDDEIM_TOOLBAR_USERSETTINGS, 'edit');
+            if ((int) $config->pmsimportdone <= 1) {
+                mosMenuBar::link($index."?option=com_uddeim&view=import", _UDDEADM_IMPORT, 'upload');
+            }
+            mosMenuBar::link($index."?option=com_uddeim&view=maintenance", _UDDEADM_MAINTENANCE, 'wrench');
+            mosMenuBar::link($index."?option=com_uddeim&view=about", _UDDEADM_ABOUT, 'info-circle');
 			mosMenuBar::save( 'settings.save', _UDDEIM_TOOLBAR_SAVE );
 			mosMenuBar::cancel( 'settings.cancel' );
 			mosMenuBar::spacer();

@@ -30,6 +30,28 @@ function uddeIMcompTitle($title) {
     ToolBarHelper::title($title);
 }
 
+// Admin stylesheet: template override first, then the shared admin copy.
+function uddeIMadminCSS($config, $pathtouser, $pathtoadmin, $pathtosite) {
+	if (uddeIMcheckJversion()>=5) {
+		// load the admin css file for Joomla 3.0+
+		$css = "";
+	    //first check if template comes with its own admin.uddeim5.css
+	    if(file_exists($pathtouser.'/templates/'.$config->templatedir.'/css/admin.uddeim5.css')) {
+			$css = $pathtosite.'/components/com_uddeim/templates/'.$config->templatedir.'/css/admin.uddeim5.css';
+		}
+	    //then check the admin folder in templates
+	    elseif(file_exists($pathtouser.'/templates/admin/admin.uddeim5.css')) {
+			$css = $pathtosite.'/components/com_uddeim/templates/admin/admin.uddeim5.css';
+		}
+	    //if nothing found load css from the admin directory
+	    elseif(file_exists($pathtoadmin.'/admin.uddeim5.css')){
+		    $css = $pathtosite.'/administrator/components/com_uddeim/admin.uddeim5.css';
+		}
+		if ($css)
+			uddeIMaddCSS($css);
+	}
+}
+
 function uddeIMredirectIndex() {
     $index = "index.php";
     return $index;
