@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\Model\SettingsModel;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
@@ -86,9 +87,9 @@ class HtmlView extends LegacyHtmlView
         $model      = $this->getModel();
         $this->form = $model->getSettingsForm($config, $publicPlugin, (bool) uddeIMcheckVersionPlugin('attachment'));
 
-        foreach (SettingsModel::TABS as $fieldset => $title) {
+        foreach (SettingsModel::TABS as $fieldset) {
             if ($fieldset !== 'public' || $publicPlugin) {
-                $this->tabs[$fieldset] = \constant($title);
+                $this->tabs[$fieldset] = Text::_('COM_UDDEIM_SETTING_TAB_' . strtoupper($fieldset));
             }
         }
 

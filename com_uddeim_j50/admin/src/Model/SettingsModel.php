@@ -12,29 +12,18 @@ use Joomla\CMS\MVC\Model\FormModel;
 /**
  * Global settings form.
  *
- * The form is forms/settings.xml with one fieldset per tab. Labels and
- * descriptions still come from the legacy language constants, so they are
- * set here at runtime. Saving stays in SettingsController with
- * DatabaseConfigWriter, which validates and stores every value.
+ * The form is forms/settings.xml with one fieldset per tab; labels and
+ * descriptions are language keys (COM_UDDEIM_SETTING_*). Saving stays in
+ * SettingsController with DatabaseConfigWriter, which validates and stores
+ * every value.
  */
 class SettingsModel extends FormModel
 {
-    /** Tabs in page order: fieldset name => legacy language constant of the tab title. */
-    public const TABS = [
-        'messages'    => '_UDDEADM_MESSAGES',
-        'display'     => '_UDDEADM_DISPLAY',
-        'deletion'    => '_UDDEADM_DELETIONS',
-        'integration' => '_UDDEADM_INTEGRATION',
-        'email'       => '_UDDEADM_EMAIL',
-        'blocking'    => '_UDDEADM_BLOCK',
-        'archive'     => '_UDDEADM_ARCHIVE',
-        'datetime'    => '_UDDEADM_DATESETTINGS',
-        'public'      => '_UDDEADM_PUBLIC',
-        'system'      => '_UDDEADM_SYSTEM',
-    ];
+    /** Tabs in page order: the fieldsets of forms/settings.xml. */
+    public const TABS = ['messages', 'display', 'deletion', 'integration', 'email', 'blocking', 'archive', 'datetime', 'public', 'system'];
 
     /**
-     * The bare form definition, without labels or values.
+     * The bare form definition, without values.
      *
      * @param   array    $data      Not used.
      * @param   boolean  $loadData  Not used: values are bound by getSettingsForm().
@@ -48,7 +37,7 @@ class SettingsModel extends FormModel
     }
 
     /**
-     * The settings form with labels, options and the stored values.
+     * The settings form with options and the stored values.
      *
      * @param   object  $config         Configuration to show (stored values for editable fields)
      * @param   bool    $publicPlugin   Public frontend installed: show its tab and group list
@@ -71,175 +60,29 @@ class SettingsModel extends FormModel
             $form->removeField('config_attachmentgroups');
         }
 
-        $labels = array_filter($this->labels($config), static fn(string $key): bool => $form->getField('config_' . $key) !== false, ARRAY_FILTER_USE_KEY);
-
-        return \UddeimConfigForm::prepare($form, $config, $labels, $this->optionLabels(), $this->units());
+        return \UddeimConfigForm::prepare($form, $config, $this->optionLabels(), $this->units(), $this->siteDescriptions($config));
     }
 
     /**
-     * [label, description] per setting.
+     * Description parts that depend on the site, added after the translated description.
      */
-    private function labels(object $config): array
+    private function siteDescriptions(object $config): array
     {
-        $labels = ['maxlength' => [_UDDEADM_MAXLENGTH_HEAD, _UDDEADM_MAXLENGTH_EXP], 'allowemoji' => [Text::_('COM_UDDEIM_EMOJI_ENABLE'), Text::_('COM_UDDEIM_EMOJI_ENABLE_DESC')]];
-        $labels += ['allowsmile' => [_UDDEADM_ALLOWSMILE_HEAD, _UDDEADM_ALLOWSMILE_EXP], 'animated' => [_UDDEADM_ANIMATED_HEAD, _UDDEADM_ANIMATED_EXP], 'animatedex' => [_UDDEADM_ANIMATEDEX_HEAD, _UDDEADM_ANIMATEDEX_EXP]];
-        $labels['longwaitingdays'] = [_UDDEADM_LONGWAITINGDAYS_HEAD, _UDDEADM_LONGWAITINGDAYS_EXP];
-        $labels['showtitle'] = [_UDDEADM_SHOWTITLE_HEAD, _UDDEADM_SHOWTITLE_EXP];
-        $labels['showsettingslink'] = [_UDDEADM_SHOWSETTINGSLINK_HEAD, _UDDEADM_SHOWSETTINGSLINK_EXP];
-        $labels['replytext'] = [_UDDEADM_REPLYTEXT_HEAD, _UDDEADM_REPLYTEXT_EXP];
-        $labels['replytruncate'] = [_UDDEADM_TRUNCATE_HEAD, _UDDEADM_TRUNCATE_EXP];
-        $labels['showtextcounter'] = [_UDDEADM_SHOWTEXTCOUNTER_HEAD, _UDDEADM_SHOWTEXTCOUNTER_EXP];
-        $labels['trashoriginal'] = [_UDDEADM_TRASHORIGINAL_HEAD, _UDDEADM_TRASHORIGINAL_EXP];
-        $labels['trashoriginalsent'] = [_UDDEADM_TRASHORIGINALSENT_HEAD, _UDDEADM_TRASHORIGINALSENT_EXP];
-        $labels['allowcopytome'] = [_UDDEADM_COPYTOME_HEAD, _UDDEADM_COPYTOME_EXP];
-        $labels['allowforwards'] = [_UDDEADM_ALLOWFORWARDS_HEAD, _UDDEADM_ALLOWFORWARDS_EXP];
-        $labels['addccline'] = [_UDDEADM_CC_HEAD, _UDDEADM_CC_EXP];
-        $labels['allowbb'] = [_UDDEADM_ALLOWBB_HEAD, _UDDEADM_ALLOWBB_EXP];
-        $labels['realnames'] = [_UDDEADM_NAMESTEXT, _UDDEADM_NAMESDESC];
-        $labels['separator'] = [_UDDEADM_SEPARATOR_HEAD, _UDDEADM_SEPARATOR_EXP];
-        $labels['allowmultiplerecipients'] = [_UDDEADM_ALLOWMULTIPLERECIPIENTS_HEAD, _UDDEADM_ALLOWMULTIPLERECIPIENTS_EXP];
-        $labels['maxrecipients'] = [_UDDEADM_MAXRECIPIENTS_HEAD, _UDDEADM_MAXRECIPIENTS_EXP];
-        $labels['allowmultipleuser'] = [_UDDEADM_ALLOWMULTIPLEUSER_HEAD, _UDDEADM_ALLOWMULTIPLEUSER_EXP];
-        $labels['enablelists'] = [_UDDEADM_ENABLELISTS_HEAD, _UDDEADM_ENABLELISTS_EXP];
-        $labels['maxonlists'] = [_UDDEADM_MAXONLISTS_HEAD, _UDDEADM_MAXONLISTS_EXP];
-        $labels['restrictcon'] = [_UDDEADM_RESTRICTCON_HEAD, _UDDEADM_RESTRICTCON_EXP];
-        $labels['restrictrem'] = [_UDDEADM_RESTRICTREM_HEAD, _UDDEADM_RESTRICTREM_EXP];
-        $labels['showmenuicons'] = [_UDDEADM_SHOWMENUICONS1_HEAD, _UDDEADM_SHOWMENUICONS1_EXP];
-        $labels['enablefilter'] = [_UDDEADM_FILTER_HEAD, _UDDEADM_FILTER_EXP];
-        $labels['showmenucount'] = [_UDDEADM_SHOWMENUCOUNT_HEAD, _UDDEADM_SHOWMENUCOUNT_EXP];
-        $labels['actionicons'] = [_UDDEADM_SHOWACTIONICONS_HEAD, _UDDEADM_SHOWACTIONICONS_EXP];
-        $labels['bottomlineicons'] = [_UDDEADM_SHOWBOTTOMICONS_HEAD, _UDDEADM_SHOWBOTTOMICONS_EXP];
-        $labels['showabout'] = [_UDDEADM_SHOWABOUT_HEAD, _UDDEADM_SHOWABOUT_EXP];
-        $labels['showhelp'] = [_UDDEADM_SHOWHELP_HEAD, _UDDEADM_SHOWHELP_EXP];
-        $labels['allowflagged'] = [_UDDEADM_ALLOWFLAGGED_HEAD, _UDDEADM_ALLOWFLAGGED_EXP];
-        $labels['enablereply'] = [_UDDEADM_PMNAV_HEAD, _UDDEADM_PMNAV_EXP];
-        $labels['enablesort'] = [_UDDEADM_ENABLESORT_HEAD, _UDDEADM_ENABLESORT_EXP];
-        $labels['perpage'] = [_UDDEADM_PERPAGE_HEAD, _UDDEADM_PERPAGE_EXP];
-        $labels['firstwordsinbox'] = [_UDDEADM_FIRSTWORDSINBOX_HEAD, _UDDEADM_FIRSTWORDSINBOX_EXP];
-        $labels['width'] = [_UDDEADM_WIDTH_HEAD, _UDDEADM_WIDTH_EXP];
-        $labels['useautocomplete'] = [_UDDEADM_USEAUTOCOMPLETE_HEAD, _UDDEADM_USEAUTOCOMPLETE_EXP];
-        $labels['searchinstring'] = [_UDDEADM_SEARCHINSTRING_HEAD, _UDDEADM_SEARCHINSTRING_EXP];
-        $labels['modeshowallusers'] = [_UDDEADM_MODESHOWALLUSERS_HEAD, _UDDEADM_MODESHOWALLUSERS_EXP];
-        $labels['restrictallusers'] = [_UDDEADM_RESTRALLUSERS_HEAD, _UDDEADM_RESTRALLUSERS_EXP];
-        $labels['hideallusers'] = [_UDDEADM_HIDEALLUSERS_HEAD, _UDDEADM_HIDEALLUSERS_EXP];
-        $labels['templatedir'] = [_UDDEADM_TEMPLATEDIR_HEAD, _UDDEADM_TEMPLATEDIR_EXP];
-                $labels['cols'] = [Text::_('COM_UDDEIM_CONFIG_COLS'), ''];
-        $labels['showonline'] = [_UDDEADM_SHOWONLINE_HEAD, _UDDEADM_SHOWONLINE_EXP];
-        $labels['allowpopup'] = [_UDDEADM_POPUP_HEAD, _UDDEADM_POPUP_EXP];
-        $labels['popupdefault'] = [_UDDEADM_POPUPDEFAULT_HEAD, _UDDEADM_POPUPDEFAULT_EXP];
-        $labels['inboxlimit'] = [_UDDEADM_INBOXLIMIT_HEAD, _UDDEADM_INBOXLIMIT_EXP];
-        $labels['showinboxlimit'] = [_UDDEADM_SHOWINBOXLIMIT_HEAD, _UDDEADM_SHOWINBOXLIMIT_EXP];
-        $labels['allowemailnotify'] = [_UDDEADM_ALLOWEMAILNOTIFY_HEAD, _UDDEADM_ALLOWEMAILNOTIFY_EXP];
-        $labels['notifydefault'] = [_UDDEADM_NOTIFYDEFAULT_HEAD, _UDDEADM_NOTIFYDEFAULT_EXP];
-        $labels['emailwithmessage'] = [_UDDEADM_EMAILWITHMESSAGE_HEAD, _UDDEADM_EMAILWITHMESSAGE_EXP];
-        $labels['ReadMessagesLifespan'] = [_UDDEADM_DELETEREADAFTER_HEAD, _UDDEADM_DELETEREADAFTER_EXP];
-        $labels['ReadMessagesLifespanNote'] = [_UDDEADM_DELETEREADAFTERNOTE_HEAD, _UDDEADM_DELETEREADAFTERNOTE_EXP];
-        $labels['UnreadMessagesLifespan'] = [_UDDEADM_DELETEUNREADAFTER_HEAD, _UDDEADM_DELETEUNREADAFTER_EXP];
-        $labels['UnreadMessagesLifespanNote'] = [_UDDEADM_DELETEUNREADAFTERNOTE_HEAD, _UDDEADM_DELETEUNREADAFTERNOTE_EXP];
-        $labels['SentMessagesLifespan'] = [_UDDEADM_DELETESENTAFTER_HEAD, _UDDEADM_DELETESENTAFTER_EXP];
-        $labels['SentMessagesLifespanNote'] = [_UDDEADM_DELETESENTAFTERNOTE_HEAD, _UDDEADM_DELETESENTAFTERNOTE_EXP];
-        $labels['TrashLifespan'] = [_UDDEADM_DELETETRASHAFTER_HEAD, _UDDEADM_DELETETRASHAFTER_EXP];
-        $labels['TrashLifespanNote'] = [_UDDEADM_DELETETRASHAFTERNOTE_HEAD, _UDDEADM_DELETETRASHAFTERNOTE_EXP];
-        $labels['autocompleter'] = [_UDDEADM_AUTOCOMPLETER_HEAD, _UDDEADM_AUTOCOMPLETER_EXP];
-        $labels['autocompletestart'] = [_UDDEADM_AUTOCOMPLETESTART_HEAD, _UDDEADM_AUTOCOMPLETESTART_EXP];
-        $labels['autoresponder'] = [_UDDEADM_AUTORESPONDER_HEAD, _UDDEADM_AUTORESPONDER_EXP];
-        $labels['autoforward'] = [_UDDEADM_AUTOFORWARD_HEAD, _UDDEADM_AUTOFORWARD_EXP];
-        $labels['emn_sendername'] = [_UDDEADM_EMN_SENDERNAME_HEAD, _UDDEADM_EMN_SENDERNAME_EXP];
-        $labels['encodeheader'] = [_UDDEADM_ENCODEHEADER_HEAD, _UDDEADM_ENCODEHEADER_EXP];
-        $labels['dontsefmsglink'] = [_UDDEADM_DONTSEFMSGLINK_HEAD, _UDDEADM_DONTSEFMSGLINK_EXP];
-        $labels['waitdays'] = [_UDDEADM_WAITDAYS_HEAD, _UDDEADM_WAITDAYS_EXP];
-        $labels['datumsformat'] = [_UDDEADM_DATEFORMAT_HEAD, _UDDEADM_DATEFORMAT_EXP];
-        $labels['ldatumsformat'] = [_UDDEADM_LDATEFORMAT_HEAD, _UDDEADM_LDATEFORMAT_EXP];
-        // Warning when the Joomla mailer is used (mosMail).
-        $labels['emn_sendermail'] = [_UDDEADM_EMN_SENDERMAIL_HEAD, _UDDEADM_EMN_SENDERMAIL_EXP . ($config->mailsystem == 1 ? _UDDEADM_EMN_SENDERMAIL_WARNING : '')];
-        $labels['maxarchive'] = [_UDDEADM_MAXARCHIVE_HEAD, _UDDEADM_MAXARCHIVE_EXP];
-        $labels['sysm_username'] = [_UDDEADM_SYSM_USERNAME_HEAD, _UDDEADM_SYSM_USERNAME_EXP];
-        $labels['connex_listbox'] = [_UDDEADM_CONLISTBOX, _UDDEADM_CONLISTBOXDESC];
-        $labels['postboxfull'] = [_UDDEADM_POSTBOXFULL_HEAD, _UDDEADM_POSTBOXFULL_EXP];
-        $labels['postboxavatars'] = [_UDDEADM_POSTBOXAVATARS_HEAD, _UDDEADM_POSTBOXAVATARS_EXP];
-        $labels['showlistattachment'] = [_UDDEADM_SHOWLISTATTACHMENT_HEAD, _UDDEADM_SHOWLISTATTACHMENT_EXP];
-        $labels['maxsizeattachment'] = [_UDDEADM_MAXSIZEATTACHMENT_HEAD, _UDDEADM_MAXSIZEATTACHMENT_EXP];
-        $labels['rsslimit'] = [_UDDEADM_RSSLIMIT_HEAD, _UDDEADM_RSSLIMIT_EXP];
-        $labels['showigoogle'] = [_UDDEADM_SHOWIGOOGLE_HEAD, _UDDEADM_SHOWIGOOGLE_EXP];
-        $labels['languagecharset'] = [_UDDEADM_LANGUAGECHARSET_HEAD, _UDDEADM_LANGUAGECHARSET_EXP];
-        $labels['stime'] = [_UDDEADM_STIME_HEAD, _UDDEADM_STIME_EXP];
-        $labels['gravatard'] = [_UDDEADM_GRAVATARD_HEAD, _UDDEADM_GRAVATARD_EXP];
-        $labels['gravatarr'] = [_UDDEADM_GRAVATARR_HEAD, _UDDEADM_GRAVATARR_EXP];
-        $labels['badwords'] = [_UDDEADM_BADWORDS_HEAD, _UDDEADM_BADWORDS_EXP];
-        $labels['showgroups'] = [_UDDEADM_SHOWGROUPS_HEAD, _UDDEADM_SHOWGROUPS_EXP];
-        $labels['allowsysgm'] = [_UDDEADM_ALLOWTOALL2_HEAD, _UDDEADM_ALLOWTOALL2_EXP];
-        $labels['blockalert'] = [_UDDEADM_BLOCKALERT_HEAD, _UDDEADM_BLOCKALERT_EXP];
-        $labels['blocksystem'] = [_UDDEADM_BLOCKSYSTEM_HEAD, _UDDEADM_BLOCKSYSTEM_EXP];
-        $labels['checkbanned'] = [_UDDEADM_CBBANNED_HEAD, _UDDEADM_CBBANNED_EXP];
-        $labels['timedelay'] = [_UDDEADM_TIMEDELAY_HEAD, _UDDEADM_TIMEDELAY_EXP];
-        $labels['useitemid'] = [_UDDEADM_USEITEMID_HEAD, _UDDEADM_USEITEMID_EXP];
-        $labels['timezone'] = [_UDDEADM_TIMEZONE_HEAD, _UDDEADM_TIMEZONE_EXP];
-        $labels['trashrestriction'] = [_UDDEADM_NOTRASHACCESS_HEAD, _UDDEADM_NOTRASHACCESS_EXP];
-        $labels['pubemail'] = [_UDDEADM_PUBEMAIL_HEAD, _UDDEADM_PUBEMAIL_EXP];
-        $labels['pubfrontenddefault'] = [_UDDEADM_PUBFRONTENDDEF_HEAD, _UDDEADM_PUBFRONTENDDEF_EXP];
-        $labels['pubhideallusers'] = [_UDDEADM_PUBHIDEALLUSERS_HEAD, _UDDEADM_PUBHIDEALLUSERS_EXP];
-        $labels['pubmodeshowallusers'] = [_UDDEADM_PUBMODESHOWALLUSERS_HEAD, _UDDEADM_PUBMODESHOWALLUSERS_EXP];
-        $labels['pubrealnames'] = [_UDDEADM_PUBNAMESTEXT, _UDDEADM_PUBNAMESDESC];
-        $labels['pubreplies'] = [_UDDEADM_PUBREPLYS_HEAD, _UDDEADM_PUBREPLYS_EXP];
-        $labels['pubsearchinstring'] = [_UDDEADM_SEARCHINSTRING_HEAD, _UDDEADM_SEARCHINSTRING_EXP];
-        $labels['pubuseautocomplete'] = [_UDDEADM_USEAUTOCOMPLETE_HEAD, _UDDEADM_USEAUTOCOMPLETE_EXP];
-        $labels['emailtrafficenabled'] = [_UDDEADM_STOPALLEMAIL_HEAD, _UDDEADM_STOPALLEMAIL_EXP];
-        $labels['charset'] = [_UDDEADM_CHARSET_HEAD, _UDDEADM_CHARSET_EXP];
-        $labels['mailcharset'] = [_UDDEADM_MAILCHARSET_HEAD, _UDDEADM_MAILCHARSET_EXP];
-        $labels['overwriteitemid'] = [_UDDEADM_OVERWRITEITEMID_HEAD, _UDDEADM_OVERWRITEITEMID_EXP];
-        $labels['adminignitiononly'] = [_UDDEADM_ADMINIGNITIONONLY_HEAD, _UDDEADM_ADMINIGNITIONONLY_EXP];
-        $labels['fileadminignitiononly'] = [_UDDEADM_FILEADMINIGNITIONONLY_HEAD, _UDDEADM_FILEADMINIGNITIONONLY_EXP];
-        $labels['allowurltext'] = [_UDDEADM_ALLOWURLTEXT_HEAD, _UDDEADM_ALLOWURLTEXT_EXP];
-        $labels['maxattachments'] = [_UDDEADM_MAXATTACHMENTS_HEAD, _UDDEADM_MAXATTACHMENTS_EXP];
-        $labels['usecaptcha'] = [_UDDEADM_USECAPTCHA_HEAD, _UDDEADM_USECAPTCHA_EXP];
-        $labels['captchatype'] = [_UDDEADM_CAPTCHATYPE_HEAD, _UDDEADM_CAPTCHATYPE_EXP];
-        $labels['captchalen'] = [_UDDEADM_CAPTCHALEN_HEAD, _UDDEADM_CAPTCHALEN_EXP];
-        $labels['hideusers'] = [_UDDEADM_HIDEUSERS_HEAD, _UDDEADM_HIDEUSERS_EXP];
-        $labels['pubhideusers'] = [_UDDEADM_PUBHIDEUSERS_HEAD, _UDDEADM_PUBHIDEUSERS_EXP];
-        $labels['allowedextensions'] = [_UDDEADM_ALLOWEDEXTENSIONS_HEAD, _UDDEADM_ALLOWEDEXTENSIONS_EXP];
-        $labels['unblockCBconnections'] = [_UDDEADM_UNBLOCKCB_HEAD, _UDDEADM_UNBLOCKCB_EXP];
-        $labels['unprotectdownloads'] = [_UDDEADM_UNPROTECTATTACHMENT_HEAD, _UDDEADM_UNPROTECTATTACHMENT_EXP];
-        $labels['csrfprotection'] = [_UDDEADM_CSRFPROTECTION_HEAD, _UDDEADM_CSRFPROTECTION_EXP];
-        $labels['recaptchapub'] = [_UDDEADM_RECAPTCHAPUB_HEAD, _UDDEADM_RECAPTCHAPUB_EXP];
-        $labels['recaptchaprv'] = [_UDDEADM_RECAPTCHAPRV_HEAD, _UDDEADM_RECAPTCHAPRV_EXP];
-        $labels['cryptmode'] = [_UDDEADM_USEENCRYPTION, _UDDEADM_USEENCRYPTIONDESC];
-        $labels['mailsystem'] = [_UDDEADM_MAILSYSTEM_HEAD, _UDDEADM_MAILSYSTEM_EXP];
-        $labels['groupsadmin'] = [_UDDEADM_GROUPSADMIN_HEAD, _UDDEADM_GROUPSADMIN_EXP];
-        $labels['groupsspecial'] = [_UDDEADM_GROUPSSPECIAL_HEAD, _UDDEADM_GROUPSSPECIAL_EXP];
-        $labels['allowarchive'] = [_UDDEADM_ALLOWARCHIVE_HEAD, _UDDEADM_ALLOWARCHIVE_EXP];
-        $labels['enabledownload'] = [_UDDEADM_ENABLEDOWNLOAD_HEAD, _UDDEADM_ENABLEDOWNLOAD_EXP];
-        $labels['longwaitingemail'] = [_UDDEADM_LONGWAITINGEMAIL_HEAD, _UDDEADM_LONGWAITINGEMAIL_EXP];
-        $labels['CBgallery'] = [_UDDEADM_CBGALLERY_HEAD, _UDDEADM_CBGALLERY_EXP];
-        $labels['connexallowmultipleuser'] = [_UDDEADM_CBALLOWMULTIPLEUSER_HEAD, _UDDEADM_CBALLOWMULTIPLEUSER_EXP];
-        $labels['getpiclink'] = [_UDDEADM_THUMBLISTS_HEAD, _UDDEADM_THUMBLISTS_EXP];
-        $labels['gravatar'] = [_UDDEADM_GRAVATAR_HEAD, _UDDEADM_GRAVATAR_EXP];
-        $labels['showconnex'] = [_UDDEADM_SHOWCONNEX_HEAD, _UDDEADM_SHOWCONNEX_EXP];
-        $labels['enableattachment'] = [_UDDEADM_ENABLEATTACHMENT_HEAD, _UDDEADM_ENABLEATTACHMENT_EXP];
-        $labels['enablepostbox'] = [_UDDEADM_POSTBOX_HEAD, _UDDEADM_POSTBOX_EXP];
-        $labels['reportspam'] = [_UDDEADM_REPORTSPAM_HEAD, _UDDEADM_REPORTSPAM_EXP];
-        $labels['modnewusers'] = [_UDDEADM_MODNEWUSERS_HEAD, _UDDEADM_MODNEWUSERS_EXP];
-        $labels['modpubusers'] = [_UDDEADM_MODPUBUSERS_HEAD, _UDDEADM_MODNEWUSERS_EXP];
-        $labels['pubfrontend'] = [_UDDEADM_PUBFRONTEND_HEAD, _UDDEADM_PUBFRONTEND_EXP];
-        $labels['enablerss'] = [_UDDEADM_ENABLERSS_HEAD, _UDDEADM_ENABLERSS_EXP];
-        $labels['cols'] = [_UDDEADM_COLSROWS_HEAD . ': ' . Text::_('COM_UDDEIM_CONFIG_COLS'), _UDDEADM_COLSROWS_EXP];
-        $labels['rows'] = [_UDDEADM_COLSROWS_HEAD . ': ' . Text::_('COM_UDDEIM_CONFIG_ROWS'), ''];
-        $labels['avatarw'] = [_UDDEADM_AVATARWH_HEAD . ': ' . Text::_('COM_UDDEIM_CONFIG_AVATAR_WIDTH'), _UDDEADM_AVATARWH_EXP];
-        $labels['avatarh'] = [_UDDEADM_AVATARWH_HEAD . ': ' . Text::_('COM_UDDEIM_CONFIG_AVATAR_HEIGHT'), ''];
-        $labels['cryptkey'] = [_UDDEADM_OBFUSCATING_HEAD, _UDDEADM_OBFUSCATING_EXP];
-        $labels['showcblink'] = [_UDDEADM_SHOWLINK_HEAD, _UDDEADM_SHOWLINK_EXP];
-        $labels['showmenulink'] = [_UDDEADM_SHOWMENULINK_HEAD, _UDDEADM_SHOWMENULINK_EXP];
-        $labels['showcbpic'] = [_UDDEADM_SHOWPIC_HEAD, _UDDEADM_SHOWPIC_EXP];
-        $labels['blockgroups'] = [_UDDEADM_BLOCKGROUPS_HEAD, _UDDEADM_BLOCKGROUPS_EXP];
-        $labels['pubblockgroups'] = [_UDDEADM_PUBBLOCKGROUPS_HEAD, _UDDEADM_PUBBLOCKGROUPS_EXP];
-        $labels['attachmentgroups'] = [_UDDEADM_ATTACHMENTGROUPS_HEAD, _UDDEADM_ATTACHMENTGROUPS_EXP];
-
         // The pruning actions are on the Maintenance page.
         $maintenance = '<br><a href="index.php?option=com_uddeim&amp;view=maintenance">';
-        $labels['adminignitiononly'][1] .= $maintenance . _UDDEADM_MAINTENANCE_PRUNE . '</a>';
-        $labels['fileadminignitiononly'][1] .= $maintenance . _UDDEADM_FILEMAINTENANCE_PRUNE . '</a>';
-        $labels['overwriteitemid'][1] .= ' ' . _UDDEADM_OVERWRITEITEMID_CURRENT . htmlspecialchars((string) uddeIMgetItemidComponent('com_uddeim', $config), ENT_QUOTES, 'UTF-8');
 
-        return $labels;
+        $extra = [
+            'adminignitiononly'     => $maintenance . Text::_('COM_UDDEIM_SETTING_PRUNE_LINK') . '</a>',
+            'fileadminignitiononly' => $maintenance . Text::_('COM_UDDEIM_SETTING_FILEPRUNE_LINK') . '</a>',
+            'overwriteitemid'       => ' ' . Text::_('COM_UDDEIM_SETTING_ITEMID_CURRENT') . htmlspecialchars((string) uddeIMgetItemidComponent('com_uddeim', $config), ENT_QUOTES, 'UTF-8'),
+        ];
+
+        // Warning when the Joomla mailer is used (mosMail).
+        if ($config->mailsystem == 1) {
+            $extra['emn_sendermail'] = Text::_('COM_UDDEIM_SETTING_EMN_SENDERMAIL_WARNING');
+        }
+
+        return $extra;
     }
 
     /** Option texts per list setting. */
@@ -293,12 +136,14 @@ class SettingsModel extends FormModel
     /** Units, shown after the label. */
     private function units(): array
     {
+        $days = Text::_('COM_UDDEIM_SETTING_UNIT_DAYS');
+
         return [
-            'maxlength' => _UDDEIM_CHARS, 'width' => 'px', 'longwaitingdays' => _UDDEADM_DAYS,
-            'ReadMessagesLifespan' => _UDDEADM_DAYS, 'UnreadMessagesLifespan' => _UDDEADM_DAYS,
-            'SentMessagesLifespan' => _UDDEADM_DAYS, 'TrashLifespan' => _UDDEADM_DAYS,
-            'timezone' => _UDDEADM_HOURS, 'pubhideusers' => 'ID', 'timedelay' => _UDDEADM_SECONDS,
-            'useitemid' => 'ID uddeIM', 'maxsizeattachment' => 'bytes',
+            'maxlength' => Text::_('COM_UDDEIM_SETTING_UNIT_CHARS'), 'width' => 'px', 'longwaitingdays' => $days,
+            'ReadMessagesLifespan' => $days, 'UnreadMessagesLifespan' => $days,
+            'SentMessagesLifespan' => $days, 'TrashLifespan' => $days,
+            'timezone' => Text::_('COM_UDDEIM_SETTING_UNIT_HOURS'), 'pubhideusers' => 'ID',
+            'timedelay' => Text::_('COM_UDDEIM_SETTING_UNIT_SECONDS'), 'useitemid' => 'ID uddeIM', 'maxsizeattachment' => 'bytes',
         ];
     }
 }
