@@ -130,43 +130,9 @@ if ($task === 'settings' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && iss
     $app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ARCHIVE_COMPLETED'),'message');
     $app->redirect(uddeIMredirectIndex().'?option=com_uddeim&task=settings'); return;
 }
-// Keep the original maintenance links, but never run a destructive action on GET.
-$pruneActions = [
-    'maintenanceprune' => [_UDDEADM_MAINTENANCEDEL_HEAD, _UDDEADM_MAINTENANCEDEL_EXP, _UDDEADM_MAINTENANCEDEL_ERASE, 'uddeIMdoPrune', _UDDEADM_PRUNE_DONE],
-    'filemaintenanceprune' => [_UDDEADM_FILEMAINTENANCEDEL_HEAD, _UDDEADM_FILEMAINTENANCEDEL_EXP, _UDDEADM_FILEMAINTENANCEDEL_ERASE, 'uddeIMdoFilePrune', _UDDEADM_FILEPRUNE_DONE],
-];
-if (is_string($task) && isset($pruneActions[$task])) {
-    $app = Factory::getApplication();
-    $method = $_SERVER['REQUEST_METHOD'] ?? '';
-    $token = \Joomla\CMS\Session\Session::getFormToken();
-    [$title, $description, $button, $handler, $done] = $pruneActions[$task];
-    $valid = $option === 'com_uddeim' && $act === '' && $app->getIdentity()->authorise('core.admin', 'com_uddeim');
-    if ($valid && $method === 'GET' && $_POST === []) {
-        echo '<h2>'.$title.'</h2><p class="alert alert-warning">'.$description.'</p>';
-        echo '<form method="post" action="'.htmlspecialchars(uddeIMredirectIndex(), ENT_QUOTES, 'UTF-8').'">';
-        echo '<input type="hidden" name="option" value="com_uddeim"><input type="hidden" name="task" value="'.$task.'">';
-        echo \Joomla\CMS\HTML\HTMLHelper::_('form.token');
-        echo '<button type="submit" name="confirm_prune" value="1" class="btn btn-danger me-2">'.$button.'</button>';
-        echo '<a class="btn btn-secondary" href="'.htmlspecialchars(uddeIMredirectIndex().'?option=com_uddeim&task=settings', ENT_QUOTES, 'UTF-8').'">'.Text::_('JCANCEL').'</a></form>';
-        return;
-    }
-    $allowed = ['option'=>'com_uddeim', 'task'=>$task, 'confirm_prune'=>'1', $token=>'1'];
-    if ($valid && $method === 'POST' && count($_POST) === count($allowed) && !array_diff_key($_POST, $allowed)) {
-        foreach ($allowed as $name=>$value) if (($_POST[$name] ?? null) !== $value) $valid = false;
-        if ($valid && \Joomla\CMS\Session\Session::checkToken('post')) {
-            $handler($config);
-            $app->enqueueMessage($done, 'message');
-            $app->redirect(uddeIMredirectIndex().'?option=com_uddeim&task=settings');
-            return;
-        }
-    }
-    $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
-    return;
-}
-// Restore the original maintenance and import routes without destructive GET requests.
-$legacyAction = ($task === 'maintenance' && $act === 'trash')
-    || ($task === 'maintenancefix' && $act === 'fix') || $task === 'importpms';
-if ($legacyAction) {
+// Restore the original import route without destructive GET requests.
+// (The maintenance actions are MaintenanceController tasks.)
+if ($task === 'importpms') {
     $app = Factory::getApplication();
     $method = $_SERVER['REQUEST_METHOD'] ?? '';
     $request = $method === 'POST' ? $_POST : $_GET;
@@ -174,27 +140,17 @@ if ($legacyAction) {
     $allowed = ['option'=>'com_uddeim', 'task'=>$task, 'act'=>$act];
     $valid = $option === 'com_uddeim' && $app->getIdentity()->authorise('core.admin', 'com_uddeim');
     $start = $count = 0;
-    if ($task === 'importpms') {
-        $valid = $valid && is_string($act) && preg_match('/^(?:[1-9]|1[0-5])$/D', $act)
-            && in_array((int)$act, uddeIMcheckPMStype(), true);
-        if (isset($request['importstart']) || isset($request['importcount'])) {
-            $from = $request['importstart'] ?? null;
-            $size = $request['importcount'] ?? null;
-            if (!is_string($from) || !preg_match('/^(0|[1-9][0-9]{0,8})$/D', $from) || $size !== '5000') $valid = false;
-            else { $start = (int)$from; $count = (int)$size; $allowed += ['importstart'=>$from,'importcount'=>$size]; }
-        }
-        $title = _UDDEADM_IMPORT_HEADER;
-        $description = _UDDEADM_IMPORT_HELP;
-        $button = _UDDEADM_IMPORT_CAPS;
-    } elseif ($task === 'maintenancefix') {
-        $title = _UDDEADM_MAINTENANCEFIX_HEAD;
-        $description = _UDDEADM_MAINTENANCEFIX_EXP;
-        $button = _UDDEADM_MAINTENANCE_FIX;
-    } else {
-        $title = _UDDEADM_MAINTENANCE_HEAD;
-        $description = _UDDEADM_MAINTENANCE_EXP;
-        $button = _UDDEADM_MAINTENANCE_TRASH;
+    $valid = $valid && is_string($act) && preg_match('/^(?:[1-9]|1[0-5])$/D', $act)
+        && in_array((int)$act, uddeIMcheckPMStype(), true);
+    if (isset($request['importstart']) || isset($request['importcount'])) {
+        $from = $request['importstart'] ?? null;
+        $size = $request['importcount'] ?? null;
+        if (!is_string($from) || !preg_match('/^(0|[1-9][0-9]{0,8})$/D', $from) || $size !== '5000') $valid = false;
+        else { $start = (int)$from; $count = (int)$size; $allowed += ['importstart'=>$from,'importcount'=>$size]; }
     }
+    $title = _UDDEADM_IMPORT_HEADER;
+    $description = _UDDEADM_IMPORT_HELP;
+    $button = _UDDEADM_IMPORT_CAPS;
     if ($method === 'POST') $allowed += ['confirm_legacy'=>'1',$token=>'1'];
     if (count($request) !== count($allowed) || array_diff_key($request, $allowed)) $valid = false;
     foreach ($allowed as $name=>$value) if (($request[$name] ?? null) !== $value) $valid = false;
@@ -208,9 +164,7 @@ if ($legacyAction) {
         return;
     }
     if ($valid && $method === 'POST' && \Joomla\CMS\Session\Session::checkToken('post')) {
-        if ($task === 'importpms') uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $config);
-        elseif ($task === 'maintenancefix') uddeIMmaintenanceCheckFix($option, $task, $act, $config);
-        else uddeIMmaintenanceCheckTrash($option, $task, $act, $config);
+        uddeIMimportPMS($option, $task, $act, $start, $count, $pathtoadmin, $config);
         return;
     }
     $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
@@ -221,10 +175,9 @@ $method = $_SERVER['REQUEST_METHOD'] ?? '';
 // (view=usersettings, UsersettingsController, EmnController), and so is the Message Control
 // Center (view=mcp, McpController), spam control (view=spamcontrol, SpamcontrolController)
 // and the statistics (view=statistics), including their selection-based actions.
-$maintenanceCheck = in_array($task,['maintenance','maintenancefix'],true) && $act === 'check' && $_POST === []
-    && Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim');
+// The maintenance check and actions are native too (view=maintenance&layout=check, MaintenanceController).
 // Save and Cancel of the settings are handled by SettingsController (settings.save / settings.cancel).
-if (!(($task === 'settings' && $method === 'GET') || ($maintenanceCheck && $method === 'GET'))) {
+if (!($task === 'settings' && $method === 'GET')) {
     Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ACTION_UNAVAILABLE'), 'warning');
     return;
 }
@@ -236,22 +189,6 @@ switch ($task) {
 	case "archivetotrash":
 		uddeIMarchivetoTrash($option, $task, $act, $config);
 		break;	
-
-	case "maintenance":
-		uddeIMmaintenanceCheckTrash($option, $task, $act, $config);		// act=trash/check
-		break;	
-
-	case "maintenancefix":
-		uddeIMmaintenanceCheckFix($option, $task, $act, $config);		// act=fix/check
-		break;	
-
-	case "maintenanceprune":
-		uddeIMmaintenancePrune($option, $task, $config);
-		break;
-
-	case "filemaintenanceprune":
-		uddeIMfileMaintenancePrune($option, $task, $config);
-		break;
 
 	default:
 		// The settings page is a native view (view=settings).
@@ -981,358 +918,6 @@ function uddeIMarchivetoTrash($option, $task, $act, $config) {
 	  </table>
 <?php			
 	}
-}
-
-function uddeIMmaintenanceCheckTrash($option, $task, $act, $config) {
-	$database = uddeIMgetDatabase();
-	$jobtodo=0;
-	if ($act=="check") {
-		echo _UDDEADM_MAINTENANCE_MC1;
-		echo "<br />";
-		echo _UDDEADM_MAINTENANCE_MC2;
-		echo _UDDEADM_MAINTENANCE_MC3;
-		echo _UDDEADM_MAINTENANCE_MC4;
-		echo _UDDEADM_MAINTENANCE_MC5;
-		echo _UDDEADM_MAINTENANCE_MC6;
-		echo "<br />";
-	}
-	if ($act=="trash") {
-		echo _UDDEADM_MAINTENANCE_MT1;
-		echo "<br />";
-	}
-
-
-	$query = "SELECT min(id) FROM `#__users` WHERE id>0";
-	$database->setQuery($query);
-	$mmin = (int)$database->loadResult();
-	$query = "SELECT min(fromid) FROM `#__uddeim` WHERE fromid>0";	// don't select public users
-	$database->setQuery($query);
-	$mmin1 = (int)$database->loadResult();
-	$query = "SELECT min(toid) FROM `#__uddeim` WHERE toid>0";		// don't select public users
-	$database->setQuery($query);
-	$mmin2 = (int)$database->loadResult();
-
-	$query = "SELECT max(id) FROM `#__users` WHERE id>0";
-	$database->setQuery($query);
-	$mmax = (int)$database->loadResult();
-	$query = "SELECT max(fromid) FROM `#__uddeim` WHERE fromid>0";
-	$database->setQuery($query);
-	$mmax1 = (int)$database->loadResult();
-	$query = "SELECT max(toid) FROM `#__uddeim` WHERE toid>0";
-	$database->setQuery($query);
-	$mmax2 = (int)$database->loadResult();
-
-	$mmin = min($mmin,$mmin1,$mmin2);
-	$mmax = max($mmax,$mmax1,$mmax2);
-
-	for ($i=$mmin;$i<=$mmax;$i++) {
-
-		$query = "SELECT count(id) FROM `#__users` WHERE id=".(int)$i;
-		$database->setQuery($query);
-		$value = (int)$database->loadResult();
-
-		if ($value==0) {
-			// the user does not exist, so count if there are still messages from or to him in the database
-			$query = 'SELECT COUNT(id) FROM `#__uddeim` WHERE fromid='.(int)$i;
-			$database->setQuery($query);
-			$mvon = (int)$database->loadResult();
-
-			$query = 'SELECT COUNT(id) FROM `#__uddeim` WHERE toid='.(int)$i;
-			$database->setQuery($query);
-			$man = (int)$database->loadResult();
-
-			$query = 'SELECT COUNT(id) FROM `#__uddeim_emn` WHERE userid='.(int)$i;
-			$database->setQuery($query);
-			$memn = (int)$database->loadResult();
-
-			$query = 'SELECT COUNT(id) FROM `#__uddeim_blocks` WHERE blocker='.(int)$i;
-			$database->setQuery($query);
-			$mbl1 = (int)$database->loadResult();
-
-			$query = 'SELECT COUNT(id) FROM `#__uddeim_blocks` WHERE blocked='.(int)$i;
-			$database->setQuery($query);
-			$mbl2 = (int)$database->loadResult();
-
-			if ($mvon>0 || $man>0 || $mbl1>0 || $memn>0 || $mbl2>0)
-				echo "<b>#$i "._UDDEADM_MAINTENANCE_NOTFOUND." $mvon/$man/$memn/$mbl1/$mbl2</b><br />";
-
-			if ($act!="trash" && ($mvon>0 || $man>0 || $memn>0 || $mbl1>0 || $mbl2>0)) {
-				$jobtodo=1;
-			}
-			if ($act=="trash" && ($mvon>0 || $man>0 || $memn>0 || $mbl1>0 || $mbl2>0)) {
-				echo _UDDEADM_MAINTENANCE_MT2." #$i<br />";
-				$query = "DELETE FROM `#__uddeim_emn` WHERE userid=".(int)$i;
-				$database->setQuery($query);
-				$database->execute();	
-
-				echo _UDDEADM_MAINTENANCE_MT3." #$i<br />";
-				$query = "DELETE FROM `#__uddeim_blocks` WHERE blocker=".(int)$i." OR blocked=".(int)$i;
-				$database->setQuery($query);
-				$database->execute();	
-
-				$trashoffset=((float)$config->TrashLifespan)*86400;
-				$deletetime=uddetime($config->timezone)-$trashoffset-1;	// "-1" to ensure that pruning will delete the message
-
-// when this is removed, deleted users are shown as "User deleted" in the outbox
-				echo _UDDEADM_MAINTENANCE_MT4." #$i<br />";		// Recdipient does not longer exist, so delete from all outboxes and from non-existing users inbox
-				// This following statement is ok, when also messages from purged users are listed in the Outbox, unfortunately they are not, so these messages are also purged.
-				//              $query = "UPDATE `#__uddeim` SET totrash=1, totrashdate=".$deletetime." WHERE toid=".(int)$i;
-				$query = "UPDATE `#__uddeim` SET totrashoutbox=1, totrashdateoutbox=".$deletetime.", totrash=1, totrashdate=".$deletetime." WHERE toid=".(int)$i;
-				$database->setQuery($query);
-				$database->execute();	
-
-// when this is removed, deleted users are shown as "User deleted" in the inbox
-				echo _UDDEADM_MAINTENANCE_MT5." #$i<br />";
-				// This following statement is ok, when also messages from purged users are listed in the Inbox, unfortunately they are not, so these messages are also purged.
-				//              $query = "UPDATE `#__uddeim` SET totrashoutbox=1, totrashdateoutbox=".$deletetime." WHERE fromid=".(int)$i;
-				$query = "UPDATE `#__uddeim` SET totrashoutbox=1, totrashdateoutbox=".$deletetime.", totrash=1, totrashdate=".$deletetime." WHERE fromid=".(int)$i;
-				$database->setQuery($query);
-				$database->execute();	
-			}
-		} else {		// user exists, so display some stats only
-			$query = 'SELECT COUNT(id) FROM `#__uddeim` WHERE totrashoutbox=0 AND fromid='.(int)$i;
-			$database->setQuery($query);
-			$mvonoutbox = (int)$database->loadResult();
-
-			$query = 'SELECT COUNT(id) FROM `#__uddeim` WHERE totrashoutbox=1 AND fromid='.(int)$i;
-			$database->setQuery($query);
-			$mvonoutboxtrashed = (int)$database->loadResult();
-
-			$query = 'SELECT COUNT(id) FROM `#__uddeim` WHERE totrash=0 AND toid='.(int)$i;
-			$database->setQuery($query);
-			$maninbox = (int)$database->loadResult();
-
-			$query = 'SELECT COUNT(id) FROM `#__uddeim` WHERE totrash=1 AND toid='.(int)$i;
-			$database->setQuery($query);
-			$maninboxtrashed = (int)$database->loadResult();
-
-			$query = "SELECT username FROM `#__users` WHERE id=".(int)$i;
-			$database->setQuery($query);
-			$username = $database->loadResult();
-
-			if ($act=="check") {
-				echo "#$i ($username): [$maninbox|$maninboxtrashed|$mvonoutbox|$mvonoutboxtrashed]<br />";
-			}
-		}
-	}
-	
-	// step 2: search other problems
-	$query = 'SELECT COUNT(id) FROM `#__uddeim` WHERE totrash=0 AND totrashdate IS NOT NULL';
-	$database->setQuery($query);
-	$datein = (int)$database->loadResult();
-
-	$query = 'SELECT COUNT(id) FROM `#__uddeim` WHERE totrashoutbox=0 AND totrashdateoutbox IS NOT NULL';
-	$database->setQuery($query);
-	$dateout = (int)$database->loadResult();
-
-	if ($act=="check") {
-		echo "<br />";
-		echo _UDDEADM_MAINTENANCE_D1."$datein/$dateout<br />";
-		if ($datein>0 || $dateout>0)
-			$jobtodo=1;
-	}
-	if ($act=="trash" && ($datein>0 || $dateout>0)) {
-		$query = 'UPDATE `#__uddeim` SET totrashdate=NULL WHERE totrash=0 AND totrashdate IS NOT NULL';
-		$database->setQuery($query);
-		$ret=$database->execute();
-		$query = 'UPDATE `#__uddeim` SET totrashdateoutbox=NULL WHERE totrashoutbox=0 AND totrashdateoutbox IS NOT NULL';
-		$database->setQuery($query);
-		$ret=$database->execute();
-		echo "<br />";
-		echo _UDDEADM_MAINTENANCE_D2."<br />";
-	}
-
-	// step 3: search orphaned files
-	$query = "SELECT count(id) FROM `#__uddeim_attachments` WHERE mid=-1";
-	$database->setQuery($query);
-	$count = (int)$database->loadResult();
-	if ($act=="check") {
-		echo "<br />";
-		echo _UDDEADM_MAINTENANCE_F1."$count<br />";
-
-		if ($count>0)
-			$jobtodo=1;
-	}
-	if ($act=="trash" && ($count>0)) {
-		echo "<br />";
-		echo _UDDEADM_MAINTENANCE_F2;
-		uddeIMpreSaveAttachmentsRemove($config);
-	}
-
-	// now pune messages
-	if ($act=="trash") {
-		// now prune all messages and files
-		uddeIMdoPrune($config);
-		uddeIMdoFilePrune($config);
-		
-	}
-
-	if ($act=="trash" && uddeIMcheckJversion()<=1) {
-			$database = uddeIMgetDatabase();
-			$database->setQuery( "UPDATE `#__components` SET admin_menu_img = '../components/com_uddeim/templates/images/uddeim-favicon.png' WHERE admin_menu_link = 'option=com_uddeim'" );
-			$database->execute();
-	}
-
-	if ($act=="trash" && uddeIMcheckJversion()>=2) {
-		$database = uddeIMgetDatabase();
-		$database->setQuery( "UPDATE `#__menu` SET img = '../components/com_uddeim/templates/images/uddeim-favicon.png' WHERE link = 'index.php?option=com_uddeim'" );
-		$database->execute();
-	}
-
-	if ($act=="check") {
-		echo "<br />";
-		if ($jobtodo==1) {
-			echo _UDDEADM_MAINTENANCE_JOBTODO;
-		} else {
-			echo _UDDEADM_MAINTENANCE_NOTHINGTODO;
-		}
-	}
-	echo "<p><b><a href=".uddeIMredirectIndex()."?option=com_uddeim>"._UDDEADM_CONTINUE."</a></b></p>";
-}
-
-function uddeIMmaintenanceCheckFix($option, $task, $act, $config) {
-	$jobtodo=0;
-
-	// Joomla 1.5 installer fix, this ensures that Joomla 1.5 finds the correct XML file and the extension manager does not claim incompatibility
-	$mod1 = 0;
-	$mod2 = 0;
-	$mod3 = 0;
-	$mod4 = 0;
-	$mod5 = 0;
-	if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-		$udd_moduleSubPath = uddeIMgetPath('absolute_path')."/modules/mod_uddeim_statistics/";
-		if (file_exists($udd_moduleSubPath.'mod_uddeim_statistics.j15.xml'))
-			if (file_exists($udd_moduleSubPath.'mod_uddeim_statistics.xml'))
-				$mod1 = 1;
-	}
-	if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-		$udd_moduleSubPath = uddeIMgetPath('absolute_path')."/modules/mod_uddeim_mailbox/";
-		if (file_exists($udd_moduleSubPath.'mod_uddeim_mailbox.j15.xml'))
-			if (file_exists($udd_moduleSubPath.'mod_uddeim_mailbox.xml'))
-				$mod2 = 1;
-	}
-	if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-		$udd_moduleSubPath = uddeIMgetPath('absolute_path')."/modules/mod_uddeim/";
-		if (file_exists($udd_moduleSubPath.'mod_uddeim.j15.xml'))
-			if (file_exists($udd_moduleSubPath.'mod_uddeim.xml'))
-				$mod3 = 1;
-	}
-	if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-		$udd_moduleSubPath = uddeIMgetPath('absolute_path')."/plugins/content/";
-		if (file_exists($udd_moduleSubPath.'uddeim_pms_contentlink.j15.xml'))
-			if (file_exists($udd_moduleSubPath.'uddeim_pms_contentlink.xml'))
-				$mod4 = 1;
-	}
-	if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-		$udd_moduleSubPath = uddeIMgetPath('absolute_path')."/plugins/search/";
-		if (file_exists($udd_moduleSubPath.'uddeim.searchbot.j15.xml'))
-			if (file_exists($udd_moduleSubPath.'uddeim.searchbot.xml'))
-				$mod5 = 1;
-	}
-	if ($act=="check" && ($mod1 || $mod2 || $mod3 || $mod4 || $mod5) ) {
-		echo "<br />";
-		echo _UDDEADM_MAINTENANCE_XML1;
-		echo _UDDEADM_MAINTENANCE_XML2;
-		echo _UDDEADM_MAINTENANCE_XML3;
-		echo _UDDEADM_MAINTENANCE_XML4;
-		$jobtodo=1;
-	}
-	if ($act=="check" && !($mod1 || $mod2 || $mod3 || $mod4 || $mod5) ) {
-		echo "<br />";
-		echo _UDDEADM_MAINTENANCE_FXML2;
-	}
-	if ($act=="fix" && ($mod1 || $mod2 || $mod3 || $mod4 || $mod5) ) {
-		echo "<br />";
-		echo _UDDEADM_MAINTENANCE_FXML1;
-	}
-	if ($act=="fix" && !($mod1 || $mod2 || $mod3 || $mod4 || $mod5) ) {
-		echo "<br />";
-		echo _UDDEADM_MAINTENANCE_FXML2;
-	}
-	if ($mod1) echo "mod_uddeim_statistics<br />";
-	if ($mod2) echo "mod_uddeim_mailbox<br />";
-	if ($mod3) echo "mod_uddeim<br />";
-	if ($mod4) echo "plug_uddeim_pms_contentlink<br />";
-	if ($mod5) echo "plug_uddeim_pms_searchbot<br />";
-	if ($act=="fix" && $mod1) {
-		$udd_moduleSubPath = uddeIMgetPath('absolute_path')."/modules/mod_uddeim_statistics/";
-		@chmod ($udd_moduleSubPath.'mod_uddeim_statistics.xml', 0766);
-		@chmod ($udd_moduleSubPath.'mod_uddeim_statistics.j15.xml', 0766);
-		$writeable1 = is_writable($udd_moduleSubPath.'mod_uddeim_statistics.xml');
-		$writeable2 = is_writable($udd_moduleSubPath.'mod_uddeim_statistics.j15.xml');
-		if ($writeable1 && $writeable2) {
-			unlink($udd_moduleSubPath.'mod_uddeim_statistics.xml');
-			rename($udd_moduleSubPath.'mod_uddeim_statistics.j15.xml',$udd_moduleSubPath.'mod_uddeim_statistics.xml');
-		}
-	}
-	if ($act=="fix" && $mod2) {
-		$udd_moduleSubPath = uddeIMgetPath('absolute_path')."/modules/mod_uddeim_mailbox/";
-		@chmod ($udd_moduleSubPath.'mod_uddeim_mailbox.xml', 0766);
-		@chmod ($udd_moduleSubPath.'mod_uddeim_mailbox.j15.xml', 0766);
-		$writeable1 = is_writable($udd_moduleSubPath.'mod_uddeim_mailbox.xml');
-		$writeable2 = is_writable($udd_moduleSubPath.'mod_uddeim_mailbox.j15.xml');
-		if ($writeable1 && $writeable2) {
-			unlink($udd_moduleSubPath.'mod_uddeim_mailbox.xml');
-			rename($udd_moduleSubPath.'mod_uddeim_mailbox.j15.xml',$udd_moduleSubPath.'mod_uddeim_mailbox.xml');
-		}
-	}
-	if ($act=="fix" && $mod3) {
-		$udd_moduleSubPath = uddeIMgetPath('absolute_path')."/modules/mod_uddeim/";
-		@chmod ($udd_moduleSubPath.'mod_uddeim.xml', 0766);
-		@chmod ($udd_moduleSubPath.'mod_uddeim.j15.xml', 0766);
-		$writeable1 = is_writable($udd_moduleSubPath.'mod_uddeim.xml');
-		$writeable2 = is_writable($udd_moduleSubPath.'mod_uddeim.j15.xml');
-		if ($writeable1 && $writeable2) {
-			unlink($udd_moduleSubPath.'mod_uddeim.xml');
-			rename($udd_moduleSubPath.'mod_uddeim.j15.xml',$udd_moduleSubPath.'mod_uddeim.xml');
-		}
-	}
-	if ($act=="fix" && $mod4) {
-		$udd_moduleSubPath = uddeIMgetPath('absolute_path')."/plugins/content/";
-		@chmod ($udd_moduleSubPath.'uddeim_pms_contentlink.xml', 0766);
-		@chmod ($udd_moduleSubPath.'uddeim_pms_contentlink.j15.xml', 0766);
-		$writeable1 = is_writable($udd_moduleSubPath.'uddeim_pms_contentlink.xml');
-		$writeable2 = is_writable($udd_moduleSubPath.'uddeim_pms_contentlink.j15.xml');
-		if ($writeable1 && $writeable2) {
-			unlink($udd_moduleSubPath.'uddeim_pms_contentlink.xml');
-			rename($udd_moduleSubPath.'uddeim_pms_contentlink.j15.xml',$udd_moduleSubPath.'uddeim_pms_contentlink.xml');
-		}
-	}
-	if ($act=="fix" && $mod5) {
-		$udd_moduleSubPath = uddeIMgetPath('absolute_path')."/plugins/search/";
-		@chmod ($udd_moduleSubPath.'uddeim.searchbot.xml', 0766);
-		@chmod ($udd_moduleSubPath.'uddeim.searchbot.j15.xml', 0766);
-		$writeable1 = is_writable($udd_moduleSubPath.'uddeim.searchbot.xml');
-		$writeable2 = is_writable($udd_moduleSubPath.'uddeim.searchbot.j15.xml');
-		if ($writeable1 && $writeable2) {
-			unlink($udd_moduleSubPath.'uddeim.searchbot.xml');
-			rename($udd_moduleSubPath.'uddeim.searchbot.j15.xml',$udd_moduleSubPath.'uddeim.searchbot.xml');
-		}
-	}
-
-	if ($act=="check") {
-		echo "<br />";
-		if ($jobtodo==1) {
-			echo _UDDEADM_MAINTENANCE_JOBTODO;
-		} else {
-			echo _UDDEADM_MAINTENANCE_NOTHINGTODO;
-		}
-	}
-	echo "<p><b><a href=".uddeIMredirectIndex()."?option=com_uddeim>"._UDDEADM_CONTINUE."</a></b></p>";
-}
-
-function uddeIMmaintenancePrune($option, $task, $config) {
-	uddeIMdoPrune($config);
-	echo "<div style='text-align:left'>";
-	echo "<p><b>"._UDDEADM_PRUNE_DONE."</b></p>";
-	echo "<p><b><a href=".uddeIMredirectIndex()."?option=com_uddeim>"._UDDEADM_CONTINUE."</a></b></p></div>";
-}
-
-function uddeIMfileMaintenancePrune($option, $task, $config) {
-	uddeIMdoFilePrune($config);
-	echo "<div style='text-align:left'>";
-	echo "<p><b>"._UDDEADM_FILEPRUNE_DONE."</b></p>";
-	echo "<p><b><a href=".uddeIMredirectIndex()."?option=com_uddeim>"._UDDEADM_CONTINUE."</a></b></p></div>";
 }
 
 function uddeIMintval($n) {

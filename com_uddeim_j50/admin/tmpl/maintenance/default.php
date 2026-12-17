@@ -1,15 +1,25 @@
 <?php
 // uddeIM - GNU/GPLv3, see LICENSES folder.
-// Moved unchanged from the former "Maintenance" tab of the global settings.
+// Moved from the former "Maintenance" tab of the global settings.
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Maintenance\HtmlView $this */
 $unicodeCount = $this->unicodeCount;
 $unicodeStatus = $this->unicodeStatus;
+
+// Maintenance actions change data: POST with a token and a confirmation, never a plain link.
+$action = function (string $task, string $label, string $confirm, string $class): string {
+    return '<form action="' . Route::_('index.php?option=com_uddeim') . '" method="post" class="d-inline"'
+        . ' onsubmit="return confirm(' . $this->escape(json_encode(Text::_($confirm))) . ');">'
+        . '<input type="hidden" name="task" value="' . $task . '">'
+        . HTMLHelper::_('form.token')
+        . '<button type="submit" class="btn btn-sm ' . $class . '">' . $label . '</button></form>';
+};
 ?>
         <table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
             <tr align="center" valign="middle">
@@ -26,8 +36,8 @@ $unicodeStatus = $this->unicodeStatus;
 				</td>
 				<td align="left" valign="top">
 					<?php
-						echo "<a class='btn btn-sm btn-info' href=".uddeIMredirectIndex()."?option=com_uddeim&task=maintenance&act=check>"._UDDEADM_MAINTENANCE_CHECK."</a>&nbsp;";
-						echo "<a class='btn btn-sm btn-outline-action' href=".uddeIMredirectIndex()."?option=com_uddeim&task=maintenance&act=trash>"._UDDEADM_MAINTENANCE_TRASH."</a>&nbsp;";
+						echo '<a class="btn btn-sm btn-info" href="' . Route::_('index.php?option=com_uddeim&view=maintenance&layout=check') . '">' . _UDDEADM_MAINTENANCE_CHECK . '</a> ';
+						echo $action('maintenance.repair', _UDDEADM_MAINTENANCE_TRASH, 'COM_UDDEIM_MAINTENANCE_REPAIR_CONFIRM', 'btn-outline-action');
 					?>
 				</td>
 				<td align="left" valign="top" width="40%">
@@ -40,7 +50,7 @@ $unicodeStatus = $this->unicodeStatus;
 				</td>
 				<td align="left" valign="top">
 					<?php
-						echo "<a class='btn btn-sm btn-outline-danger' href=".uddeIMredirectIndex()."?option=com_uddeim&task=maintenanceprune>"._UDDEADM_MAINTENANCEDEL_ERASE."</a>";
+						echo $action('maintenance.prune', _UDDEADM_MAINTENANCEDEL_ERASE, 'COM_UDDEIM_MAINTENANCE_PRUNE_CONFIRM', 'btn-outline-danger');
 					?>
 				</td>
 				<td align="left" valign="top" width="40%">
@@ -53,33 +63,13 @@ $unicodeStatus = $this->unicodeStatus;
 				</td>
 				<td align="left" valign="top">
 					<?php
-						echo "<a class='btn btn-sm btn-outline-danger' href=".uddeIMredirectIndex()."?option=com_uddeim&task=filemaintenanceprune>"._UDDEADM_FILEMAINTENANCEDEL_ERASE."</a>";
+						echo $action('maintenance.filePrune', _UDDEADM_FILEMAINTENANCEDEL_ERASE, 'COM_UDDEIM_MAINTENANCE_FILEPRUNE_CONFIRM', 'btn-outline-danger');
 					?>
 				</td>
 				<td align="left" valign="top" width="40%">
 					<?php echo _UDDEADM_FILEMAINTENANCEDEL_EXP; ?>
 				</td>
 			</tr>						
-<?php
-		if (uddeIMcheckJversion()>15) { //not needed for joomla5
-?>
-			<tr align="center" valign="middle">
-				<td align="left" valign="top">
-					<strong><?php echo _UDDEADM_MAINTENANCEFIX_HEAD; ?></strong>
-				</td>
-				<td align="left" valign="top">
-					<?php
-						echo "<a class='btn btn-sm btn-info' href=".uddeIMredirectIndex()."?option=com_uddeim&task=maintenancefix&act=check>"._UDDEADM_MAINTENANCE_CHECK."</a>&nbsp;";
-						echo "<a class='btn btn-sm btn-outline-action' href=".uddeIMredirectIndex()."?option=com_uddeim&task=maintenancefix&act=fix>"._UDDEADM_MAINTENANCE_FIX."</a>&nbsp;";
-					?>
-				</td>
-				<td align="left" valign="top" width="40%">
-					<?php echo _UDDEADM_MAINTENANCEFIX_EXP; ?>
-				</td>
-			</tr>						
-<?php
-		}
-?>
 
 			<tr align="center" valign="middle">
 				<td align="left" valign="top">
