@@ -219,15 +219,12 @@ if ($legacyAction) {
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 // The user settings list, its switches and the autoresponder/autoforward form are native
 // (view=usersettings, UsersettingsController, EmnController), and so is the Message Control
-// Center (view=mcp, McpController) and spam control (view=spamcontrol, SpamcontrolController),
-// including their selection-based actions.
-$readOnlyTasks = ['showstatistics'];
-$readOnlyTask = in_array($task, $readOnlyTasks, true) && $act === '' && $method === 'GET' && $_POST === []
-    && Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim');
+// Center (view=mcp, McpController), spam control (view=spamcontrol, SpamcontrolController)
+// and the statistics (view=statistics), including their selection-based actions.
 $maintenanceCheck = in_array($task,['maintenance','maintenancefix'],true) && $act === 'check' && $_POST === []
     && Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim');
 // Save and Cancel of the settings are handled by SettingsController (settings.save / settings.cancel).
-if (!(($task === 'settings' && $method === 'GET') || $readOnlyTask || ($maintenanceCheck && $method === 'GET'))) {
+if (!(($task === 'settings' && $method === 'GET') || ($maintenanceCheck && $method === 'GET'))) {
     Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ACTION_UNAVAILABLE'), 'warning');
     return;
 }
@@ -254,10 +251,6 @@ switch ($task) {
 
 	case "filemaintenanceprune":
 		uddeIMfileMaintenancePrune($option, $task, $config);
-		break;
-
-	case "showstatistics":
-		uddeIMshowstatistics($option, $task, $config);
 		break;
 
 	default:
@@ -1340,148 +1333,6 @@ function uddeIMfileMaintenancePrune($option, $task, $config) {
 	echo "<div style='text-align:left'>";
 	echo "<p><b>"._UDDEADM_FILEPRUNE_DONE."</b></p>";
 	echo "<p><b><a href=".uddeIMredirectIndex()."?option=com_uddeim>"._UDDEADM_CONTINUE."</a></b></p></div>";
-}
-
-function uddeIMshowstatistics($option, $task, $config) {
-	$database = uddeIMgetDatabase();
-	echo "<div style='text-align:left'>";
-	echo "<p><b>"._UDDEADM_STATISTICS."</b></p>";
-
-	echo "<table border='0'>";
-	$query="SELECT count(id) FROM `#__uddeim`";
-	$database->setQuery($query);
-	$result=(int)$database->loadResult();
-	echo "<tr><td>"._UDDEADM_MAINTENANCE_COUNT."</td><td>".$result."</td></tr>";
-
-	$query="SELECT count(id) FROM `#__uddeim` WHERE totrash=1";
-	$database->setQuery($query);
-	$result=(int)$database->loadResult();
-	echo "<tr><td>"._UDDEADM_MAINTENANCE_COUNT_RECIPIENT."</td><td>".$result."</td></tr>";
-
-	$query="SELECT count(id) FROM `#__uddeim` WHERE totrashoutbox=1";
-	$database->setQuery($query);
-	$result=(int)$database->loadResult();
-	echo "<tr><td>"._UDDEADM_MAINTENANCE_COUNT_SENDER."</td><td>".$result."</td></tr>";
-	
-	$query="SELECT count(id) FROM `#__uddeim` WHERE totrash=1 AND totrashoutbox=1";
-	$database->setQuery($query);
-	$result=(int)$database->loadResult();
-	echo "<tr><td>"._UDDEADM_MAINTENANCE_COUNT_TRASH."</td><td>".$result."</td></tr>";
-
-	$query="SELECT max(id) FROM `#__uddeim`";
-	$database->setQuery($query);
-	$result=(int)$database->loadResult();
-	$max = $result;
-	echo "<tr><td>"._UDDEADM_MAINTENANCE_ALLDAYS."</td><td>".$result."</td></tr>";
-	
-	$rightnow=uddetime((int)$config->timezone);
-	$timeframe=$rightnow-(86400*7);
-	$query="SELECT min(datum) FROM `#__uddeim` WHERE datum>=".(int)$timeframe;
-	$database->setQuery($query);
-	$result=(int)$database->loadResult();
-	if (!$result) {
-		$result = 0;
-	} else {
-		$query="SELECT min(id) FROM `#__uddeim` WHERE datum=".(int)$result." LIMIT 1";
-		$database->setQuery($query);
-		$result=(int)$database->loadResult();
-		$result = $max - $result + 1;
-	}
-	echo "<tr><td>"._UDDEADM_MAINTENANCE_7DAYS."</td><td>".$result."</td></tr>";
-
-	$rightnow=uddetime((int)$config->timezone);
-	$timeframe=$rightnow-(86400*30);
-	$query="SELECT min(datum) FROM `#__uddeim` WHERE datum>=".(int)$timeframe;
-	$database->setQuery($query);
-	$result=(int)$database->loadResult();
-	if (!$result) {
-		$result = 0;
-	} else {
-		$query="SELECT min(id) FROM `#__uddeim` WHERE datum=".(int)$result." LIMIT 1";
-		$database->setQuery($query);
-		$result=(int)$database->loadResult();
-		$result = $max - $result + 1;
-	}
-	echo "<tr><td>"._UDDEADM_MAINTENANCE_30DAYS."</td><td>".$result."</td></tr>";
-
-	$rightnow=uddetime((int)$config->timezone);
-	$timeframe=$rightnow-(86400*365);
-	$query="SELECT min(datum) FROM `#__uddeim` WHERE datum>=".(int)$timeframe;
-	$database->setQuery($query);
-	$result=(int)$database->loadResult();
-	if (!$result) {
-		$result = 0;
-	} else {
-		$query="SELECT min(id) FROM `#__uddeim` WHERE datum=".(int)$result." LIMIT 1";
-		$database->setQuery($query);
-		$result=(int)$database->loadResult();
-		$result = $max - $result + 1;
-	}
-	echo "<tr><td>"._UDDEADM_MAINTENANCE_365DAYS."</td><td>".$result."</td></tr>";
-
-	if ($config->enableattachment) {
-		$query="SELECT COUNT(id) FROM `#__uddeim_attachments`";
-		$database->setQuery($query);
-		$result=(int)$database->loadResult();
-		echo "<tr><td>"._UDDEADM_MAINTENANCE_COUNTFILES."</td><td>".$result."</td></tr>";
-
-		$query="SELECT COUNT(DISTINCT fileid) FROM `#__uddeim_attachments`";
-		$database->setQuery($query);
-		$result=(int)$database->loadResult();
-		echo "<tr><td>"._UDDEADM_MAINTENANCE_COUNTFILESDISTINCT."</td><td>".$result."</td></tr>";
-	}
-
-	echo "</table>";
-
-	echo "<br />";
-	$rightnow=uddetime($config->timezone);
-	$sincewhen=$rightnow-($config->longwaitingdays*86400);
-	$next = (int)$config->longwaitingdays*86400;
-	$sql = "SELECT min(a.id) AS mid, a.toid, b.name, a.datum, c.remindersent FROM `#__uddeim` AS a, `#__users` AS b, `#__uddeim_emn` AS c "
-		 . "WHERE a.toid=b.id AND a.toid=c.userid AND "
-		 . "a.toread=0 AND a.totrash=0 AND b.block=0 AND "
-		 . "a.datum<".$sincewhen." AND a.datum>".$config->forgetmenotstart." AND "
-		 . "c.remindersent+".$next."<".$rightnow." "
-		 . "GROUP BY a.toid";
-	$database->setQuery($sql);
-	$castaways=$database->loadObjectList();
-	$text = sprintf(_UDDEADM_MAINTENANCE_HEAD1, $config->longwaitingdays);
-	echo $text."<br />";
-	echo "<table border='1' cellpadding='1' cellspacing='0'>";
-	echo "<tr><th>"._UDDEADM_MAINTENANCE_NO."</th><th>"._UDDEADM_MAINTENANCE_USERID."</th><th>"._UDDEADM_MAINTENANCE_TONAME."</th><th>"._UDDEADM_MAINTENANCE_MID."</th><th>"._UDDEADM_MAINTENANCE_WRITTEN."</th><th>"._UDDEADM_MAINTENANCE_TIMER."</th></tr>";
-	$loopcounter=1;
-	foreach($castaways as $castaway) {
-		echo "<tr><td>".$loopcounter."</td><td>".$castaway->toid."</td><td>".$castaway->name."</td><td>".$castaway->mid."</td><td>".uddeDate($castaway->datum, $config, uddeIMgetUserTZ())."</td><td>".uddeDate($castaway->remindersent, $config, uddeIMgetUserTZ())." / ".uddeDate($castaway->remindersent+$next, $config, uddeIMgetUserTZ())."</td></tr>";
-		$loopcounter++;
-	}
-	echo "</table>";
-
-	echo "<br />";
-	$rightnow=uddetime($config->timezone)+7*86400;
-	$sincewhen=$rightnow-($config->longwaitingdays*86400);
-	$next = (int)$config->longwaitingdays*86400;
-	$sql = "SELECT min(a.id) AS mid, a.toid, b.name, a.datum, c.remindersent FROM `#__uddeim` AS a, `#__users` AS b, `#__uddeim_emn` AS c "
-		 . "WHERE a.toid=b.id AND a.toid=c.userid AND "
-		 . "a.toread=0 AND a.totrash=0 AND b.block=0 AND "
-		 . "a.datum<".$sincewhen." AND a.datum>".$config->forgetmenotstart." AND "
-		 . "c.remindersent+".$next."<".$rightnow." "
-		 . "GROUP BY a.toid";
-	$database->setQuery($sql);
-	$castaways=$database->loadObjectList();
-	$text = sprintf(_UDDEADM_MAINTENANCE_HEAD2, 7);
-
-	echo $text."<br />";
-	echo "<table border='1' cellpadding='1' cellspacing='0'>";
-	echo "<tr><th>"._UDDEADM_MAINTENANCE_NO."</th><th>"._UDDEADM_MAINTENANCE_USERID."</th><th>"._UDDEADM_MAINTENANCE_TONAME."</th><th>"._UDDEADM_MAINTENANCE_MID."</th><th>"._UDDEADM_MAINTENANCE_WRITTEN."</th><th>"._UDDEADM_MAINTENANCE_TIMER."</th></tr>";
-	$loopcounter=1;
-	foreach($castaways as $castaway) {
-		echo "<tr><td>".$loopcounter."</td><td>".$castaway->toid."</td><td>".$castaway->name."</td><td>".$castaway->mid."</td><td>".uddeDate($castaway->datum, $config, uddeIMgetUserTZ())."</td><td>".uddeDate($castaway->remindersent, $config, uddeIMgetUserTZ())." / ".uddeDate($castaway->remindersent+$next, $config, uddeIMgetUserTZ())."</td></tr>";
-		$loopcounter++;
-	}
-	echo "</table>";
-
-	echo "<p><b><a href=".uddeIMredirectIndex()."?option=com_uddeim>"._UDDEADM_CONTINUE."</a></b></p>";
-	echo "</div>";
 }
 
 function uddeIMintval($n) {

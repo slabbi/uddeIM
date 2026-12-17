@@ -46,7 +46,6 @@ switch ($task) {
 	case "maintenancefix":
 	case "maintenanceprune":
 	case "filemaintenanceprune":
-	case "showstatistics":
 		mosMenuBar::startTable();
 		mosMenuBar::back(_UDDEIM_TOOLBAR_BACK, $index."?option=$option&view=maintenance");
 		mosMenuBar::spacer();
