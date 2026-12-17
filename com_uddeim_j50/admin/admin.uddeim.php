@@ -56,10 +56,6 @@ if ($task === 'settings' && !Factory::getApplication()->getIdentity()->authorise
 
 $act	= uddeIMmosGetParam($_REQUEST, 'act', '');
 $id		= uddeIMmosGetParam($_REQUEST, 'id', 0);
-$uddeid	= uddeIMmosGetParam($_REQUEST, 'uddeid', array());
-if (!is_array($uddeid)) {
-	$uddeid = array();
-}
 
 echo "\n<!-- ".$versionstring." output below -->\n";
 
@@ -220,67 +216,18 @@ if ($legacyAction) {
     $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
     return;
 }
-// Original list filters are read-only; permit only choices actually offered by those forms.
-$listTasks = ['spamcontrol'];
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 // The user settings list, its switches and the autoresponder/autoforward form are native
 // (view=usersettings, UsersettingsController, EmnController), and so is the Message Control
-// Center (view=mcp, McpController).
-$filterPost = $method === 'POST' && in_array($task, $listTasks, true) && $act === '';
-if ($filterPost) {
-    $rules = ['option'=>['com_uddeim'], 'task'=>[$task], 'act'=>[''], 'id'=>[''],
-        'boxchecked'=>['0'], 'hidemainmenu'=>['0'], 'f_username'=>array_merge([''],range('a','z')),
-        'f_name'=>array_merge([''],range('a','z'))];
-    $token = \Joomla\CMS\Session\Session::getFormToken();
-    if (!\Joomla\CMS\Session\Session::checkToken('post')) $filterPost=false;
-    foreach ($_POST as $name=>$value) {
-        if ($name === $token && $value === '1') continue;
-        if (in_array($name,['limit','limitstart'],true)) {
-            if (!is_string($value) || !preg_match('/^(0|[1-9][0-9]{0,6})$/D',$value)) $filterPost=false;
-        } elseif (!isset($rules[$name]) || !is_string($value) || !in_array($value,$rules[$name],true)) $filterPost=false;
-    }
-    if (($_POST['task']??null)!==$task || ($_POST['option']??null)!=='com_uddeim') $filterPost=false;
-}
-$readOnlyTasks = ['spamcontrol', 'showstatistics', 'versioncheck'];
-$readOnlyTask = in_array($task, $readOnlyTasks, true) && $act === '' && (($method === 'GET' && $_POST === []) || $filterPost)
+// Center (view=mcp, McpController) and spam control (view=spamcontrol, SpamcontrolController),
+// including their selection-based actions.
+$readOnlyTasks = ['showstatistics', 'versioncheck'];
+$readOnlyTask = in_array($task, $readOnlyTasks, true) && $act === '' && $method === 'GET' && $_POST === []
     && Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim');
 $maintenanceCheck = in_array($task,['maintenance','maintenancefix'],true) && $act === 'check' && $_POST === []
     && Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim');
-// Reuse original selection-based toolbar handlers after protected form validation.
-// Each action is restricted to the same record type shown by its original list.
-$selectedTables = [
-    'reportremove' => ['#__uddeim_spam', ''],
-    'spamremove' => ['#__uddeim_spam', ''],
-];
-$selectedWrite = isset($selectedTables[$task]);
-if ($selectedWrite) {
-    $app = Factory::getApplication();
-    $ids = $_POST['uddeid'] ?? null;
-    if ($method !== 'POST' || ($_POST['task'] ?? null) !== $task
-        || ($_POST['option'] ?? null) !== 'com_uddeim' || $option !== 'com_uddeim' || $act !== ''
-        || !$app->getIdentity()->authorise('core.admin', 'com_uddeim')
-        || !\Joomla\CMS\Session\Session::checkToken('post')
-        || !is_array($ids) || !$ids) {
-        $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
-        return;
-    }
-    foreach ($ids as $selectedId) {
-        if (!is_string($selectedId) || !preg_match('/^[1-9][0-9]{0,9}$/D', $selectedId)
-            || (float)$selectedId > 4294967295) {
-            $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
-            return;
-        }
-        $db = uddeIMgetDatabase();
-        [$table, $condition] = $selectedTables[$task];
-        if (!(int)$db->setQuery('SELECT COUNT(*) FROM '.$db->quoteName($table).' WHERE id='.(int)$selectedId.$condition)->loadResult()) {
-            $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
-            return;
-        }
-    }
-    $uddeid = array_values(array_unique($ids));
-}
 // Save and Cancel of the settings are handled by SettingsController (settings.save / settings.cancel).
-if (!(($task === 'settings' && $method === 'GET') || $readOnlyTask || ($maintenanceCheck && $method === 'GET') || $selectedWrite)) {
+if (!(($task === 'settings' && $method === 'GET') || $readOnlyTask || ($maintenanceCheck && $method === 'GET'))) {
     Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ACTION_UNAVAILABLE'), 'warning');
     return;
 }
@@ -288,15 +235,6 @@ require_once $pathtoadmin.'/DatabaseConfigWriter.php';
 
 
 switch ($task) {
-	// Report Control Center
-	case "spamcontrol":
-		uddeIMshowSpamControl($option, $task, $act, $config);
-		break;
-	case "reportremove":
-	case "spamremove":
-		uddeIMremoveReportSPAM($option, $task, $uddeid, $config);
-		break;
-
 
 	case "archivetotrash":
 		uddeIMarchivetoTrash($option, $task, $act, $config);
