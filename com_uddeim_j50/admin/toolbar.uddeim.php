@@ -36,14 +36,6 @@ if ($task !== 'unicodemaintenance' && uddeIMcheckJversion()>=4) {	// Joomla >=2.
 $index = uddeIMredirectIndex();
 
 switch ($task) {
-	case "mcp":
-		mosMenuBar::startTable();
-		mosMenuBar::addNew('messagedeliver', _UDDEIM_TOOLBAR_DELIVERMESSAGE);				// Deliver message
-		mosMenuBar::deleteList('', 'messageremove', _UDDEIM_TOOLBAR_REMOVEMESSAGE);			// Delete Message
-		mosMenuBar::back(_UDDEIM_TOOLBAR_BACK, $index."?option=$option&task=settings");
-		mosMenuBar::spacer();
-		mosMenuBar::endTable();
-		break;
 	case "spamcontrol":
 		mosMenuBar::startTable();
 		mosMenuBar::deleteList('', 'reportremove', _UDDEIM_TOOLBAR_REMOVEREPORT);			// Remove Report

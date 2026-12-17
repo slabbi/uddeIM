@@ -221,10 +221,11 @@ if ($legacyAction) {
     return;
 }
 // Original list filters are read-only; permit only choices actually offered by those forms.
-$listTasks = ['mcp', 'spamcontrol'];
+$listTasks = ['spamcontrol'];
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 // The user settings list, its switches and the autoresponder/autoforward form are native
-// (view=usersettings, UsersettingsController, EmnController).
+// (view=usersettings, UsersettingsController, EmnController), and so is the Message Control
+// Center (view=mcp, McpController).
 $filterPost = $method === 'POST' && in_array($task, $listTasks, true) && $act === '';
 if ($filterPost) {
     $rules = ['option'=>['com_uddeim'], 'task'=>[$task], 'act'=>[''], 'id'=>[''],
@@ -240,7 +241,7 @@ if ($filterPost) {
     }
     if (($_POST['task']??null)!==$task || ($_POST['option']??null)!=='com_uddeim') $filterPost=false;
 }
-$readOnlyTasks = ['mcp', 'spamcontrol', 'showstatistics', 'versioncheck'];
+$readOnlyTasks = ['spamcontrol', 'showstatistics', 'versioncheck'];
 $readOnlyTask = in_array($task, $readOnlyTasks, true) && $act === '' && (($method === 'GET' && $_POST === []) || $filterPost)
     && Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim');
 $maintenanceCheck = in_array($task,['maintenance','maintenancefix'],true) && $act === 'check' && $_POST === []
@@ -248,8 +249,6 @@ $maintenanceCheck = in_array($task,['maintenance','maintenancefix'],true) && $ac
 // Reuse original selection-based toolbar handlers after protected form validation.
 // Each action is restricted to the same record type shown by its original list.
 $selectedTables = [
-    'messagedeliver' => ['#__uddeim', ' AND `delayed`<>0'],
-    'messageremove' => ['#__uddeim', ' AND `delayed`<>0'],
     'reportremove' => ['#__uddeim_spam', ''],
     'spamremove' => ['#__uddeim_spam', ''],
 ];
@@ -296,15 +295,6 @@ switch ($task) {
 	case "reportremove":
 	case "spamremove":
 		uddeIMremoveReportSPAM($option, $task, $uddeid, $config);
-		break;
-
-	// Message Control Center
-	case "mcp":
-		uddeIMshowMCP($option, $task, $act, $config);
-		break;
-	case "messageremove":
-	case "messagedeliver":
-		uddeIMremoveMessage($option, $task, $uddeid, $config);
 		break;
 
 
