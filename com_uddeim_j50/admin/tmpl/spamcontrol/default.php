@@ -1,0 +1,95 @@
+<?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+// Same columns as the former legacy page; filters, sorting and pagination are Joomla's.
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
+use Joomla\CMS\Router\Route;
+
+/** @var \Uddeim\Component\Uddeim\Administrator\View\Spamcontrol\HtmlView $this */
+HTMLHelper::_('behavior.multiselect');
+
+$e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+// A button for one row: asks for confirmation, selects the row's checkbox and submits the task.
+$rowAction = static function (int $i, string $task, string $confirm, string $label, string $class) use ($e): string {
+    return '<button type="button" class="btn btn-sm ' . $class . '" onclick="if (confirm(' . $e(json_encode($confirm)) . ')) { Joomla.listItemTask(\'cb' . $i . '\',\'spamcontrol.' . $task . '\'); } return false;">' . $e($label) . '</button>';
+};
+// The report keeps a copy of the message as HTML made when it was reported; show it as plain text.
+$text = static function ($stored) use ($e): string {
+    $html  = (string) uddeIMdecrypt((string) $stored, '', CRYPT_MODE_STOREBASE64);
+    $plain = html_entity_decode(strip_tags(preg_replace('#<br\s*/?>\r?\n?#i', "\n", $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+    return nl2br($e(trim($plain)));
+};
+$date = static fn ($value): string => $value ? date('Y-m-d H:i:s', (int) $value + (3600 * uddeIMgetUserTZ())) : '-';
+$listOrder = $this->escape($this->state->get('list.ordering'));
+$listDirn  = $this->escape($this->state->get('list.direction'));
+?>
+<form action="<?php echo Route::_('index.php?option=com_uddeim&view=spamcontrol'); ?>" method="post" name="adminForm" id="adminForm">
+    <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
+
+    <?php if (empty($this->items)) : ?>
+        <div class="alert alert-info">
+            <span class="icon-info-circle" aria-hidden="true"></span><span class="visually-hidden"><?php echo Text::_('INFO'); ?></span>
+            <?php echo Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?>
+        </div>
+    <?php else : ?>
+    <table class="table" id="spamList">
+        <caption class="visually-hidden"><?php echo $e(_UDDEADM_SPAMCONTROL_EDIT); ?></caption>
+        <thead>
+            <tr>
+                <td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
+                <th scope="col" class="w-1"><?php echo HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ID', 'a.id', $listDirn, $listOrder); ?></th>
+                <th scope="col" class="w-1">MID</th>
+                <th scope="col"><?php echo $e(_UDDEADM_SPAMCONTROL_FROM); ?></th>
+                <th scope="col" class="w-1"><?php echo $e(_UDDEADM_SPAMCONTROL_TRASHED); ?></th>
+                <th scope="col"><?php echo $e(_UDDEADM_SPAMCONTROL_TO); ?></th>
+                <th scope="col" class="w-1"><?php echo $e(_UDDEADM_SPAMCONTROL_TRASHED); ?></th>
+                <th scope="col"><?php echo HTMLHelper::_('searchtools.sort', 'JDATE', 'a.datum', $listDirn, $listOrder); ?></th>
+                <th scope="col"><?php echo HTMLHelper::_('searchtools.sort', _UDDEADM_SPAMCONTROL_REPORTED, 'a.reported', $listDirn, $listOrder); ?></th>
+                <th scope="col"><?php echo $e(_UDDEADM_SPAMCONTROL_TEXT); ?></th>
+                <th scope="col" class="w-1"><span class="visually-hidden"><?php echo Text::_('JACTION'); ?></span></th>
+            </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($this->items as $i => $row) :
+            $messageExists = !($row->trashoutbox === null && $row->trashinbox === null);
+            ?>
+            <tr>
+                <td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, (int) $row->id); ?></td>
+                <td><?php echo (int) $row->id; ?></td>
+                <td><?php echo (int) $row->mid; ?></td>
+                <td><?php echo $e($row->fromname); ?> <span class="small text-muted">(<?php echo $e($row->fromusername); ?>)</span></td>
+                <td><?php echo $e(uddeIMshowValueNULL($row->trashoutbox)); ?></td>
+                <td><?php echo $e($row->toname); ?> <span class="small text-muted">(<?php echo $e($row->tousername); ?>)</span></td>
+                <td><?php echo $e(uddeIMshowValueNULL($row->trashinbox)); ?></td>
+                <td class="text-nowrap"><?php echo $e($date($row->datum)); ?></td>
+                <td class="text-nowrap"><?php echo $e($date($row->reported)); ?></td>
+                <td>
+                    <details>
+                        <summary><?php echo $e(_UDDEADM_SPAMCONTROL_SHOWHIDE); ?></summary>
+                        <div class="mt-2"><?php echo $text($row->message); ?></div>
+                    </details>
+                </td>
+                <td>
+                    <div class="d-flex flex-column gap-1">
+                    <?php echo $rowAction($i, 'removeReport', _UDDEADM_SPAMCONTROL_NOTEREMOVE, _UDDEADM_SPAMCONTROL_REMOVE, 'btn-secondary'); ?>
+                    <?php if ($messageExists) : ?>
+                        <?php echo $rowAction($i, 'deleteMessage', _UDDEADM_SPAMCONTROL_NOTEDEL, _UDDEADM_SPAMCONTROL_DELETE, 'btn-danger'); ?>
+                    <?php endif; ?>
+                    </div>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    <?php echo $this->pagination->getListFooter(); ?>
+    <?php endif; ?>
+
+    <input type="hidden" name="task" value="">
+    <input type="hidden" name="boxchecked" value="0">
+    <?php echo HTMLHelper::_('form.token'); ?>
+</form>
