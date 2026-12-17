@@ -293,7 +293,7 @@ JS, [], [], ['form.validate']);
 				$sql  = "SELECT count(id) FROM `#__uddeim` WHERE `delayed`!=0";
 				$database->setQuery($sql);
 				$temp = (int)$database->loadResult();
-				echo "<a class='btn btn".($temp ? '-' : '-outline-')."info' href='".uddeIMredirectIndex()."?option=com_uddeim&task=mcp'>"._UDDEADM_MCP_STAT."&ensp;<b class='badge bg-danger'>&ensp;".$temp."&ensp;</b></a> ";
+				echo "<a class='btn btn".($temp ? '-' : '-outline-')."info' href='".uddeIMredirectIndex()."?option=com_uddeim&view=mcp'>"._UDDEADM_MCP_STAT."&ensp;<b class='badge bg-danger'>&ensp;".$temp."&ensp;</b></a> ";
 			}
 
 			if ($plugin_spamcontrol) {
