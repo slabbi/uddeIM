@@ -93,12 +93,6 @@ switch ($task) {
 //		mosMenuBar::spacer();
 //		mosMenuBar::endTable();
 //		break;
-	case "savesettings":
-	case "cancel":
-		mosMenuBar::startTable();
-		mosMenuBar::spacer();
-		mosMenuBar::endTable();
-		break;
 	case "editautoresponder":
 		mosMenuBar::startTable();
 		mosMenuBar::save( 'saveautoresponder', _UDDEIM_TOOLBAR_SAVE );
@@ -125,8 +119,8 @@ switch ($task) {
             */
             mosMenuBar::startTable();
             mosMenuBar::link($index."?option=com_uddeim&task=usersettings", _UDDEIM_TOOLBAR_USERSETTINGS, 'edit');
-			mosMenuBar::save( 'savesettings', _UDDEIM_TOOLBAR_SAVE );
-			mosMenuBar::cancel();
+			mosMenuBar::save( 'settings.save', _UDDEIM_TOOLBAR_SAVE );
+			mosMenuBar::cancel( 'settings.cancel' );
 			mosMenuBar::spacer();
 			mosMenuBar::endTable();
             
