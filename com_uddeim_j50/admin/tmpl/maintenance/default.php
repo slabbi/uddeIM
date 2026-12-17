@@ -5,6 +5,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Maintenance\HtmlView $this */
 $unicodeCount = $this->unicodeCount;
@@ -82,15 +83,15 @@ $unicodeStatus = $this->unicodeStatus;
 
 			<tr align="center" valign="middle">
 				<td align="left" valign="top">
-					<strong><?php echo _UDDEADM_VERSIONCHECK_HEAD; ?></strong>
+					<strong><?php echo Text::_('COM_UDDEIM_MAINTENANCE_UPDATES_HEAD'); ?></strong>
 				</td>
 				<td align="left" valign="top">
 					<?php
-						echo "<a class='btn btn-sm btn-info' href=".uddeIMredirectIndex()."?option=com_uddeim&task=versioncheck>"._UDDEADM_VERSIONCHECK_CHECK."</a>";
+						echo '<a class="btn btn-sm btn-info" href="' . Route::_('index.php?option=com_installer&view=update') . '">' . Text::_('COM_UDDEIM_MAINTENANCE_UPDATES_BUTTON') . '</a>';
 					?>
 				</td>
 				<td align="left" valign="top" width="40%">
-					<?php echo _UDDEADM_VERSIONCHECK_EXP; ?>
+					<?php echo Text::_('COM_UDDEIM_MAINTENANCE_UPDATES_EXP'); ?>
 				</td>
 			</tr>						
 			<tr align="center" valign="middle">

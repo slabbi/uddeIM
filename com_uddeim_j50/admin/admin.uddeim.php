@@ -221,7 +221,7 @@ $method = $_SERVER['REQUEST_METHOD'] ?? '';
 // (view=usersettings, UsersettingsController, EmnController), and so is the Message Control
 // Center (view=mcp, McpController) and spam control (view=spamcontrol, SpamcontrolController),
 // including their selection-based actions.
-$readOnlyTasks = ['showstatistics', 'versioncheck'];
+$readOnlyTasks = ['showstatistics'];
 $readOnlyTask = in_array($task, $readOnlyTasks, true) && $act === '' && $method === 'GET' && $_POST === []
     && Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim');
 $maintenanceCheck = in_array($task,['maintenance','maintenancefix'],true) && $act === 'check' && $_POST === []
@@ -254,10 +254,6 @@ switch ($task) {
 
 	case "filemaintenanceprune":
 		uddeIMfileMaintenancePrune($option, $task, $config);
-		break;
-
-	case "versioncheck":
-		uddeIMversioncheck($option, $task, $checkversion, $checkhotfix);
 		break;
 
 	case "showstatistics":
@@ -1344,119 +1340,6 @@ function uddeIMfileMaintenancePrune($option, $task, $config) {
 	echo "<div style='text-align:left'>";
 	echo "<p><b>"._UDDEADM_FILEPRUNE_DONE."</b></p>";
 	echo "<p><b><a href=".uddeIMredirectIndex()."?option=com_uddeim>"._UDDEADM_CONTINUE."</a></b></p></div>";
-}
-
-function uddeIMversioncheck($option, $task, $checkversion, $checkhotfix) {
-    $current_version = explode('.', $checkversion);
-    $current_major  = (int) $current_version[0];
-    $current_minor  = (int) $current_version[1];
-    $current_hotfix = (int) $checkhotfix;
-	$live_site		= uddeIMgetPath("live_site");
-
-	echo "<div style='text-align:left'>";
-	echo "<p><b>"._UDDEADM_VERSIONCHECK."</b></p>";
-
-	$premium = "1";
-	
-//included since version 5
-/*	if (uddeIMcheckVersionPlugin('postbox'))
-		$premium .= "1";
-	else
-		$premium .= "0";
-
-	if (uddeIMcheckVersionPlugin('attachment'))
-		$premium .= "1";
-	else
-		$premium .= "0";
-
-	if (uddeIMcheckVersionPlugin('rss'))
-		$premium .= "1";
-	else
-		$premium .= "0";
-
-	if (uddeIMcheckVersionPlugin('pfrontend'))
-		$premium .= "1";
-	else
-		$premium .= "0";
-
-	if (uddeIMcheckVersionPlugin('spamcontrol'))
-		$premium .= "1";
-	else
-		$premium .= "0";
-
-	if (uddeIMcheckVersionPlugin('mcp'))
-		$premium .= "1";
-	else
-		$premium .= "0";
-*/
-	
-	$admin = uddeIMgetMailFrom();
-	$parm = "?ver=".$current_major.".".$current_minor."&hotfix=".$current_hotfix."&premium=".$premium."&admin=".urlencode($admin)."&site=".urlencode($live_site);
-	//$handle = @fopen("http://www.slabihoud.de/checkuddeimupdate.php".$parm, "rb");
-	$handle = "";
-	if ($handle) {
-		$version_info = "";
-		while (!feof($handle))
-			$version_info .= @fread($handle, 8192);
-		@fclose($handle);
-        $version_info = explode("\n", $version_info);
-		$latest_structure	= (int) $version_info[0];
-
-		// This is for $latest_structure==1
-        $latest_major		= (int) $version_info[1];
-        $latest_minor 		= (int) $version_info[2];
-        $latest_hotfix 		= (int) $version_info[3];
-		$t1					= trim($version_info[4]);
-		$l1					= trim($version_info[5]);
-		$t2					= trim($version_info[6]);
-		$l2					= trim($version_info[7]);
-		$t3					= trim($version_info[8]);
-		$l3					= trim($version_info[9]);
-		$t4					= trim($version_info[10]);
-		$l4					= trim($version_info[11]);
-		$t5					= trim($version_info[12]);
-		$l5					= trim($version_info[13]);
-		$tfree				= trim($version_info[14]);
-        $latest_info  		= trim($version_info[15]);
-        $important  		= trim($version_info[16]);
-
-        if (!$latest_info)	$latest_info = _UDDEADM_VERSIONCHECK_NONE;
-
-		$cur_hotfixtext = "";
-		if ($current_hotfix)
-			$cur_hotfixtext = " "._UDDEADM_VERSIONCHECK_HOTFIX." ".$current_hotfix;
-		$lat_hotfixtext = "";
-		if ($latest_hotfix)
-			$lat_hotfixtext = " "._UDDEADM_VERSIONCHECK_HOTFIX." ".$latest_hotfix;
-
-		$latest  = 1000*$latest_major  + 10*$latest_minor  + $latest_hotfix;
-		$current = 1000*$current_major + 10*$current_minor + $current_hotfix;
-		if ($latest<=$current) {
-			echo "<p style='color:green'>"._UDDEADM_VERSIONCHECK_USING." ".$checkversion.$cur_hotfixtext.".</p>";
-			echo "<p style='color:green'>"._UDDEADM_VERSIONCHECK_LATEST."</p>";
-			echo "<p>".$important."</p>";
-		} else {
-			echo "<p style='color:red'>"._UDDEADM_VERSIONCHECK_USING." ".$checkversion.$cur_hotfixtext.".</p>";
-			echo "<p style='color:red'>"._UDDEADM_VERSIONCHECK_CURRENT." ".$latest_major.".".$latest_minor.$lat_hotfixtext.".</p>";
-			echo "<p>"._UDDEADM_VERSIONCHECK_INFO."<br />".$latest_info."</p>";
-			echo "<p>".$important."</p>";
-		}
-		
-		if ($t1 || $t2 || $t3 || $t4 || $t5) {
-			$bar = Array();
-			for ($i=1; $i<=5; $i++) {
-				$ttemp = "t{$i}";
-				$ltemp = "l{$i}";
-				if ($$ttemp) $bar[] = "<a href='".$$ltemp."' target='_new'>".$$ttemp."</a>";
-			}
-			echo "<p>"._UDDEADM_VERSIONCHECK_IMPORTANT."<br />";
-			echo implode("&nbsp;|&nbsp;", $bar)."</p>";
-		}
-	} else {
-   		echo "<b><span style='color: red;'>"._UDDEADM_VERSIONCHECK_ERROR."</span></b>";
-    }
-	echo "<p><b><a href=".uddeIMredirectIndex()."?option=com_uddeim>"._UDDEADM_CONTINUE."</a></b></p>";
-	echo "</div>";
 }
 
 function uddeIMshowstatistics($option, $task, $config) {

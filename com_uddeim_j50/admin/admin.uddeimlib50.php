@@ -53,12 +53,6 @@ function uddeIMadminCSS($config, $pathtouser, $pathtoadmin, $pathtosite) {
 }
 
 // Settings page helpers (moved from admin.uddeim.php for the native settings view).
-function uddeIMnoPremium($value) {
-	if ($value)
-		return "<br /><a href='http://www.slabihoud.de/uddeim_premium.htm' target='_new'><span style='color:#800000'>"._UDDEADM_NOPREMIUM."</span></a>";
-	return "";
-}
-
 function uddeIMprintCond($cond, $text, $color, $strong=false) {
 	if ($cond)	 echo "<span style='color: ".$color.";'>";
 	if ($strong) echo "<strong>";
