@@ -26,10 +26,16 @@ abstract class LegacyHtmlView extends BaseHtmlView
         uddeIMadminCSS($legacy['config'], $legacy['pathtouser'], $legacy['pathtoadmin'], $legacy['pathtosite']);
         $this->prepare($legacy);
 
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle());
-        ToolbarHelper::link('index.php?option=com_uddeim&task=settings', 'JTOOLBAR_BACK', 'arrow-left');
+        $this->addToolbar();
 
         parent::display($tpl);
+    }
+
+    /** Title and a Back button to the global settings. */
+    protected function addToolbar(): void
+    {
+        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle());
+        ToolbarHelper::link('index.php?option=com_uddeim&task=settings', 'JTOOLBAR_BACK', 'arrow-left');
     }
 
     /** Collect the values the layout needs. */

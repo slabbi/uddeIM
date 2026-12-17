@@ -111,27 +111,4 @@ switch ($task) {
 		mosMenuBar::spacer();
 		mosMenuBar::endTable();
 		break;
-	case "settings":
-	default:
-
-			/*if (uddeIMcheckPlugin('mcp'))
-				if (uddeIMcheckVersionPlugin('mcp'))
-					mosMenuBar::custom( 'mcp', 'edit.png', 'edit_f2.png', _UDDEIM_TOOLBAR_MCP, false );
-			if (uddeIMcheckPlugin('spamcontrol'))
-				if (uddeIMcheckVersionPlugin('spamcontrol'))
-					mosMenuBar::custom( 'spamcontrol', 'edit.png', 'edit_f2.png', _UDDEIM_TOOLBAR_SPAMCONTROL, false );
-            */
-            mosMenuBar::startTable();
-            mosMenuBar::link($index."?option=com_uddeim&task=usersettings", _UDDEIM_TOOLBAR_USERSETTINGS, 'edit');
-            if ((int) $config->pmsimportdone <= 1) {
-                mosMenuBar::link($index."?option=com_uddeim&view=import", _UDDEADM_IMPORT, 'upload');
-            }
-            mosMenuBar::link($index."?option=com_uddeim&view=maintenance", _UDDEADM_MAINTENANCE, 'wrench');
-            mosMenuBar::link($index."?option=com_uddeim&view=about", _UDDEADM_ABOUT, 'info-circle');
-			mosMenuBar::save( 'settings.save', _UDDEIM_TOOLBAR_SAVE );
-			mosMenuBar::cancel( 'settings.cancel' );
-			mosMenuBar::spacer();
-			mosMenuBar::endTable();
-            
-		break;
 }

@@ -13,7 +13,7 @@ use Joomla\CMS\MVC\Controller\BaseController;
  */
 class DisplayController extends BaseController
 {
-    protected $default_view = 'maintenance';
+    protected $default_view = 'settings';
 
     public function display($cachable = false, $urlparams = [])
     {
