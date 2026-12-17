@@ -9,7 +9,9 @@
     <authorUrl>https://github.com/slabbi/uddeIM</authorUrl>
     <version>5.6.3</version>
     <description>uddeIM Instant Messages for Joomla 5 and 6</description>
+	<namespace path="src">Uddeim\Component\Uddeim</namespace>
 	<files folder="site">
+		<folder>src</folder>
 		<folder>views</folder>
 		<folder>js</folder>
 		<folder>templates</folder>
@@ -69,6 +71,8 @@
 	<!-- j5.0only <menu link="option=com_modules&amp;view=modules&amp;filter_module=0&amp;filter_search=uddeim&amp;client_id=0">UddeIM Modules</menu>-->
         </submenu>
 		<files folder="admin">
+			<folder>services</folder>
+			<folder>src</folder>
 			<folder>sql</folder>
 			<folder>language</folder>
 			<folder>language.utf8</folder>
