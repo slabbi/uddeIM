@@ -12,8 +12,9 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 
 /**
- * Switches in the user settings list (notification, popup, public frontend,
- * moderated, locked). Moved from the legacy row actions in admin.uddeim.php.
+ * Actions of the user settings list: the row switches (notification, popup,
+ * public frontend, moderated, locked) and the toolbar actions Create settings,
+ * Remove settings and Trash messages. Moved from the legacy code.
  */
 class UsersettingsController extends BaseController
 {
@@ -81,5 +82,64 @@ class UsersettingsController extends BaseController
             ->bind(':value', $value, ParameterType::INTEGER)
             ->bind(':id', $id, ParameterType::INTEGER);
         $db->setQuery($query)->execute();
+    }
+
+    /** Create settings with the site defaults for the selected users. */
+    public function create(): void
+    {
+        $userIds = $this->selectedUsers();
+
+        if ($userIds) {
+            $count = $this->getModel('Usersettings', 'Administrator', ['ignore_request' => true])->createSettings($userIds);
+            $this->setMessage(Text::sprintf('COM_UDDEIM_USERSET_N_CREATED', $count));
+        }
+    }
+
+    /** Remove the settings of the selected users (they get the site defaults again). */
+    public function remove(): void
+    {
+        $userIds = $this->selectedUsers();
+
+        if ($userIds) {
+            $count = $this->getModel('Usersettings', 'Administrator', ['ignore_request' => true])->removeSettings($userIds);
+            $this->setMessage(Text::sprintf('COM_UDDEIM_USERSET_N_REMOVED', $count));
+        }
+    }
+
+    /** Move all sent and received messages of the selected users to the trash. */
+    public function trashMessages(): void
+    {
+        $userIds = $this->selectedUsers();
+
+        if ($userIds) {
+            [$sent, $received] = $this->getModel('Usersettings', 'Administrator', ['ignore_request' => true])->trashMessages($userIds);
+            $this->setMessage(Text::sprintf('COM_UDDEIM_USERSET_N_TRASHED', \count($userIds), $sent, $received));
+        }
+    }
+
+    /**
+     * Token, permission and selection checks shared by the toolbar actions.
+     *
+     * @return int[] Selected existing user ids, empty when refused
+     */
+    private function selectedUsers(): array
+    {
+        $this->setRedirect(self::LIST_URL);
+        $this->checkToken();
+
+        if (!$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+            throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $posted  = (array) $this->input->post->get('uddeid', [], 'array');
+        $userIds = $this->getModel('Usersettings', 'Administrator', ['ignore_request' => true])->existingUserIds($posted);
+
+        if (!$posted || \count($userIds) !== \count(array_unique(array_map('intval', $posted)))) {
+            $this->setMessage(Text::_('JLIB_HTML_PLEASE_MAKE_A_SELECTION_FROM_THE_LIST'), 'warning');
+
+            return [];
+        }
+
+        return $userIds;
     }
 }

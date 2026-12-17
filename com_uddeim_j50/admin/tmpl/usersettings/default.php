@@ -113,7 +113,5 @@ $e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, '
 
     <input type="hidden" name="task" value="">
     <input type="hidden" name="boxchecked" value="0">
-    <?php // The legacy toolbar actions check that option is posted. ?>
-    <input type="hidden" name="option" value="com_uddeim">
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>
