@@ -5,27 +5,37 @@ defined('_JEXEC') or die;
 final class UddeimConfigForm
 {
     /**
-     * Set labels, descriptions, limits and options on the settings form
-     * (forms/settings.xml) and bind the stored values.
+     * Set limits and options on the settings form (forms/settings.xml) and bind
+     * the stored values. Labels and descriptions are language keys in the form;
+     * only the parts that depend on the site are added here.
      *
-     * @param array $labels       [label, description] per setting, in the legacy language constants
      * @param array $optionLabels option texts per list setting
      * @param array $units        unit shown after the label of number settings
+     * @param array $extra        text added after the description, per setting
      */
-    public static function prepare(\Joomla\CMS\Form\Form $form, object $config, array $labels, array $optionLabels = [], array $units = []): \Joomla\CMS\Form\Form
+    public static function prepare(\Joomla\CMS\Form\Form $form, object $config, array $optionLabels = [], array $units = [], array $extra = []): \Joomla\CMS\Form\Form
     {
         $values = [];
-        foreach ($labels as $key => [$label, $description]) {
+        foreach ($form->getFieldsets() as $fieldset) {
+            foreach ($form->getFieldset($fieldset->name) as $field) {
+                if (str_starts_with($field->fieldname, 'config_')) $keys[] = substr($field->fieldname, 7);
+            }
+        }
+        foreach ($keys ?? [] as $key) {
             $rule = DatabaseConfigWriter::policy()[$key] ?? [];
             $value = $config->$key;
             $name = 'config_' . $key;
-            if (isset($units[$key]) && $units[$key] !== '') {
-                $label .= ' (' . $units[$key] . ')';
-            }
             // No 'default' attribute: Joomla's Registry treats an empty stored
             // string as missing and would render the factory default instead.
-            $attributes = ['label' => $label, 'description' => $description,
-                'translateLabel' => 'false', 'translateDescription' => 'false'];
+            $attributes = [];
+            if (isset($units[$key]) && $units[$key] !== '') {
+                $attributes['label'] = \Joomla\CMS\Language\Text::_((string) $form->getFieldAttribute($name, 'label')) . ' (' . $units[$key] . ')';
+                $attributes['translateLabel'] = 'false';
+            }
+            if (isset($extra[$key])) {
+                $attributes['description'] = \Joomla\CMS\Language\Text::_((string) $form->getFieldAttribute($name, 'description')) . $extra[$key];
+                $attributes['translateDescription'] = 'false';
+            }
             if (in_array($key, ['showcblink', 'showcbpic', 'showmenulink'], true)) {
                 self::populateIntegrationList($form, $key, $value);
             } elseif (in_array($key, ['blockgroups', 'pubblockgroups', 'attachmentgroups'], true)) {
