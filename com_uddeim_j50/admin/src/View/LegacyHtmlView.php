@@ -31,11 +31,11 @@ abstract class LegacyHtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
-    /** Title and a Back button to the global settings. */
+    /** Title and a Back button to the uddeIM start page. */
     protected function addToolbar(): void
     {
         ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle());
-        ToolbarHelper::link('index.php?option=com_uddeim&task=settings', 'JTOOLBAR_BACK', 'arrow-left');
+        ToolbarHelper::link('index.php?option=com_uddeim', 'JTOOLBAR_BACK', 'arrow-left');
     }
 
     /** Collect the values the layout needs. */

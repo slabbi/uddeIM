@@ -66,7 +66,8 @@
 		</languages>
 		<menu img="class:uddeim-menuicon">COM_UDDEIM_MENU</menu>
         <submenu>
-            <menu link="option=com_uddeim">UddeIM Config</menu>
+            <menu link="option=com_uddeim">UddeIM Dashboard</menu>
+            <menu link="option=com_uddeim&amp;view=settings">UddeIM Config</menu>
             <menu link="option=com_uddeim&amp;view=maintenance">UddeIM Maintenance</menu>
             <menu link="option=com_modules&amp;view=modules&amp;filter[module]=0&amp;filter[search]=uddeim&amp;client_id=0">UddeIM Modules</menu>
 	<!-- j5.0only <menu link="option=com_modules&amp;view=modules&amp;filter_module=0&amp;filter_search=uddeim&amp;client_id=0">UddeIM Modules</menu>-->

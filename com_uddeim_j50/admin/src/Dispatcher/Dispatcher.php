@@ -18,7 +18,7 @@ use Joomla\CMS\Dispatcher\ComponentDispatcher;
 class Dispatcher extends ComponentDispatcher
 {
     /** Administrator views that are already native MVC. */
-    private const NATIVE_VIEWS = ['settings', 'import', 'maintenance', 'about', 'usersettings', 'emn', 'mcp', 'spamcontrol', 'statistics'];
+    private const NATIVE_VIEWS = ['settings', 'import', 'maintenance', 'about', 'usersettings', 'emn', 'mcp', 'spamcontrol', 'statistics', 'dashboard'];
 
     public function dispatch()
     {
@@ -27,9 +27,14 @@ class Dispatcher extends ComponentDispatcher
         // and run through the standard MVC path.
         $task = $this->input->getCmd('task', '');
 
-        // The component start page and the old task=settings open the native settings view.
+        // The component start page opens the uddeIM dashboard.
+        if ($task === '' && $this->input->getCmd('view', '') === '' && \in_array($this->input->getMethod(), ['GET', 'HEAD'], true)) {
+            $this->input->set('view', 'dashboard');
+        }
+
+        // The old task=settings opens the native settings view.
         // POST requests with task=settings (archive decision) still go to the legacy code.
-        if (($task === '' || $task === 'settings') && \in_array($this->input->getCmd('view', ''), ['', 'settings'], true)
+        if ($task === 'settings' && \in_array($this->input->getCmd('view', ''), ['', 'settings'], true)
             && \in_array($this->input->getMethod(), ['GET', 'HEAD'], true)) {
             $this->input->set('task', '');
             $this->input->set('view', 'settings');

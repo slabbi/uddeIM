@@ -170,7 +170,7 @@ function uddeIMarchivetoTrash($option, $task, $act, $config) {
 			throw new Exception("SQL error when attempting to unarchive messages. " . get_class($e));
 		}
 		$mosmsg = _UDDEADM_ARCHIVETOTRASH_INBOX_DONE;
-		$redirecturl = uddeIMredirectIndex()."?option=com_uddeim";
+		$redirecturl = uddeIMredirectIndex()."?option=com_uddeim&view=settings";
 		uddeIMmosRedirect($redirecturl, $mosmsg);
 	} else {
 
@@ -193,7 +193,7 @@ function uddeIMarchivetoTrash($option, $task, $act, $config) {
 						echo "<a href='".uddeIMredirectIndex()."?option=com_uddeim&task=archivetotrash&act=inbox'>"._UDDEADM_ARCHIVETOTRASH_INBOX_LINK."</a><br />"._UDDEADM_ARCHIVETOTRASH_INBOX_EXP;
 						echo "</p>";
 						echo "<p>";
-						echo "<a href='".uddeIMredirectIndex()."?option=com_uddeim'>"._UDDEADM_ARCHIVETOTRASH_LEAVE_LINK."</a><br />"._UDDEADM_ARCHIVETOTRASH_LEAVE_EXP;
+						echo "<a href='".uddeIMredirectIndex()."?option=com_uddeim&amp;view=settings'>"._UDDEADM_ARCHIVETOTRASH_LEAVE_LINK."</a><br />"._UDDEADM_ARCHIVETOTRASH_LEAVE_EXP;
 						echo "</p>";
 						?>
 				</td>
