@@ -66,17 +66,9 @@ function uddeIMrssFeedPlugin($versionstring, $userid, $config) {
 			return;
 		}
 		
-		if ((strpos($row->password, ':') === false) && $row->password == md5($passwd)) {
-			// Old password hash storage but authentic ... lets convert it
-			$salt = uddeIMmosMakePassword(16);
-			$crypt = md5($passwd.$salt);
-			$row->password = $crypt.':'.$salt;
-		}
-		list($hash, $salt) = explode(':', $row->password);
-
-		$hash_db   = sha1($hash);		// the hash value from the user database
+		$hash_db   = uddeIMrssToken($row->password);	// the key derived from the user database
 		$hash_post = $passwd;
-		if ($hash_db != $hash_post) {
+		if ($hash_post === '' || !hash_equals($hash_db, $hash_post)) {
 			uddeIMrssOutputHeader($versionstring);
 			uddeIMrssOutputItem($type, "Code=3", _UDDEIM_RSS_WRONGPASSWORD, "");
 			uddeIMrssOutputFooter();
