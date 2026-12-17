@@ -52,15 +52,6 @@ switch ($task) {
 		mosMenuBar::spacer();
 		mosMenuBar::endTable();
 		break;
-	case "usersettings":
-		mosMenuBar::startTable();
-		mosMenuBar::addNew('usersettingsnew', _UDDEIM_TOOLBAR_CREATESETTINGS);				// new
-		mosMenuBar::deleteList('', 'usersettingsremove', _UDDEIM_TOOLBAR_REMOVESETTINGS);	// remove
-		mosMenuBar::deleteList('', 'usermessagesremove', _UDDEIM_TOOLBAR_TRASHMSGS);		// trash messages
-		mosMenuBar::back(_UDDEIM_TOOLBAR_BACK, $index."?option=$option&task=settings");
-		mosMenuBar::spacer();
-		mosMenuBar::endTable();
-		break;
 	case "importpms":
 		mosMenuBar::startTable();
 		mosMenuBar::back(_UDDEIM_TOOLBAR_BACK, $index."?option=$option&view=import");
@@ -100,14 +91,14 @@ switch ($task) {
 	case "editautoresponder":
 		mosMenuBar::startTable();
 		mosMenuBar::save( 'saveautoresponder', _UDDEIM_TOOLBAR_SAVE );
-		mosMenuBar::back("Back", $index."?option=$option&task=usersettings");
+		mosMenuBar::back("Back", $index."?option=$option&view=usersettings");
 		mosMenuBar::spacer();
 		mosMenuBar::endTable();
 		break;
 	case "editautoforward":
 		mosMenuBar::startTable();
 		mosMenuBar::save( 'saveautoforward', _UDDEIM_TOOLBAR_SAVE );
-		mosMenuBar::back("Back", $index."?option=$option&task=usersettings");
+		mosMenuBar::back("Back", $index."?option=$option&view=usersettings");
 		mosMenuBar::spacer();
 		mosMenuBar::endTable();
 		break;

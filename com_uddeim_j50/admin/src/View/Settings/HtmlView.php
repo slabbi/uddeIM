@@ -58,7 +58,7 @@ class HtmlView extends LegacyHtmlView
     {
         ToolbarHelper::title(_UDDEADM_UDDEIM);
         ToolbarHelper::preferences('com_uddeim');
-        ToolbarHelper::link('index.php?option=com_uddeim&task=usersettings', _UDDEIM_TOOLBAR_USERSETTINGS, 'edit');
+        ToolbarHelper::link('index.php?option=com_uddeim&view=usersettings', _UDDEIM_TOOLBAR_USERSETTINGS, 'edit');
 
         if ((int) $this->config->pmsimportdone <= 1) {
             ToolbarHelper::link('index.php?option=com_uddeim&view=import', _UDDEADM_IMPORT, 'upload');

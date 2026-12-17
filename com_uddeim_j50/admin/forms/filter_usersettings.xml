@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form addfieldprefix="Uddeim\Component\Uddeim\Administrator\Field">
+	<fields name="filter">
+		<field
+			name="search"
+			type="text"
+			inputmode="search"
+			label="JSEARCH_FILTER"
+			hint="JSEARCH_FILTER"
+		/>
+		<field
+			name="username"
+			type="constantlist"
+			letters="true"
+			label="_UDDEADM_USERSET_SELUSERNAME"
+			onchange="this.form.submit();"
+			>
+			<option value="">_UDDEADM_USERSET_SELUSERNAME</option>
+		</field>
+		<field
+			name="name"
+			type="constantlist"
+			letters="true"
+			label="_UDDEADM_USERSET_SELNAME"
+			onchange="this.form.submit();"
+			>
+			<option value="">_UDDEADM_USERSET_SELNAME</option>
+		</field>
+		<field
+			name="status"
+			type="constantlist"
+			label="_UDDEADM_USERSET_SELNOTIFICATION"
+			onchange="this.form.submit();"
+			>
+			<option value="">_UDDEADM_USERSET_SELNOTIFICATION</option>
+			<option value="0">_UDDEADM_USERSET_NONOTIFICATION</option>
+			<option value="1">_UDDEADM_USERSET_ALWAYS</option>
+			<option value="2">_UDDEADM_USERSET_WHENOFFLINE</option>
+			<option value="10">_UDDEADM_USERSET_ALWAYSEXCEPT</option>
+			<option value="20">_UDDEADM_USERSET_WHENOFFLINEEXCEPT</option>
+		</field>
+		<field
+			name="popup"
+			type="constantlist"
+			label="_UDDEADM_USERSET_SELPOPUP"
+			onchange="this.form.submit();"
+			>
+			<option value="">_UDDEADM_USERSET_SELPOPUP</option>
+			<option value="0">_UDDEADM_USERSET_NO</option>
+			<option value="1">_UDDEADM_USERSET_YES</option>
+		</field>
+		<field
+			name="public"
+			type="constantlist"
+			label="_UDDEADM_USERSET_SELPUBLIC"
+			onchange="this.form.submit();"
+			>
+			<option value="">_UDDEADM_USERSET_SELPUBLIC</option>
+			<option value="0">_UDDEADM_USERSET_NO</option>
+			<option value="1">_UDDEADM_USERSET_YES</option>
+		</field>
+		<field
+			name="autoresponder"
+			type="constantlist"
+			label="_UDDEADM_USERSET_SELAUTOR"
+			onchange="this.form.submit();"
+			>
+			<option value="">_UDDEADM_USERSET_SELAUTOR</option>
+			<option value="0">_UDDEADM_USERSET_NO</option>
+			<option value="1">_UDDEADM_USERSET_YES</option>
+		</field>
+		<field
+			name="autoforward"
+			type="constantlist"
+			label="_UDDEADM_USERSET_SELAUTOF"
+			onchange="this.form.submit();"
+			>
+			<option value="">_UDDEADM_USERSET_SELAUTOF</option>
+			<option value="0">_UDDEADM_USERSET_NO</option>
+			<option value="1">_UDDEADM_USERSET_YES</option>
+		</field>
+		<field
+			name="moderated"
+			type="constantlist"
+			label="_UDDEADM_USERSET_SELMODERATE"
+			onchange="this.form.submit();"
+			>
+			<option value="">_UDDEADM_USERSET_SELMODERATE</option>
+			<option value="0">_UDDEADM_USERSET_NO</option>
+			<option value="1">_UDDEADM_USERSET_YES</option>
+		</field>
+		<field
+			name="locked"
+			type="constantlist"
+			label="_UDDEADM_USERSET_SELLOCKED"
+			onchange="this.form.submit();"
+			>
+			<option value="">_UDDEADM_USERSET_SELLOCKED</option>
+			<option value="0">_UDDEADM_USERSET_NO</option>
+			<option value="1">_UDDEADM_USERSET_YES</option>
+		</field>
+		<field
+			name="entry"
+			type="constantlist"
+			label="_UDDEADM_USERSET_SELENTRY"
+			onchange="this.form.submit();"
+			>
+			<option value="">_UDDEADM_USERSET_SELENTRY</option>
+			<option value="1">_UDDEADM_USERSET_EXISTING</option>
+			<option value="0">_UDDEADM_USERSET_NONEXISTING</option>
+		</field>
+	</fields>
+	<fields name="list">
+		<field
+			name="limit"
+			type="limitbox"
+			label="JGLOBAL_LIST_LIMIT"
+			onchange="this.form.submit();"
+		/>
+	</fields>
+</form>
