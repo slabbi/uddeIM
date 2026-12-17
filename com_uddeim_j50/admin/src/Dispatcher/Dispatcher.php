@@ -18,7 +18,7 @@ use Joomla\CMS\Dispatcher\ComponentDispatcher;
 class Dispatcher extends ComponentDispatcher
 {
     /** Administrator views that are already native MVC. */
-    private const NATIVE_VIEWS = ['import', 'maintenance', 'about'];
+    private const NATIVE_VIEWS = ['settings', 'import', 'maintenance', 'about'];
 
     public function dispatch()
     {
@@ -26,6 +26,15 @@ class Dispatcher extends ComponentDispatcher
         // settings.save) or name a native view (for example view=maintenance)
         // and run through the standard MVC path.
         $task = $this->input->getCmd('task', '');
+
+        // The component start page and the old task=settings open the native settings view.
+        // POST requests with task=settings (archive decision) still go to the legacy code.
+        if (($task === '' || $task === 'settings') && \in_array($this->input->getCmd('view', ''), ['', 'settings'], true)
+            && \in_array($this->input->getMethod(), ['GET', 'HEAD'], true)) {
+            $this->input->set('task', '');
+            $this->input->set('view', 'settings');
+            $task = '';
+        }
 
         if (str_contains($task, '.') || ($task === '' && \in_array($this->input->getCmd('view', ''), self::NATIVE_VIEWS, true))) {
             parent::dispatch();

@@ -52,6 +52,124 @@ function uddeIMadminCSS($config, $pathtouser, $pathtoadmin, $pathtosite) {
 	}
 }
 
+// Settings page helpers (moved from admin.uddeim.php for the native settings view).
+function uddeIMnoPremium($value) {
+	if ($value)
+		return "<br /><a href='http://www.slabihoud.de/uddeim_premium.htm' target='_new'><span style='color:#800000'>"._UDDEADM_NOPREMIUM."</span></a>";
+	return "";
+}
+
+function uddeIMprintCond($cond, $text, $color, $strong=false) {
+	if ($cond)	 echo "<span style='color: ".$color.";'>";
+	if ($strong) echo "<strong>";
+	echo $text;
+	if ($strong) echo "</strong>";
+	if ($cond)	 echo "</span>";
+}
+
+function uddeIMadmCryptkey($value) {
+    $escape = static fn($text) => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    echo '<tr align="center" valign="middle"><td align="left" valign="top"><label for="uddeim-cryptkey">'._UDDEADM_OBFUSCATING_HEAD.'</label></td><td align="left" valign="top">';
+    echo '<div class="input-group"><input id="uddeim-cryptkey" type="password" name="config_cryptkey" class="form-control" size="30" autocomplete="off" disabled value="'.$escape($value).'">';
+    echo '<button id="uddeim-cryptkey-edit" type="button" class="btn btn-outline-secondary" aria-controls="uddeim-cryptkey-warning" aria-expanded="false" title="'.$escape(Text::_('COM_UDDEIM_CONFIG_KEY_EDIT')).'" aria-label="'.$escape(Text::_('COM_UDDEIM_CONFIG_KEY_EDIT')).'"><span class="icon-edit" aria-hidden="true"></span></button></div>';
+    echo '<div id="uddeim-cryptkey-warning" class="alert alert-warning mt-2" style="contain:inline-size;overflow-wrap:anywhere;" hidden><p>'.$escape(Text::_('COM_UDDEIM_CONFIG_KEY_WARNING')).'</p><label><input id="uddeim-cryptkey-confirm" type="checkbox" name="cryptkey_confirm" value="1" disabled> '.$escape(Text::_('COM_UDDEIM_CONFIG_KEY_CONFIRM')).'</label></div>';
+    echo '</td><td align="left" valign="top" width="40%">'._UDDEADM_OBFUSCATING_EXP.'</td></tr>';
+    echo <<<'HTML'
+<script>
+(function () {
+    const field = document.getElementById('uddeim-cryptkey');
+    const button = document.getElementById('uddeim-cryptkey-edit');
+    const warning = document.getElementById('uddeim-cryptkey-warning');
+    const confirm = document.getElementById('uddeim-cryptkey-confirm');
+    function lock() { field.value = field.defaultValue; field.disabled = true; field.type = 'password'; confirm.checked = false; }
+    button.addEventListener('click', function () {
+        warning.hidden = !warning.hidden;
+        button.setAttribute('aria-expanded', String(!warning.hidden));
+        confirm.disabled = warning.hidden;
+        if (warning.hidden) lock();
+        else confirm.focus();
+    });
+    confirm.addEventListener('change', function () {
+        if (!confirm.checked) { lock(); return; }
+        field.disabled = false; field.type = 'text'; field.focus();
+    });
+})();
+</script>
+HTML;
+}
+
+function uddeIMcheckForValidDB($option, $task, $uddeimversion, $config) {
+	$database = uddeIMgetDatabase();
+
+	$sql = "SHOW FIELDS FROM `#__uddeim_userlists` LIKE 'global';";
+	$database->setQuery($sql);
+	$rows = $database->loadObjectList();
+	if (!$rows)
+		$rows = Array();
+	$fields = Array();
+	foreach ($rows as $row)
+		$fields[]=$row->Field;
+	if ( !in_array("global" , $fields) )
+		return 0;	// it is 1.5 or below, since 1.6 has "global"
+
+	$sql = "SHOW FIELDS FROM `#__uddeim_spam` LIKE 'mid';";
+	$database->setQuery($sql);
+	$rows = $database->loadObjectList();
+	if (!$rows)
+		$rows = Array();
+	$fields = Array();
+	foreach ($rows as $row)
+		$fields[]=$row->Field;
+	if ( !in_array("mid" , $fields) )
+		return 0;	// it is 1.6 or below, since 1.7 has "mid"
+
+	$sql = "SHOW FIELDS FROM `#__uddeim_emn` LIKE 'locked';";
+	$database->setQuery($sql);
+	$rows = $database->loadObjectList();
+	if (!$rows)
+		$rows = Array();
+	$fields = Array();
+	foreach ($rows as $row)
+		$fields[]=$row->Field;
+	if ( !in_array("locked" , $fields) )
+		return 0;	// it is 1.6 or below, since 1.7 has "locked"
+
+	$sql = "SHOW FIELDS FROM `#__uddeim_attachments` LIKE 'filename';";
+	$database->setQuery($sql);
+	$rows = $database->loadObjectList();
+	if (!$rows)
+		$rows = Array();
+	$fields = Array();
+	foreach ($rows as $row)
+		$fields[]=$row->Field;
+	if ( !in_array("filename" , $fields) )
+		return 0;	// it is 1.7 or 1.8, since 1.9 has "attachments"
+
+	$sql = "SHOW FIELDS FROM `#__uddeim` LIKE 'systemflag';";
+	$database->setQuery($sql);
+	$rows = $database->loadObjectList();
+	if (!$rows)
+		$rows = Array();
+	$fields = Array();
+	foreach ($rows as $row)
+		$fields[]=$row->Field;
+	if ( !in_array("systemflag" , $fields) )
+		return 0;	// it is 1.9 or 2.0, since 2.1 has "systemflag"
+
+	$sql = "SHOW FIELDS FROM `#__uddeim` LIKE 'delayed';";
+	$database->setQuery($sql);
+	$rows = $database->loadObjectList();
+	if (!$rows)
+		$rows = Array();
+	$fields = Array();
+	foreach ($rows as $row)
+		$fields[]=$row->Field;
+	if ( !in_array("delayed" , $fields) )
+		return 0;	// it is 2.2, since 2.3 has "delayed"
+
+	return 1;
+}
+
 function uddeIMredirectIndex() {
     $index = "index.php";
     return $index;
