@@ -412,6 +412,14 @@ function uddeIMmosMakePassword($length=8) {
     return Joomla\CMS\User\UserHelper::genRandomPassword($length);
 }
 
+// Access key in the RSS feed URL: sha1 of the stored password hash, without the
+// salt of the old "md5:salt" format. Modern hashes (bcrypt, argon2) have no salt
+// part and are used whole, which gives the same key as before for every user.
+function uddeIMrssToken($storedhash) {
+    $parts = explode(':', (string) $storedhash, 2);
+    return sha1($parts[0]);
+}
+
 function uddeIMmosFormatDate($date='now', $format=null, $offset=null) {
     if (!$format)
         $format = Text::_('DATE_FORMAT_LC1');

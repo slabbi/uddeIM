@@ -2371,13 +2371,7 @@ function uddeIMshowSettings($myself, $item_id, $config) {
 			$row = $value;
 		}
 		if ($row) {
-			if ((strpos($row->password, ':') === false) && $row->password == md5($passwd)) {
-				$salt = uddeIMmosMakePassword(16);
-				$crypt = md5($passwd.$salt);
-				$row->password = $crypt.':'.$salt;
-			}
-			list($hash, $salt) = explode(':', $row->password);
-			$hash_db = sha1($hash);
+			$hash_db = uddeIMrssToken($row->password);
 			$pms_show = uddeIMgetPath('live_site')."/index.php?option=com_uddeim&amp;task=rss&amp;no_html=1&amp;format=raw&amp;user=".$row->username."&amp;pass=".$hash_db;
 			$link = '<a href="'.$pms_show.'" target="_blank">'.$pms_show.'</a>';
 			echo '<div class="uddeim-set-block">';
