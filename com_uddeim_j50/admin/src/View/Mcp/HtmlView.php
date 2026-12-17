@@ -49,6 +49,6 @@ class HtmlView extends LegacyHtmlView
         ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle());
         ToolbarHelper::publishList('mcp.deliver', _UDDEIM_TOOLBAR_DELIVERMESSAGE);
         ToolbarHelper::deleteList('COM_UDDEIM_MCP_DELETE_CONFIRM', 'mcp.delete', _UDDEIM_TOOLBAR_REMOVEMESSAGE);
-        ToolbarHelper::link('index.php?option=com_uddeim&view=settings', 'JTOOLBAR_BACK', 'arrow-left');
+        ToolbarHelper::link('index.php?option=com_uddeim', 'JTOOLBAR_BACK', 'arrow-left');
     }
 }

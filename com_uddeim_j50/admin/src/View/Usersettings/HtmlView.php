@@ -50,6 +50,6 @@ class HtmlView extends LegacyHtmlView
         ToolbarHelper::addNew('usersettings.create', _UDDEIM_TOOLBAR_CREATESETTINGS, true);
         ToolbarHelper::deleteList('COM_UDDEIM_USERSET_REMOVE_CONFIRM', 'usersettings.remove', _UDDEIM_TOOLBAR_REMOVESETTINGS);
         ToolbarHelper::deleteList('COM_UDDEIM_USERSET_TRASH_CONFIRM', 'usersettings.trashMessages', _UDDEIM_TOOLBAR_TRASHMSGS);
-        ToolbarHelper::link('index.php?option=com_uddeim&view=settings', 'JTOOLBAR_BACK', 'arrow-left');
+        ToolbarHelper::link('index.php?option=com_uddeim', 'JTOOLBAR_BACK', 'arrow-left');
     }
 }

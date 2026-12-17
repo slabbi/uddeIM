@@ -83,7 +83,7 @@ class SettingsController extends BaseController
     {
         $this->checkToken();
         $this->app->setUserState('com_uddeim.edit.settings.data', null);
-        $this->setRedirect('index.php');
+        $this->setRedirect('index.php?option=com_uddeim');
     }
 
     /**
