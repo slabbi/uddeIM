@@ -39,8 +39,8 @@ class HtmlView extends LegacyHtmlView
             $this->buttons[] = $button('spamcontrol', $view('spamcontrol'), 'flag');
         }
 
-        // Same rule as the Import button on the settings page.
-        if ((int) $legacy['config']->pmsimportdone <= 1) {
+        // Only when a supported component was found and nothing was imported yet.
+        if ($this->importAvailable()) {
             $this->buttons[] = $button('import', $view('import'), 'upload');
         }
 

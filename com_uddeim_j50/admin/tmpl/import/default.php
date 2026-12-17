@@ -38,7 +38,7 @@ $import = function (int $source, int $batch, string $label, string $class): stri
 					echo "<p>"._UDDEADM_PMSFOUND."</p>";
 					echo "<p>";
 					foreach ($this->sources as $pmsfound => $allpms) {
-						echo $import($pmsfound, 0, _UDDEADM_IMPORT_CAPS, 'btn-primary').' '.$this->escape(uddeIMnamePMS($pmsfound))." (";
+						echo $import($pmsfound, 0, _UDDEADM_IMPORT_CAPS, 'btn-primary').' '.$this->escape($this->names[$pmsfound])." (";
 						echo $allpms." "._UDDEADM_MESSAGES.") ";
 
 						if ($allpms > ImportModel::BATCH) {
