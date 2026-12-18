@@ -35,6 +35,11 @@ class UddeimConfigDefaults extends stdClass {
    * Only historical import/update paths use this list, never normal reads.
    */
   public const UPGRADE_DEFAULTS = ['allowemoji' => 0];
+  /** Stored keys of settings that no longer exist. Readers ignore them, the
+   * update removes them from the active row (with a snapshot) and historical
+   * snapshots keep them unchanged.
+   */
+  public const REMOVED_FIELDS = ['csrfprotection'];
   /** Public instance defaults only; runtime fields are never persisted. */
   public static function persistedDefaults(): array {
     $reflection = new ReflectionClass(static::class);
@@ -207,7 +212,6 @@ class UddeimConfigDefaults extends stdClass {
   var $pubrealnames = 0;
   var $pubreplies = 0;
   var $pubemail = 0;
-  var $csrfprotection = 0;
   var $trashrestriction = 0;
   var $replytruncate = 0;
   var $allowflagged = 0;

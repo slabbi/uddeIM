@@ -623,9 +623,6 @@ DEFINE ('_UDDEADM_PUBHIDEUSERS_HEAD', 'Verberg gebruikers van de gebruikerslijst
 DEFINE ('_UDDEADM_PUBHIDEUSERS_EXP', 'Voer het ID in van de gebruikers die verborgen moeten blijven in openbare gebruikerslijsten (bv. 65,66,67).');
 DEFINE ('_UDDEADM_HIDEUSERS_HEAD', 'Verberg gebruikers in de gebruikerslijst');
 DEFINE ('_UDDEADM_HIDEUSERS_EXP', 'Voer het ID in van de gebruikers die verborgen moeten blijven in de gebruikerslijst (e.g. 65,66,67). Admins zien altijd de complete lijst.');
-DEFINE ('_UDDEIM_ERRORCSRF', 'CSRF aanval herkend');
-DEFINE ('_UDDEADM_CSRFPROTECTION_HEAD', 'CSRF-bescherming');
-DEFINE ('_UDDEADM_CSRFPROTECTION_EXP', 'Dit beschermt alle formulieren tegen Cross-Site Request Forgery aanvallen. Dit moet normaal gesproken aan staan. Allen uitschakelen indien je vreemde problemen ervaardt.');
 
 DEFINE ('_UDDEIM_CANTREPLYARCHIVE', 'Je kunt gearchiveerde berichten niet beantwoorden.');
 DEFINE ('_UDDEIM_COULDNOTRECALLPUBLIC', 'Antwoorden aan niet-geregistreerde gebruikers kunnen niet worden teruggeroepen.');

@@ -387,7 +387,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->pubrealnames = 0;
 	$config->pubreplies = 0;
 	$config->pubemail = 0;
-	$config->csrfprotection = 0;
 	$config->trashrestriction = 0;
 	$config->replytruncate = 0;
 	$config->allowflagged = 0;

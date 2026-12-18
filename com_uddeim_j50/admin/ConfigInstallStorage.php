@@ -158,11 +158,17 @@ final class ConfigInstallStorage
         try {
             $raw = $this->db->setQuery('SELECT payload FROM '.$this->name(''). ' WHERE id=1 FOR UPDATE')->loadResult();
             if (!is_string($raw)) throw new DomainException('Active configuration missing');
-            $old = $this->reader->validate(json_decode($raw,true,512,JSON_THROW_ON_ERROR));
+            $stored = json_decode($raw,true,512,JSON_THROW_ON_ERROR);
+            $old = $this->reader->validate($stored);
             [$next, $changes] = UddeimConfigValueNormalizer::normalize($old, $policy, UddeimConfigDefaults::persistedDefaults());
+            // Settings that no longer exist are dropped from the active row.
+            foreach (array_intersect_key($stored, array_flip(UddeimConfigDefaults::REMOVED_FIELDS)) as $name => $value) {
+                $changes[$name] = [$value, 'removed'];
+            }
             if ($changes !== []) {
                 $version = $this->db->quote(UddeimConfigDefaults::CONFIG_VERSION);
-                $this->sql('INSERT INTO '.$this->name('_backups').' (description,payload,config_version) VALUES ('.$this->db->quote('Before value conversion').','.$this->payload($old).','.$version.')');
+                // The snapshot keeps the active row exactly as it was.
+                $this->sql('INSERT INTO '.$this->name('_backups').' (description,payload,config_version) VALUES ('.$this->db->quote('Before value conversion').','.$this->db->quote($raw).','.$version.')');
                 $this->sql('UPDATE '.$this->name(''). ' SET payload='.$this->payload($next).' WHERE id=1');
             }
             $this->validatePublished();
