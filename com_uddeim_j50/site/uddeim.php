@@ -908,19 +908,10 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 			if(!$to_id) { // no user with this username found
 				// display to form again so that the user can correct his/her fault
 				// the wrong name is displayed in brackets (add brackets only once)
-				if (substr($to_name,0,1)!="(") {
-					$to_name = str_replace($to_name, "(".$to_name.")", $to_name_bak);
-				}
-				// write the uddeim menu
-				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 3, $config);
+				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 3, $config, $to_name);
 				return;
 			} elseif ($to_id==$myself) { // don't send to yourself
-				if (substr($to_name,0,1)!="(") {
-					$to_name = str_replace($to_name, "(".$to_name.")", $to_name_bak);
-				}
-				// write the uddeim menu
-//				$to_name=stripslashes($to_name_bak);		// all names
-				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 2, $config);
+				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 2, $config, $to_name);
 				return;
 			}
 		}
@@ -929,11 +920,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		if (uddeIMisAllNotAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {	// I am not an admin, so check if the recipient has been banned
 			$is_banned = uddeIMisBanned($to_id, $config);
 			if ($is_banned) {
-				if (substr($to_name,0,1)!="(") {
-					$to_name = str_replace($to_name, "(".$to_name.")", $to_name_bak);
-				}
-				// write the uddeim menu
-				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 17, $config);
+				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 17, $config, $to_name);
 				return;
 			}
 		}
@@ -943,11 +930,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		// well, should be changed in a way that the user can change his input again
 		if ($isblocked && $config->blocksystem) { // must not send message to to_id
 			if ($config->blockalert) { // sending user shall be informed that (s)he's been blocked
-				if (substr($to_name,0,1)!="(") {
-					$to_name = str_replace($to_name, "(".$to_name.")", $to_name_bak);
-				}
-				// write the uddeim menu
-				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 9, $config);
+				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 9, $config, $to_name);
 				return;
 			}
 		}
@@ -956,11 +939,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		 if (uddeIMisReggedOnly($my_gid) && !uddeIMisAdmin($my_gid)) {	// I am a registered user, so check if I am allowed to send to this group
 			$is_group_blocked = uddeIMisRecipientBlockedReg($myself, $to_id, $config);
 			if ($is_group_blocked) {
-				if (substr($to_name,0,1)!="(") {
-					$to_name = str_replace($to_name, "(".$to_name.")", $to_name_bak);
-				}
-				// write the uddeim menu
-				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 10, $config);
+				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 10, $config, $to_name);
 				return;
 			}
 		}
