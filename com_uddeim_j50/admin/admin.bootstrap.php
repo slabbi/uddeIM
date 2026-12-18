@@ -3,7 +3,7 @@
 // Shared administrator bootstrap: libraries, premium plugins, configuration and
 // legacy language constants. Included with plain require so that the variables
 // it defines ($config, $storedContext, $pathtoadmin, ...) exist in the caller's
-// scope. Used by admin.uddeim.php and by the MVC controllers.
+// scope. Used by the MVC controllers.
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 

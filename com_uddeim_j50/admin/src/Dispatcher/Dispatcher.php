@@ -6,14 +6,14 @@ namespace Uddeim\Component\Uddeim\Administrator\Dispatcher;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Dispatcher\ComponentDispatcher;
+use Joomla\CMS\Language\Text;
 
 /**
  * Administrator dispatcher for uddeIM.
  *
  * Requests in controller.task format and native views go through Joomla's MVC.
- * All other requests run the existing legacy entry file exactly like Joomla's
- * LegacyComponentDispatcher did before this component had a service provider.
- * The component language is already loaded by the parent constructor.
+ * Unsupported legacy requests are rejected here without loading the old admin
+ * entry point. The component language is already loaded by the parent constructor.
  */
 class Dispatcher extends ComponentDispatcher
 {
@@ -33,11 +33,18 @@ class Dispatcher extends ComponentDispatcher
         }
 
         // The old task=settings opens the native settings view.
-        if ($task === 'settings' && \in_array($this->input->getCmd('view', ''), ['', 'settings'], true)
-            && \in_array($this->input->getMethod(), ['GET', 'HEAD'], true)) {
+        if ($task === 'settings' && \in_array($this->input->getMethod(), ['GET', 'HEAD'], true)) {
             $this->input->set('task', '');
             $this->input->set('view', 'settings');
             $task = '';
+        }
+
+        // The legacy entry point treated an unknown view without a task as the
+        // settings landing request.
+        if ($task === '' && $this->input->getCmd('view', '') !== ''
+            && !\in_array($this->input->getCmd('view', ''), self::NATIVE_VIEWS, true)
+            && \in_array($this->input->getMethod(), ['GET', 'HEAD'], true)) {
+            $this->input->set('view', 'settings');
         }
 
         // Old links to the user settings, the Message Control Center, spam control
@@ -85,19 +92,39 @@ class Dispatcher extends ComponentDispatcher
             return;
         }
 
-        // No checkAccess() here on purpose: the legacy entry file performs its
-        // own core.manage check and message, so behaviour stays identical.
-        $path = JPATH_BASE . '/components/com_uddeim/uddeim.php';
+        $this->rejectLegacyRequest($task);
+    }
 
-        if (!is_file($path)) {
-            throw new \Exception($this->app->getLanguage()->_('JLIB_APPLICATION_ERROR_COMPONENT_NOT_FOUND'), 404);
+    /**
+     * Preserve the legacy permission checks and refusal messages for tasks
+     * that do not have a native administrator route.
+     */
+    private function rejectLegacyRequest(string $task): void
+    {
+        $identity = $this->app->getIdentity();
+
+        if (!$identity->authorise('core.manage', 'com_uddeim')) {
+            $this->app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+
+            return;
         }
 
-        // Same isolated scope as LegacyComponentDispatcher: the legacy file's
-        // top-level variables stay local to this closure.
-        $loader = static function ($path) {
-            require_once $path;
-        };
-        $loader($path);
+        // The old entry point defaulted a missing task to "settings".
+        $legacyTask = $task === '' ? 'settings' : $task;
+
+        if ($legacyTask === 'settings' && !$identity->authorise('core.admin', 'com_uddeim')) {
+            $this->app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+
+            return;
+        }
+
+        if ($legacyTask === 'settings' && $this->input->getMethod() === 'POST'
+            && isset($this->input->post->getArray()['backup_action'])) {
+            $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_MAINTENANCE_REFUSED'), 'warning');
+
+            return;
+        }
+
+        $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ACTION_UNAVAILABLE'), 'warning');
     }
 }
