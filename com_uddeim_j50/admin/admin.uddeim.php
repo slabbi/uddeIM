@@ -21,6 +21,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Uddeim\Component\Uddeim\Administrator\Dispatcher\LegacyRequestPolicy;
 
 require __DIR__.'/admin.bootstrap.php';
 
@@ -72,7 +73,7 @@ $method = $_SERVER['REQUEST_METHOD'] ?? '';
 // MaintenanceController, ImportController).
 // Save, Cancel and the archive choice of the settings are handled by SettingsController
 // (settings.save / settings.cancel / settings.archive).
-if (!($task === 'settings' && $method === 'GET')) {
+if (!LegacyRequestPolicy::isSettingsLandingRequest($task, $method)) {
     Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ACTION_UNAVAILABLE'), 'warning');
     return;
 }
