@@ -27,8 +27,10 @@ require __DIR__.'/admin.bootstrap.php';
 
 uddeIMcompTitle(""._UDDEADM_UDDEIM."");
 
-$task	= uddeIMmosGetParam( $_REQUEST, 'task', 'settings');
-$option	= uddeIMmosGetParam( $_REQUEST, 'option', 'com_uddeim');
+$input = Factory::getApplication()->getInput();
+$task = $input->getCmd('task', 'settings');
+$option = $input->getCmd('option', 'com_uddeim');
+$method = $input->getMethod();
 
 if (uddeIMcheckJversion()>=4) {	// Joomla >=2.5
 	if (!Factory::getApplication()->getIdentity()->authorise('core.manage', 'com_uddeim')) {
@@ -50,21 +52,18 @@ if ($task === 'settings' && !Factory::getApplication()->getIdentity()->authorise
     return;
 }
 
-$act	= uddeIMmosGetParam($_REQUEST, 'act', '');
-$id		= uddeIMmosGetParam($_REQUEST, 'id', 0);
-
 echo "\n<!-- ".$versionstring." output below -->\n";
 
 uddeIMadminCSS($config, $pathtouser, $pathtoadmin, $pathtosite);
 
 
 // Manual configuration snapshot actions are not exposed in the administrator UI.
-if ($task === 'settings' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['backup_action'])) {
+$post = $input->post->getArray();
+if ($task === 'settings' && $method === 'POST' && isset($post['backup_action'])) {
     Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_MAINTENANCE_REFUSED'), 'warning');
     return;
 }
 
-$method = $_SERVER['REQUEST_METHOD'] ?? '';
 // The user settings list, its switches and the autoresponder/autoforward form are native
 // (view=usersettings, UsersettingsController, EmnController), and so is the Message Control
 // Center (view=mcp, McpController), spam control (view=spamcontrol, SpamcontrolController)
