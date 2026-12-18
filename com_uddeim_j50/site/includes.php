@@ -70,42 +70,6 @@ function uddeIMcheckCAPTCHA($my_gid, $config) {
 	return true;
 }
 
-function uddeIMwriteCSRF($config) {
-	if ($config->csrfprotection) {
-		$code = md5(uniqid(rand(),true));
-		if (class_exists('Joomla\CMS\Factory')) {
-			$session = Factory::getSession();
-			$session->set('csrf_code', $code);
-		} else {
-			session_start();
-			$_SESSION['csrf_code'] = $code;
-		}
-		echo "<input type='hidden' name='csrf_token' value='".$code."' />";
-	}
-}
-
-function uddeIMcheckCSRF($config) {
-	if ($config->csrfprotection) {
-		if (class_exists('Joomla\CMS\Factory')) {
-			$session = Factory::getSession();
-			$_SESSION['csrf_code'] = $session->get('csrf_code');	// so I do not need to modify saveMessage code
-		} else {
-			session_start();
-		}
-		if( $_SESSION['csrf_code'] == Factory::getApplication()->getInput()->post->getString('csrf_token', '') && !empty($_SESSION['csrf_code'] ) ) {
-			if (class_exists('Joomla\CMS\Factory')) {
-				$session = Factory::getSession();
-				$session->set('csrf_code', null);
-			} else {
-				unset($_SESSION['csrf_code']);
-			}
-		} else {
-			return false;
-		}
-	}
-	return true;
-}
-
 function uddeIMmb_mime_header($string, $config, $encoding=null) {
 	if (!$encoding)
 		$encoding = uddeIMgetCharsetMailalias($config->mailcharset);
@@ -480,6 +444,7 @@ function uddeIMprintFilter($myself, $uddeaction, $count, $item_id, $config, $fil
 	echo "</td>";
 	echo "<td align='right'>";
 	echo "<form name='filterform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=".$uddeaction."&Itemid=".$item_id)."'>";
+	echo HTMLHelper::_('form.token');
 	echo "<input type='hidden' name='sort_mode' value='".(int)$sort_mode."' />";
 	echo "<span title='".$title."'>"._UDDEIM_FILTER."</span> ";
 	echo "<select name='filter_user'>\n";
@@ -1451,7 +1416,6 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 	// 12 = error in from name (n/a, public frontend only)
 	// 13 = error in from email (n/a, public frontend only)
 	// 14 = time delay for spam protection
-	// 15 = csrf protection
 	// 16 = administrative blocking
 	// 17 = user is banned
 	// 18 = file upload failed
@@ -1485,7 +1449,7 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 	if ($dwf_sysgm) {
 		echo "<br />";
 		echo "<form enctype='multipart/form-data' name='sendeform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=savesysgm&Itemid=".$item_id)."'>\n";
-		uddeIMwriteCSRF($config);
+		echo HTMLHelper::_('form.token');
 		echo "<p><input type='checkbox' checked='checked' name='sysgm_sys' value='1' />"._UDDEIM_SEND_ASSYSM."</p>\n";
 
 		if ($config->showgroups) {
@@ -1513,8 +1477,8 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 	} else {
 		echo "<br />";
 		echo "<form enctype='multipart/form-data' name='sendeform' method='post' autocomplete='off' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=save&Itemid=".$item_id)."'>";
+		echo HTMLHelper::_('form.token');
 		echo "<input type='hidden' name='sendeform_showallusers' value='' />\n";
-		uddeIMwriteCSRF($config);
 		if (uddeIMgetEMNmoderated($myself) ) { //&& uddeIMisReggedOnly($my_gid)) {
 			echo "<p>"._UDDEIM_MCP_MODERATED."</p>";
 		}
@@ -1619,8 +1583,6 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 					echo "<tr><td valign=left colspan=2>"._UDDEIM_ERRORINEMAIL."</td></tr>";
 				} elseif ($dwf_errorcode==14) {
 					echo "<tr><td valign=left colspan=2>"._UDDEIM_YOUHAVETOWAIT."</td></tr>";
-				} elseif ($dwf_errorcode==15) {
-					echo "<tr><td valign=left colspan=2>"._UDDEIM_ERRORCSRF."</td></tr>";
 				} elseif ($dwf_errorcode==16) {
 					echo "<tr><td valign=left colspan=2>"._UDDEIM_USERBLOCKED."</td></tr>";
 				} elseif ($dwf_errorcode==17) {

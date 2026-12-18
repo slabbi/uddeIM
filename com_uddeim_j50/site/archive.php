@@ -18,6 +18,8 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
+use Joomla\CMS\HTML\HTMLHelper;
+
 function uddeIMarchive($myself, $item_id, $limit, $limitstart, $cryptpass, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode) {
 	global $uddeicons_flagged, $uddeicons_unflagged, $uddeicons_onlinepic, $uddeicons_offlinepic, $uddeicons_readpic, $uddeicons_unreadpic;
 	
@@ -129,6 +131,7 @@ function uddeIMarchive($myself, $item_id, $limit, $limitstart, $cryptpass, $conf
 	uddeIMaddScript($pathtosite."/components/com_uddeim/js/uddeimtools.js");
 
 	echo "<form method='post' name='messages' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=archivefork&Itemid=".$item_id)."'>\n";
+	echo HTMLHelper::_('form.token');
 	echo "<div id='uddeim-overview'><table cellpadding='7' width='100%'>\n";
 	echo "\t<tr><th style='text-align:center;' class='sectiontableheader'>";
 	echo "<input type='checkbox' name='arcmes[]' value='' onclick='wiglwogl(this);' title='"._UDDEIM_CHECKALL."' />";

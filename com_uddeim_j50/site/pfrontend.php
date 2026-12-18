@@ -30,6 +30,10 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 // all REQUEST vars must be evaluated here for security reasons
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Session\Session;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
 
 function uddeIMcheckPluginPF() {
 	return 7;
@@ -117,6 +121,10 @@ function uddeIMpublicFrontendPlugin($versionstring, $pathtouser, $pathtosite, $c
 			echo "</div>\n</div>\n<div id='uddeim-bottomborder'></div>\n";
 			break;
 		case "publicsave":
+			if (!Session::checkToken('post')) {
+				Factory::getApplication()->enqueueMessage(Text::_('JINVALID_TOKEN'), 'warning');
+				Factory::getApplication()->redirect(Route::_("index.php?option=com_uddeim&task=publicnew&Itemid=".$item_id, false));
+			}
 			uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmessage, $item_id, $sendeform_showallusers, $backto, $config);
 			break;
 		case "publicnew":
@@ -288,12 +296,6 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 				}
 			}
 		}
-	}
-
-	if (!uddeIMcheckCSRF($config)) {
-		$to_name = $to_name_bak;
-		uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 15, $config);
-		return;
 	}
 
 	$savedatum  = uddetime($config->timezone);
@@ -665,7 +667,6 @@ function uddeIMdrawPublicWriteform($item_id, $backto, $fromname, $fromemail, $re
 	// 12 = error in from name
 	// 13 = error in from email
 	// 14 = time delay for spam protection
-	// 15 = csrf protection
 	// 16 = administrative blocking
 	// 17 = user has been banned
 	// 18 = file upload failed
@@ -676,8 +677,8 @@ function uddeIMdrawPublicWriteform($item_id, $backto, $fromname, $fromemail, $re
 
 	echo "<div id='uddeim-writeform'>\n";
 	echo "<form name='sendeform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=publicsave&Itemid=".$item_id)."'>\n";
+	echo HTMLHelper::_('form.token');
 	echo "<input type='hidden' name='sendeform_showallusers' value='' />\n";
-	uddeIMwriteCSRF($config);
 
 	if($dwf_errorcode==0 && $backto) {
 		echo "<input type='hidden' name='backto' value='".$backto."' />\n";
@@ -770,8 +771,6 @@ function uddeIMdrawPublicWriteform($item_id, $backto, $fromname, $fromemail, $re
 		echo "<tr><td valign=left colspan=2>"._UDDEIM_ERRORINEMAIL."</td></tr>";
 	} elseif ($dwf_errorcode==14) {
 		echo "<tr><td valign=left colspan=2>"._UDDEIM_YOUHAVETOWAIT."</td></tr>";
-	} elseif ($dwf_errorcode==15) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_ERRORCSRF."</td></tr>";
 	} elseif ($dwf_errorcode==16) {
 		echo "<tr><td valign=left colspan=2>"._UDDEIM_USERBLOCKED."</td></tr>";
 	} elseif ($dwf_errorcode==17) {

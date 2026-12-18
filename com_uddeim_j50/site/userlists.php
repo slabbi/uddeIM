@@ -10,6 +10,7 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 
 function uddeIMshowLists($myself, $item_id, $limit, $limitstart, $config) {
 	$pathtosite  = uddeIMgetPath('live_site');
@@ -51,6 +52,7 @@ function uddeIMshowLists($myself, $item_id, $limit, $limitstart, $config) {
 	uddeIMaddScript($pathtosite."/components/com_uddeim/js/uddeimtools.js");
 
 	echo "<form method='post' name='messages' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=listsfork&Itemid=".$item_id)."'>\n";
+	echo HTMLHelper::_('form.token');
 	echo "<div id='uddeim-overview'><table cellpadding='7' width='100%'>\n";
 	$delall="<input type='checkbox' name='arcmes[]' value='' onclick='wiglwogl(this);' title='"._UDDEIM_CHECKALL."' />";
 	echo "<tr><th style='text-align:center;' class='sectiontableheader'>".$delall."</th><th class='sectiontableheader'>"._UDDEIM_LISTSNAME."</th><th class='sectiontableheader'>"._UDDEIM_LISTSDESC."</th>";
@@ -205,6 +207,7 @@ function uddeIMcreateLists($myself, $item_id, $listid, $limit, $limitstart, $con
 	echo "<form name='listsform' id='listsform' data-uddeim-list-limit-message='".htmlspecialchars($limitmessage, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')."'
 	       method='post' action='".uddeIMsefRelToAbs( "index.php?option=com_uddeim&listid=".$listid."&Itemid=".$item_id."&task=savelists" )."' 
 		   onsubmit='return uddeIMpresaveList(\"listsform\");'>"; 
+	echo HTMLHelper::_('form.token');
 	echo _UDDEIM_LISTSNAMEWO."<br />";
 	echo "<input type='text' name='listname' size='20' maxlength='40' value='".htmlspecialchars($lname, ENT_QUOTES, 'UTF-8')."' /><br />";
 	echo _UDDEIM_LISTSDESC."<br />";
@@ -217,9 +220,6 @@ function uddeIMcreateLists($myself, $item_id, $listid, $limit, $limitstart, $con
 	}
 
 	echo "<input type='hidden' name='listids' id='listids' value='".htmlspecialchars($lids, ENT_QUOTES, 'UTF-8')."' />";
-	if (class_exists('\\Joomla\\CMS\\HTML\\HTMLHelper')) {
-		echo \Joomla\CMS\HTML\HTMLHelper::_('form.token');
-	}
 	echo "<br />";
 	echo "<table border='0' cellspacing='10' cellpadding='0'><tr><td valign='top' nowrap='nowrap'>";
 	
