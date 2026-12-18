@@ -155,7 +155,7 @@ JS, [], [], ['form.validate']);
             <p class="mb-2"><?php echo $e(Text::_($unicodeText)); ?></p>
         <?php endforeach; ?>
         <p class="small mb-2"><?php echo $e(Text::sprintf('COM_UDDEIM_UNICODE_TABLES', $this->unicodeCount)); ?></p>
-        <a class="btn btn-primary" href="<?php echo Route::_('index.php?option=com_uddeim&task=unicodemaintenance'); ?>"><?php echo $e(Text::_('COM_UDDEIM_UNICODE_CONVERT')); ?></a>
+        <a class="btn btn-primary" href="<?php echo Route::_('index.php?option=com_uddeim&view=maintenance'); ?>"><?php echo $e(Text::_('COM_UDDEIM_UNICODE_CONVERT')); ?></a>
     </div>
 <?php elseif ($this->unicodeCount === null) : ?>
     <div class="alert alert-warning" role="status"><?php echo $e(Text::_('COM_UDDEIM_UNICODE_REVIEW')); ?></div>

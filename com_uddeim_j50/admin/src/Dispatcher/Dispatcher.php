@@ -57,6 +57,16 @@ class Dispatcher extends ComponentDispatcher
             $task = '';
         }
 
+        // Unicode maintenance is now a native Maintenance view/action.
+        if ($task === 'unicodemaintenance' && \in_array($this->input->getMethod(), ['GET', 'HEAD'], true)) {
+            $this->input->set('task', '');
+            $this->input->set('view', 'maintenance');
+            $task = '';
+        } elseif ($task === 'unicodemaintenance' && $this->input->getMethod() === 'POST') {
+            $this->input->set('task', 'maintenance.unicode');
+            $task = 'maintenance.unicode';
+        }
+
         // Old maintenance links never run an action: task=maintenance&act=check opens the
         // check report, the other former maintenance tasks open the Maintenance page.
         if (\in_array($task, ['maintenance', 'maintenancefix', 'maintenanceprune', 'filemaintenanceprune'], true)

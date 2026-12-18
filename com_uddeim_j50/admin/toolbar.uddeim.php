@@ -25,7 +25,7 @@ require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 require_once(JPATH_SITE.'/administrator/components/com_uddeim/admin.uddeimlib50.php');
 require_once(uddeIMgetPath('absolute_path').'/administrator/components/com_uddeim/admin.shared.php');
 
-if ($task !== 'unicodemaintenance' && uddeIMcheckJversion()>=4) {	// Joomla >=2.5
+if (uddeIMcheckJversion()>=4) {	// Joomla >=2.5
 	// Options button. -> Action: "Configure"
 	if (Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_uddeim')) {
 		ToolBarHelper::preferences('com_uddeim');
@@ -37,7 +37,6 @@ $index = uddeIMredirectIndex();
 
 switch ($task) {
 	case "archivetotrash":
-	case "unicodemaintenance":
 	case "backuprestore":
 		mosMenuBar::startTable();
 		mosMenuBar::back(_UDDEIM_TOOLBAR_BACK, $index."?option=$option&task=settings");

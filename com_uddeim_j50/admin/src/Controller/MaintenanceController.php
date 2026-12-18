@@ -41,6 +41,36 @@ class MaintenanceController extends BaseController
         $this->setMessage(_UDDEADM_FILEPRUNE_DONE);
     }
 
+    /** Convert the affected database tables to the supported Unicode collation. */
+    public function unicode(): void
+    {
+        $this->setRedirect(self::PAGE_URL);
+
+        if ($this->input->getMethod() !== 'POST') {
+            throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $this->allowed();
+
+        if ($this->input->post->getString('confirm_unicode', '') !== '1') {
+            $this->app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+
+            return;
+        }
+
+        require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/UnicodeSchemaMigration.php';
+
+        try {
+            if (\UddeimUnicodeSchemaMigration::migrateOnline(uddeIMgetDatabase())) {
+                $this->setMessage(Text::_('COM_UDDEIM_UNICODE_READY'));
+            } else {
+                $this->app->enqueueMessage(Text::_('COM_UDDEIM_UNICODE_BUSY'), 'warning');
+            }
+        } catch (\Throwable $e) {
+            $this->app->enqueueMessage(Text::_('COM_UDDEIM_UNICODE_STOPPED'), 'warning');
+        }
+    }
+
     /** Token and access check shared by all actions; returns the uddeIM configuration. */
     private function allowed(): object
     {

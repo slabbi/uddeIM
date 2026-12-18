@@ -56,53 +56,6 @@ echo "\n<!-- ".$versionstring." output below -->\n";
 
 uddeIMadminCSS($config, $pathtouser, $pathtoadmin, $pathtosite);
 
-// Unicode database maintenance: inspection on GET, confirmed conversion on POST only.
-if ($task === 'unicodemaintenance') {
-    $app = Factory::getApplication();
-    $method = $_SERVER['REQUEST_METHOD'] ?? '';
-    if ($option !== 'com_uddeim' || $act !== '' || !$app->getIdentity()->authorise('core.admin', 'com_uddeim')) {
-        $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
-        return;
-    }
-    require_once __DIR__.'/UnicodeSchemaMigration.php';
-    $url = uddeIMredirectIndex().'?option=com_uddeim&task=settings';
-    $escape = static fn($key) => htmlspecialchars(Text::_($key), ENT_QUOTES, 'UTF-8');
-    $db = uddeIMgetDatabase();
-    if ($method === 'GET' && $_POST === []) {
-        echo '<h2>'.$escape('COM_UDDEIM_UNICODE_TITLE').'</h2>';
-        try {
-            $plan = UddeimUnicodeSchemaMigration::inspect($db);
-            echo '<p>'.$escape($plan ? 'COM_UDDEIM_UNICODE_PENDING' : 'COM_UDDEIM_UNICODE_READY').'</p>';
-            if ($plan) {
-                echo '<p>'.$escape('COM_UDDEIM_UNICODE_EFFECT').'</p>';
-                echo '<p>'.htmlspecialchars(Text::sprintf('COM_UDDEIM_UNICODE_TABLES', count($plan)), ENT_QUOTES, 'UTF-8').'</p>';
-                echo '<p class="alert alert-warning">'.$escape('COM_UDDEIM_UNICODE_ONLINE').'</p>';
-                echo '<form method="post" action="'.htmlspecialchars(uddeIMredirectIndex(), ENT_QUOTES, 'UTF-8').'">';
-                echo '<input type="hidden" name="option" value="com_uddeim"><input type="hidden" name="task" value="unicodemaintenance">';
-                echo \Joomla\CMS\HTML\HTMLHelper::_('form.token');
-                echo '<button type="submit" name="confirm_unicode" value="1" class="btn btn-primary me-2">'.$escape('COM_UDDEIM_UNICODE_CONVERT').'</button></form>';
-            }
-        } catch (\Throwable $e) {
-            echo '<p class="alert alert-warning">'.$escape('COM_UDDEIM_UNICODE_REVIEW').'</p>';
-        }
-        return;
-    }
-    if ($method !== 'POST' || ($_POST['confirm_unicode'] ?? '') !== '1' || !\Joomla\CMS\Session\Session::checkToken('post')) {
-        $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
-        return;
-    }
-    try {
-        if (UddeimUnicodeSchemaMigration::migrateOnline($db)) {
-            $app->enqueueMessage(Text::_('COM_UDDEIM_UNICODE_READY'), 'message');
-        } else {
-            $app->enqueueMessage(Text::_('COM_UDDEIM_UNICODE_BUSY'), 'warning');
-        }
-    } catch (\Throwable $e) {
-        $app->enqueueMessage(Text::_('COM_UDDEIM_UNICODE_STOPPED'), 'warning');
-    }
-    $app->redirect($url);
-    return;
-}
 
 // Manual configuration snapshot actions are not exposed in the administrator UI.
 if ($task === 'settings' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['backup_action'])) {
