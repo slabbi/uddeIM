@@ -1711,7 +1711,7 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 	if($config->cryptmode==2 || $config->cryptmode==4) {
 		echo "<div class='alert bg-light uddeim-password'>";
 		echo "<a href='javascript:uddeidswap(\"divpass\");'>"._UDDEIM_PASSWORDBOX."</a>";
-		echo "<span id='divpass' style='visibility:hidden;'>: <input name='cryptpass' value='' />"._UDDEIM_ENCRYPTIONTEXT."</span>";
+		echo "<span id='divpass' style='visibility:hidden;'>: <input type='password' autocomplete='new-password' name='cryptpass' value='' />"._UDDEIM_ENCRYPTIONTEXT."</span>";
 		echo "</div>";
 	}
 
