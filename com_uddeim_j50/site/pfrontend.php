@@ -401,7 +401,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 				$cm = uddeIMencrypt($savemessagecopy,$thepass,$cipher);
 				$sql  = "INSERT INTO `#__uddeim` (fromid, toid, message, datum, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",".$themode.",'".md5($thepass)."')";
 			} else {
-				$sql  = "INSERT INTO `#__uddeim` (fromid, toid, message, datum) VALUES (".(int)$savefromid.", ".(int)$autoforwardid.", ".$database->quote($savemessage).", ".$savedatum.")";
+				$sql  = "INSERT INTO `#__uddeim` (fromid, toid, message, datum) VALUES (".(int)$savefromid.", ".(int)$autoforwardid.", ".$database->quote($savemessagecopy).", ".$savedatum.")";
 			}
 			$database->setQuery($sql);
 			if (!$database->execute()) {
