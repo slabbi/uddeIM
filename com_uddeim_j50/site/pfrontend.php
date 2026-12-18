@@ -39,7 +39,8 @@ function uddeIMpublicFrontendPlugin($versionstring, $pathtouser, $pathtosite, $c
 	// not required since I do this in uddeim.php now
 	//	session_start();
 
-	$Itemid 	= uddeIMmosGetParam( $_REQUEST, 'Itemid');
+	$input = Factory::getApplication()->getInput();
+	$Itemid 	= uddeIMinputString($input, 'Itemid');
 	if (!$Itemid || !isset($Itemid) || empty( $Itemid )) {
 		$Itemid = uddeIMgetItemid($config);
 	} else if ($config->overwriteitemid) {
@@ -47,22 +48,22 @@ function uddeIMpublicFrontendPlugin($versionstring, $pathtouser, $pathtosite, $c
 	}
 
 	$item_id	= (int) $Itemid;
-	$task		= uddeIMmosGetParam( $_REQUEST, 'task', 'inbox');	// task is publicnew or publicsave
+	$task		= uddeIMinputString($input, 'task', 'inbox');	// task is publicnew or publicsave
 
-	$recip		= (int) uddeIMmosGetParam ( $_REQUEST, 'recip');				// für blocking nach ID and new message
-	$runame		= uddeIMmosGetParam ( $_REQUEST, 'runame');	// für blocking nach NAME and new message
+	$recip		= (int) $input->getInt('recip');				// für blocking nach ID and new message
+	$runame		= uddeIMinputString($input, 'runame');	// für blocking nach NAME and new message
 
-	$to_id		= (int) uddeIMmosGetParam ($_POST, 'to_id');
-	$to_name	= uddeIMmosGetParam ($_POST, 'to_name');
-	$fromname	= uddeIMmosGetParam ($_POST, 'from_name');
-	$fromemail	= uddeIMmosGetParam ($_POST, 'from_email');
-	$pmessage	= strip_tags(uddeIMmosGetParam($_POST, 'pmessage', '', _MOS_ALLOWHTML));
-	$spamtrap	= uddeIMmosGetParam ($_POST, 'city');
+	$to_id		= (int) $input->post->getInt('to_id');
+	$to_name	= uddeIMinputString($input->post, 'to_name');
+	$fromname	= uddeIMinputString($input->post, 'from_name');
+	$fromemail	= uddeIMinputString($input->post, 'from_email');
+	$pmessage	= strip_tags(uddeIMinputString($input->post, 'pmessage', ''));
+	$spamtrap	= uddeIMinputString($input->post, 'city');
 	if ($spamtrap)
 		$task = "spamtrap";
 
-	$sendeform_showallusers = uddeIMmosGetParam ($_POST, 'sendeform_showallusers', '');
-	$backto			= uddeIMmosGetParam ($_POST, 'backto');
+	$sendeform_showallusers = uddeIMinputString($input->post, 'sendeform_showallusers', '');
+	$backto			= uddeIMinputString($input->post, 'backto');
 
 	// load template css file
 	if(!$config->templatedir) {
@@ -240,7 +241,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 				$_SESSION['security_code'] = $session->get('security_code');	// so I do not need to modify saveMessage code
 
 
-			if( $_SESSION['security_code'] == strtolower($_POST['security_code']) && !empty($_SESSION['security_code'] ) ) {
+			if( $_SESSION['security_code'] == strtolower(Factory::getApplication()->getInput()->post->getString('security_code', '')) && !empty($_SESSION['security_code'] ) ) {
 				// CAPTCHA is correct, so unset security code
 				$session->set('security_code', null);
 
@@ -269,7 +270,8 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 		    }
 		} 
 		elseif ($config->captchatype==2) {
-			if (isset($_POST['g-recaptcha-response'])) {
+			$input = Factory::getApplication()->getInput();
+			if ($input->post->exists('g-recaptcha-response')) {
 				$pathtouser  = uddeIMgetPath('user');
 				require_once($pathtouser."/autoload.php");
 				$recaptcha = new \ReCaptcha\ReCaptcha($config->recaptchaprv);
@@ -278,7 +280,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 				// This makes use of fsockopen() instead.
 				//  $recaptcha = new \ReCaptcha\ReCaptcha($secret, new \ReCaptcha\RequestMethod\SocketPost());
 				// Make the call to verify the response and also pass the user's IP address
-				$resp = $recaptcha->verify($_POST['g-recaptcha-response'], $_SERVER['REMOTE_ADDR']);
+				$resp = $recaptcha->verify($input->post->getString('g-recaptcha-response'), $input->server->getString('REMOTE_ADDR'));
 				if (!$resp->isSuccess()) {
 					$to_name = $to_name_bak;
 					uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 7, $config);
@@ -564,7 +566,7 @@ function uddeIMpublicNewMessage($item_id, $to_id, $recip, $runame, $pmessage, $c
 
 	// which page did refer to this page?
 	// because we want to send back the user where (s)he came from
-	$tbackto = uddeIMmosGetParam( $_SERVER, 'HTTP_REFERER', null );
+	$tbackto = uddeIMinputString(Factory::getApplication()->getInput()->server, 'HTTP_REFERER');
 	if(stristr($tbackto ?? '', "com_pms")) {
 		$tbackto="";
 	}

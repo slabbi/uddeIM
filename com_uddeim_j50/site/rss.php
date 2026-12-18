@@ -19,6 +19,8 @@
 // **************************************************************************
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
+use Joomla\CMS\Factory;
+
 // for the rss we have
 // all libs
 // the configuration file
@@ -37,7 +39,8 @@ function uddeIMrssFeedPlugin($versionstring, $userid, $config) {
 	$sitename = uddeIMgetSitename();
 	$live_site = uddeIMgetPath('live_site');
 
-	$Itemid 	= uddeIMmosGetParam( $_REQUEST, 'Itemid');
+	$input = Factory::getApplication()->getInput();
+	$Itemid 	= uddeIMinputString($input, 'Itemid');
 	if (!$Itemid || !isset($Itemid) || empty( $Itemid )) {
 		$Itemid = uddeIMgetItemid($config);
 	} else if ($config->overwriteitemid) {
@@ -45,10 +48,10 @@ function uddeIMrssFeedPlugin($versionstring, $userid, $config) {
 	}
 	$item_id = (int)$Itemid;
 
-	$username = stripslashes( strval( uddeIMmosGetParam ($_REQUEST, 'user', '') ));
-	$passwd   = stripslashes( strval( uddeIMmosGetParam ($_REQUEST, 'pass', '') ));
-	$showall  = (int) uddeIMmosGetParam ($_REQUEST, 'showall', 0);
-	$type  	  = (int) uddeIMmosGetParam ($_REQUEST, 'type', 0);
+	$username = stripslashes( strval( uddeIMinputString($input, 'user', '') ));
+	$passwd   = stripslashes( strval( uddeIMinputString($input, 'pass', '') ));
+	$showall  = (int) $input->getInt('showall', 0);
+	$type  	  = (int) $input->getInt('type', 0);
 
 	$row = uddeIMselectUserrecordFromUsername($username, $config);
 	if ($row) {

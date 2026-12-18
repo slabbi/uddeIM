@@ -9,6 +9,8 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
+use Joomla\CMS\Factory;
+
 function uddeIMshowLists($myself, $item_id, $limit, $limitstart, $config) {
 	$pathtosite  = uddeIMgetPath('live_site');
 	$my_gid = $config->usergid;
@@ -271,7 +273,7 @@ function uddeIMsaveLists($myself, $item_id, $listid, $listname, $listdesc, $list
 	$listdesc=$database->escape(strip_tags($listdesc));
 
 	// Always default to our manually populated hidden field!
-	$listids = isset($_POST['listids']) ? $_POST['listids'] : '';
+	$listids = Factory::getApplication()->getInput()->post->getString('listids', '');
 
 	//$raw = ($listids !== '') ? explode(',', $listids) : [];
 	$raw = is_string($listids) && $listids !== '' ? explode(',', $listids) : [];

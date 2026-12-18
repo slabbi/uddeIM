@@ -19,6 +19,9 @@
 // ******************************************************
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
+use Joomla\CMS\Factory;
+use Joomla\CMS\Filter\InputFilter;
+
 function uddeIMcheckPluginA() {
 	return 7;
 }
@@ -44,12 +47,15 @@ function uddeIMhandleAttachments(&$uploadfile_temppathname, &$uploadfile_origina
 	if ($config->enableattachment) {
 		$i = 0;
 
-		$tmp_files = uddeIMmosGetParam ($_FILES, 'uddeimfile', array("tmp_name" => array()));
+		// Joomla's files input returns one array per uploaded file; the name and
+		// temporary path get the same STRING filter as before (tags removed).
+		$filter    = InputFilter::getInstance();
+		$tmp_files = Factory::getApplication()->getInput()->files->get('uddeimfile', [], 'raw');
 
-		foreach ($tmp_files["tmp_name"] as $key => $value) {
-			$tmp_name 	= $tmp_files["tmp_name"][$key];
-			$name 		= $tmp_files["name"][$key];
-			$size 		= $tmp_files["size"][$key];
+		foreach ($tmp_files as $key => $file) {
+			$tmp_name 	= $filter->clean($file['tmp_name'] ?? '', 'string');
+			$name 		= $filter->clean($file['name'] ?? '', 'string');
+			$size 		= (int) ($file['size'] ?? 0);
 			$i++;
 
 			$temp = pathinfo($name);

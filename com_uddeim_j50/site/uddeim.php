@@ -55,10 +55,11 @@ $usedlanguage = uddeIMloadLanguage($pathtoadmin, $config);
 
 // prepare temporary variables
 $config->flags = 0;
-$nouserlist = (int) uddeIMmosGetParam ( $_REQUEST, 'nouserlist', 0);		// suppress userlist (used for menu links only)
+$input = Factory::getApplication()->getInput();
+$nouserlist = (int) $input->getInt('nouserlist', 0);		// suppress userlist (used for menu links only)
 if ($nouserlist) $config->flags |= ($nouserlist & 0x07);			// 0x01 = suppress user list, 0x02 = suppress connection list, 0x03 = supress both (+0x04=disable TO field)
 
-$task = uddeIMmosGetParam( $_REQUEST, 'task', '');
+$task = uddeIMinputString($input, 'task', '');
 
 if ($plugin=uddeIMcheckPlugin('postbox')) {
 	if ($config->enablepostbox) {
@@ -133,7 +134,7 @@ if (uddeIMgetEMNlocked($userid)) {
 if ($config->overwriteitemid && (int)$config->useitemid) {
 	$Itemid = (int)$config->useitemid;
 } else {   // if no Itemid is passed on, try to find one somewhere
-    $Itemid = uddeIMmosGetParam( $_REQUEST, 'Itemid');
+    $Itemid = uddeIMinputString($input, 'Itemid');
 }
 if (!$Itemid || !isset($Itemid) || empty( $Itemid )) {
 	$Itemid = uddeIMgetItemid($config);
@@ -141,8 +142,8 @@ if (!$Itemid || !isset($Itemid) || empty( $Itemid )) {
 
 $item_id	= (int) $Itemid;
 
-$view		= uddeIMmosGetParam( $_REQUEST, 'view', '');
-$id			= uddeIMmosGetParam( $_REQUEST, 'id', 0);
+$view		= uddeIMinputString($input, 'view', '');
+$id			= uddeIMinputString($input, 'id', 0);
 if (!$task && $view=="select") {
 	switch($id) {
 		case 1: $task="inbox";		break;
@@ -159,72 +160,72 @@ if( $config->enablepostbox )
 	if ($task=="inbox" || $task=="outbox")
 		$task="postbox";
 
-$messageid	= (int)uddeIMmosGetParam ( $_REQUEST, 'messageid');
-$recip		= (int)uddeIMmosGetParam ( $_REQUEST, 'recip');				// blocking ID and new message
-$runame		= uddeIMmosGetParam ( $_REQUEST, 'runame');					//  blocking NAME and new message
-$ret		= uddeIMmosGetParam ( $_REQUEST, 'ret');
+$messageid	= (int) $input->getInt('messageid');
+$recip		= (int) $input->getInt('recip');				// blocking ID and new message
+$runame		= uddeIMinputString($input, 'runame');					//  blocking NAME and new message
+$ret		= uddeIMinputString($input, 'ret');
 
-$to_id		= (int)uddeIMmosGetParam ($_POST, 'to_id');
-$to_name	= uddeIMmosGetParam ($_POST, 'to_name');
-$cryptpass  = uddeIMmosGetParam ($_POST, 'cryptpass');
-$pmessage	= strip_tags(uddeIMmosGetParam($_POST, 'pmessage', '', _MOS_ALLOWHTML));
+$to_id		= (int) $input->post->getInt('to_id');
+$to_name	= uddeIMinputString($input->post, 'to_name');
+$cryptpass  = uddeIMinputString($input->post, 'cryptpass');
+$pmessage	= strip_tags(uddeIMinputString($input->post, 'pmessage', ''));
 //ability to send pretext with url if pmessage is not used
 if (!$pmessage && !empty($config->allowurltext))
-$pmessage   = uddeIMmosGetParam ( $_REQUEST, 'pm');
+$pmessage   = uddeIMinputString($input, 'pm');
 
 
-$sendeform_showallusers = uddeIMmosGetParam ($_POST, 'sendeform_showallusers', '');
-$tobedeleted	= (int)uddeIMmosGetParam ($_POST, 'tobedeleted', 0);
-$tobedeletedsent= (int)uddeIMmosGetParam ($_POST, 'tobedeletedsent', 0);
-$copytome		= (int)uddeIMmosGetParam ($_POST, 'copytome', 0);
+$sendeform_showallusers = uddeIMinputString($input->post, 'sendeform_showallusers', '');
+$tobedeleted	= (int) $input->post->getInt('tobedeleted', 0);
+$tobedeletedsent= (int) $input->post->getInt('tobedeletedsent', 0);
+$copytome		= (int) $input->post->getInt('copytome', 0);
 if ($config->addccline)
-	$addccinfo		= (int)uddeIMmosGetParam ($_POST, 'addccinfo', 0);
+	$addccinfo		= (int) $input->post->getInt('addccinfo', 0);
 else
 	$addccinfo		= 0;
-$forceembedded	= (int)uddeIMmosGetParam ($_POST, 'forceembedded', 0);
+$forceembedded	= (int) $input->post->getInt('forceembedded', 0);
 
-$emailradio		= (int)uddeIMmosGetParam ($_POST, 'emailradio', 0);
-$emailreplycheck= (int)uddeIMmosGetParam ($_POST, 'emailreplycheck', 0);
-$popupcheck		= (int)uddeIMmosGetParam ($_POST, 'popupcheck', 0);
-$publiccheck	= (int)uddeIMmosGetParam ($_POST, 'publiccheck', 0);
+$emailradio		= (int) $input->post->getInt('emailradio', 0);
+$emailreplycheck= (int) $input->post->getInt('emailreplycheck', 0);
+$popupcheck		= (int) $input->post->getInt('popupcheck', 0);
+$publiccheck	= (int) $input->post->getInt('publiccheck', 0);
 
-$autorespondercheck = uddeIMmosGetParam ($_POST, 'autorespondercheck', 0);
-$autorespondertext  = strip_tags(uddeIMmosGetParam($_POST, 'autorespondertext', '', _MOS_ALLOWHTML));
-$autoforwardcheck   = (int)uddeIMmosGetParam ($_POST, 'autoforwardcheck', 0);
-$autoforwardid      = (int)uddeIMmosGetParam ($_POST, 'autoforwardid', 0);
+$autorespondercheck = uddeIMinputString($input->post, 'autorespondercheck', 0);
+$autorespondertext  = strip_tags(uddeIMinputString($input->post, 'autorespondertext', ''));
+$autoforwardcheck   = (int) $input->post->getInt('autoforwardcheck', 0);
+$autoforwardid      = (int) $input->post->getInt('autoforwardid', 0);
 
-$arcmes		    = uddeIMmosGetParam ($_POST, 'arcmes');
-$backto			= uddeIMmosGetParam ($_POST, 'backto');
+$arcmes		    = uddeIMinputString($input->post, 'arcmes');
+$backto			= uddeIMinputString($input->post, 'backto');
 
-$limitstart		= (int)uddeIMmosGetParam ($_REQUEST, 'limitstart', 0) ?:
-                  (int)uddeIMmosGetParam ($_REQUEST, 'start', 0);
-$limit			= (int)uddeIMmosGetParam ($_REQUEST, 'limit');
+$limitstart		= (int) $input->getInt('limitstart', 0) ?:
+                  (int) $input->getInt('start', 0);
+$limit			= (int) $input->getInt('limit');
 if(!$limit) { $limit=$config->perpage; }
 if(!$limit) { $limit=10; }
 
-$sysgm_sys	    = uddeIMmosGetParam ($_POST, 'sysgm_sys');
-$sysgm_nonotify = uddeIMmosGetParam ($_POST, 'sysgm_nonotify');
-$sysgm_universe	= uddeIMmosGetParam ($_POST, 'sysgm_universe');
-$sysgm_validfor	= uddeIMmosGetParam ($_POST, 'sysgm_validfor');
-$sysgm_really	= uddeIMmosGetParam ($_POST, 'sysgm_really');
+$sysgm_sys	    = uddeIMinputString($input->post, 'sysgm_sys');
+$sysgm_nonotify = uddeIMinputString($input->post, 'sysgm_nonotify');
+$sysgm_universe	= uddeIMinputString($input->post, 'sysgm_universe');
+$sysgm_validfor	= uddeIMinputString($input->post, 'sysgm_validfor');
+$sysgm_really	= uddeIMinputString($input->post, 'sysgm_really');
 
-$fileid			= (int)uddeIMmosGetParam ($_REQUEST, 'fileid');
+$fileid			= (int) $input->getInt('fileid');
 
 $filter_user = 0;
 $filter_unread = 0;
 $filter_flagged = 0;
 if ($config->enablefilter) {
-	$filter_user = (int)uddeIMmosGetParam ($_REQUEST, 'filter_user');
-	$filter_check_unread = uddeIMmosGetParam ($_REQUEST, 'filter_unread');
+	$filter_user = (int) $input->getInt('filter_user');
+	$filter_check_unread = uddeIMinputString($input, 'filter_unread');
 	if ($filter_check_unread)
 		$filter_unread = 1;
-	$filter_check_flagged = uddeIMmosGetParam ($_REQUEST, 'filter_flagged');
+	$filter_check_flagged = uddeIMinputString($input, 'filter_flagged');
 	if ($filter_check_flagged)
 		$filter_flagged = 1;
 }
 $sort_mode = 0;
 if ($config->enablesort) {
-	$sort_mode = (int)uddeIMmosGetParam ($_REQUEST, 'sort_mode', 0);
+	$sort_mode = (int) $input->getInt('sort_mode', 0);
 }
 
 // Preserve the active list state when returning from message deletion actions.
@@ -272,7 +273,7 @@ $GLOBALS['uddeicons_sentunread'] = $uddeicons_sentunread;
 $GLOBALS['uddeicons_sentpic'] = $uddeicons_sentpic;
 
 // browser switch
-$used_browser = uddeIMmosGetParam($_SERVER, 'HTTP_USER_AGENT', null);
+$used_browser = uddeIMinputString($input->server, 'HTTP_USER_AGENT');
 $css_appendix="";
 $css_alternative="";
 
@@ -315,16 +316,8 @@ $css_alternative="";
 // 2007-11-21 zenny: changed this so default output is omitted when gettin raw output (eg for autocomplete ajax response)
 $omitDefaultOutput = false;
 
-if (uddeIMcheckJversion()>=4) {  //true on joomla5
-	$jinput = Factory::getApplication()->getInput();
-	$input1 = $jinput->get('no_html', false, 'BOOL');
-	$input2 = $jinput->get('format', 'html', 'STRING');
-	if ($input1 || 'raw'==$input2)
-		$omitDefaultOutput = true;
-} else {
-		if (uddeIMmosGetParam($_REQUEST, 'no_html', false) || 'raw'==uddeIMmosGetParam($_REQUEST, 'format', 'raw'))
-			$omitDefaultOutput = true;
-}
+if ($input->get('no_html', false, 'BOOL') || 'raw' == $input->get('format', 'html', 'STRING'))
+	$omitDefaultOutput = true;
 
 // now start the output
 if (!$omitDefaultOutput){
@@ -420,21 +413,21 @@ switch ($task) {
 		break;
 	case "editlists":
 		require_once($pathtouser.'/userlists.php');
-		$listid		= (int) uddeIMmosGetParam ($_REQUEST, 'listid', 0);
+		$listid		= (int) $input->getInt('listid', 0);
 		uddeIMcreateLists($userid, $item_id, $listid, $limit, $limitstart, $config);
 		break;
 	case "savelists":
 		require_once($pathtouser.'/userlists.php');
-		$listid		= (int) uddeIMmosGetParam ($_REQUEST, 'listid', 0);
-		$listname	= uddeIMmosGetParam ($_REQUEST, 'listname');
-		$listdesc	= uddeIMmosGetParam ($_REQUEST, 'listdesc');
-		$listids	= uddeIMmosGetParam ($_REQUEST, 'listids');
-		$listglobal = (int) uddeIMmosGetParam ($_REQUEST, 'listglobal', 0);
+		$listid		= (int) $input->getInt('listid', 0);
+		$listname	= uddeIMinputString($input, 'listname');
+		$listdesc	= uddeIMinputString($input, 'listdesc');
+		$listids	= uddeIMinputString($input, 'listids');
+		$listglobal = (int) $input->getInt('listglobal', 0);
 		uddeIMsaveLists($userid, $item_id, $listid, $listname, $listdesc, $listids, $listglobal, $config);
 		break;
 	case "deletelists":
 		require_once($pathtouser.'/userlists.php');
-		$listid		= (int) uddeIMmosGetParam ($_REQUEST, 'listid', 0);
+		$listid		= (int) $input->getInt('listid', 0);
 		uddeIMdeleteLists($userid, $item_id, $listid, $limit, $limitstart, $config);
 		break;
 	case "deletelistsmultiple":
@@ -1894,10 +1887,11 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 
 	} else { // sysgm_really is set to true, send is confirmed. Now send it.
 
-		$uploadfile_temppathname = uddeIMmosGetParam ($_POST, 'uploadfile_temppathname', array());
-		$uploadfile_original = uddeIMmosGetParam ($_POST, 'uploadfile_original', array());
-		$uploadfile_id = uddeIMmosGetParam ($_POST, 'uploadfile_id', array());
-		$uploadfile_size = uddeIMmosGetParam ($_POST, 'uploadfile_size', array());
+		$input = Factory::getApplication()->getInput();
+		$uploadfile_temppathname = $input->post->get('uploadfile_temppathname', [], 'string');
+		$uploadfile_original = $input->post->get('uploadfile_original', [], 'string');
+		$uploadfile_id = $input->post->get('uploadfile_id', [], 'string');
+		$uploadfile_size = $input->post->get('uploadfile_size', [], 'string');
 
 		$savedatum=uddetime($config->timezone);
 		if($sysgm_validfor>0) {
@@ -2149,7 +2143,7 @@ function uddeIMnewMessage($myself, $item_id, $to_id, $recip, $runame, $pmessage,
 
 	// which page did refer to this page?
 	// because we want to send back the user where (s)he came from
-	$tbackto = uddeIMmosGetParam( $_SERVER, 'HTTP_REFERER', null );
+	$tbackto = uddeIMinputString(Factory::getApplication()->getInput()->server, 'HTTP_REFERER');
 	if(stristr($tbackto ?? '', "com_pms")) {
 		$tbackto="";
 	}
@@ -2786,18 +2780,7 @@ function uddeIMajaxGetNewMessages($myself, $config){
     if (!$myself)
     return _UDDEIM_NOTLOGGEDIN;
 
-	if (uddeIMcheckJversion()>=4) {
-		$jinput = Factory::getApplication()->getInput();
-		$input = $jinput->get('value', '', 'USERNAME');
-	} else {
-        $input = trim( uddeIMmosGetParam($_REQUEST, 'value', '') );
-        if (class_exists('Joomla\CMS\Filter\InputFilter')) {
-			$filter = new InputFilter;
-			$input = $filter->clean($input, 'username');
-		} else {
-			$input = (string) preg_replace( '/[\x00-\x1F\x7F<>"\'%&]/', '', $input );
-		}
-	}
+	$input = Factory::getApplication()->getInput()->get('value', '', 'USERNAME');
 
 	if (function_exists('iconv'))
 		$input = iconv('UTF-8',$config->charset,$input);
