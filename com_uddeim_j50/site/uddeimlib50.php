@@ -138,6 +138,18 @@ function uddeIMmosGetParam( &$arr, $name, $def=null, $mask=0 ) {
     return $var;
 }
 
+/**
+ * Read a text value from a Joomla input object.
+ *
+ * Same result as the legacy uddeIMmosGetParam() for request data: HTML tags are
+ * removed by Joomla's STRING filter and a string value is trimmed. Arrays are
+ * filtered per item; a missing value returns $default unchanged.
+ */
+function uddeIMinputString(\Joomla\Input\Input $input, string $name, $default = null) {
+    $value = $input->getString($name, $default);
+    return is_string($value) ? trim($value) : $value;
+}
+
 function uddeIMmosRedirect( $url, $msg='' ) {
     $app = Factory::getApplication();
     if ($msg)
@@ -148,7 +160,7 @@ function uddeIMmosRedirect( $url, $msg='' ) {
 function uddeJSEFredirect($url, $msg='', $avoid='') {			// REMOVE FROM includes.php
     $redirecturl = $url;
     if ($redirecturl=="HTTP_REFERER") {
-        $redirecturl=uddeIMmosGetParam( $_SERVER, 'HTTP_REFERER', null );
+        $redirecturl=uddeIMinputString(Factory::getApplication()->getInput()->server, 'HTTP_REFERER');
         if (is_null($redirecturl))
             $redirecturl="index.php?option=com_uddeim&task=inbox&Itemid=".$item_id;
         if ($avoid && stristr($redirecturl, $avoid))

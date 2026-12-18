@@ -31,7 +31,7 @@ function uddeIMcheckCAPTCHA($my_gid, $config) {
 				$session = Factory::getApplication()->getSession(); 
 				$_SESSION['security_code'] = $session->get('security_code');	// so I do not need to modify saveMessage code
 			
-			if( $_SESSION['security_code'] == strtolower($_POST['security_code']) && !empty($_SESSION['security_code'] ) ) {
+			if( $_SESSION['security_code'] == strtolower(Factory::getApplication()->getInput()->post->getString('security_code', '')) && !empty($_SESSION['security_code'] ) ) {
 				// CAPTCHA is correct, so unset security code
 				$session->set('security_code', null);				
 			} else {
@@ -51,7 +51,8 @@ function uddeIMcheckCAPTCHA($my_gid, $config) {
                 		return false;
 		} 
 		elseif ($config->captchatype==2) {
-			if (isset($_POST['g-recaptcha-response'])) {
+			$input = Factory::getApplication()->getInput();
+			if ($input->post->exists('g-recaptcha-response')) {
 				$pathtouser  = uddeIMgetPath('user');
 				require_once($pathtouser."/autoload.php");
 				$recaptcha = new \ReCaptcha\ReCaptcha($config->recaptchaprv);
@@ -60,7 +61,7 @@ function uddeIMcheckCAPTCHA($my_gid, $config) {
 				// This makes use of fsockopen() instead.
 				//  $recaptcha = new \ReCaptcha\ReCaptcha($secret, new \ReCaptcha\RequestMethod\SocketPost());
 				// Make the call to verify the response and also pass the user's IP address
-				$resp = $recaptcha->verify($_POST['g-recaptcha-response'], $_SERVER['REMOTE_ADDR']);
+				$resp = $recaptcha->verify($input->post->getString('g-recaptcha-response'), $input->server->getString('REMOTE_ADDR'));
 				if (!$resp->isSuccess())
 					return false;
 			}
@@ -91,7 +92,7 @@ function uddeIMcheckCSRF($config) {
 		} else {
 			session_start();
 		}
-		if( $_SESSION['csrf_code'] == $_POST['csrf_token'] && !empty($_SESSION['csrf_code'] ) ) {
+		if( $_SESSION['csrf_code'] == Factory::getApplication()->getInput()->post->getString('csrf_token', '') && !empty($_SESSION['csrf_code'] ) ) {
 			if (class_exists('Joomla\CMS\Factory')) {
 				$session = Factory::getSession();
 				$session->set('csrf_code', null);

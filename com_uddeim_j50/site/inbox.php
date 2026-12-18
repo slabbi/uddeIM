@@ -18,6 +18,8 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
+use Joomla\CMS\Factory;
+
 function uddeIMshowInbox($myself, $item_id, $limit, $limitstart, $cryptpass, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode) {
 	global $uddeicons_flagged, $uddeicons_unflagged, $uddeicons_onlinepic, $uddeicons_offlinepic, $uddeicons_readpic, $uddeicons_unreadpic, $uddeicons_sentunread;
 	
@@ -616,7 +618,7 @@ function uddeIMshowMessage($myself, $item_id, $messageid, $isforward, $cryptpass
 		if(!$trashmessage) { // but only if not already moved to trash
 
 			// which page did refer to this "show Message" page? we want to send back the user where he came from
-			$tbackto = uddeIMmosGetParam($_SERVER, 'HTTP_REFERER', '');
+			$tbackto = uddeIMinputString(Factory::getApplication()->getInput()->server, 'HTTP_REFERER', '');
 			if(stristr($tbackto, "com_uddeim")) {
 				$tbackto="";
 			}

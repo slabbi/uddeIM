@@ -18,6 +18,8 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
+use Joomla\CMS\Factory;
+
 
 function uddeIMshowOutbox($myself, $item_id, $limit, $limitstart, $cryptpass, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode) {
 	global $uddeicons_onlinepic, $uddeicons_offlinepic, $uddeicons_readpic, $uddeicons_unreadpic, $uddeicons_sentunread, $uddeicons_delayedpic;
@@ -465,7 +467,7 @@ function uddeIMshowOutmessage($myself, $item_id, $messageid, $isforward, $cryptp
 	if ($isforward && $config->allowforwards) {	// it is a forward 
 		// show reply form
 		if(!$trashmessage) { // but only if not already moved to trash
-			$tbackto = uddeIMmosGetParam($_SERVER, 'HTTP_REFERER', '') ?? '';
+			$tbackto = uddeIMinputString(Factory::getApplication()->getInput()->server, 'HTTP_REFERER', '') ?? '';
 			if(stristr($tbackto, "com_uddeim")) {
 				$tbackto="";
 			}
