@@ -564,13 +564,28 @@ function uddeIMdoShowAllUsers($myself, $my_gid, $config, $mode, $enabled=1, $def
 		$rows = array();
 	
 	if ($mode==1) {					// CREATE NEW MESSAGE
-		if ($config->allowmultipleuser)
-			$allnames="<select size=\"1\" class=\"inputbox\" name=\"userlist\" onchange=\"document.sendeform.to_name.value=(document.sendeform.to_name.value.length>0 && document.sendeform.userlist.value.length>0) ? document.sendeform.to_name.value+'".$sep."'+document.sendeform.userlist.value : document.sendeform.userlist.value; return false;\">";
-		else
-			$allnames="<select size=\"1\" class=\"inputbox\" name=\"userlist\" onchange=\"document.sendeform.to_name.value=document.sendeform.userlist.value; return false;\">";
+		$onchange = "const field = this.form.elements.to_name; "
+			. "const rejected = field.dataset.uddeimRejectedRecipient; ";
+		if ($config->allowmultipleuser) {
+			$onchange .= "let current = field.value; "
+				. "if (this.value && rejected && current === field.dataset.uddeimOriginalRecipients) { "
+				. "current = current.split('$sep').map(name => name.trim())"
+				. ".filter(name => name && name !== rejected).join('$sep'); } "
+				. "field.value = current && this.value ? current + '$sep' + this.value : this.value; ";
+		} else {
+			$onchange .= "field.value = this.value; ";
+		}
+		$onchange .= "const display = this.form.querySelector('[data-uddeim-recipient-display]'); "
+			. "if (display) display.textContent = field.value; "
+			. "if (this.value && rejected) { "
+			. "delete field.dataset.uddeimRejectedRecipient; delete field.dataset.uddeimOriginalRecipients; "
+			. "field.style.backgroundColor = ''; if (display) display.style.backgroundColor = ''; "
+			. "this.form.querySelector('[data-uddeim-rejected-name]').hidden = true; }";
+		$allnames = '<select size="1" class="inputbox" name="userlist" onchange="'.$onchange.'">';
 		$allnames.="<option value=\"\">&nbsp;</option>";
 		foreach ($rows as $row) {
-			$allnames.="<option value=\"".$row->displayname."\">".$row->displayname."</option>";
+			$displayname = htmlspecialchars($row->displayname, ENT_QUOTES | ENT_SUBSTITUTE, $config->charset);
+			$allnames .= '<option value="'.$displayname.'">'.$displayname.'</option>';
 		}
 		$allnames.="</select>";
 		echo _UDDEIM_USERLIST."<br />";

@@ -368,12 +368,12 @@ function uddeIMmarkFlagged($myself, $messageid, $limit, $limitstart, $item_id, $
 	uddeJSEFredirect($redirecturl);
 }
 
-function uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, $error, $config) {
+function uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, $error, $config, $rejectedRecipient = '') {
 	uddeIMprintMenu($myself, 'new', $item_id, $config);
 	echo "<div id='uddeim-m'>\n";
 	$to_name=stripslashes($to_name);
 	$pmessage=stripslashes($pmessage);
-	uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, $error, 0, $config);
+	uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, $error, 0, $config, stripslashes($rejectedRecipient));
 	echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 }
 
@@ -1399,7 +1399,7 @@ function uddeIMreplaceListsWithNames(&$thelist, $myself, $config) {
 	return $ok;
 }
 
-function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $pmessage, $messageid, $dwf_isreply, $dwf_errorcode, $dwf_sysgm, $config) {
+function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $pmessage, $messageid, $dwf_isreply, $dwf_errorcode, $dwf_sysgm, $config, $rejectedRecipient = '') {
 	$pathtouser  = uddeIMgetPath('user');
 	$pathtosite  = uddeIMgetPath('live_site');
 
@@ -1523,11 +1523,20 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 
 				echo "<input type='hidden' name='to_id' value='' />";
 				echo "<input type='hidden' name='messageid' value='".$messageid."' />";
+				$recipientValue = htmlentities($recipname, ENT_QUOTES, $config->charset);
+				$correction = '';
+				if ($rejectedRecipient !== '') {
+					$rejectedValue = htmlentities($rejectedRecipient, ENT_QUOTES, $config->charset);
+					$correction = " data-uddeim-rejected-recipient='$rejectedValue' data-uddeim-original-recipients='$recipientValue'";
+				}
 				if (!($config->flags & 0x04)) {
-					echo "<input type='text' ".$errorstyle."name='to_name' id='input_to_name' value='".htmlentities($recipname, ENT_QUOTES, $config->charset)."' />&nbsp;";
+					echo "<input type='text' ".$errorstyle."name='to_name' id='input_to_name' value='$recipientValue'$correction />&nbsp;";
 				} else {
-					echo "<span ".$errorstyle.">".htmlentities($recipname, ENT_QUOTES, $config->charset)."</span>";
-					echo "<input type='hidden' name='to_name' id='input_to_name' value='".htmlentities($recipname, ENT_QUOTES, $config->charset)."' />&nbsp;";
+					echo "<span data-uddeim-recipient-display ".$errorstyle.">".$recipientValue."</span>";
+					echo "<input type='hidden' name='to_name' id='input_to_name' value='$recipientValue'$correction />&nbsp;";
+				}
+				if ($correction !== '') {
+					echo "<span data-uddeim-rejected-name>(".$rejectedValue.")</span>";
 				}
 				echo "</span>";
 
