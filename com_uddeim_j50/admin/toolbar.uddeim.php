@@ -36,7 +36,6 @@ if ($task !== 'unicodemaintenance' && uddeIMcheckJversion()>=4) {	// Joomla >=2.
 $index = uddeIMredirectIndex();
 
 switch ($task) {
-	case "convertconfig":
 	case "archivetotrash":
 	case "unicodemaintenance":
 	case "backuprestore":
