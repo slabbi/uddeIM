@@ -20,6 +20,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\Utilities\IpHelper;
 
 function uddeIMcheckCAPTCHA($my_gid, $config) {
 	// CAPTCHA (first check for all other errors and then the CAPTCHA)
@@ -51,8 +52,8 @@ function uddeIMcheckCAPTCHA($my_gid, $config) {
                 		return false;
 		} 
 		elseif ($config->captchatype==2) {
-			$input = Factory::getApplication()->getInput();
-			if ($input->post->exists('g-recaptcha-response')) {
+			$response = Factory::getApplication()->getInput()->post->getString('g-recaptcha-response', '');
+			if ($response !== '') {
 				$pathtouser  = uddeIMgetPath('user');
 				require_once($pathtouser."/autoload.php");
 				$recaptcha = new \ReCaptcha\ReCaptcha($config->recaptchaprv);
@@ -61,9 +62,11 @@ function uddeIMcheckCAPTCHA($my_gid, $config) {
 				// This makes use of fsockopen() instead.
 				//  $recaptcha = new \ReCaptcha\ReCaptcha($secret, new \ReCaptcha\RequestMethod\SocketPost());
 				// Make the call to verify the response and also pass the user's IP address
-				$resp = $recaptcha->verify($input->post->getString('g-recaptcha-response'), $input->server->getString('REMOTE_ADDR'));
+				$resp = $recaptcha->verify($response, IpHelper::getIp());
 				if (!$resp->isSuccess())
 					return false;
+			} else {
+				return false;		// no answer counts as a wrong answer
 			}
 		}
 	}
@@ -1486,7 +1489,7 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 	echo "\n";
 
 	if($dwf_errorcode==0 && $backto) {
-		echo "<input type='hidden' name='backto' value='".htmlspecialchars($backto)."' />";
+		echo "<input type='hidden' name='return' value='".base64_encode($backto)."' />";
 	}
 
 	if(!$dwf_sysgm) {

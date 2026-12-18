@@ -34,6 +34,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Joomla\Utilities\IpHelper;
 
 function uddeIMcheckPluginPF() {
 	return 7;
@@ -67,7 +68,7 @@ function uddeIMpublicFrontendPlugin($versionstring, $pathtouser, $pathtosite, $c
 		$task = "spamtrap";
 
 	$sendeform_showallusers = uddeIMinputString($input->post, 'sendeform_showallusers', '');
-	$backto			= uddeIMinputString($input->post, 'backto');
+	$backto			= uddeIMgetPostedReturnUrl();
 
 	// load template css file
 	if(!$config->templatedir) {
@@ -278,8 +279,8 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 		    }
 		} 
 		elseif ($config->captchatype==2) {
-			$input = Factory::getApplication()->getInput();
-			if ($input->post->exists('g-recaptcha-response')) {
+			$response = Factory::getApplication()->getInput()->post->getString('g-recaptcha-response', '');
+			if ($response !== '') {
 				$pathtouser  = uddeIMgetPath('user');
 				require_once($pathtouser."/autoload.php");
 				$recaptcha = new \ReCaptcha\ReCaptcha($config->recaptchaprv);
@@ -288,12 +289,17 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 				// This makes use of fsockopen() instead.
 				//  $recaptcha = new \ReCaptcha\ReCaptcha($secret, new \ReCaptcha\RequestMethod\SocketPost());
 				// Make the call to verify the response and also pass the user's IP address
-				$resp = $recaptcha->verify($input->post->getString('g-recaptcha-response'), $input->server->getString('REMOTE_ADDR'));
+				$resp = $recaptcha->verify($response, IpHelper::getIp());
 				if (!$resp->isSuccess()) {
 					$to_name = $to_name_bak;
 					uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 7, $config);
 					return;
 				}
+			} else {
+				// no answer counts as a wrong answer
+				$to_name = $to_name_bak;
+				uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 7, $config);
+				return;
 			}
 		}
 	}
@@ -568,10 +574,7 @@ function uddeIMpublicNewMessage($item_id, $to_id, $recip, $runame, $pmessage, $c
 
 	// which page did refer to this page?
 	// because we want to send back the user where (s)he came from
-	$tbackto = uddeIMinputString(Factory::getApplication()->getInput()->server, 'HTTP_REFERER');
-	if(stristr($tbackto ?? '', "com_pms")) {
-		$tbackto="";
-	}
+	$tbackto = uddeIMgetReturnUrl("com_pms");
 	uddeIMdrawPublicWriteform($item_id, $tbackto, "", "", $recipname, $pmessage, 0, $config); // isreply, errorcode, sysmsg
 	echo "</div>\n<div id='uddeim-bottomborder'></div>\n";
 }
@@ -681,7 +684,7 @@ function uddeIMdrawPublicWriteform($item_id, $backto, $fromname, $fromemail, $re
 	echo "<input type='hidden' name='sendeform_showallusers' value='' />\n";
 
 	if($dwf_errorcode==0 && $backto) {
-		echo "<input type='hidden' name='backto' value='".$backto."' />\n";
+		echo "<input type='hidden' name='return' value='".base64_encode($backto)."' />\n";
 	}
 
 	echo "<table width='100%' cellspacing='0' cellpadding='0'>";
