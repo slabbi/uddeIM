@@ -13,6 +13,7 @@ final class DatabaseConfigReader
     private array $toggles;
     private array $definitions;
     private array $upgradeDefaults;
+    private array $removedFields;
     public function __construct(private \Joomla\Database\DatabaseInterface $db, object $defaults)
     {
         // Use declared package defaults, never current values from a populated config object.
@@ -20,6 +21,7 @@ final class DatabaseConfigReader
         $this->types = array_map('gettype', $declared);
         $this->definitions = $defaults::preferenceDefinitions();
         $this->upgradeDefaults = $defaults::UPGRADE_DEFAULTS;
+        $this->removedFields = $defaults::REMOVED_FIELDS;
         $this->toggles = array_keys(array_filter($this->definitions, static fn($field) => $field['type'] === 'boolean'));
         foreach (['TrashLifespan','waitdays','timezone'] as $name) {
             if (!in_array($this->types[$name] ?? null, ['integer','double'], true)) throw new DomainException('Invalid decimal definition: '.$name);
@@ -34,10 +36,15 @@ final class DatabaseConfigReader
         if (array_diff_key($this->upgradeDefaults, $this->types)) {
             throw new DomainException('Unknown upgrade default definition.');
         }
+        if (array_intersect_key(array_flip($this->removedFields), $this->types)) {
+            throw new DomainException('Removed field is still defined.');
+        }
         ksort($this->types);
     }
     public function validate(array $values): array
     {
+        // Settings that were removed on purpose are ignored, never reported as unknown.
+        foreach ($this->removedFields as $name) unset($values[$name]);
         $missing = array_keys(array_diff_key($this->types,$values));
         if ($missing) throw new DomainException('Missing configuration fields: '.implode(', ', $missing));
         $unknown = array_keys(array_diff_key($values,$this->types));

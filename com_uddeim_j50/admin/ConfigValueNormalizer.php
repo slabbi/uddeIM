@@ -15,7 +15,7 @@ final class UddeimConfigValueNormalizer
         'ReadMessagesLifespanNote', 'SentMessagesLifespanNote', 'TrashLifespanNote', 'UnreadMessagesLifespanNote',
         'actionicons', 'addccline', 'allowarchive', 'allowcopytome', 'allowflagged', 'allowforwards',
         'allowmultiplerecipients', 'allowmultipleuser', 'allowpopup', 'allowsmile', 'allowurltext', 'animated',
-        'animatedex', 'blockalert', 'blocksystem', 'bottomlineicons', 'checkbanned', 'csrfprotection',
+        'animatedex', 'blockalert', 'blocksystem', 'bottomlineicons', 'checkbanned',
         'dontsefmsglink', 'enabledownload', 'enablereply', 'enablesort', 'encodeheader', 'inboxlimit',
         'longwaitingemail', 'overwriteitemid', 'popupdefault', 'postboxavatars', 'pubemail', 'pubreplies',
         'pubsearchinstring', 'pubuseautocomplete', 'replytext', 'replytruncate', 'restrictrem', 'searchinstring',

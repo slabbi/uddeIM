@@ -77,7 +77,7 @@ class HtmlView extends LegacyHtmlView
             'restrictcon', 'restrictrem', 'checkbanned', 'unblockCBconnections', 'rsslimit',
             'usecaptcha', 'captchatype', 'captchalen',
             'recaptchapub', 'recaptchaprv', 'cryptmode', 'cryptkey',
-            'allowedextensions', 'unprotectdownloads', 'pubemail', 'csrfprotection', 'showigoogle',
+            'allowedextensions', 'unprotectdownloads', 'pubemail', 'showigoogle',
         ]);
         foreach ($storedFields as $name) $config->$name = $storedContext->$name;
 
