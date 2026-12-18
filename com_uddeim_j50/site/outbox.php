@@ -500,7 +500,7 @@ function uddeIMshowOutPass($myself, $item_id, $messageid, $config) {
 	echo "<form name='showoutform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=showout&Itemid=".$item_id."&messageid=".$messageid)."'>";
 	echo HTMLHelper::_('form.token');
 	echo _UDDEIM_PASSWORDBOX.": ";
-	echo "<input name='cryptpass' value='' />"._UDDEIM_DECRYPTIONTEXT."<br /><br />";
+	echo "<input type='password' autocomplete='new-password' name='cryptpass' value='' />"._UDDEIM_DECRYPTIONTEXT."<br /><br />";
 	echo "<input type='submit' name='sendoutpass' class='button' value='"._UDDEIM_SUBMIT."' />";
 	echo "</form>";
 	echo "</div>\n";
@@ -516,7 +516,7 @@ function uddeIMforwardOutPass($myself, $item_id, $messageid, $config) {
 	echo "<form name='showform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=forwardoutbox&Itemid=".$item_id."&messageid=".$messageid)."'>";
 	echo HTMLHelper::_('form.token');
 	echo _UDDEIM_PASSWORDBOX.": ";
-	echo "<input name='cryptpass' value='' />"._UDDEIM_DECRYPTIONTEXT."<br /><br />";
+	echo "<input type='password' autocomplete='new-password' name='cryptpass' value='' />"._UDDEIM_DECRYPTIONTEXT."<br /><br />";
 	echo "<input type='submit' name='sendpass' class='button' value='"._UDDEIM_SUBMIT."' />";
 	echo "</form>";
 	echo "</div>\n";
@@ -615,7 +615,7 @@ function uddeIMrecallPass($myself, $item_id, $messageid, $config) {
 	echo "<form name='showform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=recall&Itemid=".$item_id."&messageid=".$messageid)."'>";
 	echo HTMLHelper::_('form.token');
 	echo _UDDEIM_PASSWORDBOX.": ";
-	echo "<input name='cryptpass' value='' />"._UDDEIM_DECRYPTIONTEXT."<br /><br />";
+	echo "<input type='password' autocomplete='new-password' name='cryptpass' value='' />"._UDDEIM_DECRYPTIONTEXT."<br /><br />";
 	echo "<input type='submit' name='sendpass' class='button' value='"._UDDEIM_SUBMIT."' />";
 	echo "</form>";
 
