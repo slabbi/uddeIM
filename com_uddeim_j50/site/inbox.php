@@ -19,6 +19,7 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 
 function uddeIMshowInbox($myself, $item_id, $limit, $limitstart, $cryptpass, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode) {
 	global $uddeicons_flagged, $uddeicons_unflagged, $uddeicons_onlinepic, $uddeicons_offlinepic, $uddeicons_readpic, $uddeicons_unreadpic, $uddeicons_sentunread;
@@ -143,6 +144,7 @@ function uddeIMshowInbox($myself, $item_id, $limit, $limitstart, $cryptpass, $co
 	uddeIMaddScript($pathtosite."/components/com_uddeim/js/uddeimtools.js");
 
 	echo "<form method='post' name='messages' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=inboxfork&Itemid=".$item_id)."'>\n";
+	echo HTMLHelper::_('form.token');
 	// now open the inbox container and table; write table headings
 	echo "<div id='uddeim-overview'><table cellpadding='7' width='100%'>\n";
 	// checkcell
@@ -650,6 +652,7 @@ function uddeIMshowPass($myself, $item_id, $messageid, $config) {
 
 	echo "<div id='uddeim-overview'><p><b>"._UDDEIM_PASSWORD."</b></p>";
 	echo "<form name='showform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=show&Itemid=".$item_id."&messageid=".$messageid)."'>";
+	echo HTMLHelper::_('form.token');
 	echo _UDDEIM_PASSWORDBOX.": ";
 	echo "<input name='cryptpass' value='' />"._UDDEIM_DECRYPTIONTEXT."<br /><br />";
 	echo "<input type='submit' name='sendpass' class='button' value='"._UDDEIM_SUBMIT."' />";
@@ -666,6 +669,7 @@ function uddeIMforwardPass($myself, $item_id, $messageid, $config) {
 
 	echo "<div id='uddeim-overview'><p><b>"._UDDEIM_PASSWORD."</b></p>";
 	echo "<form name='showform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=forward&Itemid=".$item_id."&messageid=".$messageid)."'>";
+	echo HTMLHelper::_('form.token');
 	echo _UDDEIM_PASSWORDBOX.": ";
 	echo "<input name='cryptpass' value='' />"._UDDEIM_DECRYPTIONTEXT."<br /><br />";
 	echo "<input type='submit' name='sendpass' class='button' value='"._UDDEIM_SUBMIT."' />";

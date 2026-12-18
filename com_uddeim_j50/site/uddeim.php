@@ -21,6 +21,10 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 use Joomla\CMS\Factory;
 use Joomla\CMS\Input\Input;
 use Joomla\CMS\Filter\InputFilter;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Session\Session;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
 
 $uddeim_isadmin = 0;
 require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
@@ -159,6 +163,12 @@ if (!$task && $view=="select") {
 if( $config->enablepostbox )
 	if ($task=="inbox" || $task=="outbox")
 		$task="postbox";
+
+// Tasks that change data need Joomla's form token (form field or link)
+if (in_array($task, uddeIMtokenTasks(), true) && !Session::checkToken('post') && !Session::checkToken('get')) {
+	Factory::getApplication()->enqueueMessage(Text::_('JINVALID_TOKEN'), 'warning');
+	Factory::getApplication()->redirect(Route::_("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, false));
+}
 
 $messageid	= (int) $input->getInt('messageid');
 $recip		= (int) $input->getInt('recip');				// blocking ID and new message
@@ -1043,12 +1053,6 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		return;
 	}
 
-	if (!uddeIMcheckCSRF($config)) {
-		$to_name = $to_name_bak;
-		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 15, $config);
-		return;
-	}
-
 	foreach ($anames as $value) {
 
 		$to_name = trim($value);
@@ -1450,15 +1454,6 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		return;
 	}
 
-	if (!uddeIMcheckCSRF($config)) {
-		uddeIMprintMenu($myself, 'new', $item_id, $config);
-		echo "<div id='uddeim-m'>\n";
-		$pmessage=stripslashes($pmessage);
-		uddeIMdrawWriteform($myself, $my_gid, $item_id, "", "", $pmessage, $messageid, 1, 15, 0, $config);	// reply!!!
-		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
-		return;
-	}
-
 	$savedatum  = uddetime($config->timezone);
 	$savetoid   = 0;			// reveiver is a public user
 
@@ -1688,16 +1683,6 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 			return;
 		}
 
-		if (!uddeIMcheckCSRF($config)) {
-			uddeIMprintMenu($myself, 'new', $item_id, $config);
-			echo "<div id='uddeim-m'>\n";
-			$to_name=stripslashes($to_name);
-			$pmessage=stripslashes($pmessage);
-			uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, 15, 1, $config);
-			echo "</div>\n<div id='uddeim-bottomborder'></div>\n";
-			return;
-		}
-
 		uddeIMprintMenu($myself, 'new', $item_id, $config);
 		echo "<div id='uddeim-m'>\n";
 
@@ -1844,6 +1829,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 
 		echo "<div id='uddeim-writeform'>\n";
 		echo "<form method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=savesysgm&Itemid=".$item_id)."'><input type='hidden' name='sysgm_sys' value='".$sysgm_sys."' />\n";
+		echo HTMLHelper::_('form.token');
 		echo "<span style='display: none'>\n";
 
 		if ($sysgm_universe=="sysgm_toall") {
@@ -2248,6 +2234,7 @@ function uddeIMshowSettings($myself, $item_id, $config) {
 		echo "<h4>"._UDDEIM_EMN."</h4>";
 		echo "<p>"._UDDEIM_EMN_EXP."</p>";
 		echo "<form name='emnform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=saveemn&Itemid=".$item_id)."'>";
+		echo HTMLHelper::_('form.token');
 		echo '<input type="radio" '.$emn_always_checkstatus.		' name="emailradio" value="1" onclick="document.emnform.emailreplycheck.disabled=false;" />'._UDDEIM_EMN_ALWAYS.'<br />';
 		echo '<input type="radio" '.$emn_whenoffline_checkstatus.	' name="emailradio" value="2" onclick="document.emnform.emailreplycheck.disabled=false;" />'._UDDEIM_EMN_WHENOFFLINE.'<br />';
 		echo '<input type="radio" '.$emn_none_checkstatus.			' name="emailradio" value="0" onclick="document.emnform.emailreplycheck.disabled=true; document.emnform.emailreplycheck.checked=false;" />'._UDDEIM_EMN_NONE.'<br />';
@@ -2280,6 +2267,7 @@ function uddeIMshowSettings($myself, $item_id, $config) {
 		echo "<h4>"._UDDEIM_AUTORESPONDER."</h4>";
 		echo "<p>"._UDDEIM_AUTORESPONDER_EXP."</p>";
 		echo "<form name='emnrespform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=saveresponderemn&Itemid=".$item_id)."'>";
+		echo HTMLHelper::_('form.token');
 		echo '<input onclick="document.emnrespform.autorespondercheck.checked ? document.emnrespform.autorespondertext.disabled=false : document.emnrespform.autorespondertext.disabled=true;" type="checkbox" '.$emn_responder_checkstatus.' value="1" name="autorespondercheck" />'._UDDEIM_EMN_AUTORESPONDER.'<br />';
 		echo "<textarea name='autorespondertext' class='inputbox' rows='4' cols='60'".($ison==1 ? '' : 'disabled="disabled"').">".htmlentities($autorespondertext,ENT_QUOTES, $config->charset)."</textarea><br />";
 		echo '<input type="submit" name="reply" class="button" value="'._UDDEIM_SAVECHANGE.'" />';
@@ -2303,6 +2291,7 @@ function uddeIMshowSettings($myself, $item_id, $config) {
 		echo "<h4>"._UDDEIM_AUTOFORWARD."</h4>";
 		echo "<p>"._UDDEIM_AUTOFORWARD_EXP."</p>";
 		echo "<form name='emnfwdform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=saveforwardemn&Itemid=".$item_id)."'>";
+		echo HTMLHelper::_('form.token');
 		echo '<input onclick="document.emnfwdform.autoforwardcheck.checked ? document.emnfwdform.autoforwardid.disabled=false : document.emnfwdform.autoforwardid.disabled=true;" type="checkbox" '.$emn_forward_checkstatus.' value="1" name="autoforwardcheck" />'._UDDEIM_EMN_AUTOFORWARD.'<br />';
 		uddeIMdoShowAllUsers($myself, $my_gid, $config, 2, $ison, $autoforwardid);
 //		echo "<textarea name='autoforwardid' class='inputbox' rows='1' cols='10'".($ison==1 ? '' : 'disabled="disabled"').">".htmlentities($autoforwardid,ENT_QUOTES, $config->charset)."</textarea><br />";
@@ -2319,6 +2308,7 @@ function uddeIMshowSettings($myself, $item_id, $config) {
 		echo "<h4>"._UDDEIM_OPTIONS."</h4>";
 		echo "<p>"._UDDEIM_OPTIONS_EXP."</p>";
 		echo "<form name='uddeim-popupform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=saveuseremn&Itemid=".$item_id)."'>";
+		echo HTMLHelper::_('form.token');
 
 		$ison = uddeIMgetEMNpopup($myself);
 		$p0checked='';

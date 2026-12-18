@@ -26,6 +26,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Client\ClientHelper;
 use Joomla\CMS\Client\FtpClient;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Session\Session;
 
 global $uddeim_isadmin;
 
@@ -97,10 +98,32 @@ function uddeIMaddCSS($value) {
     }
 }
 
+/**
+ * Frontend tasks that change data. They are only carried out with Joomla's
+ * form token, either as hidden form field or in the link.
+ */
+function uddeIMtokenTasks() {
+    return array(
+        'save', 'savesysgm', 'publicsave',
+        'delete', 'muldelete', 'deletefromoutbox', 'outboxmuldelete', 'recall', 'restore',
+        'archivemessage', 'unarchive', 'archivetrash', 'archivedownload',
+        'markread', 'markunread', 'flag', 'unflag',
+        'blockuser', 'unblockuser', 'reportspam', 'unreportspam',
+        'mulpostboxdelete', 'postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser', 'muldeletealluser',
+        'savelists', 'deletelists', 'deletelistsmultiple',
+        'saveemn', 'saveresponderemn', 'saveforwardemn', 'saveuseremn',
+    );
+}
+
 function uddeIMsefRelToAbs($value) {
     // Replace all &amp; with & as the router doesn't understand &amp;
     $url = str_replace('&amp;', '&', $value);
     if(substr(strtolower($url),0,9) != "index.php") return $url;
+    // Links to a task that changes data carry the form token
+    parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+    if (isset($query['task']) && in_array($query['task'], uddeIMtokenTasks(), true)) {
+        $url .= '&' . Session::getFormToken() . '=1';
+    }
     $uri    = Uri::getInstance();
     $prefix = $uri->toString(array('scheme', 'host', 'port'));
     return $prefix.Route::_($url);

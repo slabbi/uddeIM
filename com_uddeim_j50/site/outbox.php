@@ -19,6 +19,7 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 
 
 function uddeIMshowOutbox($myself, $item_id, $limit, $limitstart, $cryptpass, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode) {
@@ -93,6 +94,7 @@ function uddeIMshowOutbox($myself, $item_id, $limit, $limitstart, $cryptpass, $c
 	uddeIMaddScript($pathtosite."/components/com_uddeim/js/uddeimtools.js");
 
 	echo "<form method='post' name='messages' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=outboxfork&Itemid=".$item_id)."'>";
+	echo HTMLHelper::_('form.token');
 	// now open the inbox container and table; write table headings
 	echo "<div id='uddeim-overview'><table cellpadding='7' width='100%'>\n";
 	// checkcell
@@ -499,6 +501,7 @@ function uddeIMshowOutPass($myself, $item_id, $messageid, $config) {
 
 	echo "<div id='uddeim-overview'><p><b>"._UDDEIM_PASSWORD."</b></p>";
 	echo "<form name='showoutform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=showout&Itemid=".$item_id."&messageid=".$messageid)."'>";
+	echo HTMLHelper::_('form.token');
 	echo _UDDEIM_PASSWORDBOX.": ";
 	echo "<input name='cryptpass' value='' />"._UDDEIM_DECRYPTIONTEXT."<br /><br />";
 	echo "<input type='submit' name='sendoutpass' class='button' value='"._UDDEIM_SUBMIT."' />";
@@ -514,6 +517,7 @@ function uddeIMforwardOutPass($myself, $item_id, $messageid, $config) {
 
 	echo "<div id='uddeim-overview'><p><b>"._UDDEIM_PASSWORD."</b></p>";
 	echo "<form name='showform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=forwardoutbox&Itemid=".$item_id."&messageid=".$messageid)."'>";
+	echo HTMLHelper::_('form.token');
 	echo _UDDEIM_PASSWORDBOX.": ";
 	echo "<input name='cryptpass' value='' />"._UDDEIM_DECRYPTIONTEXT."<br /><br />";
 	echo "<input type='submit' name='sendpass' class='button' value='"._UDDEIM_SUBMIT."' />";
@@ -612,6 +616,7 @@ function uddeIMrecallPass($myself, $item_id, $messageid, $config) {
 	echo "<div id='uddeim-overview'><p><b>"._UDDEIM_PASSWORD."</b></p>";
 
 	echo "<form name='showform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=recall&Itemid=".$item_id."&messageid=".$messageid)."'>";
+	echo HTMLHelper::_('form.token');
 	echo _UDDEIM_PASSWORDBOX.": ";
 	echo "<input name='cryptpass' value='' />"._UDDEIM_DECRYPTIONTEXT."<br /><br />";
 	echo "<input type='submit' name='sendpass' class='button' value='"._UDDEIM_SUBMIT."' />";

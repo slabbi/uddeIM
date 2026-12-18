@@ -19,6 +19,8 @@
 // ***************************************************************************
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
+use Joomla\CMS\HTML\HTMLHelper;
+
 function uddeIMcheckPluginPB() {
 	return 7;
 }
@@ -241,6 +243,7 @@ function uddeIMshowPostbox($myself, $item_id, $limit, $limitstart, $cryptpass, $
 	uddeIMaddScript($pathtosite."/components/com_uddeim/js/uddeimtools.js");
 
 	echo "<form method='post' name='messages' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=postboxfork&Itemid=".$item_id)."'>\n";
+	echo HTMLHelper::_('form.token');
 	// now open the inbox container and table; write table headings
 	echo "<div id='uddeim-overview'><table cellpadding='7' width='100%'>\n";
 	// checkcell
@@ -473,6 +476,7 @@ function uddeIMshowPostboxUser($myself, $userid, $item_id, $limit, $limitstart, 
 	$conuser = uddeIMevaluateUsername($conuser, $userid, NULL);
 
 	echo "<form method='post' name='messages' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=inboxfork&Itemid=".$item_id)."'>\n";
+	echo HTMLHelper::_('form.token');
 	// now open the inbox container and table; write table headings
 	echo "<div id='uddeim-overview'>";
 	echo "<table cellpadding='7' width='100%'>\n";
