@@ -34,13 +34,6 @@ class SettingsController extends BaseController
         // Libraries, premium plugins, $config and the legacy language constants.
         require JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.bootstrap.php';
 
-        if ($config->version != $configversion) {
-            // The settings page converts an outdated configuration first.
-            $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_STALE'), 'warning');
-
-            return;
-        }
-
         $post = $this->input->post->getArray([], null, 'raw');
         $this->app->setUserState('com_uddeim.edit.settings.data', null);
         require_once $pathtoadmin.'/DatabaseConfigWriter.php';

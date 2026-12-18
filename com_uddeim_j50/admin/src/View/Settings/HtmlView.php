@@ -53,11 +53,6 @@ class HtmlView extends LegacyHtmlView
 
     protected function prepare(array $legacy): void
     {
-        // An outdated configuration must be converted first, as before.
-        if ($legacy['config']->version != $legacy['configversion']) {
-            Factory::getApplication()->redirect('index.php?option=com_uddeim&task=convertconfig');
-        }
-
         $app = Factory::getApplication();
         $this->storedContext = $legacy['storedContext'];
         $this->versionstring = $legacy['versionstring'];

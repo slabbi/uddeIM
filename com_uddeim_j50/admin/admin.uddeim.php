@@ -29,11 +29,6 @@ uddeIMcompTitle(""._UDDEADM_UDDEIM."");
 $task	= uddeIMmosGetParam( $_REQUEST, 'task', 'settings');
 $option	= uddeIMmosGetParam( $_REQUEST, 'option', 'com_uddeim');
 
-if ($config->version!=$configversion) {
-    echo 'configversion='.$configversion.' ';
-	$task='convertconfig';	// its the wrong configuration file, so we have to convert it first
-}
-
 if (uddeIMcheckJversion()>=4) {	// Joomla >=2.5
 	if (!Factory::getApplication()->getIdentity()->authorise('core.manage', 'com_uddeim')) {
         return Factory::getApplication()->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
@@ -60,7 +55,6 @@ $id		= uddeIMmosGetParam($_REQUEST, 'id', 0);
 echo "\n<!-- ".$versionstring." output below -->\n";
 
 uddeIMadminCSS($config, $pathtouser, $pathtoadmin, $pathtosite);
-
 
 // Unicode database maintenance: inspection on GET, confirmed conversion on POST only.
 if ($task === 'unicodemaintenance') {
