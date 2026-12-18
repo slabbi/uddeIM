@@ -620,10 +620,7 @@ function uddeIMshowMessage($myself, $item_id, $messageid, $isforward, $cryptpass
 		if(!$trashmessage) { // but only if not already moved to trash
 
 			// which page did refer to this "show Message" page? we want to send back the user where he came from
-			$tbackto = uddeIMinputString(Factory::getApplication()->getInput()->server, 'HTTP_REFERER', '');
-			if(stristr($tbackto, "com_uddeim")) {
-				$tbackto="";
-			}
+			$tbackto = uddeIMgetReturnUrl("com_uddeim");
 			if ($isforward && $config->allowforwards) {		// it is a forward, so allow selecting a recipient
 				uddeIMdrawWriteform($myself, $my_gid, $item_id, $tbackto, "", $replytomessage, 0, 0, 0, 0, $config);
 			} else {										// it is a reply, so reply to $to_id {

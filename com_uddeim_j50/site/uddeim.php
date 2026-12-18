@@ -205,7 +205,7 @@ $autoforwardcheck   = (int) $input->post->getInt('autoforwardcheck', 0);
 $autoforwardid      = (int) $input->post->getInt('autoforwardid', 0);
 
 $arcmes		    = uddeIMinputString($input->post, 'arcmes');
-$backto			= uddeIMinputString($input->post, 'backto');
+$backto			= uddeIMgetPostedReturnUrl();
 
 $limitstart		= (int) $input->getInt('limitstart', 0) ?:
                   (int) $input->getInt('start', 0);
@@ -2129,10 +2129,7 @@ function uddeIMnewMessage($myself, $item_id, $to_id, $recip, $runame, $pmessage,
 
 	// which page did refer to this page?
 	// because we want to send back the user where (s)he came from
-	$tbackto = uddeIMinputString(Factory::getApplication()->getInput()->server, 'HTTP_REFERER');
-	if(stristr($tbackto ?? '', "com_pms")) {
-		$tbackto="";
-	}
+	$tbackto = uddeIMgetReturnUrl("com_pms");
 
 	uddeIMdrawWriteform($myself, $my_gid, $item_id, $tbackto, $recipname, $pmessage, $replyid, $isreply, 0, 0, $config); // isreply, errorcode, sysmsg
 

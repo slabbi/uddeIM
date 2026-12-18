@@ -173,6 +173,29 @@ function uddeIMinputString(\Joomla\Input\Input $input, string $name, $default = 
     return is_string($value) ? trim($value) : $value;
 }
 
+/**
+ * Page to go back to after sending a message, as in Joomla core: a base64
+ * "return" value, otherwise the referring page. Only addresses on this site
+ * are used; an address that contains $skip is ignored.
+ */
+function uddeIMgetReturnUrl($skip = '') {
+    $input = Factory::getApplication()->getInput();
+    $url   = (string) base64_decode($input->getBase64('return', ''), true);
+    if ($url === '') {
+        $url = (string) $input->server->getString('HTTP_REFERER', '');
+    }
+    if ($url === '' || !Uri::isInternal($url) || ($skip !== '' && stristr($url, $skip))) {
+        return '';
+    }
+    return $url;
+}
+
+/** The "return" value posted by a write form, only when it points to this site. */
+function uddeIMgetPostedReturnUrl() {
+    $url = (string) base64_decode(Factory::getApplication()->getInput()->post->getBase64('return', ''), true);
+    return ($url !== '' && Uri::isInternal($url)) ? $url : '';
+}
+
 function uddeIMmosRedirect( $url, $msg='' ) {
     $app = Factory::getApplication();
     if ($msg)
@@ -183,11 +206,9 @@ function uddeIMmosRedirect( $url, $msg='' ) {
 function uddeJSEFredirect($url, $msg='', $avoid='') {			// REMOVE FROM includes.php
     $redirecturl = $url;
     if ($redirecturl=="HTTP_REFERER") {
-        $redirecturl=uddeIMinputString(Factory::getApplication()->getInput()->server, 'HTTP_REFERER');
-        if (is_null($redirecturl))
-            $redirecturl="index.php?option=com_uddeim&task=inbox&Itemid=".$item_id;
-        if ($avoid && stristr($redirecturl, $avoid))
-            $redirecturl="index.php?option=com_uddeim&task=inbox&Itemid=".$item_id;
+        $redirecturl = uddeIMgetReturnUrl($avoid);
+        if ($redirecturl === '')
+            $redirecturl="index.php?option=com_uddeim&task=inbox&Itemid=".Factory::getApplication()->getInput()->getInt('Itemid');
     }
     $redirecturl = Route::_($redirecturl, false);
     $app = Factory::getApplication();

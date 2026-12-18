@@ -469,10 +469,7 @@ function uddeIMshowOutmessage($myself, $item_id, $messageid, $isforward, $cryptp
 	if ($isforward && $config->allowforwards) {	// it is a forward 
 		// show reply form
 		if(!$trashmessage) { // but only if not already moved to trash
-			$tbackto = uddeIMinputString(Factory::getApplication()->getInput()->server, 'HTTP_REFERER', '') ?? '';
-			if(stristr($tbackto, "com_uddeim")) {
-				$tbackto="";
-			}
+			$tbackto = uddeIMgetReturnUrl("com_uddeim");
 			uddeIMdrawWriteform($myself, $my_gid, $item_id, $tbackto, "", $replytomessage, 0, 0, 0, 0, $config);
 		} else {
 			// offer recycle link
