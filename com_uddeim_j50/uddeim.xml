@@ -80,13 +80,11 @@
 			<folder>language</folder>
 			<folder>language.utf8</folder>
 			<filename>access.xml</filename>
-			<filename>uddeim.php</filename>
 			<filename>admin.bootstrap.php</filename>
 			<filename>admin.includes.php</filename>
             <filename>admin.mcp.php</filename>
 			<filename>admin.shared.php</filename>
             <filename>admin.spamcontrol.php</filename>
-			<filename>admin.uddeim.php</filename>
             <filename>admin.uddeimlib50.php</filename>
 			<filename>config.class.php</filename>
 			<filename>ConfigContextPolicy.php</filename>
