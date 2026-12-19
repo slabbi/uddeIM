@@ -33,6 +33,15 @@ function uddeIMloadAttachments($config): bool {
 	return uddeIMcheckVersionPlugin('attachment');
 }
 
+function uddeIMloadPostbox($config): bool {
+	$plugin = uddeIMcheckPlugin('postbox');
+	if (!$plugin || !$config->enablepostbox)
+		return false;
+
+	include_once $plugin;
+	return uddeIMcheckVersionPlugin('postbox');
+}
+
 function uddeIMcheckMailboxAccess($userid, $config): ?string {
 	if (!$userid)
 		return _UDDEIM_NOTLOGGEDIN;

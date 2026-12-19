@@ -62,13 +62,7 @@ if ($nouserlist) $config->flags |= ($nouserlist & 0x07);			// 0x01 = suppress us
 
 $task = uddeIMinputString($input, 'task', '');
 
-if ($plugin=uddeIMcheckPlugin('postbox')) {
-	if ($config->enablepostbox) {
-		include_once($plugin);
-		if (!uddeIMcheckVersionPlugin('postbox'))
-			$config->enablepostbox = 0;
-	}
-} else {
+if (!uddeIMloadPostbox($config)) {
 	$config->enablepostbox = 0;
 }
 
