@@ -20,6 +20,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Uri\Uri;
 use Joomla\Utilities\IpHelper;
 
 function uddeIMcheckCAPTCHA($my_gid, $config) {
@@ -30,9 +31,10 @@ function uddeIMcheckCAPTCHA($my_gid, $config) {
 
 		if ($config->captchatype==0) {			
 				$session = Factory::getApplication()->getSession(); 
-				$_SESSION['security_code'] = $session->get('security_code');	// so I do not need to modify saveMessage code
-			
-			if( $_SESSION['security_code'] == strtolower(Factory::getApplication()->getInput()->post->getString('security_code', '')) && !empty($_SESSION['security_code'] ) ) {
+				$securityCode = (string) $session->get('security_code', '');
+				$submittedCode = strtolower(Factory::getApplication()->getInput()->post->getString('security_code', ''));
+
+			if ($securityCode !== '' && $securityCode === $submittedCode) {
 				// CAPTCHA is correct, so unset security code
 				$session->set('security_code', null);				
 			} else {
@@ -1723,6 +1725,7 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 		// CAPTCHA
 		if ($config->captchatype==0) {			
 			$errorstyle= $dwf_errorcode==7 ? 'style="border: 2px solid red;height:30px;" ' : 'style="height:30px;"';  //background-color: #ff0000;
+			$captchaUrl = json_encode(Uri::root(true) . '/components/com_uddeim/captcha.php', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 			
 			echo "<div class='uddeim-captcha'>";
 			echo "<label for='security_code'>"._UDDEIM_SECURITYCODE." </label>&nbsp;
@@ -1731,14 +1734,11 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 			echo "<img id='capimg' alt='' style='vertical-align:bottom;' src='' /> <i class='fas fa-lg fa-rotate' style='color:#777;' onclick='newcapimg()'></i><br />";
 			
             		echo "<script type='text/javascript'>
-                	window.onload = newcapimg();
-                	function newcapimg() {
-                	fetch('/components/com_uddeim/captcha.php').then(response => response.text()) .then(text => {document.getElementById('capimg').src='data:image/jpg;base64,' + text;}) .catch(error => console.error(error));}
-                	</script>";
-			
-            		/* function newjqimg() {  //old jquery script
-                	jQuery.get('/components/com_uddeim/captcha.php',function( data ) {jQuery('#capimg').attr('src', 'data:image/jpg;base64,' + data);});}
-                	jQuery(window).on('load', newcapimg());*/
+    window.onload = newcapimg();
+    function newcapimg() {
+        fetch(" . $captchaUrl . ").then(response => response.text()).then(text => {document.getElementById('capimg').src='data:image/jpg;base64,' + text;}).catch(error => console.error(error));
+    }
+</script>";
 			
 			echo "</div>";
 		} 

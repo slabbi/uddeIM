@@ -33,6 +33,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Router\Route;
 use Joomla\Utilities\IpHelper;
 
@@ -247,10 +248,10 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 		if ($config->captchatype==0) {
 				// CAPTCHA
 				$session = Factory::getApplication()->getSession();
-				$_SESSION['security_code'] = $session->get('security_code');	// so I do not need to modify saveMessage code
+				$securityCode = (string) $session->get('security_code', '');
+				$submittedCode = strtolower(Factory::getApplication()->getInput()->post->getString('security_code', ''));
 
-
-			if( $_SESSION['security_code'] == strtolower(Factory::getApplication()->getInput()->post->getString('security_code', '')) && !empty($_SESSION['security_code'] ) ) {
+			if ($securityCode !== '' && $securityCode === $submittedCode) {
 				// CAPTCHA is correct, so unset security code
 				$session->set('security_code', null);
 
@@ -835,16 +836,18 @@ function uddeIMdrawPublicWriteform($item_id, $backto, $fromname, $fromemail, $re
 		if ($config->captchatype==0) {
 		// CAPTCHA
 			$errorstyle= $dwf_errorcode==7 ? 'style="height:30px;border: 2px solid red;" ' : 'style="height:30px;"';  //background-color: #ff0000		
+			$captchaUrl = json_encode(Uri::root(true) . '/components/com_uddeim/captcha.php', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 			echo "<div class='uddeim-captcha'>";
 			echo "<label for='security_code'>Security Code: </label>&nbsp;<input id='security_code' name='security_code' type='text' ".$errorstyle." />&nbsp;";
             	// CAPTCHA IMG
 			echo "<img id='capimg' style='vertical-align:bottom;' alt='' src='' /> <i class='fas fa-lg fa-rotate' style='color:#777;' onclick='newcapimg()'></i><br />";
             	//load img
 			echo "<script type='text/javascript'>
-                	window.onload = newcapimg();
-                	function newcapimg() {
-                	fetch('/components/com_uddeim/captcha.php').then(response => response.text()) .then(text => {document.getElementById('capimg').src='data:image/jpg;base64,' + text;}) .catch(error => console.error(error));}
-                	</script>";
+    window.onload = newcapimg();
+    function newcapimg() {
+        fetch(" . $captchaUrl . ").then(response => response.text()).then(text => {document.getElementById('capimg').src='data:image/jpg;base64,' + text;}).catch(error => console.error(error));
+    }
+</script>";
 			
 			echo "</div>";
 
