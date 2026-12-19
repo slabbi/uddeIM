@@ -6,12 +6,15 @@ namespace Uddeim\Component\Uddeim\Administrator\View\About;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Version;
 use Joomla\Database\DatabaseInterface;
-use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
+use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Joomla\CMS\Toolbar\ToolbarHelper;
 
 /** Version information, credits and licence. */
-class HtmlView extends LegacyHtmlView
+class HtmlView extends BaseHtmlView
 {
     /** @var string uddeIM version from the installed manifest */
     public $version;
@@ -19,8 +22,8 @@ class HtmlView extends LegacyHtmlView
     /** @var string configuration format version */
     public $configversion;
 
-    /** @var string legacy language file in use */
-    public $usedlanguage;
+    /** @var string Joomla administrator language tag */
+    public $administratorLanguage;
 
     /** @var string Joomla version */
     public $joomlaversion;
@@ -28,18 +31,26 @@ class HtmlView extends LegacyHtmlView
     /** @var string PHP version */
     public $phpversion;
 
-    protected function prepare(array $legacy): void
+    public function display($tpl = null)
     {
-        $this->version = $this->installedVersion() ?: (string) ($legacy['versionstring'] ?? '');
-        $this->configversion = (string) ($legacy['configversion'] ?? \UddeimConfigDefaults::CONFIG_VERSION);
-        $this->usedlanguage = (string) $legacy['usedlanguage'];
+        require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/ConfigDefaults.php';
+
+        $this->version = $this->installedVersion() ?: Text::_('COM_UDDEIM_ABOUT_VERSION_UNKNOWN');
+        $this->configversion = \UddeimConfigDefaults::CONFIG_VERSION;
+        $this->administratorLanguage = Factory::getApplication()->getLanguage()->getTag();
         $this->joomlaversion = (new Version())->getShortVersion();
         $this->phpversion = PHP_VERSION;
-    }
 
-    protected function pageTitle(): string
-    {
-        return _UDDEADM_ABOUT;
+        $document = Factory::getApplication()->getDocument();
+        $document->getWebAssetManager()->registerAndUseStyle(
+            'com_uddeim.about',
+            Uri::root() . 'administrator/components/com_uddeim/admin.uddeim5.css'
+        );
+
+        ToolbarHelper::title(Text::_('COM_UDDEIM_ABOUT_TITLE'));
+        ToolbarHelper::link('index.php?option=com_uddeim', 'JTOOLBAR_BACK', 'arrow-left');
+
+        parent::display($tpl);
     }
 
     /** Version as recorded by the Joomla installer, or '' when unknown. */
