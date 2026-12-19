@@ -23,6 +23,16 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Utilities\IpHelper;
 
+function uddeIMloadAttachments($config): bool {
+	// attachment.php ships with the component. Keep the legacy compatibility checks.
+	$plugin = uddeIMcheckPlugin('attachment');
+	if (!$plugin || !$config->enableattachment)
+		return false;
+
+	include_once $plugin;
+	return uddeIMcheckVersionPlugin('attachment');
+}
+
 function uddeIMcheckMailboxAccess($userid, $config): ?string {
 	if (!$userid)
 		return _UDDEIM_NOTLOGGEDIN;

@@ -75,13 +75,7 @@ if ($plugin=uddeIMcheckPlugin('postbox')) {
 	$config->enablepostbox = 0;
 }
 
-if ($plugin=uddeIMcheckPlugin('attachment')) {
-	if ($config->enableattachment) {
-		include_once($plugin);
-		if (!uddeIMcheckVersionPlugin('attachment'))
-			$config->enableattachment = 0;
-	}
-} else {
+if (!uddeIMloadAttachments($config)) {
 	$config->enableattachment = 0;
 }
 

@@ -18,8 +18,13 @@ class Dispatcher extends ComponentDispatcher
 {
     public function dispatch()
     {
+        $task = $this->input->getRaw('task');
+        // Guests may be routed to the public frontend by the legacy entry point.
+        $attachmentDownload = in_array($task, ['downloadInbox', 'downloadOutbox'], true)
+            && (int) ($this->app->getIdentity()->id ?? 0) !== 0;
+
         // Keep the legacy page rendering for requests that ask for HTML.
-        if ($this->input->getRaw('task') === 'ajaxGetNewMessages'
+        if (($task === 'ajaxGetNewMessages' || $attachmentDownload)
             && ($this->input->getBool('no_html') || $this->input->getString('format', 'html') === 'raw')
         ) {
             $this->input->set('controller', 'display');
