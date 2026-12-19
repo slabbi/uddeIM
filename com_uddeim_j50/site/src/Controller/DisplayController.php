@@ -150,6 +150,31 @@ class DisplayController extends BaseController
         $this->runMailboxAction('archivetrash');
     }
 
+    public function postboxdeleteinbox(): void
+    {
+        $this->runMailboxAction('postboxdeleteinbox');
+    }
+
+    public function postboxdeleteoutbox(): void
+    {
+        $this->runMailboxAction('postboxdeleteoutbox');
+    }
+
+    public function mulpostboxdelete(): void
+    {
+        $this->runMailboxAction('mulpostboxdelete');
+    }
+
+    public function deletealluser(): void
+    {
+        $this->runMailboxAction('deletealluser');
+    }
+
+    public function muldeletealluser(): void
+    {
+        $this->runMailboxAction('muldeletealluser');
+    }
+
     private function runMailboxAction(string $task): void
     {
         $context = $this->loadLegacyContext();
@@ -193,6 +218,8 @@ class DisplayController extends BaseController
             'delete' => $this->trashMessageCopy($userId, $itemId, $config, false),
             'deletefromoutbox' => $this->trashMessageCopy($userId, $itemId, $config, true),
             'muldelete', 'outboxmuldelete', 'archivetrash' => $this->trashSelectedMessages($userId, $itemId, $config, $task),
+            'postboxdeleteinbox', 'postboxdeleteoutbox', 'mulpostboxdelete',
+            'deletealluser', 'muldeletealluser' => $this->trashPostboxMessages($userId, $itemId, $config, $task),
         };
     }
 
@@ -253,6 +280,34 @@ class DisplayController extends BaseController
         [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
         $listQuery = \uddeIMmailboxListQuery(\uddeIMgetMailboxListState($this->input, $config));
         $handler($userId, $itemId, $selection, $limit, $limitStart, $config, $listQuery);
+    }
+
+    private function trashPostboxMessages(int $userId, int $itemId, $config, string $task): void
+    {
+        if (!\uddeIMloadPostbox($config)) {
+            // Preserve the legacy page when Postbox is unavailable.
+            require \uddeIMgetPath('user') . '/uddeim.php';
+
+            return;
+        }
+
+        $recipient = $this->input->getInt('recip');
+        [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+
+        match ($task) {
+            'postboxdeleteinbox', 'postboxdeleteoutbox' => \uddeIMdeleteMessagePostbox(
+                $userId, $this->input->getInt('messageid'), $recipient,
+                $task === 'postboxdeleteinbox' ? 'inbox' : 'outbox', $limit, $limitStart, $itemId, $config
+            ),
+            'mulpostboxdelete' => \uddeIMdeleteMessagePostboxMultiple(
+                $userId, $recipient, \uddeIMinputString($this->input->post, 'arcmes'),
+                $limit, $limitStart, $itemId, $config
+            ),
+            'deletealluser' => \uddeIMdeletePostboxUser($userId, $recipient, $limit, $limitStart, $itemId, $config),
+            'muldeletealluser' => \uddeIMdeletePostbox(
+                $userId, \uddeIMinputString($this->input->post, 'arcmes'), $limit, $limitStart, $itemId, $config
+            ),
+        };
     }
 
     private function loadLegacyContext(): array
