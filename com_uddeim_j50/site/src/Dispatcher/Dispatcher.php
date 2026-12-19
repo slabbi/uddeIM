@@ -27,6 +27,7 @@ class Dispatcher extends ComponentDispatcher
             if (in_array($mailboxAction, [
                 'saveemn', 'saveresponderemn', 'saveforwardemn', 'saveuseremn',
                 'blockuser', 'unblockuser', 'restore', 'archivemessage', 'unarchive',
+                'delete', 'deletefromoutbox',
             ], true)) {
                 $this->input->set('task', $mailboxAction);
                 $this->input->set('controller', 'display');

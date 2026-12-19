@@ -125,6 +125,16 @@ class DisplayController extends BaseController
         $this->runMailboxAction('unarchive');
     }
 
+    public function delete(): void
+    {
+        $this->runMailboxAction('delete');
+    }
+
+    public function deletefromoutbox(): void
+    {
+        $this->runMailboxAction('deletefromoutbox');
+    }
+
     private function runMailboxAction(string $task): void
     {
         $context = $this->loadLegacyContext();
@@ -165,6 +175,8 @@ class DisplayController extends BaseController
             'restore' => $this->restoreTrashedMessage($userId, $itemId, $config),
             'archivemessage' => $this->updateMessageArchive($userId, $itemId, $config, true),
             'unarchive' => $this->updateMessageArchive($userId, $itemId, $config, false),
+            'delete' => $this->trashMessageCopy($userId, $itemId, $config, false),
+            'deletefromoutbox' => $this->trashMessageCopy($userId, $itemId, $config, true),
         };
     }
 
@@ -191,6 +203,25 @@ class DisplayController extends BaseController
         [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
         $listQuery = \uddeIMmailboxListQuery(\uddeIMgetMailboxListState($this->input, $config));
         \uddeIMunarchiveMessage($userId, $messageId, $limit, $limitStart, $itemId, $config, $listQuery);
+    }
+
+    private function trashMessageCopy(int $userId, int $itemId, $config, bool $outbox): void
+    {
+        $sitePath = \uddeIMgetPath('user');
+        $messageId = $this->input->getInt('messageid');
+        $returnPage = \uddeIMinputString($this->input, 'ret');
+        [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+        $listQuery = \uddeIMmailboxListQuery(\uddeIMgetMailboxListState($this->input, $config));
+
+        if ($outbox) {
+            require_once $sitePath . '/outbox.php';
+            \uddeIMdeleteMessageOutbox($userId, $messageId, $limit, $limitStart, $itemId, $returnPage, $config, $listQuery);
+
+            return;
+        }
+
+        require_once $sitePath . '/inbox.php';
+        \uddeIMdeleteMessageInbox($userId, $messageId, $limit, $limitStart, $itemId, $returnPage, $config, $listQuery);
     }
 
     private function loadLegacyContext(): array
