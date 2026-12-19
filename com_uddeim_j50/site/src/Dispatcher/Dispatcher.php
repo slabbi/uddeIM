@@ -24,7 +24,14 @@ class Dispatcher extends ComponentDispatcher
         if ($authenticated && is_string($mailboxAction)) {
             $mailboxAction = trim($mailboxAction);
 
-            if (in_array($mailboxAction, [
+            $hasBulkSelection = false;
+            if (in_array($mailboxAction, ['muldelete', 'outboxmuldelete', 'archivetrash'], true)) {
+                $selection = $this->input->post->getString('arcmes');
+                // The legacy page renders the message for an empty selection.
+                $hasBulkSelection = is_array($selection) && $selection !== [];
+            }
+
+            if ($hasBulkSelection || in_array($mailboxAction, [
                 'saveemn', 'saveresponderemn', 'saveforwardemn', 'saveuseremn',
                 'blockuser', 'unblockuser', 'restore', 'archivemessage', 'unarchive',
                 'delete', 'deletefromoutbox',

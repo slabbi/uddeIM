@@ -135,6 +135,21 @@ class DisplayController extends BaseController
         $this->runMailboxAction('deletefromoutbox');
     }
 
+    public function muldelete(): void
+    {
+        $this->runMailboxAction('muldelete');
+    }
+
+    public function outboxmuldelete(): void
+    {
+        $this->runMailboxAction('outboxmuldelete');
+    }
+
+    public function archivetrash(): void
+    {
+        $this->runMailboxAction('archivetrash');
+    }
+
     private function runMailboxAction(string $task): void
     {
         $context = $this->loadLegacyContext();
@@ -177,6 +192,7 @@ class DisplayController extends BaseController
             'unarchive' => $this->updateMessageArchive($userId, $itemId, $config, false),
             'delete' => $this->trashMessageCopy($userId, $itemId, $config, false),
             'deletefromoutbox' => $this->trashMessageCopy($userId, $itemId, $config, true),
+            'muldelete', 'outboxmuldelete', 'archivetrash' => $this->trashSelectedMessages($userId, $itemId, $config, $task),
         };
     }
 
@@ -222,6 +238,21 @@ class DisplayController extends BaseController
 
         require_once $sitePath . '/inbox.php';
         \uddeIMdeleteMessageInbox($userId, $messageId, $limit, $limitStart, $itemId, $returnPage, $config, $listQuery);
+    }
+
+    private function trashSelectedMessages(int $userId, int $itemId, $config, string $task): void
+    {
+        [$source, $handler] = match ($task) {
+            'muldelete' => ['inbox.php', 'uddeIMdeleteInbox'],
+            'outboxmuldelete' => ['outbox.php', 'uddeIMdeleteOutbox'],
+            'archivetrash' => ['archive.php', 'uddeIMarchiveTrash'],
+        };
+        require_once \uddeIMgetPath('user') . '/' . $source;
+
+        $selection = \uddeIMinputString($this->input->post, 'arcmes');
+        [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+        $listQuery = \uddeIMmailboxListQuery(\uddeIMgetMailboxListState($this->input, $config));
+        $handler($userId, $itemId, $selection, $limit, $limitStart, $config, $listQuery);
     }
 
     private function loadLegacyContext(): array
