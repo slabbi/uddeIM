@@ -441,11 +441,6 @@ switch ($task) {
 		uddeIMforwardPass($userid, $item_id, $messageid, $config);
 		break;
 
-	case "delete":
-		require_once($pathtouser.'/inbox.php');
-		uddeIMdeleteMessageInbox($userid, $messageid, $limit, $limitstart, $item_id, $ret, $config, $listQuery);
-		break;
-
 	case "muldelete":
 		require_once($pathtouser.'/inbox.php');
 		uddeIMdeleteInbox($userid, $item_id, $arcmes, $limit, $limitstart, $config, $listQuery);
@@ -477,11 +472,6 @@ switch ($task) {
 	case "forwardoutboxpass":
 		require_once($pathtouser.'/outbox.php');
 		uddeIMforwardOutPass($userid, $item_id, $messageid, $config);
-		break;
-
-	case "deletefromoutbox":
-		require_once($pathtouser.'/outbox.php');
-		uddeIMdeleteMessageOutbox($userid, $messageid, $limit, $limitstart, $item_id, $ret, $config, $listQuery);
 		break;
 
 	case "outboxmuldelete":
