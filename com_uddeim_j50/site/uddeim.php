@@ -263,15 +263,6 @@ switch ($task) {
 		require_once($pathtouser.'/userlists.php');
 		uddeIMshowLists($userid, $item_id, $limit, $limitstart, $config);
 		break;
-	case "createlists":
-		require_once($pathtouser.'/userlists.php');
-		uddeIMcreateLists($userid, $item_id, 0, $limit, $limitstart, $config);
-		break;
-	case "editlists":
-		require_once($pathtouser.'/userlists.php');
-		$listid		= (int) $input->getInt('listid', 0);
-		uddeIMcreateLists($userid, $item_id, $listid, $limit, $limitstart, $config);
-		break;
 	case "deletelistsmultiple":
 		require_once($pathtouser.'/userlists.php');
 		uddeIMdeleteListsMultiple($userid, $item_id, $arcmes, $limit, $limitstart, $config);

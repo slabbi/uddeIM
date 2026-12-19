@@ -190,6 +190,50 @@ class DisplayController extends BaseController
         $this->runMailboxAction('savelists');
     }
 
+    public function createlists(): void
+    {
+        $this->renderUserListForm(0);
+    }
+
+    public function editlists(): void
+    {
+        $this->renderUserListForm($this->input->getInt('listid', 0));
+    }
+
+    private function renderUserListForm(int $listId): void
+    {
+        $context = $this->loadLegacyContext();
+        $config = $context['config'];
+        $userId = $context['userid'];
+        $accessError = \uddeIMcheckMailboxAccess($userId, $config);
+
+        if ($accessError !== null) {
+            echo $accessError;
+
+            return;
+        }
+
+        // Match the legacy menu and template setup for the list form.
+        if (!\uddeIMloadPostbox($config)) {
+            $config->enablepostbox = 0;
+        }
+        if (!\uddeIMcheckPlugin('pfrontend')) {
+            $config->pubfrontend = 0;
+        }
+        $config->templatedir = $config->templatedir ?: 'default';
+
+        require_once \uddeIMgetPath('user') . '/userlists.php';
+
+        $itemId = \uddeIMresolveMailboxItemid($this->input, $config);
+        [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+        $versionstring = $context['versionstring'];
+        $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
+        \uddeIMcreateLists($userId, $itemId, $listId, $limit, $limitStart, $config);
+        if ($renderedFrontend) {
+            \uddeIMendFrontendOutput($versionstring);
+        }
+    }
+
     private function runMailboxAction(string $task): void
     {
         $context = $this->loadLegacyContext();
