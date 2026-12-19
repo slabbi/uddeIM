@@ -98,6 +98,49 @@ function uddeIMaddCSS($value) {
     }
 }
 
+function uddeIMstartFrontendOutput(\Joomla\Input\Input $input, $config, $versionstring): bool {
+    if ($input->get('no_html', false, 'BOOL') || 'raw' == $input->get('format', 'html', 'STRING')) {
+        return false;
+    }
+
+    echo "\n<!-- ".$versionstring." output below -->\n";
+
+    echo "<script type=text/javascript>  //language defines for JS toggle
+        var _read ='"._UDDEIM_STATUS_READ."'
+        var _unread ='"._UDDEIM_STATUS_UNREAD."'
+        var _flagged ='"._UDDEIM_STATUS_FLAGGED."'
+        var _unflagged ='"._UDDEIM_STATUS_UNFLAGGED."'
+        </script>\n";
+
+    $sitePath = uddeIMgetPath('user');
+    $siteUrl = uddeIMgetPath('live_site');
+    $stylesheet = '/templates/'.($config->templatedir ?: 'default').'/css/uddeim.css';
+    if (!file_exists($sitePath.$stylesheet)) {
+        $stylesheet = '/templates/default/css/uddeim.css';
+    }
+    if (file_exists($sitePath.$stylesheet)) {
+        uddeIMaddCSS($siteUrl.'/components/com_uddeim'.$stylesheet);
+    }
+
+    // Kunena wraps thumbnails in a span. Keep the message headers responsive.
+    if ($config->showcbpic == 16) {
+        Factory::getApplication()->getDocument()->getWebAssetManager()->addInlineStyle(
+            '#uddeim #uddeim-m .uddeim-messageheader table.innermost td span.uddeim-tn { display: inline-block; }'
+            . '#uddeim-m .uddeim-messageheader table.innermost td span.uddeim-tn img { max-width: none; }'
+            . '#uddeim-m .uddeim-messageheader table.innermost td img.uddeim-tn { max-width: none; }'
+        );
+    }
+
+    echo "<div id='uddeim'><div id='uddeim-topborder'></div>\n";
+
+    return true;
+}
+
+function uddeIMendFrontendOutput($versionstring): void {
+    echo "</div>\n";
+    echo "<!-- ".$versionstring." output above -->\n";
+}
+
 /**
  * Frontend tasks that change data. They are only carried out with Joomla's
  * form token, either as hidden form field or in the link.

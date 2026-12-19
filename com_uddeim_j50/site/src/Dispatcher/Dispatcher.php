@@ -38,7 +38,7 @@ class Dispatcher extends ComponentDispatcher
                 'saveemn', 'saveresponderemn', 'saveforwardemn', 'saveuseremn',
                 'blockuser', 'unblockuser', 'restore', 'archivemessage', 'unarchive',
                 'delete', 'deletefromoutbox',
-                'postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser', 'deletelists',
+                'postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser', 'deletelists', 'savelists',
             ], true)) {
                 $this->input->set('task', $mailboxAction);
                 $this->input->set('controller', 'display');
