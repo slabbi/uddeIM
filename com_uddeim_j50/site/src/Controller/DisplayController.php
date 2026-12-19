@@ -45,6 +45,41 @@ class DisplayController extends BaseController
         echo $accessError ?? \uddeIMgetUnreadMessageCount($context['userid']);
     }
 
+    public function downloadInbox(): void
+    {
+        $this->downloadAttachment('downloadInbox');
+    }
+
+    public function downloadOutbox(): void
+    {
+        $this->downloadAttachment('downloadOutbox');
+    }
+
+    private function downloadAttachment(string $task): void
+    {
+        $context = $this->loadLegacyContext();
+        $config = $context['config'];
+        $attachmentsEnabled = \uddeIMloadAttachments($config);
+        $accessError = \uddeIMcheckMailboxAccess($context['userid'], $config);
+
+        if ($accessError !== null) {
+            echo $accessError;
+
+            return;
+        }
+
+        if ($attachmentsEnabled) {
+            \uddeIMdownloadAttachments(
+                $task,
+                $context['userid'],
+                $this->input->getInt('Itemid'),
+                $this->input->getInt('messageid'),
+                $this->input->getInt('fileid'),
+                $config
+            );
+        }
+    }
+
     private function loadLegacyContext(): array
     {
         global $versionstring;
