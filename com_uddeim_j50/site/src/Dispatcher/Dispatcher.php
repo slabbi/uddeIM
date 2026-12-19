@@ -19,6 +19,12 @@ class Dispatcher extends ComponentDispatcher
 {
     public function dispatch()
     {
+        if ($this->input->getCmd('task', '') === 'captcha.image') {
+            parent::dispatch();
+
+            return;
+        }
+
         $path = JPATH_BASE . '/components/com_uddeim/uddeim.php';
 
         if (!is_file($path)) {
