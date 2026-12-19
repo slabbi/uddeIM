@@ -358,11 +358,6 @@ switch ($task) {
 		$listglobal = (int) $input->getInt('listglobal', 0);
 		uddeIMsaveLists($userid, $item_id, $listid, $listname, $listdesc, $listids, $listglobal, $config);
 		break;
-	case "deletelists":
-		require_once($pathtouser.'/userlists.php');
-		$listid		= (int) $input->getInt('listid', 0);
-		uddeIMdeleteLists($userid, $item_id, $listid, $limit, $limitstart, $config);
-		break;
 	case "deletelistsmultiple":
 		require_once($pathtouser.'/userlists.php');
 		uddeIMdeleteListsMultiple($userid, $item_id, $arcmes, $limit, $limitstart, $config);
