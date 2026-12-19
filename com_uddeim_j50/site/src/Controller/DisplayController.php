@@ -185,6 +185,11 @@ class DisplayController extends BaseController
         $this->runMailboxAction('deletelistsmultiple');
     }
 
+    public function savelists(): void
+    {
+        $this->runMailboxAction('savelists');
+    }
+
     private function runMailboxAction(string $task): void
     {
         $context = $this->loadLegacyContext();
@@ -232,6 +237,7 @@ class DisplayController extends BaseController
             'deletealluser', 'muldeletealluser' => $this->trashPostboxMessages($userId, $itemId, $config, $task),
             'deletelists' => $this->deleteUserLists($userId, $itemId, $config, false),
             'deletelistsmultiple' => $this->deleteUserLists($userId, $itemId, $config, true),
+            'savelists' => $this->saveUserList($userId, $itemId, $config, $context['versionstring']),
         };
     }
 
@@ -335,6 +341,26 @@ class DisplayController extends BaseController
         }
 
         \uddeIMdeleteLists($userId, $itemId, $this->input->getInt('listid', 0), $limit, $limitStart, $config);
+    }
+
+    private function saveUserList(int $userId, int $itemId, $config, $versionstring): void
+    {
+        require_once \uddeIMgetPath('user') . '/userlists.php';
+
+        $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
+        \uddeIMsaveLists(
+            $userId,
+            $itemId,
+            $this->input->getInt('listid', 0),
+            \uddeIMinputString($this->input, 'listname'),
+            \uddeIMinputString($this->input, 'listdesc'),
+            $this->input->post->getString('listids', ''),
+            $this->input->getInt('listglobal', 0),
+            $config
+        );
+        if ($renderedFrontend) {
+            \uddeIMendFrontendOutput($versionstring);
+        }
     }
 
     private function loadLegacyContext(): array

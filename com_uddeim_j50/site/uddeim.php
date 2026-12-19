@@ -246,84 +246,7 @@ $css_alternative="";
 	$css_appendix="-konq";
 }*/
 
-// 2007-11-21 zenny: changed this so default output is omitted when gettin raw output (eg for autocomplete ajax response)
-$omitDefaultOutput = false;
-
-if ($input->get('no_html', false, 'BOOL') || 'raw' == $input->get('format', 'html', 'STRING'))
-	$omitDefaultOutput = true;
-
-// now start the output
-if (!$omitDefaultOutput){
-	echo "\n<!-- ".$versionstring." output below -->\n";
-
-    echo "<script type=text/javascript>  //language defines for JS toggle
-        var _read ='"._UDDEIM_STATUS_READ."'
-        var _unread ='"._UDDEIM_STATUS_UNREAD."'
-        var _flagged ='"._UDDEIM_STATUS_FLAGGED."'
-        var _unflagged ='"._UDDEIM_STATUS_UNFLAGGED."'
-        </script>\n";
-
-    $css = "";
-    if(file_exists($pathtouser.'/templates/'.$config->templatedir.'/css/uddeim.css')) {
-		$css = $pathtosite."/components/com_uddeim/templates/".$config->templatedir."/css/uddeim.css";
-	} else {
-		// template css doesn't exist, now we try to load the default css file
-	if(file_exists($pathtouser.'/templates/default/css/uddeim.css'))
-	   	$css = $pathtosite."/components/com_uddeim/templates/default/css/uddeim.css";
-	}
-	uddeIMaddCSS($css);
-
-	// Kunena wraps thumbnails in a span. Prevent the message-header table
-	// from collapsing the image under responsive max-width rules.
-	if ($config->showcbpic==16) {
-		Factory::getApplication()->getDocument()->getWebAssetManager()->addInlineStyle(
-			'#uddeim #uddeim-m .uddeim-messageheader table.innermost td span.uddeim-tn { display: inline-block; }'
-			. '#uddeim-m .uddeim-messageheader .uddeim-tn img { max-width: none; }'
-			. '#uddeim #uddeim-m .uddeim-messageheader table.innermost td img.uddeim-tn { max-width: none; }'
-		);
-	}
-
-	$version = uddeIMgetVersion();
-
-// special css no  longer needed
- /*	if ($config->useautocomplete) {
-        $css = "";
-		if ($config->autocompleter==0) {
-            if(file_exists($pathtouser.'/templates/'.$config->templatedir.'/css/autocompleter.css')) {
-				$css = $pathtosite."/components/com_uddeim/templates/".$config->templatedir."/css/autocompleter.css";
-			} else {
-				// template css doesn't exist, now we try to load the default css file
-				if(file_exists($pathtouser.'/templates/default/css/autocompleter.css'))
-					$css = $pathtosite."/components/com_uddeim/templates/default/css/autocompleter.css";
-			}
-        } elseif ( $config->autocompleter==6 || $config->autocompleter==7) {
-            if(file_exists($pathtouser.'/templates/'.$config->templatedir.'/css/meio.aucomplete.css')) {
-				$css = $pathtosite."/components/com_uddeim/templates/".$config->templatedir."/css/meio.aucomplete.css";
-			} else {
-				// template css doesn't exist, now we try to load the default css file
-				if(file_exists($pathtouser.'/templates/default/css/meio.aucomplete.css'))
-					$css = $pathtosite."/components/com_uddeim/templates/default/css/meio.aucomplete.css";
-			}
-        }
-			uddeIMaddCSS($css);
-	} */
-
-	/*if ($config->useautocomplete) {
-		if ( $config->autocompleter==6 || $config->autocompleter==7) {
-			$css = "";
-			if(file_exists($pathtouser.'/templates/'.$config->templatedir.'/css/meio.aucomplete.css')) {
-				$css = $pathtosite."/components/com_uddeim/templates/".$config->templatedir."/css/meio.aucomplete.css";
-			} else {
-				// template css doesn't exist, now we try to load the default css file
-				if(file_exists($pathtouser.'/templates/default/css/meio.aucomplete.css'))
-					$css = $pathtosite."/components/com_uddeim/templates/default/css/meio.aucomplete.css";
-			}
-			uddeIMaddCSS($css);
-		}
-	}*/
-
-	echo "<div id='uddeim'><div id='uddeim-topborder'></div>\n";
-}
+$renderedFrontend = uddeIMstartFrontendOutput($input, $config, $versionstring);
 
 // fork according to task
 switch ($task) {
@@ -348,15 +271,6 @@ switch ($task) {
 		require_once($pathtouser.'/userlists.php');
 		$listid		= (int) $input->getInt('listid', 0);
 		uddeIMcreateLists($userid, $item_id, $listid, $limit, $limitstart, $config);
-		break;
-	case "savelists":
-		require_once($pathtouser.'/userlists.php');
-		$listid		= (int) $input->getInt('listid', 0);
-		$listname	= uddeIMinputString($input, 'listname');
-		$listdesc	= uddeIMinputString($input, 'listdesc');
-		$listids	= uddeIMinputString($input, 'listids');
-		$listglobal = (int) $input->getInt('listglobal', 0);
-		uddeIMsaveLists($userid, $item_id, $listid, $listname, $listdesc, $listids, $listglobal, $config);
 		break;
 	case "deletelistsmultiple":
 		require_once($pathtouser.'/userlists.php');
@@ -603,9 +517,8 @@ switch ($task) {
 		break;
 }
 
-if (!$omitDefaultOutput){
-	echo "</div>\n";		// </div id='uddeim'>
-	echo "<!-- ".$versionstring." output above -->\n";
+if ($renderedFrontend) {
+	uddeIMendFrontendOutput($versionstring);
 }
 
 // *****************************************************************************************
