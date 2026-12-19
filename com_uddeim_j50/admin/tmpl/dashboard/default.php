@@ -3,13 +3,43 @@
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Dashboard\HtmlView $this */
 ?>
-<nav class="quick-icons px-3 pb-3" aria-label="<?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_TITLE')); ?>">
-    <ul class="nav flex-wrap">
-        <?php echo HTMLHelper::_('icons.buttons', $this->buttons); ?>
-    </ul>
-</nav>
+<div class="container-fluid px-0">
+    <section class="card shadow-sm mb-4" aria-label="<?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_TITLE')); ?>">
+        <div class="card-body d-flex align-items-center gap-3">
+            <img src="<?php echo $this->escape($this->logoUrl); ?>" alt="" width="32" height="32" class="flex-shrink-0">
+            <div>
+                <p class="h4 mb-1">uddeIM</p>
+                <p class="mb-0 text-muted"><?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_INTRO')); ?></p>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-3">
+        <?php foreach ($this->groups as $index => $group) : ?>
+            <?php if ($group['buttons'] === []) { continue; } ?>
+            <?php $headingId = 'uddeim-dashboard-group-' . $index; ?>
+            <div class="col-12 col-lg-6 col-xxl-4">
+                <section class="card h-100" aria-labelledby="<?php echo $this->escape($headingId); ?>">
+                    <div class="card-body">
+                        <h2 class="h4 card-title" id="<?php echo $this->escape($headingId); ?>">
+                            <?php echo $this->escape(Text::_($group['title'])); ?>
+                        </h2>
+                        <div class="list-group">
+                            <?php foreach ($group['buttons'] as $button) : ?>
+                                <a class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3"
+                                   href="<?php echo $this->escape($button['link']); ?>">
+                                    <span class="<?php echo $this->escape($button['image']); ?> fs-4 text-primary" aria-hidden="true"></span>
+                                    <span class="fw-semibold"><?php echo $this->escape(Text::_($button['name'])); ?></span>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</div>

@@ -5,17 +5,40 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Dashboard;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Toolbar\ToolbarHelper;
-use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
+use Joomla\Database\DatabaseInterface;
 
-/** uddeIM start page: one icon per administrator page, in Joomla's quick icon style. */
-class HtmlView extends LegacyHtmlView
+/** uddeIM start page with grouped administrator shortcuts. */
+class HtmlView extends BaseHtmlView
 {
-    /** @var array[] buttons for HTMLHelper icons.buttons */
-    public $buttons = [];
+    /** @var string uddeIM administrator logo URL */
+    public $logoUrl = '';
 
-    protected function prepare(array $legacy): void
+    /** @var array<int, array{title: string, buttons: array<int, array{link: string, image: string, name: string}>}> */
+    public $groups = [];
+
+    public function display($tpl = null)
+    {
+        $this->logoUrl = Uri::root() . 'administrator/components/com_uddeim/uddeim-menuicon.png';
+        $this->prepareGroups();
+
+        $document = Factory::getApplication()->getDocument();
+        $document->getWebAssetManager()->registerAndUseStyle(
+            'com_uddeim.dashboard',
+            Uri::root() . 'administrator/components/com_uddeim/admin.uddeim5.css'
+        );
+
+        ToolbarHelper::title($this->pageTitle(), 'envelope');
+        ToolbarHelper::preferences('com_uddeim');
+
+        parent::display($tpl);
+    }
+
+    private function prepareGroups(): void
     {
         // Like Joomla's own quick icons, all icons use the administrator template colour.
         $button = static fn (string $key, string $link, string $icon): array => [
@@ -25,40 +48,64 @@ class HtmlView extends LegacyHtmlView
         ];
         $view = static fn (string $name): string => 'index.php?option=com_uddeim&view=' . $name;
 
-        $this->buttons = [
+        $configuration = [
             $button('settings', $view('settings'), 'cog'),
             $button('usersettings', $view('usersettings'), 'users'),
         ];
+        $tools = [];
 
         // The MCP and spam control pages only exist when their feature files are installed.
-        if (uddeIMcheckPlugin('mcp')) {
-            $this->buttons[] = $button('mcp', $view('mcp'), 'envelope');
+        if (is_file(JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.mcp.php')) {
+            $tools[] = $button('mcp', $view('mcp'), 'envelope');
         }
 
-        if (uddeIMcheckPlugin('spamcontrol')) {
-            $this->buttons[] = $button('spamcontrol', $view('spamcontrol'), 'flag');
+        if (is_file(JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.spamcontrol.php')) {
+            $tools[] = $button('spamcontrol', $view('spamcontrol'), 'flag');
         }
 
         // Only when a supported component was found and nothing was imported yet.
         if ($this->importAvailable()) {
-            $this->buttons[] = $button('import', $view('import'), 'upload');
+            $tools[] = $button('import', $view('import'), 'upload');
         }
 
-        $this->buttons[] = $button('statistics', $view('statistics'), 'chart');
-        $this->buttons[] = $button('maintenance', $view('maintenance'), 'wrench');
-        $this->buttons[] = $button('modules', 'index.php?option=com_modules&view=modules&client_id=0&filter[search]=uddeim', 'cube');
-        $this->buttons[] = $button('about', $view('about'), 'info-circle');
+        $tools[] = $button('maintenance', $view('maintenance'), 'wrench');
+        $tools[] = $button('modules', 'index.php?option=com_modules&view=modules&client_id=0&filter[search]=uddeim', 'cube');
+
+        $overview = [
+            $button('statistics', $view('statistics'), 'chart'),
+            $button('about', $view('about'), 'info-circle'),
+        ];
+
+        $this->groups = [
+            ['title' => 'COM_UDDEIM_DASHBOARD_GROUP_CONFIGURATION', 'buttons' => $configuration],
+            ['title' => 'COM_UDDEIM_DASHBOARD_GROUP_TOOLS', 'buttons' => $tools],
+            ['title' => 'COM_UDDEIM_DASHBOARD_GROUP_OVERVIEW', 'buttons' => $overview],
+        ];
     }
 
-    protected function pageTitle(): string
+    private function pageTitle(): string
     {
         return Text::_('COM_UDDEIM_DASHBOARD_TITLE');
     }
 
-    /** The start page has no Back button; Options opens Joomla's permissions screen. */
-    protected function addToolbar(): void
+    /** True when a supported source exists and no import has already been ruled out. */
+    private function importAvailable(): bool
     {
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), 'envelope');
-        ToolbarHelper::preferences('com_uddeim');
+        require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/ConfigDefaults.php';
+        require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/DatabaseConfigReader.php';
+
+        $defaults = new \UddeimConfigDefaults();
+        $database = Factory::getContainer()->get(DatabaseInterface::class);
+        $config   = (new \DatabaseConfigReader($database, $defaults))->read($defaults);
+
+        if ((int) $config->pmsimportdone > 1) {
+            return false;
+        }
+
+        /** @var \Uddeim\Component\Uddeim\Administrator\Model\ImportModel $model */
+        $model = Factory::getApplication()->bootComponent('com_uddeim')->getMVCFactory()
+            ->createModel('Import', 'Administrator', ['ignore_request' => true]);
+
+        return $model->getSources() !== [];
     }
 }
