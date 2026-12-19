@@ -10,16 +10,15 @@ use Joomla\CMS\Dispatcher\ComponentDispatcher;
 /**
  * Site dispatcher for uddeIM.
  *
- * Runs the existing legacy entry file exactly like Joomla's
- * LegacyComponentDispatcher did before this component had a service
- * provider. The component language is already loaded by the parent
- * constructor. Requests move to MVC controllers in later steps.
+ * Routes migrated tasks through Joomla MVC and keeps all remaining
+ * requests on the legacy entry file. The component language is already
+ * loaded by the parent constructor.
  */
 class Dispatcher extends ComponentDispatcher
 {
     public function dispatch()
     {
-        if ($this->input->getCmd('task', '') === 'captcha.image') {
+        if (in_array($this->input->getCmd('task', ''), ['captcha.image', 'rss'], true)) {
             parent::dispatch();
 
             return;
