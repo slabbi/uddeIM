@@ -108,29 +108,9 @@ if ($plugin=uddeIMcheckPlugin('pfrontend')) {
 	$config->pubfrontend = 0;
 }
 
-// No access if not logged in, and bye
-if (!$userid) {
-	$mosmsg = _UDDEIM_NOTLOGGEDIN;
-	echo($mosmsg);
-	return;
-}
-
-if (uddeIMisReggedOnly($usergid)) {		// only banned registered users cannot use uddeIM
-	$is_banned = uddeIMisBanned($userid, $config);
-	if ($is_banned) {
-		$mosmsg = _UDDEIM_YOUAREBANNED;
-		echo($mosmsg);
-		return;
-	}
-}
-
-// Check if default record for message notification and popups for the current user must be created. If a record already exists, then nothing to do...
-if (!uddeIMexistsEMN((int)$userid))
-	uddeIMinsertEMNdefaults((int)$userid, $config);
-
-if (uddeIMgetEMNlocked($userid)) {
-	$mosmsg = _UDDEIM_ACCOUNTLOCKED;
-	echo($mosmsg);
+$accessError = uddeIMcheckMailboxAccess($userid, $config);
+if ($accessError !== null) {
+	echo $accessError;
 	return;
 }
 
@@ -719,7 +699,7 @@ switch ($task) {
 		break;
 
 	case 'ajaxGetNewMessages':
-		uddeIMajaxGetNewMessages($userid, $config);
+		echo uddeIMgetUnreadMessageCount($userid);
 		break;
 
 	default:
@@ -2740,24 +2720,6 @@ function uddeIMcompleteUserName($myself, $config){
 
         return implode(", ", $users);  // for javascript add brackets [...]
 	}
-
-function uddeIMajaxGetNewMessages($myself, $config){
-
-    if (!$myself)
-    return _UDDEIM_NOTLOGGEDIN;
-
-	$input = Factory::getApplication()->getInput()->get('value', '', 'USERNAME');
-
-	if (function_exists('iconv'))
-		$input = iconv('UTF-8',$config->charset,$input);
-
-    $db = uddeIMgetDatabase();
-	$sql="SELECT count(a.id) FROM `#__uddeim` AS a WHERE a.totrash=0 AND a.toread=0 AND a.toid=".(int)$myself;
-	$db->setQuery($sql);
-	$result=(int)$db->loadResult();
-	echo $result;
-}
-
 
 function uddeIMreportSpam($myself, $item_id, $messageid, $recip, $ret, $limit, $limitstart, $config) {
 	$db = uddeIMgetDatabase();

@@ -713,6 +713,13 @@ function uddeIMgetInboxCount($myself, $filter_user=0, $filter_unread=0, $filter_
 	return $total;
 }
 
+function uddeIMgetUnreadMessageCount($myself): int {
+	$database = uddeIMgetDatabase();
+	$sql = "SELECT COUNT(id) FROM `#__uddeim` WHERE totrash=0 AND toread=0 AND toid=".(int)$myself;
+	$database->setQuery($sql);
+	return (int)$database->loadResult();
+}
+
 function uddeIMgetInboxArchiveCount($myself) {
 	$database = uddeIMgetDatabase();
 //	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0";

@@ -18,6 +18,16 @@ class Dispatcher extends ComponentDispatcher
 {
     public function dispatch()
     {
+        // Keep the legacy page rendering for requests that ask for HTML.
+        if ($this->input->getRaw('task') === 'ajaxGetNewMessages'
+            && ($this->input->getBool('no_html') || $this->input->getString('format', 'html') === 'raw')
+        ) {
+            $this->input->set('controller', 'display');
+            parent::dispatch();
+
+            return;
+        }
+
         if (in_array($this->input->getCmd('task', ''), ['captcha.image', 'rss'], true)) {
             parent::dispatch();
 
