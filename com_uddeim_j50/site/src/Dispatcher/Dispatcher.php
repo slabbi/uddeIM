@@ -20,12 +20,15 @@ class Dispatcher extends ComponentDispatcher
     {
         // Guests may be routed to the public frontend by the legacy entry point.
         $authenticated = (int) ($this->app->getIdentity()->id ?? 0) !== 0;
-        $preferencesTask = $this->input->getString('task', '');
-        if ($authenticated && is_string($preferencesTask)) {
-            $preferencesTask = trim($preferencesTask);
+        $mailboxAction = $this->input->getString('task', '');
+        if ($authenticated && is_string($mailboxAction)) {
+            $mailboxAction = trim($mailboxAction);
 
-            if (in_array($preferencesTask, ['saveemn', 'saveresponderemn', 'saveforwardemn', 'saveuseremn'], true)) {
-                $this->input->set('task', $preferencesTask);
+            if (in_array($mailboxAction, [
+                'saveemn', 'saveresponderemn', 'saveforwardemn', 'saveuseremn',
+                'blockuser', 'unblockuser',
+            ], true)) {
+                $this->input->set('task', $mailboxAction);
                 $this->input->set('controller', 'display');
                 parent::dispatch();
 
