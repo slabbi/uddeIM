@@ -22,9 +22,6 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Input\Input;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\HTML\HTMLHelper;
-use Joomla\CMS\Session\Session;
-use Joomla\CMS\Language\Text;
-use Joomla\CMS\Router\Route;
 
 $uddeim_isadmin = 0;
 require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
@@ -108,17 +105,7 @@ if ($accessError !== null) {
 	return;
 }
 
-// first check config for overwrite itemid
-if ($config->overwriteitemid && (int)$config->useitemid) {
-	$Itemid = (int)$config->useitemid;
-} else {   // if no Itemid is passed on, try to find one somewhere
-    $Itemid = uddeIMinputString($input, 'Itemid');
-}
-if (!$Itemid || !isset($Itemid) || empty( $Itemid )) {
-	$Itemid = uddeIMgetItemid($config);
-}
-
-$item_id	= (int) $Itemid;
+$item_id = uddeIMresolveMailboxItemid($input, $config);
 
 $view		= uddeIMinputString($input, 'view', '');
 $id			= uddeIMinputString($input, 'id', 0);
@@ -139,9 +126,8 @@ if( $config->enablepostbox )
 		$task="postbox";
 
 // Tasks that change data need Joomla's form token (form field or link)
-if (in_array($task, uddeIMtokenTasks(), true) && !Session::checkToken('post') && !Session::checkToken('get')) {
-	Factory::getApplication()->enqueueMessage(Text::_('JINVALID_TOKEN'), 'warning');
-	Factory::getApplication()->redirect(Route::_("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, false));
+if (in_array($task, uddeIMtokenTasks(), true)) {
+	uddeIMrequireFormToken($item_id);
 }
 
 $messageid	= (int) $input->getInt('messageid');
@@ -167,16 +153,6 @@ if ($config->addccline)
 else
 	$addccinfo		= 0;
 $forceembedded	= (int) $input->post->getInt('forceembedded', 0);
-
-$emailradio		= (int) $input->post->getInt('emailradio', 0);
-$emailreplycheck= (int) $input->post->getInt('emailreplycheck', 0);
-$popupcheck		= (int) $input->post->getInt('popupcheck', 0);
-$publiccheck	= (int) $input->post->getInt('publiccheck', 0);
-
-$autorespondercheck = uddeIMinputString($input->post, 'autorespondercheck', 0);
-$autorespondertext  = strip_tags(uddeIMinputString($input->post, 'autorespondertext', ''));
-$autoforwardcheck   = (int) $input->post->getInt('autoforwardcheck', 0);
-$autoforwardid      = (int) $input->post->getInt('autoforwardid', 0);
 
 $arcmes		    = uddeIMinputString($input->post, 'arcmes');
 $backto			= uddeIMgetPostedReturnUrl();
@@ -669,22 +645,6 @@ switch ($task) {
 	case "help":
 		uddeIMemit("onHelp", Array( "userid" => $userid ) );
 		uddeIMshowHelp($userid, $item_id, $versionstring, $config);
-		break;
-
-	case "saveemn":
-		uddeIMsaveEMN($userid, $item_id, $emailradio, $emailreplycheck, $config);
-		break;
-
-	case "saveresponderemn":
-		uddeIMsaveAutoresponderEMN($userid, $item_id, $autorespondertext, $autorespondercheck, $config);
-		break;
-
-	case "saveforwardemn":
-		uddeIMsaveAutoforwardEMN($userid, $item_id, $autoforwardid, $autoforwardcheck, $config);
-		break;
-
-	case "saveuseremn":
-		uddeIMsaveUserEMN($userid, $item_id, $popupcheck, $publiccheck, $config);
 		break;
 
 	// 2007-11-21 zenny: added this to route onto autocomplete ajax return
@@ -2327,68 +2287,6 @@ function uddeIMshowSettings($myself, $item_id, $config) {
 			echo "<div id='uddeim-toplines'>".$emptysettings."</div>";
 	}
 	echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'settings', 'none', $config)."</div>\n";
-}
-
-function uddeIMsaveEMN($myself, $item_id, $emailradio, $emailreplycheck, $config) {
-	if ($emailradio==0 || $emailradio==1 || $emailradio==2) {
-		$emn_setstatus=$emailradio;
-		if ($emailradio==1 && $emailreplycheck) {
-			$emn_setstatus=10;
-		}
-		if ($emailradio==2 && $emailreplycheck) {
-			$emn_setstatus=20;
-		}
-		if (!uddeIMexistsEMN($myself))
-			uddeIMinsertEMNdefaults($myself, $config);
-		uddeIMupdateEMNstatus($myself, $emn_setstatus);
-	}
-	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
-}
-
-function uddeIMsaveAutoresponderEMN($myself, $item_id, $autorespondertext, $autorespondercheck, $config) {
-	// $autorespondercheck contains "on"
-	$valueautoresponder = 0;
-	if ($autorespondercheck)
-		$valueautoresponder=1;
-	if ($config->maxlength>0)		// because if 0 do not use any maxlength
-		$autorespondertext = uddeIM_utf8_substr($config->languagecharset, $autorespondertext, 0, $config->maxlength);
-	if (!uddeIMexistsEMN($myself))
-		uddeIMinsertEMNdefaults($myself, $config);
-	uddeIMupdateEMNautoresponder($myself, $valueautoresponder);
-	if ($valueautoresponder)
-		uddeIMupdateEMNautorespondertext($myself, $autorespondertext);
-	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
-}
-
-function uddeIMsaveAutoforwardEMN($myself, $item_id, $autoforwardid, $autoforwardcheck, $config) {
-	// $autorespondercheck contains "on"
-	$valueautoforward = 0;
-	if ($autoforwardcheck)
-		$valueautoforward=1;
-	if (!uddeIMexistsEMN($myself))
-		uddeIMinsertEMNdefaults($myself, $config);
-
-	uddeIMupdateEMNautoforward($myself, $valueautoforward);
-	if ($valueautoforward)
-		uddeIMupdateEMNautoforwardid($myself, $autoforwardid);
-	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
-}
-
-function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $config) {
-	// $popupcheck and $publiccheck contain "on"
-	$valuepopup = 0;
-	if ($popupcheck)
-		$valuepopup=1;
-	$valuepublic = 0;
-	if ($publiccheck)
-		$valuepublic=1;
-
-	if (!uddeIMexistsEMN($myself))
-		uddeIMinsertEMNdefaults($myself, $config);
-	uddeIMupdateEMNpopup($myself, $valuepopup);
-	uddeIMupdateEMNpublic($myself, $valuepublic);
-
-	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
 }
 
 // *****************************************************************************************

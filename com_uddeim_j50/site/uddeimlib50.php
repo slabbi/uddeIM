@@ -115,6 +115,22 @@ function uddeIMtokenTasks() {
     );
 }
 
+function uddeIMrequireFormToken(int $itemId): void {
+    if (!Session::checkToken('post') && !Session::checkToken('get')) {
+        $app = Factory::getApplication();
+        $app->enqueueMessage(Text::_('JINVALID_TOKEN'), 'warning');
+        $app->redirect(Route::_('index.php?option=com_uddeim&task=inbox&Itemid=' . $itemId, false));
+    }
+}
+
+function uddeIMresolveMailboxItemid(\Joomla\Input\Input $input, $config): int {
+    if ($config->overwriteitemid && (int) $config->useitemid) {
+        return (int) $config->useitemid;
+    }
+
+    return (int) (uddeIMinputString($input, 'Itemid') ?: uddeIMgetItemid($config));
+}
+
 function uddeIMsefRelToAbs($value) {
     // Replace all &amp; with & as the router doesn't understand &amp;
     $url = str_replace('&amp;', '&', $value);

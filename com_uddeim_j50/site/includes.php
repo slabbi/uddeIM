@@ -49,6 +49,68 @@ function uddeIMcheckMailboxAccess($userid, $config): ?string {
 	return null;
 }
 
+function uddeIMsaveEMN($myself, $item_id, $emailradio, $emailreplycheck, $config) {
+	if ($emailradio==0 || $emailradio==1 || $emailradio==2) {
+		$emn_setstatus=$emailradio;
+		if ($emailradio==1 && $emailreplycheck) {
+			$emn_setstatus=10;
+		}
+		if ($emailradio==2 && $emailreplycheck) {
+			$emn_setstatus=20;
+		}
+		if (!uddeIMexistsEMN($myself))
+			uddeIMinsertEMNdefaults($myself, $config);
+		uddeIMupdateEMNstatus($myself, $emn_setstatus);
+	}
+	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
+}
+
+function uddeIMsaveAutoresponderEMN($myself, $item_id, $autorespondertext, $autorespondercheck, $config) {
+	// $autorespondercheck contains "on"
+	$valueautoresponder = 0;
+	if ($autorespondercheck)
+		$valueautoresponder=1;
+	if ($config->maxlength>0)		// because if 0 do not use any maxlength
+		$autorespondertext = uddeIM_utf8_substr($config->languagecharset, $autorespondertext, 0, $config->maxlength);
+	if (!uddeIMexistsEMN($myself))
+		uddeIMinsertEMNdefaults($myself, $config);
+	uddeIMupdateEMNautoresponder($myself, $valueautoresponder);
+	if ($valueautoresponder)
+		uddeIMupdateEMNautorespondertext($myself, $autorespondertext);
+	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
+}
+
+function uddeIMsaveAutoforwardEMN($myself, $item_id, $autoforwardid, $autoforwardcheck, $config) {
+	// $autorespondercheck contains "on"
+	$valueautoforward = 0;
+	if ($autoforwardcheck)
+		$valueautoforward=1;
+	if (!uddeIMexistsEMN($myself))
+		uddeIMinsertEMNdefaults($myself, $config);
+
+	uddeIMupdateEMNautoforward($myself, $valueautoforward);
+	if ($valueautoforward)
+		uddeIMupdateEMNautoforwardid($myself, $autoforwardid);
+	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
+}
+
+function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $config) {
+	// $popupcheck and $publiccheck contain "on"
+	$valuepopup = 0;
+	if ($popupcheck)
+		$valuepopup=1;
+	$valuepublic = 0;
+	if ($publiccheck)
+		$valuepublic=1;
+
+	if (!uddeIMexistsEMN($myself))
+		uddeIMinsertEMNdefaults($myself, $config);
+	uddeIMupdateEMNpopup($myself, $valuepopup);
+	uddeIMupdateEMNpublic($myself, $valuepublic);
+
+	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
+}
+
 function uddeIMcheckCAPTCHA($my_gid, $config) {
 	// CAPTCHA (first check for all other errors and then the CAPTCHA)
 	if ( $config->usecaptcha>=4 ||													// all users (incl. admins)

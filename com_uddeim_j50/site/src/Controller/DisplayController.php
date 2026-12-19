@@ -80,6 +80,60 @@ class DisplayController extends BaseController
         }
     }
 
+    public function saveemn(): void
+    {
+        $this->saveUserPreferences('saveemn');
+    }
+
+    public function saveresponderemn(): void
+    {
+        $this->saveUserPreferences('saveresponderemn');
+    }
+
+    public function saveforwardemn(): void
+    {
+        $this->saveUserPreferences('saveforwardemn');
+    }
+
+    public function saveuseremn(): void
+    {
+        $this->saveUserPreferences('saveuseremn');
+    }
+
+    private function saveUserPreferences(string $task): void
+    {
+        $context = $this->loadLegacyContext();
+        $config = $context['config'];
+        $userId = $context['userid'];
+        $accessError = \uddeIMcheckMailboxAccess($userId, $config);
+
+        if ($accessError !== null) {
+            echo $accessError;
+
+            return;
+        }
+
+        $itemId = \uddeIMresolveMailboxItemid($this->input, $config);
+        \uddeIMrequireFormToken($itemId);
+        $post = $this->input->post;
+
+        match ($task) {
+            'saveemn' => \uddeIMsaveEMN(
+                $userId, $itemId, $post->getInt('emailradio', 0), $post->getInt('emailreplycheck', 0), $config
+            ),
+            'saveresponderemn' => \uddeIMsaveAutoresponderEMN(
+                $userId, $itemId, strip_tags(\uddeIMinputString($post, 'autorespondertext', '')),
+                \uddeIMinputString($post, 'autorespondercheck', 0), $config
+            ),
+            'saveforwardemn' => \uddeIMsaveAutoforwardEMN(
+                $userId, $itemId, $post->getInt('autoforwardid', 0), $post->getInt('autoforwardcheck', 0), $config
+            ),
+            'saveuseremn' => \uddeIMsaveUserEMN(
+                $userId, $itemId, $post->getInt('popupcheck', 0), $post->getInt('publiccheck', 0), $config
+            ),
+        };
+    }
+
     private function loadLegacyContext(): array
     {
         global $versionstring;

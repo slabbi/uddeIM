@@ -18,10 +18,23 @@ class Dispatcher extends ComponentDispatcher
 {
     public function dispatch()
     {
-        $task = $this->input->getRaw('task');
         // Guests may be routed to the public frontend by the legacy entry point.
-        $attachmentDownload = in_array($task, ['downloadInbox', 'downloadOutbox'], true)
-            && (int) ($this->app->getIdentity()->id ?? 0) !== 0;
+        $authenticated = (int) ($this->app->getIdentity()->id ?? 0) !== 0;
+        $preferencesTask = $this->input->getString('task', '');
+        if ($authenticated && is_string($preferencesTask)) {
+            $preferencesTask = trim($preferencesTask);
+
+            if (in_array($preferencesTask, ['saveemn', 'saveresponderemn', 'saveforwardemn', 'saveuseremn'], true)) {
+                $this->input->set('task', $preferencesTask);
+                $this->input->set('controller', 'display');
+                parent::dispatch();
+
+                return;
+            }
+        }
+
+        $task = $this->input->getRaw('task');
+        $attachmentDownload = $authenticated && in_array($task, ['downloadInbox', 'downloadOutbox'], true);
 
         // Keep the legacy page rendering for requests that ask for HTML.
         if (($task === 'ajaxGetNewMessages' || $attachmentDownload)
