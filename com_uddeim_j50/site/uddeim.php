@@ -616,14 +616,6 @@ switch ($task) {
 		uddeIMmarkUnflagged($userid, $messageid, $limit, $limitstart, $item_id, $recip, $ret, $config);
 		break;
 
-	case "blockuser":
-		uddeIMblockUserUdde($userid, $item_id, $recip, $ret, $config);
-		break;
-
-	case "unblockuser":
-		uddeIMunblockUserUdde($userid, $item_id, $recip, $ret, $config);
-		break;
-
 	case "reportspam":
 		uddeIMreportSpam($userid, $item_id, $messageid, $recip, $ret, $limit, $limitstart, $config);
 		break;

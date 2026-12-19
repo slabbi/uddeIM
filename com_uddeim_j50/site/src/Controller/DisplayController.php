@@ -82,25 +82,35 @@ class DisplayController extends BaseController
 
     public function saveemn(): void
     {
-        $this->saveUserPreferences('saveemn');
+        $this->runMailboxAction('saveemn');
     }
 
     public function saveresponderemn(): void
     {
-        $this->saveUserPreferences('saveresponderemn');
+        $this->runMailboxAction('saveresponderemn');
     }
 
     public function saveforwardemn(): void
     {
-        $this->saveUserPreferences('saveforwardemn');
+        $this->runMailboxAction('saveforwardemn');
     }
 
     public function saveuseremn(): void
     {
-        $this->saveUserPreferences('saveuseremn');
+        $this->runMailboxAction('saveuseremn');
     }
 
-    private function saveUserPreferences(string $task): void
+    public function blockuser(): void
+    {
+        $this->runMailboxAction('blockuser');
+    }
+
+    public function unblockuser(): void
+    {
+        $this->runMailboxAction('unblockuser');
+    }
+
+    private function runMailboxAction(string $task): void
     {
         $context = $this->loadLegacyContext();
         $config = $context['config'];
@@ -130,6 +140,12 @@ class DisplayController extends BaseController
             ),
             'saveuseremn' => \uddeIMsaveUserEMN(
                 $userId, $itemId, $post->getInt('popupcheck', 0), $post->getInt('publiccheck', 0), $config
+            ),
+            'blockuser' => \uddeIMblockUserUdde(
+                $userId, $itemId, $this->input->getInt('recip'), \uddeIMinputString($this->input, 'ret'), $config
+            ),
+            'unblockuser' => \uddeIMunblockUserUdde(
+                $userId, $itemId, $this->input->getInt('recip'), \uddeIMinputString($this->input, 'ret'), $config
             ),
         };
     }
