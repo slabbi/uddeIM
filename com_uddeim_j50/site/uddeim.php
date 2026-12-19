@@ -167,31 +167,14 @@ $sysgm_really	= uddeIMinputString($input->post, 'sysgm_really');
 
 $fileid			= (int) $input->getInt('fileid');
 
-$filter_user = 0;
-$filter_unread = 0;
-$filter_flagged = 0;
-if ($config->enablefilter) {
-	$filter_user = (int) $input->getInt('filter_user');
-	$filter_check_unread = uddeIMinputString($input, 'filter_unread');
-	if ($filter_check_unread)
-		$filter_unread = 1;
-	$filter_check_flagged = uddeIMinputString($input, 'filter_flagged');
-	if ($filter_check_flagged)
-		$filter_flagged = 1;
-}
-$sort_mode = 0;
-if ($config->enablesort) {
-	$sort_mode = (int) $input->getInt('sort_mode', 0);
-}
-
-// Preserve the active list state when returning from message deletion actions.
-$listQuery = http_build_query(array_filter(array(
+$listState = uddeIMgetMailboxListState($input, $config);
+[
     'filter_user' => $filter_user,
     'filter_unread' => $filter_unread,
     'filter_flagged' => $filter_flagged,
-    'sort_mode' => $sort_mode
-)), '', '&');
-$listQuery = $listQuery !== '' ? '&'.$listQuery : '';
+    'sort_mode' => $sort_mode,
+] = $listState;
+$listQuery = uddeIMmailboxListQuery($listState);
 
 // load template css file
 if(!$config->templatedir) {
@@ -530,16 +513,6 @@ switch ($task) {
 		require_once($pathtouser.'/archive.php');
 		uddeIMemit("onArchive", Array( "userid" => $userid ) );
 		uddeIMarchive($userid, $item_id, $limit, $limitstart, $cryptpass, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
-		break;
-
-	case "archivemessage":
-		require_once($pathtouser.'/archive.php');
-		uddeIMarchiveMessage ($userid, $item_id, $messageid, $cryptpass, $config);
-		break;
-
-	case "unarchive":
-		require_once($pathtouser.'/archive.php');
-		uddeIMunarchiveMessage($userid, $messageid, $limit, $limitstart, $item_id, $config, $listQuery);
 		break;
 
 	case "archivedownload":

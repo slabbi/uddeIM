@@ -115,6 +115,16 @@ class DisplayController extends BaseController
         $this->runMailboxAction('restore');
     }
 
+    public function archivemessage(): void
+    {
+        $this->runMailboxAction('archivemessage');
+    }
+
+    public function unarchive(): void
+    {
+        $this->runMailboxAction('unarchive');
+    }
+
     private function runMailboxAction(string $task): void
     {
         $context = $this->loadLegacyContext();
@@ -153,6 +163,8 @@ class DisplayController extends BaseController
                 $userId, $itemId, $this->input->getInt('recip'), \uddeIMinputString($this->input, 'ret'), $config
             ),
             'restore' => $this->restoreTrashedMessage($userId, $itemId, $config),
+            'archivemessage' => $this->updateMessageArchive($userId, $itemId, $config, true),
+            'unarchive' => $this->updateMessageArchive($userId, $itemId, $config, false),
         };
     }
 
@@ -162,6 +174,23 @@ class DisplayController extends BaseController
 
         [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
         \uddeIMrestoreMessage($userId, $this->input->getInt('messageid'), $limit, $limitStart, $itemId, $config);
+    }
+
+    private function updateMessageArchive(int $userId, int $itemId, $config, bool $archive): void
+    {
+        require_once \uddeIMgetPath('user') . '/archive.php';
+
+        $messageId = $this->input->getInt('messageid');
+        if ($archive) {
+            $passphrase = \uddeIMinputString($this->input->post, 'cryptpass');
+            \uddeIMarchiveMessage($userId, $itemId, $messageId, $passphrase, $config);
+
+            return;
+        }
+
+        [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+        $listQuery = \uddeIMmailboxListQuery(\uddeIMgetMailboxListState($this->input, $config));
+        \uddeIMunarchiveMessage($userId, $messageId, $limit, $limitStart, $itemId, $config, $listQuery);
     }
 
     private function loadLegacyContext(): array
