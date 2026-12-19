@@ -1725,7 +1725,7 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 		// CAPTCHA
 		if ($config->captchatype==0) {			
 			$errorstyle= $dwf_errorcode==7 ? 'style="border: 2px solid red;height:30px;" ' : 'style="height:30px;"';  //background-color: #ff0000;
-			$captchaUrl = json_encode(Uri::root(true) . '/components/com_uddeim/captcha.php', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+			$captchaUrl = json_encode(Uri::root(true) . '/index.php?option=com_uddeim&task=captcha.image&format=raw', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 			
 			echo "<div class='uddeim-captcha'>";
 			echo "<label for='security_code'>"._UDDEIM_SECURITYCODE." </label>&nbsp;

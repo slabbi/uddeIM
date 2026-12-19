@@ -836,7 +836,7 @@ function uddeIMdrawPublicWriteform($item_id, $backto, $fromname, $fromemail, $re
 		if ($config->captchatype==0) {
 		// CAPTCHA
 			$errorstyle= $dwf_errorcode==7 ? 'style="height:30px;border: 2px solid red;" ' : 'style="height:30px;"';  //background-color: #ff0000		
-			$captchaUrl = json_encode(Uri::root(true) . '/components/com_uddeim/captcha.php', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+			$captchaUrl = json_encode(Uri::root(true) . '/index.php?option=com_uddeim&task=captcha.image&format=raw', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 			echo "<div class='uddeim-captcha'>";
 			echo "<label for='security_code'>Security Code: </label>&nbsp;<input id='security_code' name='security_code' type='text' ".$errorstyle." />&nbsp;";
             	// CAPTCHA IMG
