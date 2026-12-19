@@ -18,7 +18,7 @@ use Joomla\CMS\Language\Text;
 					<strong>version 5</strong> (Joomla 5): 2024 by joomod.de
 				</p>
 				<p><?php echo Text::_('COM_UDDEIM_ABOUT_BASED_ON'); ?></p>
-				<p><?php echo _UDDEADM_TRANSLATORS_CREDITS; ?></p>
+				<p><?php echo Text::_('COM_UDDEIM_ABOUT_TRANSLATORS_CREDITS'); ?></p>
 			</div>
 		</div>
 		<div class="card mb-3">
@@ -55,8 +55,8 @@ use Joomla\CMS\Language\Text;
 					<dd class="col-sm-7"><?php echo $this->escape($this->version); ?></dd>
 					<dt class="col-sm-5"><?php echo Text::_('COM_UDDEIM_ABOUT_CONFIG_VERSION'); ?></dt>
 					<dd class="col-sm-7"><?php echo $this->escape($this->configversion); ?></dd>
-					<dt class="col-sm-5"><?php echo Text::_('COM_UDDEIM_ABOUT_LANGUAGE_FILE'); ?></dt>
-					<dd class="col-sm-7"><?php echo $this->escape($this->usedlanguage); ?></dd>
+					<dt class="col-sm-5"><?php echo Text::_('COM_UDDEIM_ABOUT_ADMIN_LANGUAGE'); ?></dt>
+					<dd class="col-sm-7"><?php echo $this->escape($this->administratorLanguage); ?></dd>
 					<dt class="col-sm-5"><?php echo Text::_('COM_UDDEIM_ABOUT_JOOMLA_VERSION'); ?></dt>
 					<dd class="col-sm-7"><?php echo $this->escape($this->joomlaversion); ?></dd>
 					<dt class="col-sm-5"><?php echo Text::_('COM_UDDEIM_ABOUT_PHP_VERSION'); ?></dt>
