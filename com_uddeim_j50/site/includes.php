@@ -23,6 +23,22 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Utilities\IpHelper;
 
+function uddeIMcheckMailboxAccess($userid, $config): ?string {
+	if (!$userid)
+		return _UDDEIM_NOTLOGGEDIN;
+
+	if (uddeIMisReggedOnly($config->usergid) && uddeIMisBanned($userid, $config))
+		return _UDDEIM_YOUAREBANNED;
+
+	if (!uddeIMexistsEMN((int)$userid))
+		uddeIMinsertEMNdefaults((int)$userid, $config);
+
+	if (uddeIMgetEMNlocked($userid))
+		return _UDDEIM_ACCOUNTLOCKED;
+
+	return null;
+}
+
 function uddeIMcheckCAPTCHA($my_gid, $config) {
 	// CAPTCHA (first check for all other errors and then the CAPTCHA)
 	if ( $config->usecaptcha>=4 ||													// all users (incl. admins)

@@ -11,7 +11,7 @@ class DisplayController extends BaseController
 {
     public function rss(): void
     {
-        $context = $this->loadLegacyRssContext();
+        $context = $this->loadLegacyContext();
         $plugin = \uddeIMcheckPlugin('rss');
 
         if ($plugin && $context['config']->enablerss) {
@@ -37,7 +37,15 @@ class DisplayController extends BaseController
         require $legacyEntry;
     }
 
-    private function loadLegacyRssContext(): array
+    public function ajaxGetNewMessages(): void
+    {
+        $context = $this->loadLegacyContext();
+        $accessError = \uddeIMcheckMailboxAccess($context['userid'], $context['config']);
+
+        echo $accessError ?? \uddeIMgetUnreadMessageCount($context['userid']);
+    }
+
+    private function loadLegacyContext(): array
     {
         global $versionstring;
 
