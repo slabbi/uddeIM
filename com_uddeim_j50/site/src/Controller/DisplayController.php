@@ -175,6 +175,16 @@ class DisplayController extends BaseController
         $this->runMailboxAction('muldeletealluser');
     }
 
+    public function deletelists(): void
+    {
+        $this->runMailboxAction('deletelists');
+    }
+
+    public function deletelistsmultiple(): void
+    {
+        $this->runMailboxAction('deletelistsmultiple');
+    }
+
     private function runMailboxAction(string $task): void
     {
         $context = $this->loadLegacyContext();
@@ -220,6 +230,8 @@ class DisplayController extends BaseController
             'muldelete', 'outboxmuldelete', 'archivetrash' => $this->trashSelectedMessages($userId, $itemId, $config, $task),
             'postboxdeleteinbox', 'postboxdeleteoutbox', 'mulpostboxdelete',
             'deletealluser', 'muldeletealluser' => $this->trashPostboxMessages($userId, $itemId, $config, $task),
+            'deletelists' => $this->deleteUserLists($userId, $itemId, $config, false),
+            'deletelistsmultiple' => $this->deleteUserLists($userId, $itemId, $config, true),
         };
     }
 
@@ -308,6 +320,21 @@ class DisplayController extends BaseController
                 $userId, \uddeIMinputString($this->input->post, 'arcmes'), $limit, $limitStart, $itemId, $config
             ),
         };
+    }
+
+    private function deleteUserLists(int $userId, int $itemId, $config, bool $multiple): void
+    {
+        require_once \uddeIMgetPath('user') . '/userlists.php';
+
+        [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+        if ($multiple) {
+            $selection = \uddeIMinputString($this->input->post, 'arcmes');
+            \uddeIMdeleteListsMultiple($userId, $itemId, $selection, $limit, $limitStart, $config);
+
+            return;
+        }
+
+        \uddeIMdeleteLists($userId, $itemId, $this->input->getInt('listid', 0), $limit, $limitStart, $config);
     }
 
     private function loadLegacyContext(): array
