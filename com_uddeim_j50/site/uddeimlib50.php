@@ -138,6 +138,21 @@ function uddeIMgetMailboxPageLimits(\Joomla\Input\Input $input, $config): array 
     return [$limit, $limitStart];
 }
 
+function uddeIMgetMailboxListState(\Joomla\Input\Input $input, $config): array {
+    return [
+        'filter_user' => $config->enablefilter ? (int) $input->getInt('filter_user') : 0,
+        'filter_unread' => (int) ($config->enablefilter && uddeIMinputString($input, 'filter_unread')),
+        'filter_flagged' => (int) ($config->enablefilter && uddeIMinputString($input, 'filter_flagged')),
+        'sort_mode' => $config->enablesort ? (int) $input->getInt('sort_mode', 0) : 0,
+    ];
+}
+
+function uddeIMmailboxListQuery(array $listState): string {
+    $query = http_build_query(array_filter($listState), '', '&');
+
+    return $query !== '' ? '&' . $query : '';
+}
+
 function uddeIMsefRelToAbs($value) {
     // Replace all &amp; with & as the router doesn't understand &amp;
     $url = str_replace('&amp;', '&', $value);
