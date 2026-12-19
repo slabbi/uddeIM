@@ -110,6 +110,11 @@ class DisplayController extends BaseController
         $this->runMailboxAction('unblockuser');
     }
 
+    public function restore(): void
+    {
+        $this->runMailboxAction('restore');
+    }
+
     private function runMailboxAction(string $task): void
     {
         $context = $this->loadLegacyContext();
@@ -147,7 +152,16 @@ class DisplayController extends BaseController
             'unblockuser' => \uddeIMunblockUserUdde(
                 $userId, $itemId, $this->input->getInt('recip'), \uddeIMinputString($this->input, 'ret'), $config
             ),
+            'restore' => $this->restoreTrashedMessage($userId, $itemId, $config),
         };
+    }
+
+    private function restoreTrashedMessage(int $userId, int $itemId, $config): void
+    {
+        require_once \uddeIMgetPath('user') . '/trashcan.php';
+
+        [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+        \uddeIMrestoreMessage($userId, $this->input->getInt('messageid'), $limit, $limitStart, $itemId, $config);
     }
 
     private function loadLegacyContext(): array

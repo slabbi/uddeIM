@@ -157,11 +157,7 @@ $forceembedded	= (int) $input->post->getInt('forceembedded', 0);
 $arcmes		    = uddeIMinputString($input->post, 'arcmes');
 $backto			= uddeIMgetPostedReturnUrl();
 
-$limitstart		= (int) $input->getInt('limitstart', 0) ?:
-                  (int) $input->getInt('start', 0);
-$limit			= (int) $input->getInt('limit');
-if(!$limit) { $limit=$config->perpage; }
-if(!$limit) { $limit=10; }
+[$limit, $limitstart] = uddeIMgetMailboxPageLimits($input, $config);
 
 $sysgm_sys	    = uddeIMinputString($input->post, 'sysgm_sys');
 $sysgm_nonotify = uddeIMinputString($input->post, 'sysgm_nonotify');
@@ -526,11 +522,6 @@ switch ($task) {
 		require_once($pathtouser.'/trashcan.php');
 		uddeIMemit("onTrashcan", Array( "userid" => $userid ) );
 		uddeIMshowTrashCan($userid, $item_id, $limit, $limitstart, $cryptpass, $config);
-		break;
-
-	case "restore":
-		require_once($pathtouser.'/trashcan.php');
-		uddeIMrestoreMessage($userid, $messageid, $limit, $limitstart, $item_id, $config);
 		break;
 
 // --------------------------------------------------
