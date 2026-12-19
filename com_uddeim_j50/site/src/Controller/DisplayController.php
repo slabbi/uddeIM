@@ -190,17 +190,22 @@ class DisplayController extends BaseController
         $this->runMailboxAction('savelists');
     }
 
+    public function showlists(): void
+    {
+        $this->renderUserLists(null);
+    }
+
     public function createlists(): void
     {
-        $this->renderUserListForm(0);
+        $this->renderUserLists(0);
     }
 
     public function editlists(): void
     {
-        $this->renderUserListForm($this->input->getInt('listid', 0));
+        $this->renderUserLists($this->input->getInt('listid', 0));
     }
 
-    private function renderUserListForm(int $listId): void
+    private function renderUserLists(?int $listId): void
     {
         $context = $this->loadLegacyContext();
         $config = $context['config'];
@@ -213,7 +218,7 @@ class DisplayController extends BaseController
             return;
         }
 
-        // Match the legacy menu and template setup for the list form.
+        // Match the legacy menu and template setup for the list pages.
         if (!\uddeIMloadPostbox($config)) {
             $config->enablepostbox = 0;
         }
@@ -228,7 +233,11 @@ class DisplayController extends BaseController
         [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
         $versionstring = $context['versionstring'];
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
-        \uddeIMcreateLists($userId, $itemId, $listId, $limit, $limitStart, $config);
+        if ($listId === null) {
+            \uddeIMshowLists($userId, $itemId, $limit, $limitStart, $config);
+        } else {
+            \uddeIMcreateLists($userId, $itemId, $listId, $limit, $limitStart, $config);
+        }
         if ($renderedFrontend) {
             \uddeIMendFrontendOutput($versionstring);
         }

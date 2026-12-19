@@ -110,7 +110,6 @@ if (!$task && $view=="select") {
 		case 3: $task="trashcan";	break;
 		case 4: $task="archive";	break;
 		case 5: $task="settings";	break;
-		case 6: $task="showlists";	break;
 		case 7: $task="new";		break;
 		case 8: $task="postbox";	break;
 	}
@@ -259,10 +258,6 @@ switch ($task) {
 
 	// --------------------------------------------------
 
-	case "showlists":
-		require_once($pathtouser.'/userlists.php');
-		uddeIMshowLists($userid, $item_id, $limit, $limitstart, $config);
-		break;
 	case "deletelistsmultiple":
 		require_once($pathtouser.'/userlists.php');
 		uddeIMdeleteListsMultiple($userid, $item_id, $arcmes, $limit, $limitstart, $config);
