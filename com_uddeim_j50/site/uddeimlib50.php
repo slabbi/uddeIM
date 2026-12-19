@@ -131,6 +131,13 @@ function uddeIMresolveMailboxItemid(\Joomla\Input\Input $input, $config): int {
     return (int) (uddeIMinputString($input, 'Itemid') ?: uddeIMgetItemid($config));
 }
 
+function uddeIMgetMailboxPageLimits(\Joomla\Input\Input $input, $config): array {
+    $limit = $input->getInt('limit') ?: $config->perpage ?: 10;
+    $limitStart = $input->getInt('limitstart', 0) ?: $input->getInt('start', 0);
+
+    return [$limit, $limitStart];
+}
+
 function uddeIMsefRelToAbs($value) {
     // Replace all &amp; with & as the router doesn't understand &amp;
     $url = str_replace('&amp;', '&', $value);
