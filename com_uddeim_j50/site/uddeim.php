@@ -243,11 +243,6 @@ switch ($task) {
 			uddeIMdeletePostboxUser($userid, $recip, $limit, $limitstart, $item_id, $config);
 		break;
 
-	case "muldeletealluser":
-		if( $config->enablepostbox )
-			uddeIMdeletePostbox($userid, $arcmes, $limit, $limitstart, $item_id, $config);
-		break;
-
 // --------------------------------------------------
 
 	case "prune":

@@ -207,7 +207,7 @@ class DisplayController extends BaseController
 
     public function muldeletealluser(): void
     {
-        $this->runMailboxAction('muldeletealluser');
+        $this->renderMailboxPage('muldeletealluser');
     }
 
     public function deletelists(): void
@@ -369,6 +369,14 @@ class DisplayController extends BaseController
                 [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
                 \uddeIMdeleteMessagePostboxMultiple(
                     $userId, $this->input->getInt('recip'), \uddeIMinputString($this->input->post, 'arcmes'),
+                    $limit, $limitStart, $itemId, $config
+                );
+            }
+        } elseif ($task === 'muldeletealluser') {
+            if ($config->enablepostbox) {
+                [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+                \uddeIMdeletePostbox(
+                    $userId, \uddeIMinputString($this->input->post, 'arcmes'),
                     $limit, $limitStart, $itemId, $config
                 );
             }
@@ -591,7 +599,7 @@ class DisplayController extends BaseController
             'delete' => $this->trashMessageCopy($userId, $itemId, $config, false),
             'deletefromoutbox' => $this->trashMessageCopy($userId, $itemId, $config, true),
             'postboxdeleteinbox', 'postboxdeleteoutbox',
-            'deletealluser', 'muldeletealluser' => $this->trashPostboxMessages($userId, $itemId, $config, $task),
+            'deletealluser' => $this->trashPostboxMessages($userId, $itemId, $config, $task),
             'deletelists' => $this->deleteUserLists($userId, $itemId, $config, false),
             'deletelistsmultiple' => $this->deleteUserLists($userId, $itemId, $config, true),
             'savelists' => $this->saveUserList($userId, $itemId, $config, $context['versionstring']),
@@ -712,9 +720,6 @@ class DisplayController extends BaseController
                 $task === 'postboxdeleteinbox' ? 'inbox' : 'outbox', $limit, $limitStart, $itemId, $config
             ),
             'deletealluser' => \uddeIMdeletePostboxUser($userId, $recipient, $limit, $limitStart, $itemId, $config),
-            'muldeletealluser' => \uddeIMdeletePostbox(
-                $userId, \uddeIMinputString($this->input->post, 'arcmes'), $limit, $limitStart, $itemId, $config
-            ),
         };
     }
 
