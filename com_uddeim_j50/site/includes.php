@@ -467,6 +467,142 @@ function uddeIMmarkFlagged($myself, $messageid, $limit, $limitstart, $item_id, $
 	uddeJSEFredirect($redirecturl);
 }
 
+function uddeIMreportSpam($myself, $item_id, $messageid, $recip, $ret, $limit, $limitstart, $config) {
+	$db = uddeIMgetDatabase();
+
+	// read message $messageid
+	$displaymessages = uddeIMselectInboxMessage($myself, $messageid, $config);
+	if (count($displaymessages)<1) {
+		echo _UDDEIM_MESSAGENOACCESS;
+		return;
+	}
+	if (!uddeIMgetSpamStatus($messageid)) {
+
+		// and append to `#__uddeim_spam`
+		foreach($displaymessages as $displaymessage) {
+			if ($displaymessage->cryptmode==2 || $displaymessage->cryptmode==4)
+				$cm = "Cannot display - Message is encrypted.";
+			else
+				$cm = uddeIMgetMessage($displaymessage->message, "", $displaymessage->cryptmode, $displaymessage->crypthash, $config->cryptkey);
+			$dm = nl2br(htmlspecialchars(stripslashes($cm), ENT_QUOTES, $config->charset));
+			$dm = str_replace("&amp;#", "&#", $dm);
+			$dm = str_replace("&amp;&lt;/br&gt;", "</br>", $dm);
+
+			$dm = uddeIMencrypt($dm,"",CRYPT_MODE_STOREBASE64);
+
+			$sql  = "INSERT INTO `#__uddeim_spam` (mid, datum, reported, fromid, toid, message) VALUES (".
+					(int)$displaymessage->id.", ".
+					(int)$displaymessage->datum.", ".
+					(int)uddetime($config->timezone).", ".
+					(int)$displaymessage->fromid.", ".
+					(int)$displaymessage->toid.", ".
+					$db->Quote($dm).")";
+			$db->setQuery($sql);
+			if (!$db->execute())
+				die("SQL error when attempting to save a report" . $db->stderr(true));
+		}
+		uddeIMnotifySpam($myself, $item_id, $displaymessage->fromid, $displaymessage->toid, $config);
+	}
+
+	$addlink = "";
+	if ($recip)
+		$addlink = "&recip=".(int)$recip;
+
+	$task = "inbox";
+	if ($ret=="postboxuser")
+		$task = "postboxuser";
+
+	if(!$limit && !$limitstart) {
+		$redirecturl="index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id.$addlink;
+	} else {
+		$redirecturl="index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id.$addlink."&limit=".$limit."&limitstart=".$limitstart;
+	}
+	uddeJSEFredirect($redirecturl);
+}
+
+function uddeIMunreportSpam($myself, $item_id, $messageid, $recip, $ret, $limit, $limitstart, $config) {
+	uddeIMdeleteReport($myself, $messageid);
+
+	$addlink = "";
+	if ($recip)
+		$addlink = "&recip=".(int)$recip;
+
+	$task = "inbox";
+	if ($ret=="postboxuser")
+		$task = "postboxuser";
+
+	if(!$limit && !$limitstart) {
+		$redirecturl="index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id.$addlink;
+	} else {
+		$redirecturl="index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id."&limit=".$limit."&limitstart=".$limitstart.$addlink;
+	}
+	uddeJSEFredirect($redirecturl);
+}
+
+
+
+function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config) {
+	$db = uddeIMgetDatabase();
+	$mosConfig_sitename = uddeIMgetSitename();
+	$pathtosite  = uddeIMgetPath('live_site');
+
+	if(!$config->emailtrafficenabled) {
+		return;
+	}
+	if(!$config->allowemailnotify) {
+		return;
+	}
+
+	getAdditonalGroups($add_special, $add_admin, $config);
+	if (uddeIMcheckJversion()>=2) {		// J1.6
+		$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
+				INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
+				WHERE u.block=0 AND g.id IN (7,8".$add_admin.")";
+	} else {
+		$sql="SELECT id FROM `#__users` WHERE block=0 AND gid IN (24,25".$add_admin.")";
+	}
+	$db->setQuery($sql);
+	$receivers = $db->loadObjectList();
+	if (!count($receivers)) {
+		return;
+	}
+
+	foreach($receivers as $receiver) {
+		// the admin
+		$var_toid = $receiver->id;
+		$var_toname = uddeIMgetNameFromID($var_toid, $config);
+		$var_tomail = uddeIMgetEMailFromID($var_toid, $config);
+		if(!$var_tomail)
+			continue;
+		if (!$var_toname)
+			$var_toname = "Anonymous";
+
+		$sname = uddeIMgetNameFromID($fromid, $config);
+		$dname = uddeIMgetNameFromID($toid, $config);
+
+		$var_body = _UDDEIM_BODY_SPAMREPORT;
+		$var_body = str_replace("%livesite%", $pathtosite, $var_body);
+		$var_body = str_replace("%you%", $var_toname, $var_body);
+		$var_body = str_replace("%fromuser%", $sname, $var_body);
+		$var_body = str_replace("%touser%", $dname, $var_body);
+		$var_body = str_replace("%site%", $mosConfig_sitename, $var_body);
+
+		$subject = _UDDEIM_SUBJECT_SPAMREPORT;
+		$subject = str_replace("%livesite%", $pathtosite, $subject);
+		$subject = str_replace("%you%", $var_toname, $subject);
+		$var_body = str_replace("%fromuser%", $sname, $var_body);
+		$var_body = str_replace("%touser%", $dname, $var_body);
+		$subject = str_replace("%site%", $mosConfig_sitename, $subject);
+
+		$replyto = $var_tomail;
+		$replytoname = "";
+
+		if(uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config)) {
+			//
+		}
+	}
+}
+
 function uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, $error, $config, $rejectedRecipient = '') {
 	uddeIMprintMenu($myself, 'new', $item_id, $config);
 	echo "<div id='uddeim-m'>\n";

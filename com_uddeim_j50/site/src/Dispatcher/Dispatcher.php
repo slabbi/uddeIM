@@ -56,6 +56,7 @@ class Dispatcher extends ComponentDispatcher
                 'saveemn', 'saveresponderemn', 'saveforwardemn', 'saveuseremn',
                 'blockuser', 'unblockuser', 'restore', 'archivemessage', 'unarchive',
                 'markread', 'markunread', 'flag', 'unflag',
+                'reportspam', 'unreportspam',
                 'delete', 'deletefromoutbox',
                 'postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser', 'deletelists', 'savelists',
                 'createlists', 'editlists',

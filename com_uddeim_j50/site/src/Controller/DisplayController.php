@@ -130,6 +130,16 @@ class DisplayController extends BaseController
         $this->runMailboxAction('unflag');
     }
 
+    public function reportspam(): void
+    {
+        $this->runMailboxAction('reportspam');
+    }
+
+    public function unreportspam(): void
+    {
+        $this->runMailboxAction('unreportspam');
+    }
+
     public function restore(): void
     {
         $this->runMailboxAction('restore');
@@ -303,6 +313,9 @@ class DisplayController extends BaseController
             'markread', 'markunread', 'flag', 'unflag' => $this->updateMessageStatus(
                 $userId, $itemId, $config, $context['versionstring'], $task
             ),
+            'reportspam', 'unreportspam' => $this->updateSpamReport(
+                $userId, $itemId, $config, $context['versionstring'], $task === 'reportspam'
+            ),
             'restore' => $this->restoreTrashedMessage($userId, $itemId, $config),
             'archivemessage' => $this->updateMessageArchive($userId, $itemId, $config, true),
             'unarchive' => $this->updateMessageArchive($userId, $itemId, $config, false),
@@ -334,6 +347,20 @@ class DisplayController extends BaseController
         $handler(
             $userId, $this->input->getInt('messageid'), $limit, $limitStart, $itemId,
             $this->input->getInt('recip'), \uddeIMinputString($this->input, 'ret'), $config
+        );
+        if ($renderedFrontend) {
+            \uddeIMendFrontendOutput($versionstring);
+        }
+    }
+
+    private function updateSpamReport(int $userId, int $itemId, $config, $versionstring, bool $report): void
+    {
+        [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+        $handler = $report ? 'uddeIMreportSpam' : 'uddeIMunreportSpam';
+        $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
+        $handler(
+            $userId, $itemId, $this->input->getInt('messageid'), $this->input->getInt('recip'),
+            \uddeIMinputString($this->input, 'ret'), $limit, $limitStart, $config
         );
         if ($renderedFrontend) {
             \uddeIMendFrontendOutput($versionstring);
