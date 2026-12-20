@@ -255,20 +255,6 @@ switch ($task) {
 
 // --------------------------------------------------
 
-	case "muldelete":
-		require_once($pathtouser.'/inbox.php');
-		uddeIMdeleteInbox($userid, $item_id, $arcmes, $limit, $limitstart, $config, $listQuery);
-		break;
-
-// --------------------------------------------------
-
-	case "outboxmuldelete":
-		require_once($pathtouser.'/outbox.php');
-		uddeIMdeleteOutbox($userid, $item_id, $arcmes, $limit, $limitstart, $config, $listQuery);
-		break;
-
-// --------------------------------------------------
-
 	case "archivedownload":
 		require_once ($pathtouser.'/archive.php');
 		uddeIMarchiveDownload($userid, $item_id, $arcmes, $limit, $limitstart, $cryptpass, $config);

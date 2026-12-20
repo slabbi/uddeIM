@@ -167,12 +167,12 @@ class DisplayController extends BaseController
 
     public function muldelete(): void
     {
-        $this->runMailboxAction('muldelete');
+        $this->renderMailboxPage('muldelete');
     }
 
     public function outboxmuldelete(): void
     {
-        $this->runMailboxAction('outboxmuldelete');
+        $this->renderMailboxPage('outboxmuldelete');
     }
 
     public function archivetrash(): void
@@ -357,7 +357,9 @@ class DisplayController extends BaseController
         }
 
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
-        if (in_array($task, ['show', 'showpass', 'forward', 'forwardpass'], true)) {
+        if ($task === 'muldelete' || $task === 'outboxmuldelete') {
+            $this->trashSelectedMessages($userId, $itemId, $config, $task);
+        } elseif (in_array($task, ['show', 'showpass', 'forward', 'forwardpass'], true)) {
             require_once \uddeIMgetPath('user') . '/inbox.php';
             $messageId = (int) $this->input->getInt('messageid');
 
@@ -568,7 +570,7 @@ class DisplayController extends BaseController
             'unarchive' => $this->updateMessageArchive($userId, $itemId, $config, false),
             'delete' => $this->trashMessageCopy($userId, $itemId, $config, false),
             'deletefromoutbox' => $this->trashMessageCopy($userId, $itemId, $config, true),
-            'muldelete', 'outboxmuldelete', 'archivetrash' => $this->trashSelectedMessages($userId, $itemId, $config, $task),
+            'archivetrash' => $this->trashSelectedMessages($userId, $itemId, $config, $task),
             'postboxdeleteinbox', 'postboxdeleteoutbox', 'mulpostboxdelete',
             'deletealluser', 'muldeletealluser' => $this->trashPostboxMessages($userId, $itemId, $config, $task),
             'deletelists' => $this->deleteUserLists($userId, $itemId, $config, false),
