@@ -219,13 +219,6 @@ switch ($task) {
 			uddeIMdownloadAttachments($task, $userid, $item_id, $messageid, $fileid, $config);
 		break;
 
-	// --------------------------------------------------
-
-	case "deletelistsmultiple":
-		require_once($pathtouser.'/userlists.php');
-		uddeIMdeleteListsMultiple($userid, $item_id, $arcmes, $limit, $limitstart, $config);
-		break;
-
 // --------------------------------------------------
 
 	case "postboxdeleteinbox":
