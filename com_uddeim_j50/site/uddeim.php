@@ -260,11 +260,6 @@ switch ($task) {
 		uddeIMarchiveDownload($userid, $item_id, $arcmes, $limit, $limitstart, $cryptpass, $config);
 		break;
 
-	case "archivetrash":
-		require_once ($pathtouser.'/archive.php');
-		uddeIMarchiveTrash($userid, $item_id, $arcmes, $limit, $limitstart, $config, $listQuery);
-		break;
-
 // --------------------------------------------------
 
 	case "prune":
