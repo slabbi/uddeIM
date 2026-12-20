@@ -187,12 +187,12 @@ class DisplayController extends BaseController
 
     public function postboxdeleteinbox(): void
     {
-        $this->runMailboxAction('postboxdeleteinbox');
+        $this->renderMailboxPage('postboxdeleteinbox');
     }
 
     public function postboxdeleteoutbox(): void
     {
-        $this->runMailboxAction('postboxdeleteoutbox');
+        $this->renderMailboxPage('postboxdeleteoutbox');
     }
 
     public function mulpostboxdelete(): void
@@ -202,7 +202,7 @@ class DisplayController extends BaseController
 
     public function deletealluser(): void
     {
-        $this->runMailboxAction('deletealluser');
+        $this->renderMailboxPage('deletealluser');
     }
 
     public function muldeletealluser(): void
@@ -364,6 +364,10 @@ class DisplayController extends BaseController
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
         if (in_array($task, ['muldelete', 'outboxmuldelete', 'archivetrash'], true)) {
             $this->trashSelectedMessages($userId, $itemId, $config, $task);
+        } elseif (in_array($task, ['postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser'], true)) {
+            if ($config->enablepostbox) {
+                $this->trashPostboxMessages($userId, $itemId, $config, $task);
+            }
         } elseif ($task === 'mulpostboxdelete') {
             if ($config->enablepostbox) {
                 [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
@@ -604,8 +608,6 @@ class DisplayController extends BaseController
             'unarchive' => $this->updateMessageArchive($userId, $itemId, $config, false),
             'delete' => $this->trashMessageCopy($userId, $itemId, $config, false),
             'deletefromoutbox' => $this->trashMessageCopy($userId, $itemId, $config, true),
-            'postboxdeleteinbox', 'postboxdeleteoutbox',
-            'deletealluser' => $this->trashPostboxMessages($userId, $itemId, $config, $task),
             'deletelists' => $this->deleteUserList($userId, $itemId, $config),
             'savelists' => $this->saveUserList($userId, $itemId, $config, $context['versionstring']),
         };
@@ -709,13 +711,6 @@ class DisplayController extends BaseController
 
     private function trashPostboxMessages(int $userId, int $itemId, $config, string $task): void
     {
-        if (!\uddeIMloadPostbox($config)) {
-            // Preserve the legacy page when Postbox is unavailable.
-            require \uddeIMgetPath('user') . '/uddeim.php';
-
-            return;
-        }
-
         $recipient = $this->input->getInt('recip');
         [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
 

@@ -47,7 +47,7 @@ class Dispatcher extends ComponentDispatcher
                 }
             }
 
-            if (in_array($mailboxAction, ['', 'settings', 'showlists', 'help', 'trashcan', 'archive', 'inbox', 'outbox', 'postbox', 'postboxuser', 'show', 'showpass', 'forward', 'forwardpass', 'showout', 'showoutpass', 'forwardoutbox', 'forwardoutboxpass', 'recall', 'recallpass', 'muldelete', 'outboxmuldelete', 'archivetrash', 'archivedownload', 'mulpostboxdelete', 'muldeletealluser', 'deletelistsmultiple'], true)) {
+            if (in_array($mailboxAction, ['', 'settings', 'showlists', 'help', 'trashcan', 'archive', 'inbox', 'outbox', 'postbox', 'postboxuser', 'show', 'showpass', 'forward', 'forwardpass', 'showout', 'showoutpass', 'forwardoutbox', 'forwardoutboxpass', 'recall', 'recallpass', 'muldelete', 'outboxmuldelete', 'archivetrash', 'archivedownload', 'mulpostboxdelete', 'muldeletealluser', 'deletelistsmultiple', 'postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser'], true)) {
                 // Keep the original request task for Joomla's page rendering.
                 $this->checkAccess();
                 $controller = $this->getController('display', '', ['option' => $this->option]);
@@ -63,7 +63,7 @@ class Dispatcher extends ComponentDispatcher
                 'markread', 'markunread', 'flag', 'unflag',
                 'reportspam', 'unreportspam',
                 'delete', 'deletefromoutbox',
-                'postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser', 'deletelists', 'savelists',
+                'deletelists', 'savelists',
                 'createlists', 'editlists',
             ], true)) {
                 $this->input->set('task', $mailboxAction);
