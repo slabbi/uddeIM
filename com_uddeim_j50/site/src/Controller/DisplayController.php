@@ -235,6 +235,11 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('archive');
     }
 
+    public function inbox(): void
+    {
+        $this->renderMailboxPage('inbox');
+    }
+
     public function outbox(): void
     {
         $this->renderMailboxPage('outbox');
@@ -270,7 +275,7 @@ class DisplayController extends BaseController
 
         $config->templatedir = $config->templatedir ?: 'default';
 
-        if ($task === 'outbox' && $config->enablepostbox) {
+        if ($config->enablepostbox && ($task === 'inbox' || $task === 'outbox')) {
             $task = 'postbox';
         }
 
@@ -294,7 +299,7 @@ class DisplayController extends BaseController
                 $userId, $itemId, $limit, $limitStart, $cryptpass, $config,
                 $state['filter_user'], $state['filter_unread'], $state['filter_flagged'], $state['sort_mode']
             );
-        } elseif ($task === 'outbox' || $task === 'postbox') {
+        } elseif (in_array($task, ['inbox', 'outbox', 'postbox'], true)) {
             [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
             $state = \uddeIMgetMailboxListState($this->input, $config);
             $args = [
@@ -305,6 +310,10 @@ class DisplayController extends BaseController
             if ($task === 'postbox') {
                 \uddeIMemit('onPostbox', ['userid' => $userId]);
                 \uddeIMshowPostbox(...$args);
+            } elseif ($task === 'inbox') {
+                require_once \uddeIMgetPath('user') . '/inbox.php';
+                \uddeIMemit('onInbox', ['userid' => $userId]);
+                \uddeIMshowInbox(...$args);
             } else {
                 require_once \uddeIMgetPath('user') . '/outbox.php';
                 \uddeIMemit('onOutbox', ['userid' => $userId]);
