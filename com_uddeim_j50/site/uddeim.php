@@ -221,23 +221,6 @@ switch ($task) {
 
 // --------------------------------------------------
 
-	case "postboxdeleteinbox":
-		if( $config->enablepostbox )
-			uddeIMdeleteMessagePostbox($userid, $messageid, $recip, "inbox", $limit, $limitstart, $item_id, $config);
-		break;
-
-	case "postboxdeleteoutbox":
-		if( $config->enablepostbox )
-			uddeIMdeleteMessagePostbox($userid, $messageid, $recip, "outbox", $limit, $limitstart, $item_id, $config);
-		break;
-
-	case "deletealluser":
-		if( $config->enablepostbox )
-			uddeIMdeletePostboxUser($userid, $recip, $limit, $limitstart, $item_id, $config);
-		break;
-
-// --------------------------------------------------
-
 	case "prune":
 		uddeIMpruneMessages($userid, $item_id, 0, $task, $config);	// group id not required here
 		break;
