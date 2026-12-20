@@ -41,15 +41,18 @@ class Dispatcher extends ComponentDispatcher
                         $mailboxAction = 'settings';
                     } elseif ($selection == 6) {
                         $mailboxAction = 'showlists';
+                    } elseif ($selection == 7 || $selection == 8) {
+                        // These menu items still resolve in the legacy entry point.
+                        $mailboxAction = $selection == 7 ? 'new' : 'postbox';
                     }
                 }
             }
 
-            if (in_array($mailboxAction, ['settings', 'showlists', 'help', 'trashcan', 'archive', 'inbox', 'outbox'], true)) {
+            if (in_array($mailboxAction, ['', 'settings', 'showlists', 'help', 'trashcan', 'archive', 'inbox', 'outbox'], true)) {
                 // Keep the original request task for Joomla's page rendering.
                 $this->checkAccess();
                 $controller = $this->getController('display', '', ['option' => $this->option]);
-                $controller->execute($mailboxAction);
+                $controller->execute($mailboxAction === '' ? 'defaultMailbox' : $mailboxAction);
                 $controller->redirect();
 
                 return;
