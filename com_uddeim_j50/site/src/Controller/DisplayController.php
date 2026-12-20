@@ -197,7 +197,7 @@ class DisplayController extends BaseController
 
     public function mulpostboxdelete(): void
     {
-        $this->runMailboxAction('mulpostboxdelete');
+        $this->renderMailboxPage('mulpostboxdelete');
     }
 
     public function deletealluser(): void
@@ -364,6 +364,14 @@ class DisplayController extends BaseController
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
         if (in_array($task, ['muldelete', 'outboxmuldelete', 'archivetrash'], true)) {
             $this->trashSelectedMessages($userId, $itemId, $config, $task);
+        } elseif ($task === 'mulpostboxdelete') {
+            if ($config->enablepostbox) {
+                [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+                \uddeIMdeleteMessagePostboxMultiple(
+                    $userId, $this->input->getInt('recip'), \uddeIMinputString($this->input->post, 'arcmes'),
+                    $limit, $limitStart, $itemId, $config
+                );
+            }
         } elseif ($task === 'archivedownload') {
             require_once \uddeIMgetPath('user') . '/archive.php';
             [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
@@ -582,7 +590,7 @@ class DisplayController extends BaseController
             'unarchive' => $this->updateMessageArchive($userId, $itemId, $config, false),
             'delete' => $this->trashMessageCopy($userId, $itemId, $config, false),
             'deletefromoutbox' => $this->trashMessageCopy($userId, $itemId, $config, true),
-            'postboxdeleteinbox', 'postboxdeleteoutbox', 'mulpostboxdelete',
+            'postboxdeleteinbox', 'postboxdeleteoutbox',
             'deletealluser', 'muldeletealluser' => $this->trashPostboxMessages($userId, $itemId, $config, $task),
             'deletelists' => $this->deleteUserLists($userId, $itemId, $config, false),
             'deletelistsmultiple' => $this->deleteUserLists($userId, $itemId, $config, true),
@@ -702,10 +710,6 @@ class DisplayController extends BaseController
             'postboxdeleteinbox', 'postboxdeleteoutbox' => \uddeIMdeleteMessagePostbox(
                 $userId, $this->input->getInt('messageid'), $recipient,
                 $task === 'postboxdeleteinbox' ? 'inbox' : 'outbox', $limit, $limitStart, $itemId, $config
-            ),
-            'mulpostboxdelete' => \uddeIMdeleteMessagePostboxMultiple(
-                $userId, $recipient, \uddeIMinputString($this->input->post, 'arcmes'),
-                $limit, $limitStart, $itemId, $config
             ),
             'deletealluser' => \uddeIMdeletePostboxUser($userId, $recipient, $limit, $limitStart, $itemId, $config),
             'muldeletealluser' => \uddeIMdeletePostbox(
