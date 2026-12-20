@@ -180,6 +180,11 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('archivetrash');
     }
 
+    public function archivedownload(): void
+    {
+        $this->renderMailboxPage('archivedownload');
+    }
+
     public function postboxdeleteinbox(): void
     {
         $this->runMailboxAction('postboxdeleteinbox');
@@ -359,6 +364,13 @@ class DisplayController extends BaseController
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
         if (in_array($task, ['muldelete', 'outboxmuldelete', 'archivetrash'], true)) {
             $this->trashSelectedMessages($userId, $itemId, $config, $task);
+        } elseif ($task === 'archivedownload') {
+            require_once \uddeIMgetPath('user') . '/archive.php';
+            [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+            \uddeIMarchiveDownload(
+                $userId, $itemId, \uddeIMinputString($this->input->post, 'arcmes'), $limit, $limitStart,
+                \uddeIMinputString($this->input->post, 'cryptpass'), $config
+            );
         } elseif (in_array($task, ['show', 'showpass', 'forward', 'forwardpass'], true)) {
             require_once \uddeIMgetPath('user') . '/inbox.php';
             $messageId = (int) $this->input->getInt('messageid');
