@@ -280,6 +280,16 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('showoutpass');
     }
 
+    public function forwardoutbox(): void
+    {
+        $this->renderMailboxPage('forwardoutbox');
+    }
+
+    public function forwardoutboxpass(): void
+    {
+        $this->renderMailboxPage('forwardoutboxpass');
+    }
+
     public function inbox(): void
     {
         $this->renderMailboxPage('inbox');
@@ -345,15 +355,17 @@ class DisplayController extends BaseController
                 $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
                 \uddeIMshowMessage($userId, $itemId, $messageId, $task === 'forward', $cryptpass, $config);
             }
-        } elseif ($task === 'showout' || $task === 'showoutpass') {
+        } elseif (in_array($task, ['showout', 'showoutpass', 'forwardoutbox', 'forwardoutboxpass'], true)) {
             require_once \uddeIMgetPath('user') . '/outbox.php';
             $messageId = (int) $this->input->getInt('messageid');
 
             if ($task === 'showoutpass') {
                 \uddeIMshowOutPass($userId, $itemId, $messageId, $config);
+            } elseif ($task === 'forwardoutboxpass') {
+                \uddeIMforwardOutPass($userId, $itemId, $messageId, $config);
             } else {
                 $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
-                \uddeIMshowOutmessage($userId, $itemId, $messageId, false, $cryptpass, $config);
+                \uddeIMshowOutmessage($userId, $itemId, $messageId, $task === 'forwardoutbox', $cryptpass, $config);
             }
         } elseif ($task === 'trashcan') {
             require_once \uddeIMgetPath('user') . '/trashcan.php';
