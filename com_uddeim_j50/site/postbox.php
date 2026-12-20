@@ -57,16 +57,29 @@ function uddeIMselectPostbox($myself, $limitstart, $limit, $config, $filter_user
 	return $value;
 }
 
-function uddeIMselectPostboxUser($myself, $userid, $limitstart, $limit, $config) {
+function uddeIMpostboxUserCondition($myself, $userid, $filter_user, $filter_unread, $filter_flagged) {
+	// Both directions already constrain the conversation partner. -1 denotes user 0.
+	if ($filter_user && (int)$userid !== ($filter_user == -1 ? 0 : (int)$filter_user))
+		return '1=0';
+
+	$filter = "";
+	if ($filter_unread) $filter .= " AND a.toread=0";
+	if ($filter_flagged) $filter .= " AND a.flagged<>0";
+
+	return "(a.totrash=0 AND a.toid=".(int)$myself." AND a.fromid=".(int)$userid." AND a.archived=0 AND a.delayed=0".$filter.")
+		OR (a.totrashoutbox=0 AND a.fromid=".(int)$myself." AND a.toid=".(int)$userid.")";
+}
+
+function uddeIMselectPostboxUser($myself, $userid, $limitstart, $limit, $config, $filter_user=0, $filter_unread=0, $filter_flagged=0) {
 	$database = uddeIMgetDatabase();
+	$where = uddeIMpostboxUserCondition($myself, $userid, $filter_user, $filter_unread, $filter_flagged);
 
 	$sql = "
 			SELECT a.*, ufrom.".($config->realnames ? "name" : "username")." AS fromname, 
 						  uto.".($config->realnames ? "name" : "username")." AS toname
 			FROM (#__uddeim AS a FORCE INDEX(PRIMARY) LEFT JOIN `#__users` AS ufrom ON a.fromid = ufrom.id) 
 								 LEFT JOIN `#__users` AS uto   ON a.toid   = uto.id
-			WHERE (a.totrash=0    AND a.toid=".(int)$myself." AND a.fromid=".(int)$userid." AND a.archived=0 AND a.delayed=0)
-			   OR (a.totrashoutbox=0 AND a.fromid=".(int)$myself." AND a.toid=".(int)$userid.")
+			WHERE ".$where."
 			ORDER BY datum DESC LIMIT ".(int)$limitstart.", ".(int)$limit;
 	$database->setQuery($sql);
 	$value = $database->loadObjectList();
@@ -97,20 +110,8 @@ function uddeIMgetPostboxCount($myself, $userid, $filter_user=0, $filter_unread=
 
 function uddeIMgetPostboxUserCount($myself, $userid, $filter_user=0, $filter_unread=0, $filter_flagged=0) {
 	$database = uddeIMgetDatabase();
-	$filter="";
-	if ($filter_user) $filter = " WHERE a.fromid=".(int)$filter_user;
-	if ($filter_user==-1) $filter = " WHERE a.fromid=0";
-	if ($filter_unread) $filter .= " AND a.toread=0";
-	if ($filter_flagged) $filter .= " AND a.flagged<>0";
-
-	$filterout = "";
-	if ($filter_user) $filterout = " AND a.toid=".(int)$filter_user;
-	if ($filter_user==-1) $filterout = " AND a.toid=0";
-	$sql = "
-			SELECT count(a.id) 		 
-			FROM `#__uddeim` AS a 		 
-			WHERE (a.totrash=0    AND a.toid=".(int)$myself." AND a.fromid=".(int)$userid." AND a.archived=0 AND a.delayed=0".$filter.")
-			   OR (a.totrashoutbox=0 AND a.fromid=".(int)$myself." AND a.toid=".(int)$userid.$filterout.")";
+	$where = uddeIMpostboxUserCondition($myself, $userid, $filter_user, $filter_unread, $filter_flagged);
+	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a WHERE ".$where;
 	$database->setQuery($sql);
 	$total = (int)$database->loadResult();
 	return $total;
@@ -437,7 +438,9 @@ function uddeIMshowPostboxUser($myself, $userid, $item_id, $limit, $limitstart, 
 		$limitstart=max(0,$limitstart - $limit);
 
 	// $allmessages = uddeIMselectInbox($myself, $limitstart, $limit, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
-	$allmessages = uddeIMselectPostboxUser($myself, $userid, $limitstart, $limit, $config);
+	// Preserve the original list when no conversation partner filter is active.
+	$allmessages = uddeIMselectPostboxUser($myself, $userid, $limitstart, $limit, $config,
+		$filter_user, $filter_user && $filter_unread, $filter_user && $filter_flagged);
 
 
 	// write the uddeim menu
