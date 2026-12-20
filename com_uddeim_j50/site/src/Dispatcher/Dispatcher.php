@@ -47,7 +47,7 @@ class Dispatcher extends ComponentDispatcher
                 }
             }
 
-            if (in_array($mailboxAction, ['', 'settings', 'showlists', 'help', 'trashcan', 'archive', 'inbox', 'outbox', 'postbox', 'postboxuser', 'show', 'showpass', 'forward', 'forwardpass', 'showout', 'showoutpass', 'forwardoutbox', 'forwardoutboxpass', 'recall', 'recallpass', 'muldelete', 'outboxmuldelete', 'archivetrash', 'archivedownload', 'mulpostboxdelete'], true)) {
+            if (in_array($mailboxAction, ['', 'settings', 'showlists', 'help', 'trashcan', 'archive', 'inbox', 'outbox', 'postbox', 'postboxuser', 'show', 'showpass', 'forward', 'forwardpass', 'showout', 'showoutpass', 'forwardoutbox', 'forwardoutboxpass', 'recall', 'recallpass', 'muldelete', 'outboxmuldelete', 'archivetrash', 'archivedownload', 'mulpostboxdelete', 'muldeletealluser'], true)) {
                 // Keep the original request task for Joomla's page rendering.
                 $this->checkAccess();
                 $controller = $this->getController('display', '', ['option' => $this->option]);
@@ -58,10 +58,7 @@ class Dispatcher extends ComponentDispatcher
             }
 
             $hasBulkSelection = false;
-            if (in_array($mailboxAction, [
-                'muldeletealluser',
-                'deletelistsmultiple',
-            ], true)) {
+            if ($mailboxAction === 'deletelistsmultiple') {
                 $selection = $this->input->post->getString('arcmes');
                 // The legacy page renders the message for an empty selection.
                 $hasBulkSelection = is_array($selection) && $selection !== [];
