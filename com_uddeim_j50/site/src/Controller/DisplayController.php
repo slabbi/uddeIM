@@ -245,6 +245,11 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('postbox');
     }
 
+    public function postboxuser(): void
+    {
+        $this->renderMailboxPage('postboxuser');
+    }
+
     public function inbox(): void
     {
         $this->renderMailboxPage('inbox');
@@ -314,27 +319,32 @@ class DisplayController extends BaseController
                 $userId, $itemId, $limit, $limitStart, $cryptpass, $config,
                 $state['filter_user'], $state['filter_unread'], $state['filter_flagged'], $state['sort_mode']
             );
-        } elseif (in_array($task, ['inbox', 'outbox', 'postbox'], true)) {
+        } elseif (in_array($task, ['inbox', 'outbox', 'postbox', 'postboxuser'], true)) {
             [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
             $state = \uddeIMgetMailboxListState($this->input, $config);
             $args = [
-                $userId, $itemId, $limit, $limitStart, \uddeIMinputString($this->input->post, 'cryptpass'), $config,
+                $itemId, $limit, $limitStart, \uddeIMinputString($this->input->post, 'cryptpass'), $config,
                 $state['filter_user'], $state['filter_unread'], $state['filter_flagged'], $state['sort_mode'],
             ];
 
-            if ($task === 'postbox') {
+            if ($task === 'postboxuser') {
+                if ($config->enablepostbox) {
+                    $recipient = (int) $this->input->getInt('recip');
+                    \uddeIMshowPostboxUser($userId, $recipient, ...$args);
+                }
+            } elseif ($task === 'postbox') {
                 if ($config->enablepostbox) {
                     \uddeIMemit('onPostbox', ['userid' => $userId]);
-                    \uddeIMshowPostbox(...$args);
+                    \uddeIMshowPostbox($userId, ...$args);
                 }
             } elseif ($task === 'inbox') {
                 require_once \uddeIMgetPath('user') . '/inbox.php';
                 \uddeIMemit('onInbox', ['userid' => $userId]);
-                \uddeIMshowInbox(...$args);
+                \uddeIMshowInbox($userId, ...$args);
             } else {
                 require_once \uddeIMgetPath('user') . '/outbox.php';
                 \uddeIMemit('onOutbox', ['userid' => $userId]);
-                \uddeIMshowOutbox(...$args);
+                \uddeIMshowOutbox($userId, ...$args);
             }
         } else {
             \uddeIMemit('onHelp', ['userid' => $userId]);
