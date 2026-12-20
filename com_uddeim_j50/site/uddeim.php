@@ -107,7 +107,6 @@ if (!$task && $view=="select") {
 	switch($id) {
 		case 1: $task="inbox";		break;
 		case 2: $task="outbox";		break;
-		case 3: $task="trashcan";	break;
 		case 4: $task="archive";	break;
 		case 7: $task="new";		break;
 		case 8: $task="postbox";	break;
@@ -347,14 +346,6 @@ switch ($task) {
 	case "recallpass":
 		require_once($pathtouser.'/outbox.php');
 		uddeIMrecallPass($userid, $item_id, $messageid, $config);
-		break;
-
-// --------------------------------------------------
-
-	case "trashcan":
-		require_once($pathtouser.'/trashcan.php');
-		uddeIMemit("onTrashcan", Array( "userid" => $userid ) );
-		uddeIMshowTrashCan($userid, $item_id, $limit, $limitstart, $cryptpass, $config);
 		break;
 
 // --------------------------------------------------

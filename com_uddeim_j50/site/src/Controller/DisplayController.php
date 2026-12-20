@@ -222,6 +222,16 @@ class DisplayController extends BaseController
 
     public function help(): void
     {
+        $this->renderMailboxPage('help');
+    }
+
+    public function trashcan(): void
+    {
+        $this->renderMailboxPage('trashcan');
+    }
+
+    private function renderMailboxPage(string $task): void
+    {
         $context = $this->loadLegacyContext();
         $config = $context['config'];
         $userId = $context['userid'];
@@ -252,10 +262,18 @@ class DisplayController extends BaseController
 
         $itemId = \uddeIMresolveMailboxItemid($this->input, $config);
         $versionstring = $context['versionstring'];
-        \uddeIMinitMailboxIcons('help', \uddeIMgetPath('live_site'), $config);
+        \uddeIMinitMailboxIcons($task, \uddeIMgetPath('live_site'), $config);
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
-        \uddeIMemit('onHelp', ['userid' => $userId]);
-        \uddeIMshowHelp($userId, $itemId, $versionstring, $config);
+        if ($task === 'trashcan') {
+            require_once \uddeIMgetPath('user') . '/trashcan.php';
+            [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+            $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
+            \uddeIMemit('onTrashcan', ['userid' => $userId]);
+            \uddeIMshowTrashCan($userId, $itemId, $limit, $limitStart, $cryptpass, $config);
+        } else {
+            \uddeIMemit('onHelp', ['userid' => $userId]);
+            \uddeIMshowHelp($userId, $itemId, $versionstring, $config);
+        }
         if ($renderedFrontend) {
             \uddeIMendFrontendOutput($versionstring);
         }
