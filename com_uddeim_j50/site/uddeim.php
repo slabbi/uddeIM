@@ -255,13 +255,6 @@ switch ($task) {
 
 // --------------------------------------------------
 
-	case "archivedownload":
-		require_once ($pathtouser.'/archive.php');
-		uddeIMarchiveDownload($userid, $item_id, $arcmes, $limit, $limitstart, $cryptpass, $config);
-		break;
-
-// --------------------------------------------------
-
 	case "prune":
 		uddeIMpruneMessages($userid, $item_id, 0, $task, $config);	// group id not required here
 		break;
