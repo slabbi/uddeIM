@@ -217,7 +217,7 @@ class DisplayController extends BaseController
 
     public function deletelistsmultiple(): void
     {
-        $this->runMailboxAction('deletelistsmultiple');
+        $this->renderMailboxPage('deletelistsmultiple');
     }
 
     public function savelists(): void
@@ -380,6 +380,12 @@ class DisplayController extends BaseController
                     $limit, $limitStart, $itemId, $config
                 );
             }
+        } elseif ($task === 'deletelistsmultiple') {
+            require_once \uddeIMgetPath('user') . '/userlists.php';
+            [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+            \uddeIMdeleteListsMultiple(
+                $userId, $itemId, \uddeIMinputString($this->input->post, 'arcmes'), $limit, $limitStart, $config
+            );
         } elseif ($task === 'archivedownload') {
             require_once \uddeIMgetPath('user') . '/archive.php';
             [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
@@ -600,8 +606,7 @@ class DisplayController extends BaseController
             'deletefromoutbox' => $this->trashMessageCopy($userId, $itemId, $config, true),
             'postboxdeleteinbox', 'postboxdeleteoutbox',
             'deletealluser' => $this->trashPostboxMessages($userId, $itemId, $config, $task),
-            'deletelists' => $this->deleteUserLists($userId, $itemId, $config, false),
-            'deletelistsmultiple' => $this->deleteUserLists($userId, $itemId, $config, true),
+            'deletelists' => $this->deleteUserList($userId, $itemId, $config),
             'savelists' => $this->saveUserList($userId, $itemId, $config, $context['versionstring']),
         };
     }
@@ -723,18 +728,11 @@ class DisplayController extends BaseController
         };
     }
 
-    private function deleteUserLists(int $userId, int $itemId, $config, bool $multiple): void
+    private function deleteUserList(int $userId, int $itemId, $config): void
     {
         require_once \uddeIMgetPath('user') . '/userlists.php';
 
         [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
-        if ($multiple) {
-            $selection = \uddeIMinputString($this->input->post, 'arcmes');
-            \uddeIMdeleteListsMultiple($userId, $itemId, $selection, $limit, $limitStart, $config);
-
-            return;
-        }
-
         \uddeIMdeleteLists($userId, $itemId, $this->input->getInt('listid', 0), $limit, $limitStart, $config);
     }
 
