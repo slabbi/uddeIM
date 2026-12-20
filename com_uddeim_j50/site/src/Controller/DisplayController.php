@@ -290,6 +290,16 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('forwardoutboxpass');
     }
 
+    public function recall(): void
+    {
+        $this->renderMailboxPage('recall');
+    }
+
+    public function recallpass(): void
+    {
+        $this->renderMailboxPage('recallpass');
+    }
+
     public function inbox(): void
     {
         $this->renderMailboxPage('inbox');
@@ -335,6 +345,10 @@ class DisplayController extends BaseController
         }
 
         $itemId = \uddeIMresolveMailboxItemid($this->input, $config);
+        if (in_array($task, \uddeIMtokenTasks(), true)) {
+            \uddeIMrequireFormToken($itemId);
+        }
+
         $versionstring = $context['versionstring'];
         \uddeIMinitMailboxIcons($task, \uddeIMgetPath('live_site'), $config);
         // The default route uses the empty task for icons, even in Postbox mode.
@@ -355,7 +369,7 @@ class DisplayController extends BaseController
                 $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
                 \uddeIMshowMessage($userId, $itemId, $messageId, $task === 'forward', $cryptpass, $config);
             }
-        } elseif (in_array($task, ['showout', 'showoutpass', 'forwardoutbox', 'forwardoutboxpass'], true)) {
+        } elseif (in_array($task, ['showout', 'showoutpass', 'forwardoutbox', 'forwardoutboxpass', 'recall', 'recallpass'], true)) {
             require_once \uddeIMgetPath('user') . '/outbox.php';
             $messageId = (int) $this->input->getInt('messageid');
 
@@ -363,9 +377,15 @@ class DisplayController extends BaseController
                 \uddeIMshowOutPass($userId, $itemId, $messageId, $config);
             } elseif ($task === 'forwardoutboxpass') {
                 \uddeIMforwardOutPass($userId, $itemId, $messageId, $config);
+            } elseif ($task === 'recallpass') {
+                \uddeIMrecallPass($userId, $itemId, $messageId, $config);
             } else {
                 $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
-                \uddeIMshowOutmessage($userId, $itemId, $messageId, $task === 'forwardoutbox', $cryptpass, $config);
+                if ($task === 'recall') {
+                    \uddeIMrecallMessage($userId, $itemId, $messageId, $cryptpass, $config);
+                } else {
+                    \uddeIMshowOutmessage($userId, $itemId, $messageId, $task === 'forwardoutbox', $cryptpass, $config);
+                }
             }
         } elseif ($task === 'trashcan') {
             require_once \uddeIMgetPath('user') . '/trashcan.php';
