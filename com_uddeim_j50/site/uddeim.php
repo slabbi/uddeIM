@@ -106,14 +106,12 @@ $id			= uddeIMinputString($input, 'id', 0);
 if (!$task && $view=="select") {
 	switch($id) {
 		case 1: $task="inbox";		break;
-		case 2: $task="outbox";		break;
 		case 7: $task="new";		break;
 		case 8: $task="postbox";	break;
 	}
 }
-if( $config->enablepostbox )
-	if ($task=="inbox" || $task=="outbox")
-		$task="postbox";
+if ($config->enablepostbox && $task=="inbox")
+	$task="postbox";
 
 // Tasks that change data need Joomla's form token (form field or link)
 if (in_array($task, uddeIMtokenTasks(), true)) {
@@ -305,12 +303,6 @@ switch ($task) {
 		break;
 
 // --------------------------------------------------
-
-	case "outbox":
-		require_once($pathtouser.'/outbox.php');
-		uddeIMemit("onOutbox", Array( "userid" => $userid ) );
-		uddeIMshowOutbox($userid, $item_id, $limit, $limitstart, $cryptpass, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
-		break;
 
 	case "showout":
 		require_once($pathtouser.'/outbox.php');
