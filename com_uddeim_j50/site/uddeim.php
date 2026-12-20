@@ -107,7 +107,6 @@ if (!$task && $view=="select") {
 	switch($id) {
 		case 1: $task="inbox";		break;
 		case 2: $task="outbox";		break;
-		case 4: $task="archive";	break;
 		case 7: $task="new";		break;
 		case 8: $task="postbox";	break;
 	}
@@ -349,12 +348,6 @@ switch ($task) {
 		break;
 
 // --------------------------------------------------
-
-	case "archive":
-		require_once($pathtouser.'/archive.php');
-		uddeIMemit("onArchive", Array( "userid" => $userid ) );
-		uddeIMarchive($userid, $item_id, $limit, $limitstart, $cryptpass, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
-		break;
 
 	case "archivedownload":
 		require_once ($pathtouser.'/archive.php');

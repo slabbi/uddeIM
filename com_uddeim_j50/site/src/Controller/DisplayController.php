@@ -230,6 +230,11 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('trashcan');
     }
 
+    public function archive(): void
+    {
+        $this->renderMailboxPage('archive');
+    }
+
     private function renderMailboxPage(string $task): void
     {
         $context = $this->loadLegacyContext();
@@ -270,6 +275,16 @@ class DisplayController extends BaseController
             $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
             \uddeIMemit('onTrashcan', ['userid' => $userId]);
             \uddeIMshowTrashCan($userId, $itemId, $limit, $limitStart, $cryptpass, $config);
+        } elseif ($task === 'archive') {
+            require_once \uddeIMgetPath('user') . '/archive.php';
+            [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+            $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
+            $state = \uddeIMgetMailboxListState($this->input, $config);
+            \uddeIMemit('onArchive', ['userid' => $userId]);
+            \uddeIMarchive(
+                $userId, $itemId, $limit, $limitStart, $cryptpass, $config,
+                $state['filter_user'], $state['filter_unread'], $state['filter_flagged'], $state['sort_mode']
+            );
         } else {
             \uddeIMemit('onHelp', ['userid' => $userId]);
             \uddeIMshowHelp($userId, $itemId, $versionstring, $config);
