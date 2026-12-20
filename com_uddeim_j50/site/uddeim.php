@@ -228,11 +228,6 @@ switch ($task) {
 
 // --------------------------------------------------
 
-	case "mulpostboxdelete":
-		if( $config->enablepostbox )
-			uddeIMdeleteMessagePostboxMultiple($userid, $recip, $arcmes, $limit, $limitstart, $item_id, $config);
-		break;
-
 	case "postboxdeleteinbox":
 		if( $config->enablepostbox )
 			uddeIMdeleteMessagePostbox($userid, $messageid, $recip, "inbox", $limit, $limitstart, $item_id, $config);
