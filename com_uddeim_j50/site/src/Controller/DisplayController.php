@@ -235,6 +235,11 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('archive');
     }
 
+    public function defaultMailbox(): void
+    {
+        $this->renderMailboxPage('');
+    }
+
     public function inbox(): void
     {
         $this->renderMailboxPage('inbox');
@@ -282,6 +287,11 @@ class DisplayController extends BaseController
         $itemId = \uddeIMresolveMailboxItemid($this->input, $config);
         $versionstring = $context['versionstring'];
         \uddeIMinitMailboxIcons($task, \uddeIMgetPath('live_site'), $config);
+        // The default route uses the empty task for icons, even in Postbox mode.
+        if ($task === '') {
+            $task = $config->enablepostbox ? 'postbox' : 'inbox';
+        }
+
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
         if ($task === 'trashcan') {
             require_once \uddeIMgetPath('user') . '/trashcan.php';
