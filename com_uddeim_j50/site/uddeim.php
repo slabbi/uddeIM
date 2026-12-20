@@ -255,16 +255,6 @@ switch ($task) {
 
 // --------------------------------------------------
 
-	case "show":
-		require_once($pathtouser.'/inbox.php');
-		uddeIMshowMessage($userid, $item_id, $messageid, false, $cryptpass, $config);
-		break;
-
-	case "showpass":
-		require_once($pathtouser.'/inbox.php');
-		uddeIMshowPass($userid, $item_id, $messageid, $config);
-		break;
-
 	case "forward":
 		require_once($pathtouser.'/inbox.php');
 		uddeIMshowMessage($userid, $item_id, $messageid, true, $cryptpass, $config);

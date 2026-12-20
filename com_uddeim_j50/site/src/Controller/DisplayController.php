@@ -250,6 +250,16 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('postboxuser');
     }
 
+    public function show(): void
+    {
+        $this->renderMailboxPage('show');
+    }
+
+    public function showpass(): void
+    {
+        $this->renderMailboxPage('showpass');
+    }
+
     public function inbox(): void
     {
         $this->renderMailboxPage('inbox');
@@ -303,7 +313,17 @@ class DisplayController extends BaseController
         }
 
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
-        if ($task === 'trashcan') {
+        if ($task === 'show' || $task === 'showpass') {
+            require_once \uddeIMgetPath('user') . '/inbox.php';
+            $messageId = (int) $this->input->getInt('messageid');
+
+            if ($task === 'showpass') {
+                \uddeIMshowPass($userId, $itemId, $messageId, $config);
+            } else {
+                $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
+                \uddeIMshowMessage($userId, $itemId, $messageId, false, $cryptpass, $config);
+            }
+        } elseif ($task === 'trashcan') {
             require_once \uddeIMgetPath('user') . '/trashcan.php';
             [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
             $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
