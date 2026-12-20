@@ -272,16 +272,6 @@ switch ($task) {
 
 // --------------------------------------------------
 
-	case "showout":
-		require_once($pathtouser.'/outbox.php');
-		uddeIMshowOutmessage($userid, $item_id, $messageid, false, $cryptpass, $config);
-		break;
-
-	case "showoutpass":
-		require_once($pathtouser.'/outbox.php');
-		uddeIMshowOutPass($userid, $item_id, $messageid, $config);
-		break;
-
 	case "forwardoutbox":
 		require_once($pathtouser.'/outbox.php');
 		uddeIMshowOutmessage($userid, $item_id, $messageid, true, $cryptpass, $config);

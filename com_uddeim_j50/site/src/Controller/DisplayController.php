@@ -260,6 +260,16 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('showpass');
     }
 
+    public function showout(): void
+    {
+        $this->renderMailboxPage('showout');
+    }
+
+    public function showoutpass(): void
+    {
+        $this->renderMailboxPage('showoutpass');
+    }
+
     public function inbox(): void
     {
         $this->renderMailboxPage('inbox');
@@ -322,6 +332,16 @@ class DisplayController extends BaseController
             } else {
                 $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
                 \uddeIMshowMessage($userId, $itemId, $messageId, false, $cryptpass, $config);
+            }
+        } elseif ($task === 'showout' || $task === 'showoutpass') {
+            require_once \uddeIMgetPath('user') . '/outbox.php';
+            $messageId = (int) $this->input->getInt('messageid');
+
+            if ($task === 'showoutpass') {
+                \uddeIMshowOutPass($userId, $itemId, $messageId, $config);
+            } else {
+                $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
+                \uddeIMshowOutmessage($userId, $itemId, $messageId, false, $cryptpass, $config);
             }
         } elseif ($task === 'trashcan') {
             require_once \uddeIMgetPath('user') . '/trashcan.php';
