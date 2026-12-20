@@ -55,7 +55,7 @@ class Dispatcher extends ComponentDispatcher
             if ($hasBulkSelection || in_array($mailboxAction, [
                 'saveemn', 'saveresponderemn', 'saveforwardemn', 'saveuseremn',
                 'blockuser', 'unblockuser', 'restore', 'archivemessage', 'unarchive',
-                'markread', 'markunread',
+                'markread', 'markunread', 'flag', 'unflag',
                 'delete', 'deletefromoutbox',
                 'postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser', 'deletelists', 'savelists',
                 'createlists', 'editlists',

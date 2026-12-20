@@ -120,6 +120,16 @@ class DisplayController extends BaseController
         $this->runMailboxAction('markunread');
     }
 
+    public function flag(): void
+    {
+        $this->runMailboxAction('flag');
+    }
+
+    public function unflag(): void
+    {
+        $this->runMailboxAction('unflag');
+    }
+
     public function restore(): void
     {
         $this->runMailboxAction('restore');
@@ -290,8 +300,8 @@ class DisplayController extends BaseController
             'unblockuser' => \uddeIMunblockUserUdde(
                 $userId, $itemId, $this->input->getInt('recip'), \uddeIMinputString($this->input, 'ret'), $config
             ),
-            'markread', 'markunread' => $this->updateReadStatus(
-                $userId, $itemId, $config, $context['versionstring'], $task === 'markread'
+            'markread', 'markunread', 'flag', 'unflag' => $this->updateMessageStatus(
+                $userId, $itemId, $config, $context['versionstring'], $task
             ),
             'restore' => $this->restoreTrashedMessage($userId, $itemId, $config),
             'archivemessage' => $this->updateMessageArchive($userId, $itemId, $config, true),
@@ -307,14 +317,19 @@ class DisplayController extends BaseController
         };
     }
 
-    private function updateReadStatus(int $userId, int $itemId, $config, $versionstring, bool $read): void
+    private function updateMessageStatus(int $userId, int $itemId, $config, $versionstring, string $task): void
     {
         if (!\uddeIMloadPostbox($config)) {
             $config->enablepostbox = 0;
         }
 
         [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
-        $handler = $read ? 'uddeIMmarkRead' : 'uddeIMmarkUnread';
+        $handler = match ($task) {
+            'markread' => 'uddeIMmarkRead',
+            'markunread' => 'uddeIMmarkUnread',
+            'flag' => 'uddeIMmarkFlagged',
+            'unflag' => 'uddeIMmarkUnflagged',
+        };
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
         $handler(
             $userId, $this->input->getInt('messageid'), $limit, $limitStart, $itemId,
