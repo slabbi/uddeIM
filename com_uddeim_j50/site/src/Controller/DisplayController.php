@@ -235,6 +235,11 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('archive');
     }
 
+    public function outbox(): void
+    {
+        $this->renderMailboxPage('outbox');
+    }
+
     private function renderMailboxPage(string $task): void
     {
         $context = $this->loadLegacyContext();
@@ -265,6 +270,10 @@ class DisplayController extends BaseController
 
         $config->templatedir = $config->templatedir ?: 'default';
 
+        if ($task === 'outbox' && $config->enablepostbox) {
+            $task = 'postbox';
+        }
+
         $itemId = \uddeIMresolveMailboxItemid($this->input, $config);
         $versionstring = $context['versionstring'];
         \uddeIMinitMailboxIcons($task, \uddeIMgetPath('live_site'), $config);
@@ -285,6 +294,22 @@ class DisplayController extends BaseController
                 $userId, $itemId, $limit, $limitStart, $cryptpass, $config,
                 $state['filter_user'], $state['filter_unread'], $state['filter_flagged'], $state['sort_mode']
             );
+        } elseif ($task === 'outbox' || $task === 'postbox') {
+            [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+            $state = \uddeIMgetMailboxListState($this->input, $config);
+            $args = [
+                $userId, $itemId, $limit, $limitStart, \uddeIMinputString($this->input->post, 'cryptpass'), $config,
+                $state['filter_user'], $state['filter_unread'], $state['filter_flagged'], $state['sort_mode'],
+            ];
+
+            if ($task === 'postbox') {
+                \uddeIMemit('onPostbox', ['userid' => $userId]);
+                \uddeIMshowPostbox(...$args);
+            } else {
+                require_once \uddeIMgetPath('user') . '/outbox.php';
+                \uddeIMemit('onOutbox', ['userid' => $userId]);
+                \uddeIMshowOutbox(...$args);
+            }
         } else {
             \uddeIMemit('onHelp', ['userid' => $userId]);
             \uddeIMshowHelp($userId, $itemId, $versionstring, $config);

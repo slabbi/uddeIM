@@ -24,12 +24,14 @@ class Dispatcher extends ComponentDispatcher
         if ($authenticated && is_string($mailboxAction)) {
             $mailboxAction = trim($mailboxAction);
 
-            // Trashcan, Archive, Settings and Contacts menu items use the select view without a task.
+            // Outbox, Trashcan, Archive, Settings and Contacts menu items use the select view without a task.
             if (!$mailboxAction) {
                 $view = $this->input->getString('view', '');
                 if (is_string($view) && trim($view) === 'select') {
                     $selection = $this->input->getString('id', 0);
-                    if ($selection == 3) {
+                    if ($selection == 2) {
+                        $mailboxAction = 'outbox';
+                    } elseif ($selection == 3) {
                         $mailboxAction = 'trashcan';
                     } elseif ($selection == 4) {
                         $mailboxAction = 'archive';
@@ -41,7 +43,7 @@ class Dispatcher extends ComponentDispatcher
                 }
             }
 
-            if (in_array($mailboxAction, ['settings', 'showlists', 'help', 'trashcan', 'archive'], true)) {
+            if (in_array($mailboxAction, ['settings', 'showlists', 'help', 'trashcan', 'archive', 'outbox'], true)) {
                 // Keep the original request task for Joomla's page rendering.
                 $this->checkAccess();
                 $controller = $this->getController('display', '', ['option' => $this->option]);
