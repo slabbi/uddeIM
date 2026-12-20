@@ -101,14 +101,6 @@ if ($accessError !== null) {
 
 $item_id = uddeIMresolveMailboxItemid($input, $config);
 
-$view		= uddeIMinputString($input, 'view', '');
-$id			= uddeIMinputString($input, 'id', 0);
-if (!$task && $view=="select") {
-	switch($id) {
-		case 7: $task="new";		break;
-	}
-}
-
 // Tasks that change data need Joomla's form token (form field or link)
 if (in_array($task, uddeIMtokenTasks(), true)) {
 	uddeIMrequireFormToken($item_id);
@@ -233,15 +225,6 @@ switch ($task) {
 
 	case "save":
 		uddeIMsaveMessage($userid, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $addccinfo, $sendeform_showallusers, $cryptpass, $backto, $config);
-		break;
-
-	case "new":
-		uddeIMemit("onCompose", Array( "userid" => $userid ) );
-		uddeIMnewMessage($userid, $item_id, $to_id, $recip, $runame, $pmessage, 0, 0, $config);
-		break;
-
-	case "reply":
-		uddeIMnewMessage($userid, $item_id, $to_id, $recip, $runame, $pmessage, $messageid, 0, $config);	// für echtes Reply = 1
 		break;
 
 	case "version":
@@ -1588,85 +1571,6 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 		$mosmsg=_UDDEIM_MESSAGE_SENT;
 		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
 	}
-}
-
-// *****************************************************************************************
-
-// BUGBUG: When public frontend is called with parameter e.g. http://joomla33/index.php/uddeim?task=new&recip=227
-// the public frontend username/realname setting might be different from the global one. In that case the
-// name will not be found.
-
-function uddeIMnewMessage($myself, $item_id, $to_id, $recip, $runame, $pmessage, $replyid, $isreply, $config) {
-	$my_gid = $config->usergid;
-
-	$recipname="";
-	if($recip) {
-		$recipname = uddeIMgetNameFromID($recip, $config);
-	} elseif ($runame) {
-		$recipname = uddeIMgetNameFromUsername($runame, $config);
-		if (!$recipname)
-			$recipname=$runame;
-	}
-
-	// write the uddeim menu
-	uddeIMprintMenu($myself, 'new', $item_id, $config);
-	echo "<div id='uddeim-m'>\n";
-
-	// Don't display writeform if inboxlimit set AND over limit
-	// how many messages total in inbox? I do not need the number of messages separately for both boxes!
-	if ($config->inboxlimit) {				// there is a limit for inbox + archive
-		if ($config->allowarchive) {		// have an archive and an "archive and inbox" limit, so get number of messages in inbox and archive
-			$universeflag = _UDDEIM_ARC_UNIVERSE_BOTH;	// inbox and archive
-			$total = uddeIMgetInboxArchiveCount($myself);
-		} else {							// user has switched of archive but there is an limit for "inbox and archive", so count inbox messages only
-			$universeflag = _UDDEIM_ARC_UNIVERSE_INBOX;	// inbox
-			$total = uddeIMgetInboxCount($myself);
-		}
-	
-		if (!uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
-			// "The allowed maximum is XX."
-			// $limitreached.= _UDDEIM_INBOX_LIMIT_3." ".$config->maxarchive.". ";
-			// $limitreached.= " "._UDDEIM_SHOWINBOXLIMIT_2." ".$config->maxarchive.").";	// (of max. )
-
-			if ($total > $config->maxarchive) {
-				// "You have XX messages in your inbox/inbox+archive."
-				$limitreached = _UDDEIM_INBOX_LIMIT_1." ".$total;
-				$limitreached.= " ".($total==1 ? _UDDEIM_INBOX_LIMIT_2_SINGULAR : _UDDEIM_INBOX_LIMIT_2)." ";
-				$limitreached.= $universeflag;
-				// You can still receive and read messages but you will not be able to reply or to compose new ones until you delete messages.
-				$limitwarning = _UDDEIM_INBOX_LIMIT_4;
-
-				$showinboxlimit_borderbottom = "<span class='uddeim-warning'>";
-				$showinboxlimit_borderbottom.= $limitreached." ";
-				$showinboxlimit_borderbottom.= $limitwarning;
-				$showinboxlimit_borderbottom.= "</span>";
-				echo "<div id='uddeim-bottomlines'>".$showinboxlimit_borderbottom."</div>";
-				// close main container
-				echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', $limitreached, $config)."</div>\n";
-				return;
-			}
-		}
-	}
-
-
-
-	// which page did refer to this page?
-	// because we want to send back the user where (s)he came from
-	$tbackto = uddeIMgetReturnUrl("com_pms");
-
-	uddeIMdrawWriteform($myself, $my_gid, $item_id, $tbackto, $recipname, $pmessage, $replyid, $isreply, 0, 0, $config); // isreply, errorcode, sysmsg
-
-	// now check if user is an admin and if system messages are allowed
-	if($config->allowsysgm) {
-		if (($config->allowsysgm==1 && (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config))) ||
-		    ($config->allowsysgm==2 && uddeIMisManager($my_gid)) ) {
-			echo "<div id='uddeim-bottomlines'><p>";
-			echo "<a class='btn btn-sm btn-info' href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=sysgm&Itemid=".$item_id)."'>";
-			echo _UDDEIM_WRITE_SYSM_GM;
-			echo "</a></p></div>\n";
-		}
-	}
-	echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 }
 
 // *****************************************************************************************

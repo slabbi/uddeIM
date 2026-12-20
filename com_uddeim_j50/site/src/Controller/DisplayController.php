@@ -315,6 +315,16 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('outbox');
     }
 
+    public function new(): void
+    {
+        $this->renderMailboxPage('new');
+    }
+
+    public function reply(): void
+    {
+        $this->renderMailboxPage('reply');
+    }
+
     private function renderMailboxPage(string $task): void
     {
         $context = $this->loadLegacyContext();
@@ -390,6 +400,8 @@ class DisplayController extends BaseController
             \uddeIMdeleteListsMultiple(
                 $userId, $itemId, \uddeIMinputString($this->input->post, 'arcmes'), $limit, $limitStart, $config
             );
+        } elseif ($task === 'new' || $task === 'reply') {
+            $this->renderWriteForm($userId, $itemId, $config, $task);
         } elseif ($task === 'archivedownload') {
             require_once \uddeIMgetPath('user') . '/archive.php';
             [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
@@ -477,6 +489,25 @@ class DisplayController extends BaseController
         if ($renderedFrontend) {
             \uddeIMendFrontendOutput($versionstring);
         }
+    }
+
+    private function renderWriteForm(int $userId, int $itemId, $config, string $task): void
+    {
+        $post = $this->input->post;
+        $message = strip_tags(\uddeIMinputString($post, 'pmessage', ''));
+        if (!$message && !empty($config->allowurltext)) {
+            $message = \uddeIMinputString($this->input, 'pm');
+        }
+
+        if ($task === 'new') {
+            \uddeIMemit('onCompose', ['userid' => $userId]);
+        }
+
+        \uddeIMnewMessage(
+            $userId, $itemId, $post->getInt('to_id'), $this->input->getInt('recip'),
+            \uddeIMinputString($this->input, 'runame'), $message,
+            $task === 'reply' ? $this->input->getInt('messageid') : 0, 0, $config
+        );
     }
 
     public function settings(): void
