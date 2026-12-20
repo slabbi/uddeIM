@@ -24,6 +24,24 @@ class Dispatcher extends ComponentDispatcher
         if ($authenticated && is_string($mailboxAction)) {
             $mailboxAction = trim($mailboxAction);
 
+            // The Contacts menu item uses view=select&id=6 without a task.
+            if (!$mailboxAction) {
+                $view = $this->input->getString('view', '');
+                if (is_string($view) && trim($view) === 'select' && $this->input->getString('id', 0) == 6) {
+                    $mailboxAction = 'showlists';
+                }
+            }
+
+            if ($mailboxAction === 'showlists') {
+                // Keep the original request task for Joomla's page rendering.
+                $this->checkAccess();
+                $controller = $this->getController('display', '', ['option' => $this->option]);
+                $controller->execute('showlists');
+                $controller->redirect();
+
+                return;
+            }
+
             $hasBulkSelection = false;
             if (in_array($mailboxAction, [
                 'muldelete', 'outboxmuldelete', 'archivetrash', 'mulpostboxdelete', 'muldeletealluser',
