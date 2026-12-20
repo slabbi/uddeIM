@@ -1207,8 +1207,6 @@ DEFINE ('_UDDEADM_SHOWMENUICONS_HEAD', 'Menüsymbole zeigen');
 DEFINE ('_UDDEADM_SHOWMENUICONS_EXP', 'Auf <b>Ja</b> setzen, damit das Menü mit Symbolen angezeigt wird.');
 DEFINE ('_UDDEADM_SHOWTITLE_HEAD', 'Titel der Komponente');
 DEFINE ('_UDDEADM_SHOWTITLE_EXP', 'Geben Sie den Titel für die Komponente ein, zum Beispiel  \'Private Nachrichten\'. Leer lassen, um keinen Titel anzuzeigen.');
-DEFINE ('_UDDEADM_SHOWABOUT_HEAD', 'Info anzeigen');
-DEFINE ('_UDDEADM_SHOWABOUT_EXP', 'Auf <b>Ja</b> setzen, um einen Menüpunkt \'Info\' zu Software-Credits und Lizenzinformationen anzuzeigen.');
 DEFINE ('_UDDEADM_STOPALLEMAIL_HEAD', 'E-Mail Stopp');
 DEFINE ('_UDDEADM_STOPALLEMAIL_EXP', 'Diese Funktion wählen, um jeden E-Mail Verkehr von uddeIM (Benachrichtigungen und Vergissmeinnicht) unabhängig von den persönlichen Einstellungen der Benutzer zu blockieren, zum Beispiel während des Testens.');
 DEFINE ('_UDDEADM_GETPICLINK_HEAD', 'CB Bilder in Listen');
@@ -1220,7 +1218,6 @@ DEFINE ('_UDDEIM_SHOWUSERS', 'Alle Benutzer');
 DEFINE ('_UDDEIM_CONNECTIONS', 'Verbindungen');
 DEFINE ('_UDDEIM_SETTINGS', 'Einstellungen');
 DEFINE ('_UDDEIM_NOSETTINGS', 'Es gibt keine Einstellungen, die Sie verändern können.');
-DEFINE ('_UDDEIM_ABOUT', 'Info'); // as in "About uddeIM"
 DEFINE ('_UDDEIM_COMPOSE', 'Neu'); // as in "write new message", but only one word
 DEFINE ('_UDDEIM_EMN', 'E-Mail Benachrichtigung');
 DEFINE ('_UDDEIM_EMN_EXP', 'Sie können sich per E-Mail über neue Nachrichten benachrichtigen lassen.');

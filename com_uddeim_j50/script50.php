@@ -357,7 +357,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->showsettingslink = 2;
 	$config->connex_listbox = 1;
 	$config->forgetmenotstart = 0;
-	$config->showabout = 0;
 	$config->emailtrafficenabled = 0;
 	$config->getpiclink = 0;
 	$config->realnames = 0;

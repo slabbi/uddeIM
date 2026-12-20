@@ -52,7 +52,7 @@ $config->cbitemid = $cbitemid;
 
 
 uddeIMcheckConfig($pathtouser, $pathtoadmin, $config);
-$usedlanguage = uddeIMloadLanguage($pathtoadmin, $config);
+uddeIMloadLanguage($pathtoadmin, $config);
 
 // prepare temporary variables
 $config->flags = 0;
@@ -440,11 +440,6 @@ switch ($task) {
 
 	case "savesysgm":
 	    uddeIMsaveSysgm($userid, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $sysgm_sys, $sysgm_nonotify, $sysgm_universe, $sysgm_validfor, $sysgm_really, $cryptpass, $config);
-		break;
-
-	case "about":
-		uddeIMemit("onAbout", Array( "userid" => $userid ) );
-		uddeIMshowAbout($userid, $item_id, $versionstring, $usedlanguage, $config);
 		break;
 
 	case "help":
@@ -1883,27 +1878,6 @@ function uddeIMnewSysgm($myself, $item_id, $to_id, $pmessage, $config) {
 }
 
 // *****************************************************************************************
-
-function uddeIMshowAbout($myself, $item_id, $versionstring, $usedlanguage, $config) {
-	// write the uddeim menu
-	uddeIMprintMenu($myself, 'about', $item_id, $config);
-	echo "<div id='uddeim-m'>\n";
-	echo "<div id='uddeim-bottomlines'>\n";
-	echo "<p><b>uddeIM (Instant Messages)</b></p>";
-	echo "<p>".$versionstring."</p>\n";
-	echo "<p>PMS component for Joomla<br />";
-	echo "&copy; 2007-2014 Stephan Slabihoud, &copy; 2005-2006 by Benjamin Zweifel</p>\n";
-    echo "2024 version 5: code updated for Joomla 5 by joomod.de";
-	echo "<p>Language file: ".$usedlanguage."</p>";
-	echo "<p>"._UDDEADM_TRANSLATORS_CREDITS."</p>";
-
-	echo "<p>This is free software and you may redistribute it under the GPL.<br />";
-	echo "uddeIM comes with absolutely no warranty. For details, see the license at <a href='http://www.gnu.org/licenses/gpl.txt'>www.gnu.org/licenses/gpl.txt</a>.</p>\n";
-	echo "<p>For the latest uddeIM version, go to<br /><a href='https://github.com/slabbi/uddeIM'>https://github.com/slabbi/uddeIM</a></p>\n";
-	echo "</div>\n";
-	echo "</div>\n";
-	echo "<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'about', 'none', $config)."</div>\n";
-}
 
 function uddeIMshowHelp($myself, $item_id, $versionstring, $config) {
 	global $uddeicons_delayedpic, $uddeicons_flagged, $uddeicons_unflagged, $uddeicons_onlinepic, $uddeicons_offlinepic, $uddeicons_readpic, $uddeicons_unreadpic;

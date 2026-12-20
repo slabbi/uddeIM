@@ -1197,8 +1197,6 @@ DEFINE ('_UDDEADM_SHOWMENUICONS_HEAD', 'Show menu icons');
 DEFINE ('_UDDEADM_SHOWMENUICONS_EXP', 'When set to <b>yes</b>, menu links will be displayed using an icon.');
 DEFINE ('_UDDEADM_SHOWTITLE_HEAD', 'Component Title');
 DEFINE ('_UDDEADM_SHOWTITLE_EXP', 'Enter the headline of the private messaging component, for example \'Private Messages\'. Leave empty if you do not want to display a headline.');
-DEFINE ('_UDDEADM_SHOWABOUT_HEAD', 'Show About link');
-DEFINE ('_UDDEADM_SHOWABOUT_EXP', 'Set to <b>yes</b> to show a link to the uddeIM software credits and license. This link will be placed at the bottom of the uddeIM output.');
 DEFINE ('_UDDEADM_STOPALLEMAIL_HEAD', 'Stop e-mail');
 DEFINE ('_UDDEADM_STOPALLEMAIL_EXP', 'Check this box to prevent uddeIM from sending out e-mails (e-mail notifications and forgetmenot e-mails) irrespective of the users\' settings, for example when testing the site.');
 DEFINE ('_UDDEADM_GETPICLINK_HEAD', 'CB thumbnails in lists');
@@ -1210,7 +1208,6 @@ DEFINE ('_UDDEIM_SHOWUSERS', 'Show users');
 DEFINE ('_UDDEIM_CONNECTIONS', 'Connections');
 DEFINE ('_UDDEIM_SETTINGS', 'Settings');
 DEFINE ('_UDDEIM_NOSETTINGS', 'There are no settings to adjust.');
-DEFINE ('_UDDEIM_ABOUT', 'About'); // as in "About uddeIM"
 DEFINE ('_UDDEIM_COMPOSE', 'Compose'); // as in "write new message", but only one word
 DEFINE ('_UDDEIM_EMN', 'E-mail notification');
 DEFINE ('_UDDEIM_EMN_EXP', 'Receive e-mail notifications of new private messages.');

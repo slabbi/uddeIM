@@ -760,13 +760,6 @@
       "1"
     ]
   },
-  "showabout": {
-    "kind": "choice",
-    "values": [
-      "0",
-      "1"
-    ]
-  },
   "showgroups": {
     "kind": "choice",
     "values": [

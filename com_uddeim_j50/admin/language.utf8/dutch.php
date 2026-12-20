@@ -1280,8 +1280,6 @@ DEFINE ('_UDDEADM_SHOWMENUICONS_HEAD', 'Menupictogrammen tonen');
 DEFINE ('_UDDEADM_SHOWMENUICONS_EXP', 'Bij <i>ja</i> worden de menulinks weergegeven met een pictogram.');
 DEFINE ('_UDDEADM_SHOWTITLE_HEAD', 'Component titel');
 DEFINE ('_UDDEADM_SHOWTITLE_EXP', 'Vul de header in van de component. Deze header komt boven de component te staan. Indien je geen header wilt hoef je niets in te vullen.');
-DEFINE ('_UDDEADM_SHOWABOUT_HEAD', 'Link naar informatie over uddeIM tonen');
-DEFINE ('_UDDEADM_SHOWABOUT_EXP', 'Kies <i>ja</i> om een link naar de informatie over de makers en de licentie van uddeIM te tonen. De link verschijnt onderaan de uddeIM-pagina.');
 DEFINE ('_UDDEADM_STOPALLEMAIL_HEAD', 'Alle e-mail stoppen');
 DEFINE ('_UDDEADM_STOPALLEMAIL_EXP', 'Vink dit selectievakje aan om te voorkomen dat uddeIM e-mails verstuurt (notificaties en herinneringsmails), ongeacht de instellingen van de gebruikers. Dit is bijvoorbeeld handig bij het testen van de site.');
 DEFINE ('_UDDEADM_ADMINIGNITIONONLY_MANUALLY', 'Handmatig');
@@ -1295,7 +1293,6 @@ DEFINE ('_UDDEIM_SHOWUSERS', 'Gebruikerslijst');
 DEFINE ('_UDDEIM_CONNECTIONS', 'Vriendenlijst');
 DEFINE ('_UDDEIM_SETTINGS', 'Mijn instellingen');
 DEFINE ('_UDDEIM_NOSETTINGS', 'Er zijn geen instellingen.');
-DEFINE ('_UDDEIM_ABOUT', 'over'); // as in "About uddeIM"
 DEFINE ('_UDDEIM_COMPOSE', 'Nieuw bericht'); // as in "write new message", but only one word
 DEFINE ('_UDDEIM_EMN', 'E-mailmelding');
 DEFINE ('_UDDEIM_EMN_EXP', 'Ontvang e-mailmeldingen bij nieuwe privéberichten.');

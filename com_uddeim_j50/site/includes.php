@@ -1178,9 +1178,6 @@ function uddeIMcontentBottomborder($myself, $item_id, $uddemenucontent, $message
 		}
 	}
 
-	if($config->showabout && $uddemenucontent!="about") {
-		$zurueck.="<a class='btn' href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=about&Itemid=".$item_id)."'>"._UDDEIM_ABOUT."</a> ";
-	}
 	if($config->showhelp && $uddemenucontent!="help") {
 		$zurueck.="<a class='btn' href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=help&Itemid=".$item_id)."'>"._UDDEIM_HELP."</a> ";
 	}

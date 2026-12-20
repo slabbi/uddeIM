@@ -1322,8 +1322,6 @@ DEFINE ('_UDDEADM_ALLOWSMILE_EXP', 'Lorsque l\'option est réglé sur <b>oui</b>
 DEFINE ('_UDDEADM_SHOWMENUICONS_HEAD', 'Afficher les icônes du menu');
 DEFINE ('_UDDEADM_SHOWTITLE_HEAD', 'Titre du composant');
 DEFINE ('_UDDEADM_SHOWTITLE_EXP', 'Choisissez le titre du composant de la messagerie privée, par exemple \'Messages Privés\'. Laisser vide si vous ne souhaitez pas afficher un titre.');
-DEFINE ('_UDDEADM_SHOWABOUT_HEAD', 'Afficher le lien "A propos"');
-DEFINE ('_UDDEADM_SHOWABOUT_EXP', 'Sélectionner <b>oui</b> pour afficher un lien vers la page de crédit et licence du composant uddeIM. Ce lien sera placé au bas de la page de uddeIM..');
 DEFINE ('_UDDEADM_STOPALLEMAIL_EXP', 'Cochez cette case pour éviter d\'envoyer des courriels provenant de uddeIM (courriels de notifications et courriels non lus), indépendamment des paramètres utilisateurs, par exemple lors du test du site.');
 
 // new in 0.5 FRONTEND
@@ -1332,7 +1330,6 @@ DEFINE ('_UDDEIM_SHOWUSERS', 'Afficher les utilisateurs');
 DEFINE ('_UDDEIM_CONNECTIONS', 'Relations');
 DEFINE ('_UDDEIM_SETTINGS', 'Paramètres');
 DEFINE ('_UDDEIM_NOSETTINGS', 'Il n\'y a pas de paramètre à modifier.');
-DEFINE ('_UDDEIM_ABOUT', 'A propos'); 
 DEFINE ('_UDDEIM_COMPOSE', 'Nouveau'); 
 DEFINE ('_UDDEIM_EMN', 'Notification par courriel');
 DEFINE ('_UDDEIM_EMN_EXP', 'Vous pouvez recevoir un courriel lors de la réception de nouveaux messages privés.');
