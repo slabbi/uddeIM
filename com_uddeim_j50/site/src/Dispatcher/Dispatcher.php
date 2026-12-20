@@ -47,7 +47,7 @@ class Dispatcher extends ComponentDispatcher
                 }
             }
 
-            if (in_array($mailboxAction, ['', 'settings', 'showlists', 'help', 'trashcan', 'archive', 'inbox', 'outbox', 'postbox', 'postboxuser', 'show', 'showpass', 'showout', 'showoutpass'], true)) {
+            if (in_array($mailboxAction, ['', 'settings', 'showlists', 'help', 'trashcan', 'archive', 'inbox', 'outbox', 'postbox', 'postboxuser', 'show', 'showpass', 'forward', 'forwardpass', 'showout', 'showoutpass'], true)) {
                 // Keep the original request task for Joomla's page rendering.
                 $this->checkAccess();
                 $controller = $this->getController('display', '', ['option' => $this->option]);

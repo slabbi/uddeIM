@@ -255,16 +255,6 @@ switch ($task) {
 
 // --------------------------------------------------
 
-	case "forward":
-		require_once($pathtouser.'/inbox.php');
-		uddeIMshowMessage($userid, $item_id, $messageid, true, $cryptpass, $config);
-		break;
-
-	case "forwardpass":
-		require_once($pathtouser.'/inbox.php');
-		uddeIMforwardPass($userid, $item_id, $messageid, $config);
-		break;
-
 	case "muldelete":
 		require_once($pathtouser.'/inbox.php');
 		uddeIMdeleteInbox($userid, $item_id, $arcmes, $limit, $limitstart, $config, $listQuery);

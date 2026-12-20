@@ -260,6 +260,16 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('showpass');
     }
 
+    public function forward(): void
+    {
+        $this->renderMailboxPage('forward');
+    }
+
+    public function forwardpass(): void
+    {
+        $this->renderMailboxPage('forwardpass');
+    }
+
     public function showout(): void
     {
         $this->renderMailboxPage('showout');
@@ -323,15 +333,17 @@ class DisplayController extends BaseController
         }
 
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
-        if ($task === 'show' || $task === 'showpass') {
+        if (in_array($task, ['show', 'showpass', 'forward', 'forwardpass'], true)) {
             require_once \uddeIMgetPath('user') . '/inbox.php';
             $messageId = (int) $this->input->getInt('messageid');
 
             if ($task === 'showpass') {
                 \uddeIMshowPass($userId, $itemId, $messageId, $config);
+            } elseif ($task === 'forwardpass') {
+                \uddeIMforwardPass($userId, $itemId, $messageId, $config);
             } else {
                 $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
-                \uddeIMshowMessage($userId, $itemId, $messageId, false, $cryptpass, $config);
+                \uddeIMshowMessage($userId, $itemId, $messageId, $task === 'forward', $cryptpass, $config);
             }
         } elseif ($task === 'showout' || $task === 'showoutpass') {
             require_once \uddeIMgetPath('user') . '/outbox.php';
