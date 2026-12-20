@@ -37,7 +37,7 @@ class Dispatcher extends ComponentDispatcher
                 }
             }
 
-            if (in_array($mailboxAction, ['settings', 'showlists'], true)) {
+            if (in_array($mailboxAction, ['settings', 'showlists', 'help'], true)) {
                 // Keep the original request task for Joomla's page rendering.
                 $this->checkAccess();
                 $controller = $this->getController('display', '', ['option' => $this->option]);
