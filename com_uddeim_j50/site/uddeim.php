@@ -106,7 +106,6 @@ $id			= uddeIMinputString($input, 'id', 0);
 if (!$task && $view=="select") {
 	switch($id) {
 		case 7: $task="new";		break;
-		case 8: $task="postbox";	break;
 	}
 }
 
@@ -228,13 +227,6 @@ switch ($task) {
 		break;
 
 // --------------------------------------------------
-
-	case "postbox":
-		if( $config->enablepostbox ) {
-			uddeIMemit("onPostbox", Array( "userid" => $userid ) );
-			uddeIMshowPostbox($userid, $item_id, $limit, $limitstart, $cryptpass, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
-		}
-		break;
 
 	case "postboxuser":
 		if( $config->enablepostbox )
