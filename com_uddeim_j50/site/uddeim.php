@@ -267,16 +267,6 @@ switch ($task) {
 		uddeIMdeleteOutbox($userid, $item_id, $arcmes, $limit, $limitstart, $config, $listQuery);
 		break;
 
-	case "recall":
-		require_once($pathtouser.'/outbox.php');
-		uddeIMrecallMessage($userid, $item_id, $messageid, $cryptpass, $config);
-		break;
-
-	case "recallpass":
-		require_once($pathtouser.'/outbox.php');
-		uddeIMrecallPass($userid, $item_id, $messageid, $config);
-		break;
-
 // --------------------------------------------------
 
 	case "archivedownload":
