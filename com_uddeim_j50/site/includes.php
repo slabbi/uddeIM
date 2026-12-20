@@ -58,6 +58,277 @@ function uddeIMcheckMailboxAccess($userid, $config): ?string {
 	return null;
 }
 
+function uddeIMinitMailboxIcons($task, $pathtosite, $config) {
+	if ($task === 'postbox') {
+		$unflagtitle = _UDDEIM_STATUS_UNFLAGGED_POSTBOX;
+		$flagtitle  = _UDDEIM_STATUS_FLAGGED_POSTBOX;
+		$unreadstr  = _UDDEIM_STATUS_UNREAD_POSTBOX;
+	} else {
+		$unflagtitle = _UDDEIM_STATUS_UNFLAGGED;
+		$flagtitle  = _UDDEIM_STATUS_FLAGGED;
+		$unreadstr  = _UDDEIM_STATUS_UNREAD;
+	}
+
+	// change image config values to image links
+	$uddeicons_flagged    = "<img class ='flagp' alt='"._UDDEIM_STATUS_FLAGGED  ."' title='".$flagtitle."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/staron.gif' />";
+	$uddeicons_unflagged  = "<img class ='flagp' alt='"._UDDEIM_STATUS_UNFLAGGED."' title='".$unflagtitle."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/staroff.gif' />";
+	$uddeicons_readpic    = "<img class ='readp' alt='"._UDDEIM_STATUS_READ     ."' title='"._UDDEIM_STATUS_READ     ."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/nonew_im.gif' border='0' />";
+	$uddeicons_unreadpic  = "<img class ='readp' alt='"._UDDEIM_STATUS_UNREAD   ."' title='".$unreadstr ."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/new_im.gif' border='0' />";
+	$uddeicons_sentunread = "<img class ='readp' alt='"._UDDEIM_STATUS_SENT  . "' title='"._UDDEIM_STATUS_SENT_UNREAD ."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/outnew_im.gif' border='0' />";
+	$uddeicons_sentpic    = "<img class ='readp' alt='"._UDDEIM_STATUS_SENT  . "' title='"._UDDEIM_STATUS_SENT ."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/nonew_im.gif' border='0' />";
+	$uddeicons_delayedpic = "<img alt='"._UDDEIM_STATUS_DELAYED  ."' title='"._UDDEIM_STATUS_DELAYED  ."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/delayed_im.gif' border='0' />";
+	$uddeicons_onlinepic  = "<img alt='"._UDDEIM_STATUS_ONLINE   ."' title='"._UDDEIM_STATUS_ONLINE   ."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/icon_online.gif' />";
+	$uddeicons_offlinepic = "<img alt='"._UDDEIM_STATUS_OFFLINE  ."' title='"._UDDEIM_STATUS_OFFLINE  ."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/icon_offline.gif' />";
+	$GLOBALS['uddeicons_flagged']    = $uddeicons_flagged;
+	$GLOBALS['uddeicons_unflagged']  = $uddeicons_unflagged;
+	$GLOBALS['uddeicons_onlinepic']  = $uddeicons_onlinepic;
+	$GLOBALS['uddeicons_offlinepic'] = $uddeicons_offlinepic;
+	$GLOBALS['uddeicons_readpic']    = $uddeicons_readpic;
+	$GLOBALS['uddeicons_unreadpic']  = $uddeicons_unreadpic;
+	$GLOBALS['uddeicons_delayedpic'] = $uddeicons_delayedpic;
+	$GLOBALS['uddeicons_sentunread'] = $uddeicons_sentunread;
+	$GLOBALS['uddeicons_sentpic'] = $uddeicons_sentpic;
+}
+
+function uddeIMshowHelp($myself, $item_id, $versionstring, $config) {
+	global $uddeicons_delayedpic, $uddeicons_flagged, $uddeicons_unflagged, $uddeicons_onlinepic, $uddeicons_offlinepic, $uddeicons_readpic, $uddeicons_unreadpic;
+
+	$my_gid = $config->usergid;
+	$pathtosite = uddeIMgetPath('live_site');
+
+	uddeIMprintMenu($myself, 'help', $item_id, $config);
+	echo "<div id='uddeim-m'>\n";
+	echo "<div id='uddeim-bottomlines'>\n";
+	echo "<p><b>"._UDDEIM_HELP_HEADLINE1."</b></p>";
+	echo "<p>"._UDDEIM_HELP_HEADLINE2."</p>\n";
+	echo "<p></p>\n";
+
+	if ($config->enablepostbox) {
+		echo "<p><b>";
+		if ($config->showmenuicons) echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_postbox.png' alt='"._UDDEIM_POSTBOX."' style='height:18px;' />";
+		echo " "._UDDEIM_POSTBOX."</b></p>";
+		echo "<p>"._UDDEIM_HELP_POSTBOX."</p>";
+
+		echo "<ul>";
+		echo "<li>".$uddeicons_readpic." "._UDDEIM_HELP_IREAD."</li>";
+		echo "<li>".$uddeicons_unreadpic." "._UDDEIM_HELP_IUNREAD."</li>";
+		if ($config->allowflagged) {
+			echo "<li>".$uddeicons_flagged." "._UDDEIM_HELP_FLAGGED."</li>";
+			echo "<li>".$uddeicons_unflagged." "._UDDEIM_HELP_UNFLAGGED."</li>";
+		}
+		if ($config->showonline) {
+			echo "<li>".$uddeicons_onlinepic." "._UDDEIM_HELP_ONLINE."</li>";
+			echo "<li>".$uddeicons_offlinepic." "._UDDEIM_HELP_OFFLINE."</li>";
+		}
+		if ($config->enableattachment && $config->showlistattachment) {
+			echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/attachment.gif' alt='"._UDDEIM_ATTACHMENT."' title='"._UDDEIM_ATTACHMENT."' />";
+			echo " "._UDDEIM_HELP_ATTACHMENT;
+			echo "</li>";
+		}
+		if ($config->actionicons) {
+			echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/trash.gif' alt='"._UDDEIM_DELETELINK."' title='"._UDDEIM_DELETELINK."' />";
+			echo " "._UDDEIM_HELP_DELETE;
+			echo "</li>";
+			if ($config->allowforwards) {
+				echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/forward.gif' alt='"._UDDEIM_FORWARDLINK."' title='"._UDDEIM_FORWARDLINK."' />";
+				echo " "._UDDEIM_HELP_FORWARD;
+				echo "</li>";
+			}
+			if ($config->allowarchive) {
+				echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/archive.gif' alt='"._UDDEIM_STORE."' title='"._UDDEIM_STORE."' />";
+				echo " "._UDDEIM_HELP_ARCHIVEMSG;
+				echo "</li>";
+			}
+			echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/restore.gif' alt='"._UDDEIM_RECALL."' title='"._UDDEIM_RECALL."' />";
+			echo " "._UDDEIM_HELP_RECALL;
+			echo "</li>";
+		}
+		echo "</ul>";
+	} else {
+		echo "<p><b>";
+		if ($config->showmenuicons) echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_inbox.gif' alt='"._UDDEIM_INBOX."' />";
+		echo " "._UDDEIM_INBOX."</b></p>";
+		echo "<p>"._UDDEIM_HELP_INBOX."</p>";
+
+		echo "<ul>";
+		echo "<li>".$uddeicons_readpic." "._UDDEIM_HELP_IREAD."</li>";
+		echo "<li>".$uddeicons_unreadpic." "._UDDEIM_HELP_IUNREAD."</li>";
+		if ($config->allowflagged) {
+			echo "<li>".$uddeicons_flagged." "._UDDEIM_HELP_FLAGGED."</li>";
+			echo "<li>".$uddeicons_unflagged." "._UDDEIM_HELP_UNFLAGGED."</li>";
+		}
+		if ($config->showonline) {
+			echo "<li>".$uddeicons_onlinepic." "._UDDEIM_HELP_ONLINE."</li>";
+			echo "<li>".$uddeicons_offlinepic." "._UDDEIM_HELP_OFFLINE."</li>";
+		}
+		if ($config->enableattachment && $config->showlistattachment) {
+			echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/attachment.gif' alt='"._UDDEIM_ATTACHMENT."' title='"._UDDEIM_ATTACHMENT."' />";
+			echo " "._UDDEIM_HELP_ATTACHMENT;
+			echo "</li>";
+		}
+		if ($config->actionicons) {
+			echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/trash.gif' alt='"._UDDEIM_DELETELINK."' title='"._UDDEIM_DELETELINK."' />";
+			echo " "._UDDEIM_HELP_DELETE;
+			echo "</li>";
+			if ($config->allowforwards) {
+				echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/forward.gif' alt='"._UDDEIM_FORWARDLINK."' title='"._UDDEIM_FORWARDLINK."' />";
+				echo " "._UDDEIM_HELP_FORWARD;
+				echo "</li>";
+			}
+			if ($config->allowarchive) {
+				echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/archive.gif' alt='"._UDDEIM_STORE."' title='"._UDDEIM_STORE."' />";
+				echo " "._UDDEIM_HELP_ARCHIVEMSG;
+				echo "</li>";
+			}
+		}
+		echo "</ul>";
+
+		echo "<p><b>";
+		if ($config->showmenuicons)	echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_outbox.gif' alt='"._UDDEIM_OUTBOX."' />";
+		echo " "._UDDEIM_OUTBOX."</b></p>";
+		echo "<p>"._UDDEIM_HELP_OUTBOX."</p>";
+
+		echo "<ul>";
+		echo "<li>".$uddeicons_readpic." "._UDDEIM_HELP_OREAD."</li>";
+		echo "<li>".$uddeicons_unreadpic." "._UDDEIM_HELP_OUNREAD."</li>";
+		if ($config->showonline) {
+			echo "<li>".$uddeicons_onlinepic." "._UDDEIM_HELP_ONLINE."</li>";
+			echo "<li>".$uddeicons_offlinepic." "._UDDEIM_HELP_OFFLINE."</li>";
+		}
+		if ($config->enableattachment && $config->showlistattachment) {
+			echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/attachment.gif' alt='"._UDDEIM_ATTACHMENT."' title='"._UDDEIM_ATTACHMENT."' />";
+			echo " "._UDDEIM_HELP_ATTACHMENT;
+			echo "</li>";
+		}
+		if ($config->actionicons) {
+			echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/trash.gif' alt='"._UDDEIM_DELETELINK."' title='"._UDDEIM_DELETELINK."' />";
+			echo " "._UDDEIM_HELP_DELETE;
+			echo "</li>";
+			if ($config->allowforwards) {
+				echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/forward.gif' alt='"._UDDEIM_FORWARDLINK."' title='"._UDDEIM_FORWARDLINK."' />";
+				echo " "._UDDEIM_HELP_FORWARD;
+				echo "</li>";
+			}
+			echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/restore.gif' alt='"._UDDEIM_RECALL."' title='"._UDDEIM_RECALL."' />";
+			echo " "._UDDEIM_HELP_RECALL;
+			echo "</li>";
+		}
+		echo "</ul>";
+	}
+
+	if ($config->trashrestriction==0 ||
+	   ($config->trashrestriction==1 && (uddeIMisSpecial($my_gid) || uddeIMisSpecial2($my_gid, $config))) ||
+	   ($config->trashrestriction==2 && (uddeIMisAdmin($my_gid)   || uddeIMisAdmin2($my_gid, $config)))) {
+		echo "<p><b>";
+		if ($config->showmenuicons)	echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_trashcan.gif' alt='"._UDDEIM_TRASHCAN."' />";
+		echo " "._UDDEIM_TRASHCAN."</b></p>";
+		echo "<p>"._UDDEIM_HELP_TRASHCAN."</p>";
+
+		echo "<ul>";
+		echo "<li>".$uddeicons_readpic." "._UDDEIM_HELP_TREAD."</li>";
+		echo "<li>".$uddeicons_unreadpic." "._UDDEIM_HELP_TUNREAD."</li>";
+		if ($config->showonline) {
+		echo "<li>".$uddeicons_onlinepic." "._UDDEIM_HELP_ONLINE."</li>";
+		echo "<li>".$uddeicons_offlinepic." "._UDDEIM_HELP_OFFLINE."</li>";
+		}
+		if ($config->actionicons) {
+			echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/recycle.gif' alt='"._UDDEIM_RESTORE."' title='"._UDDEIM_RESTORE."' />";
+			echo " "._UDDEIM_HELP_RECYCLE;
+			echo "</li>";
+		}
+		echo "</ul>";
+	}
+
+	if ($config->allowarchive) {
+		echo "<p><b>";
+		if ($config->showmenuicons) echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_archive.gif' alt='"._UDDEIM_ARCHIVE."' />";
+		echo " "._UDDEIM_ARCHIVE."</b></p>";
+		echo "<p>"._UDDEIM_HELP_ARCHIVE."</p>";
+
+		echo "<ul>";
+		echo "<li>".$uddeicons_readpic." "._UDDEIM_HELP_IREAD."</li>";
+		echo "<li>".$uddeicons_unreadpic." "._UDDEIM_HELP_IUNREAD."</li>";
+		if ($config->allowflagged) {
+			echo "<li>".$uddeicons_flagged." "._UDDEIM_HELP_FLAGGED."</li>";
+			echo "<li>".$uddeicons_unflagged." "._UDDEIM_HELP_UNFLAGGED."</li>";
+		}
+		if ($config->showonline) {
+			echo "<li>".$uddeicons_onlinepic." "._UDDEIM_HELP_ONLINE."</li>";
+			echo "<li>".$uddeicons_offlinepic." "._UDDEIM_HELP_OFFLINE."</li>";
+		}
+		if ($config->enableattachment && $config->showlistattachment) {
+			echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/attachment.gif' alt='"._UDDEIM_ATTACHMENT."' title='"._UDDEIM_ATTACHMENT."' />";
+			echo " "._UDDEIM_HELP_ATTACHMENT;
+			echo "</li>";
+		}
+		if ($config->actionicons) {
+			echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/trash.gif' alt='"._UDDEIM_DELETELINK."' title='"._UDDEIM_DELETELINK."' />";
+			echo " "._UDDEIM_HELP_DELETE;
+			echo "</li>";
+			if ($config->allowforwards) {
+				echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/forward.gif' alt='"._UDDEIM_FORWARDLINK."' title='"._UDDEIM_FORWARDLINK."' />";
+				echo " "._UDDEIM_HELP_FORWARD;
+				echo "</li>";
+			}
+			if ($config->allowarchive) {
+				echo "<li><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/unarchive.gif' alt='"._UDDEIM_UNARCHIVE."' title='"._UDDEIM_UNARCHIVE."' />";
+				echo " "._UDDEIM_HELP_UNARCHIVEMSG;
+				echo "</li>";
+			}
+		}
+		echo "</ul>";
+	}
+
+	if ($config->enablelists==1 ||
+	   ($config->enablelists==2 && (uddeIMisSpecial($my_gid) || uddeIMisSpecial2($my_gid, $config))) ||
+	   ($config->enablelists==3 && (uddeIMisAdmin($my_gid)   || uddeIMisAdmin2($my_gid, $config)))) {
+		echo "<p><b>";
+		if ($config->showmenuicons)	echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_book.gif' alt='"._UDDEIM_LISTS."' />";
+		echo " "._UDDEIM_LISTS."</b></p>";
+		echo "<p>"._UDDEIM_HELP_USERLISTS."</p>";
+	}
+
+	echo "<p><b>";
+	if ($config->showmenuicons)	echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_settings.gif' alt='"._UDDEIM_SETTINGS."' />";
+	echo " "._UDDEIM_SETTINGS."</b></p>";
+	echo "<p>"._UDDEIM_HELP_SETTINGS."</p>";
+
+	echo "<ul>";
+	if ($config->allowemailnotify==1 ||
+	   ($config->allowemailnotify==2 && (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config)))) {
+		echo "<li><b>"._UDDEIM_EMN."</b><br />"._UDDEIM_HELP_NOTIFY."</li>";
+	}
+	if ($config->autoresponder==1 ||
+	   ($config->autoresponder==2 && (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config)))) {
+		echo "<li><b>"._UDDEIM_AUTORESPONDER."</b><br />"._UDDEIM_HELP_AUTORESPONDER."</li>";
+	}
+	if ($config->autoforward==1 ||
+	   ($config->autoforward==2 && (uddeIMisAdmin($my_gid)   || uddeIMisAdmin2($my_gid, $config))) ||
+	   ($config->autoforward==3 && (uddeIMisSpecial($my_gid) || uddeIMisSpecial2($my_gid, $config)))) {
+		echo "<li><b>"._UDDEIM_AUTOFORWARD."</b><br />"._UDDEIM_HELP_AUTOFORWARD."</li>";
+	}
+	if ($config->blocksystem) {
+		echo "<li><b>"._UDDEIM_BLOCKSYSTEM."</b><br />"._UDDEIM_HELP_BLOCKING."</li>\n";
+	}
+	if ($config->enablerss==1 ||
+	   ($config->enablerss==2 && (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config)))) {
+		echo "<li><b>"._UDDEIM_RSS_FEED."</b><br />"._UDDEIM_HELP_FEED."</li>";
+	}
+	if ($config->allowpopup || ($config->pubfrontend && !uddeIMisRecipientBlockedPublic($myself, $config)) ) {
+		echo "<li><b>"._UDDEIM_OPTIONS."</b><br />"._UDDEIM_HELP_MISC."</li>";
+	}
+	echo "</ul>";
+
+	echo "<p><b>";
+	if ($config->showmenuicons)	echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_new.gif' alt='"._UDDEIM_COMPOSE."' />";
+	echo " "._UDDEIM_COMPOSE."</b></p>";
+	echo "<p>"._UDDEIM_HELP_COMPOSE."</p>";
+
+	echo "</div>\n";
+	echo "</div>\n";
+	echo "<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'help', 'none', $config)."</div>\n";
+}
+
 function uddeIMshowSettings($myself, $item_id, $config) {
 	// write the uddeim menu
 	uddeIMprintMenu($myself, 'settings', $item_id, $config);

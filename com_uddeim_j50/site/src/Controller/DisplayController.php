@@ -220,6 +220,47 @@ class DisplayController extends BaseController
         $this->runMailboxAction('savelists');
     }
 
+    public function help(): void
+    {
+        $context = $this->loadLegacyContext();
+        $config = $context['config'];
+        $userId = $context['userid'];
+        $config->flags = $this->input->getInt('nouserlist', 0) & 0x07;
+
+        if (!\uddeIMloadPostbox($config)) {
+            $config->enablepostbox = 0;
+        }
+        if (!\uddeIMloadAttachments($config)) {
+            $config->enableattachment = 0;
+        }
+        if (!\uddeIMcheckPlugin('rss')) {
+            $config->enablerss = 0;
+        }
+        if (!\uddeIMcheckPlugin('pfrontend')) {
+            $config->pubfrontend = 0;
+        }
+
+        $accessError = \uddeIMcheckMailboxAccess($userId, $config);
+
+        if ($accessError !== null) {
+            echo $accessError;
+
+            return;
+        }
+
+        $config->templatedir = $config->templatedir ?: 'default';
+
+        $itemId = \uddeIMresolveMailboxItemid($this->input, $config);
+        $versionstring = $context['versionstring'];
+        \uddeIMinitMailboxIcons('help', \uddeIMgetPath('live_site'), $config);
+        $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
+        \uddeIMemit('onHelp', ['userid' => $userId]);
+        \uddeIMshowHelp($userId, $itemId, $versionstring, $config);
+        if ($renderedFrontend) {
+            \uddeIMendFrontendOutput($versionstring);
+        }
+    }
+
     public function settings(): void
     {
         $context = $this->loadLegacyContext();
