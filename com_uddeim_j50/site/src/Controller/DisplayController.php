@@ -220,6 +220,34 @@ class DisplayController extends BaseController
         $this->runMailboxAction('savelists');
     }
 
+    public function settings(): void
+    {
+        $context = $this->loadLegacyContext();
+        $config = $context['config'];
+        $userId = $context['userid'];
+        $accessError = \uddeIMcheckMailboxAccess($userId, $config);
+
+        if ($accessError !== null) {
+            echo $accessError;
+
+            return;
+        }
+
+        if (!\uddeIMloadPostbox($config)) {
+            $config->enablepostbox = 0;
+        }
+        $config->templatedir = $config->templatedir ?: 'default';
+
+        $itemId = \uddeIMresolveMailboxItemid($this->input, $config);
+        $versionstring = $context['versionstring'];
+        $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
+        \uddeIMemit('onSettings', ['userid' => $userId]);
+        \uddeIMshowSettings($userId, $itemId, $config);
+        if ($renderedFrontend) {
+            \uddeIMendFrontendOutput($versionstring);
+        }
+    }
+
     public function showlists(): void
     {
         $this->renderUserLists(null);
