@@ -437,10 +437,8 @@ function uddeIMshowPostboxUser($myself, $userid, $item_id, $limit, $limitstart, 
 	if ($limitstart>=$totalpostbox)
 		$limitstart=max(0,$limitstart - $limit);
 
-	// $allmessages = uddeIMselectInbox($myself, $limitstart, $limit, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
-	// Preserve the original list when no conversation partner filter is active.
 	$allmessages = uddeIMselectPostboxUser($myself, $userid, $limitstart, $limit, $config,
-		$filter_user, $filter_user && $filter_unread, $filter_user && $filter_flagged);
+		$filter_user, $filter_unread, $filter_flagged);
 
 
 	// write the uddeim menu
@@ -820,14 +818,17 @@ if (0) {
 
 	// write the inbox navigation links
 	$pageNav = new uddeIMmosPageNav($totalpostbox, $limitstart, $limit);
-	$referlink = "index.php?option=com_uddeim&task=postboxuser&recip=".$userid."&Itemid=".$item_id;
+	$filters = uddeIMmailboxListQuery(compact('filter_user', 'filter_unread', 'filter_flagged'));
+	if ($filters !== "")
+		$pageNav->setAdditionalUrlParam("limit", (int)$limit);
+	$referlink = "index.php?option=com_uddeim&task=postboxuser&recip=".$userid."&Itemid=".$item_id.$filters;
 	if ($totalpostbox>$limit) {
 		$shownav = $pageNav->writePagesLinks($referlink);
 		//couldn't find where/why the recip is cut out, so we have to injet it again
         $shownav = str_replace("postboxuser","postboxuser&recip=".$userid,$shownav);
 		$shownav = uddeIMarrowReplace($shownav, $config->templatedir);
 		echo "<div id='uddeim-pagenav'>".$shownav;
-		echo "<a class='btn' href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=postboxuser&Itemid=".$item_id."&recip=".$userid."&limitstart=0&limit=".$totalpostbox)."'>"._UDDEIM_SHOWALL."</a>";
+		echo "<a class='btn' href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=postboxuser&Itemid=".$item_id."&recip=".$userid."&limitstart=0&limit=".$totalpostbox.$filters)."'>"._UDDEIM_SHOWALL."</a>";
 		echo "</div>\n";
 	}
 
