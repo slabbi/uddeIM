@@ -39,7 +39,7 @@ class UddeimConfigDefaults extends stdClass {
    * update removes them from the active row (with a snapshot) and historical
    * snapshots keep them unchanged.
    */
-  public const REMOVED_FIELDS = ['csrfprotection'];
+  public const REMOVED_FIELDS = ['csrfprotection', 'showabout'];
   /** Public instance defaults only; runtime fields are never persisted. */
   public static function persistedDefaults(): array {
     $reflection = new ReflectionClass(static::class);
@@ -182,7 +182,6 @@ class UddeimConfigDefaults extends stdClass {
   var $showsettingslink = 2;
   var $connex_listbox = 1;
   var $forgetmenotstart = 0;
-  var $showabout = 0;
   var $emailtrafficenabled = 0;
   var $getpiclink = 0;
   var $realnames = 0;
