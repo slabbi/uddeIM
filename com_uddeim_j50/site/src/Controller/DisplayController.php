@@ -110,6 +110,16 @@ class DisplayController extends BaseController
         $this->runMailboxAction('unblockuser');
     }
 
+    public function markread(): void
+    {
+        $this->runMailboxAction('markread');
+    }
+
+    public function markunread(): void
+    {
+        $this->runMailboxAction('markunread');
+    }
+
     public function restore(): void
     {
         $this->runMailboxAction('restore');
@@ -271,6 +281,9 @@ class DisplayController extends BaseController
             'unblockuser' => \uddeIMunblockUserUdde(
                 $userId, $itemId, $this->input->getInt('recip'), \uddeIMinputString($this->input, 'ret'), $config
             ),
+            'markread', 'markunread' => $this->updateReadStatus(
+                $userId, $itemId, $config, $context['versionstring'], $task === 'markread'
+            ),
             'restore' => $this->restoreTrashedMessage($userId, $itemId, $config),
             'archivemessage' => $this->updateMessageArchive($userId, $itemId, $config, true),
             'unarchive' => $this->updateMessageArchive($userId, $itemId, $config, false),
@@ -283,6 +296,24 @@ class DisplayController extends BaseController
             'deletelistsmultiple' => $this->deleteUserLists($userId, $itemId, $config, true),
             'savelists' => $this->saveUserList($userId, $itemId, $config, $context['versionstring']),
         };
+    }
+
+    private function updateReadStatus(int $userId, int $itemId, $config, $versionstring, bool $read): void
+    {
+        if (!\uddeIMloadPostbox($config)) {
+            $config->enablepostbox = 0;
+        }
+
+        [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+        $handler = $read ? 'uddeIMmarkRead' : 'uddeIMmarkUnread';
+        $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
+        $handler(
+            $userId, $this->input->getInt('messageid'), $limit, $limitStart, $itemId,
+            $this->input->getInt('recip'), \uddeIMinputString($this->input, 'ret'), $config
+        );
+        if ($renderedFrontend) {
+            \uddeIMendFrontendOutput($versionstring);
+        }
     }
 
     private function restoreTrashedMessage(int $userId, int $itemId, $config): void
