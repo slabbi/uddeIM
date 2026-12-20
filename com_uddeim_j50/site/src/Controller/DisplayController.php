@@ -240,6 +240,11 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('');
     }
 
+    public function postbox(): void
+    {
+        $this->renderMailboxPage('postbox');
+    }
+
     public function inbox(): void
     {
         $this->renderMailboxPage('inbox');
@@ -318,8 +323,10 @@ class DisplayController extends BaseController
             ];
 
             if ($task === 'postbox') {
-                \uddeIMemit('onPostbox', ['userid' => $userId]);
-                \uddeIMshowPostbox(...$args);
+                if ($config->enablepostbox) {
+                    \uddeIMemit('onPostbox', ['userid' => $userId]);
+                    \uddeIMshowPostbox(...$args);
+                }
             } elseif ($task === 'inbox') {
                 require_once \uddeIMgetPath('user') . '/inbox.php';
                 \uddeIMemit('onInbox', ['userid' => $userId]);
