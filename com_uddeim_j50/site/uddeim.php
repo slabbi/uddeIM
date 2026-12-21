@@ -227,10 +227,6 @@ switch ($task) {
 		uddeIMsaveMessage($userid, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $addccinfo, $sendeform_showallusers, $cryptpass, $backto, $config);
 		break;
 
-	case "sysgm":
-	    uddeIMnewSysgm($userid, $item_id, $to_id, $pmessage, $config);
-		break;
-
 	case "savesysgm":
 	    uddeIMsaveSysgm($userid, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $sysgm_sys, $sysgm_nonotify, $sysgm_universe, $sysgm_validfor, $sysgm_really, $cryptpass, $config);
 		break;
@@ -1565,25 +1561,6 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 		$mosmsg=_UDDEIM_MESSAGE_SENT;
 		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
 	}
-}
-
-// *****************************************************************************************
-
-function uddeIMnewSysgm($myself, $item_id, $to_id, $pmessage, $config) {
-	$my_gid = $config->usergid;
-
-	if ($config->allowsysgm==0 || 
-	   ($config->allowsysgm==1 && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) ||
-	   ($config->allowsysgm==2 && !uddeIMisManager($my_gid)) ) {
-		$mosmsg=_UDDEIM_NOTALLOWED_SYSM_GM;
-		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
-	}
-
-	// write the uddeim menu
-	uddeIMprintMenu($myself, 'new', $item_id, $config);
-	echo "<div id='uddeim-m'>\n";
-	uddeIMdrawWriteform($myself, $my_gid, $item_id, "", "", $pmessage, "", 0, 0, 1, $config); // isreply, errorcode, sysmsg
-	echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 }
 
 // *****************************************************************************************

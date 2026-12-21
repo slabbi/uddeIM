@@ -325,6 +325,11 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('reply');
     }
 
+    public function sysgm(): void
+    {
+        $this->renderMailboxPage('sysgm');
+    }
+
     private function renderMailboxPage(string $task): void
     {
         $context = $this->loadLegacyContext();
@@ -400,7 +405,7 @@ class DisplayController extends BaseController
             \uddeIMdeleteListsMultiple(
                 $userId, $itemId, \uddeIMinputString($this->input->post, 'arcmes'), $limit, $limitStart, $config
             );
-        } elseif ($task === 'new' || $task === 'reply') {
+        } elseif (in_array($task, ['new', 'reply', 'sysgm'], true)) {
             $this->renderWriteForm($userId, $itemId, $config, $task);
         } elseif ($task === 'archivedownload') {
             require_once \uddeIMgetPath('user') . '/archive.php';
@@ -497,6 +502,12 @@ class DisplayController extends BaseController
         $message = strip_tags(\uddeIMinputString($post, 'pmessage', ''));
         if (!$message && !empty($config->allowurltext)) {
             $message = \uddeIMinputString($this->input, 'pm');
+        }
+
+        if ($task === 'sysgm') {
+            \uddeIMnewSysgm($userId, $itemId, $post->getInt('to_id'), $message, $config);
+
+            return;
         }
 
         if ($task === 'new') {

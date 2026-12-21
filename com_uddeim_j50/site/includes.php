@@ -2190,6 +2190,23 @@ function uddeIMnewMessage($myself, $item_id, $to_id, $recip, $runame, $pmessage,
 	echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 }
 
+function uddeIMnewSysgm($myself, $item_id, $to_id, $pmessage, $config) {
+	$my_gid = $config->usergid;
+
+	if ($config->allowsysgm==0 ||
+	   ($config->allowsysgm==1 && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) ||
+	   ($config->allowsysgm==2 && !uddeIMisManager($my_gid)) ) {
+		$mosmsg=_UDDEIM_NOTALLOWED_SYSM_GM;
+		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+	}
+
+	// write the uddeim menu
+	uddeIMprintMenu($myself, 'new', $item_id, $config);
+	echo "<div id='uddeim-m'>\n";
+	uddeIMdrawWriteform($myself, $my_gid, $item_id, "", "", $pmessage, "", 0, 0, 1, $config); // isreply, errorcode, sysmsg
+	echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
+}
+
 function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $pmessage, $messageid, $dwf_isreply, $dwf_errorcode, $dwf_sysgm, $config, $rejectedRecipient = '') {
 	$pathtouser  = uddeIMgetPath('user');
 	$pathtosite  = uddeIMgetPath('live_site');
