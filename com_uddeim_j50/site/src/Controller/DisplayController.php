@@ -657,6 +657,18 @@ class DisplayController extends BaseController
 
     private function updateMessageStatus(int $userId, int $itemId, $config, $versionstring, string $task): void
     {
+        if (in_array($task, ['markread', 'markunread'], true)
+            && \uddeIMinputString($this->input, 'ret') === 'postboxclick'
+            && $this->input->getString('format') === 'raw'
+        ) {
+            $messageId = $this->input->getInt('messageid');
+            \uddeIMupdateToread($userId, $messageId, (int) ($task === 'markread'));
+            $this->app->getDocument()->setMimeEncoding('application/json');
+            echo json_encode(['read' => \uddeIMgetReadStatus($userId, $messageId)]);
+
+            return;
+        }
+
         if (!\uddeIMloadPostbox($config)) {
             $config->enablepostbox = 0;
         }

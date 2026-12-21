@@ -530,12 +530,7 @@ function uddeIMshowPostboxUser($myself, $userid, $item_id, $limit, $limitstart, 
                     $flagcell = "<a href='javascript:uddeIMflgSwitch(\"flag\",\"".$themessage->id."\",\"".$userid."\");'>".$uddeicons_unflagged."</a><br />";
                     //$flagcell="<br /><a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=flag&recip=".$userid."&ret=postboxuser&Itemid=".$item_id."&messageid=".$themessage->id."&limit=".$limit."&limitstart=".$limitstart)."'>".$uddeicons_unflagged."</a>";
 			}
-			if($themessage->toread)
-                $readcell = "<a href='javascript:uddeIMtoggleread(\"".$i."\",false,\"markunread\",\"".$themessage->id."\",\"".$userid."\");'>".$uddeicons_readpic."</a><br />";
-                //$readcell="<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=markunread&recip=".$userid."&ret=postboxuser&Itemid=".$item_id."&messageid=".$themessage->id."&limit=".$limit."&limitstart=".$limitstart)."'>".$uddeicons_readpic."</a>";
-			else
-                $readcell = "<a href='javascript:uddeIMtoggleread(\"".$i."\",false,\"markread\",\"".$themessage->id."\",\"".$userid."\");'>".$uddeicons_unreadpic."</a><br />";
-                //$readcell="<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=markread&recip=".$userid."&ret=postboxuser&Itemid=".$item_id."&messageid=".$themessage->id."&limit=".$limit."&limitstart=".$limitstart)."'>".$uddeicons_unreadpic."</a>";
+			$readcell = uddeIMreadStatusLink((int)$themessage->id, (bool)$themessage->toread, (int)$item_id);
 
 			if ($config->showlistattachment) {
 				$cnt = uddeIMgetAttachmentCount($themessage->id);
@@ -676,9 +671,7 @@ function uddeIMshowPostboxUser($myself, $userid, $item_id, $limit, $limitstart, 
 				$showemail .= "</a>";
 			} else {							// normal message
 				// $messagecell="<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=show&Itemid=".$item_id."&messageid=".$themessage->id)."'>".$teasermessage."</a>";
-				$messagecell = $themessage->toread ?
-                               "<a href='javascript:uddeIMtoggleread(\"".$i."\",true);'>".$teasermessage."</a>"
-                             : "<a href='javascript:uddeIMtoggleread(\"".$i."\",true,\"markread\",\"".$themessage->id."\",\"".$userid."\");'>".$teasermessage."</a>";
+				$messagecell = "<a href='javascript:uddeIMtoggleread(\"".$i."\",true,\"".$themessage->id."\");'>".$teasermessage."</a>";
 				$showemail  = "<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=show&Itemid=".$item_id."&messageid=".$themessage->id)."'>";
 				$showemail .= "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/reply.gif' alt='"._UDDEIM_DOREPLY."' title='"._UDDEIM_DOREPLY."' />";;
 				$showemail .= "</a>";
