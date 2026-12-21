@@ -467,7 +467,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 	if($config->allowemailnotify==1) {
 		$ison = uddeIMgetEMNstatus($savetoid);
 		if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10) || ($ison==20 && !$currentlyonline))  {
-			uddeIMpublicDispatchEMN($insID, $fromname, $savetoid, $email, 0, $config);
+			uddeIMpublicDispatchEMN($insID, $item_id, $fromname, $savetoid, $email, 0, $config);
 			// 0 stands for normal (not forgetmenot)
 		}
 	} elseif($config->allowemailnotify==2) {
@@ -475,7 +475,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 		if (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config)) {
 			$ison = uddeIMgetEMNstatus($savetoid);
 			if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10) || ($ison==20 && !$currentlyonline))  {
-				uddeIMpublicDispatchEMN($insID, $fromname, $savetoid, $email, 0, $config);
+				uddeIMpublicDispatchEMN($insID, $item_id, $fromname, $savetoid, $email, 0, $config);
 				// 0 stands for normal (not forgetmenot)
 			}
 		}
@@ -487,7 +487,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 
 // *****************************************************************************************
 
-function uddeIMpublicDispatchEMN($var_msgid, $var_fromname, $var_toid, $var_message, $emn_option, $config) {
+function uddeIMpublicDispatchEMN($var_msgid, $item_id, $var_fromname, $var_toid, $var_message, $emn_option, $config) {
 	$mosConfig_sitename = uddeIMgetSitename();
 	$pathtosite  = uddeIMgetPath('live_site');
 
@@ -509,12 +509,9 @@ function uddeIMpublicDispatchEMN($var_msgid, $var_fromname, $var_toid, $var_mess
 	if (!$var_toname)
 		$var_toname = "Anonymous";
 
-	$msglink = "";
-	if ($cryptmode==2) {				// Message is encrypted, so go to enter password page
-		$msglink = uddeIMsefRelToAbs("index.php?option=com_uddeim&task=showpass&Itemid=".$item_id."&messageid=".$var_msgid);
-	} else {							// normal message
-		$msglink = uddeIMsefRelToAbs("index.php?option=com_uddeim&task=show&Itemid=".$item_id."&messageid=".$var_msgid);
-	}
+	// Public messages are never stored with an individual password, so no password page is needed.
+	// The mail is plain text, so the absolute URL must not be XML-escaped.
+	$msglink = Route::_("index.php?option=com_uddeim&task=show&Itemid=".(int)$item_id."&messageid=".(int)$var_msgid, false, Route::TLS_IGNORE, true);
 
 	if($emn_option==1) {
 		$var_body = _UDDEIM_EMN_FORGETMENOT;
