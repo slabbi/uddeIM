@@ -373,34 +373,14 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 [i]("._UDDEIM_THISISAFORWARD.uddeIMgetNameFromID($savetoid, $config).")[/i]";
 			$savemessagecopy = $savemessage.$forwardheader;
 			$themode = 0;
-			if ($config->cryptmode==1) {
+			if ($config->cryptmode==1 || $config->cryptmode==2 || $config->cryptmode==4) {		// do not allow individual encryption
 				$themode = 1;
 				$cm = uddeIMencrypt($savemessagecopy,$config->cryptkey,CRYPT_MODE_BASE64);
 				$sql  = "INSERT INTO `#__uddeim` (fromid, toid, message, datum, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",1,'".md5($config->cryptkey)."')";
-			} elseif ($config->cryptmode==2) {
-				$themode = 2;
-				$thepass=$cryptpass;
-				if (!$thepass) {	// no password entered, then fallback to obfuscating
-					$themode = 1;
-					$thepass=$config->cryptkey;
-				}
-				$cm = uddeIMencrypt($savemessagecopy,$thepass,CRYPT_MODE_BASE64);
-				$sql  = "INSERT INTO `#__uddeim` (fromid, toid, message, datum, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",".$themode.",'".md5($thepass)."')";
 			} elseif ($config->cryptmode==3) {
 				$themode = 3;
 				$cm = uddeIMencrypt($savemessagecopy,"",CRYPT_MODE_STOREBASE64);
 				$sql  = "INSERT INTO `#__uddeim` (fromid, toid, message, datum, cryptmode) VALUES (".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",3)";
-			} elseif ($config->cryptmode==4) {
-				$themode = 4;
-				$thepass=$cryptpass;
-                $cipher = CRYPT_MODE_OSSL_AES_256;
-				if (!$thepass) {	// no password entered, then fallback to obfuscating
-					$themode = 1;
-					$thepass=$config->cryptkey;
-                    $cipher = CRYPT_MODE_BASE64;
-				}
-				$cm = uddeIMencrypt($savemessagecopy,$thepass,$cipher);
-				$sql  = "INSERT INTO `#__uddeim` (fromid, toid, message, datum, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",".$themode.",'".md5($thepass)."')";
 			} else {
 				$sql  = "INSERT INTO `#__uddeim` (fromid, toid, message, datum) VALUES (".(int)$savefromid.", ".(int)$autoforwardid.", ".$database->quote($savemessagecopy).", ".$savedatum.")";
 			}
