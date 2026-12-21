@@ -183,7 +183,7 @@ class McpModel extends ListModel
     {
         $db    = $this->getDatabase();
         $query = $db->getQuery(true)
-            ->select($db->quoteName(['toid', 'fromid', 'message']))
+            ->select($db->quoteName(['toid', 'fromid', 'message', 'cryptmode', 'crypthash', 'publicname']))
             ->from($db->quoteName('#__uddeim'))
             ->where($db->quoteName('id') . ' = :id')
             ->bind(':id', $id, ParameterType::INTEGER);
@@ -195,7 +195,10 @@ class McpModel extends ListModel
 
         $toid   = (int) $row->toid;
         $fromid = (int) $row->fromid;
-        $email  = $config->cryptmode >= 1 ? stripslashes((string) $row->message) : stripslashes(stripslashes((string) $row->message));
+
+        // The stored mode can differ from the configured one, so use the mode of the message itself.
+        $text  = (string) uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $config->cryptkey);
+        $email = $row->cryptmode >= 1 ? stripslashes($text) : stripslashes(stripslashes($text));
 
         if ($config->allowemailnotify == 1) {
             $notify = true;
@@ -213,7 +216,7 @@ class McpModel extends ListModel
         $status = uddeIMgetEMNstatus($toid);
 
         if ($status == 1 || ($status == 2 && !$online) || $status == 10 || ($status == 20 && !$online)) {
-            uddeIMdispatchEMN($id, uddeIMgetItemid($config), $config->cryptmode, $fromid, $toid, $email, 0, $config);
+            uddeIMdispatchEMN($id, uddeIMgetItemid($config), $row->cryptmode, $fromid, $toid, $email, 0, $config, (string) $row->publicname);
         }
     }
 }

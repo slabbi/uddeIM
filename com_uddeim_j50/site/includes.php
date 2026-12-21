@@ -20,6 +20,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Utilities\IpHelper;
@@ -1568,7 +1569,7 @@ function uddeIMreminderDispatch($item_id, $config) {
 
 // $emn_option = 1 : forgotmenot message
 // $emn_option = 2 : force include message text into message
-function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_toid, $var_message, $emn_option, $config) {
+function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_toid, $var_message, $emn_option, $config, $publicname = "") {
 	$mosConfig_sitename = uddeIMgetSitename();
 	$pathtosite  = uddeIMgetPath('live_site');
 
@@ -1582,7 +1583,7 @@ function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_t
 		if (!$var_fromname)
 			$var_fromname=$config->sysm_username;
 	} else {
-		$var_fromname=$config->sysm_username;
+		$var_fromname = $publicname ? $publicname : $config->sysm_username;
 	}
 
 //	$ret = uddeIMgetNameEmailFromID($var_toid, $var_toname, $var_tomail, $config);
@@ -1594,17 +1595,18 @@ function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_t
 	if (!$var_toname)
 		$var_toname = "Anonymous";
 
+	// Absolute site link for plain text, also when a held message is delivered from the administrator.
 	$msglink = "";
 	if ($cryptmode==2 || $cryptmode==4) {			// Message is encrypted, so go to enter password page
 		if ($config->dontsefmsglink)
 			$msglink = $pathtosite."/index.php?option=com_uddeim&task=showpass&Itemid=".$item_id."&messageid=".$var_msgid;
 		else
-			$msglink = uddeIMsefRelToAbs("index.php?option=com_uddeim&task=showpass&Itemid=".$item_id."&messageid=".$var_msgid);
+			$msglink = Route::link("site", "index.php?option=com_uddeim&task=showpass&Itemid=".$item_id."&messageid=".$var_msgid, false, Route::TLS_IGNORE, true);
 	} else {							// normal message
 		if ($config->dontsefmsglink)
 			$msglink = $pathtosite."/index.php?option=com_uddeim&task=show&Itemid=".$item_id."&messageid=".$var_msgid;
 		else
-			$msglink = uddeIMsefRelToAbs("index.php?option=com_uddeim&task=show&Itemid=".$item_id."&messageid=".$var_msgid);
+			$msglink = Route::link("site", "index.php?option=com_uddeim&task=show&Itemid=".$item_id."&messageid=".$var_msgid, false, Route::TLS_IGNORE, true);
 	}
 
 	if($emn_option==1) {
