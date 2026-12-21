@@ -227,12 +227,6 @@ switch ($task) {
 		uddeIMsaveMessage($userid, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $addccinfo, $sendeform_showallusers, $cryptpass, $backto, $config);
 		break;
 
-	case "version":
-		echo "<h2>Installed uddeIM version</h2>\n";
-		echo $versionstring;
-		echo "<div id='uddeim-bottomborder'></div>\n";
-		break;
-
 	case "sysgm":
 	    uddeIMnewSysgm($userid, $item_id, $to_id, $pmessage, $config);
 		break;
