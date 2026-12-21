@@ -304,7 +304,7 @@ class uddeIMAPI {
 			$savemessage = addslashes(strip_tags($message));   // original 0.6+
 		}
 
-		getAdditonalGroups($add_special, $add_admin, $this->$config);		// https://github.com/slabbi/uddeIM/issues/132 Issue 1
+		getAdditonalGroups($add_special, $add_admin, $this->config);		// https://github.com/slabbi/uddeIM/issues/132 Issue 1
 		if (uddeIMcheckJversion()>=2) {		// J1.6
 			if ($recipients=="all") {
 				$sql="SELECT id FROM `#__users` WHERE block=0";
