@@ -20,6 +20,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Utilities\IpHelper;
 
@@ -857,6 +858,22 @@ function uddeIMunblockUserUdde($myself, $item_id, $recip, $ret, $config) {
 	}
 	uddeIMpurgeBlockerBlocked($myself, $recip);
 	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
+}
+
+function uddeIMreadStatusLink(int $messageId, bool $read, int $itemId): string {
+    global $uddeicons_readpic, $uddeicons_unreadpic;
+
+    // Match the site's base path without turning this raw action into a page route.
+    $endpoint = Uri::root(true).'/index.php?option=com_uddeim';
+    $query = "&format=raw&ret=postboxclick&Itemid=$itemId&messageid=$messageId";
+    $readUrl = $endpoint.'&task=markread'.$query;
+    $unreadUrl = $endpoint.'&task=markunread'.$query;
+    return "<a href='#' id='uddeim-read-$messageId' onclick='uddeIMchangeReadStatus(this); return false;'"
+        ." data-read='".(int)$read."'"
+        ." data-token='".Session::getFormToken()."'"
+        ." data-mark-read='".htmlspecialchars($readUrl, ENT_QUOTES, 'UTF-8', false)."'"
+        ." data-mark-unread='".htmlspecialchars($unreadUrl, ENT_QUOTES, 'UTF-8', false)."'>"
+        .($read ? $uddeicons_readpic : $uddeicons_unreadpic)."</a><br />";
 }
 
 function uddeIMmarkUnread($myself, $messageid, $limit, $limitstart, $item_id, $recip, $ret, $config) {

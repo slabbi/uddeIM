@@ -844,6 +844,14 @@ function uddeIMupdateDelayed($myself, $messageid, $value) {
 	}
 }
 
+function uddeIMgetReadStatus(int $userId, int $messageId): ?bool {
+    $database = uddeIMgetDatabase();
+    $database->setQuery('SELECT toread FROM #__uddeim WHERE toid=' . $userId . ' AND id=' . $messageId);
+    $status = $database->loadResult();
+
+    return $status === null ? null : (bool) $status;
+}
+
 function uddeIMupdateToread($myself, $messageid, $value) {
 	$database = uddeIMgetDatabase();
 //	$sql="UPDATE `#__uddeim` SET toread=".(int)$value." WHERE toid=".(int)$myself." AND archived=0 AND id=".(int)$messageid;

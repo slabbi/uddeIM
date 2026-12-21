@@ -181,61 +181,47 @@ function uddeIMtoggleLayer2(itemID) {
   }
 }
 
-function uddeIMtoggleread(i_val=0,toggle=false,task='',message=0,recip=0) {
+function uddeIMtoggleread(rowId, toggle, messageId) {
+    if (!toggle) {
+        return;
+    }
+    const preview = document.getElementById('uddeimdivlayerpreview_' + rowId);
+    const layer = document.getElementById('uddeimdivlayer_' + rowId);
+    const opening = layer.style.display === 'none';
+    preview.style.display = opening ? 'none' : 'inline';
+    layer.style.display = opening ? 'inline' : 'none';
 
-var preview = document.getElementById('uddeimdivlayerpreview_'+i_val);
-
-if (toggle) {
-var layer = document.getElementById('uddeimdivlayer_'+i_val);
-
-if (layer.style.display=='none') {
-	    preview.style.display = 'none';
-	    layer.style.display = 'inline';
-    } else {
-	    layer.style.display = 'none';
-	    preview.style.display = 'inline';
+    const status = document.getElementById('uddeim-read-' + messageId);
+    if (opening && status && status.dataset.read === '0') {
+        uddeIMchangeReadStatus(status);
     }
 }
 
-if (message > 0) {
-const params = new URLSearchParams({
-    'task': task,
-    'recip': recip,
-    'ret': 'postboxclick',
-    'messageid': message
-});
+async function uddeIMchangeReadStatus(link) {
+    if (link.hasAttribute('aria-busy')) {
+        return;
+    }
 
-fetch('index.php?option=com_uddeim&'+params)
-.then(i=>i.ok)
-.then(function() {
-var a = document.querySelector('a[href*="toggleread"][href*="' + message + '"]');
-var i = document.querySelector('a[href*="' + message + '"] img.readp');
+    const read = link.dataset.read === '0';
+    const url = read ? link.dataset.markRead : link.dataset.markUnread;
+    const icon = link.querySelector('img.readp');
+    link.setAttribute('aria-busy', 'true');
+    try {
+        const body = new URLSearchParams({[link.dataset.token]: '1'});
+        const response = await fetch(url, {method: 'POST', body, redirect: 'error', cache: 'no-store'});
+        if (!response.ok || (await response.json()).read !== read) {
+            throw new Error('Unconfirmed read status');
+        }
 
-if (task == 'markread') {
-a.href =a.href.replace('markread','markunread');
-i.src =i.src.replace('new_im.gif','nonew_im.gif');
-i.setAttribute('title',_read);
-i.setAttribute('alt',_read);
+        link.dataset.read = read ? '1' : '0';
+        icon.src = icon.src.replace(/(?:nonew|new)_im\.gif$/, read ? 'nonew_im.gif' : 'new_im.gif');
+        icon.alt = icon.title = read ? _read : _unread;
+    } catch (error) {
+        alert('Could not save the read status. Refresh the page and try again.');
+    } finally {
+        link.removeAttribute('aria-busy');
+    }
 }
-else {
-a.href =a.href.replace('markunread','markread');
-i.src =i.src.replace('nonew_im.gif','new_im.gif');
-i.setAttribute('title',_unread);
-i.setAttribute('alt',_unread);
-}
-if (i_val){  /*not set in inbox*/
-if(task == 'markread')
-preview.querySelector('a').href ='javascript:uddeIMtoggleread("' +i_val+ '",true);';
-else
-preview.querySelector('a').href = 'javascript:uddeIMtoggleread("' +i_val+ '",true,"' +message+ '","' +recip+ '","markread");';
-}
-})
-.catch(error => {
-    alert('url error');
-});
-}
-}
-
 
 function uddeIMflgSwitch(flag,message=0,recip=0) {
 const params = new URLSearchParams({

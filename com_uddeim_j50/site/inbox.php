@@ -195,12 +195,7 @@ function uddeIMshowInbox($myself, $item_id, $limit, $limitstart, $cryptpass, $co
                 //$flagcell="<br /><br /><a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=flag&Itemid=".$item_id."&messageid=".$themessage->id."&limit=".$limit."&limitstart=".$limitstart)."'>".$uddeicons_unflagged."</a>";
 		}
 
-		if($themessage->toread)
-            $readcell = "<a href='javascript:uddeIMtoggleread(0,false,\"markunread\",\"".$themessage->id."\");'>".$uddeicons_readpic."</a><br />";
-            //$readcell="<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=markunread&Itemid=".$item_id."&messageid=".$themessage->id."&limit=".$limit."&limitstart=".$limitstart)."'>".$uddeicons_readpic."</a>";
-		else
-            $readcell = "<a href='javascript:uddeIMtoggleread(0,false,\"markread\",\"".$themessage->id."\");'>".$uddeicons_unreadpic."</a><br />";
-            //$readcell="<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=markread&Itemid=".$item_id."&messageid=".$themessage->id."&limit=".$limit."&limitstart=".$limitstart)."'>".$uddeicons_unreadpic."</a>";
+		$readcell = uddeIMreadStatusLink((int)$themessage->id, (bool)$themessage->toread, (int)$item_id);
 
 		if ($config->showlistattachment) {
 			$cnt = uddeIMgetAttachmentCount($themessage->id);
