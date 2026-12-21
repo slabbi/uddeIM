@@ -20,7 +20,13 @@ final class ConfigLiteralImport
             if (is_int($wanted) ? (!is_array($t)||$t[0]!==$wanted) : ((is_array($t)?$t[1]:$t)!==$wanted)) throw new DomainException('Unexpected configuration syntax');
         };
         $expect(T_OPEN_TAG);
-        foreach (['defined','(',"'_JEXEC'",')','or','die','(',"'Direct Access to this location is not allowed.'",')',';','if','(','defined','(',"'_uddeConfig'",')',')','{','return','true',';','}','else','{','define','(',"'_uddeConfig'",',','1',')',';','class','uddeimconfigclass','extends','stdClass','{'] as $x) $expect($x);
+        // uddeIM 5.3 wrote another access check and a class without a parent.
+        $guard = is_array($tokens[1]??null) && $tokens[1][0]===T_IF
+            ? ['if','(','!','(','defined','(',"'_JEXEC'",')','||','defined','(',"'_VALID_MOS'",')',')',')','{','die','(',"'Direct Access to this location is not allowed.'",')',';','}']
+            : ['defined','(',"'_JEXEC'",')','or','die','(',"'Direct Access to this location is not allowed.'",')',';'];
+        foreach ([...$guard,'if','(','defined','(',"'_uddeConfig'",')',')','{','return','true',';','}','else','{','define','(',"'_uddeConfig'",',','1',')',';','class','uddeimconfigclass'] as $x) $expect($x);
+        if (is_array($tokens[$i]??null) && $tokens[$i][0]===T_EXTENDS) foreach (['extends','stdClass'] as $x) $expect($x);
+        $expect('{');
         $values=[];
         while (($tokens[$i]??null)!=='}') {
             $expect(T_VAR); $t=$take();
