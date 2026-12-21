@@ -1753,8 +1753,6 @@ function uddeIMcompleteUserName($myself, $config){
 
         // $input = ''; not needed to filter, return full list
 
-		$fieldToUse = $config->realnames ? 'name' : 'username';
-
 			if ($myself) {  // normal use, not public
 				$my_gid = $config->usergid;
 
@@ -1772,10 +1770,9 @@ function uddeIMcompleteUserName($myself, $config){
                                 //, $db->Quote( ($config->searchinstring ? '%' : '').$input.'%' )  AND u.%1$s LIKE %2$s   no more used
 
 			} else {  //public
-			    $my_gid = 0;
 				$hide = "";
-				if ($config->hideusers && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config))
-					$hide = " AND a.id NOT IN (".uddeIMquoteSmart($config->hideusers).")";
+				if ($config->pubhideusers)
+					$hide = " AND a.id NOT IN (".uddeIMquoteSmart($config->pubhideusers).")";
 
 				$hide2 = "";
 				if ($config->pubblockgroups)
@@ -1783,7 +1780,7 @@ function uddeIMcompleteUserName($myself, $config){
 
                 $query = sprintf( 'SELECT a.%1$s AS displayname FROM `#__users` AS a, `#__uddeim_emn` AS b
                                    WHERE a.id=b.userid AND b.public=1 AND a.block=0'.$hide.$hide2.' ORDER BY a.%1$s'   // no limit to get full list
-								   , $db->quoteName( $fieldToUse ) // ok
+								   , $db->quoteName( $config->pubrealnames ? 'name' : 'username' ) // ok
 									//, $db->Quote( ($config->pubsearchinstring ? '%' : '').$input.'%' )   AND a.%1$s LIKE %2$s  no mor used
 								);
 			}

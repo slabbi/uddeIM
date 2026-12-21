@@ -235,8 +235,9 @@ function uddeIMfindRecipientID($name, $realnames, $unblockedonly, &$ambiguous = 
 
 // SQL expression for the name that is offered as a recipient.
 // Add the username when the real name alone does not identify the user.
-function uddeIMrecipientNameSQL($alias, $config) {
-	if (!$config->realnames)
+// The guest form ($public) has its own setting for real names.
+function uddeIMrecipientNameSQL($alias, $config, $public = false) {
+	if (!($public ? $config->pubrealnames : $config->realnames))
 		return $alias.".username";
 
 	$other = "EXISTS (SELECT 1 FROM `#__users` AS o WHERE o.block=0 AND o.id<>".$alias.".id AND ";
@@ -244,10 +245,10 @@ function uddeIMrecipientNameSQL($alias, $config) {
 		." THEN CONCAT(".$alias.".name, ' (', ".$alias.".username, ')') ELSE ".$alias.".name END";
 }
 
-function uddeIMgetRecipientNameFromID($id, $config) {
+function uddeIMgetRecipientNameFromID($id, $config, $public = false) {
 	$database = uddeIMgetDatabase();
-	$database->setQuery("SELECT ".uddeIMrecipientNameSQL("u", $config)." FROM `#__users` AS u WHERE u.id=".(int)$id);
-	return $database->loadResult();
+	$database->setQuery("SELECT ".uddeIMrecipientNameSQL("u", $config, $public)." FROM `#__users` AS u WHERE u.id=".(int)$id);
+	return (string)$database->loadResult();
 }
 
 function uddeIMgetIDfromName($name, $config, $unblockedonly=false, &$ambiguous=false) {
