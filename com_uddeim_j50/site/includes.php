@@ -1464,6 +1464,42 @@ function uddeIMcontentBottomborder($myself, $item_id, $uddemenucontent, $message
 
 // *****************************************************************************************
 
+function uddeIMpruneMessages($myself, $item_id, $my_gid, $task, $config) {
+	$my_gid = $config->usergid;
+	if ($config->adminignitiononly>0) {
+		if (!uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
+			echo _UDDEIM_VIOLATION;
+			return;
+//			_osRedirect(uddeIMsefRelToAbs("index.php?option=com_uddeim"), _UDDEIM_VIOLATION);
+		}
+	}
+	uddeIMdoPrune($config);
+	uddeIMreminderDispatch($item_id, $config);		// process forgetmenot emails
+
+	if ($task=="prune") {
+		$mosmsg="uddeIM Prune";
+		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+	}
+}
+
+function uddeIMpruneFiles($myself, $item_id, $my_gid, $task, $config) {
+	$my_gid = $config->usergid;
+	if ($config->fileadminignitiononly>0) {
+		if (!uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
+			echo _UDDEIM_VIOLATION;
+			return;
+		}
+	}
+	uddeIMdoFilePrune($config);
+
+	if ($task=="fileprune") {
+		$mosmsg="uddeIM File prune";
+		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+	}
+}
+
+// *****************************************************************************************
+
 function uddeIMreminderDispatch($item_id, $config) {
 	$database = uddeIMgetDatabase();
 	// send reminder if forgetmenot is activated
