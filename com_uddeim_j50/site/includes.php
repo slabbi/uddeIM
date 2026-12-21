@@ -1734,6 +1734,68 @@ function uddeIMRemoveXSS($val) {
 	return $val;
 }
 
+/**
+ * returns userlist for autocomplete functionality
+ * @since J!1.5 - uddeim 0.9b+ 2007-11-21
+ * @author zenny
+ */
+function uddeIMcompleteUserName($myself, $config){
+
+	$db = uddeIMgetDatabase();
+
+        // $input = ''; not needed to filter, return full list
+
+		$fieldToUse = $config->realnames ? 'name' : 'username';
+
+			if ($myself) {  // normal use, not public
+				$my_gid = $config->usergid;
+
+				$hide = "";
+				if ($config->hideusers && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config))
+					$hide = " AND u.id NOT IN (".uddeIMquoteSmart($config->hideusers).")";
+
+				$hide2 = "";
+				if ($config->blockgroups && uddeIMisReggedOnly($my_gid))
+					$hide2 = " AND g.id NOT IN (".uddeIMquoteSmart($config->blockgroups).")";
+
+				$query = sprintf( 'SELECT DISTINCT u.id,u.%1$s AS displayname FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
+								INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
+								WHERE u.block=0 AND u.id <> '.$myself.$hide.$hide2.' ORDER BY u.%1$s', $fieldToUse);     // no limit to get full list
+                                //, $db->Quote( ($config->searchinstring ? '%' : '').$input.'%' )  AND u.%1$s LIKE %2$s   no more used
+
+			} else {  //public
+			    $my_gid = 0;
+				$hide = "";
+				if ($config->hideusers && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config))
+					$hide = " AND a.id NOT IN (".uddeIMquoteSmart($config->hideusers).")";
+
+				$hide2 = "";
+				if ($config->pubblockgroups)
+					$hide2 = uddeIMpublicGroupExclusion($config->pubblockgroups);
+
+                $query = sprintf( 'SELECT a.%1$s AS displayname FROM `#__users` AS a, `#__uddeim_emn` AS b
+                                   WHERE a.id=b.userid AND b.public=1 AND a.block=0'.$hide.$hide2.' ORDER BY a.%1$s'   // no limit to get full list
+								   , $db->quoteName( $fieldToUse ) // ok
+									//, $db->Quote( ($config->pubsearchinstring ? '%' : '').$input.'%' )   AND a.%1$s LIKE %2$s  no mor used
+								);
+			}
+
+		$db->setQuery( $query );
+		$results = $db->loadObjectList();
+
+		$i = 0;
+        $users = array();
+		foreach ( $results as $item ) {
+			$temp = $item->displayname;
+			$temp = iconv($config->charset,'UTF-8',$temp);
+			//$items[] = array( "id"=>($i+1) ,"value"=>rawurlencode($temp), "info"=>rawurlencode("") );
+            $users[] = "\"".$temp."\"";   // simple list, skip the urlencode if called for list
+            $i++;
+		}
+
+        return implode(", ", $users);  // for javascript add brackets [...]
+	}
+
 function uddeIMdoAutocomplete($config,$myself) {
 	$pathtosite  = uddeIMgetPath('live_site');
     $sep = $config->separator==1 ? ";" : ",";
