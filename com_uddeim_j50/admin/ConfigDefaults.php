@@ -35,6 +35,10 @@ class UddeimConfigDefaults extends stdClass {
    * Only historical import/update paths use this list, never normal reads.
    */
   public const UPGRADE_DEFAULTS = ['allowemoji' => 0];
+  /** Importable legacy formats, each with the settings it does not have yet.
+   * uddeIM 5.3 to 5.5 wrote format 2.8, uddeIM 5.6.x wrote format 2.9.
+   */
+  public const LEGACY_FORMATS = ['2.8' => ['allowurltext' => 0], '2.9' => []];
   /** Stored keys of settings that no longer exist. Readers ignore them, the
    * update removes them from the active row (with a snapshot) and historical
    * snapshots keep them unchanged.
