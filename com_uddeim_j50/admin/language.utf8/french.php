@@ -125,6 +125,7 @@ DEFINE ('_UDDEADM_KUNENA30', 'Kunena 3.0+');
 
 // New: 3.1
 DEFINE ('_UDDEIM_BADWORD', 'Mot interdit détecté');
+DEFINE ('_UDDEIM_AMBIGUOUSNAME', 'Plusieurs utilisateurs correspondent à ce nom. Veuillez saisir : nom réel (identifiant).');
 DEFINE ('_UDDEADM_BADWORDS_HEAD', 'Filtre mots interdits');
 DEFINE ('_UDDEADM_BADWORDS_EXP', 'Les nouveaux messages seront filtrés pour les mots interdits. Tous les mots interdits doivent être séparés par un point-virgule (;).');
 DEFINE ('_UDDEADM_CFGFILE_CONVERTING_14', '...définir par défaut le filtre des mots interdits');

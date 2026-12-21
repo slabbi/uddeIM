@@ -529,33 +529,33 @@ function uddeIMdoShowAllUsers($myself, $my_gid, $config, $mode, $enabled=1, $def
 		getAdditonalGroups($add_special, $add_admin, $config);
 		switch ($config->hideallusers) {
 			case 3:		// special users
-				$sql="SELECT DISTINCT u.".($config->realnames ? "name" : "username")." AS displayname, u.id 
+				$sql="SELECT DISTINCT ".uddeIMrecipientNameSQL("u", $config)." AS displayname, u.id 
 						FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id NOT IN (3,4,5,6,7,8".$add_admin.$add_special.") AND u.id<>".$myself." ".$hide.$hide2."ORDER BY u.".($config->realnames ? "name" : "username");
+							WHERE u.block=0 AND g.id NOT IN (3,4,5,6,7,8".$add_admin.$add_special.") AND u.id<>".$myself." ".$hide.$hide2."ORDER BY displayname";
 				break;
 			case 2:		// admins
-				$sql="SELECT DISTINCT u.".($config->realnames ? "name" : "username")." AS displayname, u.id 
+				$sql="SELECT DISTINCT ".uddeIMrecipientNameSQL("u", $config)." AS displayname, u.id 
 						FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id NOT IN (7,8".$add_admin.") AND u.id<>".$myself." ".$hide.$hide2."ORDER BY u.".($config->realnames ? "name" : "username");
+							WHERE u.block=0 AND g.id NOT IN (7,8".$add_admin.") AND u.id<>".$myself." ".$hide.$hide2."ORDER BY displayname";
 				break;
 			case 1:		// superadmins
-				$sql="SELECT DISTINCT u.".($config->realnames ? "name" : "username")." AS displayname, u.id 
+				$sql="SELECT DISTINCT ".uddeIMrecipientNameSQL("u", $config)." AS displayname, u.id 
 						FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id NOT IN (8) AND u.id<>".$myself." ".$hide.$hide2."ORDER BY u.".($config->realnames ? "name" : "username");
+							WHERE u.block=0 AND g.id NOT IN (8) AND u.id<>".$myself." ".$hide.$hide2."ORDER BY displayname";
 				break;
 			default:	// none
-				$sql="SELECT DISTINCT u.".($config->realnames ? "name" : "username")." AS displayname, u.id 
+				$sql="SELECT DISTINCT ".uddeIMrecipientNameSQL("u", $config)." AS displayname, u.id 
 						FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND u.id<>".$myself." ".$hide.$hide2."ORDER BY u.".($config->realnames ? "name" : "username");
+							WHERE u.block=0 AND u.id<>".$myself." ".$hide.$hide2."ORDER BY displayname";
 				break;
 		}
 
 	if (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config))		// do not hide users when it is an admin
-			$sql="SELECT ".($config->realnames ? "name" : "username")." AS displayname, id FROM `#__users` WHERE block=0 AND id<>".$myself." ORDER BY ".($config->realnames ? "name" : "username");
+			$sql="SELECT ".uddeIMrecipientNameSQL("u", $config)." AS displayname, u.id FROM `#__users` AS u WHERE u.block=0 AND u.id<>".$myself." ORDER BY displayname";
 	}
 
 	$database->setQuery($sql);

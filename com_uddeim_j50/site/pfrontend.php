@@ -189,12 +189,10 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 		return;
 	}
 
-	$to_id = uddeIMgetIDfromNamePublic($to_name, $config, true);	// add "AND block=0"
-	// BUGBUG: Maybe it is a good idea to do the query vice versa (so I could add a query for "realname"s here)
-	if (!$to_id) { // no user with this name found, so try again with username (maybe we do the query twice (see query above, but who cares)
-		if ($config->pubrealnames) {
-			$to_id = uddeIMgetIDfromUsername($to_name, true);		// add "AND block=0"
-		}
+	$to_id = uddeIMgetIDfromNamePublic($to_name, $config, true, $ambiguous);	// add "AND block=0"
+	if ($ambiguous) { // several users match, never guess the recipient
+		uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 22, $config);
+		return;
 	}
 
 	if(!$to_id) { // no user with this username found
@@ -704,7 +702,7 @@ function uddeIMdrawPublicWriteform($item_id, $backto, $fromname, $fromemail, $re
 	   $dwf_errorcode==6 || $dwf_errorcode==8 || $dwf_errorcode==9 || 
 	   $dwf_errorcode==10 || $dwf_errorcode==11 || $dwf_errorcode==16 ||
 	   $dwf_errorcode==17 || $dwf_errorcode==18 || $dwf_errorcode==19 ||
-	   $dwf_errorcode==20) {
+	   $dwf_errorcode==20 || $dwf_errorcode==22) {
 		$errorstyle='style="background-color: #ff0000;" ';
 	} else {
 		$errorstyle='';
@@ -777,6 +775,8 @@ function uddeIMdrawPublicWriteform($item_id, $backto, $fromname, $fromemail, $re
 		echo "<tr><td valign=left colspan=2>"._UDDEIM_FILESIZE_EXCEEDED."</td></tr>";
 	} elseif ($dwf_errorcode==20) {
 		echo "<tr><td valign=left colspan=2>"._UDDEIM_FILETYPE_NOTALLOWED."</td></tr>";
+	} elseif ($dwf_errorcode==22) {
+		echo "<tr><td valign=left colspan=2>"._UDDEIM_AMBIGUOUSNAME."</td></tr>";
 	}
 	echo "</table>";
 	echo "<br />";
