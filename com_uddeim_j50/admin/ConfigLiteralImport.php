@@ -2,7 +2,7 @@
 /**
  * udde Instant Messages (uddeIM)
  *
- * Read a complete 2.9 literal configuration without including the file.
+ * Read a complete 2.8 or 2.9 literal configuration without including the file.
  *
  * @license GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
  * Original project copyright notices: see config.class.php.
@@ -45,7 +45,8 @@ final class ConfigLiteralImport
         }
         $expect('}');$expect('}');
         if ($i!==count($tokens)) throw new DomainException('Trailing configuration content');
-        if (($values['version']??null)!=='2.9'||($values['flags']??null)!==0||($values['userid']??null)!==0||($values['usergid']??null)!==[]||($values['cbitemid']??null)!==0) throw new DomainException('Unexpected compatibility or runtime fields');
-        return $reader->completeHistorical(array_diff_key($values,array_flip(['version','flags','userid','usergid','cbitemid'])));
+        $added = UddeimConfigDefaults::LEGACY_FORMATS[$values['version'] ?? ''] ?? null;
+        if ($added === null||($values['flags']??null)!==0||($values['userid']??null)!==0||($values['usergid']??null)!==[]||($values['cbitemid']??null)!==0) throw new DomainException('Unexpected compatibility or runtime fields');
+        return $reader->completeHistorical(array_diff_key($values,array_flip(['version','flags','userid','usergid','cbitemid'])) + $added);
     }
 }

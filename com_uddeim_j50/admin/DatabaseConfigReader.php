@@ -84,7 +84,8 @@ final class DatabaseConfigReader
 
     public function importLegacy(array $rows): array
     {
-        if (($rows['version'] ?? null) !== '2.9') throw new DomainException('Unsupported legacy format');
+        $added = UddeimConfigDefaults::LEGACY_FORMATS[$rows['version'] ?? ''] ?? null;
+        if ($added === null) throw new DomainException('Unsupported legacy format');
         unset($rows['version'], $rows['_backupdate']);
         foreach ($rows as $key=>$value) {
             if (in_array($key, ['TrashLifespan','waitdays','timezone'], true)) {
@@ -98,7 +99,7 @@ final class DatabaseConfigReader
                 $rows[$key]=(int)$value;
             }
         }
-        return $this->completeHistorical($rows);
+        return $this->completeHistorical($rows + $added);
     }
     /** Compare a form against the typed persisted values, not runtime defaults. */
     public function formStamp(object|array $values, string $secret): string

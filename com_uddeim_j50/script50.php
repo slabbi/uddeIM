@@ -91,6 +91,10 @@ class com_uddeimInstallerScript extends \stdClass
                 $storage = $this->storage();
                 $storage->upgradePublished();
                 $this->convertLegacyValues($storage);
+            } elseif (in_array($this->configMode, ['migration', 'defaults'], true)) {
+                $storage = $this->storage();
+                $storage->resumeStagedMigration($this->configValues, $this->stageDigest);
+                $this->convertLegacyValues($storage);
             } elseif ($this->configMode === 'fresh') {
                 uddeIM_com_install($this->storage());
             } else return $this->refuse();
@@ -145,7 +149,7 @@ class com_uddeimInstallerScript extends \stdClass
                 $this->configMode = 'fresh';
                 return true;
             }
-            if ($type === 'install' && $state === 'database_shape' && !file_exists($file) && !is_link($file)) {
+            if ($type === 'install' && in_array($state, ['database_shape', 'legacy_shape'], true) && !file_exists($file) && !is_link($file)) {
                 // A normal uninstall leaves data behind. Require the complete original data-table set.
                 $tables = $db->getTableList();
                 foreach (['uddeim','uddeim_blocks','uddeim_emn','uddeim_userlists','uddeim_spam','uddeim_attachments'] as $name) {
@@ -153,6 +157,20 @@ class com_uddeimInstallerScript extends \stdClass
                 }
                 $registered = $db->setQuery('SELECT COUNT(*) FROM #__extensions WHERE type='.$db->quote('component').' AND element='.$db->quote('com_uddeim'))->loadResult();
                 if ((int)$registered !== 0) return $this->refuse();
+                if ($state === 'legacy_shape') {
+                    // uddeIM 5.6.3 and older kept the settings in a file that uninstalling removed.
+                    // Use the copy in the database, or the defaults when no copy was saved.
+                    $rows = $db->setQuery('SELECT varname,value FROM #__uddeim_config ORDER BY varname')->loadAssocList('varname','value');
+                    $this->configValues = $rows !== []
+                        ? (new DatabaseConfigReader($db, new UddeimConfigDefaults()))->importLegacy($rows)
+                        : UddeimConfigDefaults::persistedDefaults();
+                    if (!$this->inspectUnicodeUpgrade()) return false;
+                    $storage = $this->storage();
+                    $storage->stage('migration', $this->configValues);
+                    $this->stageDigest = $storage->reviewStagedMigration($this->configValues);
+                    $this->configMode = $rows !== [] ? 'migration' : 'defaults';
+                    return true;
+                }
                 $this->storage()->validatePublished(true,true);
                 if (!$this->inspectUnicodeUpgrade()) return false;
                 $this->configMode = 'retained';
@@ -217,7 +235,7 @@ class com_uddeimInstallerScript extends \stdClass
                 'migration' => 'COM_UDDEIM_CONFIG_INSTALL_MIGRATED',
                 'recover' => 'COM_UDDEIM_CONFIG_INSTALL_RECOVERED',
                 'update', 'retained' => 'COM_UDDEIM_CONFIG_INSTALL_PRESERVED',
-                'fresh' => 'COM_UDDEIM_CONFIG_INSTALL_FRESH',
+                'fresh', 'defaults' => 'COM_UDDEIM_CONFIG_INSTALL_FRESH',
                 default => throw new \DomainException('Unknown configuration installation mode.'),
             };
             echo '<p>' . Text::_($message) . '</p>';
