@@ -34,7 +34,12 @@ class SettingsController extends BaseController
         // Libraries, premium plugins, $config and the legacy language constants.
         require JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.bootstrap.php';
 
-        $post = $this->input->post->getArray([], null, 'raw');
+        // Read every field unfiltered: Joomla 6 ignores a default filter in getArray() and would
+        // use each submitted value as its own filter name. DatabaseConfigWriter validates.
+        $post = [];
+        foreach (array_keys($this->input->post->getArray()) as $name) {
+            $post[$name] = $this->input->post->get($name, null, 'raw');
+        }
         $this->app->setUserState('com_uddeim.edit.settings.data', null);
         require_once $pathtoadmin.'/DatabaseConfigWriter.php';
         try {

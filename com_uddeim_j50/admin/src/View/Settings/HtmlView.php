@@ -75,6 +75,8 @@ class HtmlView extends LegacyHtmlView
             'allowedextensions', 'unprotectdownloads', 'pubemail', 'showigoogle',
         ]);
         foreach ($storedFields as $name) $config->$name = $storedContext->$name;
+        // Stored HTML-encoded; the field escapes it again and the writer compares decoded text.
+        $config->sysm_username = html_entity_decode((string) $config->sysm_username, ENT_QUOTES, 'UTF-8');
 
         $publicPlugin = (bool) uddeIMcheckVersionPlugin('pfrontend');
 
