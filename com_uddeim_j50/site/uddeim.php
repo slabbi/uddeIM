@@ -258,44 +258,6 @@ if ($renderedFrontend) {
 
 // *****************************************************************************************
 
-function uddeIMpruneMessages($myself, $item_id, $my_gid, $task, $config) {
-	// check if this can be called by admins or superadmins only (=1 admins/superadmins automatically, =2 admins/superadmins manually)
-	$my_gid = $config->usergid;
-	if ($config->adminignitiononly>0) {
-		if (!uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
-			echo _UDDEIM_VIOLATION;
-			return;
-//			_osRedirect(uddeIMsefRelToAbs("index.php?option=com_uddeim"), _UDDEIM_VIOLATION);
-		}
-	}
-	uddeIMdoPrune($config);
-	uddeIMreminderDispatch($item_id, $config);		// process forgetmenot emails
-
-	if ($task=="prune") {
-		$mosmsg="uddeIM Prune";
-		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
-	}
-}
-
-function uddeIMpruneFiles($myself, $item_id, $my_gid, $task, $config) {
-	// check if this can be called by admins or superadmins only (=1 admins/superadmins automatically, =2 admins/superadmins manually)
-	$my_gid = $config->usergid;
-	if ($config->fileadminignitiononly>0) {
-		if (!uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
-			echo _UDDEIM_VIOLATION;
-			return;
-		}
-	}
-	uddeIMdoFilePrune($config);
-
-	if ($task=="fileprune") {
-		$mosmsg="uddeIM File prune";
-		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
-	}
-}
-
-// *****************************************************************************************
-
 function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $addccinfo, $sendeform_showallusers, $cryptpass, $backto, $config) {
 	$database = uddeIMgetDatabase();
 
