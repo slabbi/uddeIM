@@ -75,6 +75,7 @@ DEFINE ('_UDDEADM_KUNENA30', 'Kunena 3.0+');
 
 // New: 3.1
 DEFINE ('_UDDEIM_BADWORD', 'Ongewenst woord gedetecteerd');
+DEFINE ('_UDDEIM_AMBIGUOUSNAME', 'Meerdere gebruikers passen bij deze naam. Vul in: echte naam (gebruikersnaam).');
 DEFINE ('_UDDEADM_BADWORDS_HEAD', 'Woordenfilter');
 DEFINE ('_UDDEADM_BADWORDS_EXP', 'Nieuwe berichten worden gecontroleerd op ongewenste woorden. Scheid alle woorden met een puntkomma (;).');
 DEFINE ('_UDDEADM_CFGFILE_CONVERTING_14', '...standaardwaarde voor woordenfilter instellen');

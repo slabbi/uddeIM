@@ -345,8 +345,6 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		$nameCandidateTrimmed = trim($nameCandidate);
 		if ($nameCandidateTrimmed !== '') {
 			$foundRecipientID = uddeIMgetIDfromName($nameCandidateTrimmed, $config, true);
-			if (!$foundRecipientID && $config->realnames)
-				$foundRecipientID = uddeIMgetIDfromUsername($nameCandidateTrimmed, true);
 			if ($foundRecipientID) {
 				if (isset($seenRecipientIDs[(int)$foundRecipientID]))
 					continue;
@@ -376,12 +374,11 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		// when we have a name, then resolve the name
 		// remember that replies provide $to_id only and $to_name is empty, so do not try to resolve names when it is empty
 		if ($to_name) {
-			$to_id = uddeIMgetIDfromName($to_name, $config, true);		// add "AND block=0"
-			// BUGBUG: maybe it is a good idea to do the query vice versa (so I could add a query for "realname"s here)
-			if (!$to_id) { // no user with this name found, so try again with username (maybe we do the query twice (see query above, but who cares)
-				if ($config->realnames) {
-					$to_id = uddeIMgetIDfromUsername($to_name, true);	// add "AND block=0"
-				}
+			$to_id = uddeIMgetIDfromName($to_name, $config, true, $ambiguous);		// add "AND block=0"
+
+			if ($ambiguous) { // several users match, never guess the recipient
+				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 22, $config, $to_name);
+				return;
 			}
 
 			if(!$to_id) { // no user with this username found
@@ -517,12 +514,6 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 
 		if ($to_name) {
 			$to_id = uddeIMgetIDfromName($to_name, $config, true);		// add "AND block=0"
-			// BUGBUG: maybe it is a good idea to do the query vice versa (so I could add a query for "realname"s here)
-			if (!$to_id) { // no user with this name found, so try again with username (maybe we do the query twice (see query above, but who cares)
-				if ($config->realnames) {
-					$to_id = uddeIMgetIDfromUsername($to_name, true);	// add "AND block=0"
-				}
-			}
 		}
 		if (!$to_id) {	// that should never happen, but you never know...
 			$mosmsg=_UDDEIM_NOID;

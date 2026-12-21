@@ -206,20 +206,56 @@ function uddeIMgetIDfromUsername($name, $unblockedonly=false) {
 	return $value;
 }
 
-function uddeIMgetIDfromName($name, $config, $unblockedonly=false) {
+// Find the one user a typed or selected recipient name belongs to.
+// With real names, the text can be a real name, a username or "real name (username)".
+// Real names are not unique, so return 0 and set $ambiguous when several users match.
+function uddeIMfindRecipientID($name, $realnames, $unblockedonly, &$ambiguous = false) {
+	$ambiguous = false;
 	$database = uddeIMgetDatabase();
-	$sql="SELECT id FROM `#__users` WHERE ".($unblockedonly ? "block=0 AND " : "").($config->realnames ? "name" : "username")." = " . $database->Quote( $name );
-	$database->setQuery($sql);
-	$value = (int)$database->loadResult($sql);
-	return $value;
+	$select = "SELECT id FROM `#__users` WHERE ".($unblockedonly ? "block=0 AND " : "");
+
+	if (!$realnames) {
+		$database->setQuery($select."username=".$database->quote($name));
+		return (int)$database->loadResult();
+	}
+
+	// Joomla does not allow parentheses in usernames
+	if (preg_match('/^(.+) \(([^()]+)\)$/s', $name, $parts)) {
+		$database->setQuery($select."name=".$database->quote($parts[1])." AND username=".$database->quote($parts[2]));
+		$id = (int)$database->loadResult();
+		if ($id)
+			return $id;
+	}
+
+	$database->setQuery($select."(name=".$database->quote($name)." OR username=".$database->quote($name).")", 0, 2);
+	$ids = $database->loadColumn();
+	$ambiguous = count($ids)>1;
+	return count($ids)==1 ? (int)$ids[0] : 0;
 }
 
-function uddeIMgetIDfromNamePublic($name, $config, $unblockedonly=false) {
+// SQL expression for the name that is offered as a recipient.
+// Add the username when the real name alone does not identify the user.
+function uddeIMrecipientNameSQL($alias, $config) {
+	if (!$config->realnames)
+		return $alias.".username";
+
+	$other = "EXISTS (SELECT 1 FROM `#__users` AS o WHERE o.block=0 AND o.id<>".$alias.".id AND ";
+	return "CASE WHEN ".$other."o.name=".$alias.".name) OR ".$other."o.username=".$alias.".name)"
+		." THEN CONCAT(".$alias.".name, ' (', ".$alias.".username, ')') ELSE ".$alias.".name END";
+}
+
+function uddeIMgetRecipientNameFromID($id, $config) {
 	$database = uddeIMgetDatabase();
-	$sql="SELECT id FROM `#__users` WHERE ".($unblockedonly ? "block=0 AND " : "").($config->pubrealnames ? "name" : "username")." = " . $database->Quote( $name );
-	$database->setQuery($sql);
-	$value = (int)$database->loadResult($sql);
-	return $value;
+	$database->setQuery("SELECT ".uddeIMrecipientNameSQL("u", $config)." FROM `#__users` AS u WHERE u.id=".(int)$id);
+	return $database->loadResult();
+}
+
+function uddeIMgetIDfromName($name, $config, $unblockedonly=false, &$ambiguous=false) {
+	return uddeIMfindRecipientID($name, $config->realnames, $unblockedonly, $ambiguous);
+}
+
+function uddeIMgetIDfromNamePublic($name, $config, $unblockedonly=false, &$ambiguous=false) {
+	return uddeIMfindRecipientID($name, $config->pubrealnames, $unblockedonly, $ambiguous);
 }
 
 function uddeIMgetUserBlock($id) {
@@ -1197,7 +1233,7 @@ function uddeIMselectJSbuddies($myself, $config, $extrafilter="") {
 //	$sql = "SELECT DISTINCT(u.".($config->realnames ? "name" : "username").") AS displayname " .
 //		   "FROM `#__community_connection` AS a INNER JOIN `#__users` AS u " .
 //		   "ON a.connect_from=".(int)$myself." AND a.connect_to=u.id AND a.status=1";
-	$sql = "SELECT DISTINCT(u.".($config->realnames ? "name" : "username").") AS displayname, u.id " .
+	$sql = "SELECT DISTINCT ".uddeIMrecipientNameSQL("u", $config)." AS displayname, u.id " .
 		   "FROM `#__community_connection` AS a INNER JOIN `#__users` AS u " .
 		   "ON a.connect_to=u.id WHERE ".$extrafilter."a.status=1 AND a.connect_from=".(int)$myself;
 //	if (class_exists('CFactory')) {
@@ -1213,7 +1249,7 @@ function uddeIMselectJSbuddies($myself, $config, $extrafilter="") {
 
 function uddeIMselectCBEbuddies($myself, $config, $extrafilter="") {
 	$database = uddeIMgetDatabase();
-	$sql="SELECT a.buddyid, a.userid, u.id, u.".($config->realnames ? "name" : "username")." AS displayname FROM `#__comprofiler_buddylist` AS a, `#__users` AS u WHERE ".$extrafilter."u.block=0 AND (((a.userid=".(int)$myself." AND u.id=a.buddyid) OR (a.buddyid=".(int)$myself." AND u.id=a.userid)) AND buddy='1') ORDER by u.".($config->realnames ? "name" : "username");
+	$sql="SELECT a.buddyid, a.userid, u.id, ".uddeIMrecipientNameSQL("u", $config)." AS displayname FROM `#__comprofiler_buddylist` AS a, `#__users` AS u WHERE ".$extrafilter."u.block=0 AND (((a.userid=".(int)$myself." AND u.id=a.buddyid) OR (a.buddyid=".(int)$myself." AND u.id=a.userid)) AND buddy='1') ORDER by u.".($config->realnames ? "name" : "username");
 	$database->setQuery($sql);
 	$value = $database->loadObjectList();
 	if (!$value)
@@ -1223,7 +1259,7 @@ function uddeIMselectCBEbuddies($myself, $config, $extrafilter="") {
 
 function uddeIMselectCBE2buddies($myself, $config, $extrafilter="") {
 	$database = uddeIMgetDatabase();
-	$sql="SELECT a.buddyid, a.userid, u.id, u.".($config->realnames ? "name" : "username")." AS displayname FROM `#__cbe_buddylist` AS a, `#__users` AS u WHERE ".$extrafilter."u.block=0 AND (((a.userid=".(int)$myself." AND u.id=a.buddyid) OR (a.buddyid=".(int)$myself." AND u.id=a.userid)) AND buddy='1') ORDER by u.".($config->realnames ? "name" : "username");
+	$sql="SELECT a.buddyid, a.userid, u.id, ".uddeIMrecipientNameSQL("u", $config)." AS displayname FROM `#__cbe_buddylist` AS a, `#__users` AS u WHERE ".$extrafilter."u.block=0 AND (((a.userid=".(int)$myself." AND u.id=a.buddyid) OR (a.buddyid=".(int)$myself." AND u.id=a.userid)) AND buddy='1') ORDER by u.".($config->realnames ? "name" : "username");
 	$database->setQuery($sql);
 	$value = $database->loadObjectList();
 	if (!$value)
@@ -1234,7 +1270,7 @@ function uddeIMselectCBE2buddies($myself, $config, $extrafilter="") {
 function uddeIMselectCBbuddies($myself, $config, $extrafilter="") {
 	$value = Array();
 	$database = uddeIMgetDatabase();
-	$sql = "SELECT m.referenceid,m.memberid,u.".($config->realnames ? "name" : "username")." as displayname, u.id FROM `#__comprofiler_members` AS m, `#__users` AS u "
+	$sql = "SELECT m.referenceid,m.memberid,".uddeIMrecipientNameSQL("u", $config)." as displayname, u.id FROM `#__comprofiler_members` AS m, `#__users` AS u "
 		 . " WHERE ".$extrafilter."u.block=0 AND m.memberid=u.id AND m.referenceid=".(int)$myself." ORDER BY u.".($config->realnames ? "name" : "username");
 	$database->setQuery($sql);
 	$value = $database->loadObjectList();

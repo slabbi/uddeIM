@@ -1766,9 +1766,9 @@ function uddeIMcompleteUserName($myself, $config){
 				if ($config->blockgroups && uddeIMisReggedOnly($my_gid))
 					$hide2 = " AND g.id NOT IN (".uddeIMquoteSmart($config->blockgroups).")";
 
-				$query = sprintf( 'SELECT DISTINCT u.id,u.%1$s AS displayname FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
+				$query = sprintf( 'SELECT DISTINCT u.id,%1$s AS displayname FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
 								INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
-								WHERE u.block=0 AND u.id <> '.$myself.$hide.$hide2.' ORDER BY u.%1$s', $fieldToUse);     // no limit to get full list
+								WHERE u.block=0 AND u.id <> '.$myself.$hide.$hide2.' ORDER BY displayname', uddeIMrecipientNameSQL('u', $config));     // no limit to get full list
                                 //, $db->Quote( ($config->searchinstring ? '%' : '').$input.'%' )  AND u.%1$s LIKE %2$s   no more used
 
 			} else {  //public
@@ -2216,11 +2216,11 @@ function uddeIMreplaceListsWithNames(&$thelist, $myself, $config) {
 					$obj_new = Array();
 					// $database->setQuery( "SELECT id,name,username FROM `#__users` WHERE block=0 AND id IN (".$lids.") ORDER BY ".($config->realnames ? "name" : "username") );
 					// New behavior: Remove myself from the list
-					$database->setQuery( "SELECT id,name,username FROM `#__users` WHERE block=0 AND id IN (".$lids.") AND id<>".$myself." ORDER BY ".($config->realnames ? "name" : "username") );
+					$database->setQuery( "SELECT ".uddeIMrecipientNameSQL("u", $config)." AS displayname FROM `#__users` AS u WHERE u.block=0 AND u.id IN (".$lids.") AND u.id<>".$myself." ORDER BY displayname" );
 					$users = $database->loadObjectList();
 					if ( count( $users ) )  {
 						foreach ( $users as $user )
-							array_push($obj_new, ($config->realnames ? $user->name : $user->username));
+							array_push($obj_new, $user->displayname);
 						if ($config->separator==1)
 							$obj = implode(";", $obj_new);
 						else
@@ -2233,8 +2233,8 @@ function uddeIMreplaceListsWithNames(&$thelist, $myself, $config) {
 				}
 			} else {
 				// we have no list, so check if we have a user with this name
-				$ret = uddeIMgetIDfromName($obj, $config, true);
-				if (!$ret) {	// no there is no user with that name or user is blocked
+				$ret = uddeIMgetIDfromName($obj, $config, true, $ambiguous);
+				if (!$ret && !$ambiguous) {	// no there is no user with that name or user is blocked
 					$objs[$key] = "(".$obj.")";
 					$ok = 0;	// error
 				}
@@ -2257,9 +2257,9 @@ function uddeIMnewMessage($myself, $item_id, $to_id, $recip, $runame, $pmessage,
 
 	$recipname="";
 	if($recip) {
-		$recipname = uddeIMgetNameFromID($recip, $config);
+		$recipname = uddeIMgetRecipientNameFromID($recip, $config);
 	} elseif ($runame) {
-		$recipname = uddeIMgetNameFromUsername($runame, $config);
+		$recipname = uddeIMgetRecipientNameFromID(uddeIMgetIDfromUsername($runame), $config);
 		if (!$recipname)
 			$recipname=$runame;
 	}
@@ -2458,7 +2458,7 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 				   $dwf_errorcode==6 || $dwf_errorcode==8 || $dwf_errorcode==9 ||
 				   $dwf_errorcode==10 || $dwf_errorcode==11 || $dwf_errorcode==16 ||
 				   $dwf_errorcode==17 || $dwf_errorcode==18 || $dwf_errorcode==19 ||
-				   $dwf_errorcode==20) {
+				   $dwf_errorcode==20 || $dwf_errorcode==22) {
 					$errorstyle='style="background-color: #ff0000;" ';
 				} else {
 					$errorstyle='';
@@ -2550,6 +2550,8 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 					echo "<tr><td valign=left colspan=2>"._UDDEIM_FILETYPE_NOTALLOWED."</td></tr>";
 				} elseif ($dwf_errorcode==21) {
 					echo "<tr><td valign=left colspan=2>"._UDDEIM_BADWORD."</td></tr>";
+				} elseif ($dwf_errorcode==22) {
+					echo "<tr><td valign=left colspan=2>"._UDDEIM_AMBIGUOUSNAME."</td></tr>";
 				}
 // START THIRD LINE IN TABLE WHEN CONNECTIONS AVAILABLE
 

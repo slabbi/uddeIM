@@ -593,7 +593,7 @@ function uddeIMrecallMessage($myself, $item_id, $messageid, $cryptpass, $config)
 			return;
 		}
 		$recalled_message = stripslashes($recalled_message ?? '');
-		$recipname 		  = uddeIMgetNameFromID($themessage->toid, $config);
+		$recipname 		  = uddeIMgetRecipientNameFromID($themessage->toid, $config);
 	}
 
 	// write the uddeim menu

@@ -120,6 +120,7 @@ DEFINE ('_UDDEADM_KUNENA30', 'Kunena 3.0+');
 
 // New: 3.1
 DEFINE ('_UDDEIM_BADWORD', 'Bad word detected');
+DEFINE ('_UDDEIM_AMBIGUOUSNAME', 'Several users match this name. Please enter: real name (username).');
 DEFINE ('_UDDEADM_BADWORDS_HEAD', 'Badwords filter');
 DEFINE ('_UDDEADM_BADWORDS_EXP', 'New messages will be filtered for badwords. All badwords have to be seperated by a semicolon (;).');
 DEFINE ('_UDDEADM_CFGFILE_CONVERTING_14', '...set default for badwords filter');

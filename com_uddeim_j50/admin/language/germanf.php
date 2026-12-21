@@ -115,6 +115,7 @@ DEFINE ('_UDDEADM_KUNENA30', 'Kunena 3.0+');
 
 // New: 3.1
 DEFINE ('_UDDEIM_BADWORD', 'Ein unerwünschtes Wort wurde verwendet');
+DEFINE ('_UDDEIM_AMBIGUOUSNAME', 'Mehrere Benutzer passen zu diesem Namen. Bitte eingeben: echter Name (Benutzername).');
 DEFINE ('_UDDEADM_BADWORDS_HEAD', 'Unerwünschte Wörter');
 DEFINE ('_UDDEADM_BADWORDS_EXP', 'Neue Nachrichten werden auf unerwünschte Wörter gefiltert. Die Wörter werden durch ein Semikolon (;) getrennt hier definiert.');
 DEFINE ('_UDDEADM_CFGFILE_CONVERTING_14', '...setze Standardeinstellungen für unerwünschte Wörter');

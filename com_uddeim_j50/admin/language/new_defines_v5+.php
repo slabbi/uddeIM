@@ -43,6 +43,7 @@ DEFINE ('_UDDEIM_TODP_TITLE_CC', 'One or more recipients');
 DEFINE ('_UDDEIM_TODP_TITLE_CC0', ' (comma separated)');
 DEFINE ('_UDDEIM_TODP_TITLE_CC1', ' (semicolon separated)');
 DEFINE ('_UDDEIM_DOREPLY', 'Reply');
+DEFINE ('_UDDEIM_AMBIGUOUSNAME', 'Several users match this name. Please enter: real name (username).');
 
 
 ?>
