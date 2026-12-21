@@ -590,8 +590,10 @@ function uddeIMdoPublicShowAllUsers($config) {
 	if (count($rows)>0) {
 		$allnames="<select size=\"1\" class=\"inputbox\" name=\"userlist\" onchange=\"document.sendeform.to_name.value=document.sendeform.userlist.value; return false;\">";
 		$allnames.="<option value=\"\">&nbsp;</option>";
-		foreach ($rows as $row)
-			$allnames.="<option value=\"".$row->displayname."\">".$row->displayname."</option>";
+		foreach ($rows as $row) {
+			$displayname = htmlspecialchars($row->displayname, ENT_QUOTES | ENT_SUBSTITUTE, $config->charset);
+			$allnames.="<option value=\"".$displayname."\">".$displayname."</option>";
+		}
 		$allnames.="</select>";
 		echo _UDDEIM_USERLIST."<br />";
 		echo $allnames;

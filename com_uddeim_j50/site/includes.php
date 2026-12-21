@@ -1735,6 +1735,14 @@ function uddeIMRemoveXSS($val) {
 }
 
 /**
+ * Returns a value as a JavaScript string literal, quotes included.
+ * It is safe inside a script element; inside an HTML attribute it also needs htmlspecialchars().
+ */
+function uddeIMjsString($value) {
+	return json_encode((string)$value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+}
+
+/**
  * returns userlist for autocomplete functionality
  * @since J!1.5 - uddeim 0.9b+ 2007-11-21
  * @author zenny
@@ -1789,7 +1797,7 @@ function uddeIMcompleteUserName($myself, $config){
 			$temp = $item->displayname;
 			$temp = iconv($config->charset,'UTF-8',$temp);
 			//$items[] = array( "id"=>($i+1) ,"value"=>rawurlencode($temp), "info"=>rawurlencode("") );
-            $users[] = "\"".$temp."\"";   // simple list, skip the urlencode if called for list
+            $users[] = uddeIMjsString($temp);   // simple list, skip the urlencode if called for list
             $i++;
 		}
 
@@ -1840,7 +1848,9 @@ function uddeIMdoAutocomplete($config,$myself) {
         results = getResults(userInput);
         resultsHTML.style.display = "block";
         for (i = 0; i < results.length; i++) {
-            resultsHTML.innerHTML += "<li>" + results[i] + "</li>";
+            const item = document.createElement("li");
+            item.textContent = results[i];
+            resultsHTML.appendChild(item);
         }
     }
     else {
@@ -2121,8 +2131,10 @@ function uddeIMdoShowConnections($myself, $my_gid, $config) {
 			$mycons.="<option value=''>&nbsp;</option>";
 
 			if ($somanyfriends>0)
-				foreach ($rows as $row)
-					$mycons.="<option value=\"".$row->displayname."\">".$row->displayname."</option>";
+				foreach ($rows as $row) {
+					$displayname = htmlspecialchars($row->displayname, ENT_QUOTES | ENT_SUBSTITUTE, $config->charset);
+					$mycons.="<option value=\"".$displayname."\">".$displayname."</option>";
+				}
 			if ($somanylists>0)
 				foreach ($my_lists as $row)
 					$mycons.="<option value=\"#".$row->name."\">#".$row->name."</option>";
@@ -2133,16 +2145,22 @@ function uddeIMdoShowConnections($myself, $my_gid, $config) {
 				$mycons.="<ul>";
 				$mycons.="<li><a href=\"#\" onclick=\"document.sendeform.to_name.value=''; return false;\">"._UDDEIM_CLEAR."</a></li>&nbsp; ";
 				if ($somanyfriends>0)
-					foreach ($rows as $row)
-						$mycons.="<li><a href=\"#\" onclick=\"document.sendeform.to_name.value=(document.sendeform.to_name.value.length>0) ? document.sendeform.to_name.value+'".$sep."'+'".$row->displayname."' : '".$row->displayname."'; return false;\">".$row->displayname."</a></li>&nbsp; ";
+					foreach ($rows as $row) {
+						$displayname = htmlspecialchars($row->displayname, ENT_QUOTES | ENT_SUBSTITUTE, $config->charset);
+						$jsname = htmlspecialchars(uddeIMjsString($row->displayname), ENT_QUOTES | ENT_SUBSTITUTE, $config->charset);
+						$mycons.="<li><a href=\"#\" onclick=\"document.sendeform.to_name.value=(document.sendeform.to_name.value.length>0) ? document.sendeform.to_name.value+'".$sep."'+".$jsname." : ".$jsname."; return false;\">".$displayname."</a></li>&nbsp; ";
+					}
 				if ($somanylists>0)
 					foreach ($my_lists as $row)
 						$mycons.="<li><a href=\"#\" onclick=\"document.sendeform.to_name.value=(document.sendeform.to_name.value.length>0) ? document.sendeform.to_name.value+'".$sep."'+'#".$row->name."' : '#".$row->name."'; return false;\">#".$row->name."</a></li>&nbsp; ";
 				$mycons.="</ul>";
 			} else {
 				if ($somanyfriends>0)
-					foreach ($rows as $row)
-						$mycons.="<a href=\"#\" onclick=\"document.sendeform.to_name.value='".$row->displayname."'; return false;\">".$row->displayname."</a>&nbsp; ";
+					foreach ($rows as $row) {
+						$displayname = htmlspecialchars($row->displayname, ENT_QUOTES | ENT_SUBSTITUTE, $config->charset);
+						$jsname = htmlspecialchars(uddeIMjsString($row->displayname), ENT_QUOTES | ENT_SUBSTITUTE, $config->charset);
+						$mycons.="<a href=\"#\" onclick=\"document.sendeform.to_name.value=".$jsname."; return false;\">".$displayname."</a>&nbsp; ";
+					}
 				if ($somanylists>0)
 					foreach ($my_lists as $row)
 						$mycons.="<a href=\"#\" onclick=\"document.sendeform.to_name.value='#".$row->name."'; return false;\">#".$row->name."</a>&nbsp; ";

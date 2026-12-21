@@ -53,16 +53,16 @@ function autocomplete(inp, arr, seperror='', sep=',', start=0, instr=0) {
                     b = document.createElement("DIV");
 
                     /*make the matching letters bold:*/
-                    if (lc > -1) {
-                    b.innerHTML = arr[i].substr(0, lc) + "<strong>" + arr[i].substr(lc, val.length) + "</strong>";
-                    b.innerHTML += arr[i].substr(lc+val.length);
-                    } else {
-                    b.innerHTML = "<strong>" + arr[i].substr(0, val.length) + "</strong>";
-                    b.innerHTML += arr[i].substr(val.length);
-                    }
+                    var from = lc > -1 ? lc : 0;
+                    var match = document.createElement("STRONG");
+                    match.textContent = arr[i].substr(from, val.length);
+                    b.append(arr[i].substr(0, from), match, arr[i].substr(from + val.length));
 
                     /*insert a input field that will hold the current array item's value:*/
-                    b.innerHTML += "<input type='hidden' value='" + arr[i] + "'>";
+                    var item = document.createElement("INPUT");
+                    item.type = "hidden";
+                    item.value = arr[i];
+                    b.appendChild(item);
                     /*execute a function when someone clicks on the item value (DIV element):*/
                             b.addEventListener("click", function(e) {
                             /*insert the value for the autocomplete text field:*/
