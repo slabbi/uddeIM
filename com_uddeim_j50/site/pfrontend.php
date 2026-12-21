@@ -552,9 +552,9 @@ function uddeIMpublicNewMessage($item_id, $to_id, $recip, $runame, $pmessage, $c
 
 	$recipname="";
 	if($recip) {
-		$recipname = uddeIMgetNameFromID($recip, $config);
+		$recipname = uddeIMgetRecipientNameFromID($recip, $config, true);
 	} elseif ($runame) {
-		$recipname = uddeIMgetNameFromID($runame, $config);
+		$recipname = uddeIMgetRecipientNameFromID(uddeIMgetIDfromUsername($runame), $config, true);
 	}
 
 	// write the uddeim menu
