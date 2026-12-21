@@ -321,8 +321,13 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 		$savemessage=uddeIM_utf8_substr($config->languagecharset, $savemessage, 0, $config->maxlength);
 	}
 
-	$fromname=addslashes(strip_tags($fromname));
-	$fromemail=addslashes(strip_tags($fromemail));
+	$fromname=strip_tags($fromname);
+	$fromemail=strip_tags($fromemail);
+	// The e-mails need the values without SQL escaping
+	$mailname=$fromname;
+	$mailaddress=$fromemail;
+	$fromname=addslashes($fromname);
+	$fromemail=addslashes($fromemail);
 
 	$delayed = 0;
 	if ($config->modpubusers)
@@ -364,26 +369,31 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 	// ##################################################################################################
 	// autoforward code
 	// ##################################################################################################
-	if ($config->autoforward==1 || ($config->autoforward==2 && (uddeIMisAdmin($rec_gid) || uddeIMisAdmin2($rec_gid, $config)))) {
+	if ($config->autoforward==1 ||
+	   ($config->autoforward==2 && (uddeIMisAdmin($rec_gid)   || uddeIMisAdmin2($rec_gid, $config))) ||
+	   ($config->autoforward==3 && (uddeIMisSpecial($rec_gid) || uddeIMisSpecial2($rec_gid, $config)))) {
 		$ison = uddeIMgetEMNautoforward($savetoid);						// recipient has autoforward enabled
-		if ($ison==1) {
-			$autoforwardid = uddeIMgetEMNautoforwardid($savetoid);	// new recipient
-			$forwardheader="
-
-[i]("._UDDEIM_THISISAFORWARD.uddeIMgetNameFromID($savetoid, $config).")[/i]";
+		$autoforwardid = uddeIMgetEMNautoforwardid($savetoid);			// new recipient
+		// Like regular messages: no copy for a deleted or blocked user
+		if ($ison==1 && uddeIMgetUserExists($autoforwardid) && !uddeIMgetUserBlock($autoforwardid)) {
+			$forwardheader = _UDDEIM_THISISAFORWARD.uddeIMgetNameFromID($savetoid, $config);
+			if ($config->allowbb)
+				$forwardheader = "\n\n[i](".$forwardheader.")[/i]";
+			else
+				$forwardheader = "\n\n(".$forwardheader.")";
 			$savemessagecopy = $savemessage.$forwardheader;
 			$themode = 0;
 			// When public users are moderated, hold the forwarded copy like the original
 			if ($config->cryptmode==1 || $config->cryptmode==2 || $config->cryptmode==4) {		// do not allow individual encryption
 				$themode = 1;
 				$cm = uddeIMencrypt($savemessagecopy,$config->cryptkey,CRYPT_MODE_BASE64);
-				$sql  = "INSERT INTO `#__uddeim` (`delayed`, fromid, toid, message, datum, cryptmode, crypthash) VALUES (".(int)$delayed.", ".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",1,'".md5($config->cryptkey)."')";
+				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, cryptmode, crypthash) VALUES (".(int)$delayed.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",1,'".md5($config->cryptkey)."')";
 			} elseif ($config->cryptmode==3) {
 				$themode = 3;
 				$cm = uddeIMencrypt($savemessagecopy,"",CRYPT_MODE_STOREBASE64);
-				$sql  = "INSERT INTO `#__uddeim` (`delayed`, fromid, toid, message, datum, cryptmode) VALUES (".(int)$delayed.", ".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",3)";
+				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, cryptmode) VALUES (".(int)$delayed.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",3)";
 			} else {
-				$sql  = "INSERT INTO `#__uddeim` (`delayed`, fromid, toid, message, datum) VALUES (".(int)$delayed.", ".(int)$savefromid.", ".(int)$autoforwardid.", ".$database->quote($savemessagecopy).", ".$savedatum.")";
+				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum) VALUES (".(int)$delayed.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", ".$database->quote($savemessagecopy).", ".$savedatum.")";
 			}
 			$database->setQuery($sql);
 			if (!$database->execute()) {
@@ -404,7 +414,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 // BUGBUG: An autoresponder message is send via email but no message in the outbox is created.
 // This is not a bug since in my opinion it does not make sense to store autoresponder messages AND the received message.
 
-			if($config->emailtrafficenabled && $fromemail) {
+			if($config->emailtrafficenabled && $mailaddress) {
 
 				$autorespondertext = uddeIMgetEMNautorespondertext($savetoid);
 
@@ -416,20 +426,20 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 				$var_body = str_replace("%livesite%", $pathtosite, $var_body);
 				$var_body = str_replace("%user%", $var_fromname, $var_body);
 				$var_body = str_replace("%site%", $mosConfig_sitename, $var_body);
-				$var_body = str_replace("%you%", $fromname, $var_body);
+				$var_body = str_replace("%you%", $mailname, $var_body);
 				$autorespondertext = str_replace(chr(13).chr(10), "\n", $autorespondertext);
 				$var_body = str_replace("%pmessage%", $autorespondertext, $var_body);
 
 				$subject = _UDDEIM_EMN_SUBJECT;
 				$subject = str_replace("%livesite%", $pathtosite, $subject);
 				$subject = str_replace("%site%", $mosConfig_sitename, $subject);
-				$subject = str_replace("%you%", $fromname, $subject);
+				$subject = str_replace("%you%", $mailname, $subject);
 				$subject = str_replace("%user%", $var_fromname, $subject);
 
-				$replyto = $fromemail;
+				$replyto = $mailaddress;
 				$replytoname = "";
 
-				if(uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $fromemail, $subject, $var_body, $replyto, $replytoname, "", $config)) {
+				if(uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $mailname, $mailaddress, $subject, $var_body, $replyto, $replytoname, "", $config)) {
 					// maybe a code here that the email cound not have been sent
 				}
 			}
@@ -450,7 +460,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 	} elseif($config->allowemailnotify==1) {
 		$ison = uddeIMgetEMNstatus($savetoid);
 		if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10) || ($ison==20 && !$currentlyonline))  {
-			uddeIMpublicDispatchEMN($insID, $item_id, $fromname, $savetoid, $email, 0, $config);
+			uddeIMpublicDispatchEMN($insID, $item_id, $mailname, $savetoid, $email, 0, $config);
 			// 0 stands for normal (not forgetmenot)
 		}
 	} elseif($config->allowemailnotify==2) {
@@ -458,7 +468,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 		if (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config)) {
 			$ison = uddeIMgetEMNstatus($savetoid);
 			if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10) || ($ison==20 && !$currentlyonline))  {
-				uddeIMpublicDispatchEMN($insID, $item_id, $fromname, $savetoid, $email, 0, $config);
+				uddeIMpublicDispatchEMN($insID, $item_id, $mailname, $savetoid, $email, 0, $config);
 				// 0 stands for normal (not forgetmenot)
 			}
 		}
