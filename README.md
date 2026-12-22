@@ -25,7 +25,7 @@ For uddeIM 5.6.3, the [official update metadata](https://github.com/slabbi/uddeI
 | Joomla | 5.x and 6.x |
 | PHP | 8.1 minimum for the component; also meet the requirements of your Joomla version |
 | Database | MySQL or MariaDB, meeting the requirements of your Joomla version; the component ships a MySQL-driver schema |
-| Component source | `com_uddeim_j50` |
+| Component source | `components/com_uddeim` |
 
 The `j50` name identifies the package family, not a Joomla 5-only restriction. Check release notes before installing or updating, including the compatibility of optional extensions. Community Builder is not required for the core messaging component.
 
@@ -89,9 +89,25 @@ The historical documents contain information for earlier Joomla versions. Use th
 
 When reporting a problem, include your Joomla, PHP and uddeIM versions, the affected extension and steps to reproduce it. Remove personal data, message contents, passwords and other secrets from screenshots and logs.
 
+## Repository structure
+
+| Directory | Contents |
+| --- | --- |
+| `components/` | The uddeIM component |
+| `modules/` | Joomla modules |
+| `plugins/` | Joomla plugins |
+| `packages/` | Joomla packages |
+| `integrations/community-builder/` | Community Builder plugins |
+| `build/` | Scripts that make the release package |
+| `README/`, `MANUALS/`, `DEVELOPER/` | Documentation |
+| `LICENSES/` | Licence texts |
+| `legacy/` | Historical source, kept for reference |
+
+The release files keep the suffix `_j50` in their names, for example `com_uddeim_j50.zip` for `components/com_uddeim`.
+
 ## Historical source
 
-The repository preserves source from earlier generations of Mambo and Joomla in the [legacy](https://github.com/slabbi/uddeIM/tree/main/legacy) directory. The current source stays at the top level, in the directories ending in `_j50`:
+The repository preserves source from earlier generations of Mambo and Joomla in the [legacy](https://github.com/slabbi/uddeIM/tree/main/legacy) directory. The current source is described under [Repository structure](#repository-structure).
 
 | Source family | Historical platform |
 | --- | --- |
@@ -99,7 +115,7 @@ The repository preserves source from earlier generations of Mambo and Joomla in 
 | `legacy/j16/com_uddeim_j16` | Joomla 1.6 / 1.7 / 2.5 |
 | `legacy/j30/com_uddeim_j30` | Joomla 3.x |
 | `legacy/j40/com_uddeim_j40` | Joomla 4.x |
-| `com_uddeim_j50` | Joomla 5.x / 6.x (current component target metadata) |
+| `components/com_uddeim` | Joomla 5.x / 6.x (current component target metadata) |
 
 Historical source is retained for reference. This table is not a promise of ongoing support for retired platforms.
 

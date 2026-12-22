@@ -2,9 +2,9 @@ set path=%path%;"C:\Program Files (x86)\WinZip"
 set uddeim=uddeIM_4.0
 
 md %uddeIM%_unzip1st
-xcopy /e "..\uddeIM\trunk\3rd party"						"%uddeIM%_unzip1st\3rd party\"
+xcopy /e "..\uddeIM\trunk\legacy\3rd party"						"%uddeIM%_unzip1st\3rd party\"
 xcopy /e "..\uddeIM\trunk\DEVELOPER"						"%uddeIM%_unzip1st\DEVELOPER\"
-xcopy /e "..\uddeIM\trunk\EXTRAS"							"%uddeIM%_unzip1st\EXTRAS\"
+xcopy /e "..\uddeIM\trunk\legacy\EXTRAS"							"%uddeIM%_unzip1st\EXTRAS\"
 xcopy /e "..\uddeIM\trunk\LANGUAGES"						"%uddeIM%_unzip1st\LANGUAGES\"
 xcopy /e "..\uddeIM\trunk\LICENSES"							"%uddeIM%_unzip1st\LICENSES\"
 xcopy /e "..\uddeIM\trunk\README"							"%uddeIM%_unzip1st\README\"
@@ -32,9 +32,9 @@ del "%uddeIM%_unzip1st\com_uddeim\language.utf8\libintl3.dll"
 del "%uddeIM%_unzip1st\com_uddeim\language.utf8\doall_cleanup.bat"
 
 md %uddeIM%_j16_unzip1st
-xcopy /e "..\uddeIM\trunk\3rd party"						"%uddeIM%_j16_unzip1st\3rd party\"
+xcopy /e "..\uddeIM\trunk\legacy\3rd party"						"%uddeIM%_j16_unzip1st\3rd party\"
 xcopy /e "..\uddeIM\trunk\DEVELOPER"						"%uddeIM%_j16_unzip1st\DEVELOPER\"
-xcopy /e "..\uddeIM\trunk\EXTRAS"							"%uddeIM%_j16_unzip1st\EXTRAS\"
+xcopy /e "..\uddeIM\trunk\legacy\EXTRAS"							"%uddeIM%_j16_unzip1st\EXTRAS\"
 xcopy /e "..\uddeIM\trunk\LANGUAGES"						"%uddeIM%_j16_unzip1st\LANGUAGES\"
 xcopy /e "..\uddeIM\trunk\LICENSES"							"%uddeIM%_j16_unzip1st\LICENSES\"
 xcopy /e "..\uddeIM\trunk\README"							"%uddeIM%_j16_unzip1st\README\"
@@ -56,9 +56,9 @@ xcopy /e "..\uddeIM\trunk\legacy\j16\plug_uddeim_searchbot_j16"		"%uddeIM%_j16_u
 copy     "..\uddeIM\trunk\*.txt"							"%uddeIM%_j16_unzip1st\"							
 
 md %uddeIM%_j30_unzip1st
-xcopy /e "..\uddeIM\trunk\3rd party"						"%uddeIM%_j30_unzip1st\3rd party\"
+xcopy /e "..\uddeIM\trunk\legacy\3rd party"						"%uddeIM%_j30_unzip1st\3rd party\"
 xcopy /e "..\uddeIM\trunk\DEVELOPER"						"%uddeIM%_j30_unzip1st\DEVELOPER\"
-xcopy /e "..\uddeIM\trunk\EXTRAS"							"%uddeIM%_j30_unzip1st\EXTRAS\"
+xcopy /e "..\uddeIM\trunk\legacy\EXTRAS"							"%uddeIM%_j30_unzip1st\EXTRAS\"
 xcopy /e "..\uddeIM\trunk\LANGUAGES"						"%uddeIM%_j30_unzip1st\LANGUAGES\"
 xcopy /e "..\uddeIM\trunk\LICENSES"							"%uddeIM%_j30_unzip1st\LICENSES\"
 xcopy /e "..\uddeIM\trunk\README"							"%uddeIM%_j30_unzip1st\README\"
