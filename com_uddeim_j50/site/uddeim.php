@@ -447,7 +447,11 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		// }
 		foreach ($badwordlist as $key => $val) {
 			$tval = trim($val);
-			$badwordlist[$key] = '/'.$tval.'/i';
+			if ($tval === '') {		// an empty entry (e.g. a trailing semicolon) would match every message
+				unset($badwordlist[$key]);
+				continue;
+			}
+			$badwordlist[$key] = '/'.preg_quote($tval, '/').'/i';
 		}
 		$pmessage = preg_replace($badwordlist, '***',$pmessage);
 
