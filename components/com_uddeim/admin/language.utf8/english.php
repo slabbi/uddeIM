@@ -478,7 +478,7 @@ DEFINE ('_UDDEIM_HELP_UNARCHIVEMSG', 'Unarchive a message. The message will be m
 DEFINE ('_UDDEIM_HELP_RECALL', 'Recall a message. Send messages can be recalled when they have not been read by the recipient yet.');
 DEFINE ('_UDDEIM_HELP_RECYCLE', 'Recycle a message (move message from trashcan back to inbox or outbox).');
 DEFINE ('_UDDEIM_HELP_NOTIFY', 'Configuration of the email notification when a new message arrives.');
-DEFINE ('_UDDEIM_HELP_AUTORESPONDER', 'When the autoresponder is enabled each received message will be immediatly answered.');
+DEFINE ('_UDDEIM_HELP_AUTORESPONDER', 'When the autoresponder is enabled each received message will be answered immediately.');
 DEFINE ('_UDDEIM_HELP_AUTOFORWARD', 'New messages can be forwarded to another user automatically.');
 DEFINE ('_UDDEIM_HELP_BLOCKING', 'You can block users. These users can not send private messages to you.');
 DEFINE ('_UDDEIM_HELP_MISC', 'Here you find some more configuration settings');
@@ -567,7 +567,7 @@ DEFINE ('_UDDEADM_AUTORESPONDER_HEAD', 'Enable Autoresponder');
 DEFINE ('_UDDEADM_AUTORESPONDER_EXP', 'When the autoresponder is enabled the user can enable an autoresponder notification in the personal user settings.');
 DEFINE ('_UDDEIM_EMN_AUTORESPONDER', 'Enable Autoresponder');
 DEFINE ('_UDDEIM_AUTORESPONDER', 'Autoresponder');
-DEFINE ('_UDDEIM_AUTORESPONDER_EXP', 'When the autoresponder is enabled each received message will be immediatly answered.');
+DEFINE ('_UDDEIM_AUTORESPONDER_EXP', 'When the autoresponder is enabled each received message will be answered immediately.');
 DEFINE ('_UDDEIM_AUTORESPONDER_DEFAULT', "Sorry, I am currently not available.\nI will process my mailbox as soon as possible.");
 DEFINE ('_UDDEADM_USERSET_AUTOR', 'AutoR');
 DEFINE ('_UDDEADM_USERSET_SELAUTOR', '- AutoR -');
