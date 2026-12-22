@@ -69,7 +69,7 @@ class HtmlView extends BaseHtmlView
         }
 
         $tools[] = $button('maintenance', $view('maintenance'), 'wrench');
-        $tools[] = $button('modules', 'index.php?option=com_modules&view=modules&client_id=0&filter[search]=uddeim', 'cube');
+        $tools[] = $button('modules', $view('modules'), 'cube');
 
         $overview = [
             $button('statistics', $view('statistics'), 'chart'),
