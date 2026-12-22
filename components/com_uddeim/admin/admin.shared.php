@@ -611,61 +611,52 @@ function uddeIMdoShowAllUsers($myself, $my_gid, $config, $mode, $enabled=1, $def
 	echo $allnames;
 }
 
+// Conditions of the clean-up. The Maintenance page counts with the same ones, so its numbers match what a clean-up does.
+// It doesn't matter if messages are intern, from public users or deleted users.
+function uddeIMpruneConditions($config, $rightnow) {
+	$read=$rightnow-$config->ReadMessagesLifespan*86400;
+	$unread=$rightnow-$config->UnreadMessagesLifespan*86400;
+	$sent=$rightnow-$config->SentMessagesLifespan*86400;
+	$trash=$rightnow-((float)$config->TrashLifespan)*86400;
+
+	return Array(
+		// read messages in the inbox
+		'read' => "archived=0 AND toread=1 AND totrash=0 AND datum<".$read,
+		// unread messages in the inbox; messages that wait for approval stay, the recipient has not seen them yet
+		'unread' => "archived=0 AND toread=0 AND totrash=0 AND `delayed`=0 AND datum<".$unread,
+		// sent messages in the outbox
+		'sent' => "totrashoutbox=0 AND datum<".$sent,
+		// messages in the trash: both, sender and receiver, must have trashed the message; a "copy to author" (fromid is same as toid) only once
+		'trash' => "((totrashoutbox=1 AND totrashdateoutbox<".$trash.") AND (totrash=1 AND totrashdate<".$trash.")) OR ((fromid=toid) AND (totrash=1 AND totrashdate<".$trash."))",
+		// unread messages after their expiry date
+		'expired' => "toread=0 AND expires>0 AND expires<".$rightnow,
+	);
+}
+
 function uddeIMdoPrune($config) {
 	$database = uddeIMgetDatabase();
 
 	$rightnow=uddetime($config->timezone);
+	$where=uddeIMpruneConditions($config, $rightnow);
 
-	// trash read messages after configured time frame, doesn't matter if these messages are intern, from public users or deleted users
-	$offset=$config->ReadMessagesLifespan*86400;
-	$timeframe=$rightnow-$offset;
+	// move to the trash
+	$database->setQuery("UPDATE `#__uddeim` SET totrash=1, totrashdate=".$rightnow." WHERE ".$where['read']);
+	$database->execute();
+	$database->setQuery("UPDATE `#__uddeim` SET totrash=1, totrashdate=".$rightnow." WHERE ".$where['unread']);
+	$database->execute();
+	$database->setQuery("UPDATE `#__uddeim` SET totrashoutbox=1, totrashdateoutbox=".$rightnow." WHERE ".$where['sent']);
+	$database->execute();
 
-	$sql="UPDATE `#__uddeim` SET totrash=1, totrashdate=".$rightnow." WHERE archived=0 AND toread=1 AND totrash=0 AND datum<".$timeframe;
-	$database->setQuery($sql);
-	$queryresult = $database->execute();
-	
-	// trash unread messages after configured time frame, doesn't matter if these messages are intern, from public users or deleted users
-	// messages that wait for approval stay, the recipient has not seen them yet
-	$offset=$config->UnreadMessagesLifespan*86400;
-	$timeframe=$rightnow-$offset;
-
-	$sql="UPDATE `#__uddeim` SET totrash=1, totrashdate=".$rightnow." WHERE archived=0 AND toread=0 AND totrash=0 AND `delayed`=0 AND datum<".$timeframe;	
-	$database->setQuery($sql);
-	$queryresult = $database->execute();
-	
-	// trash sent messages after configured time frame, doesn't matter if these messages are intern, from public users or deleted users
-	$offset=$config->SentMessagesLifespan*86400;
-	$timeframe=$rightnow-$offset;
-	$sql="UPDATE `#__uddeim` SET totrashoutbox=1, totrashdateoutbox=".$rightnow." WHERE totrashoutbox=0 AND datum<".$timeframe;
-	$database->setQuery($sql);
-	$queryresult = $database->execute();
-
-	// DELETE
-	// delete messages from trashcans after configured time frame (both, sender and receiver, must have trashed the message), doesn't matter if these messages are intern, from public users or deleted users
-	$offset=((float)$config->TrashLifespan)*86400;
-	$timeframe=$rightnow-$offset;
- 
-	$sql="DELETE FROM `#__uddeim` WHERE (totrashoutbox=1 AND totrashdateoutbox<".$timeframe.") AND (totrash=1 AND totrashdate<".$timeframe.")";
-	$database->setQuery($sql);
-	$queryresult = $database->execute();
-	
-	// DELETE
-	// delete "copy to author" messages from trashcans after configured time frame, fromid is same as toid
-	$offset=((float)$config->TrashLifespan)*86400;
-	$timeframe=$rightnow-$offset;
-	$sql="DELETE FROM `#__uddeim` WHERE (fromid=toid) AND (totrash=1 AND totrashdate<".$timeframe.")";
-	$database->setQuery($sql);
-	$queryresult = $database->execute();
-
-	// erase unread expired messages
-	$sql="DELETE FROM `#__uddeim` WHERE toread=0 AND expires>0 AND expires<".$rightnow;
-	$database->setQuery($sql);
-	$queryresult = $database->execute();
+	// delete permanently
+	$database->setQuery("DELETE FROM `#__uddeim` WHERE ".$where['trash']);
+	$database->execute();
+	$database->setQuery("DELETE FROM `#__uddeim` WHERE ".$where['expired']);
+	$database->execute();
 }
 
-function uddeIMdoFilePrune($config) {
+// Attachments that no longer belong to a message
+function uddeIMgetUnusedFiles($config) {
 	$database = uddeIMgetDatabase();
-	$uploaddir = uddeIMgetPath('absolute_path')."/images/uddeimfiles";
 
 	$rightnow=uddetime($config->timezone);
 
@@ -673,8 +664,14 @@ function uddeIMdoFilePrune($config) {
 	$sql = "SELECT count(b.id) AS count,a.id,a.filename,a.tempname,a.fileid FROM `#__uddeim_attachments` AS a LEFT JOIN `#__uddeim` AS b ON a.mid=b.id WHERE a.mid<>-1 OR a.datum<".($rightnow-86400)." GROUP BY a.fileid HAVING count=0";
 	$database->setQuery( $sql );
 	$value = $database->loadObjectList();
-	if (!$value)
-		$value = Array();
+	return $value ? $value : Array();
+}
+
+function uddeIMdoFilePrune($config) {
+	$database = uddeIMgetDatabase();
+	$uploaddir = uddeIMgetPath('absolute_path')."/images/uddeimfiles";
+
+	$value = uddeIMgetUnusedFiles($config);
 
 	foreach ($value as $key => $row) {
 		if (file_exists($uploaddir."/".$row->tempname))

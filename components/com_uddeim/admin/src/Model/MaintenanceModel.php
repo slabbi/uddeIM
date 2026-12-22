@@ -112,6 +112,41 @@ class MaintenanceModel extends BaseDatabaseModel
         return (int) $db->setQuery($query)->loadResult();
     }
 
+    /**
+     * What a clean-up would do now, without changing anything. A message that
+     * is deleted is not counted as moved to the trash as well.
+     *
+     * @return int[] read, unread, sent (moved to the trash), trash, expired (deleted), files
+     */
+    public function getPrunePreview(object $config): array
+    {
+        $db = $this->getDatabase();
+        $where = uddeIMpruneConditions($config, uddetime($config->timezone));
+        $deleted = '(' . $where['trash'] . ') OR (' . $where['expired'] . ')';
+        $count = static fn (string $name, string $skip): string =>
+            'COALESCE(SUM(CASE WHEN ' . $skip . ' THEN 0 WHEN ' . $where[$name] . ' THEN 1 ELSE 0 END), 0) AS ' . $db->quoteName('n_' . $name);
+
+        $query = $db->getQuery(true)
+            ->select([
+                $count('read', $deleted),
+                $count('unread', $deleted),
+                $count('sent', $deleted),
+                $count('trash', '1 = 0'),
+                $count('expired', $where['trash']),
+            ])
+            ->from($db->quoteName('#__uddeim'));
+        $row = $db->setQuery($query)->loadObject();
+
+        return [
+            'read'    => (int) $row->n_read,
+            'unread'  => (int) $row->n_unread,
+            'sent'    => (int) $row->n_sent,
+            'trash'   => (int) $row->n_trash,
+            'expired' => (int) $row->n_expired,
+            'files'   => \count(uddeIMgetUnusedFiles($config)),
+        ];
+    }
+
     /** Everything the check report shows. */
     public function getReport(): array
     {

@@ -5,7 +5,9 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Maintenance;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
@@ -22,6 +24,18 @@ class HtmlView extends LegacyHtmlView
     /** @var array|null Check report (layout "check") */
     public $report;
 
+    /** @var int[] Number of messages and files per kind that a clean-up handles now */
+    public $prunePreview;
+
+    /** @var array Days per kind of message, from the settings */
+    public $pruneDays;
+
+    /** @var string Who starts the clean-up by opening the inbox: ADMINS, USERS or MANUAL (nobody) */
+    public $pruneStart;
+
+    /** @var bool Whether users can archive messages */
+    public $archiveEnabled;
+
     protected function prepare(array $legacy): void
     {
         if ($this->getLayout() === 'check') {
@@ -29,6 +43,17 @@ class HtmlView extends LegacyHtmlView
 
             return;
         }
+
+        $config = $legacy['config'];
+        $this->prunePreview = $this->getModel()->getPrunePreview($config);
+        $this->pruneDays = [
+            'read'   => $config->ReadMessagesLifespan,
+            'unread' => $config->UnreadMessagesLifespan,
+            'sent'   => $config->SentMessagesLifespan,
+            'trash'  => $config->TrashLifespan,
+        ];
+        $this->pruneStart = [0 => 'USERS', 1 => 'ADMINS'][(int) $config->adminignitiononly] ?? 'MANUAL';
+        $this->archiveEnabled = (bool) $config->allowarchive;
 
         require_once $legacy['pathtoadmin'] . '/UnicodeSchemaMigration.php';
 
@@ -41,6 +66,40 @@ class HtmlView extends LegacyHtmlView
 
         $this->unicodeStatus = $this->unicodeCount === null ? 'COM_UDDEIM_UNICODE_REVIEW'
             : ($this->unicodeCount ? 'COM_UDDEIM_UNICODE_PENDING' : 'COM_UDDEIM_UNICODE_READY');
+    }
+
+    /**
+     * A button that opens a dialog. Only the button in the dialog runs the
+     * task: POST with a token.
+     *
+     * @param string $task   Task of this component
+     * @param string $label  Language key of the button on the page
+     * @param string $title  Language key of the title of the dialog
+     * @param string $body   HTML of the dialog
+     * @param string $submit Language key of the button that runs the task, '' when there is nothing to do
+     * @param string $class  Class of that button
+     * @param array  $fields Extra hidden fields
+     */
+    protected function confirmButton(string $task, string $label, string $title, string $body, string $submit, string $class = 'btn-danger', array $fields = []): string
+    {
+        HTMLHelper::_('bootstrap.modal');
+        $id = 'uddeim-' . strtolower(str_replace('.', '-', $task));
+        $hidden = '';
+
+        foreach (['task' => $task] + $fields as $name => $value) {
+            $hidden .= '<input type="hidden" name="' . $this->escape($name) . '" value="' . $this->escape($value) . '">';
+        }
+
+        return '<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#' . $id . '">' . $this->escape(Text::_($label)) . '</button>'
+            . '<div class="modal fade" id="' . $id . '" tabindex="-1" aria-labelledby="' . $id . '-title" aria-hidden="true">'
+            . '<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">'
+            . '<div class="modal-header"><h2 class="modal-title h5" id="' . $id . '-title">' . $this->escape(Text::_($title)) . '</h2>'
+            . '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="' . $this->escape(Text::_('JCLOSE')) . '"></button></div>'
+            . '<div class="modal-body p-3">' . $body . '</div>'
+            . '<form class="d-flex flex-wrap justify-content-end gap-2 p-3 border-top" action="' . Route::_(ReturnUrl::keep('index.php?option=com_uddeim')) . '" method="post">'
+            . '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">' . $this->escape(Text::_($submit === '' ? 'JCLOSE' : 'JCANCEL')) . '</button>'
+            . ($submit === '' ? '' : $hidden . HTMLHelper::_('form.token') . '<button type="submit" class="btn ' . $class . '">' . $this->escape(Text::_($submit)) . '</button>')
+            . '</form></div></div></div>';
     }
 
     protected function pageTitle(): string

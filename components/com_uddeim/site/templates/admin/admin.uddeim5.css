@@ -23,3 +23,9 @@
 #uddeimUsersettingsList th[scope="row"] {
     min-width: 9rem;
 }
+/* Joomla makes every button in a dialog white until the mouse is over it; the button that deletes stays red. */
+.com_uddeim .modal .btn-danger:not([href]) {
+    color: #fff;
+    background: var(--danger);
+    border-color: var(--danger);
+}
