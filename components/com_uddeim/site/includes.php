@@ -700,6 +700,93 @@ function uddeIMsendmail($fromname, $frommail, $toname, $tomail, $subject, $messa
 	return $ret.' - (1 =sent, 0 =error)&emsp;to:&emsp;'.$tomail.'<br><b>subject:</b>&emsp;'.$subject.'<br>full text:&emsp;'.$message.'<br><b>Header:</b>&emsp;'.$header;  //debug line;
 }
 
+/** Autoresponder is available for this user (admin setting) and switched on by the user. */
+function uddeIMisAutoresponderOn($userid, $config) {
+	$gid = uddeIMgetGID((int)$userid);
+	if ($config->autoresponder==1 ||
+	   ($config->autoresponder==2 && (uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $config))))
+		return uddeIMgetEMNautoresponder($userid)==1;
+	return false;
+}
+
+/** Autoresponder of $savetoid answers a message from the registered user $savefromid. */
+function uddeIMautorespond($savetoid, $savefromid, $savedatum, $config) {
+	$database = uddeIMgetDatabase();
+
+	if (!uddeIMisAutoresponderOn($savetoid, $config))
+		return;
+
+	// NOTE: An autoresponder message is created and the outbox message is marked deleted.
+	// This is not a bug since in my opinion it does not make sense to store autoresponder messages AND the received message.
+	$autorespondertext = uddeIMgetEMNautorespondertext($savetoid);
+	$savemessage2=addslashes(strip_tags($autorespondertext));
+	// $sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $savemessage ."', ".$savedatum.", 1,".$savedatum.")";
+
+	$themode=0;
+	if ($config->cryptmode==1) {
+		$themode=1;
+		$thepass=$config->cryptkey;
+		$cm = uddeIMencrypt($savemessage2,$thepass,CRYPT_MODE_BASE64);
+		$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $cm ."', ".$savedatum.", 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
+	} elseif ($config->cryptmode==2) {
+		// no password entered, then fallback to obfuscating
+		$themode=1;
+		$thepass=$config->cryptkey;
+		$cm = uddeIMencrypt($savemessage2,$thepass,CRYPT_MODE_BASE64);
+		$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $cm ."', ".$savedatum.", 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
+	} elseif ($config->cryptmode==3) {
+		$cm = uddeIMencrypt($savemessage2,"",CRYPT_MODE_STOREBASE64);
+		$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $cm ."', ".$savedatum.", 1,".$savedatum.", 3, '')";
+	} elseif ($config->cryptmode==4) {
+		// no password entered, then fallback to obfuscating
+		$themode=1;
+		$thepass=$config->cryptkey;
+		$cm = uddeIMencrypt($savemessage2,$thepass,CRYPT_MODE_BASE64);
+		$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $cm ."', ".$savedatum.", 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
+	} else {
+		$cm = $savemessage2;
+		$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $cm ."', ".$savedatum.", 1,".$savedatum.")";
+	}
+	$database->setQuery($sql);
+	try {
+		$database->execute();
+	} catch(Exception $e) {
+		throw new Exception("SQL error when attempting to save a message. " . get_class($e));
+	}
+}
+
+/** Autoresponder of $savetoid answers a message from a public user by e-mail. */
+function uddeIMautorespondPublic($savetoid, $mailname, $mailaddress, $config) {
+	if (!$config->emailtrafficenabled || !$mailaddress || !uddeIMisAutoresponderOn($savetoid, $config))
+		return;
+
+	// NOTE: The reply is sent by e-mail only, no message is stored in the outbox.
+	$mosConfig_sitename = uddeIMgetSitename();
+	$pathtosite = uddeIMgetPath('live_site');
+
+	$autorespondertext = uddeIMgetEMNautorespondertext($savetoid);
+	$autorespondertext = str_replace(chr(13).chr(10), "\n", $autorespondertext);
+
+	$var_fromname = uddeIMgetNameFromID($savetoid, $config);
+	if (!$var_fromname)
+		$var_fromname = $config->sysm_username;
+
+	$var_body = _UDDEIM_EMN_BODY_PUBLICWITHMESSAGE;
+	$var_body = str_replace("%livesite%", $pathtosite, $var_body);
+	$var_body = str_replace("%user%", $var_fromname, $var_body);
+	$var_body = str_replace("%site%", $mosConfig_sitename, $var_body);
+	$var_body = str_replace("%you%", $mailname, $var_body);
+	$var_body = str_replace("%pmessage%", $autorespondertext, $var_body);
+
+	$subject = _UDDEIM_EMN_SUBJECT;
+	$subject = str_replace("%livesite%", $pathtosite, $subject);
+	$subject = str_replace("%site%", $mosConfig_sitename, $subject);
+	$subject = str_replace("%you%", $mailname, $subject);
+	$subject = str_replace("%user%", $var_fromname, $subject);
+
+	uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $mailname, $mailaddress, $subject, $var_body, $mailaddress, "", "", $config);
+}
+
 function uddeIMisPublicUser($name, $id) {
 	if ($name==NULL && !$id)
 		return 1;
