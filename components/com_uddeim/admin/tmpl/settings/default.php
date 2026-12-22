@@ -130,7 +130,7 @@ JS, [], [], ['form.validate']);
 <?php endif; ?>
 
 <?php if (!$this->config->emailtrafficenabled) : ?>
-    <div class="alert alert-warning" role="status"><?php echo _UDDEADM_EMAILSTOPPED; ?></div>
+    <div class="alert alert-warning" role="status"><?php echo $e(Text::sprintf('COM_UDDEIM_CONFIG_EMAIL_STOPPED', Text::_('COM_UDDEIM_SETTING_EMAILTRAFFICENABLED_LABEL'), Text::_('COM_UDDEIM_SETTING_TAB_EMAIL'))); ?></div>
 <?php endif; ?>
 
 <?php if (!$this->validDatabase) : ?>
@@ -162,23 +162,24 @@ JS, [], [], ['form.validate']);
 <?php endif; ?>
 
 <?php if (!$this->hasMenuItem) : ?>
-    <div class="alert alert-info" role="status"><?php echo _UDDEIM_MENUINFO; ?></div>
+    <div class="alert alert-info" role="status">
+        <?php echo $e(Text::_('COM_UDDEIM_CONFIG_MENU_MISSING')); ?>
+        <a class="alert-link" href="<?php echo Route::_('index.php?option=com_menus&view=menus'); ?>"><?php echo $e(Text::_('COM_UDDEIM_CONFIG_MENU_OPEN')); ?></a>
+    </div>
 <?php endif; ?>
 
 <?php if ($this->heldMessages !== null || $this->spamReports !== null) : ?>
     <p>
         <?php if ($this->heldMessages !== null) : ?>
-            <a class="btn btn-<?php echo $this->heldMessages ? '' : 'outline-'; ?>info me-2" href="<?php echo Route::_('index.php?option=com_uddeim&view=mcp'); ?>"><?php echo _UDDEADM_MCP_STAT; ?> <span class="badge bg-danger"><?php echo $this->heldMessages; ?></span></a>
+            <a class="btn btn-sm btn-<?php echo $this->heldMessages ? 'primary' : 'secondary'; ?> me-2 mb-2" href="<?php echo Route::_('index.php?option=com_uddeim&view=mcp'); ?>"><?php echo rtrim(_UDDEADM_MCP_STAT, ': '); ?> <span class="badge bg-light text-dark ms-1"><?php echo $this->heldMessages; ?></span></a>
         <?php endif; ?>
         <?php if ($this->spamReports !== null) : ?>
-            <a class="btn btn-<?php echo $this->spamReports ? '' : 'outline-'; ?>danger" href="<?php echo Route::_('index.php?option=com_uddeim&view=spamcontrol'); ?>"><?php echo _UDDEADM_SPAMCONTROL_STAT; ?> <span class="badge bg-info"><?php echo $this->spamReports; ?></span></a>
+            <a class="btn btn-sm btn-<?php echo $this->spamReports ? 'primary' : 'secondary'; ?> mb-2" href="<?php echo Route::_('index.php?option=com_uddeim&view=spamcontrol'); ?>"><?php echo rtrim(_UDDEADM_SPAMCONTROL_STAT, ': '); ?> <span class="badge bg-light text-dark ms-1"><?php echo $this->spamReports; ?></span></a>
         <?php endif; ?>
     </p>
 <?php endif; ?>
 
 <form action="<?php echo Route::_('index.php?option=com_uddeim&view=settings'); ?>" method="post" name="adminForm" id="adminForm" class="form-validate">
-    <p class="text-body-secondary"><?php echo Text::_('COM_UDDEIM_CONFIG_STORAGE_DATABASE'); ?></p>
-
     <div class="main-card">
         <?php echo HTMLHelper::_('uitab.startTabSet', 'uddeim-settings', ['active' => 'uddeim-messages', 'recall' => true, 'breakpoint' => 768]); ?>
         <?php foreach ($this->tabs as $fieldset => $title) : ?>

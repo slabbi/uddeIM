@@ -13,8 +13,9 @@ HTMLHelper::_('behavior.keepalive');
 $e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_uddeim&layout=edit&id=' . (int) $this->item->id); ?>" method="post" name="adminForm" id="adminForm" class="form-validate">
-    <h3><?php echo $e($this->owner->name); ?> (<?php echo $e($this->owner->username); ?>)</h3>
+    <h2 class="h3 mb-3"><?php echo $e($this->owner->name); ?> (<?php echo $e($this->owner->username); ?>)</h2>
 
+    <div class="main-card p-3 p-md-4">
     <fieldset class="options-form">
         <legend><?php echo _UDDEIM_AUTORESPONDER; ?></legend>
         <p><?php echo _UDDEIM_AUTORESPONDER_EXP; ?></p>
@@ -26,6 +27,7 @@ $e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, '
         <p><?php echo _UDDEIM_AUTOFORWARD_EXP; ?></p>
         <?php echo $this->form->renderFieldset('autoforward'); ?>
     </fieldset>
+    </div>
 
     <input type="hidden" name="task" value="">
     <?php echo HTMLHelper::_('form.token'); ?>

@@ -44,10 +44,15 @@ class HtmlView extends LegacyHtmlView
         return rtrim(_UDDEADM_STATISTICS, ': ');
     }
 
+    protected function pageIcon(): string
+    {
+        return 'chart';
+    }
+
     /** Back goes to the Maintenance page, where statistics are opened. */
     protected function addToolbar(): void
     {
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle());
+        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
         ToolbarHelper::link('index.php?option=com_uddeim&view=maintenance', 'JTOOLBAR_BACK', 'arrow-left');
     }
 }

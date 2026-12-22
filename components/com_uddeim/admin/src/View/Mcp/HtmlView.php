@@ -5,6 +5,7 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Mcp;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
@@ -38,15 +39,26 @@ class HtmlView extends LegacyHtmlView
         $this->activeFilters = array_diff_key($model->getActiveFilters(), ['search' => true]);
     }
 
+    /** True when a search or a filter is set, so an empty list does not mean that there is nothing to do. */
+    public function isFiltered(): bool
+    {
+        return $this->getModel()->getActiveFilters() !== [];
+    }
+
     protected function pageTitle(): string
     {
-        return _UDDEADM_MCP_EDIT;
+        return Text::_('COM_UDDEIM_DASHBOARD_MCP');
+    }
+
+    protected function pageIcon(): string
+    {
+        return 'envelope';
     }
 
     /** Same buttons as the former legacy toolbar of this page. */
     protected function addToolbar(): void
     {
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle());
+        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
         ToolbarHelper::publishList('mcp.deliver', _UDDEIM_TOOLBAR_DELIVERMESSAGE);
         ToolbarHelper::deleteList('COM_UDDEIM_MCP_DELETE_CONFIRM', 'mcp.delete', _UDDEIM_TOOLBAR_REMOVEMESSAGE);
         ToolbarHelper::link('index.php?option=com_uddeim', 'JTOOLBAR_BACK', 'arrow-left');

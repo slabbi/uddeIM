@@ -13,7 +13,7 @@ use Joomla\CMS\Language\Text;
             <img src="<?php echo $this->escape($this->logoUrl); ?>" alt="" width="32" height="32" class="flex-shrink-0">
             <div>
                 <p class="h4 mb-1">uddeIM</p>
-                <p class="mb-0 text-muted"><?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_INTRO')); ?></p>
+                <p class="mb-0 text-body-secondary"><?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_INTRO')); ?></p>
             </div>
         </div>
     </section>
@@ -28,11 +28,11 @@ use Joomla\CMS\Language\Text;
                         <h2 class="h4 card-title" id="<?php echo $this->escape($headingId); ?>">
                             <?php echo $this->escape(Text::_($group['title'])); ?>
                         </h2>
-                        <div class="list-group">
+                        <div class="list-group list-group-flush">
                             <?php foreach ($group['buttons'] as $button) : ?>
-                                <a class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3"
+                                <a class="list-group-item list-group-item-action bg-transparent text-body d-flex align-items-center gap-3 px-2 py-3"
                                    href="<?php echo $this->escape($button['link']); ?>">
-                                    <span class="<?php echo $this->escape($button['image']); ?> fs-4 text-primary" aria-hidden="true"></span>
+                                    <span class="<?php echo $this->escape($button['image']); ?> fs-4 fa-fw text-primary" aria-hidden="true"></span>
                                     <span class="fw-semibold"><?php echo $this->escape(Text::_($button['name'])); ?></span>
                                 </a>
                             <?php endforeach; ?>

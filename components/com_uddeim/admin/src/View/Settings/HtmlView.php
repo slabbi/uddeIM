@@ -127,14 +127,20 @@ class HtmlView extends LegacyHtmlView
 
     protected function pageTitle(): string
     {
-        return '';
+        return Text::_('COM_UDDEIM_DASHBOARD_SETTINGS');
     }
 
-    /** Same buttons as the former legacy settings toolbar. */
+    protected function pageIcon(): string
+    {
+        return 'cog';
+    }
+
+    /** Save and Close first, then the other uddeIM pages; Options is on the right, as on other Joomla pages. */
     protected function addToolbar(): void
     {
-        ToolbarHelper::title(_UDDEADM_UDDEIM);
-        ToolbarHelper::preferences('com_uddeim');
+        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
+        ToolbarHelper::save('settings.save', _UDDEIM_TOOLBAR_SAVE);
+        ToolbarHelper::cancel('settings.cancel', 'JTOOLBAR_CLOSE');
         ToolbarHelper::link('index.php?option=com_uddeim&view=usersettings', _UDDEIM_TOOLBAR_USERSETTINGS, 'edit');
 
         if ($this->importAvailable()) {
@@ -143,8 +149,6 @@ class HtmlView extends LegacyHtmlView
 
         ToolbarHelper::link('index.php?option=com_uddeim&view=maintenance', _UDDEADM_MAINTENANCE, 'wrench');
         ToolbarHelper::link('index.php?option=com_uddeim&view=about', _UDDEADM_ABOUT, 'info-circle');
-        ToolbarHelper::save('settings.save', _UDDEIM_TOOLBAR_SAVE);
-        ToolbarHelper::cancel('settings.cancel');
-        ToolbarHelper::spacer();
+        ToolbarHelper::preferences('com_uddeim');
     }
 }

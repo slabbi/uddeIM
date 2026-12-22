@@ -5,6 +5,7 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Maintenance;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
@@ -43,7 +44,12 @@ class HtmlView extends LegacyHtmlView
 
     protected function pageTitle(): string
     {
-        return $this->getLayout() === 'check' ? _UDDEADM_MAINTENANCE_HEAD : _UDDEADM_MAINTENANCE;
+        return Text::_('COM_UDDEIM_DASHBOARD_MAINTENANCE');
+    }
+
+    protected function pageIcon(): string
+    {
+        return 'wrench';
     }
 
     /** The check report returns to the Maintenance page. */
@@ -55,7 +61,7 @@ class HtmlView extends LegacyHtmlView
             return;
         }
 
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle());
+        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
         ToolbarHelper::link('index.php?option=com_uddeim&view=maintenance', 'JTOOLBAR_BACK', 'arrow-left');
     }
 }
