@@ -121,8 +121,8 @@ class McpModel extends ListModel
     }
 
     /**
-     * Release held messages to their recipients and send the e-mail
-     * notification the same way as the original code.
+     * Release held messages to their recipients, send the e-mail notification
+     * the same way as the original code and let the autoresponder answer.
      *
      * @param  int[]   $ids     Held message ids
      * @param  object  $config  uddeIM configuration
@@ -136,6 +136,7 @@ class McpModel extends ListModel
 
         foreach ($ids as $id) {
             $id    = (int) $id;
+            $held  = uddeIMgetDelayed($id);
             $query = $db->getQuery(true)
                 ->update($db->quoteName('#__uddeim'))
                 ->set($db->quoteName('delayed') . ' = 0')
@@ -150,6 +151,11 @@ class McpModel extends ListModel
 
             $count++;
             $this->notify($id, $config);
+
+            // 2 = held without an automatic reply, such as a forwarded copy.
+            if ($held !== 2) {
+                $this->autorespond($id, $config);
+            }
         }
 
         return $count;
@@ -176,6 +182,29 @@ class McpModel extends ListModel
         $db->setQuery($query)->execute();
 
         return (int) $db->getAffectedRows();
+    }
+
+    /** The autoresponder waits for approval too, so it answers when the message is delivered. */
+    private function autorespond(int $id, $config): void
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['toid', 'fromid', 'publicname', 'publicemail']))
+            ->from($db->quoteName('#__uddeim'))
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':id', $id, ParameterType::INTEGER);
+        $row = $db->setQuery($query)->loadObject();
+
+        // The account can be deleted or blocked while the message was held.
+        if (!$row || !uddeIMgetUserExists($row->toid) || uddeIMgetUserBlock($row->toid)) {
+            return;
+        }
+
+        if (!$row->fromid) {
+            uddeIMautorespondPublic((int) $row->toid, (string) $row->publicname, (string) $row->publicemail, $config);
+        } elseif (uddeIMgetUserExists($row->fromid)) {
+            uddeIMautorespond((int) $row->toid, (int) $row->fromid, uddetime($config->timezone), $config);
+        }
     }
 
     /** E-mail notification for a delivered message; unchanged from uddeIMdeleteOneMessage(). */
