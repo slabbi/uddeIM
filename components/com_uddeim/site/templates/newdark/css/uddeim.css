@@ -23,19 +23,19 @@
     letter-spacing: .01em;
     border-left: 1px solid gray;
     padding-left: 10px;
-    background-color: snow;
-    color:#777;
+    background-color: #2a2d33;
+    color: silver;
     margin-top:1em;
 }
 tr:hover .uddeim-replyquote{
-    background-color: #FFF;
+    background-color: #2e333b;
 }
 .uddeim-replyquote br {
     display: block!important;
 }
 #uddeim #uddeim-overview table tr:hover {
-    background-color: #F9F9F9;
-    color:#000;
+    background-color: #2a2d33;
+    color: #fff;
 }
 #uddeim-pagenav .btn.btn-info {
   float: left;
@@ -98,7 +98,8 @@ tr:hover .uddeim-replyquote{
 /* new v5 autocomplete */
 #input_to_name_autocomplete-list,#autocompleter-choices {
     position: absolute;
-    background: white;
+    background: #2e333b;
+    color: gainsboro;
     cursor: pointer;
     padding: 5px;
     width: 200px;
@@ -126,6 +127,13 @@ img[src*="icon_down"], img[src*="icon_up"] {
 /* Common style */
 #uddeim {
     background-color: #1F1F1F!important;
+    color: gainsboro;		/* do not inherit the dark text of a light site template */
+    color-scheme: dark;
+}
+
+/* Low specificity: buttons and menus below keep their own colour. */
+:where(#uddeim) a:not(.btn) {
+    color: #6cb2eb;
 }
 
 #uddeim img {
@@ -157,7 +165,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 #uddeim #uddeim-navbar2 ul li a {
   border: 1px solid #33393e;
   border-radius: 2px;
-  color: #65666d;
+  color: #9a9ba3;
   display: block;
   line-height: 1;
   margin: 5px 10px 0 0;
@@ -171,7 +179,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 #uddeim #uddeim-navbar2 ul li span {
   border: 1px solid #3b82b9;
   box-shadow: none;
-  color: #3b82b9;
+  color: #5a9fd4;
 }
 
 #uddeim #uddeim-navbar2 ul li span img,
@@ -295,7 +303,7 @@ li.menu-inbox img[src$="postbox.gif"] {
 }
 
 #uddeim #uddeim-overview table td:nth-child(3) {
-  color: #666;
+  color: #9a9a9a;
   font-size: 12px;
   font-weight: bold;
   text-align: left !important;
@@ -308,7 +316,7 @@ li.menu-inbox img[src$="postbox.gif"] {
 }
 
 #uddeim #uddeim-overview table td a {
-  color: #666;
+  color: #9a9a9a;
   display: block;
   float: left;
   margin-right: 8px;
@@ -463,7 +471,7 @@ li.menu-inbox img[src$="postbox.gif"] {
 }
 
 #uddeim #uddeim-writeform span {
-  color: #666;
+  color: #9a9a9a;
   font-weight: bold;
 }
 
@@ -527,7 +535,7 @@ li.menu-inbox img[src$="postbox.gif"] {
   box-sizing: border-box;
   -moz-box-sizing: border-box;
   -webkit-box-sizing: border-box;
-  color: #666;
+  color: #9a9a9a;
   margin-bottom: 10px;
   padding: 10px 10px;
   width: 75%;
@@ -536,7 +544,7 @@ li.menu-inbox img[src$="postbox.gif"] {
 #uddeim #uddeim-writeform .uddeim-textcounter input {
   background-color: #505156 !important;
   border: 1px solid #2e333b;
-  color: #88898e;
+  color: #fff;
   padding: 3px 5px;
 }
 
@@ -579,7 +587,7 @@ li.menu-inbox img[src$="postbox.gif"] {
 #uddeim #uddeim-writeform .uddeim-selectuser select {
   background: #2e333b;
   border: 0;
-  color: #65666d;
+  color: #9a9ba3;
   padding: 5px;
 }
 
@@ -620,7 +628,7 @@ li.menu-inbox img[src$="postbox.gif"] {
 }
 
 #uddeim-pagenav ul li span {
-  color: #3b82b9;
+  color: #5a9fd4;
   font-weight: bold;
 }
 
@@ -628,7 +636,7 @@ li.menu-inbox img[src$="postbox.gif"] {
 #uddeim-pagenav ul li.pagination-prev span,
 #uddeim-pagenav ul li.pagination-next span,
 #uddeim-pagenav ul li.pagination-end span {
-  color: #333;
+  color: #8a8a8a;
 }
 
 #uddeim-pagenav ul li a {
@@ -637,7 +645,7 @@ li.menu-inbox img[src$="postbox.gif"] {
 }
 
 #uddeim-pagenav ul li a:hover {
-	color: #3b82b9;
+	color: #5a9fd4;
 }
 
 #uddeim #uddeim-bottomborder {
@@ -654,6 +662,9 @@ li.menu-inbox img[src$="postbox.gif"] {
   text-shadow: none;
   padding-right: 15px;
 }
+
+#uddeim .btn-outline-primary { color: #6cb2eb; border-color: #6cb2eb; }
+#uddeim .btn-outline-danger { color: #ff8a8a; border-color: #ff8a8a; }
 
 /* UPDATE UddeIM 3.9 */
 #uddeim-writeform br {
