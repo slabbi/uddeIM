@@ -210,9 +210,15 @@ function uddeIMsmile_replace($string, $config) {
 		}
 	}
 
-    foreach ($message_emoticons as $emoji_txt => $emoji_src) {
-        $string = str_replace($emoji_txt, $emoji_src, $string);
-    }
+	// Replace in one pass, longest code first. Skip web addresses, HTML tags, entities (&quot;) is not a wink)
+	// and "(... B)". A code that ends in a letter must not run on into a word ("note:only").
+	$codes = array_keys($message_emoticons);
+	usort($codes, static fn($a, $b) => strlen($b) <=> strlen($a));
+	$codes = implode('|', array_map(static fn($code) => preg_quote($code, '~') . (ctype_alpha(substr($code, -1)) ? '(?![\p{L}\p{N}])' : ''), $codes));
+	$pattern = '~(?:<a\b[^>]*>.*?</a>|<[^>]*>|https?://[^\s<\[]+|&\#?\w+;|\([^()<\n]*(?<![\p{L}\p{N}])B\))(*SKIP)(*FAIL)|(?<![\p{L}\p{N}])B\)|(?!B\))(?:' . $codes . ')~su';
+	$result = preg_replace_callback($pattern, static fn($match) => $message_emoticons[$match[0]], $string);
+	if ($result !== null)
+		$string = $result;
 	return $string;
 }
 
