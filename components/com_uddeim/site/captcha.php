@@ -37,7 +37,7 @@ $config = new uddeimconfigclass();
 
 $captcha = new \Uddeim\Component\Uddeim\Site\Service\CaptchaImage(
     $app->getSession(),
-    dirname(__FILE__) . '/monofont.ttf'
+    dirname(__FILE__) . '/fonts/ShareTechMono-Regular.ttf'
 );
 echo $captcha->generate((int) $config->captchalen);
 

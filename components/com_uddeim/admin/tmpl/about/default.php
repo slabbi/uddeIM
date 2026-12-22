@@ -65,7 +65,7 @@ $translators = [
 					<li>Tango icons (modified): Tango Desktop Project, Creative Commons Attribution Share-Alike</li>
 					<li>CAPTCHA image: based on CaptchaSecurityImages, &copy; 2006 Simon Jarvis, GNU GPL</li>
 					<li>reCAPTCHA PHP library: &copy; 2007 reCAPTCHA, &copy; 2019 Google Inc., BSD 3-Clause License</li>
-					<li>Monofont (CAPTCHA font): Larabie Fonts, freeware</li>
+					<li>Share Tech Mono (CAPTCHA font): &copy; 2012 Carrois Type Design, <a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a></li>
 				</ul>
 			</div>
 		</div>
