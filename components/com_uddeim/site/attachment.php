@@ -37,6 +37,29 @@ function uddeIMshowUploadButtons($config) {
 	echo "</div>";
 }
 
+// Returns true when a file with this extension must not be uploaded.
+// The comparison ignores upper and lower case.
+function uddeIMisExtensionBlocked($ext, $config) {
+	$ext = strtolower($ext);
+	if ($config->allowedextensions) {
+		// when we have a whitelist, assume everything is blocked except these
+		$allowed = array_map('trim', explode(';', strtolower($config->allowedextensions)));
+		return !in_array($ext, $allowed, true);
+	}
+	$blocked = "php;php3;php4;php5;php6;php7;php8;phps;pht;phar;phtml;cgi;pl;shtml";
+	return in_array($ext, explode(';', $blocked), true);
+}
+
+// Creates the folder for the attachments with the same protection as the installer.
+function uddeIMcreateAttachmentFolder($folder, $config) {
+	if (!uddeIMmkdir($folder))
+		return false;
+	uddeIMwriteFile($folder."/index.html", "<!DOCTYPE html>\n<html><head><title></title></head><body></body></html>\n");
+	if (!$config->unprotectdownloads)
+		uddeIMwriteFile($folder."/.htaccess", "deny from all\n");
+	return true;
+}
+
 function uddeIMhandleAttachments(&$uploadfile_temppathname, &$uploadfile_original, &$uploadfile_id, &$uploadfile_size, &$uploadfile_error, $config) {
 	$noerror = true;
 	$uploadfile_temppathname = Array();
@@ -56,23 +79,23 @@ function uddeIMhandleAttachments(&$uploadfile_temppathname, &$uploadfile_origina
 			$tmp_name 	= $filter->clean($file['tmp_name'] ?? '', 'string');
 			$name 		= $filter->clean($file['name'] ?? '', 'string');
 			$size 		= (int) ($file['size'] ?? 0);
+			$error 		= (int) ($file['error'] ?? UPLOAD_ERR_OK);
 			$i++;
 
-			$temp = pathinfo($name);
-			$ext = "";
-			if (isset($temp['extension']))
-				$ext = $temp['extension'];
+			$ext = pathinfo($name, PATHINFO_EXTENSION);
+			$block = uddeIMisExtensionBlocked($ext, $config);
 
-			$blocked_extensions = "php;php3;php4;php5;cgi;pl;phtml;shtml";
-			$block = in_array($ext, explode(';', $blocked_extensions));
+			if ( $error == UPLOAD_ERR_INI_SIZE || $error == UPLOAD_ERR_FORM_SIZE ) {
 
-			$allowed_extensions = $config->allowedextensions;
-			if ($allowed_extensions) {
-				// when we have a whitelist, assume everything is blocked except these
-				$block = !in_array($ext, explode(';', $allowed_extensions));
-			}
+				$uploadfile_error[$key] = -2;		// upload exceeds the limit of the server
+				$noerror = false;
 
-			if ( $tmp_name && $block ) {
+			} elseif ( $error != UPLOAD_ERR_OK && $error != UPLOAD_ERR_NO_FILE ) {
+
+				$uploadfile_error[$key] = -1;		// something went wrong
+				$noerror = false;
+
+			} elseif ( $tmp_name && $block ) {
 
 				if (file_exists($tmp_name))
 					unlink($tmp_name);
@@ -89,23 +112,22 @@ function uddeIMhandleAttachments(&$uploadfile_temppathname, &$uploadfile_origina
 			} elseif ( $i<=$config->maxattachments && $tmp_name && $size > 0 ) {
 
 				$uploadfile_original[$key] = $name;
-				$temp = pathinfo($name);
-				$ext = $temp['extension'];
-				$filename = basename($name, ".".$ext);
+				// only letters, digits, "_" and "-" in the name on the server
+				$filename = preg_replace('/[^\p{L}\p{N}_-]+/u', '_', pathinfo($name, PATHINFO_FILENAME));
+				$ext = preg_replace('/[^a-z0-9]+/i', '', $ext);
+				$suffix = $ext !== '' ? '.'.$ext : '';
 
-                $uddeimfiles = '/images/uddeimfiles';
-                if (!uddeIMfolderExists($uddeimfiles)) {
-		        if (!uddeIMmkdir($uddeimfiles))
-			    echo "<b><span style='color: red;'>"._UDDEADM_FOLDERCREATE_ERROR.$uddeimfiles."</span></b>";
-                else
-                chmod($uddeimfiles,0766);
-                }
+				$uddeimfiles = '/images/uddeimfiles';
+				if (!uddeIMfolderExists($uddeimfiles)) {
+					if (!uddeIMcreateAttachmentFolder($uddeimfiles, $config))
+						echo "<b><span style='color: red;'>"._UDDEADM_FOLDERCREATE_ERROR.$uddeimfiles."</span></b>";
+				}
 				$uploaddir  = uddeIMgetPath('absolute_path').$uddeimfiles;
-				$id = md5(rand() * time());
+				$id = bin2hex(random_bytes(16));
 				if (!$config->unprotectdownloads) {
-					$uploadfile_temppathname[$key] = $uploaddir.'/file_'.date("Ymd").'_'.$id.'.'.$ext;
+					$uploadfile_temppathname[$key] = $uploaddir.'/file_'.date("Ymd").'_'.$id.$suffix;
 				} else {
-					$uploadfile_temppathname[$key] = $uploaddir.'/'.$filename.'_'.$id.'.'.$ext;
+					$uploadfile_temppathname[$key] = $uploaddir.'/'.$filename.'_'.$id.$suffix;
 				}
 
 				if (!move_uploaded_file($tmp_name, $uploadfile_temppathname[$key])) {
@@ -171,9 +193,33 @@ function uddeIMpreSaveAttachments($uploadfile_temppathname, $uploadfile_original
 	}
 }
 
-function uddeIMpreSaveAttachmentsFinish($config) {
+// Reads the uploads that wait for the confirmation of a system message.
+function uddeIMloadPendingAttachments($ids, &$uploadfile_temppathname, &$uploadfile_original, &$uploadfile_id, &$uploadfile_size) {
 	$database = uddeIMgetDatabase();
-	$sql = "DELETE FROM `#__uddeim_attachments` WHERE mid=-1";
+	$uploaddir = uddeIMgetPath('absolute_path')."/images/uddeimfiles";
+	$uploadfile_temppathname = array();
+	$uploadfile_original = array();
+	$uploadfile_id = array();
+	$uploadfile_size = array();
+	if (!$ids)
+		return;
+
+	$sql = "SELECT * FROM `#__uddeim_attachments` WHERE mid=-1 AND fileid IN (".implode(',', array_map(array($database, 'quote'), $ids)).") ORDER BY id";
+	$database->setQuery($sql);
+	foreach ($database->loadObjectList() as $row) {
+		$uploadfile_temppathname[] = $uploaddir."/".$row->tempname;
+		$uploadfile_original[] = $row->filename;
+		$uploadfile_id[] = $row->fileid;
+		$uploadfile_size[] = $row->size;
+	}
+}
+
+// Removes the markers of these uploads, the files stay.
+function uddeIMpreSaveAttachmentsFinish($ids, $config) {
+	if (!$ids)
+		return;
+	$database = uddeIMgetDatabase();
+	$sql = "DELETE FROM `#__uddeim_attachments` WHERE mid=-1 AND fileid IN (".implode(',', array_map(array($database, 'quote'), $ids)).")";
 	$database->setQuery($sql);
 	if (!$database->execute())
 		die("SQL error when attempting to delete temporary attachment markers" . $database->stderr(true));
@@ -212,16 +258,17 @@ function uddeIMshowAttachments($box, $item_id, $messageid, $config) {
 			if (!$config->unprotectdownloads) {					
 				$link = "<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=".$temp."&Itemid=".$item_id."&messageid=".$row->mid."&fileid=".$row->id."&no_html=1")."'>"; 
 			} else {
-				$link = "<a href='".$pathtosite."/images/uddeimfiles/".$row->tempname."'>";
+				$link = "<a href='".$pathtosite."/images/uddeimfiles/".rawurlencode($row->tempname)."'>";
 			}
 
+			$filename = htmlspecialchars($row->filename, ENT_QUOTES, 'UTF-8');
 			$piclink = $link.$pic."</a>";
-			$textlink = $link.$row->filename."</a>";
+			$textlink = $link.$filename."</a>";
 
 			if (file_exists($uploaddir."/".$row->tempname)) {
 				echo "<tr style='border:0px none !important;'><td style='border:0px none !important;'>". $piclink ."</td><td style='border:0px none !important;'>".$textlink.     "</td><td style='border:0px none !important;'>(".uddeIMformatFilesize($row->size).")</td></tr>";
 			} else {
-				echo "<tr style='border:0px none !important;'><td style='border:0px none !important;'>". $pic     ."</td><td style='border:0px none !important;'>".$row->filename."</td><td >(".uddeIMformatFilesize($row->size).")</td><td>"._UDDEIM_ATT_FILEDELETED."</td></tr>";
+				echo "<tr style='border:0px none !important;'><td style='border:0px none !important;'>". $pic     ."</td><td style='border:0px none !important;'>".$filename."</td><td >(".uddeIMformatFilesize($row->size).")</td><td>"._UDDEIM_ATT_FILEDELETED."</td></tr>";
 			}
 		}
 		echo "</td></tr></table>";
@@ -236,7 +283,7 @@ function uddeIMdownloadAttachments($box, $userid, $item_id, $messageid, $fileid,
 	if ($box=="downloadOutbox")
 		$sql = "SELECT a.* FROM `#__uddeim_attachments` AS a LEFT JOIN `#__uddeim` AS b ON a.mid=b.id WHERE a.mid=".(int)$messageid." AND a.id=".(int)$fileid." AND b.fromid=".$userid;
 	if ($box=="downloadInbox")
-		$sql = "SELECT a.* FROM `#__uddeim_attachments` AS a LEFT JOIN `#__uddeim` AS b ON a.mid=b.id WHERE a.mid=".(int)$messageid." AND a.id=".(int)$fileid." AND b.toid=".$userid;
+		$sql = "SELECT a.* FROM `#__uddeim_attachments` AS a LEFT JOIN `#__uddeim` AS b ON a.mid=b.id WHERE a.mid=".(int)$messageid." AND a.id=".(int)$fileid." AND b.`delayed`=0 AND b.toid=".$userid;
 
 	if ($sql) {
 		$database->setQuery( $sql );
@@ -251,10 +298,9 @@ function uddeIMdownloadAttachments($box, $userid, $item_id, $messageid, $fileid,
 				$uploaddir  = uddeIMgetPath('absolute_path')."/images/uddeimfiles";
 				if (file_exists($uploaddir."/".$row->tempname)) {
 
-					$temp = pathinfo($row->filename);
-					$ext = $temp['extension'];
 					// $ct = "application/force-download";
-					$ct = uddeIMext2mime($ext);
+					$ct = uddeIMext2mime(pathinfo($row->filename, PATHINFO_EXTENSION));
+					$asciiname = preg_replace('/[^\x20-\x7E]|["\\\\%]/', '_', $row->filename);
 
 					// fix for IE catching or PHP bug issue
 					header("Pragma: public");
@@ -264,7 +310,8 @@ function uddeIMdownloadAttachments($box, $userid, $item_id, $messageid, $fileid,
 					// download
 					header("Cache-Control: public");
 					header("Content-Description: File Transfer");
-					header("Content-Disposition: attachment; filename=\"".$row->filename."\"");
+					header("Content-Disposition: attachment; filename=\"".$asciiname."\"; filename*=UTF-8''".rawurlencode($row->filename));
+					header("X-Content-Type-Options: nosniff");
 					header("Content-Type: ".$ct);
 					header("Content-Transfer-Encoding: binary"); 
 					header("Content-Length: ".(int)$row->size);
@@ -749,6 +796,10 @@ function uddeIMext2mime($ext) {
 		'123' => 'application/vnd.lotus-1-2-3',
 		'669' => 'audio/x-mod'
     );
+	if (isset($map[$ext])) {
+		return $map[$ext];
+	}
+	$ext = strtolower($ext);
 	if (isset($map[$ext])) {
 		return $map[$ext];
 	}
