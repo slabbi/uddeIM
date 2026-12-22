@@ -499,9 +499,9 @@ class DisplayController extends BaseController
     private function renderWriteForm(int $userId, int $itemId, $config, string $task): void
     {
         $post = $this->input->post;
-        $message = strip_tags(\uddeIMinputString($post, 'pmessage', ''));
+        $message = \uddeIMinputMessage($post, 'pmessage');
         if (!$message && !empty($config->allowurltext)) {
-            $message = \uddeIMinputString($this->input, 'pm');
+            $message = \uddeIMinputMessage($this->input, 'pm');
         }
 
         if ($task === 'sysgm') {
@@ -624,7 +624,7 @@ class DisplayController extends BaseController
                 $userId, $itemId, $post->getInt('emailradio', 0), $post->getInt('emailreplycheck', 0), $config
             ),
             'saveresponderemn' => \uddeIMsaveAutoresponderEMN(
-                $userId, $itemId, strip_tags(\uddeIMinputString($post, 'autorespondertext', '')),
+                $userId, $itemId, \uddeIMinputMessage($post, 'autorespondertext'),
                 \uddeIMinputString($post, 'autorespondercheck', 0), $config
             ),
             'saveforwardemn' => \uddeIMsaveAutoforwardEMN(

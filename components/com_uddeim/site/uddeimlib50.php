@@ -255,6 +255,53 @@ function uddeIMinputString(\Joomla\Input\Input $input, string $name, $default = 
 }
 
 /**
+ * Run a text filter, but keep every "<" that cannot start an HTML tag.
+ *
+ * Joomla's filter and strip_tags() also remove text after a plain "<", as in "<6 years".
+ * A "<" is only kept before white space, a digit, "=", "-" or the end of the text. A tag
+ * never starts that way, so later steps that remove BB codes or slashes cannot create one.
+ */
+function uddeIMkeepLessThan(string $text, callable $filter): string {
+    $marker = 'lt' . bin2hex(random_bytes(8));
+    $text   = preg_replace('/<(?=[\s0-9=\-]|\z)/', $marker, $text) ?? $text;
+    return str_replace($marker, '<', $filter($text));
+}
+
+/** strip_tags() for message texts. */
+function uddeIMstripTags($text): string {
+    return uddeIMkeepLessThan((string) $text, 'strip_tags');
+}
+
+/** Read a message text from a Joomla input object, without HTML tags. */
+function uddeIMinputMessage(\Joomla\Input\Input $input, string $name, string $default = ''): string {
+    $value = $input->get($name, $default, 'raw');
+    if (!is_string($value)) {
+        return $default;
+    }
+    $filter = InputFilter::getInstance();
+    $value  = uddeIMkeepLessThan($value, static fn(string $text): string => (string) $filter->clean($text, 'STRING'));
+    return trim(uddeIMstripTags($value));
+}
+
+/**
+ * Prepare a message text for storage: no HTML tags, at most $maxlength characters (0 = no limit).
+ *
+ * Backslashes are doubled because every view removes one level of slashes. Messages that are
+ * stored as plain text also get slashes for the SQL statement, after shortening the text.
+ */
+function uddeIMprepareMessage($text, $config, bool $stripBbcode = false, int $maxlength = 0): string {
+    $text = uddeIMstripTags($text);
+    if ($stripBbcode) {
+        $text = (string) uddeIMbbcode_strip($text);
+    }
+    if ($maxlength > 0) {
+        $text = uddeIM_utf8_substr($config->languagecharset, $text, 0, $maxlength);
+    }
+    $text = str_replace('\\', '\\\\', $text);
+    return $config->cryptmode >= 1 ? $text : addslashes($text);
+}
+
+/**
  * Page to go back to after sending a message, as in Joomla core: a base64
  * "return" value, otherwise the referring page. Only addresses on this site
  * are used; an address that contains $skip is ignored.
