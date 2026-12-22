@@ -1,0 +1,68 @@
+/* Layout rules for all uddeIM styles. This file is loaded after uddeim.css of the selected style. */
+
+/* Some site templates show every image as a block, which places the tabs below each other. */
+#uddeim img {
+	display: inline;
+}
+
+/* Keep form fields and long addresses inside the page. */
+#uddeim textarea,
+#uddeim select,
+#uddeim input {
+	max-width: 100%;
+}
+#uddeim .uddeim-set-block {
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+	#uddeim textarea,
+	#uddeim select,
+	#uddeim input {
+		box-sizing: border-box;
+	}
+
+	/* The tabs use as many rows as they need. */
+	#uddeim #uddeim-navbar2 {
+		height: auto !important;
+	}
+	#uddeim #uddeim-navbar2 ul li {
+		display: inline-block !important;
+	}
+	#uddeim #uddeim-navbar2 ul li.uddeim-activemenu {
+		height: auto !important;
+	}
+
+	/* The formatting and smiley buttons continue on the next row. */
+	#uddeim #uddeim-smileybox table,
+	#uddeim #uddeim-bbemobox table {
+		width: 100%;
+		height: auto;
+	}
+	#uddeim #uddeim-smileybox tr,
+	#uddeim #uddeim-bbemobox tr {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+
+	#uddeim #uddeim-writeform input,
+	#uddeim #uddeim-writeform textarea {
+		min-width: 0;
+	}
+
+	/* The recipient field leaves room for the link next to it. */
+	#uddeim #input_to_name {
+		width: 100%;
+		min-width: 0;
+	}
+
+	/* Contact lists: the two user boxes and their buttons below each other. */
+	#uddeim table.uddeim-listmembers,
+	#uddeim table.uddeim-listmembers tbody,
+	#uddeim table.uddeim-listmembers tr,
+	#uddeim table.uddeim-listmembers td {
+		display: block;
+		width: 100%;
+	}
+}

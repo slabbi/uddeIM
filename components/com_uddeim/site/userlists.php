@@ -220,7 +220,7 @@ function uddeIMcreateLists($myself, $item_id, $listid, $limit, $limitstart, $con
 
 	echo "<input type='hidden' name='listids' id='listids' value='".htmlspecialchars($lids, ENT_QUOTES, 'UTF-8')."' />";
 	echo "<br />";
-	echo "<table border='0' cellspacing='10' cellpadding='0'><tr><td valign='top' nowrap='nowrap'>";
+	echo "<table class='uddeim-listmembers' border='0' cellspacing='10' cellpadding='0'><tr><td valign='top' nowrap='nowrap'>";
 	
 	// Left box 
 	echo uddeIMselectComboSelectionlist( $myself, $my_gid, $lids, $config );
