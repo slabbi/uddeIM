@@ -153,12 +153,11 @@ class uddeIMAPI {
 	}
 	
 	function sendNewMessageDelayed($fromid, $toid, $message, $sendnotification=0, $updatelastsent=0) {
-		$messageid = $this->sendNewMessage($fromid, $toid, $message, $sendnotification, $updatelastsent);		// https://github.com/slabbi/uddeIM/issues/130
-		uddeIMupdateDelayed($fromid, $messageid, 1);
-		return $messageid;
+		return $this->sendNewMessage($fromid, $toid, $message, $sendnotification, $updatelastsent, 1);		// https://github.com/slabbi/uddeIM/issues/130
 	}
 	
-	function sendNewMessage($fromid, $toid, $message, $sendnotification=0, $updatelastsent=0) {
+	// $delayed=1 holds the message for approval: it is not delivered, forwarded or announced by email yet
+	function sendNewMessage($fromid, $toid, $message, $sendnotification=0, $updatelastsent=0, $delayed=0) {
 		$item_id = (int) uddeIMgetItemid($this->config);		// https://github.com/slabbi/uddeIM/issues/134
 
 		if ($this->config->cryptmode>=1)
@@ -169,7 +168,9 @@ class uddeIMAPI {
 		$date  = uddetime($this->config->timezone);
 		$replyid = 0;
 		$cryptmode = $this->config->cryptmode;
-		$insID = uddeIMsaveRAWmessage($fromid, $toid, $replyid, $savemessage, $date, $this->config, $cryptmode);
+		$insID = uddeIMsaveRAWmessage($fromid, $toid, $replyid, $savemessage, $date, $this->config, $cryptmode, "", $storedCryptmode);
+		if ($delayed)
+			uddeIMupdateDelayed($fromid, $insID, 2);		// 2 = held without an automatic reply
 
 		if ($updatelastsent) {
 			if (!uddeIMexistsEMN((int)$fromid))
@@ -209,6 +210,8 @@ class uddeIMAPI {
 							$forwardheader="\n\n("._UDDEIM_THISISAFORWARD.$temp.")";
 						$savemessagecopy = $savemessage.$forwardheader;
 						$insIDforward = uddeIMsaveRAWmessage($fromid, $autoforwardid, 0, $savemessagecopy, $date, $this->config, $this->config->cryptmode, "");
+						if ($delayed)
+							uddeIMupdateDelayed($fromid, $insIDforward, 2);
 					}
 				}
 			}
@@ -230,7 +233,7 @@ class uddeIMAPI {
 		// email notification
 		// ##################################################################################################
 
-		if ($sendnotification) {
+		if ($sendnotification && !$delayed) {		// a held message is announced when it is approved
 			$currentlyonline = uddeIMisOnline($toid);
 
 			if ($this->config->cryptmode>=1) {
@@ -242,13 +245,13 @@ class uddeIMAPI {
 			if($this->config->allowemailnotify==1) {
 				$ison = uddeIMgetEMNstatus($toid);
 				if (($ison==1) || ($ison==2 && !$currentlyonline) || $ison==10 || ($ison==20 && !$currentlyonline)) {
-					uddeIMdispatchEMN($insID, $item_id, $cryptmode, $fromid, $toid, $email, 0, $this->config);
+					uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $fromid, $toid, $email, 0, $this->config);
 				}
 			} elseif($this->config->allowemailnotify==2) {
 				if (uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $this->config)) {
 					$ison = uddeIMgetEMNstatus($toid);
 					if (($ison==1) || ($ison==2 && !$currentlyonline) || $ison==10  || ($ison==20 && !$currentlyonline)) {
-						uddeIMdispatchEMN($insID, $item_id, $cryptmode, $fromid, $toid, $email, 0, $this->config);
+						uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $fromid, $toid, $email, 0, $this->config);
 					}
 				}
 			}
@@ -311,7 +314,7 @@ class uddeIMAPI {
 			} elseif ($recipients=="one") {
 				$sql="SELECT id FROM `#__users` WHERE id=".(int)$onerecipient;	// hack to select one user only with the same ID - https://github.com/slabbi/uddeIM/issues/132 Issue 2
 			} elseif($recipients=="online") {
-				$sql="SELECT a.id, b.userid FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
+				$sql="SELECT DISTINCT a.id FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
 			} elseif($recipients=="special") {
 				$sql="SELECT DISTINCT u.id FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
@@ -331,7 +334,7 @@ class uddeIMAPI {
 			} elseif ($recipients=="one") {
 				$sql="SELECT id FROM `#__users` WHERE u.id=".(int)$onerecipient;	// hack to select one user only with the same ID
 			} elseif($recipients=="online") {
-				$sql="SELECT a.id, b.userid FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
+				$sql="SELECT DISTINCT a.id FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
 			} elseif($recipients=="special") {
 				$sql="SELECT id FROM `#__users` WHERE block=0 AND gid IN (19,20,21,23,24,25".$add_admin.")";
 			} elseif($recipients=="admins") {

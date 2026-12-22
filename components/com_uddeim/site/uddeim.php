@@ -1070,7 +1070,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $sysgm_sys, $sysgm_nonotify, $sysgm_universe, $sysgm_validfor, $sysgm_really, $cryptpass, $config) {
 	$database = uddeIMgetDatabase();
 
-	$to_name = stripslashes($to_name);
+	$to_name = stripslashes($to_name ?? '');
 
 	$my_gid = $config->usergid;
 	if ($config->allowsysgm==0 || 
@@ -1116,7 +1116,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 				$usql="SELECT count(id) FROM `#__users` WHERE block=0";
 			} elseif ($sysgm_universe=="sysgm_toalllogged") {
 				$universe=_UDDEIM_SYSGM_WILLSENDTOALLLOGGED;
-				$usql="SELECT count(a.id) FROM `#__users` AS a, `#__session` AS b WHERE a.block=0 AND a.id=b.userid";
+				$usql="SELECT count(DISTINCT a.id) FROM `#__users` AS a, `#__session` AS b WHERE a.block=0 AND a.id=b.userid";
 			} elseif ($sysgm_universe=="sysgm_toallspecial") {
 				$universe=_UDDEIM_SYSGM_WILLSENDTOALLSPECIAL;
 				$usql="SELECT count(*) FROM (SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
@@ -1327,7 +1327,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 			if($sysgm_universe=="sysgm_toall") {
 				$sql="SELECT id FROM `#__users` WHERE block=0";
 			} elseif($sysgm_universe=="sysgm_toalllogged") {
-				$sql="SELECT a.id, b.userid FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
+				$sql="SELECT DISTINCT a.id FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
 			} elseif($sysgm_universe=="sysgm_toallspecial") {
 				$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
@@ -1346,7 +1346,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 			if($sysgm_universe=="sysgm_toall") {
 				$sql="SELECT id FROM `#__users` WHERE block=0";
 			} elseif($sysgm_universe=="sysgm_toalllogged") {
-				$sql="SELECT a.id, b.userid FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
+				$sql="SELECT DISTINCT a.id FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
 			} elseif($sysgm_universe=="sysgm_toallspecial") {
 				$sql="SELECT id FROM `#__users` WHERE block=0 AND gid IN (19,20,21,23,24,25".$add_admin.")";
 			} elseif($sysgm_universe=="sysgm_toalladmins") {
