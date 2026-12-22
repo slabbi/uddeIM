@@ -79,16 +79,6 @@ class getuddeimTab extends cbPMSHandler {
 	function _sendPMSuddesysMSG($udde_toid,$udde_fromid,$sub,$msg) {
 		global $_CB_database; 
 
-		$params = $this->params;
-//echo "1:"; var_dump($this->params);
-//echo "2:"; var_dump($params);
-		// $doObfuscate = (int)$params->get('doObfuscate', '0');
-		$doSingleEscape = (int)$params->get('doSingleEscape', '0');
-		$doEscape = (int)$params->get('doEscape', '1');
-
-//echo "doSingleEscape:"; var_dump($doSingleEscape);
-//echo "doEscape:"; var_dump($doEscape); exit;
-
 		require_once($this->absolute_path."/components/com_uddeim/crypt.class.php");
 
 		$udde_sysm = "System";
@@ -135,36 +125,24 @@ class getuddeimTab extends cbPMSHandler {
 
 		$udde_time = uddetime($this->config->timezone);
 
-		$udde_sysm = addslashes($udde_sysm);
+		$udde_sysm = $_CB_database->getEscaped($udde_sysm);
 
 		if ($this->config->cryptmode==1 ||
 			$this->config->cryptmode==2 ||
 			$this->config->cryptmode==4) {			// encryption not possible, so fall back to obfuscating
 			$cm = $udde_msg;
-			if (!$doSingleEscape) {
-				$cm = $this->_uddeUnescapeCrypt($cm);
-			}
 			$cm = uddeIMencrypt($cm,$this->config->cryptkey,CRYPT_MODE_BASE64);
 			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, systemmessage, disablereply, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.", '".$udde_sysm."', 0, 1,'".md5($this->config->cryptkey)."')";
 		} else if ($this->config->cryptmode==3) {
 			$cm = $udde_msg;
-			if (!$doSingleEscape) {
-				$cm = $this->_uddeUnescapeCrypt($cm);
-			}
 			$cm = uddeIMencrypt($cm,"",CRYPT_MODE_STOREBASE64);
-			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, systemmessage, disablereply, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.", '".$udde_sysm."', 0, 1,'".md5($this->config->cryptkey)."')";
+			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, systemmessage, disablereply, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.", '".$udde_sysm."', 0, 3,'')";
 		} else {
-			$cm = $udde_msg;
-			if (!$doSingleEscape) {
-				$cm = $this->_uddeUnescape($cm);
-			}
-			if ($doEscape) {
-				$cm = $_CB_database->getEscaped($cm);
-			}
+			$cm = $_CB_database->getEscaped($udde_msg);
 			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, systemmessage, disablereply) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.", '".$udde_sysm."', 0)";
 		}
 
-		// escaping not necessary, already escaped before this internal function gets called now insert the message as system message 
+		// now insert the message as system message
 		// REPLY IS NOT DISABLED AS THE SYSTEMMESSAGE USERNAME WILL CONTAIN A VALID USERNAME
 		if($udde_fromid && $udde_toid) {
 			$_CB_database->setQuery($sql);
@@ -183,11 +161,6 @@ class getuddeimTab extends cbPMSHandler {
 
 	function _sendPMSuddeimMSG($udde_toid,$udde_fromid,$sub,$msg) {
 		global $_CB_database; 
-		
-		$params = $this->params;
-		// $doObfuscate = (int)$params->get('doObfuscate', '0');
-		$doSingleEscape = (int)$params->get('doSingleEscape', '0');
-		$doEscape = (int)$params->get('doEscape', '1');
 
 		// format the message
 		if($sub) { // is actually impossible
@@ -198,7 +171,6 @@ class getuddeimTab extends cbPMSHandler {
 		
 		// now strip the remaining html tags
 		$udde_msg = strip_tags($udde_msg);
-		// escaping dangerous stuff not necessary, already escaped before this internal function gets called
 		
 		// get current time but recognize mosConfig Offset
 		$udde_time = uddetime($this->config->timezone);
@@ -207,26 +179,14 @@ class getuddeimTab extends cbPMSHandler {
 			$this->config->cryptmode==2 ||
 			$this->config->cryptmode==4) {			// encryption not possible, so fall back to obfuscating
 			$cm = $udde_msg;
-			if (!$doSingleEscape) {
-				$cm = $this->_uddeUnescapeCrypt($cm);
-			}
 			$cm = uddeIMencrypt($cm,$this->config->cryptkey,CRYPT_MODE_BASE64);
    			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.",1,'".md5($this->config->cryptkey)."')";
 		} else if ($this->config->cryptmode==3) {	// store base64 encoded
 			$cm = $udde_msg;
-			if (!$doSingleEscape) {
-				$cm = $this->_uddeUnescapeCrypt($cm);
-			}
 			$cm = uddeIMencrypt($cm,"",CRYPT_MODE_STOREBASE64);
-   			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.",1,'".md5($this->config->cryptkey)."')";
+   			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.",3,'')";
 		} else {
-			$cm = $udde_msg;
-			if (!$doSingleEscape) {
-				$cm = $this->_uddeUnescape($cm);
-			}
-			if ($doEscape) {
-				$cm = $_CB_database->getEscaped($cm);
-			}
+			$cm = $_CB_database->getEscaped($udde_msg);
 			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.")";
 		}
 
@@ -246,27 +206,20 @@ class getuddeimTab extends cbPMSHandler {
 	
 	/**
 	* Sends a PMS message
-	* @param int userId of receiver (ESCAPED)
-	* @param int userId of sender (ESCAPED)
-	* @param string subject of PMS message (ESCAPED Subject) 
-	* @param string body of PMS message (html, ESCAPED Body)
+	* @param int userId of receiver
+	* @param int userId of sender
+	* @param string subject of PMS message (UNESCAPED)
+	* @param string body of PMS message (html, UNESCAPED)
 	* @param boolean false: real user-to-user message = default; true: system-Generated by an action from user $fromid (if non-null)
-	* @param boolean false: subject and message body UNESCAPED = default; true: ESCAPED
 	* @return boolean : true for OK, or false if ErrorMSG generated. Special error: _UE_PMS_TYPE_UNSUPPORTED : if anonym fromid>=0 sysgenerated unsupported
 	*/
-	function sendUserPMS($toid, $fromid, $subject, $message, $systemGenerated=false, $fromName = null, $fromEmail = null) {      //, org. with $escaped=false
-		global $_CB_database;
-
+	function sendUserPMS($toid, $fromid, $subject, $message, $systemGenerated=false, $fromName = null, $fromEmail = null) {
 		if (!$this->_checkPMSinstalled()) {
 			return false;
 		}
 
 		$toid	= (int) $toid;
 		$fromid	= (int) $fromid;
-		//if (!$escaped) {
-			$subject = $_CB_database->getEscaped($subject);
-			$message = $_CB_database->getEscaped($message);
-		//}
 
 		if($systemGenerated || !$fromid) {
 			$this->_sendPMSuddesysMSG($toid,$fromid,$subject,$message);
@@ -533,8 +486,6 @@ class getuddeimTab extends cbPMSHandler {
 
 	function _pmsMailcompatible($string) {
 	    if ($string) {
-		$string = str_replace('\\n', '#!CRLF!#', $string);
-		$string = stripslashes($string);
 	    $string = preg_replace("/(\[b\])(.*?)(\[\/b\])/si","\\2",$string);
 	    $string = preg_replace("/(\[u\])(.*?)(\[\/u\])/si","\\2",$string);
 		$string = preg_replace("/(\[i\])(.*?)(\[\/i\])/si","\\2",$string);
@@ -561,7 +512,6 @@ class getuddeimTab extends cbPMSHandler {
 	    $string = preg_replace("/\[size=([1-7])\]/si","",$string);
 	    $string = preg_replace("%\[color=(.*?)\]%si","",$string);
 		$string = str_replace(array("[img]","[/img]","[url]","[/url]","[/color]","[/size]"), "", $string);
-		$string = str_replace("#!CRLF!#", "\n", $string);
         }
 		return $string;
 	}	
@@ -595,18 +545,6 @@ class getuddeimTab extends cbPMSHandler {
 			return false;			
 		}			
 		return true;
-	}
-
-	function _uddeUnescapeCrypt($cm) {
-		$cm = str_replace("\\\\", "&backslash;", $cm);	// protect escaped slashes
-		$cm = str_replace("\\n", "\n", $cm);			// convert newlines to "real" newlines
-		$cm = str_replace("\\r", "\r", $cm);
-		$cm = str_replace("&backslash;", "\\\\", $cm);	// back to slashes
-		return $cm;
-	}
-
-	function _uddeUnescape($cm) {
-		return $cm;
 	}
 
 	function _unHtmlspecialchars( $text ) {

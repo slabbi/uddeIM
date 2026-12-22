@@ -15,14 +15,6 @@
 		<filename>index.html</filename>
 	</files>
     <params>
-		<param name="doSingleEscape" type="list" default="0" label="Unescape '\\n'" description="When you have problems with '\\n' in notification messages set this to 'yes'. Default is 'no'.">
-			<option value="0">No (default)</option>
-			<option value="1">Yes</option>					
-		</param>
-		<param name="doEscape" type="list" default="1" label="Double escape" description="When you have problems with '\n' in notification messages set this to 'no'. Default is 'yes'.">
-			<option value="0">No</option>
-			<option value="1">Yes (default)</option>					
-		</param>
 	    <param name="@spacer" type="spacer" default="" label="" description="" />
 		<param name="@spacer" type="spacer" default="see tab manager: pms.uddeim parameters" label="More settings:" description="" />
 		<param name="@spacer" type="spacer" default="also enable PMS integration in Configuration/Integration" label="" description="" />
