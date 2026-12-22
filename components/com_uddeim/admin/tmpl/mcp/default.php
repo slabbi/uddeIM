@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Mcp\HtmlView $this */
 HTMLHelper::_('behavior.multiselect');
@@ -23,7 +24,7 @@ $rowAction = static function (int $i, string $task, string $confirm, string $lab
 $listOrder = $this->escape($this->state->get('list.ordering'));
 $listDirn  = $this->escape($this->state->get('list.direction'));
 ?>
-<form action="<?php echo Route::_('index.php?option=com_uddeim&view=mcp'); ?>" method="post" name="adminForm" id="adminForm">
+<form action="<?php echo Route::_(ReturnUrl::keep('index.php?option=com_uddeim&view=mcp')); ?>" method="post" name="adminForm" id="adminForm">
     <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
 
     <?php if (empty($this->items)) : ?>

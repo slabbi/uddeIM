@@ -9,11 +9,12 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /**
  * Shared base for administrator pages that still use legacy language
  * constants and helpers: loads them, the admin stylesheet and a toolbar
- * with a Back button to the global settings.
+ * with a Back button to the page that opened this one, or the dashboard.
  */
 abstract class LegacyHtmlView extends BaseHtmlView
 {
@@ -32,11 +33,11 @@ abstract class LegacyHtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
-    /** Title and a Back button to the uddeIM start page. */
+    /** Title and a Back button. */
     protected function addToolbar(): void
     {
         ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
-        ToolbarHelper::link('index.php?option=com_uddeim', 'JTOOLBAR_BACK', 'arrow-left');
+        ToolbarHelper::link(ReturnUrl::back(), 'JTOOLBAR_BACK', 'arrow-left');
     }
 
     /** Collect the values the layout needs. */

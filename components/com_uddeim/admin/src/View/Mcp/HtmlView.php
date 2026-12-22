@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
 /** Message Control Center: messages held for moderation. */
@@ -61,6 +62,6 @@ class HtmlView extends LegacyHtmlView
         ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
         ToolbarHelper::publishList('mcp.deliver', _UDDEIM_TOOLBAR_DELIVERMESSAGE);
         ToolbarHelper::deleteList('COM_UDDEIM_MCP_DELETE_CONFIRM', 'mcp.delete', _UDDEIM_TOOLBAR_REMOVEMESSAGE);
-        ToolbarHelper::link('index.php?option=com_uddeim', 'JTOOLBAR_BACK', 'arrow-left');
+        ToolbarHelper::link(ReturnUrl::back(), 'JTOOLBAR_BACK', 'arrow-left');
     }
 }

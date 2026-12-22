@@ -9,6 +9,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\Model\SettingsModel;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
@@ -125,6 +126,12 @@ class HtmlView extends LegacyHtmlView
         $this->archiveDecision = $storedContext->allowarchive === 0 && $app->getSession()->get('com_uddeim.archive_decision');
     }
 
+    /** Address of another uddeIM page whose Back button returns to the settings. */
+    public function pageUrl(string $view): string
+    {
+        return ReturnUrl::from('index.php?option=com_uddeim&view=' . $view, 'index.php?option=com_uddeim&view=settings');
+    }
+
     protected function pageTitle(): string
     {
         return Text::_('COM_UDDEIM_DASHBOARD_SETTINGS');
@@ -141,14 +148,14 @@ class HtmlView extends LegacyHtmlView
         ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
         ToolbarHelper::save('settings.save', _UDDEIM_TOOLBAR_SAVE);
         ToolbarHelper::cancel('settings.cancel', 'JTOOLBAR_CLOSE');
-        ToolbarHelper::link('index.php?option=com_uddeim&view=usersettings', _UDDEIM_TOOLBAR_USERSETTINGS, 'edit');
+        ToolbarHelper::link($this->pageUrl('usersettings'), _UDDEIM_TOOLBAR_USERSETTINGS, 'edit');
 
         if ($this->importAvailable()) {
-            ToolbarHelper::link('index.php?option=com_uddeim&view=import', _UDDEADM_IMPORT, 'upload');
+            ToolbarHelper::link($this->pageUrl('import'), _UDDEADM_IMPORT, 'upload');
         }
 
-        ToolbarHelper::link('index.php?option=com_uddeim&view=maintenance', _UDDEADM_MAINTENANCE, 'wrench');
-        ToolbarHelper::link('index.php?option=com_uddeim&view=about', _UDDEADM_ABOUT, 'info-circle');
+        ToolbarHelper::link($this->pageUrl('maintenance'), _UDDEADM_MAINTENANCE, 'wrench');
+        ToolbarHelper::link($this->pageUrl('about'), _UDDEADM_ABOUT, 'info-circle');
         ToolbarHelper::preferences('com_uddeim');
     }
 }

@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /**
  * Actions of the Maintenance page. POST only, with a token, for users with
@@ -44,7 +45,7 @@ class MaintenanceController extends BaseController
     /** Convert the affected database tables to the supported Unicode collation. */
     public function unicode(): void
     {
-        $this->setRedirect(self::PAGE_URL);
+        $this->setRedirect(ReturnUrl::keep(self::PAGE_URL));
 
         if ($this->input->getMethod() !== 'POST') {
             throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
@@ -74,7 +75,7 @@ class MaintenanceController extends BaseController
     /** Token and access check shared by all actions; returns the uddeIM configuration. */
     private function allowed(): object
     {
-        $this->setRedirect(self::PAGE_URL);
+        $this->setRedirect(ReturnUrl::keep(self::PAGE_URL));
         $this->checkToken();
 
         if (!$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {

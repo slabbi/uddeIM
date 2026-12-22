@@ -6,6 +6,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Maintenance\HtmlView $this */
 
@@ -61,7 +62,7 @@ $notFoundColumns = str_replace('/', ' / ', $notFound[2] ?? '');
             </div>
         </div>
         <?php if ($report['todo']) : ?>
-        <form action="<?php echo Route::_('index.php?option=com_uddeim'); ?>" method="post" class="mb-3"
+        <form action="<?php echo Route::_(ReturnUrl::keep('index.php?option=com_uddeim')); ?>" method="post" class="mb-3"
             onsubmit="return confirm(<?php echo $this->escape(json_encode(Text::_('COM_UDDEIM_MAINTENANCE_REPAIR_CONFIRM'))); ?>);">
             <input type="hidden" name="task" value="maintenance.repair">
             <?php echo HTMLHelper::_('form.token'); ?>

@@ -10,6 +10,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\Model\UsersettingsModel;
 
 /**
@@ -37,7 +38,7 @@ class UsersettingsController extends BaseController
      */
     public function toggle(): void
     {
-        $this->setRedirect(self::LIST_URL);
+        $this->setRedirect(ReturnUrl::keep(self::LIST_URL));
 
         $this->checkToken();
 
@@ -130,7 +131,7 @@ class UsersettingsController extends BaseController
      */
     private function selectedUsers(): array
     {
-        $this->setRedirect(self::LIST_URL);
+        $this->setRedirect(ReturnUrl::keep(self::LIST_URL));
         $this->checkToken();
 
         if (!$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {

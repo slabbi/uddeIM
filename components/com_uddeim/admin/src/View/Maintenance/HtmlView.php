@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
 /** Database and file maintenance, Unicode status, updates and statistics; layout "check" shows the check report. */
@@ -62,6 +63,6 @@ class HtmlView extends LegacyHtmlView
         }
 
         ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
-        ToolbarHelper::link('index.php?option=com_uddeim&view=maintenance', 'JTOOLBAR_BACK', 'arrow-left');
+        ToolbarHelper::link(ReturnUrl::keep('index.php?option=com_uddeim&view=maintenance'), 'JTOOLBAR_BACK', 'arrow-left');
     }
 }

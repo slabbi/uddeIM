@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Maintenance\HtmlView $this */
 $unicodeCount = $this->unicodeCount;
@@ -31,7 +32,7 @@ $blocks = [
         'title'   => 'COM_UDDEIM_MAINTENANCE_DATABASE_HEAD',
         'text'    => Text::_('COM_UDDEIM_MAINTENANCE_DATABASE_EXP'),
         'buttons' => [
-            $link('index.php?option=com_uddeim&view=maintenance&layout=check', 'COM_UDDEIM_MAINTENANCE_CHECK'),
+            $link(ReturnUrl::keep('index.php?option=com_uddeim&view=maintenance&layout=check'), 'COM_UDDEIM_MAINTENANCE_CHECK'),
             $action('maintenance.repair', 'COM_UDDEIM_MAINTENANCE_REPAIR', 'COM_UDDEIM_MAINTENANCE_REPAIR_CONFIRM', 'btn-danger'),
         ],
     ],
@@ -62,11 +63,11 @@ $blocks = [
     [
         'title'   => 'COM_UDDEIM_DASHBOARD_STATISTICS',
         'text'    => Text::_('COM_UDDEIM_MAINTENANCE_STATISTICS_EXP'),
-        'buttons' => [$link('index.php?option=com_uddeim&view=statistics', 'COM_UDDEIM_MAINTENANCE_STATISTICS')],
+        'buttons' => [$link(ReturnUrl::from('index.php?option=com_uddeim&view=statistics', ReturnUrl::keep('index.php?option=com_uddeim&view=maintenance')), 'COM_UDDEIM_MAINTENANCE_STATISTICS')],
     ],
 ];
 ?>
-<form action="<?php echo Route::_('index.php?option=com_uddeim'); ?>" method="post" name="adminForm" id="adminForm">
+<form action="<?php echo Route::_(ReturnUrl::keep('index.php?option=com_uddeim')); ?>" method="post" name="adminForm" id="adminForm">
     <input type="hidden" name="task" value="">
     <input type="hidden" name="confirm_unicode" value="1">
     <?php echo HTMLHelper::_('form.token'); ?>
