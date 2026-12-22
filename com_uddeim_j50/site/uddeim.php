@@ -331,6 +331,10 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		$to_name_bak = $to_name;					// save all expanded names, we do not want to work with lists because this minimizes db queries
 	}
 
+	// A reply has no name, only $to_id. Show the recipient when the form is displayed again.
+	if (!$to_name && $to_id)
+		$to_name_bak = uddeIMgetRecipientNameFromID($to_id, $config);
+
 	if ($config->separator==1)
 		$anames = explode(";", $to_name);
 	else
@@ -471,6 +475,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 				if (file_exists($value))
 					unlink($value);
 			}
+			$to_name = $to_name_bak;
 			foreach ($uploadfile_error as $key => $value) {
 				if ($value==-1) {	// upload failed
 					uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 18, $config);
