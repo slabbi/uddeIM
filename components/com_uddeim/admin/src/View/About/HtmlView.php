@@ -47,7 +47,7 @@ class HtmlView extends BaseHtmlView
             Uri::root() . 'administrator/components/com_uddeim/admin.uddeim5.css'
         );
 
-        ToolbarHelper::title(Text::_('COM_UDDEIM_ABOUT_TITLE'));
+        ToolbarHelper::title(Text::_('COM_UDDEIM_DASHBOARD_ABOUT'), 'info-circle');
         ToolbarHelper::link('index.php?option=com_uddeim', 'JTOOLBAR_BACK', 'arrow-left');
 
         parent::display($tpl);

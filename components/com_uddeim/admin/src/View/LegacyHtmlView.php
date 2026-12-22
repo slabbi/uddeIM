@@ -35,7 +35,7 @@ abstract class LegacyHtmlView extends BaseHtmlView
     /** Title and a Back button to the uddeIM start page. */
     protected function addToolbar(): void
     {
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle());
+        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
         ToolbarHelper::link('index.php?option=com_uddeim', 'JTOOLBAR_BACK', 'arrow-left');
     }
 
@@ -43,6 +43,12 @@ abstract class LegacyHtmlView extends BaseHtmlView
     abstract protected function prepare(array $legacy): void;
 
     abstract protected function pageTitle(): string;
+
+    /** The icon the page has on the uddeIM dashboard. */
+    protected function pageIcon(): string
+    {
+        return 'envelope';
+    }
 
     /** True when the Import page has something to offer: a supported source exists and no import was done. */
     protected function importAvailable(): bool

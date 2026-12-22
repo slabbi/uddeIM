@@ -8,6 +8,13 @@ use Joomla\CMS\Language\Text;
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Statistics\HtmlView $this */
 
 $label = static fn (string $constant): string => rtrim(constant($constant), ': ');
+// These count every message sent in the period, also when it was deleted later.
+$sent  = [
+    '_UDDEADM_MAINTENANCE_ALLDAYS' => 'COM_UDDEIM_STATISTICS_SENT_TOTAL',
+    '_UDDEADM_MAINTENANCE_7DAYS'   => 'COM_UDDEIM_STATISTICS_SENT_7DAYS',
+    '_UDDEADM_MAINTENANCE_30DAYS'  => 'COM_UDDEIM_STATISTICS_SENT_30DAYS',
+    '_UDDEADM_MAINTENANCE_365DAYS' => 'COM_UDDEIM_STATISTICS_SENT_365DAYS',
+];
 $date  = fn (int $time): string => uddeDate($time, $this->config, $this->timezone);
 
 $reminderTable = function (array $rows, string $caption) use ($label, $date): void {
@@ -16,7 +23,7 @@ $reminderTable = function (array $rows, string $caption) use ($label, $date): vo
         <div class="card-body">
             <h2 class="card-title h5"><?php echo $this->escape($caption); ?></h2>
             <?php if (!$rows) : ?>
-                <p class="mb-0 text-body-secondary"><?php echo Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?></p>
+                <p class="mb-0 text-body-secondary"><?php echo Text::_('COM_UDDEIM_STATISTICS_NO_REMINDERS'); ?></p>
             <?php else : ?>
             <div class="table-responsive">
                 <table class="table table-striped table-sm mb-0">
@@ -58,8 +65,8 @@ $reminderTable = function (array $rows, string $caption) use ($label, $date): vo
                 <h2 class="card-title h5"><?php echo $this->escape($this->pageTitle()); ?></h2>
                 <dl class="row mb-0">
                 <?php foreach ($this->counts as $constant => $value) : ?>
-                    <dt class="col-sm-8 fw-normal"><?php echo $label($constant); ?></dt>
-                    <dd class="col-sm-4 text-end mb-1"><?php echo (int) $value; ?></dd>
+                    <dt class="col-9 fw-normal"><?php echo isset($sent[$constant]) ? Text::_($sent[$constant]) : $label($constant); ?></dt>
+                    <dd class="col-3 text-end mb-1"><?php echo (int) $value; ?></dd>
                 <?php endforeach; ?>
                 </dl>
             </div>

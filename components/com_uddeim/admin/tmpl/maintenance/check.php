@@ -29,6 +29,7 @@ $notFoundColumns = str_replace('/', ' / ', $notFound[2] ?? '');
                 <?php if (!$report['orphans']) : ?>
                     <p class="mb-0 text-body-secondary"><?php echo Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?></p>
                 <?php else : ?>
+                <div class="table-responsive">
                 <table class="table table-sm mb-0">
                     <thead>
                         <tr>
@@ -45,16 +46,17 @@ $notFoundColumns = str_replace('/', ' / ', $notFound[2] ?? '');
                     <?php endforeach; ?>
                     </tbody>
                 </table>
+                </div>
                 <?php endif; ?>
             </div>
         </div>
         <div class="card mb-3">
             <div class="card-body">
                 <dl class="row mb-0">
-                    <dt class="col-sm-8 fw-normal"><?php echo $this->escape($plain(_UDDEADM_MAINTENANCE_D1)); ?></dt>
-                    <dd class="col-sm-4 text-end mb-1"><?php echo (int) $report['datesIn'], ' / ', (int) $report['datesOut']; ?></dd>
-                    <dt class="col-sm-8 fw-normal"><?php echo $this->escape($plain(_UDDEADM_MAINTENANCE_F1)); ?></dt>
-                    <dd class="col-sm-4 text-end mb-1"><?php echo (int) $report['files']; ?></dd>
+                    <dt class="col-9 fw-normal"><?php echo $this->escape($plain(_UDDEADM_MAINTENANCE_D1)); ?></dt>
+                    <dd class="col-3 text-end mb-1"><?php echo (int) $report['datesIn'], ' / ', (int) $report['datesOut']; ?></dd>
+                    <dt class="col-9 fw-normal"><?php echo $this->escape($plain(_UDDEADM_MAINTENANCE_F1)); ?></dt>
+                    <dd class="col-3 text-end mb-1"><?php echo (int) $report['files']; ?></dd>
                 </dl>
             </div>
         </div>
@@ -63,14 +65,14 @@ $notFoundColumns = str_replace('/', ' / ', $notFound[2] ?? '');
             onsubmit="return confirm(<?php echo $this->escape(json_encode(Text::_('COM_UDDEIM_MAINTENANCE_REPAIR_CONFIRM'))); ?>);">
             <input type="hidden" name="task" value="maintenance.repair">
             <?php echo HTMLHelper::_('form.token'); ?>
-            <button type="submit" class="btn btn-warning"><?php echo $this->escape($plain(_UDDEADM_MAINTENANCE_TRASH)); ?></button>
+            <button type="submit" class="btn btn-warning"><?php echo Text::_('COM_UDDEIM_MAINTENANCE_REPAIR'); ?></button>
         </form>
         <?php endif; ?>
     </div>
     <div class="col-lg-7">
         <div class="card mb-3">
             <div class="card-body">
-                <h2 class="card-title h5"><?php echo $this->escape($plain(_UDDEADM_MAINTENANCE_MC1)); ?></h2>
+                <h2 class="card-title h5"><?php echo Text::_('COM_UDDEIM_MAINTENANCE_PER_USER'); ?></h2>
                 <div class="table-responsive">
                     <table class="table table-striped table-sm">
                         <thead>

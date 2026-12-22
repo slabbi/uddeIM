@@ -23,15 +23,10 @@ $import = function (int $source, int $batch, string $label, string $class): stri
         . '<button type="submit" class="btn btn-sm ' . $class . '">' . $label . '</button></form>';
 };
 ?>
-		<table width="100%" border="0" cellpadding="4" cellspacing="2" class="adminForm uddeim">
-			<tr align="center" valign="middle">
-				<td align="left" valign="top">
-					<h2><?php echo _UDDEADM_IMPORT_HEADER; ?></h2>
-					<?php echo _UDDEADM_IMPORT_HELP; ?>
-				</td>
-			</tr>
-			<tr align="center" valign="middle">				
-				<td align="left" valign="top">
+<div class="card">
+	<div class="card-body">
+		<h2 class="card-title h4"><?php echo _UDDEADM_IMPORT_HEADER; ?></h2>
+		<p><?php echo _UDDEADM_IMPORT_HELP; ?></p>
 <?php
 					$pmsfounds = array_keys($this->sources);
 
@@ -50,7 +45,6 @@ $import = function (int $source, int $batch, string $label, string $class): stri
 						echo "<br />";
 					}
 					echo "</p>";
-					echo "<p>&nbsp;</p>";
 
 					// Detection is read-only. Only a completed import may record import status.
 					if (empty($pmsfounds)) {
@@ -59,6 +53,5 @@ $import = function (int $source, int $batch, string $label, string $class): stri
 						echo "<p>"._UDDEADM_ALREADYIMPORTED."</p>";
 					}
 ?>
-				</td>
-			</tr>
-		</table>
+	</div>
+</div>

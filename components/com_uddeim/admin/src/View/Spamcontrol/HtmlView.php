@@ -5,6 +5,7 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Spamcontrol;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
@@ -38,15 +39,26 @@ class HtmlView extends LegacyHtmlView
         $this->activeFilters = array_diff_key($model->getActiveFilters(), ['search' => true]);
     }
 
+    /** True when a search or a filter is set, so an empty list does not mean that there is nothing to do. */
+    public function isFiltered(): bool
+    {
+        return $this->getModel()->getActiveFilters() !== [];
+    }
+
     protected function pageTitle(): string
     {
-        return _UDDEADM_SPAMCONTROL_EDIT;
+        return Text::_('COM_UDDEIM_DASHBOARD_SPAMCONTROL');
+    }
+
+    protected function pageIcon(): string
+    {
+        return 'flag';
     }
 
     /** Same buttons as the former legacy toolbar of this page. */
     protected function addToolbar(): void
     {
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle());
+        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
         ToolbarHelper::deleteList('COM_UDDEIM_SPAMCONTROL_REMOVE_CONFIRM', 'spamcontrol.removeReport', _UDDEIM_TOOLBAR_REMOVEREPORT);
         ToolbarHelper::deleteList('COM_UDDEIM_SPAMCONTROL_DELETE_CONFIRM', 'spamcontrol.deleteMessage', _UDDEIM_TOOLBAR_REMOVESPAM);
         ToolbarHelper::link('index.php?option=com_uddeim', 'JTOOLBAR_BACK', 'arrow-left');

@@ -85,7 +85,7 @@ class HtmlView extends BaseHtmlView
 
     private function pageTitle(): string
     {
-        return Text::_('COM_UDDEIM_DASHBOARD_TITLE');
+        return 'uddeIM: ' . Text::_('COM_UDDEIM_DASHBOARD_TITLE');
     }
 
     /** True when a supported source exists and no import has already been ruled out. */

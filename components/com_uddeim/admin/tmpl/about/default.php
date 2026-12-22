@@ -6,19 +6,41 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\About\HtmlView $this */
+
+// Names as given in the credits of the language files (admin/language).
+$translators = [
+	['en', 'English', 'Stephan Slabihoud'],
+	['nl', 'Nederlands', 'Michaël Jonkers, fastcat, Ghostdivision, Jerry Janson, Jaap Koelman (2026)'],
+	['de', 'Deutsch', 'Stephan Slabihoud'],
+	['fr', 'Français', 'Florent Nouvellon, Jyhelle, Baboon, Sarki (Joomlatutos.com), xillibit (Kunena), lavsteph (Aide-Joomla.com)'],
+];
 ?>
 <div class="row">
 	<div class="col-lg-7">
 		<div class="card mb-3">
 			<div class="card-body">
 				<h2 class="card-title">uddeIM</h2>
-				<p class="lead"><?php echo Text::_('COM_UDDEIM_ABOUT_DESCRIPTION'); ?></p>
-				<p>
-					&copy; 2007-2014 Stephan Slabihoud, &copy; 2005-2006 by Benjamin Zweifel<br>
-					<strong>version 5</strong> (Joomla 5): 2024 by joomod.de
-				</p>
-				<p><?php echo Text::_('COM_UDDEIM_ABOUT_BASED_ON'); ?></p>
-				<p><?php echo Text::_('COM_UDDEIM_ABOUT_TRANSLATORS_CREDITS'); ?></p>
+				<p class="lead mb-0"><?php echo Text::_('COM_UDDEIM_ABOUT_DESCRIPTION'); ?></p>
+			</div>
+		</div>
+		<div class="card mb-3">
+			<div class="card-body">
+				<h3 class="card-title"><?php echo Text::_('COM_UDDEIM_ABOUT_CREDITS_TITLE'); ?></h3>
+				<dl class="row mb-0">
+					<dt class="col-sm-4"><?php echo Text::_('COM_UDDEIM_ABOUT_CREDITS_ORIGINAL'); ?></dt>
+					<dd class="col-sm-8">Benjamin Zweifel, &copy; 2005-2006</dd>
+					<dt class="col-sm-4"><?php echo Text::_('COM_UDDEIM_ABOUT_CREDITS_DEVELOPMENT'); ?></dt>
+					<dd class="col-sm-8">Stephan Slabihoud, &copy; 2007-2024</dd>
+					<dt class="col-sm-4"><?php echo Text::_('COM_UDDEIM_ABOUT_CREDITS_JOOMLA'); ?></dt>
+					<dd class="col-sm-8"><?php echo Text::sprintf('COM_UDDEIM_ABOUT_CREDITS_CONTRIBUTORS', 'joomod.de, &copy; 2024', '<a href="https://github.com/slabbi/uddeIM/graphs/contributors" target="_blank" rel="noopener noreferrer">GitHub</a>'); ?></dd>
+				</dl>
+				<h4 class="h5 mt-3"><?php echo Text::_('COM_UDDEIM_ABOUT_CREDITS_TRANSLATIONS'); ?></h4>
+				<dl class="row mb-0">
+				<?php foreach ($translators as [$tag, $language, $names]) : ?>
+					<dt class="col-sm-4" lang="<?php echo $tag; ?>"><?php echo $language; ?></dt>
+					<dd class="col-sm-8"><?php echo $names; ?></dd>
+				<?php endforeach; ?>
+				</dl>
 			</div>
 		</div>
 		<div class="card mb-3">
@@ -39,7 +61,9 @@ use Joomla\CMS\Language\Text;
 				<p><?php echo Text::sprintf('COM_UDDEIM_ABOUT_THIRDPARTY', '<a href="https://github.com/slabbi/uddeIM/tree/main/LICENSES" target="_blank" rel="noopener noreferrer">LICENSES</a>'); ?></p>
 				<ul class="mb-0">
 					<li>KOLOBOK smileys (modified): Copyright (C) 2004 Kolobok Smiles, <a href="http://www.kolobok.us" target="_blank" rel="noopener noreferrer">www.kolobok.us</a></li>
-					<li>Silk icons: Mark James, <a href="http://www.famfamfam.com/lab/icons/silk/" target="_blank" rel="noopener noreferrer">famfamfam.com</a>, Creative Commons Attribution 2.5</li>
+					<li>Silk icons (modified): Mark James, <a href="https://github.com/markjames/famfamfam-silk-icons" target="_blank" rel="noopener noreferrer">famfamfam-silk-icons</a>, <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 2.5</a></li>
+					<li>Tango icons (modified): Tango Desktop Project, Creative Commons Attribution Share-Alike</li>
+					<li>CAPTCHA image: based on CaptchaSecurityImages, &copy; 2006 Simon Jarvis, GNU GPL</li>
 					<li>reCAPTCHA PHP library: &copy; 2007 reCAPTCHA, &copy; 2019 Google Inc., BSD 3-Clause License</li>
 					<li>Monofont (CAPTCHA font): Larabie Fonts, freeware</li>
 				</ul>

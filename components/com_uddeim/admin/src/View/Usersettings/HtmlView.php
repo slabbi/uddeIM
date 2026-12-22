@@ -5,6 +5,7 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Usersettings;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
@@ -40,13 +41,18 @@ class HtmlView extends LegacyHtmlView
 
     protected function pageTitle(): string
     {
-        return _UDDEADM_USERSET_EDITSETTINGS;
+        return Text::_('COM_UDDEIM_DASHBOARD_USERSETTINGS');
+    }
+
+    protected function pageIcon(): string
+    {
+        return 'users';
     }
 
     /** Same buttons as the former legacy toolbar of this page. */
     protected function addToolbar(): void
     {
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle());
+        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
         ToolbarHelper::addNew('usersettings.create', _UDDEIM_TOOLBAR_CREATESETTINGS, true);
         ToolbarHelper::deleteList('COM_UDDEIM_USERSET_REMOVE_CONFIRM', 'usersettings.remove', _UDDEIM_TOOLBAR_REMOVESETTINGS);
         ToolbarHelper::deleteList('COM_UDDEIM_USERSET_TRASH_CONFIRM', 'usersettings.trashMessages', _UDDEIM_TOOLBAR_TRASHMSGS);

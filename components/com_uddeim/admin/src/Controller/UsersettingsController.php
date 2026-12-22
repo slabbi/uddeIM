@@ -10,18 +10,16 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Uddeim\Component\Uddeim\Administrator\Model\UsersettingsModel;
 
 /**
- * Actions of the user settings list: the row switches (notification, popup,
- * public frontend, moderated, locked) and the toolbar actions Create settings,
+ * Actions of the user settings list: the notification menu, the row switches
+ * (popup, public frontend, moderated, locked) and the toolbar actions Create settings,
  * Remove settings and Trash messages. Moved from the legacy code.
  */
 class UsersettingsController extends BaseController
 {
     private const LIST_URL = 'index.php?option=com_uddeim&view=usersettings';
-
-    /** Next notification value, in the same order as the original switch. */
-    private const STATUS_CYCLE = [0 => 1, 1 => 2, 2 => 10, 10 => 20, 20 => 0];
 
     public function __construct($config = [], $factory = null, $app = null, $input = null)
     {
@@ -33,8 +31,9 @@ class UsersettingsController extends BaseController
     }
 
     /**
-     * Change one setting of the selected user. Only users that already have
-     * a settings row can be changed, as before.
+     * Change one setting of the selected user: the chosen value for the
+     * notification, the other value for a yes/no setting. Only users that
+     * already have a settings row can be changed, as before.
      */
     public function toggle(): void
     {
@@ -55,6 +54,14 @@ class UsersettingsController extends BaseController
             return;
         }
 
+        $status = $this->input->post->getString('status_value', '');
+
+        if ($column === 'status' && !\in_array($status, UsersettingsModel::STATUS_VALUES, true)) {
+            $this->app->enqueueMessage(Text::_('JGLOBAL_VALIDATION_FORM_FAILED'), 'warning');
+
+            return;
+        }
+
         $userId = (int) reset($ids);
         $db     = Factory::getContainer()->get(DatabaseInterface::class);
         $query  = $db->getQuery(true)
@@ -71,8 +78,7 @@ class UsersettingsController extends BaseController
             return;
         }
 
-        $value = (int) $row->value;
-        $value = $column === 'status' ? (self::STATUS_CYCLE[$value] ?? 0) : 1 - ($value ? 1 : 0);
+        $value = $column === 'status' ? (int) $status : ((int) $row->value ? 0 : 1);
         $id    = (int) $row->id;
 
         $query = $db->getQuery(true)

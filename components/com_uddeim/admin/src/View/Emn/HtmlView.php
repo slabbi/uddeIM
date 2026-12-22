@@ -6,6 +6,7 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Emn;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
@@ -35,14 +36,19 @@ class HtmlView extends LegacyHtmlView
 
     protected function pageTitle(): string
     {
-        return _UDDEIM_AUTORESPONDER . ' / ' . _UDDEIM_AUTOFORWARD;
+        return Text::_('COM_UDDEIM_DASHBOARD_USERSETTINGS');
+    }
+
+    protected function pageIcon(): string
+    {
+        return 'users';
     }
 
     protected function addToolbar(): void
     {
         Factory::getApplication()->getInput()->set('hidemainmenu', true);
 
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle());
+        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
         ToolbarHelper::apply('emn.apply');
         ToolbarHelper::save('emn.save');
         ToolbarHelper::cancel('emn.cancel', 'JTOOLBAR_CLOSE');
