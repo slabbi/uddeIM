@@ -625,10 +625,11 @@ function uddeIMdoPrune($config) {
 	$queryresult = $database->execute();
 	
 	// trash unread messages after configured time frame, doesn't matter if these messages are intern, from public users or deleted users
+	// messages that wait for approval stay, the recipient has not seen them yet
 	$offset=$config->UnreadMessagesLifespan*86400;
 	$timeframe=$rightnow-$offset;
 
-	$sql="UPDATE `#__uddeim` SET totrash=1, totrashdate=".$rightnow." WHERE archived=0 AND toread=0 AND totrash=0 AND datum<".$timeframe;	
+	$sql="UPDATE `#__uddeim` SET totrash=1, totrashdate=".$rightnow." WHERE archived=0 AND toread=0 AND totrash=0 AND `delayed`=0 AND datum<".$timeframe;	
 	$database->setQuery($sql);
 	$queryresult = $database->execute();
 	
