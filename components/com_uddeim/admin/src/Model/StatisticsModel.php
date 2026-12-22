@@ -101,6 +101,7 @@ class StatisticsModel extends BaseDatabaseModel
             ->where([
                 $db->quoteName('a.toread') . ' = 0',
                 $db->quoteName('a.totrash') . ' = 0',
+                $db->quoteName('a.delayed') . ' = 0',
                 $db->quoteName('b.block') . ' = 0',
                 $db->quoteName('a.datum') . ' < :since',
                 $db->quoteName('a.datum') . ' > :start',

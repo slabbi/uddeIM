@@ -1625,7 +1625,7 @@ function uddeIMreminderDispatch($item_id, $config) {
 		$sql = "SELECT min(a.id) AS mid, a.toid, b.name, a.cryptmode "
 			 . "FROM `#__uddeim` AS a, `#__users` AS b, `#__uddeim_emn` AS c "
 			 . "WHERE a.toid=b.id AND a.toid=c.userid AND "
-			 . "a.toread=0 AND a.totrash=0 AND b.block=0 AND "
+			 . "a.toread=0 AND a.totrash=0 AND a.`delayed`=0 AND b.block=0 AND "
 			 . "a.datum<".$sincewhen." AND a.datum>".$config->forgetmenotstart." AND "
 			 . "c.remindersent+".$next."<".$rightnow." "
 			 . "GROUP BY a.toid";
