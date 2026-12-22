@@ -512,11 +512,14 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 
 	// CAPTCHA (first check for all other errors and then the CAPTCHA)
 	if (!uddeIMcheckCAPTCHA($my_gid, $config)) {
+		if ($uploadfile_temppathname)
+			uddeIMunlinkTempfiles($uploadfile_temppathname, $config);
 		$to_name = $to_name_bak;
 		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 7, $config);
 		return;
 	}
 
+	$messagesaved = false;
 	foreach ($anames as $value) {
 
 		$to_name = trim($value);
@@ -571,6 +574,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 
 		uddeIMemit("onSaveMessage", Array( "fromid" => $savefromid, "toid" => $savetoid, "replyid" => $messageid ) );
 		$insID = uddeIMsaveRAWmessage($savefromid, $savetoid, $messageid, $savemessage, $savedatum, $config, $config->cryptmode, $cryptpass, $storedCryptmode);
+		$messagesaved = true;
 
 		// update lastsent field (record already exists since we check this at the very beginning of this component)
 		uddeIMupdateEMNlastsent($myself, uddetime($config->timezone));
@@ -792,6 +796,10 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 			uddeIMdeleteMessageFromOutbox($myself, $insID, $deletetime);
 		}
 	}
+
+	// nobody received the message, so the uploaded files are not needed
+	if (!$messagesaved && $uploadfile_temppathname)
+		uddeIMunlinkTempfiles($uploadfile_temppathname, $config);
 
 	// delete original message?
 	if ($tobedeleted) {
@@ -1309,11 +1317,8 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 		echo "<span id='divpass' style='visibility:hidden;'><input type='hidden' name='cryptpass' value='".$cryptpass."' /></span>\n";
 
 		if( $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config)) {
-			foreach ($uploadfile_temppathname as $key => $value) {
-				echo "<input type='hidden' name='uploadfile_temppathname[". $key ."]' value=". $database->Quote($uploadfile_temppathname[$key]) ." />\n";
-				echo "<input type='hidden' name='uploadfile_original[". $key ."]' value=". $database->Quote($uploadfile_original[$key]) ." />\n";
-				echo "<input type='hidden' name='uploadfile_id[". $key ."]' value=". $database->Quote($uploadfile_id[$key]) ." />\n";
-				echo "<input type='hidden' name='uploadfile_size[". $key ."]' value=". $database->Quote($uploadfile_size[$key]) ." />\n";
+			foreach ($uploadfile_id as $key => $value) {
+				echo "<input type='hidden' name='uploadfile_id[". (int)$key ."]' value='". htmlspecialchars($value, ENT_QUOTES, $config->charset) ."' />\n";
 			}
 		}
 
@@ -1332,10 +1337,14 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 	} else { // sysgm_really is set to true, send is confirmed. Now send it.
 
 		$input = Factory::getApplication()->getInput();
-		$uploadfile_temppathname = $input->post->get('uploadfile_temppathname', [], 'string');
-		$uploadfile_original = $input->post->get('uploadfile_original', [], 'string');
-		$uploadfile_id = $input->post->get('uploadfile_id', [], 'string');
-		$uploadfile_size = $input->post->get('uploadfile_size', [], 'string');
+		$pendingfiles = (array) $input->post->get('uploadfile_id', [], 'string');
+		$uploadfile_temppathname = array();
+		$uploadfile_original = array();
+		$uploadfile_id = array();
+		$uploadfile_size = array();
+		$attachmentallowed = $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config);
+		if ($attachmentallowed)
+			uddeIMloadPendingAttachments($pendingfiles, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size);
 
 		$savedatum=uddetime($config->timezone);
 		if($sysgm_validfor>0) {
@@ -1403,7 +1412,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 
 		if (!count($receivers)) {
 			// when there are temporary files, remove them and the markers
-			uddeIMpreSaveAttachmentsRemove($config);
+			uddeIMpreSaveAttachmentsRemove($config, $uploadfile_id);
 			$mosmsg = _UDDEIM_SYSGM_ERRORNORECIPS;
 			uddeJSEFredirect("index.php?option=com_uddeim&task=sysgm&Itemid=".$item_id, $mosmsg);
 		}
@@ -1411,8 +1420,8 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 
 
 		// when we have reached that, we can remove the temporary attachment markers since the files will be referenced later
-		if( $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config))
-			uddeIMpreSaveAttachmentsFinish($config);
+		if ($attachmentallowed)
+			uddeIMpreSaveAttachmentsFinish($uploadfile_id, $config);
 
 
 		foreach($receivers as $receiver) {
@@ -1465,7 +1474,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 
 			// UDDEIMFILE
 			// Now save the uploads
-			if( $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config))
+			if ($attachmentallowed)
 				uddeIMsaveAttachments($insID, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $savedatum, $config);
 
 			

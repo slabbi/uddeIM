@@ -668,7 +668,8 @@ function uddeIMdoFilePrune($config) {
 
 	$rightnow=uddetime($config->timezone);
 
-	$sql = "SELECT count(b.id) AS count,a.id,a.filename,a.tempname,a.fileid FROM `#__uddeim_attachments` AS a LEFT JOIN `#__uddeim` AS b ON a.mid=b.id GROUP BY a.fileid HAVING count=0";
+	// mid=-1: file waits for the confirmation of a system message, keep it for one day
+	$sql = "SELECT count(b.id) AS count,a.id,a.filename,a.tempname,a.fileid FROM `#__uddeim_attachments` AS a LEFT JOIN `#__uddeim` AS b ON a.mid=b.id WHERE a.mid<>-1 OR a.datum<".($rightnow-86400)." GROUP BY a.fileid HAVING count=0";
 	$database->setQuery( $sql );
 	$value = $database->loadObjectList();
 	if (!$value)
@@ -687,11 +688,18 @@ function uddeIMdoFilePrune($config) {
 	}
 }
 
-function uddeIMpreSaveAttachmentsRemove($config) {
+// Without $ids all waiting files are removed.
+function uddeIMpreSaveAttachmentsRemove($config, $ids = null) {
 	$database = uddeIMgetDatabase();
 	$uploaddir = uddeIMgetPath('absolute_path')."/images/uddeimfiles";
 	
-	$sql = "SELECT * FROM `#__uddeim_attachments` WHERE mid=-1";
+	$where = "mid=-1";
+	if ($ids !== null) {
+		if (!$ids)
+			return;
+		$where .= " AND fileid IN (".implode(',', array_map(array($database, 'quote'), $ids)).")";
+	}
+	$sql = "SELECT * FROM `#__uddeim_attachments` WHERE ".$where;
 	$database->setQuery( $sql );
 	$value = $database->loadObjectList();
 	if (!$value)
@@ -702,7 +710,7 @@ function uddeIMpreSaveAttachmentsRemove($config) {
 			if (file_exists($uploaddir."/".$row->tempname))
 				unlink($uploaddir."/".$row->tempname);
 		}
-		$sql = "DELETE FROM `#__uddeim_attachments` WHERE mid=-1";
+		$sql = "DELETE FROM `#__uddeim_attachments` WHERE ".$where;
 		$database->setQuery($sql);
 		try {
 			$database->execute();
