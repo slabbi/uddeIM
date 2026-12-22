@@ -41,7 +41,7 @@ use Joomla\CMS\Language\Text;
 					<li>KOLOBOK smileys (modified): Copyright (C) 2004 Kolobok Smiles, <a href="http://www.kolobok.us" target="_blank" rel="noopener noreferrer">www.kolobok.us</a></li>
 					<li>Silk icons: Mark James, <a href="http://www.famfamfam.com/lab/icons/silk/" target="_blank" rel="noopener noreferrer">famfamfam.com</a>, Creative Commons Attribution 2.5</li>
 					<li>reCAPTCHA PHP library: &copy; 2007 reCAPTCHA, &copy; 2019 Google Inc., BSD 3-Clause License</li>
-					<li>Monofont (CAPTCHA font): Larabie Fonts, freeware</li>
+					<li>Share Tech Mono (CAPTCHA font): &copy; 2012 Carrois Type Design, <a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a></li>
 				</ul>
 			</div>
 		</div>

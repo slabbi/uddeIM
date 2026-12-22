@@ -19,7 +19,7 @@ class CaptchaController extends BaseController
         $app = Factory::getApplication();
         $captcha = new CaptchaImage(
             $app->getSession(),
-            JPATH_SITE . '/components/com_uddeim/monofont.ttf'
+            JPATH_SITE . '/components/com_uddeim/fonts/ShareTechMono-Regular.ttf'
         );
 
         $app->getDocument()->setMimeEncoding('text/plain');

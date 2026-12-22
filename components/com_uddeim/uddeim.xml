@@ -14,6 +14,7 @@
 		<folder>src</folder>
 		<folder>views</folder>
 		<folder>js</folder>
+		<folder>fonts</folder>
 		<folder>templates</folder>
 		<folder>ReCaptcha</folder>
 		<filename>archive.php</filename>
@@ -29,7 +30,6 @@
 		<filename>includes.db.php</filename>
 		<filename>includes.php</filename>
 		<filename>index.html</filename>
-		<filename>monofont.ttf</filename>
 		<filename>outbox.php</filename>
         <filename>pfrontend.php</filename>
         <filename>postbox.php</filename>
