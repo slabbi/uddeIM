@@ -11,6 +11,7 @@
 // No direct access to this file
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 /**
  * Script file of uddeIM Simple Notifier module, for version 5.3.0
@@ -85,5 +86,36 @@ class mod_uddeim_simple_notifierInstallerScript
 		// $parent is the class calling this method
 		// $type is the type of change (install, update or discover_install)
 		echo '<p>' . Text::_('MOD_UDDEIM_SIMPLE_POSTFLIGHT_' . $type . '_TEXT') . '</p>';
+
+		if ($type === 'update') {
+			$this->removeOldUpdateSite();
+		}
+	}
+
+	/**
+	 * Remove the update site that earlier versions of this module registered.
+	 * Joomla keeps it when the manifest no longer contains it.
+	 *
+	 * @return void
+	 */
+	private function removeOldUpdateSite()
+	{
+		$db = Factory::getContainer()->get('DatabaseDriver');
+		$db->setQuery(
+			$db->getQuery(true)
+				->select($db->quoteName('update_site_id'))
+				->from($db->quoteName('#__update_sites'))
+				->where($db->quoteName('location') . ' LIKE ' . $db->quote('%/mod_uddeim_simple_notifier_update.xml'))
+		);
+
+		foreach ($db->loadColumn() as $id) {
+			foreach (['#__updates', '#__update_sites_extensions', '#__update_sites'] as $table) {
+				$db->setQuery(
+					$db->getQuery(true)
+						->delete($db->quoteName($table))
+						->where($db->quoteName('update_site_id') . ' = ' . (int) $id)
+				)->execute();
+			}
+		}
 	}
 }

@@ -23,7 +23,7 @@ echo $ClassText;
 //displays bootstrap button
 if (($id) AND ($nomessages>=0))
 	{
-		echo '<a href="/index.php?option=com_uddeim" class="btn btn-small" role="button" title="' . $LabelMessages . '">';
+		echo '<a href="' . $link . '" class="btn btn-small" role="button" title="' . $LabelMessages . '">';
 		//displays notification image
 		if (($id) AND ($nomessages>0)) {
 			echo '<img src="' . URI::root() . 'media/mod_uddeim_simple_notifier/icons/' .

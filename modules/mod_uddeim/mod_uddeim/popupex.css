@@ -2,7 +2,7 @@
 	border:2px ridge #F0F0F0;
 	position:fixed;
 	width:150px;
-	height:120px;
+	min-height:120px;
 	left:-400px;
 	top:10px;
 	background-color:#f0f0f0;
@@ -39,12 +39,8 @@
 }
 #floaterDiv div.floaterBody {
 	border:0px none #000000;
-	position:absolute;
-	left:0px;
-	top:17px;
 	width:148px;
-	height:100px;
-	padding:1px 1px 1px 1px;
+	padding:18px 1px 4px 1px;
 	background-color:transparent;
 	text-align:center;
 	color:#000000;

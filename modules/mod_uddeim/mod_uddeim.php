@@ -323,6 +323,8 @@ if (!$udd_par_hidenotifier) {
 						$udd_whofrom=$udd_themessage->systemmessage;
 					} else {
 						$udd_whofrom=$udd_themessage->displayname;
+						if (!$udd_whofrom)		// guest or deleted user
+							$udd_whofrom=$udd_themessage->publicname ?: ($udd_themessage->fromid ? _UDDEIM_DELETEDUSER : _UDDEIM_PUBLICUSER);
 					}
 					if (function_exists('bcdiv')) {
 						$udd_halfchars=bcdiv($udd_par_maxchars,2,0);
@@ -331,8 +333,8 @@ if (!$udd_par_hidenotifier) {
 					} else {
 						$udd_halfchars=($udd_par_maxchars/2);
 					}
-					if(strlen($udd_whofrom)>=($udd_halfchars-1)) {
-						$udd_whofrom=substr($udd_whofrom, 0, ($udd_halfchars-1));
+					if(uddeIM_utf8_strlen($udd_config->languagecharset, $udd_whofrom)>=($udd_halfchars-1)) {
+						$udd_whofrom=uddeIM_utf8_substr($udd_config->languagecharset, $udd_whofrom, 0, ($udd_halfchars-1));
 						$udd_whofrom=$udd_whofrom.".";
 					}
 
@@ -345,9 +347,10 @@ if (!$udd_par_hidenotifier) {
 					$udd_displaymessage=htmlspecialchars($udd_displaymessage, ENT_QUOTES, $udd_config->charset);
 					$udd_displaymessage=str_replace("&amp;#", "&#", $udd_displaymessage); 
 
-					$udd_maxlen=$udd_par_maxchars-strlen($udd_whofrom)-1;	// one space
+					$udd_maxlen=$udd_par_maxchars-uddeIM_utf8_strlen($udd_config->languagecharset, $udd_whofrom)-1;	// one space
 					if($udd_maxlen<5)
 						$udd_maxlen=5;
+					$udd_whofrom=htmlspecialchars($udd_whofrom, ENT_QUOTES, $udd_config->charset);
 
 					if ($udd_themessage->cryptmode==2) {
 						$udd_pms_show = uddeIMsefRelToAbs("index.php?option=com_uddeim".($udd_item_id ? "&Itemid=".$udd_item_id : "")."&task=showpass&messageid=".$udd_themessage->id);
@@ -554,8 +557,8 @@ uddaddOnloadEvent(uddstart);
 }
 
 function uddepmscallsound($udd_DoAlert, $udd_moduleSubPath, $udd_sound) {
+	$udd_ret = "function uddfloatOut() {\n}\nfunction uddstart() {\n}\n";	// dummy functions for the AJAX refresh
 	if ($udd_DoAlert) {
-		$udd_ret = "";
 		if ($udd_sound==1) {
 			$udd_ret .= 'playSound(\''.$udd_moduleSubPath.'/alert.mp3'.'\');';
 		}

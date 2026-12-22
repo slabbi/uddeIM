@@ -14,7 +14,6 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
-use Joomla\CMS\Router\Route;
 
 //set title - cases adjusted - see language files
 	$LabelMessages = Text::plural('MOD_UDDEIM_SIMPLE_NUMBER_OF_MESSAGES', $nomessages);
@@ -22,23 +21,23 @@ use Joomla\CMS\Router\Route;
 $ClassText = '<div class="uddeim-notifier' . $moduleclass_sfx . '">';
 echo $ClassText;
 
-//displays notification image      /index.php/profil/unterhaltung?task=inbox Route::_('index.php?option=com_uddeim&view=select&id=1')
+//displays notification image
 if (($id) AND ($nomessages>0)) {
-	echo '<a href="/index.php/profil/unterhaltung?task=inbox">' .
+	echo '<a href="' . $link . '">' .
 	'<img src="' . URI::root() . 'media/mod_uddeim_simple_notifier/icons/' .
 	$IconImg . '" title="' . $LabelMessages . '" alt="' . $nomessages . '"/></a>';
 }
 
 //displays number of messages
 if (($DisplayNo) AND ($id) AND ($nomessages)) {
-		echo '<a href="/index.php?option=com_uddeim" title="' . $LabelMessages . '"> &nbsp;' . $nomessages . ' </a>'; 
+		echo '<a href="' . $link . '" title="' . $LabelMessages . '"> &nbsp;' . $nomessages . ' </a>'; 
 	} 
 // displays no messages information
 if (($DisplayZero==1) AND !($nomessages)) { 
-		echo '<a href="/index.php?option=com_uddeim" title="' . $LabelMessages . '"> &nbsp;' . $LabelMessages . ' </a>'; 
+		echo '<a href="' . $link . '" title="' . $LabelMessages . '"> &nbsp;' . $LabelMessages . ' </a>'; 
 	} 
 	elseif (($DisplayZero==2) AND !($nomessages)) {
-		echo '<a href="/index.php?option=com_uddeim" title="' . $LabelMessages . '"> &nbsp;' . $nomessages . ' </a>';
+		echo '<a href="' . $link . '" title="' . $LabelMessages . '"> &nbsp;' . $nomessages . ' </a>';
 	}
 
 echo '</div>';

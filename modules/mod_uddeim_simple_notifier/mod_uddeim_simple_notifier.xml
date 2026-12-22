@@ -73,7 +73,7 @@
 				<field
 					name="layout"
 					type="modulelayout"
-					default="default"
+					default="_:default"
 					label="JFIELD_ALT_LAYOUT_LABEL"
 					description="JFIELD_ALT_MODULE_LAYOUT_DESC" />
 				<field
@@ -87,8 +87,4 @@
 		
 	<scriptfile>script.php</scriptfile>
 
-	<updateservers>
-		<server type="extension" name="uddeIM Simple Notifier" priority="1">http://michal.prochaczek.pl/joomla/mod_uddeim_simple_notifier_update.xml</server>
-	</updateservers>
-	
 </extension>

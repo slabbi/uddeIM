@@ -23,21 +23,21 @@ echo $ClassText;
 
 //displays notification image
 if (($id) AND ($nomessages>0)) {
-	echo '<a href="/index.php?option=com_uddeim">' .
+	echo '<a href="' . $link . '">' .
 	'<img src="' . URI::root() . 'media/mod_uddeim_simple_notifier/icons/' .
 	$IconImg . '" title="' . $LabelMessages . '" alt="' . $nomessages . '"/></a>';
 }
 
 //displays number of messages
 if (($DisplayNo) AND ($id) AND ($nomessages)) {
-		echo '<a href="/index.php?option=com_uddeim" title="' . $LabelMessages . '"> &nbsp;' . $LabelMessages . ' </a>'; 
+		echo '<a href="' . $link . '" title="' . $LabelMessages . '"> &nbsp;' . $LabelMessages . ' </a>'; 
 	} 
 // displays no messages information
-if ($DisplayZero==1) { 
-		echo '<a href="/index.php?option=com_uddeim" title="' . $LabelMessages . '"> &nbsp;' . $LabelMessages . ' </a>'; 
+if (($DisplayZero==1) AND !($nomessages)) { 
+		echo '<a href="' . $link . '" title="' . $LabelMessages . '"> &nbsp;' . $LabelMessages . ' </a>'; 
 	} 
-	elseif ($DisplayZero==2) {
-		echo '<a href="/index.php?option=com_uddeim" title="' . $LabelMessages . '"> &nbsp;' . $nomessages . ' </a>';
+	elseif (($DisplayZero==2) AND !($nomessages)) {
+		echo '<a href="' . $link . '" title="' . $LabelMessages . '"> &nbsp;' . $nomessages . ' </a>';
 	}
 
 echo '</div>';
