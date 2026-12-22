@@ -91,14 +91,14 @@ When reporting a problem, include your Joomla, PHP and uddeIM versions, the affe
 
 ## Historical source
 
-The repository preserves source from earlier generations of Mambo and Joomla:
+The repository preserves source from earlier generations of Mambo and Joomla in the [legacy](https://github.com/slabbi/uddeIM/tree/main/legacy) directory. The current source stays at the top level, in the directories ending in `_j50`:
 
 | Source family | Historical platform |
 | --- | --- |
-| `com_uddeim` | Joomla 1.0 / 1.5 |
-| `com_uddeim_j16` | Joomla 1.6 / 1.7 / 2.5 |
-| `com_uddeim_j30` | Joomla 3.x |
-| `com_uddeim_j40` | Joomla 4.x |
+| `legacy/original/com_uddeim` | Joomla 1.0 / 1.5 |
+| `legacy/j16/com_uddeim_j16` | Joomla 1.6 / 1.7 / 2.5 |
+| `legacy/j30/com_uddeim_j30` | Joomla 3.x |
+| `legacy/j40/com_uddeim_j40` | Joomla 4.x |
 | `com_uddeim_j50` | Joomla 5.x / 6.x (current component target metadata) |
 
 Historical source is retained for reference. This table is not a promise of ongoing support for retired platforms.
