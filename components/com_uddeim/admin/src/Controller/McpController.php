@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /**
  * Actions of the Message Control Center: deliver or delete the selected
@@ -48,7 +49,7 @@ class McpController extends BaseController
      */
     private function selectedMessages(): array
     {
-        $this->setRedirect(self::LIST_URL);
+        $this->setRedirect(ReturnUrl::keep(self::LIST_URL));
         $this->checkToken();
 
         if (!$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {

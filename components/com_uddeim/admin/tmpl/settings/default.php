@@ -155,7 +155,7 @@ JS, [], [], ['form.validate']);
             <p class="mb-2"><?php echo $e(Text::_($unicodeText)); ?></p>
         <?php endforeach; ?>
         <p class="small mb-2"><?php echo $e(Text::sprintf('COM_UDDEIM_UNICODE_TABLES', $this->unicodeCount)); ?></p>
-        <a class="btn btn-primary" href="<?php echo Route::_('index.php?option=com_uddeim&view=maintenance'); ?>"><?php echo $e(Text::_('COM_UDDEIM_UNICODE_CONVERT')); ?></a>
+        <a class="btn btn-primary" href="<?php echo Route::_($this->pageUrl('maintenance')); ?>"><?php echo $e(Text::_('COM_UDDEIM_UNICODE_CONVERT')); ?></a>
     </div>
 <?php elseif ($this->unicodeCount === null) : ?>
     <div class="alert alert-warning" role="status"><?php echo $e(Text::_('COM_UDDEIM_UNICODE_REVIEW')); ?></div>
@@ -171,10 +171,10 @@ JS, [], [], ['form.validate']);
 <?php if ($this->heldMessages !== null || $this->spamReports !== null) : ?>
     <p>
         <?php if ($this->heldMessages !== null) : ?>
-            <a class="btn btn-sm btn-<?php echo $this->heldMessages ? 'primary' : 'secondary'; ?> me-2 mb-2" href="<?php echo Route::_('index.php?option=com_uddeim&view=mcp'); ?>"><?php echo rtrim(_UDDEADM_MCP_STAT, ': '); ?> <span class="badge bg-light text-dark ms-1"><?php echo $this->heldMessages; ?></span></a>
+            <a class="btn btn-sm btn-<?php echo $this->heldMessages ? 'primary' : 'secondary'; ?> me-2 mb-2" href="<?php echo Route::_($this->pageUrl('mcp')); ?>"><?php echo rtrim(_UDDEADM_MCP_STAT, ': '); ?> <span class="badge bg-light text-dark ms-1"><?php echo $this->heldMessages; ?></span></a>
         <?php endif; ?>
         <?php if ($this->spamReports !== null) : ?>
-            <a class="btn btn-sm btn-<?php echo $this->spamReports ? 'primary' : 'secondary'; ?> mb-2" href="<?php echo Route::_('index.php?option=com_uddeim&view=spamcontrol'); ?>"><?php echo rtrim(_UDDEADM_SPAMCONTROL_STAT, ': '); ?> <span class="badge bg-light text-dark ms-1"><?php echo $this->spamReports; ?></span></a>
+            <a class="btn btn-sm btn-<?php echo $this->spamReports ? 'primary' : 'secondary'; ?> mb-2" href="<?php echo Route::_($this->pageUrl('spamcontrol')); ?>"><?php echo rtrim(_UDDEADM_SPAMCONTROL_STAT, ': '); ?> <span class="badge bg-light text-dark ms-1"><?php echo $this->spamReports; ?></span></a>
         <?php endif; ?>
     </p>
 <?php endif; ?>

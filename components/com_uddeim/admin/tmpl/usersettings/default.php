@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\Model\UsersettingsModel;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Usersettings\HtmlView $this */
@@ -53,7 +54,7 @@ $statusMenu = static function (int $i, $current, string $name) use ($statusText)
 };
 // Autoresponder and autoforward open the edit form of the row.
 $edit = static function (string $titleKey, $id, string $content): string {
-    $url = Route::_('index.php?option=com_uddeim&task=emn.edit&id=' . (int) $id);
+    $url = Route::_(ReturnUrl::from('index.php?option=com_uddeim&task=emn.edit&id=' . (int) $id, ReturnUrl::keep('index.php?option=com_uddeim&view=usersettings')));
 
     return '<a href="' . $url . '" title="' . htmlspecialchars(Text::_($titleKey), ENT_QUOTES, 'UTF-8') . '">' . $content . '</a>';
 };
@@ -66,7 +67,7 @@ $date = static function ($value): string {
 };
 $e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 ?>
-<form action="<?php echo Route::_('index.php?option=com_uddeim&view=usersettings'); ?>" method="post" name="adminForm" id="adminForm">
+<form action="<?php echo Route::_(ReturnUrl::keep('index.php?option=com_uddeim&view=usersettings')); ?>" method="post" name="adminForm" id="adminForm">
     <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
 
     <details class="mb-3">

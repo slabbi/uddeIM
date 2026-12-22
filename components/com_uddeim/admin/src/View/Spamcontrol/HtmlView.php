@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
 /** Spam control: messages reported by users. */
@@ -61,6 +62,6 @@ class HtmlView extends LegacyHtmlView
         ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
         ToolbarHelper::deleteList('COM_UDDEIM_SPAMCONTROL_REMOVE_CONFIRM', 'spamcontrol.removeReport', _UDDEIM_TOOLBAR_REMOVEREPORT);
         ToolbarHelper::deleteList('COM_UDDEIM_SPAMCONTROL_DELETE_CONFIRM', 'spamcontrol.deleteMessage', _UDDEIM_TOOLBAR_REMOVESPAM);
-        ToolbarHelper::link('index.php?option=com_uddeim', 'JTOOLBAR_BACK', 'arrow-left');
+        ToolbarHelper::link(ReturnUrl::back(), 'JTOOLBAR_BACK', 'arrow-left');
     }
 }

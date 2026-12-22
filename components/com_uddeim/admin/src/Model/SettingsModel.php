@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\FormModel;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /**
  * Global settings form.
@@ -69,7 +70,8 @@ class SettingsModel extends FormModel
     private function siteDescriptions(object $config): array
     {
         // The pruning actions are on the Maintenance page.
-        $maintenance = '<br><a href="index.php?option=com_uddeim&amp;view=maintenance">';
+        $url         = ReturnUrl::from('index.php?option=com_uddeim&view=maintenance', 'index.php?option=com_uddeim&view=settings');
+        $maintenance = '<br><a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">';
 
         $extra = [
             'adminignitiononly'     => $maintenance . Text::_('COM_UDDEIM_SETTING_PRUNE_LINK') . '</a>',

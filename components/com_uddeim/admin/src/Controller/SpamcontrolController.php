@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /**
  * Actions of spam control: remove the selected reports, or delete the
@@ -46,7 +47,7 @@ class SpamcontrolController extends BaseController
      */
     private function selectedReports(): array
     {
-        $this->setRedirect(self::LIST_URL);
+        $this->setRedirect(ReturnUrl::keep(self::LIST_URL));
         $this->checkToken();
 
         if (!$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {

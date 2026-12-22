@@ -12,6 +12,7 @@ use Joomla\CMS\Version;
 use Joomla\Database\DatabaseInterface;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /** Version information, credits and licence. */
 class HtmlView extends BaseHtmlView
@@ -48,7 +49,7 @@ class HtmlView extends BaseHtmlView
         );
 
         ToolbarHelper::title(Text::_('COM_UDDEIM_DASHBOARD_ABOUT'), 'info-circle');
-        ToolbarHelper::link('index.php?option=com_uddeim', 'JTOOLBAR_BACK', 'arrow-left');
+        ToolbarHelper::link(ReturnUrl::back(), 'JTOOLBAR_BACK', 'arrow-left');
 
         parent::display($tpl);
     }

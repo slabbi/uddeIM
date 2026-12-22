@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Spamcontrol\HtmlView $this */
 HTMLHelper::_('behavior.multiselect');
@@ -30,7 +31,7 @@ $date = static fn ($value): string => $value ? date('Y-m-d H:i:s', (int) $value 
 $listOrder = $this->escape($this->state->get('list.ordering'));
 $listDirn  = $this->escape($this->state->get('list.direction'));
 ?>
-<form action="<?php echo Route::_('index.php?option=com_uddeim&view=spamcontrol'); ?>" method="post" name="adminForm" id="adminForm">
+<form action="<?php echo Route::_(ReturnUrl::keep('index.php?option=com_uddeim&view=spamcontrol')); ?>" method="post" name="adminForm" id="adminForm">
     <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
 
     <?php if (empty($this->items)) : ?>

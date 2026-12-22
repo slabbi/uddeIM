@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\Model\ImportModel;
 
 /**
@@ -19,7 +20,7 @@ class ImportController extends BaseController
     /** Import all messages of a source, or one batch of ImportModel::BATCH messages. */
     public function import(): void
     {
-        $this->setRedirect('index.php?option=com_uddeim&view=import');
+        $this->setRedirect(ReturnUrl::keep('index.php?option=com_uddeim&view=import'));
         $this->checkToken();
 
         if (!$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {

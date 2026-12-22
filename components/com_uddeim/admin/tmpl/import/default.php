@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\Model\ImportModel;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Import\HtmlView $this */
@@ -14,7 +15,7 @@ $config = $this->config;
 
 // An import adds messages: POST with a token and a confirmation, never a plain link.
 $import = function (int $source, int $batch, string $label, string $class): string {
-    return '<form action="' . Route::_('index.php?option=com_uddeim') . '" method="post" class="d-inline"'
+    return '<form action="' . Route::_(ReturnUrl::keep('index.php?option=com_uddeim')) . '" method="post" class="d-inline"'
         . ' onsubmit="return confirm(' . $this->escape(json_encode(Text::_('COM_UDDEIM_IMPORT_CONFIRM'))) . ');">'
         . '<input type="hidden" name="task" value="import.import">'
         . '<input type="hidden" name="source" value="' . $source . '">'

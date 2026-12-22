@@ -5,7 +5,6 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Statistics;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
 /** Message statistics and the reminder ("forget me not") preview. */
@@ -47,12 +46,5 @@ class HtmlView extends LegacyHtmlView
     protected function pageIcon(): string
     {
         return 'chart';
-    }
-
-    /** Back goes to the Maintenance page, where statistics are opened. */
-    protected function addToolbar(): void
-    {
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
-        ToolbarHelper::link('index.php?option=com_uddeim&view=maintenance', 'JTOOLBAR_BACK', 'arrow-left');
     }
 }
