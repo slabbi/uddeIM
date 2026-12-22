@@ -160,10 +160,7 @@ class uddeIMAPI {
 	function sendNewMessage($fromid, $toid, $message, $sendnotification=0, $updatelastsent=0, $delayed=0) {
 		$item_id = (int) uddeIMgetItemid($this->config);		// https://github.com/slabbi/uddeIM/issues/134
 
-		if ($this->config->cryptmode>=1)
-			$savemessage = strip_tags($message);
-		else
-			$savemessage = addslashes(strip_tags($message));
+		$savemessage = uddeIMprepareMessage($message, $this->config);
 
 		$date  = uddetime($this->config->timezone);
 		$replyid = 0;
@@ -301,11 +298,7 @@ class uddeIMAPI {
 			$validuntil = 0;
 		}
 
-		if ($this->config->cryptmode>=1) {	// because of encoding do not use slashes
-			$savemessage = strip_tags($message);
-		} else {
-			$savemessage = addslashes(strip_tags($message));   // original 0.6+
-		}
+		$savemessage = uddeIMprepareMessage($message, $this->config);
 
 		getAdditonalGroups($add_special, $add_admin, $this->config);		// https://github.com/slabbi/uddeIM/issues/132 Issue 1
 		if (uddeIMcheckJversion()>=2) {		// J1.6

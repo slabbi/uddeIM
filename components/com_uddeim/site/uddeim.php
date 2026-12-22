@@ -114,10 +114,10 @@ $ret		= uddeIMinputString($input, 'ret');
 $to_id		= (int) $input->post->getInt('to_id');
 $to_name	= uddeIMinputString($input->post, 'to_name');
 $cryptpass  = uddeIMinputString($input->post, 'cryptpass');
-$pmessage	= strip_tags(uddeIMinputString($input->post, 'pmessage', ''));
+$pmessage	= uddeIMinputMessage($input->post, 'pmessage');
 //ability to send pretext with url if pmessage is not used
 if (!$pmessage && !empty($config->allowurltext))
-$pmessage   = uddeIMinputString($input, 'pm');
+$pmessage   = uddeIMinputMessage($input, 'pm');
 
 
 $sendeform_showallusers = uddeIMinputString($input->post, 'sendeform_showallusers', '');
@@ -543,20 +543,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		$savefromid = $myself;
 
 		// CRYPT
-		if ($config->cryptmode>=1) {	// because of encoding do not use slashes
-			$savemessage=strip_tags($pmessage);
-		} else {
-			$savemessage=addslashes(strip_tags($pmessage));   // original 0.6+
-		}
-
-		$savemessage = uddeIMRemoveXSS($savemessage);
-
-		if (!$config->allowbb)
-			$savemessage=uddeIMbbcode_strip($savemessage);
-
-		// set message max length
-		if ($config->maxlength>0)		// because if 0 do not use any maxlength
-			$savemessage=uddeIM_utf8_substr($config->languagecharset, $savemessage, 0, $config->maxlength);
+		$savemessage = uddeIMprepareMessage(uddeIMRemoveXSS($pmessage), $config, !$config->allowbb, (int) $config->maxlength);
 
 		// add CC: information
 		if ($config->allowmultipleuser && $addccinfo && count($anames)>1) {
@@ -836,7 +823,6 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		// write the uddeim menu
 		uddeIMprintMenu($myself, 'new', $item_id, $config);
 		echo "<div id='uddeim-m'>\n";
-		$pmessage=stripslashes($pmessage);
 		uddeIMdrawWriteform($myself, $my_gid, $item_id, "", "", $pmessage, $messageid, 1, 14, 0, $config);	// reply!!!
 		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 		return;
@@ -862,7 +848,6 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		// write the uddeim menu
 		uddeIMprintMenu($myself, 'new', $item_id, $config);
 		echo "<div id='uddeim-m'>\n";
-		$pmessage=stripslashes($pmessage);
 		uddeIMdrawWriteform($myself, $my_gid, $item_id, "", "", $pmessage, $messageid, 1, 4, 0, $config);	// reply!!!
 		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 		return;
@@ -872,7 +857,6 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 	if (!uddeIMcheckCAPTCHA($my_gid, $config)) {
 		uddeIMprintMenu($myself, 'new', $item_id, $config);
 		echo "<div id='uddeim-m'>\n";
-		$pmessage=stripslashes($pmessage);
 		uddeIMdrawWriteform($myself, $my_gid, $item_id, "", "", $pmessage, $messageid, 1, 7, 0, $config);	// reply!!!
 		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 		return;
@@ -882,21 +866,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 	$savetoid   = 0;			// reveiver is a public user
 
 	// CRYPT
-	if ($config->cryptmode>=1) {	// because of encoding do not use slashes
-		$savemessage=strip_tags($pmessage);
-	} else {
-		$savemessage=addslashes(strip_tags($pmessage));   // original 0.6+
-	}
-	// strip XSS code
-	$savemessage = uddeIMRemoveXSS($savemessage);
-
-	// strip bbcodes
-	if (!$config->allowbb)
-		$savemessage=uddeIMbbcode_strip($savemessage);
-
-	// set message max length
-	if ($config->maxlength>0)		// because if 0 do not use any maxlength
-		$savemessage=uddeIM_utf8_substr($config->languagecharset, $savemessage, 0, $config->maxlength);
+	$savemessage = uddeIMprepareMessage(uddeIMRemoveXSS($pmessage), $config, !$config->allowbb, (int) $config->maxlength);
 
 	// maybe its an reply to a message from a public user - https://github.com/slabbi/uddeIM/issues/128
 	$replyid = $messageid;
@@ -1016,7 +986,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		$var_body = str_replace("%you%", $var_toname, $var_body);
 		$var_body = str_replace("%site%", $mosConfig_sitename, $var_body);
 		$var_body = str_replace("%user%", $var_fromname, $var_body);
-		$var_body = str_replace("%pmessage%", $savemessage, $var_body);
+		$var_body = str_replace("%pmessage%", $config->cryptmode>=1 ? stripslashes($savemessage) : stripslashes(stripslashes($savemessage)), $var_body);
 
 		$subject = _UDDEIM_EMN_SUBJECT;
 		$subject = str_replace("%livesite%", $pathtosite, $subject);
@@ -1101,7 +1071,6 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 			uddeIMprintMenu($myself, 'new', $item_id, $config);
 			echo "<div id='uddeim-m'>\n";
 			$to_name=stripslashes($to_name);
-			$pmessage=stripslashes($pmessage);
 			uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, 7, 1, $config);
 			echo "</div>\n<div id='uddeim-bottomborder'></div>\n";
 			return;
@@ -1183,7 +1152,6 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 						uddeIMprintMenu($myself, 'new', $item_id, $config);
 						echo "<div id='uddeim-m'>\n";
 						$to_name=stripslashes($to_name);
-						$pmessage=stripslashes($pmessage);
 						uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, 18, 1, $config);
 						return;
 					}
@@ -1191,7 +1159,6 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 						uddeIMprintMenu($myself, 'new', $item_id, $config);
 						echo "<div id='uddeim-m'>\n";
 						$to_name=stripslashes($to_name);
-						$pmessage=stripslashes($pmessage);
 						uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, 19, 1, $config);
 						return;
 					}
@@ -1199,7 +1166,6 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 						uddeIMprintMenu($myself, 'new', $item_id, $config);
 						echo "<div id='uddeim-m'>\n";
 						$to_name=stripslashes($to_name);
-						$pmessage=stripslashes($pmessage);
 						uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, 20, 1, $config);
 						return;
 					}
@@ -1238,8 +1204,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 		echo "\t<tr class='sectiontableentry1'>\n\t\t<td>".$udde_infoheader."</td></tr>\n";
 
 		// strip any HTML from message but don't add slashes yet
-		$dmessage=strip_tags($pmessage);
-		$dmessage=stripslashes($pmessage);
+		$dmessage=uddeIMstripTags($pmessage);
 		$hmessage=htmlspecialchars($dmessage, ENT_QUOTES, $config->charset);
 		$jmessage=$dmessage;
 
@@ -1322,13 +1287,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 			$savedisablereply=0;
 		}
 
-		if ($config->cryptmode>=1) {	// because of encoding do not use slashes
-			$savemessage=strip_tags($pmessage);
-		} else {
-			$savemessage=addslashes(strip_tags($pmessage));   // original 0.6+
-		}
-		// strip XSS code
-		$savemessage = uddeIMRemoveXSS($savemessage);
+		$savemessage = uddeIMprepareMessage(uddeIMRemoveXSS($pmessage), $config);
 
 		getAdditonalGroups($add_special, $add_admin, $config);
 		if (uddeIMcheckJversion()>=2) {		// J1.6

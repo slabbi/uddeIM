@@ -63,7 +63,7 @@ function uddeIMpublicFrontendPlugin($versionstring, $pathtouser, $pathtosite, $c
 	$to_name	= uddeIMinputString($input->post, 'to_name');
 	$fromname	= uddeIMinputString($input->post, 'from_name');
 	$fromemail	= uddeIMinputString($input->post, 'from_email');
-	$pmessage	= strip_tags(uddeIMinputString($input->post, 'pmessage', ''));
+	$pmessage	= uddeIMinputMessage($input->post, 'pmessage');
 	$spamtrap	= uddeIMinputString($input->post, 'city');
 	if ($spamtrap)
 		$task = "spamtrap";
@@ -307,7 +307,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 	$savetoid   = $to_id;
 	$savefromid = 0;			// This is '0' in public frontend
 
-	$savemessage=strip_tags($pmessage);
+	$savemessage=uddeIMstripTags($pmessage);
 
 	// strip bbcodes
 	if (!$config->allowbb) {
@@ -318,6 +318,10 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 	if ($config->maxlength>0) { // because if 0 do not use any maxlength
 		$savemessage=uddeIM_utf8_substr($config->languagecharset, $savemessage, 0, $config->maxlength);
 	}
+
+	// The e-mail needs the text without extra slashes; every view removes one level
+	$email=$savemessage;
+	$savemessage=str_replace('\\', '\\\\', $savemessage);
 
 	$fromname=strip_tags($fromname);
 	$fromemail=strip_tags($fromemail);
@@ -415,8 +419,6 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 
 	// is the receiver currently online?
 	$currentlyonline = uddeIMisOnline($savetoid);
-
-	$email=$savemessage;
 
 	if ($delayed) {
 		// The message waits for approval, the notification is sent when it is delivered.
@@ -579,7 +581,6 @@ function uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $p
 	$fromname=stripslashes($fromname);
 	$fromemail=stripslashes($fromemail);
 	$to_name=stripslashes($to_name);
-	$pmessage=stripslashes($pmessage);
 	uddeIMdrawPublicWriteform($item_id, "", $fromname, $fromemail, $to_name, $pmessage, $error, $config);
 	echo "</div>\n<div id='uddeim-bottomborder'></div>\n";
 }

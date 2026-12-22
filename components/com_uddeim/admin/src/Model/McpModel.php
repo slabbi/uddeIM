@@ -227,7 +227,7 @@ class McpModel extends ListModel
 
         // The stored mode can differ from the configured one, so use the mode of the message itself.
         $text  = (string) uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $config->cryptkey);
-        $email = $row->cryptmode >= 1 ? stripslashes($text) : stripslashes(stripslashes($text));
+        $email = stripslashes($text);
 
         if ($config->allowemailnotify == 1) {
             $notify = true;

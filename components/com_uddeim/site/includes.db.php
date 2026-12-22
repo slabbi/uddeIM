@@ -660,7 +660,7 @@ function uddeIMupdateEMNautoresponder($myself, $autoresponder) {
 
 function uddeIMupdateEMNautorespondertext($myself, $autorespondertext) {
 	$database = uddeIMgetDatabase();
-	$sql="UPDATE `#__uddeim_emn` SET autorespondertext='".addslashes(strip_tags($autorespondertext))."' WHERE userid=".(int)$myself;
+	$sql="UPDATE `#__uddeim_emn` SET autorespondertext='".addslashes(uddeIMstripTags($autorespondertext))."' WHERE userid=".(int)$myself;
 	$database->setQuery($sql);
 	$database->execute();
 }

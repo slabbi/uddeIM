@@ -719,7 +719,7 @@ function uddeIMautorespond($savetoid, $savefromid, $savedatum, $config) {
 	// NOTE: An autoresponder message is created and the outbox message is marked deleted.
 	// This is not a bug since in my opinion it does not make sense to store autoresponder messages AND the received message.
 	$autorespondertext = uddeIMgetEMNautorespondertext($savetoid);
-	$savemessage2=addslashes(strip_tags($autorespondertext));
+	$savemessage2=uddeIMprepareMessage($autorespondertext, $config);
 	// $sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $savemessage ."', ".$savedatum.", 1,".$savedatum.")";
 
 	$themode=0;
@@ -1194,7 +1194,6 @@ function uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, $e
 	uddeIMprintMenu($myself, 'new', $item_id, $config);
 	echo "<div id='uddeim-m'>\n";
 	$to_name=stripslashes($to_name);
-	$pmessage=stripslashes($pmessage);
 	uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, $error, 0, $config, stripslashes($rejectedRecipient));
 	echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 }
