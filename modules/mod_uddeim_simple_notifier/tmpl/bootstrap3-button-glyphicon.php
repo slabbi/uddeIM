@@ -23,7 +23,7 @@ echo $ClassText;
 //displays bootstrap button
 if (($id) AND ($nomessages>=0))
 	{
-		echo '<a href="/index.php?option=com_uddeim" class="btn btn-small" role="button" title="' . $LabelMessages . '">';
+		echo '<a href="' . $link . '" class="btn btn-small" role="button" title="' . $LabelMessages . '">';
 		//displays notification bootstrap glyphicon 
 		if (($id) AND ($nomessages>0)) {
 			echo '<i class="icon-mail"></i>&nbsp';

@@ -22,19 +22,19 @@ echo $ClassText;
 
 //displays notification bootstrap glyphicon
 if (($id) AND ($nomessages>0)) {
-	echo '<a href="/index.php?option=com_uddeim"><i class="icon-mail"></i></a>';
+	echo '<a href="' . $link . '"><i class="icon-mail"></i></a>';
 }
 
 //displays number of messages
 if (($DisplayNo) AND ($id) AND ($nomessages)) {
-		echo '<a href="/index.php?option=com_uddeim" title="' . $LabelMessages . '"><span class="label label-important">' . $nomessages . '</span></a>'; 
+		echo '<a href="' . $link . '" title="' . $LabelMessages . '"><span class="label label-important">' . $nomessages . '</span></a>'; 
 	} 
 // displays no messages information
 if (($DisplayZero==1) AND !($nomessages)) { 
-		echo '<a href="/index.php?option=com_uddeim" title="' . $LabelMessages . '"><span class="label label-info">' . $LabelMessages . '</span></a>'; 
+		echo '<a href="' . $link . '" title="' . $LabelMessages . '"><span class="label label-info">' . $LabelMessages . '</span></a>'; 
 	} 
 	elseif (($DisplayZero==2) AND !($nomessages)) {
-		echo '<a href="/index.php?option=com_uddeim" title="' . $LabelMessages . '"><span class="label label-info">' . $nomessages . ' </span></a>';
+		echo '<a href="' . $link . '" title="' . $LabelMessages . '"><span class="label label-info">' . $nomessages . ' </span></a>';
 	}
 
 echo '</div>';

@@ -41,7 +41,7 @@
 					<option value="3">JNO</option>
 					<option value="0">MOD_UDDEIM_OPTION_SHOW_NEW_MSG_COUNTER</option>
 				</field>
-				<field name="uddmanylines" type="text" default="0" label="MOD_UDDEIM_UDDMANYLINES_LABEL" description="MOD_UDDEIM_UDDMANYLINES_DESC" />
+				<field name="uddmanylines" type="text" default="5" label="MOD_UDDEIM_UDDMANYLINES_LABEL" description="MOD_UDDEIM_UDDMANYLINES_DESC" />
 				<field name="uddmaxchars" type="text" default="50" label="MOD_UDDEIM_UDDMAXCHARS_LABEL" description="MOD_UDDEIM_UDDMAXCHARS_DESC" />
 				<field name="uddeenablepopup" type="list" default="0" label="MOD_UDDEIM_UDDEENABLEPOPUP_LABEL" description="MOD_UDDEIM_UDDEENABLEPOPUP_DESC">
 					<option value="0">MOD_UDDEIM_OPTION_DISABLE_POPUPS</option>

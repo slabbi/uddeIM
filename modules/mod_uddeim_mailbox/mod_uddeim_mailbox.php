@@ -115,8 +115,8 @@ if ( $uddshownew ) {
 	if ($uddresult>0) {
 		$uddout .= "<p class='uddeim-module-head'>";
         if ($uddshowicons)
-        $uddout .= ($fa_newmes ?? '<img src="'.$iconpath.'/new_im.gif" alt="new" title="'._UDDEMODULE_NEWMESSAGES.'">').'&nbsp;';
-		$uddout .= '<span>'._UDDEMODULE_NEWMESSAGES.': <b>'.$uddresult.'</b></span>'; //_UDDEMODULE_NEWMESSAGES." ".$uddresult;
+        $uddout .= ($fa_newmes ?? '<img src="'.$iconpath.'/new_im.gif" alt="new" title="'.rtrim(strip_tags(_UDDEMODULE_NEWMESSAGES), ': ').'">').'&nbsp;';
+		$uddout .= '<span>'.rtrim(_UDDEMODULE_NEWMESSAGES, ': ').': <b>'.$uddresult.'</b></span>'; //_UDDEMODULE_NEWMESSAGES." ".$uddresult;
 		$uddout .= "</p>";
 	}
 }

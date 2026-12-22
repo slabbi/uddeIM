@@ -15,6 +15,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ModuleHelper;
+use Joomla\CMS\Router\Route;
 
 // Include the syndicate functions only once
 require_once( dirname(__FILE__) . '/helper.php' );
@@ -30,6 +31,10 @@ $user = Factory::getApplication()->getIdentity();
 $id = $user->get('id');
 if ($id) $nomessages = ModUddeimSimpleNotifierHelper::getNoMessages($id);
 	else $nomessages = -1;
+
+// link to the messages, using the menu item of uddeIM when there is one
+$menuItem = Factory::getApplication()->getMenu()->getItems('component', 'com_uddeim', true);
+$link = Route::_('index.php?option=com_uddeim&task=inbox' . ($menuItem ? '&Itemid=' . $menuItem->id : ''));
 
 // include the template for display
 require ModuleHelper::getLayoutPath('mod_uddeim_simple_notifier', $params->get('layout', 'default'));
