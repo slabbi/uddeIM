@@ -121,6 +121,8 @@ function uddeIMstartFrontendOutput(\Joomla\Input\Input $input, $config, $version
     if (file_exists($sitePath.$stylesheet)) {
         uddeIMaddCSS($siteUrl.'/components/com_uddeim'.$stylesheet);
     }
+    // Layout rules that every style and site template needs
+    uddeIMaddCSS($siteUrl.'/components/com_uddeim/templates/layout.css');
 
     // Kunena wraps thumbnails in a span. Keep the message headers responsive.
     if ($config->showcbpic == 16) {

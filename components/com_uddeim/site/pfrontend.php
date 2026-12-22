@@ -98,6 +98,7 @@ function uddeIMpublicFrontendPlugin($versionstring, $pathtouser, $pathtosite, $c
 				$css = $pathtosite."/components/com_uddeim/templates/default/css/uddeim.css";
 		}
 		uddeIMaddCSS($css);
+		uddeIMaddCSS($pathtosite."/components/com_uddeim/templates/layout.css");
 
 
 		if ($config->pubuseautocomplete) {
