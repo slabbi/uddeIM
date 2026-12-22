@@ -18,6 +18,8 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
+use Joomla\CMS\Session\Session;
+
 class getUddeIMblockingTab extends cbTabHandler {
 
 	var $config;
@@ -81,6 +83,11 @@ class getUddeIMblockingTab extends cbTabHandler {
 
 		if ($is_enabled) {
 
+			// changes need the form token, as in the component
+			if ($action && !Session::checkToken('get'))
+				$action = '';
+			$token = "&".Session::getFormToken()."=1";
+
 			if ($action == "delete") {
 				if ($blocked && $blocker && $blocker==$this->myuserid) {
 					$sql = "DELETE FROM `#__uddeim_blocks` WHERE blocked=".$blocked." AND blocker=".$blocker;
@@ -119,13 +126,13 @@ class getUddeIMblockingTab extends cbTabHandler {
 					if ($is_blocked) {
 						// $ret = '<form action="index.php?option=com_comprofiler&task=userProfile&user='.$user->id.'&tab=getUddeIMblockingTab&action=none" method="post">';
 						$ret = '<fieldset><legend>'._UDDEIM_CBPLUG_BLOCKINGCFG.'</legend>';
-						$ret .= _UDDEIM_CBPLUG_BLOCKED."<br /><br /><a href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$this->myuserid."&blocked=".$user->id."&action=delete")."'>"._UDDEIM_CBPLUG_DOUNBLOCK."</a>";
+						$ret .= _UDDEIM_CBPLUG_BLOCKED."<br /><br /><a href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$this->myuserid."&blocked=".$user->id."&action=delete".$token)."'>"._UDDEIM_CBPLUG_DOUNBLOCK."</a>";
 						$ret .= '</fieldset>';
 						return $ret;
 					} else {
 						// $ret = '<form action="index.php?option=com_comprofiler&task=userProfile&user='.$user->id.'&tab=getUddeIMblockingTab&action=none" method="post">';
 						$ret = '<fieldset><legend>'._UDDEIM_CBPLUG_BLOCKINGCFG.'</legend>';
-						$ret .= _UDDEIM_CBPLUG_UNBLOCKED."<br /><br /><a href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$this->myuserid."&blocked=".$user->id."&action=add")."'>"._UDDEIM_CBPLUG_DOBLOCK."</a>";
+						$ret .= _UDDEIM_CBPLUG_UNBLOCKED."<br /><br /><a href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$this->myuserid."&blocked=".$user->id."&action=add".$token)."'>"._UDDEIM_CBPLUG_DOBLOCK."</a>";
 						$ret .= '</fieldset>';
 						return $ret;
 					}
@@ -140,11 +147,11 @@ class getUddeIMblockingTab extends cbTabHandler {
 							$ret .= "<p>"._UDDEIM_YOUBLOCKED_PRE.$howmanyblocks._UDDEIM_YOUBLOCKED_POST."</p>\n";
 							foreach($blockedusers as $blockeduser) {
 								if ($blockeduser->displayname)
-									$ret .= uddeIMgetLinkOnly($blockeduser->blocked, "<b>".$blockeduser->displayname."</b>", $this->config);
+									$ret .= uddeIMgetLinkOnly($blockeduser->blocked, "<b>".htmlspecialchars($blockeduser->displayname, ENT_QUOTES, $this->config->charset)."</b>", $this->config);
 								else
 									$ret .= _UDDEADM_NONEORUNKNOWN;
 								$ret .= "&nbsp;&nbsp;";
-								$ret .= "<a href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$blockeduser->blocker."&blocked=".$blockeduser->blocked."&action=delete")."'>"._UDDEIM_CBPLUG_UNBLOCKNOW."</a><br />";
+								$ret .= "<a href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$blockeduser->blocker."&blocked=".$blockeduser->blocked."&action=delete".$token)."'>"._UDDEIM_CBPLUG_UNBLOCKNOW."</a><br />";
 							}
 						} else {
 							$ret .= "<p>"._UDDEIM_NOBODYBLOCKED."</p>\n";

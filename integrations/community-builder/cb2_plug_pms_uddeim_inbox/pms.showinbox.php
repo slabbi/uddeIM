@@ -157,7 +157,7 @@ class getInboxTab extends cbTabHandler {
 		$pagingParams = $this->_getPaging(array(),array("entries_"));
 
 		if ($pagingEnabled) {
-			$sql = "SELECT count(a.id) FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=0";
+			$sql = "SELECT count(a.id) FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=0 AND a.`delayed`=0";
 			$_CB_database->setQuery($sql);
 			$total=$_CB_database->loadResult();
             if (!is_numeric($total))
@@ -171,7 +171,7 @@ class getInboxTab extends cbTabHandler {
             $pagingParams["entries_limitstart"] = 0;
         }
 
-		$sql = "SELECT a.*, b.".($this->config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=0 ORDER BY datum DESC LIMIT ".($pagingParams["entries_limitstart"]?$pagingParams["entries_limitstart"]:"0").",".$entriesNumber;
+		$sql = "SELECT a.*, b.".($this->config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=0 AND a.`delayed`=0 ORDER BY datum DESC LIMIT ".($pagingParams["entries_limitstart"]?$pagingParams["entries_limitstart"]:"0").",".$entriesNumber;
 		$_CB_database->setQuery($sql);
 		$items=$_CB_database->loadObjectList();
 
@@ -229,7 +229,7 @@ class getInboxTab extends cbTabHandler {
 
 				$i = ($i==1) ? 2 : 1;
                 $return .= "<tr class=\"sectiontableentry$i\"><td>".$readcell."</td>"
-						. "<td>".$fromname."</td>"
+						. "<td>".htmlspecialchars($fromname, ENT_QUOTES, $this->config->charset)."</td>"
                 		. "<td><a href=\"".$pms_show."\">".uddeIM_utf8_substr($this->config->languagecharset, $cm, 0, $this->config->firstwordsinbox)."...</a></td>";
                 $return .= "</tr>\n";
 			}
