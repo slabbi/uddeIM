@@ -118,9 +118,6 @@ images/staron.gif
 images/staroff.gif
 by Mark James (modified by Stephan Slabihoud) under the Creative Commons Attribution 2.5 License (see Famfamfam Silk Icons.txt).
 
-images/igoogle.gif
-by Google Inc.
-
 images/donate_d.gif
 images/donate_en.gif
 by PayPal Inc.

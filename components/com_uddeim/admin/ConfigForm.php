@@ -70,7 +70,7 @@ final class UddeimConfigForm
                 if (!$field || $field->type !== $expected) {
                     throw new \DomainException('Unexpected CAPTCHA key field');
                 }
-            } elseif (in_array(($rule['kind'] ?? null), ['text', 'charset', 'idlist', 'legacytext'], true)) {
+            } elseif (in_array(($rule['kind'] ?? null), ['text', 'idlist', 'legacytext'], true)) {
                 $field = $form->getField($name);
                 if (!$field || $field->type !== 'Text') {
                     throw new \DomainException('Expected text field');

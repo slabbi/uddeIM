@@ -451,8 +451,6 @@ DEFINE ('_UDDEADM_RSSLIMIT_HEAD', 'RSS onderwerpen');
 DEFINE ('_UDDEADM_RSSLIMIT_EXP', 'Beperk het aantal geretourneerde RSS onderwerpen (0 ongelimiteerd).');
 DEFINE ('_UDDEADM_SHOWHELP_HEAD', 'Helpknop tonen');
 DEFINE ('_UDDEADM_SHOWHELP_EXP', 'Als deze optie is ingeschakeld, wordt een helpknop getoond.');
-DEFINE ('_UDDEADM_SHOWIGOOGLE_HEAD', 'Toon iGoogle gadget knop');
-DEFINE ('_UDDEADM_SHOWIGOOGLE_EXP', 'Indien geactiveerd wordt <i>Voeg toe aan iGoogle</i> voor het uddeIM iGoogle gadget getoond in de gebruikers voorkeurs instellingen.');
 DEFINE ('_UDDEADM_MOOTOOLS_NONE11', 'laad geen MooTools (1.1 wordt gebruikt)');
 DEFINE ('_UDDEADM_MOOTOOLS_NONE12', 'laad geen MooTools (1.2 wordt gebruikt)');
 DEFINE ('_UDDEIM_RSS_INTRO1', 'Je kunt toegang verkrijgen tot je inbox met behulp van een RSS-feed (0.91).');

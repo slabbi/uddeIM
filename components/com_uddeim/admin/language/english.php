@@ -485,8 +485,6 @@ DEFINE ('_UDDEADM_RSSLIMIT_HEAD', 'RSS items');
 DEFINE ('_UDDEADM_RSSLIMIT_EXP', 'Limit the number of returned RSS items (0 for no limit).');
 DEFINE ('_UDDEADM_SHOWHELP_HEAD', 'Show help button');
 DEFINE ('_UDDEADM_SHOWHELP_EXP', 'When enabled a help button is displayed.');
-DEFINE ('_UDDEADM_SHOWIGOOGLE_HEAD', 'Show iGoogle gadget button');
-DEFINE ('_UDDEADM_SHOWIGOOGLE_EXP', 'When enabled an <i>Add to iGoogle</i> button for the uddeIM iGoogle gadget is displayed in the user preferences.');
 DEFINE ('_UDDEADM_MOOTOOLS_NONE11', 'do not load MooTools (1.1 is used)');
 DEFINE ('_UDDEADM_MOOTOOLS_NONE12', 'do not load MooTools (1.2 is used)');
 DEFINE ('_UDDEIM_RSS_INTRO1', 'You can access your inbox using a RSS feed (0.91).');

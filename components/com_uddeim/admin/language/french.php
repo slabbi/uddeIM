@@ -490,8 +490,6 @@ DEFINE ('_UDDEADM_RSSLIMIT_HEAD', 'RSS Objet');
 DEFINE ('_UDDEADM_RSSLIMIT_EXP', 'Limiter le nombre d´objets renvoyer par le flux RSS (0 pour aucune limite).');
 DEFINE ('_UDDEADM_SHOWHELP_HEAD', 'Afficher le bouton d´aide');
 DEFINE ('_UDDEADM_SHOWHELP_EXP', 'Lorsque validé le bouton d´aide est affiché.');
-DEFINE ('_UDDEADM_SHOWIGOOGLE_HEAD', 'Afficher le bouton iGoogle gadget');
-DEFINE ('_UDDEADM_SHOWIGOOGLE_EXP', 'Lorsque le bouton <i>Ajouter à iGoogle</i> est validé, le bouton  uddeIM iGoogle gadget est affiché dans les préférences de l´utilisateur.');
 DEFINE ('_UDDEADM_MOOTOOLS_NONE11', 'ne pas charger MooTools (1.1 est utilisé)');
 DEFINE ('_UDDEADM_MOOTOOLS_NONE12', 'ne pas charger MooTools (1.2 est utilisé)');
 DEFINE ('_UDDEIM_RSS_INTRO1', 'Vous pouvez accéder à votre boite de réception en utilisant un flux RSS (0.91).');

@@ -250,45 +250,6 @@
       "2"
     ]
   },
-  "charset": {
-    "kind": "charset",
-    "values": [
-      "ISO-8859-1",
-      "ISO88591",
-      "ISO8859-1",
-      "ISO-8859-8",
-      "ISO8859-8",
-      "ISO-8859-15",
-      "ISO8859-15",
-      "UTF8",
-      "UTF-8",
-      "CP866",
-      "IBM866",
-      "866",
-      "CP1251",
-      "1251",
-      "WINDOWS-1251",
-      "WINDOWS1251",
-      "WIN-1251",
-      "CP1252",
-      "1252",
-      "WINDOWS-1252",
-      "WINDOWS1252",
-      "KOI8-R",
-      "KOI8R",
-      "KOI8-RU",
-      "BIG5",
-      "950",
-      "GB2312",
-      "936",
-      "BIG5-HKSCS",
-      "SHIFT_JIS",
-      "SJIS",
-      "932",
-      "EUC-JP",
-      "EUCJP"
-    ]
-  },
   "checkbanned": {
     "kind": "choice",
     "values": [
@@ -450,13 +411,6 @@
       "1"
     ]
   },
-  "languagecharset": {
-    "kind": "choice",
-    "values": [
-      "1",
-      "0"
-    ]
-  },
   "ldatumsformat": {
     "kind": "textchoice",
     "values": [
@@ -494,45 +448,6 @@
     "kind": "integer",
     "min": 14,
     "max": 32768
-  },
-  "mailcharset": {
-    "kind": "charset",
-    "values": [
-      "ISO8859-1",
-      "ISO88591",
-      "ISO-8859-1",
-      "ISO-8859-8",
-      "ISO8859-8",
-      "ISO-8859-15",
-      "ISO8859-15",
-      "UTF8",
-      "UTF-8",
-      "IBM866",
-      "866",
-      "CP866",
-      "CP1251",
-      "WINDOWS-1251",
-      "WINDOWS1251",
-      "WIN-1251",
-      "1251",
-      "CP1252",
-      "WINDOWS1252",
-      "WINDOWS-1252",
-      "1252",
-      "KOI8-RU",
-      "KOI8R",
-      "KOI8-R",
-      "BIG5",
-      "950",
-      "GB2312",
-      "936",
-      "BIG5-HKSCS",
-      "SJIS",
-      "SHIFT_JIS",
-      "932",
-      "EUC-JP",
-      "EUCJP"
-    ]
   },
   "mailsystem": {
     "kind": "choice",
@@ -768,13 +683,6 @@
     ]
   },
   "showhelp": {
-    "kind": "choice",
-    "values": [
-      "0",
-      "1"
-    ]
-  },
-  "showigoogle": {
     "kind": "choice",
     "values": [
       "0",

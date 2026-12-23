@@ -524,13 +524,7 @@ function uddeIMshowSettings($myself, $item_id, $config) {
 			echo '<p>'._UDDEIM_RSS_INTRO1.' '._UDDEIM_RSS_INTRO1B.'</p>';
 			echo '<p>'.$link.'</p>';
 			echo '<p>'._UDDEIM_RSS_INTRO2.'</p>';
-
-			if ($config->showigoogle) {
-				echo '<p><a href="http://fusion.google.com/ig/add?synd=open&amp;source=ggyp&amp;moduleurl='.uddeIMgetPath('live_site').'/components/com_uddeim/uddeim_igoogle.xml">';
-				echo '<img src="'.uddeIMgetPath('live_site').'/components/com_uddeim/templates/images/igoogle.gif" border="0" alt="Add to Google" width="62" height="17" />';
-				echo '</a></p>';
-				echo '</div>';
-			}
+			echo '</div>';
 		}
 	}
 
@@ -656,9 +650,7 @@ function uddeIMcheckCAPTCHA($my_gid, $config) {
 	return true;
 }
 
-function uddeIMmb_mime_header($string, $config, $encoding=null) {
-	if (!$encoding)
-		$encoding = uddeIMgetCharsetMailalias($config->mailcharset);
+function uddeIMmb_mime_header($string, $config, $encoding='UTF-8') {
 	$encoded = "=?$encoding?B?". base64_encode($string) ."?=";
 	return $encoded;
 }
@@ -674,7 +666,7 @@ function uddeIMsendmail($fromname, $frommail, $toname, $tomail, $subject, $messa
 	$header .= "Organization: ".$mosConfig_sitename."\n";
 	$header .= "User-Agent: uddeIM PMS\n";
 	$header .= "MIME-Version: 1.0\n";
-	$header .= "Content-type: text/plain; charset=".uddeIMgetCharsetMailalias($config->mailcharset)."\n";
+	$header .= "Content-type: text/plain; charset=UTF-8\n";
 	$header .= "Content-Transfer-Encoding: 8bit\n";
 
 	if ($config->encodeheader)
@@ -1881,7 +1873,6 @@ function uddeIMcompleteUserName($myself, $config){
         $users = array();
 		foreach ( $results as $item ) {
 			$temp = $item->displayname;
-			$temp = iconv($config->charset,'UTF-8',$temp);
 			//$items[] = array( "id"=>($i+1) ,"value"=>rawurlencode($temp), "info"=>rawurlencode("") );
             $users[] = uddeIMjsString($temp);   // simple list, skip the urlencode if called for list
             $i++;
