@@ -1047,6 +1047,12 @@ function uddeIMmarkFlagged($myself, $messageid, $limit, $limitstart, $item_id, $
 }
 
 function uddeIMreportSpam($myself, $item_id, $messageid, $recip, $ret, $limit, $limitstart, $config) {
+	// the link is hidden when reporting is switched off, but an old address can still be opened
+	if (!$config->reportspam) {
+		echo _UDDEIM_VIOLATION;
+		return;
+	}
+
 	$db = uddeIMgetDatabase();
 
 	// read message $messageid
@@ -1080,7 +1086,7 @@ function uddeIMreportSpam($myself, $item_id, $messageid, $recip, $ret, $limit, $
 			if (!$db->execute())
 				die("SQL error when attempting to save a report" . $db->stderr(true));
 		}
-		uddeIMnotifySpam($myself, $item_id, $displaymessage->fromid, $displaymessage->toid, $config);
+		uddeIMnotifySpam($myself, $item_id, $displaymessage->fromid, $displaymessage->toid, $config, $displaymessage->publicname);
 	}
 
 	$addlink = "";
@@ -1120,7 +1126,7 @@ function uddeIMunreportSpam($myself, $item_id, $messageid, $recip, $ret, $limit,
 
 
 
-function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config) {
+function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config, $publicname = '') {
 	$db = uddeIMgetDatabase();
 	$mosConfig_sitename = uddeIMgetSitename();
 	$pathtosite  = uddeIMgetPath('live_site');
@@ -1156,7 +1162,8 @@ function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config) {
 		if (!$var_toname)
 			$var_toname = "Anonymous";
 
-		$sname = uddeIMgetNameFromID($fromid, $config);
+		// a guest or a deleted user has no name in the user table
+		$sname = uddeIMevaluateUsername(uddeIMgetNameFromID($fromid, $config), $fromid, $publicname);
 		$dname = uddeIMgetNameFromID($toid, $config);
 
 		$var_body = _UDDEIM_BODY_SPAMREPORT;

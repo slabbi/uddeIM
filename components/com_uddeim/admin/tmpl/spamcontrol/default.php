@@ -64,7 +64,18 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
                 <td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, (int) $row->id); ?></td>
                 <td class="d-none d-md-table-cell"><?php echo (int) $row->id; ?></td>
                 <td class="d-none d-md-table-cell"><?php echo (int) $row->mid; ?></td>
-                <td><?php echo $e($row->fromname); ?> <span class="small text-body-secondary">(<?php echo $e($row->fromusername); ?>)</span><?php echo $trashed($row->trashoutbox, _UDDEADM_SPAMCONTROL_TRASHED); ?></td>
+                <td>
+                    <?php if ((int) $row->fromid === 0) : ?>
+                        <span class="badge bg-secondary"><?php echo $e(Text::_('COM_UDDEIM_MCP_PUBLIC')); ?></span>
+                        <?php echo $e($row->publicname); ?>
+                        <?php if ((string) $row->publicemail !== '') : ?><span class="small text-body-secondary">(<?php echo $e($row->publicemail); ?>)</span><?php endif; ?>
+                    <?php elseif ($row->fromusername === null) : ?>
+                        <?php echo $e(_UDDEIM_DELETEDUSER); ?>
+                    <?php else : ?>
+                        <?php echo $e($row->fromname); ?> <span class="small text-body-secondary">(<?php echo $e($row->fromusername); ?>)</span>
+                    <?php endif; ?>
+                    <?php echo $trashed($row->trashoutbox, _UDDEADM_SPAMCONTROL_TRASHED); ?>
+                </td>
                 <td><?php echo $e($row->toname); ?> <span class="small text-body-secondary">(<?php echo $e($row->tousername); ?>)</span><?php echo $trashed($row->trashinbox, _UDDEADM_SPAMCONTROL_TRASHED); ?></td>
                 <td class="text-nowrap d-none d-md-table-cell"><?php echo $e($date($row->datum)); ?></td>
                 <td class="text-nowrap d-none d-md-table-cell"><?php echo $e($date($row->reported)); ?></td>

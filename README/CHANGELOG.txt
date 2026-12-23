@@ -104,32 +104,35 @@ Fixed - public frontend, moderation and autoresponder:
      clean-up and of the reminders by e-mail.
 49.) The numeric captcha no longer stops with an error.
 50.) Guests can use e-mail addresses with newer domain names.
+51.) Spam control and the e-mail about a reported message show the name
+     of a guest, and "User deleted" for a deleted account.
+52.) Messages can only be reported when "Report message link" is on.
 
 Fixed - attachments:
-51.) A file above the upload limit of PHP shows an error message and
+53.) A file above the upload limit of PHP shows an error message and
      keeps the text.
-52.) Upper case, spaces, commas and leading dots in the list of file
+54.) Upper case, spaces, commas and leading dots in the list of file
      types, and special characters in file names.
-53.) All recipients of a system message receive the attachment.
-54.) Files are removed when the message is not sent.
+55.) All recipients of a system message receive the attachment.
+56.) Files are removed when the message is not sent.
 
 Fixed - Community Builder:
-55.) Messages sent through Community Builder keep their line breaks and
+57.) Messages sent through Community Builder keep their line breaks and
      can be read with every setting for storing messages.
-56.) Only accepted connections count as connections, and "Show
+58.) Only accepted connections count as connections, and "Show
      connections only" works in contact lists.
-57.) Inbox tab: messages that wait for approval are left out, and an
+59.) Inbox tab: messages that wait for approval are left out, and an
      empty number of messages no longer causes an error.
 
 Fixed - modules, plugins, RSS and API:
-58.) Simple Notifier: links use the uddeIM menu item, and messages that
+60.) Simple Notifier: links use the uddeIM menu item, and messages that
      wait for approval are not counted.
-59.) Notifier module: names, number of lines and refreshing the counter.
-60.) Content Link plugin: accepts more characters in names and texts.
-61.) PHP warnings in the RSS feed. Existing feed links keep working.
-62.) API: sendNewMessageDelayed() works, and also holds the forwarded
+61.) Notifier module: names, number of lines and refreshing the counter.
+62.) Content Link plugin: accepts more characters in names and texts.
+63.) PHP warnings in the RSS feed. Existing feed links keep working.
+64.) API: sendNewMessageDelayed() works, and also holds the forwarded
      copy and the notification.
-63.) API: system messages to "admins" or "special" also reach the
+65.) API: system messages to "admins" or "special" also reach the
      additional groups from the settings.
 
 
