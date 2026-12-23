@@ -1,9 +1,179 @@
-Changelog of uddeIM 4.1
+Changelog of uddeIM
 
-=== THERE IS A COMPREHENSIVE FAQ AVAILABLE - PLEASE HAVE A LOOK ===
+Upgrade instructions: see "INSTALL AND UPGRADE.txt"
 
-changes and news for 5.x:
-=========================
+
+Next release (in development):
+==============================
+
+Please note before upgrading:
+ 1.) Direct upgrades are possible from uddeIM 5.3 and later. Update
+     older versions to 5.6.3 first.
+ 2.) The settings are stored in the database and are kept during
+     updates. config.class.php no longer contains settings.
+ 3.) Removed: the settings "CSRF protection" and "Show About link", the
+     frontend pages About and Version, the hook event onAbout, the
+     backup and restore buttons for the settings, the importers for old
+     message components, the iGoogle button, and the three settings for
+     character sets. uddeIM always uses UTF-8.
+ 4.) Actions that change data need a Joomla form token. Bookmarked or
+     mailed links to such actions lead to the inbox.
+ 5.) The badwords filter compares plain text. Regular expressions in
+     the list no longer work.
+ 6.) Update the modules and plugins together with the component.
+ 7.) Repair in Maintenance no longer deletes messages from the mailboxes
+     of other users, unless you select this.
+ 8.) Community Builder plugin: the options "Unescape '\n'" and "Double
+     escape" were removed, because they are no longer needed.
+
+New and improved:
+ 9.) Backend converted to Joomla's MVC structure, with a dashboard, a
+     Joomla settings form, and Joomla lists for user settings, reported
+     messages and moderated messages. The pages can be read in dark mode.
+10.) Most frontend pages and actions converted to Joomla's MVC structure.
+11.) Emoji can be stored in messages. Existing installations can update
+     the database in Maintenance. Optional emoji picker, off by default.
+12.) Dutch language support restored for Joomla 5 and 6.
+13.) English, Dutch, German and French texts corrected, and missing German
+     and French texts added.
+14.) Kunena avatars and profile links work with current Kunena versions.
+15.) Passwords for encrypted messages are masked while typing.
+16.) Users with the same real name can be addressed individually, as
+     "real name (username)".
+17.) API: sendNewMessage() can hold a message for approval with the new
+     optional parameter $delayed.
+18.) New installations start with safer settings: at most 10 recipients,
+     10 seconds between messages, blocking and "Report message" on, and
+     a list of common file types for attachments. Updates keep your
+     settings.
+19.) The settings page warns when nobody can send attachments, or when
+     all file types are allowed.
+20.) Administrator pages: a line in the colours of the logo, and a sharp
+     logo on the dashboard and "About uddeIM".
+21.) The internal captcha uses a font with an open licence.
+
+New and improved - administrator tools:
+22.) Page "Modules and plugins": shows which uddeIM modules and plugins
+     are installed and enabled.
+23.) Page "Check one user": numbers, settings and possible problems of a
+     user, without the content of messages.
+24.) Messages can be restored from the trash of a user, per day.
+25.) "Check and repair the database" lists each check with its result,
+     also finds problems in contact lists, forwarding and settings, and
+     lets you choose what to repair and for which users. The report opens
+     much faster on large sites.
+26.) Maintenance shows what a clean-up will delete before you start it.
+27.) Statistics: "Messages per user" can be searched and sorted.
+28.) New optional user plugin that removes the uddeIM data of a user when
+     the Joomla account is deleted.
+
+Fixed - messages and mailboxes:
+29.) Messages could be lost when a sent message was recalled.
+30.) Paging, sorting, filters and message counts in the mailboxes and
+     the postbox.
+31.) Restoring messages from the trash respects the folder limits.
+32.) Messages stay unread when a wrong password was entered.
+33.) Names with an apostrophe, quotation marks or a backslash are shown
+     and filled in completely in the recipient lists.
+34.) The recipients are kept when a message is refused, for example
+     because of an attachment.
+35.) An empty entry or a special character in the badwords list no
+     longer blocks normal messages.
+36.) Smiley codes are no longer replaced inside links and words.
+37.) System messages to online users are sent once per user.
+38.) The newdark template is readable on a light site template.
+39.) Text after a "<" and backslashes are kept in messages.
+40.) Pages fit on a phone in all uddeIM templates, and the tabs stay in
+     one row in Helix Ultimate.
+41.) Autoforward for administrators or special users only checks the
+     group of the recipient instead of the sender.
+42.) Reminders by e-mail about unread messages also reach users who never
+     opened uddeIM.
+
+Fixed - public frontend, moderation and autoresponder:
+43.) Moderated messages from the public frontend were forwarded and
+     announced by e-mail before they were approved.
+44.) Links and names in e-mails about public messages, and PHP warnings
+     when such messages were forwarded.
+45.) Automatic forwarding of public messages follows the same rules as
+     for registered users, and the copy keeps the name of the sender.
+46.) The public form uses its own settings for real names and hidden
+     users.
+47.) The autoresponder answers a moderated message after its approval.
+48.) Messages that wait for approval are left out of the automatic
+     clean-up and of the reminders by e-mail.
+49.) The numeric captcha no longer stops with an error.
+50.) Guests can use e-mail addresses with newer domain names.
+
+Fixed - attachments:
+51.) A file above the upload limit of PHP shows an error message and
+     keeps the text.
+52.) Upper case, spaces, commas and leading dots in the list of file
+     types, and special characters in file names.
+53.) All recipients of a system message receive the attachment.
+54.) Files are removed when the message is not sent.
+
+Fixed - Community Builder:
+55.) Messages sent through Community Builder keep their line breaks and
+     can be read with every setting for storing messages.
+56.) Only accepted connections count as connections, and "Show
+     connections only" works in contact lists.
+57.) Inbox tab: messages that wait for approval are left out, and an
+     empty number of messages no longer causes an error.
+
+Fixed - modules, plugins, RSS and API:
+58.) Simple Notifier: links use the uddeIM menu item, and messages that
+     wait for approval are not counted.
+59.) Notifier module: names, number of lines and refreshing the counter.
+60.) Content Link plugin: accepts more characters in names and texts.
+61.) PHP warnings in the RSS feed. Existing feed links keep working.
+62.) API: sendNewMessageDelayed() works, and also holds the forwarded
+     copy and the notification.
+63.) API: system messages to "admins" or "special" also reach the
+     additional groups from the settings.
+
+
+Changes in 5.6.3:
+=================
+ 1.) userlists.php made compatible with Joomla 6
+
+
+Changes in 5.6.2:
+=================
+ 1.) Fix for group blocking (admins are excluded)
+
+
+Changes in 5.6.1:
+=================
+ 1.) One small fix
+
+
+Changes in 5.6:
+===============
+ 1.) Some bug fixes and improvements
+
+
+Changes in 5.5:
+===============
+ 1.) Postbox: better control of read and unread messages
+ 2.) Read/unread and flagging without reloading the page
+ 3.) Bugfix: Autoresponder
+ 4.) Templates renamed to group the new templates
+ 5.) Notifier module uses Font Awesome icons, mailbox module lets you
+     choose between icons and Font Awesome
+
+
+Changes in 5.4:
+===============
+ 1.) Internal captcha updated, numeric captcha added
+ 2.) reCAPTCHA v1 removed
+ 3.) Backend styling updated (new admin.uddeim5.css)
+ 4.) Errors in the Community Builder plugins fixed
+ 5.) Minor styling in the frontend
+
+
+Changes in 5.0 to 5.3:
+======================
 
 1.) completly updated code to run on Joomla 5 (without compat) and php 8.2
 2.) new config.class v2.8 (added autocompleter and db save option)

@@ -1,25 +1,51 @@
 ==================================================================
-PLEASE READ THE FAQ FOR MORE INFORMATION!
+JOOMLA 5 AND 6: PLEASE READ "INSTALL AND UPGRADE.txt" FIRST
 ==================================================================
 
-Install com_uddeim (_j16, _j30) with the component installer and 
+Install the component with the Joomla extension installer and 
 create a link in the menu for registered users (set the access 
-level to "public users" when you plan to enable uddeIM's public 
+level to "Public" when you plan to enable uddeIM's public 
 frontend feature) to this component.
-Please read "README uddeIM x.x" for more information.
+
+Use the packages with the suffix "_j50" for Joomla 5 and 6:
+
+com_uddeim_j50                    the main component
+mod_uddeim_j50                    notifier module
+mod_uddeim_simple_notifier_j50    icon with optional message count
+mod_uddeim_mailbox_j50            mailbox module
+mod_uddeim_statistics_j50         statistics module
+plug_uddeim_contentlink_j50       link to the compose form in content
+plug_uddeim_hooks_j50             uddeIM hooks for developers
+plug_uddeim_user_j50              removes the uddeIM data of a user when
+                                  the Joomla account is deleted
+pkg_uddeim_search_j50             classic Joomla search component with
+                                  the uddeIM search plugin
+plug_uddeim_searchbot_j50         the uddeIM search plugin alone, for
+                                  sites that have the classic search
+cb2_plug_pms_uddeim_j50           Community Builder: messages
+cb2_plug_pms_uddeim_inbox_j50         "     inbox tab
+cb2_plug_pms_uddeim_blocking_j50      "     blocking tab
+cb2_plug_pms_uddeim_profilelink_j50   "     link on the profile page
+
+Install the "cb2_" packages with the plugin installer of Community
+Builder, all other packages with the Joomla extension installer.
+
+The descriptions below apply to the packages of all generations.
 
 
 NOTE:
 A package without "_" suffix can be used with Joomla 1.0 and 1.5 
 only! The suffix "_j16" indicates that this package can be used 
 with Joomla 1.6, 1.7 and 2.5. The suffix "_j30" indicates that 
-this package can be used with Joomla 3.0 and above.
-Community Builder ("cb_" and "cb2_") packages can be used with all 
-Joomla versions.
+this package can be used with Joomla 3.x, "_j40" with Joomla 4.x.
+Community Builder ("cb_" and "cb2_") packages without a suffix are for
+Joomla versions before Joomla 5.
 
 com_uddeim        the main component for Joomla 1.0, 1.5
 com_uddeim_j16    the main component for Joomla 1.6, 1.7, 2.5
-com_uddeim_j30    the main component for Joomla 3.0, 3.1, 3.2
+com_uddeim_j30    the main component for Joomla 3.x
+com_uddeim_j40    the main component for Joomla 4.x
+com_uddeim_j50    the main component for Joomla 5.x, 6.x
 
 
 com_uddeim                                            (COMPONENT)
