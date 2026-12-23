@@ -18,9 +18,12 @@ $translators = [
 <div class="row">
 	<div class="col-lg-7">
 		<div class="card mb-3">
-			<div class="card-body">
-				<h2 class="card-title">uddeIM</h2>
-				<p class="lead mb-0"><?php echo Text::_('COM_UDDEIM_ABOUT_DESCRIPTION'); ?></p>
+			<div class="card-body d-flex align-items-start gap-3">
+				<img src="<?php echo $this->escape($this->logoUrl); ?>" alt="" width="64" height="64" class="flex-shrink-0">
+				<div>
+					<h2 class="card-title">uddeIM</h2>
+					<p class="lead mb-0"><?php echo Text::_('COM_UDDEIM_ABOUT_DESCRIPTION'); ?></p>
+				</div>
 			</div>
 		</div>
 		<div class="card mb-3">

@@ -17,6 +17,9 @@ use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 /** Version information, credits and licence. */
 class HtmlView extends BaseHtmlView
 {
+    /** @var string address of the logo */
+    public $logoUrl;
+
     /** @var string uddeIM version from the installed manifest */
     public $version;
 
@@ -36,6 +39,7 @@ class HtmlView extends BaseHtmlView
     {
         require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/ConfigDefaults.php';
 
+        $this->logoUrl = Uri::root() . 'administrator/components/com_uddeim/uddeim-logo.svg';
         $this->version = $this->installedVersion() ?: Text::_('COM_UDDEIM_ABOUT_VERSION_UNKNOWN');
         $this->configversion = \UddeimConfigDefaults::CONFIG_VERSION;
         $this->administratorLanguage = Factory::getApplication()->getLanguage()->getTag();
