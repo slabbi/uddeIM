@@ -133,6 +133,14 @@ JS, [], [], ['form.validate']);
     <div class="alert alert-warning" role="status"><?php echo $e(Text::sprintf('COM_UDDEIM_CONFIG_EMAIL_STOPPED', Text::_('COM_UDDEIM_SETTING_EMAILTRAFFICENABLED_LABEL'), Text::_('COM_UDDEIM_SETTING_TAB_EMAIL'))); ?></div>
 <?php endif; ?>
 
+<?php if ($this->config->enableattachment && trim((string) $this->config->attachmentgroups) === '') : ?>
+    <div class="alert alert-warning" role="status"><?php echo $e(Text::sprintf('COM_UDDEIM_CONFIG_ATTACHMENT_NOGROUPS', Text::_('COM_UDDEIM_SETTING_ATTACHMENTGROUPS_LABEL'))); ?></div>
+<?php endif; ?>
+
+<?php if ($this->config->enableattachment && trim((string) $this->config->allowedextensions) === '') : ?>
+    <div class="alert alert-info" role="status"><?php echo $e(Text::sprintf('COM_UDDEIM_CONFIG_ATTACHMENT_ALLTYPES', Text::_('COM_UDDEIM_SETTING_ALLOWEDEXTENSIONS_LABEL'))); ?></div>
+<?php endif; ?>
+
 <?php if (!$this->validDatabase) : ?>
     <div class="alert alert-danger" role="alert"><?php echo _UDDEADM_UPDATEYOURDB; ?></div>
 <?php endif; ?>
