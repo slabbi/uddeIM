@@ -18,6 +18,7 @@ rd /s /q 	pkg_uddeim_search_j50
 
 rd /s /q 	plug_uddeim_contentlink_j50
 rd /s /q 	plug_uddeim_hooks_j50
+rd /s /q 	plug_uddeim_user_j50
 rd /s /q 	plug_uddeim_searchbot_j50
 cd ..
 

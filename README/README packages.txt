@@ -68,6 +68,13 @@ encoded messages. Please refer to the FAQ for more information
 about this Joomla plugin.
 
 
+plug_uddeim_user                                         (PLUGIN)
+------------------------------------------------------------------
+Removes the uddeIM settings, blocks, contact lists and mailbox of
+a user when the account is deleted in Joomla. Messages stay in the
+mailboxes of other users. Enable the plugin after installation.
+
+
 plug_uddeim_hooks                                        (PLUGIN)
 ------------------------------------------------------------------
 A system plugin which enables the uddeIM hook mechanism. Please 

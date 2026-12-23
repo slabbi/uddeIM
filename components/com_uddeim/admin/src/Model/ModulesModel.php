@@ -30,6 +30,7 @@ class ModulesModel extends BaseDatabaseModel
         'content/uddeim_contentlink' => 'uddeIM Content Link',
         'system/uddeim_hooks'        => 'uddeIM Hooks',
         'search/uddeim_searchbot'    => 'uddeIM Searchbot',
+        'user/uddeim'                => 'User - uddeIM',
     ];
 
     /** Community Builder plugins that belong to uddeIM. Community Builder keeps them in its own table. */

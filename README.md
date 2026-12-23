@@ -58,6 +58,7 @@ Optional extensions are available for the j50 package family. Check the contents
 | `mod_uddeim_statistics_j50.zip` | Aggregate messaging statistics |
 | `plug_uddeim_contentlink_j50.zip` | Links to compose a message to a user from content |
 | `plug_uddeim_hooks_j50.zip` | uddeIM hook integration |
+| `plug_uddeim_user_j50.zip` | Removes the uddeIM data of a user when the Joomla account is deleted |
 
 The mailbox and statistics modules perform additional database queries; consider their impact on busy sites.
 

@@ -18,6 +18,7 @@ xcopy /e "..\github\uddeIM-github\modules\mod_uddeim_statistics"			"%uddeIM%_j50
 xcopy /e "..\github\uddeIM-github\packages\pkg_uddeim_search"				"%uddeIM%_j50_unzip1st\pkg_uddeim_search_j50\"
 xcopy /e "..\github\uddeIM-github\plugins\plug_uddeim_contentlink"			"%uddeIM%_j50_unzip1st\plug_uddeim_contentlink_j50\"
 xcopy /e "..\github\uddeIM-github\plugins\plug_uddeim_hooks"				"%uddeIM%_j50_unzip1st\plug_uddeim_hooks_j50\"
+xcopy /e "..\github\uddeIM-github\plugins\plug_uddeim_user"				"%uddeIM%_j50_unzip1st\plug_uddeim_user_j50\"
 xcopy /e "..\github\uddeIM-github\plugins\plug_uddeim_searchbot"			"%uddeIM%_j50_unzip1st\plug_uddeim_searchbot_j50\"
 echo. >	"%uddeIM%_j50_unzip1st\%uddeIM%.txt"
 rem copy     "..\github\uddeIM-github\MANUALS\FAQ.pdf"					"%uddeIM%_j50_unzip1st\"							
