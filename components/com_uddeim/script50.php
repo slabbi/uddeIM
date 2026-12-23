@@ -230,6 +230,8 @@ class com_uddeimInstallerScript extends \stdClass
         if ($type === 'uninstall') return true;
         try {
             $this->storage()->validatePublished();
+            // Joomla reads the address of the Help button in the options from this parameter.
+            $this->setParams(['helpURL' => 'components/com_uddeim/help/{keyref}.html']);
             if ($type === 'update' && function_exists('opcache_reset')) opcache_reset();
             $message = match ($this->configMode) {
                 'migration' => 'COM_UDDEIM_CONFIG_INSTALL_MIGRATED',
