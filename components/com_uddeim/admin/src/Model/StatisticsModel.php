@@ -5,15 +5,96 @@ namespace Uddeim\Component\Uddeim\Administrator\Model;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\MVC\Model\BaseDatabaseModel;
+use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
+use Joomla\Database\QueryInterface;
+use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
 
 /**
  * Message and reminder statistics for the Maintenance page.
  * Read-only; the figures are the same as the former task=showstatistics page.
+ * The list of this model is the number of messages per user.
  */
-class StatisticsModel extends BaseDatabaseModel
+class StatisticsModel extends ListModel
 {
+    /** Mailboxes in the list, in this order; see UsercheckModel::mailboxConditions(). */
+    public const MAILBOXES = ['inbox', 'archive', 'receivedHeld', 'receivedTrash', 'outbox', 'sentTrash'];
+
+    /** Columns to sort on. */
+    private const SORT_FIELDS = ['u.id', 'u.username', ...self::MAILBOXES];
+
+    public function __construct($config = [], $factory = null)
+    {
+        if (empty($config['filter_fields'])) {
+            $config['filter_fields'] = ['search', ...self::SORT_FIELDS];
+        }
+
+        parent::__construct($config, $factory);
+    }
+
+    protected function populateState($ordering = 'u.username', $direction = 'ASC')
+    {
+        parent::populateState($ordering, $direction);
+    }
+
+    protected function getStoreId($id = '')
+    {
+        return parent::getStoreId($id . ':' . $this->getState('filter.search'));
+    }
+
+    /** Per existing user the number of messages in each mailbox, the same as on the page "Check one user". */
+    protected function getListQuery(): QueryInterface
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['u.id', 'u.username']))
+            ->from($db->quoteName('#__users', 'u'));
+        $where = UsercheckModel::mailboxConditions(LegacyBootstrap::load()['config']);
+
+        // Count per side first: one join on "recipient or sender" is far too slow with many users.
+        foreach (['received' => 'toid', 'sent' => 'fromid'] as $side => $column) {
+            $counts = $db->getQuery(true)
+                ->select($db->quoteName($column, 'userid'))
+                ->from($db->quoteName('#__uddeim'))
+                ->group($db->quoteName($column));
+
+            foreach ($where[$side] as $name => $condition) {
+                $counts->select('SUM(CASE WHEN ' . $condition . ' THEN 1 ELSE 0 END) AS ' . $db->quoteName($name));
+                $query->select('COALESCE(' . $db->quoteName($side . '.' . $name) . ', 0) AS ' . $db->quoteName($name));
+            }
+
+            $query->join('LEFT', '(' . $counts . ') AS ' . $db->quoteName($side), $db->quoteName($side . '.userid') . ' = ' . $db->quoteName('u.id'));
+        }
+
+        $search = trim((string) $this->getState('filter.search'));
+
+        if (stripos($search, 'id:') === 0) {
+            $userId = (int) substr($search, 3);
+            $query->where($db->quoteName('u.id') . ' = :userid')->bind(':userid', $userId, ParameterType::INTEGER);
+        } elseif ($search !== '') {
+            $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search) . '%';
+            $query->where('(' . $db->quoteName('u.username') . ' LIKE :search1 OR ' . $db->quoteName('u.name') . ' LIKE :search2)')
+                ->bind(':search1', $like)
+                ->bind(':search2', $like);
+        }
+
+        $ordering  = $this->getState('list.ordering', 'u.username');
+        $direction = strtoupper((string) $this->getState('list.direction', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+
+        if (!\in_array($ordering, self::SORT_FIELDS, true)) {
+            $ordering = 'u.username';
+        }
+
+        $query->order($db->quoteName($ordering) . ' ' . $direction);
+
+        // Many users have the same number: keep the pages apart.
+        if ($ordering !== 'u.id') {
+            $query->order($db->quoteName('u.id') . ' ASC');
+        }
+
+        return $query;
+    }
+
     /**
      * Message counts.
      *

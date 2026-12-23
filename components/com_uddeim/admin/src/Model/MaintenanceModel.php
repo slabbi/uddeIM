@@ -15,6 +15,12 @@ use Joomla\Database\ParameterType;
  */
 class MaintenanceModel extends BaseDatabaseModel
 {
+    /** What repair() can do, in this order. */
+    public const REPAIRS = ['others', 'users', 'mailbox', 'dates', 'files', 'lists', 'forwards', 'doubles'];
+
+    /** Users that the report shows per check. */
+    private const MAX_USERS = 200;
+
     /**
      * Ids (> 0) that uddeIM still references but that no longer exist as a
      * Joomla user, with the number of references per table.
@@ -53,43 +59,6 @@ class MaintenanceModel extends BaseDatabaseModel
         return array_values($orphans);
     }
 
-    /**
-     * Per existing user: messages in the inbox, trashed from the inbox,
-     * in the outbox and trashed from the outbox.
-     *
-     * @return object[] id, username, inbox, inboxTrashed, outbox, outboxTrashed
-     */
-    public function getUserCounts(): array
-    {
-        $db = $this->getDatabase();
-        // Count per side first: one join on "recipient or sender" is far too slow with many users.
-        $side = static fn (string $column, string $trash): string => '(' . $db->getQuery(true)
-            ->select([
-                $db->quoteName($column, 'userid'),
-                'SUM(CASE WHEN ' . $db->quoteName($trash) . ' = 0 THEN 1 ELSE 0 END) AS ' . $db->quoteName('kept'),
-                'SUM(CASE WHEN ' . $db->quoteName($trash) . ' = 1 THEN 1 ELSE 0 END) AS ' . $db->quoteName('trashed'),
-            ])
-            ->from($db->quoteName('#__uddeim'))
-            ->group($db->quoteName($column)) . ')';
-        $number = static fn (string $column, string $name): string => 'COALESCE(' . $db->quoteName($column) . ', 0) AS ' . $db->quoteName($name);
-
-        $query = $db->getQuery(true)
-            ->select([
-                $db->quoteName('u.id'),
-                $db->quoteName('u.username'),
-                $number('i.kept', 'inbox'),
-                $number('i.trashed', 'inboxTrashed'),
-                $number('o.kept', 'outbox'),
-                $number('o.trashed', 'outboxTrashed'),
-            ])
-            ->from($db->quoteName('#__users', 'u'))
-            ->join('LEFT', $side('toid', 'totrash') . ' AS ' . $db->quoteName('i'), $db->quoteName('i.userid') . ' = ' . $db->quoteName('u.id'))
-            ->join('LEFT', $side('fromid', 'totrashoutbox') . ' AS ' . $db->quoteName('o'), $db->quoteName('o.userid') . ' = ' . $db->quoteName('u.id'))
-            ->order($db->quoteName('u.id'));
-
-        return $db->setQuery($query)->loadObjectList();
-    }
-
     /** @return int[] [inbox, outbox] messages with a trash date but not in the trash */
     public function getWrongTrashDates(): array
     {
@@ -106,16 +75,23 @@ class MaintenanceModel extends BaseDatabaseModel
         return [$count('totrash', 'totrashdate'), $count('totrashoutbox', 'totrashdateoutbox')];
     }
 
-    /** Temporary attachment markers (uploads never sent). */
-    public function getTemporaryFiles(): int
+    /**
+     * Uploads that were never sent. The file of a system message waits for the
+     * confirmation of the sender, so a file counts after one day, as in the clean-up.
+     *
+     * @return string[] File ids
+     */
+    public function getTemporaryFiles(object $config): array
     {
         $db = $this->getDatabase();
+        $since = (int) uddetime($config->timezone) - 86400;
         $query = $db->getQuery(true)
-            ->select('COUNT(*)')
+            ->select('DISTINCT ' . $db->quoteName('fileid'))
             ->from($db->quoteName('#__uddeim_attachments'))
-            ->where($db->quoteName('mid') . ' = -1');
+            ->where([$db->quoteName('mid') . ' = -1', '(' . $db->quoteName('datum') . ' < :since OR ' . $db->quoteName('datum') . ' IS NULL)'])
+            ->bind(':since', $since, ParameterType::INTEGER);
 
-        return (int) $db->setQuery($query)->loadResult();
+        return $db->setQuery($query)->loadColumn();
     }
 
     /**
@@ -157,7 +133,7 @@ class MaintenanceModel extends BaseDatabaseModel
      * Contact lists that still contain a deleted user, or whose owner was
      * deleted. A list for all users stays in use without its owner.
      *
-     * @return object[] id, userid (owner)
+     * @return object[] id, userid (owner), userids, global
      */
     public function getOutdatedLists(): array
     {
@@ -177,7 +153,15 @@ class MaintenanceModel extends BaseDatabaseModel
             $needed[$list->id] = array_filter($ids, static fn (int $id): bool => $id > 0);
         }
 
-        $all = array_unique(array_merge([], ...array_values($needed)));
+        $known = $this->existingUsers(array_unique(array_merge([], ...array_values($needed))));
+
+        return array_values(array_filter($lists, static fn ($list): bool => (bool) array_diff_key(array_flip($needed[$list->id]), $known)));
+    }
+
+    /** @return array The ids that exist in Joomla, as keys */
+    private function existingUsers(array $all): array
+    {
+        $db = $this->getDatabase();
         $known = [];
 
         foreach (array_chunk($all, 1000) as $ids) {
@@ -185,7 +169,7 @@ class MaintenanceModel extends BaseDatabaseModel
             $known += array_flip($db->setQuery($query)->loadColumn());
         }
 
-        return array_values(array_filter($lists, static fn ($list): bool => (bool) array_diff_key(array_flip($needed[$list->id]), $known)));
+        return $known;
     }
 
     /** @return object[] userid: users who forward their messages to a user who was deleted */
@@ -213,113 +197,324 @@ class MaintenanceModel extends BaseDatabaseModel
             ->having('COUNT(*) > 1'))->loadObjectList();
     }
 
-    /**
-     * User names for the rows of a check, at most $limit; #id when the user was deleted.
-     *
-     * @param object[] $rows Rows with userid
-     */
-    private function getNames(array $rows, int $limit = 10): string
-    {
-        $ids = array_values(array_unique(array_map(static fn ($row): int => (int) $row->userid, $rows)));
-        $shown = \array_slice($ids, 0, $limit);
-
-        if (!$shown) {
-            return '';
-        }
-
-        $db = $this->getDatabase();
-        $query = $db->getQuery(true)->select($db->quoteName(['id', 'username']))->from($db->quoteName('#__users'))->whereIn($db->quoteName('id'), $shown);
-        $names = $db->setQuery($query)->loadAssocList('id', 'username');
-
-        return implode(', ', array_map(static fn (int $id): string => $names[$id] ?? '#' . $id, $shown)) . (\count($ids) > $limit ? ', ...' : '');
-    }
-
     /** Everything the check report shows. */
-    public function getReport(): array
+    public function getReport(object $config): array
     {
-        $orphans = $this->getOrphans();
-        [$datesIn, $datesOut] = $this->getWrongTrashDates();
-        $files = $this->getTemporaryFiles();
-
-        $lists = $this->getOutdatedLists();
-        $forwards = $this->getBrokenForwards();
-        $doubles = $this->getDoubleSettings();
+        $where = $this->orphanMessageConditions();
+        $found = $this->getFoundUsers();
+        $checks = [
+            'users'    => \count($found['users']),
+            'mailbox'  => $this->countMessages($where['mailbox']),
+            'dates'    => array_sum($this->getWrongTrashDates()),
+            'files'    => \count($this->getTemporaryFiles($config)),
+            'lists'    => array_sum($found['lists']),
+            'forwards' => \count($found['forwards']),
+            'doubles'  => \count($found['doubles']),
+        ];
 
         return [
-            // Number found per check.
-            'checks'   => [
-                'users'    => \count($orphans),
-                'dates'    => $datesIn + $datesOut,
-                'files'    => $files,
-                'lists'    => \count($lists),
-                'forwards' => \count($forwards),
-                'doubles'  => \count($doubles),
-            ],
-            // Users concerned, for the checks that repair() does not handle.
-            'names'    => [
-                'lists'    => $this->getNames($lists),
-                'forwards' => $this->getNames($forwards),
-                'doubles'  => $this->getNames($doubles),
-            ],
-            'reported' => $lists || $forwards || $doubles,
-            'users'    => $this->getUserCounts(),
-            'orphans'  => $orphans,
-            // Something that repair() handles.
-            'todo'     => $orphans || $datesIn || $datesOut || $files,
+            // Number found per check; each key is also a repair, see repair().
+            'checks' => $checks,
+            // Messages that other users still have. Not a problem, but they can be deleted.
+            'others' => $this->countMessages($where['others']),
+            // Users concerned, per check.
+            'found'  => array_map(fn (array $numbers): object => $this->describeUsers($numbers), $found),
+            'todo'   => (bool) array_filter($checks),
         ];
     }
 
     /**
-     * Repair: for users that no longer exist, remove their settings and
-     * blocks and move their messages to both trash cans so pruning deletes
-     * them; clear wrong trash dates; remove temporary attachments; then prune
-     * expired messages and attachments.
+     * The users concerned per check. Unsent attachments have no user.
      *
-     * @return int[] [users cleaned up, trash dates corrected, temporary files removed]
+     * @return int[][] Check => user id => number. User 0 is a visitor.
      */
-    public function repair(object $config): array
+    private function getFoundUsers(): array
     {
-        $db = $this->getDatabase();
-        $ids = array_map(static fn ($o) => $o->id, $this->getOrphans());
+        $where = $this->orphanMessageConditions();
+        $count = static fn (array $rows): array => array_count_values(array_map(static fn (object $row): int => (int) $row->userid, $rows));
+        $found = ['users' => []];
 
-        if ($ids) {
-            $in = implode(',', array_map('intval', $ids));
-            $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__uddeim_emn'))->whereIn($db->quoteName('userid'), $ids))->execute();
-            $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__uddeim_blocks'))
-                ->where('(' . $db->quoteName('blocker') . ' IN (' . $in . ') OR ' . $db->quoteName('blocked') . ' IN (' . $in . '))'))->execute();
-
-            // "-1" so that the next prune deletes the messages.
-            $deleteTime = uddetime((int) $config->timezone) - (int) round((float) $config->TrashLifespan * 86400) - 1;
-            $query = $db->getQuery(true)
-                ->update($db->quoteName('#__uddeim'))
-                ->set([
-                    $db->quoteName('totrashoutbox') . ' = 1',
-                    $db->quoteName('totrashdateoutbox') . ' = :time1',
-                    $db->quoteName('totrash') . ' = 1',
-                    $db->quoteName('totrashdate') . ' = :time2',
-                ])
-                ->where('(' . $db->quoteName('toid') . ' IN (' . $in . ') OR ' . $db->quoteName('fromid') . ' IN (' . $in . '))')
-                ->bind(':time1', $deleteTime, ParameterType::INTEGER)
-                ->bind(':time2', $deleteTime, ParameterType::INTEGER);
-            $db->setQuery($query)->execute();
+        foreach ($this->getOrphans() as $orphan) {
+            if ($orphan->settings || $orphan->blocker || $orphan->blocked) {
+                $found['users'][$orphan->id] = $orphan->settings + $orphan->blocker + $orphan->blocked;
+            }
         }
 
-        [$datesIn, $datesOut] = $this->getWrongTrashDates();
-        foreach ([['totrash', 'totrashdate'], ['totrashoutbox', 'totrashdateoutbox']] as [$flag, $date]) {
+        // A copy that a deleted user sent to themselves counts once, as received.
+        $found['mailbox'] = $this->countPerUser(
+            $where['toGone'] . ' AND (totrash = 0 OR (fromid = toid AND totrashoutbox = 0) OR ' . $where['dead'] . ')',
+            $where['fromGone'] . ' AND fromid <> toid AND (totrashoutbox = 0 OR ' . $where['dead'] . ')'
+        );
+        $found['others']   = $this->countPerUser($where['othersSent'], $where['othersReceived']);
+        $found['dates']    = $this->countPerUser('totrash = 0 AND totrashdate IS NOT NULL', 'totrashoutbox = 0 AND totrashdateoutbox IS NOT NULL');
+        $found['lists']    = $count($this->getOutdatedLists());
+        $found['forwards'] = $count($this->getBrokenForwards());
+        $found['doubles']  = $count($this->getDoubleSettings());
+
+        return $found;
+    }
+
+    /** @return int[] User id => number of messages, for a condition on the recipient and one on the sender */
+    private function countPerUser(string $received, string $sent): array
+    {
+        $db = $this->getDatabase();
+        $numbers = [];
+
+        foreach (['toid' => $received, 'fromid' => $sent] as $column => $where) {
+            $query = $db->getQuery(true)
+                ->select([$db->quoteName($column, 'id'), 'COUNT(*) AS ' . $db->quoteName('n')])
+                ->from($db->quoteName('#__uddeim'))
+                ->where($where)
+                ->group($db->quoteName($column));
+
+            foreach ($db->setQuery($query)->loadObjectList() as $row) {
+                $numbers[(int) $row->id] = ($numbers[(int) $row->id] ?? 0) + (int) $row->n;
+            }
+        }
+
+        return $numbers;
+    }
+
+    /**
+     * The first users of a check, with their names.
+     *
+     * @return object total, users (id, username or null for a deleted user, number)
+     */
+    private function describeUsers(array $numbers): object
+    {
+        ksort($numbers);
+        $shown = \array_slice($numbers, 0, self::MAX_USERS, true);
+        $names = [];
+
+        if ($shown) {
+            $db = $this->getDatabase();
+            $query = $db->getQuery(true)->select($db->quoteName(['id', 'username']))->from($db->quoteName('#__users'))->whereIn($db->quoteName('id'), array_keys($shown));
+            $names = $db->setQuery($query)->loadAssocList('id', 'username');
+        }
+
+        $users = [];
+
+        foreach ($shown as $id => $number) {
+            $users[] = (object) ['id' => $id, 'username' => $names[$id] ?? null, 'number' => $number];
+        }
+
+        return (object) ['total' => \count($numbers), 'users' => $users];
+    }
+
+    /**
+     * Messages from and to deleted users. One record holds the message for the
+     * sender and the recipient, each with its own trash flag. User 0 is a
+     * visitor, who has no mailbox.
+     *
+     * @param int[]|null $only Only for these deleted users, null for all
+     *
+     * @return string[] toGone, fromGone: the recipient or the sender was deleted;
+     *                  dead: only deleted users and visitors, and nobody has it in a mailbox any more;
+     *                  mailbox: still in the mailbox of a deleted user, or dead;
+     *                  others: in the outbox (othersSent) or the inbox or archive (othersReceived) of an existing user
+     */
+    private function orphanMessageConditions(?array $only = null): array
+    {
+        $db = $this->getDatabase();
+        $users = '(' . $db->getQuery(true)->select($db->quoteName('id'))->from($db->quoteName('#__users')) . ')';
+        $toGone = '(toid > 0 AND toid NOT IN ' . $users . ')';
+        $fromGone = '(fromid > 0 AND fromid NOT IN ' . $users . ')';
+        $dead = '((toid > 0 OR fromid > 0) AND (toid = 0 OR (totrash = 1 AND ' . $toGone . ')) AND (fromid = 0 OR (totrashoutbox = 1 AND ' . $fromGone . ')))';
+
+        if ($only !== null) {
+            $toGone = '(' . $toGone . $this->limitTo('toid', $only) . ')';
+            $fromGone = '(' . $fromGone . $this->limitTo('fromid', $only) . ')';
+        }
+
+        $sent = '(' . $toGone . ' AND fromid IN ' . $users . ' AND totrashoutbox = 0)';
+        $received = '(' . $fromGone . ' AND toid IN ' . $users . ' AND totrash = 0)';
+
+        return [
+            'toGone'         => $toGone,
+            'fromGone'       => $fromGone,
+            'dead'           => $dead,
+            'mailbox'        => '((' . $toGone . ' AND (totrash = 0 OR ' . $dead . ')) OR (' . $fromGone . ' AND (totrashoutbox = 0 OR ' . $dead . ')))',
+            'othersSent'     => $sent,
+            'othersReceived' => $received,
+            'others'         => '(' . $sent . ' OR ' . $received . ')',
+        ];
+    }
+
+    /** SQL that limits a query to the chosen users, '' for all users. */
+    private function limitTo(string $column, ?array $only): string
+    {
+        return $only === null ? '' : ' AND ' . $column . ' IN (' . implode(',', array_map('intval', $only) ?: [-1]) . ')';
+    }
+
+    private function countMessages(string $where): int
+    {
+        $db = $this->getDatabase();
+
+        return (int) $db->setQuery($db->getQuery(true)->select('COUNT(*)')->from($db->quoteName('#__uddeim'))->where($where))->loadResult();
+    }
+
+    /**
+     * Do the chosen repairs. The normal clean-up of expired messages and
+     * attachments is not part of it.
+     *
+     * @param string[] $chosen Names from REPAIRS
+     * @param int[][]  $only   Name => user ids, for a repair that is limited to some of the users found
+     *
+     * @return int[] Name => number repaired, counted as in the report
+     */
+    public function repair(object $config, array $chosen, array $only = []): array
+    {
+        $done = [];
+
+        foreach (array_intersect(self::REPAIRS, $chosen) as $name) {
+            $users = $only[$name] ?? null;
+            $done[$name] = match ($name) {
+                'others'   => $this->deleteMessages($this->orphanMessageConditions($users)['others']),
+                'users'    => $this->repairUsers($users),
+                'mailbox'  => $this->repairMailboxes($users),
+                'dates'    => $this->repairDates($users),
+                'files'    => $this->repairFiles($config),
+                'lists'    => $this->repairLists($users),
+                'forwards' => $this->repairForwards($users),
+                'doubles'  => $this->repairDoubles($users),
+            };
+        }
+
+        return $done;
+    }
+
+    /** Leave out the rows of users who were not chosen. */
+    private function chosenRows(array $rows, ?array $only): array
+    {
+        return $only === null ? $rows : array_values(array_filter($rows, static fn (object $row): bool => \in_array((int) $row->userid, $only, true)));
+    }
+
+    private function deleteMessages(string $where): int
+    {
+        $db = $this->getDatabase();
+        $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__uddeim'))->where($where))->execute();
+
+        return (int) $db->getAffectedRows();
+    }
+
+    /** Remove the settings and blocks of deleted users. */
+    private function repairUsers(?array $only): int
+    {
+        $db = $this->getDatabase();
+        $ids = array_map(static fn (object $o): int => $o->id, array_filter($this->getOrphans(), static fn (object $o): bool => $o->settings || $o->blocker || $o->blocked));
+        $ids = $only === null ? $ids : array_values(array_intersect($ids, $only));
+
+        foreach (array_chunk($ids, 1000) as $some) {
+            foreach ([['#__uddeim_emn', 'userid'], ['#__uddeim_blocks', 'blocker'], ['#__uddeim_blocks', 'blocked']] as [$table, $column]) {
+                $db->setQuery($db->getQuery(true)->delete($db->quoteName($table))->whereIn($db->quoteName($column), $some))->execute();
+            }
+        }
+
+        return \count($ids);
+    }
+
+    /**
+     * Empty the mailboxes of deleted users. Messages that nobody has any more are
+     * deleted. For the others only the side of the deleted user goes to the trash,
+     * with an old date, so that the clean-up deletes the message once the other
+     * user has it in the trash too.
+     */
+    private function repairMailboxes(?array $only): int
+    {
+        $db = $this->getDatabase();
+        $where = $this->orphanMessageConditions($only);
+        $number = $this->countMessages($where['mailbox']);
+
+        foreach ([['toGone', 'totrash', 'totrashdate'], ['fromGone', 'totrashoutbox', 'totrashdateoutbox']] as [$gone, $flag, $date]) {
+            $db->setQuery($db->getQuery(true)
+                ->update($db->quoteName('#__uddeim'))
+                ->set([$db->quoteName($flag) . ' = 1', $db->quoteName($date) . ' = 1'])
+                ->where([$where[$gone], $db->quoteName($flag) . ' = 0']))->execute();
+        }
+
+        $this->deleteMessages('(' . $where['toGone'] . ' OR ' . $where['fromGone'] . ') AND ' . $where['dead']);
+
+        return $number;
+    }
+
+    private function repairDates(?array $only): int
+    {
+        $db = $this->getDatabase();
+        $number = 0;
+
+        foreach ([['toid', 'totrash', 'totrashdate'], ['fromid', 'totrashoutbox', 'totrashdateoutbox']] as [$user, $flag, $date]) {
             $db->setQuery($db->getQuery(true)
                 ->update($db->quoteName('#__uddeim'))
                 ->set($db->quoteName($date) . ' = NULL')
-                ->where([$db->quoteName($flag) . ' = 0', $db->quoteName($date) . ' IS NOT NULL']))->execute();
+                ->where($db->quoteName($flag) . ' = 0 AND ' . $db->quoteName($date) . ' IS NOT NULL' . $this->limitTo($user, $only)))->execute();
+            $number += (int) $db->getAffectedRows();
         }
 
-        $files = $this->getTemporaryFiles();
-        if ($files) {
-            uddeIMpreSaveAttachmentsRemove($config);
+        return $number;
+    }
+
+    private function repairFiles(object $config): int
+    {
+        $files = $this->getTemporaryFiles($config);
+        uddeIMpreSaveAttachmentsRemove($config, $files);
+
+        return \count($files);
+    }
+
+    /** Take deleted users out of contact lists and delete the lists of deleted users, except lists for all users. */
+    private function repairLists(?array $only): int
+    {
+        $db = $this->getDatabase();
+        $lists = $this->chosenRows($this->getOutdatedLists(), $only);
+
+        foreach ($lists as $list) {
+            if (!(int) $list->global && !$this->existingUsers([(int) $list->userid])) {
+                $id = (int) $list->id;
+                $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__uddeim_userlists'))->where($db->quoteName('id') . ' = :id')->bind(':id', $id, ParameterType::INTEGER))->execute();
+
+                continue;
+            }
+
+            $members = array_filter(array_map('intval', explode(',', $list->userids)), static fn (int $id): bool => $id > 0);
+            $known = $this->existingUsers($members);
+            $row = (object) ['id' => $list->id, 'userids' => implode(',', array_filter($members, static fn (int $id): bool => isset($known[$id])))];
+            $db->updateObject('#__uddeim_userlists', $row, 'id');
         }
 
-        uddeIMdoPrune($config);
-        uddeIMdoFilePrune($config);
+        return \count($lists);
+    }
 
-        return [\count($ids), $datesIn + $datesOut, $files];
+    /** Switch off forwarding to a deleted user. */
+    private function repairForwards(?array $only): int
+    {
+        $db = $this->getDatabase();
+        $ids = array_map(static fn (object $row): int => (int) $row->userid, $this->chosenRows($this->getBrokenForwards(), $only));
+
+        foreach (array_chunk($ids, 1000) as $some) {
+            $db->setQuery($db->getQuery(true)
+                ->update($db->quoteName('#__uddeim_emn'))
+                ->set([$db->quoteName('autoforward') . ' = 0', $db->quoteName('autoforwardid') . ' = 0'])
+                ->whereIn($db->quoteName('userid'), $some))->execute();
+        }
+
+        return \count($ids);
+    }
+
+    /** Keep the oldest row of settings of a user, the one that uddeIM reads. */
+    private function repairDoubles(?array $only): int
+    {
+        $db = $this->getDatabase();
+        $rows = $this->chosenRows($this->getDoubleSettings(), $only);
+
+        foreach ($rows as $row) {
+            $userId = (int) $row->userid;
+            $keep = (int) $db->setQuery($db->getQuery(true)->select('MIN(' . $db->quoteName('id') . ')')->from($db->quoteName('#__uddeim_emn'))
+                ->where($db->quoteName('userid') . ' = :userid')->bind(':userid', $userId, ParameterType::INTEGER))->loadResult();
+            $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__uddeim_emn'))
+                ->where([$db->quoteName('userid') . ' = :userid', $db->quoteName('id') . ' <> :id'])
+                ->bind(':userid', $userId, ParameterType::INTEGER)->bind(':id', $keep, ParameterType::INTEGER))->execute();
+        }
+
+        return \count($rows);
     }
 }

@@ -111,7 +111,7 @@ $e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, '
             <tr>
                 <td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, (int) $row->uid, false, 'uddeid'); ?></td>
                 <td class="d-none d-md-table-cell"><?php echo (int) $row->uid; ?></td>
-                <th scope="row"><?php echo $e($row->name); ?><div class="small fw-normal text-body-secondary"><?php echo $e($row->username); ?></div></th>
+                <th scope="row"><a href="<?php echo Route::_(ReturnUrl::from('index.php?option=com_uddeim&view=usercheck&userid=' . (int) $row->uid, ReturnUrl::keep('index.php?option=com_uddeim&view=usersettings'))); ?>" title="<?php echo $e(Text::_('COM_UDDEIM_USERCHECK_TITLE')); ?>"><?php echo $e($row->name); ?></a><div class="small fw-normal text-body-secondary"><?php echo $e($row->username); ?></div></th>
                 <td><?php echo $hasSettings ? $statusMenu($i, $row->status, (string) $row->name) : '(' . $statusText($config->notifydefault) . ')'; ?></td>
                 <td class="text-center"><?php echo $hasSettings ? $toggle($i, 'popup', $tick($row->popup)) : $tick($config->popupdefault, true); ?></td>
                 <td class="text-center"><?php echo $hasSettings ? $toggle($i, 'public', $tick($row->public)) : $tick($config->pubfrontenddefault, true); ?></td>

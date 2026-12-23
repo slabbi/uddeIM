@@ -56,6 +56,11 @@ $blocks = [
         'buttons' => [$link(ReturnUrl::keep('index.php?option=com_uddeim&view=maintenance&layout=check'), 'COM_UDDEIM_MAINTENANCE_CHECK')],
     ],
     [
+        'title'   => 'COM_UDDEIM_USERCHECK_TITLE',
+        'text'    => $this->escape(Text::_('COM_UDDEIM_USERCHECK_EXP')),
+        'buttons' => [$link(ReturnUrl::from('index.php?option=com_uddeim&view=usercheck', ReturnUrl::keep('index.php?option=com_uddeim&view=maintenance')), 'COM_UDDEIM_USERCHECK_TITLE')],
+    ],
+    [
         'title'   => 'COM_UDDEIM_MAINTENANCE_PRUNE_HEAD',
         'text'    => Text::sprintf('COM_UDDEIM_MAINTENANCE_PRUNE_EXP', Text::_('COM_UDDEIM_SETTING_TAB_DELETION')),
         'buttons' => [$this->confirmButton(

@@ -9,6 +9,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
+use Uddeim\Component\Uddeim\Administrator\Model\MaintenanceModel;
 
 /**
  * Actions of the Maintenance page. POST only, with a token, for users with
@@ -18,12 +19,37 @@ class MaintenanceController extends BaseController
 {
     private const PAGE_URL = 'index.php?option=com_uddeim&view=maintenance';
 
-    /** Clean up after deleted users, fix trash dates and prune (was task=maintenance&act=trash). */
+    /** Do the repairs chosen in the check report (was task=maintenance&act=trash, which did everything). */
     public function repair(): void
     {
         $config = $this->allowed();
-        [$users, $dates, $files] = $this->getModel('Maintenance', 'Administrator', ['ignore_request' => true])->repair($config);
-        $this->setMessage(Text::sprintf('COM_UDDEIM_MAINTENANCE_REPAIR_DONE', $users, $dates, $files));
+        $this->setRedirect(ReturnUrl::keep(self::PAGE_URL . '&layout=check'));
+        $chosen = array_intersect(MaintenanceModel::REPAIRS, (array) $this->input->post->get('repair', [], 'array'));
+
+        if (!$chosen) {
+            $this->setMessage(Text::_('COM_UDDEIM_REPAIR_NOTHING_SELECTED'), 'warning');
+
+            return;
+        }
+
+        // "1,2,3" when only some of the users of a check were selected, '' for all.
+        $only = array_map(
+            static fn ($ids): array => array_map('intval', explode(',', (string) $ids)),
+            array_filter((array) $this->input->post->get('only', [], 'array'), static fn ($ids): bool => \is_string($ids) && $ids !== '')
+        );
+        $done = $this->getModel('Maintenance', 'Administrator', ['ignore_request' => true])->repair($config, $chosen, $only);
+        $lines = [];
+
+        foreach ($done as $name => $number) {
+            $lines[] = Text::_('COM_UDDEIM_CHECK_' . strtoupper($name)) . ': ' . $number;
+        }
+
+        $this->setMessage(Text::sprintf('COM_UDDEIM_REPAIR_DONE', implode('; ', $lines)));
+
+        // The messages are gone, their attachments are left for that clean-up.
+        if (($done['mailbox'] ?? 0) + ($done['others'] ?? 0)) {
+            $this->app->enqueueMessage(Text::sprintf('COM_UDDEIM_REPAIR_ATTACHMENTS', Text::_('COM_UDDEIM_MAINTENANCE_FILEPRUNE_HEAD')), 'notice');
+        }
     }
 
     /** Delete expired messages (was task=maintenanceprune). */
