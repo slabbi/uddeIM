@@ -12,7 +12,7 @@ use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /**
  * Actions of the Maintenance page. POST only, with a token, for users with
- * core.admin; each one returns to the Maintenance page with a message.
+ * core.admin; each one returns to the Maintenance page, or its check report, with a message.
  */
 class MaintenanceController extends BaseController
 {
@@ -52,6 +52,7 @@ class MaintenanceController extends BaseController
         }
 
         $this->allowed();
+        $this->setRedirect(ReturnUrl::keep(self::PAGE_URL . '&layout=check'));
 
         if ($this->input->post->getString('confirm_unicode', '') !== '1') {
             $this->app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');

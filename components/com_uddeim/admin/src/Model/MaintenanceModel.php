@@ -62,23 +62,29 @@ class MaintenanceModel extends BaseDatabaseModel
     public function getUserCounts(): array
     {
         $db = $this->getDatabase();
-        $sum = static fn (string $column, string $trash, int $value): string =>
-            'SUM(CASE WHEN ' . $db->quoteName('m.' . $column) . ' = ' . $db->quoteName('u.id')
-            . ' AND ' . $db->quoteName('m.' . $trash) . ' = ' . $value . ' THEN 1 ELSE 0 END)';
+        // Count per side first: one join on "recipient or sender" is far too slow with many users.
+        $side = static fn (string $column, string $trash): string => '(' . $db->getQuery(true)
+            ->select([
+                $db->quoteName($column, 'userid'),
+                'SUM(CASE WHEN ' . $db->quoteName($trash) . ' = 0 THEN 1 ELSE 0 END) AS ' . $db->quoteName('kept'),
+                'SUM(CASE WHEN ' . $db->quoteName($trash) . ' = 1 THEN 1 ELSE 0 END) AS ' . $db->quoteName('trashed'),
+            ])
+            ->from($db->quoteName('#__uddeim'))
+            ->group($db->quoteName($column)) . ')';
+        $number = static fn (string $column, string $name): string => 'COALESCE(' . $db->quoteName($column) . ', 0) AS ' . $db->quoteName($name);
 
         $query = $db->getQuery(true)
             ->select([
                 $db->quoteName('u.id'),
                 $db->quoteName('u.username'),
-                $sum('toid', 'totrash', 0) . ' AS ' . $db->quoteName('inbox'),
-                $sum('toid', 'totrash', 1) . ' AS ' . $db->quoteName('inboxTrashed'),
-                $sum('fromid', 'totrashoutbox', 0) . ' AS ' . $db->quoteName('outbox'),
-                $sum('fromid', 'totrashoutbox', 1) . ' AS ' . $db->quoteName('outboxTrashed'),
+                $number('i.kept', 'inbox'),
+                $number('i.trashed', 'inboxTrashed'),
+                $number('o.kept', 'outbox'),
+                $number('o.trashed', 'outboxTrashed'),
             ])
             ->from($db->quoteName('#__users', 'u'))
-            ->join('LEFT', $db->quoteName('#__uddeim', 'm'),
-                $db->quoteName('m.toid') . ' = ' . $db->quoteName('u.id') . ' OR ' . $db->quoteName('m.fromid') . ' = ' . $db->quoteName('u.id'))
-            ->group([$db->quoteName('u.id'), $db->quoteName('u.username')])
+            ->join('LEFT', $side('toid', 'totrash') . ' AS ' . $db->quoteName('i'), $db->quoteName('i.userid') . ' = ' . $db->quoteName('u.id'))
+            ->join('LEFT', $side('fromid', 'totrashoutbox') . ' AS ' . $db->quoteName('o'), $db->quoteName('o.userid') . ' = ' . $db->quoteName('u.id'))
             ->order($db->quoteName('u.id'));
 
         return $db->setQuery($query)->loadObjectList();
@@ -147,6 +153,87 @@ class MaintenanceModel extends BaseDatabaseModel
         ];
     }
 
+    /**
+     * Contact lists that still contain a deleted user, or whose owner was
+     * deleted. A list for all users stays in use without its owner.
+     *
+     * @return object[] id, userid (owner)
+     */
+    public function getOutdatedLists(): array
+    {
+        $db = $this->getDatabase();
+        $lists = $db->setQuery($db->getQuery(true)
+            ->select($db->quoteName(['id', 'userid', 'userids', 'global']))
+            ->from($db->quoteName('#__uddeim_userlists')))->loadObjectList();
+        $needed = [];
+
+        foreach ($lists as $list) {
+            $ids = array_map('intval', explode(',', $list->userids));
+
+            if (!(int) $list->global) {
+                $ids[] = (int) $list->userid;
+            }
+
+            $needed[$list->id] = array_filter($ids, static fn (int $id): bool => $id > 0);
+        }
+
+        $all = array_unique(array_merge([], ...array_values($needed)));
+        $known = [];
+
+        foreach (array_chunk($all, 1000) as $ids) {
+            $query = $db->getQuery(true)->select($db->quoteName('id'))->from($db->quoteName('#__users'))->whereIn($db->quoteName('id'), $ids);
+            $known += array_flip($db->setQuery($query)->loadColumn());
+        }
+
+        return array_values(array_filter($lists, static fn ($list): bool => (bool) array_diff_key(array_flip($needed[$list->id]), $known)));
+    }
+
+    /** @return object[] userid: users who forward their messages to a user who was deleted */
+    public function getBrokenForwards(): array
+    {
+        $db = $this->getDatabase();
+
+        return $db->setQuery($db->getQuery(true)
+            ->select('DISTINCT ' . $db->quoteName('e.userid'))
+            ->from($db->quoteName('#__uddeim_emn', 'e'))
+            ->join('INNER', $db->quoteName('#__users', 'o'), $db->quoteName('o.id') . ' = ' . $db->quoteName('e.userid'))
+            ->join('LEFT', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = ' . $db->quoteName('e.autoforwardid'))
+            ->where([$db->quoteName('e.autoforward') . ' = 1', $db->quoteName('e.autoforwardid') . ' > 0', $db->quoteName('u.id') . ' IS NULL']))->loadObjectList();
+    }
+
+    /** @return object[] userid: users with more than one row of uddeIM settings */
+    public function getDoubleSettings(): array
+    {
+        $db = $this->getDatabase();
+
+        return $db->setQuery($db->getQuery(true)
+            ->select($db->quoteName('userid'))
+            ->from($db->quoteName('#__uddeim_emn'))
+            ->group($db->quoteName('userid'))
+            ->having('COUNT(*) > 1'))->loadObjectList();
+    }
+
+    /**
+     * User names for the rows of a check, at most $limit; #id when the user was deleted.
+     *
+     * @param object[] $rows Rows with userid
+     */
+    private function getNames(array $rows, int $limit = 10): string
+    {
+        $ids = array_values(array_unique(array_map(static fn ($row): int => (int) $row->userid, $rows)));
+        $shown = \array_slice($ids, 0, $limit);
+
+        if (!$shown) {
+            return '';
+        }
+
+        $db = $this->getDatabase();
+        $query = $db->getQuery(true)->select($db->quoteName(['id', 'username']))->from($db->quoteName('#__users'))->whereIn($db->quoteName('id'), $shown);
+        $names = $db->setQuery($query)->loadAssocList('id', 'username');
+
+        return implode(', ', array_map(static fn (int $id): string => $names[$id] ?? '#' . $id, $shown)) . (\count($ids) > $limit ? ', ...' : '');
+    }
+
     /** Everything the check report shows. */
     public function getReport(): array
     {
@@ -154,12 +241,30 @@ class MaintenanceModel extends BaseDatabaseModel
         [$datesIn, $datesOut] = $this->getWrongTrashDates();
         $files = $this->getTemporaryFiles();
 
+        $lists = $this->getOutdatedLists();
+        $forwards = $this->getBrokenForwards();
+        $doubles = $this->getDoubleSettings();
+
         return [
+            // Number found per check.
+            'checks'   => [
+                'users'    => \count($orphans),
+                'dates'    => $datesIn + $datesOut,
+                'files'    => $files,
+                'lists'    => \count($lists),
+                'forwards' => \count($forwards),
+                'doubles'  => \count($doubles),
+            ],
+            // Users concerned, for the checks that repair() does not handle.
+            'names'    => [
+                'lists'    => $this->getNames($lists),
+                'forwards' => $this->getNames($forwards),
+                'doubles'  => $this->getNames($doubles),
+            ],
+            'reported' => $lists || $forwards || $doubles,
             'users'    => $this->getUserCounts(),
             'orphans'  => $orphans,
-            'datesIn'  => $datesIn,
-            'datesOut' => $datesOut,
-            'files'    => $files,
+            // Something that repair() handles.
             'todo'     => $orphans || $datesIn || $datesOut || $files,
         ];
     }
