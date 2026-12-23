@@ -37,14 +37,20 @@ function uddeIMshowUploadButtons($config) {
 	echo "</div>";
 }
 
+// Returns the allowed extensions in lower case. Accepts ";", "," and spaces
+// as separator, and entries such as ".jpg" and "*.jpg".
+function uddeIMallowedExtensions($config) {
+	$list = preg_split('/[\s;,]+/', strtolower($config->allowedextensions));
+	return array_values(array_filter(array_map(static fn($ext) => ltrim($ext, '*.'), $list), 'strlen'));
+}
+
 // Returns true when a file with this extension must not be uploaded.
 // The comparison ignores upper and lower case.
 function uddeIMisExtensionBlocked($ext, $config) {
 	$ext = strtolower($ext);
-	if ($config->allowedextensions) {
+	if (trim($config->allowedextensions) !== '') {
 		// when we have a whitelist, assume everything is blocked except these
-		$allowed = array_map('trim', explode(';', strtolower($config->allowedextensions)));
-		return !in_array($ext, $allowed, true);
+		return !in_array($ext, uddeIMallowedExtensions($config), true);
 	}
 	$blocked = "php;php3;php4;php5;php6;php7;php8;phps;pht;phar;phtml;cgi;pl;shtml";
 	return in_array($ext, explode(';', $blocked), true);
