@@ -12,13 +12,14 @@ use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Spamcontrol\HtmlView $this */
 HTMLHelper::_('behavior.multiselect');
+HTMLHelper::_('bootstrap.dropdown');
 
 $e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 // "Trashed" is shown under the name, only when it applies.
 $trashed = static fn ($value, string $label): string => $value ? '<br><span class="badge bg-secondary">' . $e($label) . '</span>' : '';
-// A button for one row: asks for confirmation, selects the row's checkbox and submits the task.
-$rowAction = static function (int $i, string $task, string $confirm, string $label, string $class) use ($e): string {
-    return '<button type="button" class="btn btn-sm ' . $class . '" onclick="if (confirm(' . $e(json_encode($confirm)) . ')) { Joomla.listItemTask(\'cb' . $i . '\',\'spamcontrol.' . $task . '\'); } return false;">' . $e($label) . '</button>';
+// An entry of the Actions menu of one row: asks for confirmation, selects the row's checkbox and submits the task.
+$rowAction = static function (int $i, string $task, string $confirm, string $label, string $class = '') use ($e): string {
+    return '<li><button type="button" class="dropdown-item ' . $class . '" onclick="if (confirm(' . $e(json_encode($confirm)) . ')) { Joomla.listItemTask(\'cb' . $i . '\',\'spamcontrol.' . $task . '\'); } return false;">' . $e($label) . '</button></li>';
 };
 // The report keeps a copy of the message as HTML made when it was reported; show it as plain text.
 $text = static function ($stored) use ($e): string {
@@ -59,6 +60,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
         <tbody>
         <?php foreach ($this->items as $i => $row) :
             $messageExists = !($row->trashoutbox === null && $row->trashinbox === null);
+            $recipients    = $this->copies[(int) $row->mid]['recipients'] ?? 0;
             ?>
             <tr>
                 <td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, (int) $row->id); ?></td>
@@ -86,14 +88,25 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
                     </details>
                 </td>
                 <td>
-                    <div class="d-flex flex-column gap-1">
-                    <?php echo $rowAction($i, 'removeReport', _UDDEADM_SPAMCONTROL_NOTEREMOVE, _UDDEADM_SPAMCONTROL_REMOVE, 'btn-secondary'); ?>
-                    <?php if ($messageExists) : ?>
-                        <?php echo $rowAction($i, 'deleteMessage', _UDDEADM_SPAMCONTROL_NOTEDEL, _UDDEADM_SPAMCONTROL_DELETE, 'btn-danger'); ?>
-                    <?php else : ?>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed","modifiers":[{"name":"flip","options":{"padding":70}},{"name":"offset","options":{"offset":[0,2]}}]}' aria-expanded="false">
+                            <?php echo Text::_('JTOOLBAR_CHANGE_STATUS'); ?><span class="visually-hidden">: ID <?php echo (int) $row->id; ?></span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <?php echo $rowAction($i, 'removeReport', _UDDEADM_SPAMCONTROL_NOTEREMOVE, _UDDEIM_TOOLBAR_REMOVEREPORT); ?>
+                            <?php if ($messageExists) : ?>
+                                <?php echo $rowAction($i, 'deleteMessage', _UDDEADM_SPAMCONTROL_NOTEDEL, $recipients > 1 ? Text::_('COM_UDDEIM_SPAMCONTROL_THIS_COPY') : _UDDEIM_TOOLBAR_REMOVESPAM, 'text-danger'); ?>
+                                <?php if ($recipients > 1) : ?>
+                                    <?php echo $rowAction($i, 'deleteForEveryone', Text::sprintf('COM_UDDEIM_SPAMCONTROL_EVERYONE_CONFIRM', $recipients), Text::sprintf('COM_UDDEIM_SPAMCONTROL_EVERYONE', $recipients), 'text-danger'); ?>
+                                <?php elseif ((int) $row->cryptmode === 4) : ?>
+                                    <li><span class="dropdown-item-text small text-wrap text-body-secondary"><?php echo $e(Text::_('COM_UDDEIM_SPAMCONTROL_PASSWORD')); ?></span></li>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                        </ul>
+                    </div>
+                    <?php if (!$messageExists) : ?>
                         <span class="small text-body-secondary"><?php echo $e(Text::_('COM_UDDEIM_SPAMCONTROL_MESSAGE_GONE')); ?></span>
                     <?php endif; ?>
-                    </div>
                 </td>
             </tr>
         <?php endforeach; ?>
