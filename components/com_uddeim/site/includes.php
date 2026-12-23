@@ -852,7 +852,7 @@ function uddeIMisRecipientBlockedReg($myself, $toid, $config) {
 	if ($blocked && $config->unblockCBconnections) {	// unblock CB connections?
 		if (uddeIMcheckCB()) {							// do we have CB installed?
 			// Am I on the recipients user list?
-			$sql = "SELECT count(m.memberid) FROM `#__comprofiler_members` AS m, `#__users` AS u WHERE m.memberid=u.id AND u.block=0 AND m.referenceid=".(int)$toid." AND m.memberid=".(int)$myself;
+			$sql = "SELECT count(m.memberid) FROM `#__comprofiler_members` AS m, `#__users` AS u WHERE m.memberid=u.id AND u.block=0 AND m.accepted=1 AND m.pending=0 AND m.referenceid=".(int)$toid." AND m.memberid=".(int)$myself;
 			$database->setQuery($sql);
 			$friends=(int)$database->loadResult();	// this person might be on the connections list
 			if (!$friends) { 					// not on CB, maybe on CBE?

@@ -303,10 +303,7 @@ function uddeIMsaveLists($myself, $item_id, $listid, $listname, $listdesc, $list
 		}
  	}
 
-	if (!uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config) &&
-		(($config->restrictcon==1 && uddeIMisReggedOnly($my_gid)) ||
-		($config->restrictcon==2 && uddeIMisAllNotAdmin($my_gid)) ||
-		($config->restrictcon==3)) ) {
+	if (uddeIMisListRestricted($my_gid, $config)) {
 
 		$temp = "";
 		if (!empty($ar_ids2)) {
@@ -314,17 +311,7 @@ function uddeIMsaveLists($myself, $item_id, $listid, $listname, $listdesc, $list
 			$temp = "u.id IN (" . implode(',', $ar_ids2) . ") AND ";
 		}
 			
-		$somanyfriends = 0;
-		$users = [];
-		
-		if (uddeIMcheckCB()) { $users = uddeIMselectCBbuddies($myself, $config, $temp); $somanyfriends = count($users); }
-		if (!$somanyfriends) {
-			if (uddeIMcheckCBE()) { $users = uddeIMselectCBEbuddies($myself, $config, $temp); $somanyfriends = count($users); }
-			if (uddeIMcheckCBE2()) { $users = uddeIMselectCBE2buddies($myself, $config, $temp); $somanyfriends = count($users); }
-		}
-		if (!$somanyfriends) {
-			if (uddeIMcheckJS()) { $users = uddeIMselectJSbuddies($myself, $config, $temp); $somanyfriends = count($users); }
-		}
+		$users = uddeIMselectConnections($myself, $config, $temp);
 
 		if ($config->restrictrem) {
 			foreach ($ar_ids2 as $key => $value) {
@@ -352,6 +339,27 @@ function uddeIMsaveLists($myself, $item_id, $listid, $listname, $listdesc, $list
 	}
 }
 
+// Returns true when this user may only choose connections for a contact list (restrictcon).
+function uddeIMisListRestricted($my_gid, $config) {
+	return ($config->restrictcon==1 && uddeIMisReggedOnly($my_gid)) ||
+		($config->restrictcon==2 && uddeIMisAllNotAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) ||
+		($config->restrictcon==3);
+}
+
+// Connections of the user in the first installed extension that has any.
+function uddeIMselectConnections($myself, $config, $extrafilter="") {
+	$users = [];
+	if (uddeIMcheckCB())
+		$users = uddeIMselectCBbuddies($myself, $config, $extrafilter);
+	if (!$users && uddeIMcheckCBE())
+		$users = uddeIMselectCBEbuddies($myself, $config, $extrafilter);
+	if (!$users && uddeIMcheckCBE2())
+		$users = uddeIMselectCBE2buddies($myself, $config, $extrafilter);
+	if (!$users && uddeIMcheckJS())
+		$users = uddeIMselectJSbuddies($myself, $config, $extrafilter);
+	return $users;
+}
+
 // THE LEFT BOX: Available Users (The Pool)
 function uddeIMselectComboSelectionlist($myself, $my_gid, $lids, $config) {
 
@@ -365,35 +373,26 @@ function uddeIMselectComboSelectionlist($myself, $my_gid, $lids, $config) {
         ondblclick="userlistdblclick( this, \'listsform\', \'selectionlist\', \'userlist\', '.$config->maxonlists.' )"
         size="10">';
 
-    // FIX: Left box shows users NOT in the list (the available pool)
-    if (!empty($lids)) {
-        $query = "
-            SELECT id, name, username
-            FROM #__users
-            WHERE block = 0
-            AND id NOT IN (" . $lids . ")
-            ORDER BY " . ($config->realnames ? "name" : "username");
+    // Left box: users who are not in the list yet, or only the connections (restrictcon)
+    if (uddeIMisListRestricted($my_gid, $config)) {
+        $users = uddeIMselectConnections($myself, $config, !empty($lids) ? "u.id NOT IN (" . $lids . ") AND " : "");
     } else {
         $query = "
-            SELECT id, name, username
+            SELECT id, " . ($config->realnames ? "name" : "username") . " AS displayname
             FROM #__users
-            WHERE block = 0
-            ORDER BY " . ($config->realnames ? "name" : "username");
+            WHERE block = 0" . (!empty($lids) ? "
+            AND id NOT IN (" . $lids . ")" : "") . "
+            ORDER BY displayname";
+
+        $database->setQuery($query);
+        $users = $database->loadObjectList();
     }
-
-    $database->setQuery($query);
-
-    $users = $database->loadObjectList();
 
     if ($users) {
         foreach ($users as $user) {
 
-            $display = $config->realnames
-                ? $user->name
-                : $user->username;
-
             $ret .= '<option value="' . (int)$user->id . '">'
-                 . htmlspecialchars($display)
+                 . htmlspecialchars($user->displayname)
                  . '</option>';
         }
     }

@@ -1272,7 +1272,7 @@ function uddeIMselectCBbuddies($myself, $config, $extrafilter="") {
 	$value = Array();
 	$database = uddeIMgetDatabase();
 	$sql = "SELECT m.referenceid,m.memberid,".uddeIMrecipientNameSQL("u", $config)." as displayname, u.id FROM `#__comprofiler_members` AS m, `#__users` AS u "
-		 . " WHERE ".$extrafilter."u.block=0 AND m.memberid=u.id AND m.referenceid=".(int)$myself." ORDER BY u.".($config->realnames ? "name" : "username");
+		 . " WHERE ".$extrafilter."u.block=0 AND m.memberid=u.id AND m.accepted=1 AND m.pending=0 AND m.referenceid=".(int)$myself." ORDER BY u.".($config->realnames ? "name" : "username");
 	$database->setQuery($sql);
 	$value = $database->loadObjectList();
 	if (!$value)
