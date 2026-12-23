@@ -46,7 +46,7 @@ $reminderTable = function (array $rows, string $caption) use ($label, $date): vo
                             <td><?php echo $this->escape($row->name); ?></td>
                             <td><?php echo (int) $row->mid; ?></td>
                             <td><?php echo $this->escape($date((int) $row->datum)); ?></td>
-                            <td><?php echo $this->escape($date((int) $row->remindersent) . ' / ' . $date((int) $row->remindersent + $this->interval)); ?></td>
+                            <td><?php echo $this->escape(($row->remindersent ? $date((int) $row->remindersent) : '-') . ' / ' . $date((int) ($row->remindersent ?: $row->datum) + $this->interval)); ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

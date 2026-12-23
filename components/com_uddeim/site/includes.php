@@ -1621,12 +1621,15 @@ function uddeIMreminderDispatch($item_id, $config) {
 		$sql = "SELECT a.* FROM `#__uddeim` AS a, `#__users` AS b WHERE a.toid=b.id AND a.toread=0 AND a.totrash=0 AND a.datum<".$sincewhen." AND a.datum>".$config->forgetmenotstart;
 
 		$next = (int)$config->longwaitingdays*86400;
+		// a user who never opened uddeIM may have no record in #__uddeim_emn yet, so no reminder was sent
 		$sql = "SELECT min(a.id) AS mid, a.toid, b.name, a.cryptmode "
-			 . "FROM `#__uddeim` AS a, `#__users` AS b, `#__uddeim_emn` AS c "
-			 . "WHERE a.toid=b.id AND a.toid=c.userid AND "
+			 . "FROM `#__uddeim` AS a "
+			 . "INNER JOIN `#__users` AS b ON a.toid=b.id "
+			 . "LEFT JOIN `#__uddeim_emn` AS c ON a.toid=c.userid "
+			 . "WHERE "
 			 . "a.toread=0 AND a.totrash=0 AND a.`delayed`=0 AND b.block=0 AND "
 			 . "a.datum<".$sincewhen." AND a.datum>".$config->forgetmenotstart." AND "
-			 . "c.remindersent+".$next."<".$rightnow." "
+			 . "COALESCE(c.remindersent,0)+".$next."<".$rightnow." "
 			 . "GROUP BY a.toid";
 		$database->setQuery($sql);
 		$castaways=$database->loadObjectList();
@@ -2949,7 +2952,7 @@ function performChecks($result,$timeLockSeconds): bool {
             return false;
 
         //check hiddenfield
-            $hiddenId = $this->session->get('hiddenId', false, 'eccl');
+            $hiddenId = $session->get('hiddenId', false, 'eccl');
             $hiddenFieldValue = Factory::getApplication()->getInput()->get($hiddenId, '', 'RAW');
 
             if (!empty($hiddenFieldValue))

@@ -93,11 +93,11 @@ class StatisticsModel extends BaseDatabaseModel
                 $db->quoteName('a.toid'),
                 'MIN(' . $db->quoteName('b.name') . ') AS ' . $db->quoteName('name'),
                 'MIN(' . $db->quoteName('a.datum') . ') AS ' . $db->quoteName('datum'),
-                'MIN(' . $db->quoteName('c.remindersent') . ') AS ' . $db->quoteName('remindersent'),
+                'COALESCE(MIN(' . $db->quoteName('c.remindersent') . '), 0) AS ' . $db->quoteName('remindersent'),
             ])
             ->from($db->quoteName('#__uddeim', 'a'))
             ->join('INNER', $db->quoteName('#__users', 'b'), $db->quoteName('b.id') . ' = ' . $db->quoteName('a.toid'))
-            ->join('INNER', $db->quoteName('#__uddeim_emn', 'c'), $db->quoteName('c.userid') . ' = ' . $db->quoteName('a.toid'))
+            ->join('LEFT', $db->quoteName('#__uddeim_emn', 'c'), $db->quoteName('c.userid') . ' = ' . $db->quoteName('a.toid'))
             ->where([
                 $db->quoteName('a.toread') . ' = 0',
                 $db->quoteName('a.totrash') . ' = 0',
@@ -105,7 +105,7 @@ class StatisticsModel extends BaseDatabaseModel
                 $db->quoteName('b.block') . ' = 0',
                 $db->quoteName('a.datum') . ' < :since',
                 $db->quoteName('a.datum') . ' > :start',
-                $db->quoteName('c.remindersent') . ' < :due',
+                'COALESCE(' . $db->quoteName('c.remindersent') . ', 0) < :due',
             ])
             ->bind(':since', $since, ParameterType::INTEGER)
             ->bind(':start', $start, ParameterType::INTEGER)
