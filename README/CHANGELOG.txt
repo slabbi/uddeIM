@@ -135,6 +135,10 @@ Fixed - modules, plugins, RSS and API:
 65.) API: system messages to "admins" or "special" also reach the
      additional groups from the settings.
 
+Fixed - administrator:
+66.) The options of uddeIM (permissions) have a title, and the Help
+     button opens a help page of uddeIM.
+
 
 Changes in 5.6.3:
 =================

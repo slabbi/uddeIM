@@ -83,6 +83,7 @@
 			<folder>sql</folder>
 			<folder>language</folder>
 			<folder>language.utf8</folder>
+			<folder>help</folder>
 			<filename>access.xml</filename>
 			<filename>admin.bootstrap.php</filename>
 			<filename>admin.includes.php</filename>
