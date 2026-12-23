@@ -151,7 +151,9 @@ class getInboxTab extends cbTabHandler {
 			$return .= "\t\t<div class=\"tab_Description\">".$this->_unHtmlspecialchars($this->_getLangDefinition($tab->description))."</div>\n";
 
 		$params = $this->params;
-        $entriesNumber	= $params->get('entriesNumber', '10');
+        $entriesNumber	= (int) $params->get('entriesNumber', '10');
+		if ($entriesNumber < 1)		// empty or not a number
+			$entriesNumber = 10;
 		$pagingEnabled	= $params->get('pagingEnabled', 0);
 
 		$pagingParams = $this->_getPaging(array(),array("entries_"));
