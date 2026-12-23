@@ -1,0 +1,170 @@
+uddeIM for Joomla 5 and 6 - installation and upgrade
+====================================================
+
+This file describes the version in this package. uddeIM 5.6.3 and older
+behave differently where noted. The FAQ and "README uddeIM 4.1.txt" were
+written for Joomla 1.0 to 3 and their installation, upgrade, backup and
+restore instructions no longer apply.
+
+
+REQUIREMENTS
+------------
+- Joomla 5 or 6
+- the PHP version required by your Joomla version, at least PHP 8.1
+- MySQL or MariaDB, as required by your Joomla version
+
+
+NEW INSTALLATION
+----------------
+1. If the name of the download contains "unzip1st", extract it first.
+   Joomla cannot install that archive itself.
+2. In the Joomla administrator open System > Install > Extensions and
+   install com_uddeim_j50.zip.
+3. Open Components > uddeIM and review the settings.
+   E-mail notifications are stopped after a new installation, so that you
+   can test first. Turn off the e-mail stop when you are ready.
+4. Create a menu item for uddeIM. Set its access level to Registered,
+   unless you want to use the public frontend.
+5. Install the modules and plugins you need (see "README packages.txt").
+
+The former premium plugins (public frontend, RSS, attachments, postbox,
+Report Center and Message Center) are part of the component. Do not
+install or copy them separately.
+
+
+FILE ATTACHMENTS
+----------------
+Attachments are off by default. If you turn them on:
+- select the groups that may send files in "Allowed groups". Without a
+  group nobody can send attachments.
+- check "Extensions allowed". A new installation starts with a list of
+  common image and document types. After an upgrade your own list is kept.
+  If it is empty, users can send all types of files except scripts, so
+  fill in a list, for example: jpg;png;pdf.
+- the files are stored in /images/uddeimfiles. The file ".htaccess" in
+  that folder blocks direct access on Apache. Other web servers, such as
+  nginx, ignore it: block the folder in the server configuration.
+- the limits of PHP for uploads also apply, besides "Max. file size".
+
+
+UPGRADE
+-------
+1. Back up the website files and the database, and check that you can
+   restore them. Try the upgrade on a copy of the site first.
+2. Keep a copy of your own templates and of changed uddeIM files.
+3. Install the new com_uddeim_j50.zip over the existing version.
+   Do not uninstall uddeIM first.
+4. Update the uddeIM modules and plugins you use as well, with the ZIP
+   files from the same download. They are not updated with the component.
+5. Check the settings, read an old message and send a new one. If a page
+   does not work as expected, refresh it without the browser cache first.
+
+Installed version     Upgrade
+-----------------     -----------------------------------------------
+5.3 to 5.6.3          Directly. Messages and settings are kept.
+4.0 to 5.2            Install 5.6.3 first, then this version. See below.
+Older than 4.0        Not tested.
+
+Tested were 5.3, 5.3.1, 5.4, 5.5, 5.6, 5.6.1, 5.6.2 and 5.6.3 directly,
+and 4.0, 5.0 RC2 and 5.2 by way of 5.6.3.
+
+
+Upgrade from 4.0 to 5.2
+-----------------------
+The installer refuses these versions, because it cannot read their
+configuration file. Nothing is changed in that case.
+
+uddeIM 5.6.3 needs Joomla 5 or 6. If the site still runs Joomla 3 or 4,
+update Joomla first. That Joomla update was not tested with uddeIM
+installed, so try it on a copy of the site.
+
+1. Write down your settings. The message key ("Key used for obfuscating")
+   is the most important one: old messages stored with your own key
+   cannot be read without it.
+2. Install uddeIM 5.6.3. Messages are kept, but 5.6.3 resets all settings
+   to their defaults. The old settings are saved in
+   /administrator/components/com_uddeim/config.class_bak.php
+3. Enter your settings again in 5.6.3, starting with the message key.
+   Do this before users send new messages.
+4. Turn on "always save Configuration to db" and save. This replaces an
+   older copy of the settings in the database, which could otherwise stop
+   the next step.
+5. Install this version. It takes over the settings of 5.6.3.
+
+
+Updating Joomla 5 to Joomla 6
+-----------------------------
+Upgrade uddeIM to this version first, then update Joomla. The update from
+Joomla 5.4.12 to 6.2.2 was tested with uddeIM installed; messages and
+settings were kept. It was not tested together with Kunena or Community
+Builder.
+
+
+What changes with this version
+------------------------------
+- The settings are stored in the database. An update no longer resets
+  them. Editing or restoring config.class.php has no effect any more.
+- The settings from before the upgrade are kept in the database table
+  #__uddeim_config_backups. The backup and restore buttons are gone; use
+  a normal backup of the database.
+- The settings for CSRF protection and for the link to the About page no
+  longer exist. Forms are always protected with the Joomla form token.
+- The iGoogle button and the settings "Used charset", "Used mail charset"
+  and "Language file character set" were removed. uddeIM always uses UTF-8.
+- New installations start with stricter settings: at most 10 recipients
+  per message, 10 seconds between two messages, and the blocking system
+  and the "Report message" link turned on. An upgrade keeps your settings.
+- "Repair" in Maintenance leaves messages in the mailboxes of other users,
+  unless you select that they are deleted as well.
+- A new optional plugin, plug_uddeim_user_j50.zip, removes the uddeIM data
+  of a user when the Joomla account is deleted. It works only after you
+  install and enable it. If you use Community Builder, keep the option
+  "Auto Delete" of its private message plugin off: it also deletes
+  messages in the mailboxes of other users.
+- If autoforward is limited to administrators or special users, uddeIM now
+  checks the group of the recipient instead of the sender.
+- Users who never opened uddeIM can now receive a reminder by e-mail about
+  unread messages, if you use these reminders.
+- The frontend pages "About" and "Version" were removed.
+- The badwords filter compares plain text. If you used regular
+  expressions in the list, replace them with words.
+- The autoresponder answers a message that needs approval after the
+  approval. A message that is already waiting during the upgrade was
+  answered before and gets a second answer when you approve it. To avoid
+  that, handle waiting messages before the upgrade.
+- If several users have the same real name, uddeIM asks for the name with
+  the username, for example: Jane Doe (jane2). Language files that are
+  not part of this package need the new text _UDDEIM_AMBIGUOUSNAME.
+- The importers for old message components were removed. If you still
+  need one, import with uddeIM 5.6.3 before you upgrade.
+- Do not go back to an older version by installing it over this one: it
+  does not read the settings of this version. Restore your backup.
+
+
+Emoji
+-----
+Older installations may use a character set that cannot store emoji. If
+uddeIM reports this after the upgrade, make a backup of the database, open
+Components > uddeIM > Maintenance and check the database. Then choose
+"Update database for emoji" below the report. Existing messages are kept.
+New installations do not need this.
+
+
+If the installer stops
+----------------------
+"uddeIM configuration installation stopped" means that the installer could
+not read the existing settings or tables safely. No settings have been
+reset and the old version keeps working. Check the table above. If your
+version should work, report it with your uddeIM, Joomla and PHP versions:
+https://github.com/slabbi/uddeIM/issues
+
+
+UNINSTALL AND REINSTALL
+-----------------------
+Uninstalling removes the component but keeps the tables with messages and
+settings. A later installation uses them again.
+
+If you uninstalled 5.6.3 or older, its configuration file is gone. The new
+version then uses the copy of the settings in the database, which may be
+older than your last settings. Without a copy it uses the defaults. If you
+had your own message key, enter it again to read old messages.

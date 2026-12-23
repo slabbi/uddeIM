@@ -1,3 +1,6 @@
+NOTE: This file is kept for uddeIM 4.1 on Joomla 1.5 to 3. For Joomla 5 and 6
+read "INSTALL AND UPGRADE.txt".
+
 ====================================================================================================
 HOW TO INSTALL / UPDATE - read below for update instructions
 ====================================================================================================

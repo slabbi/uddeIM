@@ -38,13 +38,29 @@ The `j50` name identifies the package family, not a Joomla 5-only restriction. C
 5. Create a menu item for uddeIM, normally with access restricted to registered users.
 6. Test sending and receiving messages using two ordinary registered accounts.
 
+The former premium plugins (public frontend, RSS, attachments, postbox, report centre and message control centre) are part of the component since uddeIM 5.2. Do not copy the files from the historical `legacy/premium` folder over a current installation: they are older versions of files in the component.
+
 Install and configure optional extensions separately as needed. Public frontend messaging is a separate configuration choice; do not enable public access unintentionally.
 
 ## Updates
 
 Back up your website and database before updating. Review the release notes and test the update on a staging site where possible. Update the existing component rather than uninstalling it as a routine upgrade step.
 
-The component declares a Joomla update site. Check the release-specific installation instructions before applying an update, and verify your configuration, message history and enabled integrations afterwards.
+The component declares a Joomla update site. The archive offered for 5.6.3 is marked unzip-first and cannot be installed by Joomla itself, so download and install updates manually. Verify your configuration, message history and enabled integrations afterwards.
+
+**Updating to uddeIM 5.6.x resets the settings to their defaults.** The previous settings are saved as `administrator/components/com_uddeim/config.class_bak.php`. Note your settings before updating, in particular your own message key: messages stored with it cannot be read without it.
+
+The next release stores the settings in the database and keeps them during updates:
+
+| Installed version | Upgrade to the next release |
+| --- | --- |
+| 5.3 to 5.6.3 | Directly; messages and settings are kept |
+| 4.0 to 5.2 | Install 5.6.3 first, enter your settings again, then upgrade |
+| Older than 4.0 | Not tested |
+
+To move a site from Joomla 5 to Joomla 6, upgrade uddeIM to that release first and update Joomla afterwards.
+
+See [Installation and upgrade](https://github.com/slabbi/uddeIM/blob/main/README/INSTALL%20AND%20UPGRADE.txt) for the steps and for what changes, and the [changelog](https://github.com/slabbi/uddeIM/blob/main/README/CHANGELOG.txt).
 
 ## Optional Joomla extensions
 
@@ -58,6 +74,8 @@ Optional extensions are available for the j50 package family. Check the contents
 | `mod_uddeim_statistics_j50.zip` | Aggregate messaging statistics |
 | `plug_uddeim_contentlink_j50.zip` | Links to compose a message to a user from content |
 | `plug_uddeim_hooks_j50.zip` | uddeIM hook integration |
+| `pkg_uddeim_search_j50.zip` | Search in a user's own messages; installs the classic Joomla search component with the uddeIM search plugin |
+| `plug_uddeim_searchbot_j50.zip` | The uddeIM search plugin alone, for sites that already have the classic search component |
 | `plug_uddeim_user_j50.zip` | Removes the uddeIM data of a user when the Joomla account is deleted |
 
 The mailbox and statistics modules perform additional database queries; consider their impact on busy sites.
@@ -81,12 +99,14 @@ uddeIM supports message interface templates. The core component includes a templ
 
 ## Documentation and support
 
+- [Installation and upgrade](https://github.com/slabbi/uddeIM/blob/main/README/INSTALL%20AND%20UPGRADE.txt)
+- [Changelog](https://github.com/slabbi/uddeIM/blob/main/README/CHANGELOG.txt)
 - [README and historical installation guides](https://github.com/slabbi/uddeIM/tree/main/README)
 - [Historical FAQ (PDF)](https://github.com/slabbi/uddeIM/blob/main/README/FAQ.pdf)
 - [Release downloads and notes](https://github.com/slabbi/uddeIM/releases)
 - [Issues and bug reports](https://github.com/slabbi/uddeIM/issues)
 
-The historical documents contain information for earlier Joomla versions. Use the instructions relevant to your installed version.
+The FAQ was last updated in 2017 and describes Joomla 1.0 to 3. Do not follow its instructions for installing, upgrading, backing up settings or importing messages on Joomla 5 or 6.
 
 When reporting a problem, include your Joomla, PHP and uddeIM versions, the affected extension and steps to reproduce it. Remove personal data, message contents, passwords and other secrets from screenshots and logs.
 
