@@ -138,6 +138,25 @@ Fixed - modules, plugins, RSS and API:
 Fixed - administrator:
 66.) The options of uddeIM (permissions) have a title, and the Help
      button opens a help page of uddeIM.
+67.) Spam control: administrators can delete a reported message for
+     all recipients, from one Actions menu.
+68.) "Trash messages" in the user settings keeps unread messages unread
+     and leaves messages that wait for approval in place.
+
+Fixed - user settings:
+69.) "Moderate new users" is applied correctly to new members, and
+     administrators no longer become moderated by it.
+70.) E-mail notification "except replies" recognises replies without
+     quoted text and replies that waited for approval. Messages that are
+     forwarded by hand are announced.
+71.) The autoresponder sends the default text when its text is empty,
+     and no longer answers for a locked user.
+72.) Autoforward skips users who block the sender, and no longer sends a
+     second copy to users who forward to themselves.
+73.) Notifier module: the popup follows "Popup notification" in the
+     settings, and is not shown to locked users. Sites that use the
+     popup need this setting switched on.
+74.) PHP warnings when all recipients block the sender.
 
 
 Changes in 5.6.3:

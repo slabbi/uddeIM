@@ -207,12 +207,12 @@ class McpModel extends ListModel
         }
     }
 
-    /** E-mail notification for a delivered message; unchanged from uddeIMdeleteOneMessage(). */
+    /** E-mail notification for a delivered message, for the same users as when it is sent directly. */
     private function notify(int $id, $config): void
     {
         $db    = $this->getDatabase();
         $query = $db->getQuery(true)
-            ->select($db->quoteName(['toid', 'fromid', 'message', 'cryptmode', 'crypthash', 'publicname']))
+            ->select($db->quoteName(['toid', 'fromid', 'replyid', 'message', 'cryptmode', 'crypthash', 'publicname']))
             ->from($db->quoteName('#__uddeim'))
             ->where($db->quoteName('id') . ' = :id')
             ->bind(':id', $id, ParameterType::INTEGER);
@@ -244,7 +244,8 @@ class McpModel extends ListModel
         $online = uddeIMisOnline($toid);
         $status = uddeIMgetEMNstatus($toid);
 
-        if ($status == 1 || ($status == 2 && !$online) || $status == 10 || ($status == 20 && !$online)) {
+        // 10 and 20: not for replies.
+        if ($status == 1 || ($status == 2 && !$online) || (!$row->replyid && ($status == 10 || ($status == 20 && !$online)))) {
             uddeIMdispatchEMN($id, uddeIMgetItemid($config), $row->cryptmode, $fromid, $toid, $email, 0, $config, (string) $row->publicname);
         }
     }

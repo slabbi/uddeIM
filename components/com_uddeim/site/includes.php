@@ -692,12 +692,12 @@ function uddeIMsendmail($fromname, $frommail, $toname, $tomail, $subject, $messa
 	return $ret.' - (1 =sent, 0 =error)&emsp;to:&emsp;'.$tomail.'<br><b>subject:</b>&emsp;'.$subject.'<br>full text:&emsp;'.$message.'<br><b>Header:</b>&emsp;'.$header;  //debug line;
 }
 
-/** Autoresponder is available for this user (admin setting) and switched on by the user. */
+/** Autoresponder is available for this user (admin setting) and switched on by the user, who is not locked. */
 function uddeIMisAutoresponderOn($userid, $config) {
 	$gid = uddeIMgetGID((int)$userid);
 	if ($config->autoresponder==1 ||
 	   ($config->autoresponder==2 && (uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $config))))
-		return uddeIMgetEMNautoresponder($userid)==1;
+		return uddeIMgetEMNautoresponder($userid)==1 && !uddeIMgetEMNlocked($userid);
 	return false;
 }
 
@@ -710,7 +710,7 @@ function uddeIMautorespond($savetoid, $savefromid, $savedatum, $config) {
 
 	// NOTE: An autoresponder message is created and the outbox message is marked deleted.
 	// This is not a bug since in my opinion it does not make sense to store autoresponder messages AND the received message.
-	$autorespondertext = uddeIMgetEMNautorespondertext($savetoid);
+	$autorespondertext = uddeIMgetEMNautorespondertext($savetoid) ?: _UDDEIM_AUTORESPONDER_DEFAULT;
 	$savemessage2=uddeIMprepareMessage($autorespondertext, $config);
 	// $sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $savemessage ."', ".$savedatum.", 1,".$savedatum.")";
 
@@ -756,7 +756,7 @@ function uddeIMautorespondPublic($savetoid, $mailname, $mailaddress, $config) {
 	$mosConfig_sitename = uddeIMgetSitename();
 	$pathtosite = uddeIMgetPath('live_site');
 
-	$autorespondertext = uddeIMgetEMNautorespondertext($savetoid);
+	$autorespondertext = uddeIMgetEMNautorespondertext($savetoid) ?: _UDDEIM_AUTORESPONDER_DEFAULT;
 	$autorespondertext = str_replace(chr(13).chr(10), "\n", $autorespondertext);
 
 	$var_fromname = uddeIMgetNameFromID($savetoid, $config);

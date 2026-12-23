@@ -519,6 +519,9 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		return;
 	}
 
+	// stay like this when every recipient blocks the sender
+	$emailallowed = false;
+	$notify = '';
 	$messagesaved = false;
 	foreach ($anames as $value) {
 
@@ -603,8 +606,9 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 			if ($ison==1) {
 				$autoforwardid = uddeIMgetEMNautoforwardid($savetoid);	// new recipient
 
-				if (uddeIMgetUserExists($autoforwardid)) {
-					if (!uddeIMgetUserBlock($autoforwardid)) {
+				if ($autoforwardid != $savetoid && uddeIMgetUserExists($autoforwardid)) {
+					// not to a user who blocks the sender
+					if (!uddeIMgetUserBlock($autoforwardid) && !($config->blocksystem && uddeIMcheckBlockerBlocked($autoforwardid, $myself))) {
 						$temp = uddeIMgetNameFromID($savetoid, $config);
 						$temp = (($config->cryptmode>=1) ? $temp : addslashes($temp));
 						if ($config->allowbb)
@@ -704,7 +708,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		// email notification
 		// ##################################################################################################
 		// is this a reply?
-		$itisareply = stristr($savemessage, $config->quotedivider);
+		$itisareply = $messageid > 0;
 		// is the receiver currently online?
 		$currentlyonline = uddeIMisOnline($savetoid);
 

@@ -197,7 +197,7 @@ class uddeIMAPI {
 			if ($ison==1) {
 				$autoforwardid = uddeIMgetEMNautoforwardid($toid);	// new recipient
 
-				if (uddeIMgetUserExists($autoforwardid)) {
+				if ($autoforwardid != $toid && uddeIMgetUserExists($autoforwardid)) {
 					if (!uddeIMgetUserBlock($autoforwardid)) {
 						$temp = uddeIMgetNameFromID($toid, $this->config);
 						$temp = (($this->config->cryptmode>=1) ? $temp : addslashes($temp));
