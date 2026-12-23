@@ -596,8 +596,8 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		// autoforward code
 		// ##################################################################################################
 		if ($config->autoforward==1 || 
-		   ($config->autoforward==2 && (uddeIMisAdmin($my_gid)   || uddeIMisAdmin2($my_gid, $config))) ||
-		   ($config->autoforward==3 && (uddeIMisSpecial($my_gid) || uddeIMisSpecial2($my_gid, $config))) ) {
+		   ($config->autoforward==2 && (uddeIMisAdmin($rec_gid)   || uddeIMisAdmin2($rec_gid, $config))) ||
+		   ($config->autoforward==3 && (uddeIMisSpecial($rec_gid) || uddeIMisSpecial2($rec_gid, $config))) ) {
 
            $ison = uddeIMgetEMNautoforward($savetoid);						// recipient has autoforward enabled
 			if ($ison==1) {
