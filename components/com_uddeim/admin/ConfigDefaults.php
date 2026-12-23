@@ -43,7 +43,12 @@ class UddeimConfigDefaults extends stdClass {
    * update removes them from the active row (with a snapshot) and historical
    * snapshots keep them unchanged.
    */
-  public const REMOVED_FIELDS = ['csrfprotection', 'showabout'];
+  public const REMOVED_FIELDS = ['csrfprotection', 'showabout', 'showigoogle', 'charset', 'mailcharset', 'languagecharset'];
+  // uddeIM always uses UTF-8. No longer settings, but modules and Community
+  // Builder plugins of an older version still read these two values.
+  public $charset = 'UTF-8';
+  public $languagecharset = 1;
+
   /** Public instance defaults only; runtime fields are never persisted. */
   public static function persistedDefaults(): array {
     $reflection = new ReflectionClass(static::class);
@@ -51,7 +56,7 @@ class UddeimConfigDefaults extends stdClass {
     $result = [];
     foreach ($reflection->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
       $name = $property->getName();
-      if ($property->isStatic() || in_array($name, ['version','flags','userid','usergid','cbitemid'], true)) continue;
+      if ($property->isStatic() || in_array($name, ['version','flags','userid','usergid','cbitemid','charset','languagecharset'], true)) continue;
       if (!array_key_exists($name, $defaults)) throw new DomainException('Missing packaged default: '.$name);
       $result[$name] = $defaults[$name];
     }
@@ -116,8 +121,6 @@ class UddeimConfigDefaults extends stdClass {
   var $emn_sendermail = 'webmaster';
   var $emn_sendername = 'Messaging';
   var $sysm_username = 'System';
-  var $charset = 'UTF-8';
-  var $mailcharset = 'UTF-8';
   var $emn_body_nomessage = '';
   var $emn_body_withmessage = '';
   var $emn_forgetmenot = '';
@@ -199,7 +202,6 @@ class UddeimConfigDefaults extends stdClass {
   var $showgroups = 0;
   var $mailsystem = 0;
   var $maxrecipients = 0;
-  var $languagecharset = 1;
   var $usecaptcha = 0;
   var $captchalen = 4;
   var $pubfrontend = 0;
@@ -235,7 +237,6 @@ class UddeimConfigDefaults extends stdClass {
   var $enablefilter = 0;
   var $enablereply = 0;
   var $enablerss = 0;
-  var $showigoogle = 1;
   var $showhelp = 0;
   var $separator = 0;
   var $rsslimit = 20;

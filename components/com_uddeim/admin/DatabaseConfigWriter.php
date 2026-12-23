@@ -77,7 +77,7 @@ final class DatabaseConfigWriter
             $valid = match ($kind) {
                 'choice', 'integer', 'cryptmode' => is_int($defaults[$name]),
                 'decimal' => is_int($defaults[$name]) || is_float($defaults[$name]),
-                'textchoice', 'charset', 'idlist', 'legacytext', 'recaptcha', 'text' => is_string($defaults[$name]),
+                'textchoice', 'idlist', 'legacytext', 'recaptcha', 'text' => is_string($defaults[$name]),
                 default => false,
             };
             if (!$valid) throw new DomainException('Invalid field policy type: '.$name);
@@ -176,11 +176,6 @@ final class DatabaseConfigWriter
                     if (isset($rule['min'])) $num = max($rule['min'], $num);
                     if (isset($rule['max'])) $num = min($rule['max'], $num);
                     $next[$name] = floor($num) === $num ? (int)$num : $num;
-                    break;
-                case 'charset':
-                    if ($value === '') $value = 'ISO8859-1';
-                    if (!in_array(strtoupper($value), $rule['values'], true)) throw new ConfigFieldRuleException('charset');
-                    $next[$name] = $value;
                     break;
                 case 'idlist':
                     if (strlen($value)>10000) throw new ConfigFieldRuleException('idlist');
@@ -301,7 +296,7 @@ final class DatabaseConfigWriter
 /** Review prototype: map trusted rule codes to Joomla translation keys. */
 final class UddeimValidationMessages
 {
-    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','charset','idlist','cryptmode','recaptcha'];
+    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','idlist','cryptmode','recaptcha'];
     public static function key(string $code): string
     {
         return 'COM_UDDEIM_CONFIG_ERROR_' . strtoupper(in_array($code, self::CODES, true) ? $code : 'unknown');

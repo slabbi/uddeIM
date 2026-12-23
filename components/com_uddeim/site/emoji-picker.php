@@ -10,7 +10,7 @@ final class UddeimEmojiPicker
     /** Read-only readiness check, at most once per request. Never migrate from the frontend. */
     public static function ready(object $config): bool
     {
-        if ((int)($config->allowemoji ?? 0) !== 1 || !(int)$config->languagecharset || strcasecmp((string)$config->charset, 'UTF-8') !== 0) return false;
+        if ((int)($config->allowemoji ?? 0) !== 1) return false;
         static $ready = null;
         if ($ready === null) {
             try {

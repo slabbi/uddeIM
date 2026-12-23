@@ -282,13 +282,10 @@
     <field name="config_recaptchaprv" label="COM_UDDEIM_SETTING_RECAPTCHAPRV_LABEL" description="COM_UDDEIM_SETTING_RECAPTCHAPRV_DESC" showon="config_usecaptcha!:0[AND]config_captchatype:2" type="password" class="form-control" size="40" meter="false" rules="false" lock="false" autocomplete="off" />
     <field name="config_timedelay" label="COM_UDDEIM_SETTING_TIMEDELAY_LABEL" description="COM_UDDEIM_SETTING_TIMEDELAY_DESC" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
     <field name="config_waitdays" label="COM_UDDEIM_SETTING_WAITDAYS_LABEL" description="COM_UDDEIM_SETTING_WAITDAYS_DESC" type="number" class="form-control validate-uddeim-number" step="0.000001" required="true" />
-    <field name="config_charset" label="COM_UDDEIM_SETTING_CHARSET_LABEL" description="COM_UDDEIM_SETTING_CHARSET_DESC" type="text" class="form-control" />
-    <field name="config_mailcharset" label="COM_UDDEIM_SETTING_MAILCHARSET_LABEL" description="COM_UDDEIM_SETTING_MAILCHARSET_DESC" type="text" class="form-control" />
     <field name="config_encodeheader" label="COM_UDDEIM_SETTING_ENCODEHEADER_LABEL" description="COM_UDDEIM_SETTING_ENCODEHEADER_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
-    <field name="config_languagecharset" label="COM_UDDEIM_SETTING_LANGUAGECHARSET_LABEL" description="COM_UDDEIM_SETTING_LANGUAGECHARSET_DESC" type="list" class="form-select" required="true" />
     <field name="config_autocompleter" label="COM_UDDEIM_SETTING_AUTOCOMPLETER_LABEL" description="COM_UDDEIM_SETTING_AUTOCOMPLETER_DESC" type="list" class="form-select" required="true" />
     <field name="config_autocompletestart" label="COM_UDDEIM_SETTING_AUTOCOMPLETESTART_LABEL" description="COM_UDDEIM_SETTING_AUTOCOMPLETESTART_DESC" type="list" class="form-select" required="true" />
     <field name="config_overwriteitemid" label="COM_UDDEIM_SETTING_OVERWRITEITEMID_LABEL" description="COM_UDDEIM_SETTING_OVERWRITEITEMID_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
@@ -297,10 +294,6 @@
     </field>
     <field name="config_useitemid" label="COM_UDDEIM_SETTING_USEITEMID_LABEL" description="COM_UDDEIM_SETTING_USEITEMID_DESC" showon="config_overwriteitemid:1" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
     <field name="config_enablerss" label="COM_UDDEIM_SETTING_ENABLERSS_LABEL" description="COM_UDDEIM_SETTING_ENABLERSS_DESC" type="list" class="form-select" />
-    <field name="config_showigoogle" label="COM_UDDEIM_SETTING_SHOWIGOOGLE_LABEL" description="COM_UDDEIM_SETTING_SHOWIGOOGLE_DESC" showon="config_enablerss!:0" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
     <field name="config_rsslimit" label="COM_UDDEIM_SETTING_RSSLIMIT_LABEL" description="COM_UDDEIM_SETTING_RSSLIMIT_DESC" showon="config_enablerss!:0" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
     <field name="config_enableattachment" label="COM_UDDEIM_SETTING_ENABLEATTACHMENT_LABEL" description="COM_UDDEIM_SETTING_ENABLEATTACHMENT_DESC" type="list" class="form-select" />
     <field name="config_unprotectdownloads" label="COM_UDDEIM_SETTING_UNPROTECTDOWNLOADS_LABEL" description="COM_UDDEIM_SETTING_UNPROTECTDOWNLOADS_DESC" showon="config_enableattachment:1" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">

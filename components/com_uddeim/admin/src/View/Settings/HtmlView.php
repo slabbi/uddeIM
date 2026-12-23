@@ -69,11 +69,11 @@ class HtmlView extends LegacyHtmlView
             'TrashLifespan', 'waitdays', 'firstwordsinbox', 'longwaitingdays', 'maxlength',
             'maxarchive', 'perpage', 'maxrecipients', 'maxonlists', 'timedelay',
             'rows', 'cols', 'width', 'maxsizeattachment', 'inboxlimit', 'maxattachments',
-            'charset', 'mailcharset', 'sysm_username', 'groupsadmin', 'groupsspecial',
+            'sysm_username', 'groupsadmin', 'groupsspecial',
             'restrictcon', 'restrictrem', 'checkbanned', 'unblockCBconnections', 'rsslimit',
             'usecaptcha', 'captchatype', 'captchalen',
             'recaptchapub', 'recaptchaprv', 'cryptmode', 'cryptkey',
-            'allowedextensions', 'unprotectdownloads', 'pubemail', 'showigoogle',
+            'allowedextensions', 'unprotectdownloads', 'pubemail',
         ]);
         foreach ($storedFields as $name) $config->$name = $storedContext->$name;
         // Stored HTML-encoded; the field escapes it again and the writer compares decoded text.

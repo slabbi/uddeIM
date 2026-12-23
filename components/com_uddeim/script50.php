@@ -304,8 +304,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->emn_sendermail = 'webmaster';
 	$config->emn_sendername = 'Messaging';
 	$config->sysm_username = 'System';
-	$config->charset = 'UTF-8';
-	$config->mailcharset = 'UTF-8';
 	$config->emn_body_nomessage = '';
 	$config->emn_body_withmessage = '';
 	$config->emn_forgetmenot = '';
@@ -340,7 +338,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->adminignitiononly = 1;
 	$config->pmsimportdone = 0;
 	$config->blockalert = 0;
-	$config->blocksystem = 0;
+	$config->blocksystem = 1;
 	$config->allowemailnotify = 0;
 	$config->notifydefault = 0;
 	$config->popupdefault = 0;
@@ -387,8 +385,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->allowforwards = 1;
 	$config->showgroups = 0;
 	$config->mailsystem = 0;
-	$config->maxrecipients = 0;
-	$config->languagecharset = 0;
+	$config->maxrecipients = 10;
 	$config->usecaptcha = 0;
 	$config->captchalen = 4;
 	$config->pubfrontend = 0;
@@ -400,7 +397,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->CBgallery = 0;
 	$config->enablelists = 0;
 	$config->maxonlists = 100;
-	$config->timedelay = 0;
+	$config->timedelay = 10;
 	$config->pubrealnames = 0;
 	$config->pubreplies = 0;
 	$config->pubemail = 0;
@@ -424,13 +421,12 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->enablefilter = 0;
 	$config->enablereply = 0;
 	$config->enablerss = 0;
-	$config->showigoogle = 1;
 	$config->showhelp = 0;
 	$config->separator = 0;
 	$config->rsslimit = 20;
 	$config->restrictallusers = 0;
 	$config->trashoriginalsent = 0;
-	$config->reportspam = 0;
+	$config->reportspam = 1;
 	$config->checkbanned = 0;
 	$config->enableattachment = 0;
 	$config->maxsizeattachment = 16384;
@@ -464,7 +460,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->usergid = 0;
 	$config->cbitemid = 0;
 
-	$config->languagecharset = 1;					// use UTF-8 on Joomla != 1.0
 
 	// try to determine the best settings for uddeIM on this installation 
 	// is uddeIM already installed and are messages in the archive?
@@ -557,52 +552,16 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 		}
 	}
 
-	$postfix = "";
-	if ($config->languagecharset)
-		$postfix = ".utf8";
 	// is the correct lang file installed?
-	if (file_exists($pathtoadmin.'/language'.$postfix.'/'.$mosConfig_lang.'.php')) {
-		include_once($pathtoadmin.'/language'.$postfix.'/'.$mosConfig_lang.'.php');
+	if (file_exists($pathtoadmin.'/language.utf8/'.$mosConfig_lang.'.php')) {
+		include_once($pathtoadmin.'/language.utf8/'.$mosConfig_lang.'.php');
 		$langinfo="";
-	} elseif (file_exists($pathtoadmin.'/language'.$postfix.'/english.php')) {
-		include_once($pathtoadmin.'/language'.$postfix.'/english.php');
+	} elseif (file_exists($pathtoadmin.'/language.utf8/english.php')) {
+		include_once($pathtoadmin.'/language.utf8/english.php');
 		$langinfo="<p>There is no <b>".ucfirst($mosConfig_lang)." (UTF-8)</b> language file installed. uddeIM will use English (UTF-8).</p>";
 	} elseif (file_exists($pathtoadmin.'/language/english.php')) {
 		include_once($pathtoadmin.'/language/english.php');
 		$langinfo="<p>There is no <b>".ucfirst($mosConfig_lang)."</b> language file installed. uddeIM will use English.</p>";
-		$config->languagecharset=0;
-	}
-
-	// see http://www.iana.org/assignments/character-sets
-	// http://www.w3.org/WAI/ER/IG/ert/iso639.htm
-	// http://www.loc.gov/standards/iso639-2/php/code_list.php
-	// en, fr_FR, es_ES, it_IT, pt_PT
-	// http://code.elxis.org/20080/nav.html?includes/Core/locale.php.source.html
-	$tag = strtolower(substr($mosConfig_locale,0,2));
-	switch ($tag) {
-		case "bg":
-		case "ru":	
-			$config->charset = 'cp1251';
-			$config->mailcharset = 'Windows-1251';
-			break;
-		case "sr":
-		case "vi":
-		case "ar":	// and others
-		case "el":	// and others
-		case "sr":
-		case "zh":	// and others
-		case "ja":
-			$config->charset = 'UTF-8';
-			$config->mailcharset = 'UTF-8';
-			break;
-		default:
-			$config->charset = 'ISO-8859-1';
-			$config->mailcharset = 'ISO-8859-1';
-			break;
-	}
-	if ($config->languagecharset==1) {
-		$config->charset = 'UTF-8';
-		$config->mailcharset = 'UTF-8';
 	}
 
 	// Now save these settings

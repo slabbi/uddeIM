@@ -301,107 +301,17 @@ function uddeLdate($ofwhat, $config, $timezone=0) {
 	return $wert;
 }
 
-function uddeIMgetCharsetalias($notalias) {
-	$notalias=strtoupper($notalias);
-	switch ($notalias) {
-		case "ISO-8859-1":			$analias="ISO-8859-1";		break;
-		case "ISO88591":			$analias="ISO-8859-1";		break;
-		case "ISO8859-1":			$analias="ISO-8859-1";		break;
-		case "ISO-8859-8":			$analias="ISO-8859-8";		break;
-		case "ISO8859-8":			$analias="ISO-8859-8";		break;
-		case "ISO-8859-15":			$analias="ISO-8859-15";		break;
-		case "ISO8859-15":			$analias="ISO-8859-15";		break;
-		case "UTF8":				$analias="UTF-8";			break;
-		case "UTF-8":				$analias="UTF-8";			break;
-		case "CP866":				$analias="cp866";			break;
-		case "IBM866":				$analias="cp866";			break;
-		case "866":					$analias="cp866";			break;
-		case "CP1251":				$analias="cp1251";			break;
-		case "1251":				$analias="cp1251";			break;
-		case "WINDOWS-1251":		$analias="cp1251";			break;
-		case "WINDOWS1251":			$analias="cp1251";			break;			
-		case "WIN-1251":			$analias="cp1251";			break;
-		case "CP1252":				$analias="cp1252";			break;
-		case "1252":				$analias="cp1252";			break;
-		case "WINDOWS-1252":		$analias="cp1252";			break;
-		case "WINDOWS1252":			$analias="cp1252";			break;			
-		case "KOI8-R":				$analias="KOI8-R";			break;
-		case "KOI8R":				$analias="KOI8-R";			break;
-		case "KOI8-RU":				$analias="KOI8-R";			break;
-		case "BIG5":				$analias="BIG5";			break;
-		case "950":					$analias="BIG5";			break;
-		case "GB2312":				$analias="GB2312";			break;
-		case "936":					$analias="GB2312";			break;
-		case "BIG5-HKSCS":			$analias="BIG5-HKSCS";		break;
-		case "SHIFT_JIS":			$analias="Shift_JIS";		break;
-		case "SJIS":				$analias="Shift_JIS";		break;
-		case "932":					$analias="Shift_JIS";		break;
-		case "EUC-JP":				$analias="EUC-JP";			break;
-		case "EUCJP":				$analias="EUC-JP";			break;
-		default:					$analias="ISO-8859-1";		break;
-	}
-	return $analias;
-}
-
-function uddeIMgetCharsetMailalias($analias) {
-	$analias=strtoupper($analias);
-	switch ($analias) {
-		case "ISO8859-1":			$notalias="ISO-8859-1";		break;
-		case "ISO88591":			$notalias="ISO-8859-1";		break;			
-		case "ISO-8859-1":			$notalias="ISO-8859-1";		break;
-		case "ISO-8859-8":			$notalias="ISO-8859-8";		break;
-		case "ISO8859-8":			$notalias="ISO-8859-8";		break;
-		case "ISO-8859-15":			$notalias="ISO-8859-15";	break;
-		case "ISO8859-15":			$notalias="ISO-8859-15";	break;
-		case "UTF8":				$notalias="UTF-8";			break;
-		case "UTF-8":				$notalias="UTF-8";			break;
-		case "IBM866":				$notalias="ibm866";			break;
-		case "866":					$notalias="ibm866";			break;
-		case "CP866":				$notalias="ibm866";			break;
-		case "CP1251":				$notalias="Windows-1251";	break;
-		case "WINDOWS-1251":		$notalias="Windows-1251";	break;
-		case "WINDOWS1251":			$notalias="Windows-1251";	break;			
-		case "WIN-1251":			$notalias="Windows-1251";	break;
-		case "1251":				$notalias="Windows-1251";	break;
-		case "CP1252":				$notalias="Windows-1252";	break;
-		case "WINDOWS1252":			$notalias="Windows-1252";	break;			
-		case "WINDOWS-1252":		$notalias="Windows-1252";	break;
-		case "1252":				$notalias="Windows-1252";	break;
-		case "KOI8-RU":				$notalias="KOI8-R";			break;
-		case "KOI8R":				$notalias="KOI8-R";			break;
-		case "KOI8-R":				$notalias="KOI8-R";			break;		
-		case "BIG5":				$notalias="Big5";			break;		
-		case "950":					$notalias="Big5";			break;
-		case "GB2312":				$notalias="GB2312";			break;			
-		case "936":					$notalias="GB2312";			break;
-		case "BIG5-HKSCS":			$notalias="BIG5-HKSCS";		break;
-		case "SJIS":				$notalias="Shift_JIS";		break;
-		case "SHIFT_JIS":			$notalias="Shift_JIS";		break;			
-		case "932":					$notalias="Shift_JIS";		break;
-		case "EUC-JP":				$notalias="EUC-JP";			break;
-		case "EUCJP":				$notalias="EUC-JP";			break;
-		default:					$notalias=$analias;			break;
-	}
-	if(!$notalias) {
-		$notalias="ISO-8859-1";
-	}
-	return $notalias;
-}
-
 function uddeIMloadLanguage($pathtoadmin, $config) {
 	global $udde_smon, $udde_lmon, $udde_sweekday, $udde_lweekday;
 	$mosConfig_lang = uddeIMgetLang();
 	// Get right language file or use english
-	$postfix = "";
 	$usedlanguage="";
-	if ($config->languagecharset)
-		$postfix = ".utf8";
-	if (file_exists($pathtoadmin.'/language'.$postfix.'/'.$mosConfig_lang.'.php')) {
-		include_once($pathtoadmin.'/language'.$postfix.'/'.$mosConfig_lang.'.php');
-		$usedlanguage='/language'.$postfix.'/'.$mosConfig_lang.'.php';
-	} elseif (file_exists($pathtoadmin.'/language'.$postfix.'/english.php')) {
-		include_once($pathtoadmin.'/language'.$postfix.'/english.php');
-		$usedlanguage='/language'.$postfix.'/english.php';
+	if (file_exists($pathtoadmin.'/language.utf8/'.$mosConfig_lang.'.php')) {
+		include_once($pathtoadmin.'/language.utf8/'.$mosConfig_lang.'.php');
+		$usedlanguage='/language.utf8/'.$mosConfig_lang.'.php';
+	} elseif (file_exists($pathtoadmin.'/language.utf8/english.php')) {
+		include_once($pathtoadmin.'/language.utf8/english.php');
+		$usedlanguage='/language.utf8/english.php';
 	} elseif (file_exists($pathtoadmin.'/language/english.php')) {
 		include_once($pathtoadmin.'/language/english.php');
 		$usedlanguage='/language/english.php';
@@ -461,8 +371,6 @@ function uddeIMcheckConfig($pathtouser, $pathtoadmin, &$config) {
 	if ((int)$config->maxsizeattachment<0)		 	{ $config->maxsizeattachment = 0; }
 	if ((int)$config->maxattachments<0)			 	{ $config->maxattachments = 0; }
 
-	if(!$config->charset) 							{ $config->charset="ISO8859-1"; }
-	if(!$config->mailcharset) 						{ $config->mailcharset="ISO8859-1";	}
 	if(!$config->sysm_username) 					{ $config->sysm_username=$mosConfig_sitename; }
 
 	$plugin_attachment = 0;
