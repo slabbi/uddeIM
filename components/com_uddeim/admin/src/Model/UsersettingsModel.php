@@ -174,6 +174,7 @@ class UsersettingsModel extends ListModel
                 'status'            => (int) $config->notifydefault,
                 'popup'             => (int) $config->popupdefault,
                 'public'            => (int) $config->pubfrontenddefault,
+                'moderated'         => uddeIMisReggedOnly(uddeIMgetGID((int) $userId)) ? (int) $config->modnewusers : 0,
                 'autorespondertext' => '',
             ];
             $db->insertObject('#__uddeim_emn', $row);
@@ -204,8 +205,9 @@ class UsersettingsModel extends ListModel
     }
 
     /**
-     * Move all sent and received messages of these users to the trash,
-     * exactly like the former legacy action.
+     * Move all sent and received messages of these users to the trash. Unread
+     * messages stay unread, so the sender does not see them as read. Messages to
+     * these users that wait for approval stay, the recipient has not seen them yet.
      *
      * @return int[] [sent, received] messages moved
      */
@@ -232,9 +234,9 @@ class UsersettingsModel extends ListModel
         $query = $db->getQuery(true)
             ->update($db->quoteName('#__uddeim'))
             ->set($db->quoteName('totrash') . ' = 1')
-            ->set($db->quoteName('toread') . ' = 1')
             ->set($db->quoteName('totrashdate') . ' = :now')
             ->where($db->quoteName('totrash') . ' = 0')
+            ->where($db->quoteName('delayed') . ' = 0')
             ->whereIn($db->quoteName('toid'), $userIds)
             ->bind(':now', $now, ParameterType::INTEGER);
         $db->setQuery($query)->execute();

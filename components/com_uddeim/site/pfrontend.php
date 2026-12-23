@@ -379,7 +379,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 		$ison = uddeIMgetEMNautoforward($savetoid);						// recipient has autoforward enabled
 		$autoforwardid = uddeIMgetEMNautoforwardid($savetoid);			// new recipient
 		// Like regular messages: no copy for a deleted or blocked user
-		if ($ison==1 && uddeIMgetUserExists($autoforwardid) && !uddeIMgetUserBlock($autoforwardid)) {
+		if ($ison==1 && $autoforwardid != $savetoid && uddeIMgetUserExists($autoforwardid) && !uddeIMgetUserBlock($autoforwardid)) {
 			$forwardheader = _UDDEIM_THISISAFORWARD.uddeIMgetNameFromID($savetoid, $config);
 			if ($config->allowbb)
 				$forwardheader = "\n\n[i](".$forwardheader.")[/i]";

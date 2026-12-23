@@ -185,10 +185,10 @@ if ($udd_sound==2) {
 if ($udd_cbenablepopup) {		// NEW MESSAGES, so do notification popups when enabled
 	// ALERT-POPUP-CODE ##################################################################################
 	$udd_DoAlert = 0;
-	$udd_query_popup = "SELECT popup FROM `#__uddeim_emn` WHERE userid=". (int)$udd_userid;
+	$udd_query_popup = "SELECT popup FROM `#__uddeim_emn` WHERE locked=0 AND userid=". (int)$udd_userid;
 	$udd_database->setQuery( $udd_query_popup );
 	$udd_dopopup = (int)$udd_database->loadResult();
-	if ($udd_dopopup && $udd_totalmessages>0)
+	if ($udd_config->allowpopup && $udd_dopopup && $udd_totalmessages>0)
 		$udd_DoAlert = 1;
 	// do not show popup when PMS component is active
 	if (stristr($_SERVER['REQUEST_URI'],'option=com_uddeim')!==FALSE)
