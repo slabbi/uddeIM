@@ -50,7 +50,7 @@ DEFINE ('_UDDEIM_PM_OPTIONS', 'Berichtinstellingen weergeven');
 DEFINE ('_UDDEIM_PM_OPTIONS_DESC', 'Berichtinstellingen weergeven');
 DEFINE ('_UDDEIM_PM_ARCHIVE', 'Archief weergeven');
 DEFINE ('_UDDEIM_PM_ARCHIVE_DESC', 'Gearchiveerde privéberichten weergeven');
-DEFINE ('_UDDEIM_PM_SENDMESSAGE', 'Bericht verzonden');
+DEFINE ('_UDDEIM_PM_SENDMESSAGE', 'Bericht versturen');
 DEFINE ('_UDDEIM_PM_PMSTAB', 'Bericht versturen');
 DEFINE ('_UDDEIM_PM_PROFILEMSG', 'Snel bericht');
 DEFINE ('_UDDEIM_PM_SENTSUCCESS', 'Verzonden.');
@@ -130,7 +130,7 @@ DEFINE ('_UDDEADM_RESTRICTCON_EXP', 'De gebruikers in de lijst kunnen worden bep
 DEFINE ('_UDDEADM_RESTRICTCON0', 'Uitgeschakeld');
 DEFINE ('_UDDEADM_RESTRICTCON1', 'Geregistreerde gebruikers');
 DEFINE ('_UDDEADM_RESTRICTCON2', 'Geregistreerde gebruikers en speciale gebruikers');
-DEFINE ('_UDDEADM_RESTRICTCON3', 'Alle gebruikers (ook Beheerders!)');
+DEFINE ('_UDDEADM_RESTRICTCON3', 'Alle gebruikers (ook beheerders)');
 DEFINE ('_UDDEADM_CFGFILE_CONVERTING_10', '...standaard maken voor verbindingen laten zien');
 
 // New: 2.4
@@ -145,15 +145,15 @@ DEFINE ('_UDDEIM_TOOLBAR_REMOVEMESSAGE', 'Bericht verwijderen');
 DEFINE ('_UDDEIM_TOOLBAR_DELIVERMESSAGE', 'Bericht afleveren');
 DEFINE ('_UDDEADM_OOD_MCP', 'De plug-in voor het berichtencentrum is verouderd!');
 DEFINE ('_UDDEADM_MCP_STAT', 'Berichten die op goedkeuring wachten:');
-DEFINE ('_UDDEADM_MCP_TRASHED', 'Gewist');
-DEFINE ('_UDDEADM_MCP_NOTEDEL', 'Dit bericht uit database verwijderen?');
-DEFINE ('_UDDEADM_MCP_NOTEDELIVER', 'Dit bericht afleveren bij ontvanger?');
-DEFINE ('_UDDEADM_MCP_SHOWHIDE', 'Toon/Verberg');
+DEFINE ('_UDDEADM_MCP_TRASHED', 'Verwijderd');
+DEFINE ('_UDDEADM_MCP_NOTEDEL', 'Dit bericht uit de database verwijderen?');
+DEFINE ('_UDDEADM_MCP_NOTEDELIVER', 'Dit bericht afleveren bij de ontvanger?');
+DEFINE ('_UDDEADM_MCP_SHOWHIDE', 'Tonen/verbergen');
 DEFINE ('_UDDEADM_MCP_EDIT', 'Bericht Controle Centrum');
 DEFINE ('_UDDEADM_MCP_FROM', 'Van');
 DEFINE ('_UDDEADM_MCP_TO', 'Aan');
 DEFINE ('_UDDEADM_MCP_TEXT', 'Bericht');
-DEFINE ('_UDDEADM_MCP_DELETE', 'Verwijder');
+DEFINE ('_UDDEADM_MCP_DELETE', 'Verwijderen');
 DEFINE ('_UDDEADM_MCP_DATE', 'Datum');
 DEFINE ('_UDDEADM_MCP_DELIVER', 'Afleveren');
 DEFINE ('_UDDEADM_USERSET_MODERATE', 'Modereren');
@@ -173,7 +173,7 @@ DEFINE ('_UDDEADM_OOD_RSS', 'De RSS-plug-in is verouderd!');
 DEFINE ('_UDDEADM_OOD_ASC', 'De plug-in voor het meldpunt van berichten is verouderd!');
 DEFINE ('_UDDEIM_NOMESSAGES3_FILTERED', '<b>Je hebt geen gefilterde berichten in je%s.</b>');
 DEFINE ('_UDDEIM_FILTER_UNREAD', 'ongelezen');
-DEFINE ('_UDDEIM_FILTER_FLAGGED', 'gevlagd');
+DEFINE ('_UDDEIM_FILTER_FLAGGED', 'gemarkeerd');
 DEFINE ('_UDDEADM_GRAVATAR_HEAD', 'Gravatar inschakelen');
 DEFINE ('_UDDEADM_GRAVATAR_EXP', 'Schakel ondersteuning voor Gravatar in.');
 DEFINE ('_UDDEADM_GRAVATARD_HEAD', 'Standaardafbeeldingen van Gravatar');
@@ -188,9 +188,9 @@ DEFINE ('_UDDEADM_GRWAVATAR', 'wavatar');
 DEFINE ('_UDDEADM_GRRETRO', 'retro');
 DEFINE ('_UDDEADM_GRDEFAULT', 'standaard');
 DEFINE ('_UDDEADM_GRG', 'G = Algemeen');
-DEFINE ('_UDDEADM_GRPG', 'PG = Ouderlijk Toezicht');
+DEFINE ('_UDDEADM_GRPG', 'PG = Ouderlijk toezicht');
 DEFINE ('_UDDEADM_GRR', 'R = Beperkt');
-DEFINE ('_UDDEADM_GRX', 'X = Alleen Volwassenen');
+DEFINE ('_UDDEADM_GRX', 'X = Alleen volwassenen');
 DEFINE ('_UDDEADM_NINJABOARD', 'Ninjaboard');
 DEFINE ('_UDDEADM_KUNENA16', 'Kunena 1.6+');
 DEFINE ('_UDDEIM_PROCESSING', 'Verwerken...');
@@ -209,7 +209,7 @@ DEFINE ('_UDDEIM_BODY_SPAMREPORT',
 %touser% heeft een verdacht bericht van %fromuser% gemeld. Log in om het te controleren.
 
 %livesite%');
-DEFINE ('_UDDEIM_SUBJECT_SPAMREPORT', 'Een bericht is gerapporteerd op %site%');
+DEFINE ('_UDDEIM_SUBJECT_SPAMREPORT', 'Er is een bericht gemeld op %site%');
 DEFINE ('_UDDEADM_KBYTES', 'KByte');
 DEFINE ('_UDDEADM_MBYTES', 'MByte');
 DEFINE ('_UDDEIM_ATT_FILEDELETED', 'Bestand is verwijderd');
@@ -227,27 +227,27 @@ DEFINE ('_UDDEADM_PUBEMAIL_EXP', 'Als deze optie is ingeschakeld, moet een niet-
 DEFINE ('_UDDEADM_WAITDAYS_HEAD', 'Dagen te wachten');
 DEFINE ('_UDDEADM_WAITDAYS_EXP', 'Geef op hoeveel dagen een geregistreerde gebruiker moet wachten voordat die berichten mag versturen (voer voor drie uur 0.125 in).');
 DEFINE ('_UDDEIM_WAITDAYS1', 'Je moet ');
-DEFINE ('_UDDEIM_WAITDAYS2', ' dagen wachten voordat je berichten kan zenden.');
-DEFINE ('_UDDEIM_WAITDAYS2H', ' uren wachten voordat je berichten kan zenden.');
+DEFINE ('_UDDEIM_WAITDAYS2', ' dagen wachten voordat je berichten kunt versturen.');
+DEFINE ('_UDDEIM_WAITDAYS2H', ' uur wachten voordat je berichten kunt versturen.');
 
 // New: 2.0
 DEFINE ('_UDDEADM_RECAPTCHAPRV_HEAD', 'Privésleutel voor reCAPTCHA');
 DEFINE ('_UDDEADM_RECAPTCHAPRV_EXP', 'Vul hier je privésleutel in als je reCAPTCHA wilt gebruiken.');
 DEFINE ('_UDDEADM_RECAPTCHAPUB_HEAD', 'Publieke sleutel voor reCAPTCHA');
 DEFINE ('_UDDEADM_RECAPTCHAPUB_EXP', 'Vul hier je publieke sleutel in als je reCAPTCHA wilt gebruiken.');
-DEFINE ('_UDDEADM_CAPTCHA_INTERNAL', 'ingebouwd');
+DEFINE ('_UDDEADM_CAPTCHA_INTERNAL', 'uddeIM-code met afbeelding');
 DEFINE ('_UDDEADM_CAPTCHA_RECAPTCHA', 'reCAPTCHA');
 DEFINE ('_UDDEADM_CAPTCHATYPE_HEAD', 'CAPTCHA-dienst');
 DEFINE ('_UDDEADM_CAPTCHATYPE_EXP', 'Welke CAPTCHA-dienst wil je gebruiken: de ingebouwde dienst of reCAPTCHA (zie <a href="http://www.google.com/recaptcha" target="_new">reCAPTCHA</a> voor meer informatie)? NUM gebruikt een rekenvraag en een verborgen veld ter bescherming tegen robots.');
 DEFINE ('_UDDEADM_CFGFILE_CONVERTING_6', '...stel standaardwaarden in voor de CAPTCHA-dienst');
 DEFINE ('_UDDEADM_AUP', 'AlphaUserPoints');
-DEFINE ('_UDDEADM_CHECKFILESFOLDER', 'Verplaats graag <i>\uddeimfiles</i> naar <i>\images\uddeimfiles</i>. Controleer de documentatie!');
-DEFINE ('_UDDEADM_CRYPT4', 'Sterke encryptie');
+DEFINE ('_UDDEADM_CHECKFILESFOLDER', 'Verplaats <i>\\uddeimfiles</i> naar <i>\\images\\uddeimfiles</i>. Zie de documentatie.');
+DEFINE ('_UDDEADM_CRYPT4', 'OpenSSL en wachtwoord');
 DEFINE ('_UDDEADM_ALLOWTOALL2_HEAD', 'Systeemberichten versturen toestaan');
 DEFINE ('_UDDEADM_ALLOWTOALL2_EXP', 'uddeIM ondersteunt systeemberichten. Deze worden naar alle gebruikers van je site verstuurd. Gebruik ze spaarzaam.');
 DEFINE ('_UDDEADM_ALLOWTOALL2_0', 'Uitgeschakeld');
-DEFINE ('_UDDEADM_ALLOWTOALL2_1', 'Alleen Administrators');
-DEFINE ('_UDDEADM_ALLOWTOALL2_2', 'administrator en beheerders');
+DEFINE ('_UDDEADM_ALLOWTOALL2_1', 'Alleen beheerders');
+DEFINE ('_UDDEADM_ALLOWTOALL2_2', 'Beheerders en managers');
 
 // New: 1.9
 DEFINE ('_UDDEIM_FILEUPLOAD_FAILED', 'Het uploaden van het bestand is mislukt.');
@@ -275,7 +275,7 @@ DEFINE ('_UDDEADM_MAINTENANCE_F1', 'Selecteer aangekoppelde bestanden opgeslagen
 DEFINE ('_UDDEADM_MAINTENANCE_F2', 'Geselecteerde bestanden worden verwijderd');
 DEFINE ('_UDDEADM_BACKUP_DONE', 'De back-up van de configuratie is voltooid.');
 DEFINE ('_UDDEADM_RESTORE_DONE', 'Herstel van de configuratie is voltooid.');
-DEFINE ('_UDDEADM_PRUNE_DONE', 'Het bijwerken van de berichten is voltooid.');
+DEFINE ('_UDDEADM_PRUNE_DONE', 'Het opruimen van berichten is voltooid.');
 DEFINE ('_UDDEADM_FILEPRUNE_DONE', 'Het opruimen van bijlagen is voltooid.');
 DEFINE ('_UDDEADM_FOLDERCREATE_ERROR', 'Fout bij het aanmaken van een map: ');
 DEFINE ('_UDDEADM_ATTINSTALL_WRITEFAILED', 'Fout bij het aanmaken van een bestand: ');
@@ -293,9 +293,9 @@ DEFINE ('_UDDEADM_SHOWMENUCOUNT_EXP', 'Als deze optie op <b>ja</b> staat, bevat 
 DEFINE ('_UDDEADM_CONFIG_FTPLAYER', 'Configuratie (toegang via de FTP-laag):');
 DEFINE ('_UDDEADM_ENCODEHEADER_HEAD', 'Encodeer mail headers');
 DEFINE ('_UDDEADM_ENCODEHEADER_EXP', 'Stel in op <b>ja</b> om e-mailheaders (zoals het onderwerp) volgens RFC 2047 te coderen. Dit is handig bij problemen met bijzondere tekens.');
-DEFINE ('_UDDEIM_UP', 'sorteer oplopend');
-DEFINE ('_UDDEIM_DOWN', 'sorteer aflopend');
-DEFINE ('_UDDEIM_UPDOWN', 'sorteer');
+DEFINE ('_UDDEIM_UP', 'oplopend sorteren');
+DEFINE ('_UDDEIM_DOWN', 'aflopend sorteren');
+DEFINE ('_UDDEIM_UPDOWN', 'sorteren');
 DEFINE ('_UDDEADM_ENABLESORT_HEAD', 'Maak sorteren mogelijk');
 DEFINE ('_UDDEADM_ENABLESORT_EXP', 'Stel in op <b>ja</b> om gebruikers Postvak IN, Postvak UIT en het archief te laten sorteren. Dit belast de databaseserver extra.');
 
@@ -327,15 +327,15 @@ DEFINE ('_UDDEADM_MAINTENANCEDEL_EXP', 'Voert het opruimen van berichten uit vol
 DEFINE ('_UDDEADM_MAINTENANCEDEL_ERASE', 'Opruimen');
 DEFINE ('_UDDEADM_REPORTSPAM_HEAD', 'Rapporteer dit bericht link');
 DEFINE ('_UDDEADM_REPORTSPAM_EXP', 'Indien geactiveerd toont dit een \'Rapporteer dit bericht\' link waarmee gebruikers SPAM kunnen rapporteren aan de administrator.');
-DEFINE ('_UDDEIM_TOOLBAR_REMOVESPAM', 'Verwijder bericht');
+DEFINE ('_UDDEIM_TOOLBAR_REMOVESPAM', 'Bericht verwijderen');
 DEFINE ('_UDDEIM_TOOLBAR_REMOVEREPORT', 'Melding verwijderen');
 DEFINE ('_UDDEIM_TOOLBAR_SPAMCONTROL', 'Meldingscentrum');
 DEFINE ('_UDDEADM_INFORMATION', 'Informatie');
-DEFINE ('_UDDEADM_SPAMCONTROL_STAT', 'Gerapporteerde berichten:');
+DEFINE ('_UDDEADM_SPAMCONTROL_STAT', 'Gemelde berichten:');
 DEFINE ('_UDDEADM_SPAMCONTROL_TRASHED', 'Verwijderd');
-DEFINE ('_UDDEADM_SPAMCONTROL_NOTEDEL', 'Verwijder bericht uit database?');
-DEFINE ('_UDDEADM_SPAMCONTROL_NOTEREMOVE', 'Verwijder deze rapportage?');
-DEFINE ('_UDDEADM_SPAMCONTROL_SHOWHIDE', 'Toon/Verberg');
+DEFINE ('_UDDEADM_SPAMCONTROL_NOTEDEL', 'Dit bericht uit de database verwijderen?');
+DEFINE ('_UDDEADM_SPAMCONTROL_NOTEREMOVE', 'Deze melding verwijderen?');
+DEFINE ('_UDDEADM_SPAMCONTROL_SHOWHIDE', 'Tonen/verbergen');
 DEFINE ('_UDDEADM_SPAMCONTROL_EDIT', 'Rapporteer controle centrum');
 DEFINE ('_UDDEADM_SPAMCONTROL_FROM', 'Van');
 DEFINE ('_UDDEADM_SPAMCONTROL_TO', 'Aan');
@@ -343,7 +343,7 @@ DEFINE ('_UDDEADM_SPAMCONTROL_TEXT', 'Bericht');
 DEFINE ('_UDDEADM_SPAMCONTROL_DELETE', 'Bericht verwijderen');
 DEFINE ('_UDDEADM_SPAMCONTROL_REMOVE', 'Melding verwijderen');
 DEFINE ('_UDDEADM_SPAMCONTROL_DATE', 'Datum');
-DEFINE ('_UDDEADM_SPAMCONTROL_REPORTED', 'Gerapporteerd');
+DEFINE ('_UDDEADM_SPAMCONTROL_REPORTED', 'Gemeld');
 DEFINE ('_UDDEIM_SPAMCONTROL_REPORT', 'Dit bericht melden');
 DEFINE ('_UDDEIM_SPAMCONTROL_MARKED', 'Het bericht is gemeld.');
 DEFINE ('_UDDEIM_SPAMCONTROL_UNREPORT', 'Deze melding intrekken');
@@ -353,7 +353,7 @@ DEFINE ('_UDDEADM_ADMIN_FILTER', 'Filter');
 DEFINE ('_UDDEADM_ADMIN_DISPLAY', 'Toon #');
 DEFINE ('_UDDEADM_TRASHORIGINALSENT_HEAD', 'Verwijder verstuurde bericht');
 DEFINE ('_UDDEADM_TRASHORIGINALSENT_EXP', 'Indien geactiveerd zal dit een selectievakje naast de \'Verstuur\' knop getiteld \'verwijder bericht\' tonen welke niet standaard aangevinkt is. Gebruiker kan de keuze aanvinken als het bericht verwijderd kan worden na het versturen.');
-DEFINE ('_UDDEIM_TRASHORIGINALSENT', 'verwijder bericht');
+DEFINE ('_UDDEIM_TRASHORIGINALSENT', 'bericht verwijderen');
 DEFINE ('_UDDEADM_CFGFILE_CONVERTING_4', '...standaard waarde voor verwijder het verstuurde bericht, rapporteer spam');
 DEFINE ('_UDDEADM_MAINTENANCEFIX_HEAD', 'Compatibiliteitsonderhoud');
 DEFINE ('_UDDEADM_MAINTENANCEFIX_EXP', 'uddeIM gebruikt twee XML-bestanden om installatie op Joomla 1.0 en 1.5 mogelijk te maken. Op Joomla 1.5 is één XML-bestand niet nodig, waardoor Extensiebeheer ten onrechte een compatibiliteitswaarschuwing toont. Na het verwijderen van de overbodige bestanden verdwijnt deze waarschuwing.');
@@ -366,25 +366,25 @@ DEFINE ('_UDDEADM_MAINTENANCE_FXML1', 'Overbodige XML-installatiebestanden voor 
 DEFINE ('_UDDEADM_MAINTENANCE_FXML2', 'Geen overbodige XML-installatiebestanden voor uddeIM-pakketten gevonden!<br />');
 DEFINE ('_UDDEADM_SHOWMENUICONS1_HEAD', 'Tonen van de menubalk');
 DEFINE ('_UDDEADM_SHOWMENUICONS1_EXP', 'Hier stel je in of de menubalk pictogrammen, tekst of beide weergeeft.');
-DEFINE ('_UDDEIM_MENUICONS_P1', 'Knoppen en tekst');
-DEFINE ('_UDDEIM_MENUICONS_P2', 'Alleen knoppen');
+DEFINE ('_UDDEIM_MENUICONS_P1', 'Pictogrammen en tekst');
+DEFINE ('_UDDEIM_MENUICONS_P2', 'Alleen pictogrammen');
 DEFINE ('_UDDEIM_MENUICONS_P0', 'Alleen tekst');
 DEFINE ('_UDDEIM_LISTSLIMIT_2', 'Maximaal aantal ontvangers per lijst:');
-DEFINE ('_UDDEADM_ADDEMAIL_ADMIN', 'Administrator kan selecteren');
-DEFINE ('_UDDEAIM_ADDEMAIL_SELECT', 'Stel in kennis met bericht');
-DEFINE ('_UDDEAIM_ADDEMAIL_TITLE', 'Sluit het volledige bericht in bij e-mail inkennisstelling.');
+DEFINE ('_UDDEADM_ADDEMAIL_ADMIN', 'Beheerders kunnen kiezen');
+DEFINE ('_UDDEAIM_ADDEMAIL_SELECT', 'E-mailmelding bevat bericht');
+DEFINE ('_UDDEAIM_ADDEMAIL_TITLE', 'Neem het volledige bericht op in de e-mailmelding.');
 
 // New: 1.6
-DEFINE ('_UDDEIM_NOLISTSELECTED', 'Geen gebruikerslijst geselecteerd!');
-DEFINE ('_UDDEIM_LISTGLOBAL_CREATOR', 'Ontwerper:');
-DEFINE ('_UDDEIM_LISTGLOBAL_ENTRIES', 'Inzendingen');
+DEFINE ('_UDDEIM_NOLISTSELECTED', 'Geen contactlijst geselecteerd!');
+DEFINE ('_UDDEIM_LISTGLOBAL_CREATOR', 'Gemaakt door:');
+DEFINE ('_UDDEIM_LISTGLOBAL_ENTRIES', 'Aantal');
 DEFINE ('_UDDEIM_LISTGLOBAL_TYPE', 'Type');
 DEFINE ('_UDDEIM_LISTGLOBAL_NORMAL', 'Normaal');
-DEFINE ('_UDDEIM_LISTGLOBAL_GLOBAL', 'Globaal');
+DEFINE ('_UDDEIM_LISTGLOBAL_GLOBAL', 'Algemeen');
 DEFINE ('_UDDEIM_LISTGLOBAL_RESTRICTED', 'Beperkt');
-DEFINE ('_UDDEIM_LISTGLOBAL_P0', 'Normale gebruikerslijst');
-DEFINE ('_UDDEIM_LISTGLOBAL_P1', 'Globale gebruikerslijst');
-DEFINE ('_UDDEIM_LISTGLOBAL_P2', 'Beperkte gebruikerslijst (alleen lijstgebruikers kunnen deze lijst inzien)');
+DEFINE ('_UDDEIM_LISTGLOBAL_P0', 'Normale contactlijst');
+DEFINE ('_UDDEIM_LISTGLOBAL_P1', 'Algemene contactlijst');
+DEFINE ('_UDDEIM_LISTGLOBAL_P2', 'Beperkte contactlijst (alleen gebruikers op de lijst kunnen deze zien)');
 DEFINE ('_UDDEIM_TOOLBAR_USERSETTINGS', 'Gebruikersinstellingen');
 DEFINE ('_UDDEIM_TOOLBAR_REMOVESETTINGS', 'Instellingen verwijderen');
 DEFINE ('_UDDEIM_TOOLBAR_CREATESETTINGS', 'Instellingen aanmaken');
@@ -392,25 +392,25 @@ DEFINE ('_UDDEIM_TOOLBAR_SAVE', 'Opslaan');
 DEFINE ('_UDDEIM_TOOLBAR_BACK', 'Terug');
 DEFINE ('_UDDEIM_TOOLBAR_TRASHMSGS', 'Berichten naar de prullenbak verplaatsen');
 DEFINE ('_UDDEIM_CBPLUG_CONT', '[Ga door]');
-DEFINE ('_UDDEIM_CBPLUG_UNBLOCKNOW', '[deblokkeer]');
-DEFINE ('_UDDEIM_CBPLUG_DOBLOCK', 'Blokkeer gebruiker');
-DEFINE ('_UDDEIM_CBPLUG_DOUNBLOCK', 'Deblokkeer gebruiker');
-DEFINE ('_UDDEIM_CBPLUG_BLOCKINGCFG', 'Geblokkeerd');
-DEFINE ('_UDDEIM_CBPLUG_BLOCKED', 'Deze gebruiker is door jou geblokkeerd.');
+DEFINE ('_UDDEIM_CBPLUG_UNBLOCKNOW', '[deblokkeren]');
+DEFINE ('_UDDEIM_CBPLUG_DOBLOCK', 'Gebruiker blokkeren');
+DEFINE ('_UDDEIM_CBPLUG_DOUNBLOCK', 'Gebruiker deblokkeren');
+DEFINE ('_UDDEIM_CBPLUG_BLOCKINGCFG', 'Blokkeren');
+DEFINE ('_UDDEIM_CBPLUG_BLOCKED', 'Je hebt deze gebruiker geblokkeerd.');
 DEFINE ('_UDDEIM_CBPLUG_UNBLOCKED', 'Deze gebruiker kan contact met je opnemen.');
 DEFINE ('_UDDEIM_CBPLUG_NOWBLOCKED', 'De gebruiker is nu geblokkeerd.');
 DEFINE ('_UDDEIM_CBPLUG_NOWUNBLOCKED', 'De gebruiker is niet langer geblokkeerd.');
-DEFINE ('_UDDEADM_PARTIALIMPORTDONE', 'Gedeeltelijke importeren van berichten uit het oude PMS is voltooid. Herhaal deze importeer bewerking niet omdat er dan dubbele berichten getoond kunnen worden.');
+DEFINE ('_UDDEADM_PARTIALIMPORTDONE', 'Een deel van de berichten uit het oude PMS is geïmporteerd. Importeer dit deel niet nog een keer, anders komen de berichten dubbel in de lijst.');
 DEFINE ('_UDDEADM_IMPORT_HELP', 'Let op: je kunt de berichten in één keer of in delen importeren. Importeren in delen kan nodig zijn als de import mislukt doordat er te veel berichten zijn.');
 DEFINE ('_UDDEADM_IMPORT_PARTIAL', 'Importeren in delen:');
 DEFINE ('_UDDEADM_UPDATEYOURDB', 'Belangrijk: je database is nog niet bijgewerkt! Lees in het README-bestand hoe je uddeIM correct bijwerkt.');
 DEFINE ('_UDDEADM_RESTRALLUSERS_HEAD', 'Beperk "Alle gebruikers" toegang');
 DEFINE ('_UDDEADM_RESTRALLUSERS_EXP', 'Je kunt de toegang tot de lijst \'Alle gebruikers\' beperken. Standaard is deze lijst voor iedereen beschikbaar (<i>geen beperking</i>).');
 DEFINE ('_UDDEADM_RESTRALLUSERS_0', 'geen beperking');
-DEFINE ('_UDDEADM_RESTRALLUSERS_1', 'speciale gebruiker');
-DEFINE ('_UDDEADM_RESTRALLUSERS_2', 'enkel administrators');
+DEFINE ('_UDDEADM_RESTRALLUSERS_1', 'speciale gebruikers');
+DEFINE ('_UDDEADM_RESTRALLUSERS_2', 'alleen beheerders');
 DEFINE ('_UDDEIM_MESSAGE_UNARCHIVED', 'Bericht uit het archief gehaald.');
-DEFINE ('_UDDEADM_AUTOFORWARD_SPECIAL', 'speciale gebruiker');
+DEFINE ('_UDDEADM_AUTOFORWARD_SPECIAL', 'speciale gebruikers');
 DEFINE ('_UDDEIM_HELP', 'Help');
 DEFINE ('_UDDEIM_HELP_HEADLINE1', 'uddeIM-help');
 DEFINE ('_UDDEIM_HELP_HEADLINE2', 'Kort overzicht van alle functies');
@@ -427,21 +427,21 @@ DEFINE ('_UDDEIM_HELP_OREAD', 'Het bericht is gelezen.');
 DEFINE ('_UDDEIM_HELP_OUNREAD', 'Het bericht is nog niet gelezen. Ongelezen berichten kunnen worden teruggeroepen.');
 DEFINE ('_UDDEIM_HELP_TREAD', 'Het bericht is gelezen.');
 DEFINE ('_UDDEIM_HELP_TUNREAD', 'Het bericht is nog niet gelezen.');
-DEFINE ('_UDDEIM_HELP_FLAGGED', 'Het bericht is gemarkeerd, bijvoorbeeld wanneer het gaat om een belangrijk bericht (je kunt de status veranderen).');
+DEFINE ('_UDDEIM_HELP_FLAGGED', 'Het bericht is gemarkeerd, bijvoorbeeld omdat het belangrijk is (je kunt de status veranderen).');
 DEFINE ('_UDDEIM_HELP_UNFLAGGED', '<i>Normaal</i> bericht (je kunt de status veranderen).');
 DEFINE ('_UDDEIM_HELP_ONLINE', 'De gebruiker is online.');
 DEFINE ('_UDDEIM_HELP_OFFLINE', 'De gebruiker is offline.');
-DEFINE ('_UDDEIM_HELP_DELETE', 'Verwijder bericht (verplaats het bericht naar de prullenbak).');
+DEFINE ('_UDDEIM_HELP_DELETE', 'Verwijder een bericht (verplaats het bericht naar de prullenbak).');
 DEFINE ('_UDDEIM_HELP_FORWARD', 'Stuur het bericht door naar een andere gebruiker.');
-DEFINE ('_UDDEIM_HELP_ARCHIVEMSG', 'Archiveer een bericht. Gearchiveerde berichten worden niet automatisch verwijderd wanneer de administrator een tijdslimiet heeft ingesteld voor het opslaan van berichten in de inbox.');
+DEFINE ('_UDDEIM_HELP_ARCHIVEMSG', 'Archiveer een bericht. Gearchiveerde berichten worden niet automatisch verwijderd wanneer de beheerder een bewaartermijn heeft ingesteld voor berichten in Postvak IN.');
 DEFINE ('_UDDEIM_HELP_UNARCHIVEMSG', 'Haal het bericht uit het archief. Het wordt teruggezet in Postvak IN.');
 DEFINE ('_UDDEIM_HELP_RECALL', 'Roep een bericht terug. Dat kan zolang de ontvanger het bericht nog niet heeft gelezen.');
 DEFINE ('_UDDEIM_HELP_RECYCLE', 'Zet een verwijderd bericht terug uit de prullenbak naar Postvak IN of Postvak UIT.');
 DEFINE ('_UDDEIM_HELP_NOTIFY', 'Instellingen voor e-mailmeldingen bij nieuwe berichten.');
-DEFINE ('_UDDEIM_HELP_AUTORESPONDER', 'Indien de autoresponder is geactiveerd wordt elk ontvangen bericht meteen beantwoord.');
+DEFINE ('_UDDEIM_HELP_AUTORESPONDER', 'Als de automatische beantwoorder aan staat, wordt elk ontvangen bericht meteen beantwoord.');
 DEFINE ('_UDDEIM_HELP_AUTOFORWARD', 'Nieuwe berichten kunnen automatisch worden doorgestuurd naar een andere gebruiker.');
 DEFINE ('_UDDEIM_HELP_BLOCKING', 'Je kunt gebruikers blokkeren. Zij kunnen je dan geen privéberichten meer sturen.');
-DEFINE ('_UDDEIM_HELP_MISC', 'Hier vind je meer configuratie-instellingen.');
+DEFINE ('_UDDEIM_HELP_MISC', 'Hier vind je meer instellingen.');
 DEFINE ('_UDDEIM_HELP_FEED', 'Je kunt Postvak IN bekijken via een RSS-feed.');
 DEFINE ('_UDDEADM_SEPARATOR_HEAD', 'Scheidingsteken');
 DEFINE ('_UDDEADM_SEPARATOR_EXP', 'Gebruik het scheidingsteken voor meerdere gebruikers (standaard is ",").');
@@ -453,15 +453,15 @@ DEFINE ('_UDDEADM_SHOWHELP_HEAD', 'Helpknop tonen');
 DEFINE ('_UDDEADM_SHOWHELP_EXP', 'Als deze optie is ingeschakeld, wordt een helpknop getoond.');
 DEFINE ('_UDDEADM_MOOTOOLS_NONE11', 'laad geen MooTools (1.1 wordt gebruikt)');
 DEFINE ('_UDDEADM_MOOTOOLS_NONE12', 'laad geen MooTools (1.2 wordt gebruikt)');
-DEFINE ('_UDDEIM_RSS_INTRO1', 'Je kunt toegang verkrijgen tot je inbox met behulp van een RSS-feed (0.91).');
+DEFINE ('_UDDEIM_RSS_INTRO1', 'Je kunt Postvak IN bekijken via een RSS-feed (0.91).');
 DEFINE ('_UDDEIM_RSS_INTRO1B', 'De toegangs-URL is:');
-DEFINE ('_UDDEIM_RSS_INTRO2', 'Deel deze URL niet met andere gebruikers, omdat deze toegang geeft tot je Postvak IN.');
-DEFINE ('_UDDEIM_RSS_FEED', 'Bericht RSS-Feed');
-DEFINE ('_UDDEIM_RSS_NOOBJECT', 'Geen object fout...');
+DEFINE ('_UDDEIM_RSS_INTRO2', 'Deel deze URL niet met andere gebruikers, want die geeft toegang tot je Postvak IN.');
+DEFINE ('_UDDEIM_RSS_FEED', 'RSS-feed met berichten');
+DEFINE ('_UDDEIM_RSS_NOOBJECT', 'Fout: geen object...');
 DEFINE ('_UDDEIM_RSS_USERBLOCKED', 'Gebruiker geblokkeerd...');
 DEFINE ('_UDDEIM_RSS_NOTALLOWED', 'Geen toegang...');
-DEFINE ('_UDDEIM_RSS_WRONGPASSWORD', 'Foutieve gebruikersnaam en/of wachtwoord...');
-DEFINE ('_UDDEIM_RSS_NOMESSAGES', 'Geen bericht');
+DEFINE ('_UDDEIM_RSS_WRONGPASSWORD', 'Onjuiste gebruikersnaam of onjuist wachtwoord...');
+DEFINE ('_UDDEIM_RSS_NOMESSAGES', 'Geen berichten');
 DEFINE ('_UDDEIM_RSS_NONEWMESSAGES', 'Geen nieuwe berichten');
 DEFINE ('_UDDEADM_ENABLERSS_HEAD', 'Activeer RSS');
 DEFINE ('_UDDEADM_ENABLERSS_EXP', 'Indien deze instelling is geactiveerd, kunnen berichten worden ontvangen via RSS-feed. Gebruikers kunnen de URL in hun gebruikersprofiel vinden.');
@@ -473,7 +473,7 @@ DEFINE ('_UDDEADM_DELETEM_MSGSRECV', '- bericht ontvangen: ');
 DEFINE ('_UDDEIM_PMNAV_THISISARESPONSE', 'Dit is een reactie op:');
 DEFINE ('_UDDEIM_PMNAV_THEREARERESPONSES', 'Reacties op dit:');
 DEFINE ('_UDDEIM_PMNAV_DELETED', 'Bericht niet beschikbaar');
-DEFINE ('_UDDEIM_PMNAV_EXISTS', 'Ga naar bericht');
+DEFINE ('_UDDEIM_PMNAV_EXISTS', 'ga naar bericht');
 DEFINE ('_UDDEIM_PMNAV_COPY2ME', '(Kopie)');
 DEFINE ('_UDDEADM_PMNAV_HEAD', 'Sta navigatie toe');
 DEFINE ('_UDDEADM_PMNAV_EXP', 'Toont een navigatiebalk welke navigatie door onderwerpen mogelijk maakt.');
@@ -483,55 +483,55 @@ DEFINE ('_UDDEADM_MAINTENANCE_30DAYS', 'Berichten in de afgelopen 30 dagen:');
 DEFINE ('_UDDEADM_MAINTENANCE_365DAYS', 'Berichten in de afgelopen 365 dagen:');
 DEFINE ('_UDDEADM_MAINTENANCE_HEAD1', 'Herinneringen versturen aan (na %s dagen):');
 DEFINE ('_UDDEADM_MAINTENANCE_HEAD2', 'Stuur over %s dagen een herinnering aan:');
-DEFINE ('_UDDEADM_MAINTENANCE_NO', 'Nee:');
-DEFINE ('_UDDEADM_MAINTENANCE_USERID', 'Gebruikers ID:');
+DEFINE ('_UDDEADM_MAINTENANCE_NO', 'Nr.:');
+DEFINE ('_UDDEADM_MAINTENANCE_USERID', 'Gebruikers-ID:');
 DEFINE ('_UDDEADM_MAINTENANCE_TONAME', 'Naam:');
-DEFINE ('_UDDEADM_MAINTENANCE_MID', 'Bericht ID:');
+DEFINE ('_UDDEADM_MAINTENANCE_MID', 'Bericht-ID:');
 DEFINE ('_UDDEADM_MAINTENANCE_WRITTEN', 'Geschreven:');
 DEFINE ('_UDDEADM_MAINTENANCE_TIMER', 'Timer:');
 
 // New: 1.5
-DEFINE ('_UDDEMODULE_ALLDAYS', ' Berichten');
-DEFINE ('_UDDEMODULE_7DAYS', ' Berichten in de afgelopen 7 dagen');
-DEFINE ('_UDDEMODULE_30DAYS', ' Berichten in de afgelopen 30 dagen');
-DEFINE ('_UDDEMODULE_365DAYS', ' Berichten in de afgelopen 365 dagen');
+DEFINE ('_UDDEMODULE_ALLDAYS', ' berichten');
+DEFINE ('_UDDEMODULE_7DAYS', ' berichten in de afgelopen 7 dagen');
+DEFINE ('_UDDEMODULE_30DAYS', ' berichten in de afgelopen 30 dagen');
+DEFINE ('_UDDEMODULE_365DAYS', ' berichten in de afgelopen 365 dagen');
 DEFINE ('_UDDEADM_EMN_SENDERMAIL_WARNING', '<br /><b>Let op:<br />Als je Joomla Mail gebruikt, moet je een geldig e-mailadres instellen!</b>');
-DEFINE ('_UDDEIM_FILTEREDMESSAGE', 'Bericht gefilterd');
-DEFINE ('_UDDEIM_FILTEREDMESSAGES', 'Berichten gefilterd');
+DEFINE ('_UDDEIM_FILTEREDMESSAGE', 'bericht gefilterd');
+DEFINE ('_UDDEIM_FILTEREDMESSAGES', 'berichten gefilterd');
 DEFINE ('_UDDEIM_FILTER', 'Filter:');
 DEFINE ('_UDDEIM_FILTER_TITLE_INBOX', 'Alleen berichten van deze gebruiker weergeven');
 DEFINE ('_UDDEIM_FILTER_TITLE_OUTBOX', 'Alleen berichten aan deze gebruiker weergeven');
 DEFINE ('_UDDEIM_FILTER_UNREAD_ONLY', 'alleen ongelezen');
 DEFINE ('_UDDEIM_FILTER_SUBMIT', 'Filter');
 DEFINE ('_UDDEIM_FILTER_ALL', '- alle -');
-DEFINE ('_UDDEIM_FILTER_PUBLIC', '- Openbare gebruikers -');
+DEFINE ('_UDDEIM_FILTER_PUBLIC', '- openbare gebruikers -');
 DEFINE ('_UDDEADM_FILTER_HEAD', 'Schakel Filter in');
 DEFINE ('_UDDEADM_FILTER_EXP', 'Als deze optie is ingeschakeld, kunnen gebruikers Postvak IN en Postvak UIT filteren op één afzender of ontvanger.');
 
 DEFINE ('_UDDEADM_FILTER_P0', 'Uitgeschakeld');
-DEFINE ('_UDDEADM_FILTER_P1', 'Bovenaan berichtenlijst');
-DEFINE ('_UDDEADM_FILTER_P2', 'Onderaan berichtenlijst');
-DEFINE ('_UDDEADM_FILTER_P3', 'Bovenaan en onderaan berichtenlijst');
+DEFINE ('_UDDEADM_FILTER_P1', 'Boven de berichtenlijst');
+DEFINE ('_UDDEADM_FILTER_P2', 'Onder de berichtenlijst');
+DEFINE ('_UDDEADM_FILTER_P3', 'Boven en onder de berichtenlijst');
 DEFINE ('_UDDEIM_NOMESSAGES_FILTERED', '<b>Je hebt geen%s berichten%s in je%s.</b>');	// see next  six lines
 DEFINE ('_UDDEIM_NOMESSAGES_FILTERED_UNREAD', ' Ongelezen');
 DEFINE ('_UDDEIM_NOMESSAGES_FILTERED_FROM', ' van deze gebruiker');
 DEFINE ('_UDDEIM_NOMESSAGES_FILTERED_TO', ' aan deze gebruiker');
-DEFINE ('_UDDEIM_NOMESSAGES_FILTERED_INBOX', ' Inbox');
+DEFINE ('_UDDEIM_NOMESSAGES_FILTERED_INBOX', ' Postvak IN');
 DEFINE ('_UDDEIM_NOMESSAGES_FILTERED_OUTBOX', ' Postvak UIT');
-DEFINE ('_UDDEIM_NOMESSAGES_FILTERED_ARCHIVE', ' Archief');
+DEFINE ('_UDDEIM_NOMESSAGES_FILTERED_ARCHIVE', ' archief');
 DEFINE ('_UDDEIM_TODP_TITLE', 'Ontvanger');
-DEFINE ('_UDDEIM_TODP_TITLE_CC', 'Een of meer ontvangers (door komma gescheiden)');
-DEFINE ('_UDDEIM_ADDCCINFO_TITLE', 'Indien aangevinkt wordt een regel met alle ontvangers toegevoegd aan het bericht');
+DEFINE ('_UDDEIM_TODP_TITLE_CC', 'Een of meer ontvangers');
+DEFINE ('_UDDEIM_ADDCCINFO_TITLE', 'Vink dit aan om een regel met alle ontvangers aan het bericht toe te voegen.');
 DEFINE ('_UDDEADM_CFGFILE_CONVERTING_2', '...stel als standaard in voor autoresponder, autoforwarding, inputbox, filter');
 DEFINE ('_UDDEADM_AUTORESPONDER_HEAD', 'Schakel de Automatische Beantwoorder in');
 DEFINE ('_UDDEADM_AUTORESPONDER_EXP', 'Als de automatische beantwoorder is ingeschakeld kan de gebruiker een automatisch antwoord bericht instellen in de persoonlijke gebruikersvoorkeuren.');
-DEFINE ('_UDDEIM_EMN_AUTORESPONDER', 'Schakel automatische beantwoorder in');
+DEFINE ('_UDDEIM_EMN_AUTORESPONDER', 'Automatische beantwoorder inschakelen');
 DEFINE ('_UDDEIM_AUTORESPONDER', 'Automatische beantwoorder');
-DEFINE ('_UDDEIM_AUTORESPONDER_EXP', 'als de automatische beantwoorder is ingeschakeld wordt elk binnen gekomen bericht meteen beantwoord');
-DEFINE ('_UDDEIM_AUTORESPONDER_DEFAULT', "Sorry, ik ben op dit moment niet beschikbaar. \nIk verwerk mijn berichten zo snel mogelijk");
+DEFINE ('_UDDEIM_AUTORESPONDER_EXP', 'Als de automatische beantwoorder aan staat, wordt elk ontvangen bericht meteen beantwoord.');
+DEFINE ('_UDDEIM_AUTORESPONDER_DEFAULT', "Sorry, ik ben op dit moment niet beschikbaar.\nIk lees mijn berichten zo snel mogelijk.");
 DEFINE ('_UDDEADM_USERSET_AUTOR', 'AutoR');
 DEFINE ('_UDDEADM_USERSET_SELAUTOR', '- AutoR -');
-DEFINE ('_UDDEIM_USERBLOCKED', 'Gebruiker is geblokkeerd');
+DEFINE ('_UDDEIM_USERBLOCKED', 'Gebruiker is geblokkeerd.');
 DEFINE ('_UDDEADM_AUTOFORWARD_HEAD', 'Schakel automatisch doorsturen in');
 DEFINE ('_UDDEADM_AUTOFORWARD_EXP', 'als automatisch doorsturen is ingeschakeld kan de gebruiker nieuwe berichten meteen laten doorsturen naar een andere gebruiker');
 
@@ -539,17 +539,17 @@ DEFINE ('_UDDEIM_EMN_AUTOFORWARD', 'Automatisch doorsturen inschakelen');
 DEFINE ('_UDDEADM_USERSET_AUTOF', 'AutoF');
 DEFINE ('_UDDEADM_USERSET_SELAUTOF', '- AutoF -');
 DEFINE ('_UDDEIM_AUTOFORWARD', 'Automatisch doorsturen');
-DEFINE ('_UDDEIM_AUTOFORWARD_EXP', 'Nieuwe berichten kunnen meteen worden doorgestuurd naar een andere gebruiker');
+DEFINE ('_UDDEIM_AUTOFORWARD_EXP', 'Nieuwe berichten kunnen automatisch worden doorgestuurd naar een andere gebruiker.');
 
-DEFINE ('_UDDEIM_THISISAFORWARD', 'Automatisch doorsturen van een bericht oorspronkelijk gestuurd naar ');
+DEFINE ('_UDDEIM_THISISAFORWARD', 'Automatisch doorgestuurd bericht, oorspronkelijk verstuurd aan ');
 DEFINE ('_UDDEADM_COLSROWS_HEAD', 'Berichtenbox (kol/rijen)');
 DEFINE ('_UDDEADM_COLSROWS_EXP', 'Geef het aantal kolommen en rijen van het berichtveld op (standaard 60/10).');
 DEFINE ('_UDDEADM_WIDTH_HEAD', 'Berichtenbox (breedte)');
 DEFINE ('_UDDEADM_WIDTH_EXP', 'Geef de breedte van het berichtveld in pixels op (standaard 0). Bij 0 wordt de breedte uit het CSS-bestand gebruikt.');
-DEFINE ('_UDDEADM_CBE', 'CB Geavanceerd');
+DEFINE ('_UDDEADM_CBE', 'CB Enhanced');
 
 // New: 1.4
-DEFINE ('_UDDEADM_IMPORT_CAPS', 'IMPORTEER');
+DEFINE ('_UDDEADM_IMPORT_CAPS', 'IMPORTEREN');
 
 // New: 1.3
 DEFINE ('_UDDEADM_MOOTOOLS_HEAD', 'Laadt MooTools');
@@ -571,10 +571,10 @@ DEFINE ('_UDDEADM_STATISTICS', 'Statistieken:');
 DEFINE ('_UDDEADM_STATISTICS_HEAD', 'Toon statistieken');
 DEFINE ('_UDDEADM_STATISTICS_EXP', 'Dit laat enkele statistieken zien zoals het aantal opgeslagen berichten etc.');
 DEFINE ('_UDDEADM_STATISTICS_CHECK', 'TOON STATISTIEKEN');
-DEFINE ('_UDDEADM_MAINTENANCE_COUNT', 'Berichten opgeslagen in de database: ');
+DEFINE ('_UDDEADM_MAINTENANCE_COUNT', 'Opgeslagen berichten in de database: ');
 DEFINE ('_UDDEADM_MAINTENANCE_COUNT_RECIPIENT', 'Berichten weggegooid door de ontvanger: ');
 DEFINE ('_UDDEADM_MAINTENANCE_COUNT_SENDER', 'Berichten weggegooid door de afzender: ');
-DEFINE ('_UDDEADM_MAINTENANCE_COUNT_TRASH', 'Berichten in de wachtrij om opgeschoond te worden: ');
+DEFINE ('_UDDEADM_MAINTENANCE_COUNT_TRASH', 'Berichten die binnenkort worden gewist: ');
 DEFINE ('_UDDEADM_OVERWRITEITEMID_HEAD', 'Overschrijf Itemid');
 DEFINE ('_UDDEADM_OVERWRITEITEMID_EXP', 'Normaal gesproken probeert uddeIM het juiste Itemid te detecteren indien niet ingesteld. In sommige gevallen kan het nodig zijn deze waarde te overschrijven, bijvoorbeeld indien je meerdere menulinks naar uddeIM hebt.');
 
@@ -596,19 +596,19 @@ DEFINE ('_UDDEIM_STATUS_FLAGGED', 'Belangrijk');
 DEFINE ('_UDDEIM_STATUS_UNFLAGGED', '');
 DEFINE ('_UDDEADM_ALLOWFLAGGED_HEAD', 'Sta markeren van berichten toe');
 DEFINE ('_UDDEADM_ALLOWFLAGGED_EXP', 'Sta markeren van berichten toe (uddeIM toont een ster in de lijsten die gemarkeerd kunnen worden om belangrijke berichten te markeren).');
-DEFINE ('_UDDEADM_REVIEWUPDATE', 'Belangrijk: als je uddeIM hebt geüpdate vanuit een oudere versie lees het README bestand. Soms is het nodig database tabellen of velden toe te voegen of te wijzigen!');
-DEFINE ('_UDDEIM_ADDCCINFO', 'Voeg CC: regel toe');
-DEFINE ('_UDDEIM_CC', 'CC:');
+DEFINE ('_UDDEADM_REVIEWUPDATE', 'Belangrijk: heb je uddeIM bijgewerkt vanaf een oudere versie, lees dan het README-bestand. Soms moet je databasetabellen of velden toevoegen of wijzigen!');
+DEFINE ('_UDDEIM_ADDCCINFO', 'Voeg regel "Ontvangers:" toe');
+DEFINE ('_UDDEIM_CC', 'Ontvangers:');
 DEFINE ('_UDDEADM_TRUNCATE_HEAD', 'Afkappen gequote tekst');
 DEFINE ('_UDDEADM_TRUNCATE_EXP', 'Kap gequote tekst af bij 2/3 van de maximale tekstlengte indien deze limiet wordt overschreden.');
 
-DEFINE ('_UDDEIM_PLUG_INBOXENTRIES', 'Inbox berichten ');
+DEFINE ('_UDDEIM_PLUG_INBOXENTRIES', 'Berichten in Postvak IN ');
 DEFINE ('_UDDEIM_PLUG_LAST', 'Laatste ');
 DEFINE ('_UDDEIM_PLUG_ENTRIES', ' berichten');
 DEFINE ('_UDDEIM_PLUG_STATUS', 'Status');
 DEFINE ('_UDDEIM_PLUG_SENDER', 'Afzender');
 DEFINE ('_UDDEIM_PLUG_MESSAGE', 'Bericht');
-DEFINE ('_UDDEIM_PLUG_EMPTYINBOX', 'Maak Inbox leeg');
+DEFINE ('_UDDEIM_PLUG_EMPTYINBOX', 'Postvak IN is leeg');
 
 // New: 1.1
 DEFINE ('_UDDEADM_NOTRASHACCESS_NOT', 'Toegang tot de prullenbak geweigerd.');
@@ -617,7 +617,7 @@ DEFINE ('_UDDEADM_NOTRASHACCESS_EXP', 'Je kunt de toegang tot de prullenbak bepe
 
 DEFINE ('_UDDEADM_NOTRASHACCESS_0', 'geen beperkingen');
 DEFINE ('_UDDEADM_NOTRASHACCESS_1', 'speciale gebruikers');
-DEFINE ('_UDDEADM_NOTRASHACCESS_2', 'enkel admins');
+DEFINE ('_UDDEADM_NOTRASHACCESS_2', 'alleen beheerders');
 DEFINE ('_UDDEADM_PUBHIDEUSERS_HEAD', 'Verberg gebruikers van de gebruikerslijst');
 DEFINE ('_UDDEADM_PUBHIDEUSERS_EXP', 'Voer het ID in van de gebruikers die verborgen moeten blijven in openbare gebruikerslijsten (bv. 65,66,67).');
 DEFINE ('_UDDEADM_HIDEUSERS_HEAD', 'Verberg gebruikers in de gebruikerslijst');
@@ -630,38 +630,38 @@ DEFINE ('_UDDEADM_PUBREPLYS_EXP', 'Toestaan directe antwoorden op berichten van 
 DEFINE ('_UDDEADM_PUBNAMESTEXT', 'Toon echte naam');
 DEFINE ('_UDDEADM_PUBNAMESDESC', 'Echte namen of gebruikersnamen tonen in de openbare frontend?');
 DEFINE ('_UDDEIM_USERLIST', 'Gebruikerslijst');
-DEFINE ('_UDDEIM_YOUHAVETOWAIT', 'Sorry, je moet wachten voor je meer berichten kunt sturen');
-DEFINE ('_UDDEADM_USERSET_LASTSENT', 'Laatst gestuurd');
+DEFINE ('_UDDEIM_YOUHAVETOWAIT', 'Sorry, je moet nog even wachten voordat je een nieuw bericht kunt versturen');
+DEFINE ('_UDDEADM_USERSET_LASTSENT', 'Laatst verstuurd');
 DEFINE ('_UDDEADM_TIMEDELAY_HEAD', 'Wachttijd');
 DEFINE ('_UDDEADM_TIMEDELAY_EXP', 'Tijd in seconden die een gebruiker moet wachten eer hij het volgende bericht kan sturen (0 voor geen wachttijd).');
 
 DEFINE ('_UDDEADM_SECONDS', 'seconden');
-DEFINE ('_UDDEIM_PUBLICSENT', 'Bericht is verstuurd.');
-DEFINE ('_UDDEIM_ERRORINFROMNAME', 'Fout in naam van verzender');
-DEFINE ('_UDDEIM_ERRORINEMAIL', 'Fout in e-mail addres');
+DEFINE ('_UDDEIM_PUBLICSENT', 'Bericht verstuurd.');
+DEFINE ('_UDDEIM_ERRORINFROMNAME', 'Fout in naam van afzender');
+DEFINE ('_UDDEIM_ERRORINEMAIL', 'Fout in e-mailadres');
 DEFINE ('_UDDEIM_YOURNAME', 'Je naam:');
-DEFINE ('_UDDEIM_YOUREMAIL', 'Je e-mail:');
-DEFINE ('_UDDEADM_VERSIONCHECK_INFO', 'Update informatie:');
+DEFINE ('_UDDEIM_YOUREMAIL', 'Je e-mailadres:');
+DEFINE ('_UDDEADM_VERSIONCHECK_INFO', 'Update-informatie:');
 
 DEFINE ('_UDDEIM_NOSUCHLIST', 'Contactlijst niet gevonden!');
 DEFINE ('_UDDEIM_LISTSLIMIT_1', 'Maximum aantal ontvangers overschreden (max. ');
 DEFINE ('_UDDEADM_MAXONLISTS_HEAD', 'Max. aantal items');
 DEFINE ('_UDDEADM_MAXONLISTS_EXP', 'Max. aantal items toegestaan per contactlijst.');
-DEFINE ('_UDDEIM_LISTSNOTENABLED', 'Contactlijsten is niet ingeschakeld');
+DEFINE ('_UDDEIM_LISTSNOTENABLED', 'Contactlijsten zijn niet ingeschakeld');
 DEFINE ('_UDDEADM_ENABLELISTS_HEAD', 'Contactlijsten inschakelen');
 DEFINE ('_UDDEADM_ENABLELISTS_EXP', 'uddeIM staat gebruikers toe contactlijsten aan te maken. Deze lijsten kunnen worden gebruikt om berichten aan meerdere gebruikers te versturen. Vergeet niet meerdere ontvangers in te schakelen indien je contactlijsten wilt gebruiken.');
 
 DEFINE ('_UDDEADM_ENABLELISTS_0', 'uitgeschakeld');
 DEFINE ('_UDDEADM_ENABLELISTS_1', 'geregistreerde gebruikers');
 DEFINE ('_UDDEADM_ENABLELISTS_2', 'speciale gebruikers');
-DEFINE ('_UDDEADM_ENABLELISTS_3', 'alleen admins');
+DEFINE ('_UDDEADM_ENABLELISTS_3', 'alleen beheerders');
 DEFINE ('_UDDEIM_LISTSNEW', 'Maak een nieuwe contactlijst');
 DEFINE ('_UDDEIM_LISTSSAVED', 'Contactlijst opgeslagen');
 DEFINE ('_UDDEIM_LISTSUPDATED', 'Contactlijst bijgewerkt');
 DEFINE ('_UDDEIM_LISTSDESC', 'Beschrijving');
 DEFINE ('_UDDEIM_LISTSNAME', 'Naam');
 DEFINE ('_UDDEIM_LISTSNAMEWO', 'Naam (zonder spaties)');
-DEFINE ('_UDDEIM_EDITLINK', 'wijzig');
+DEFINE ('_UDDEIM_EDITLINK', 'wijzigen');
 DEFINE ('_UDDEIM_LISTS', 'Contacten');
 DEFINE ('_UDDEIM_STATUS_READ', 'gelezen');
 DEFINE ('_UDDEIM_STATUS_UNREAD', 'ongelezen');
@@ -671,7 +671,7 @@ DEFINE ('_UDDEADM_CBGALLERY_HEAD', 'toon CB gallerie afbeeldingen');
 DEFINE ('_UDDEADM_CBGALLERY_EXP', 'Standaard toont uddeIM alleen avatars die gebruikers hebben geupload. Als je deze optie inschakelt toont uddeIM ook afbeeldingen uit de CB avatars gallerie.');
 DEFINE ('_UDDEADM_UNBLOCKCB_HEAD', 'CB-connecties deblokkeren');
 DEFINE ('_UDDEADM_UNBLOCKCB_EXP', 'Je kunt ook toestaan om berichten te sturen aan ontvangers die als geregistreerde gebruiker op de CB connectielijst staat (zelfs indien de gebruiker in een geblokkeerde groep zit). Deze instelling is niet afhankelijk van de individuele blokkering die elke gebruiker kan instellen (zie instellingen hierboven).');
-DEFINE ('_UDDEIM_GROUPBLOCKED', 'Het is je niet toegstaan naar deze groep te sturen.');
+DEFINE ('_UDDEIM_GROUPBLOCKED', 'Je mag geen berichten naar deze groep sturen.');
 DEFINE ('_UDDEIM_ONEUSERBLOCKS', 'De ontvanger heeft je geblokkeerd.');
 DEFINE ('_UDDEADM_BLOCKGROUPS_HEAD', 'Geblokkeerde groepen (geregistreerde gebruikers)');
 DEFINE ('_UDDEADM_BLOCKGROUPS_EXP', 'Groepen waar geregistreerde gebruikers geen berichten naar toe mogen sturen. Dit is enkel voor geregistreerde gebruikers. Speciale gebruikers en admins worden hier niet door betroffen. Deze instelling is onafhankelijk van de individuele blokkering die elke gebruiker kan instellen (zie instellingen hierboven).');
@@ -687,7 +687,7 @@ DEFINE ('_UDDEADM_BLOCKGROUPS_21', 'Publiceerder');
 DEFINE ('_UDDEADM_BLOCKGROUPS_23', 'Manager');
 DEFINE ('_UDDEADM_BLOCKGROUPS_24', 'Admin');
 DEFINE ('_UDDEADM_BLOCKGROUPS_25', 'SuperAdmin');
-DEFINE ('_UDDEIM_NOPUBLICMSG', 'Gebruiker accepteert enkel berichten van geregistreerde gebruiker.');
+DEFINE ('_UDDEIM_NOPUBLICMSG', 'Deze gebruiker accepteert alleen berichten van geregistreerde gebruikers.');
 
 DEFINE ('_UDDEADM_PUBHIDEALLUSERS_HEAD', 'Verberg in de openbare "Alle gebruikers" lijst');
 DEFINE ('_UDDEADM_PUBHIDEALLUSERS_EXP', 'Je kunt groepen Verbergen in de openbare "Alle gebruikers" lijst. Let op: hiermee verberg je alleen de namen, de gebruikers kunnen nog steeds berichten ontvangen. Gebruikers die hebben aangegeven dat ze niet zichtbaar willen zijn voor openbare gebruikers zullen nooit zichtbaar zijn in deze lijst.');
@@ -695,18 +695,18 @@ DEFINE ('_UDDEADM_PUBHIDEALLUSERS_EXP', 'Je kunt groepen Verbergen in de openbar
 DEFINE ('_UDDEADM_HIDEALLUSERS_HEAD', 'Verberg in de "Alle gebruikers" lijst');
 DEFINE ('_UDDEADM_HIDEALLUSERS_EXP', 'Je kunt groepen Verbergen in de "Alle gebruikers" lijst. Let op: hiermee verberg je alleen de namen, de gebruikers kunnen nog steeds berichten ontvangen.');
 DEFINE ('_UDDEADM_HIDEALLUSERS_0', 'geen');
-DEFINE ('_UDDEADM_HIDEALLUSERS_1', 'enkel superadmins');
-DEFINE ('_UDDEADM_HIDEALLUSERS_2', 'enkel admins');
+DEFINE ('_UDDEADM_HIDEALLUSERS_1', 'alleen superbeheerders');
+DEFINE ('_UDDEADM_HIDEALLUSERS_2', 'alleen beheerders');
 DEFINE ('_UDDEADM_HIDEALLUSERS_3', 'speciale gebruikers');
 DEFINE ('_UDDEADM_PUBLIC', 'Openbaar');
 DEFINE ('_UDDEADM_PUBMODESHOWALLUSERS_HEAD', 'Gedrag van de link "Alle gebruikers" ');
 DEFINE ('_UDDEADM_PUBMODESHOWALLUSERS_EXP', 'Kies of de link "Alle gebruikers" onderdrukt of getoond moet worden op de openbare site of dat altijd alle gebruikers getoond moeten worden.');
 
-DEFINE ('_UDDEADM_USERSET_PUBLIC', 'openbare site');
-DEFINE ('_UDDEADM_USERSET_SELPUBLIC', '- selecteer openbaar -');
-DEFINE ('_UDDEIM_OPTIONS_F', 'Sta gebruikers toe berichten te sturen');
+DEFINE ('_UDDEADM_USERSET_PUBLIC', 'Openbare site');
+DEFINE ('_UDDEADM_USERSET_SELPUBLIC', '- Openbare site -');
+DEFINE ('_UDDEIM_OPTIONS_F', 'Sta bezoekers die niet zijn ingelogd toe mij een bericht te sturen');
 DEFINE ('_UDDEIM_MSGLIMITREACHED', 'Berichtenlimiet bereikt!');
-DEFINE ('_UDDEIM_PUBLICUSER', 'openbare gebruikers');
+DEFINE ('_UDDEIM_PUBLICUSER', 'Bezoeker');
 DEFINE ('_UDDEIM_DELETEDUSER', 'Gebruiker verwijderd');
 DEFINE ('_UDDEADM_CAPTCHALEN_HEAD', 'Captcha lengte');
 DEFINE ('_UDDEADM_CAPTCHALEN_EXP', 'Specificeer hoeveel karakters een gebruiker moet invoeren.');
@@ -716,7 +716,7 @@ DEFINE ('_UDDEADM_CAPTCHAF0', 'uitgeschakeld');
 DEFINE ('_UDDEADM_CAPTCHAF1', 'alleen openbare gebruikers');
 DEFINE ('_UDDEADM_CAPTCHAF2', 'openbare en geregistreerde gebruikers');
 DEFINE ('_UDDEADM_CAPTCHAF3', 'openbare, geregistreerde en speciale gebruikers');
-DEFINE ('_UDDEADM_CAPTCHAF4', 'alle gebruikers (incl. admins)');
+DEFINE ('_UDDEADM_CAPTCHAF4', 'alle gebruikers (ook beheerders)');
 DEFINE ('_UDDEADM_PUBFRONTEND_HEAD', 'Schakel optie Openbare Site in');
 DEFINE ('_UDDEADM_PUBFRONTEND_EXP', 'Indien ingeschakeld kunnen openbare gebruikers berichten sturen aan geregistreerde gebruikers (die kunnen in hun persoonlijke instellingen aangeven of ze dit willen).');
 
@@ -724,10 +724,10 @@ DEFINE ('_UDDEADM_PUBFRONTENDDEF_HEAD', 'openbare site standaard');
 DEFINE ('_UDDEADM_PUBFRONTENDDEF_EXP', 'Dit is de standaard waarde of openbare gebruikers berichten mogen sturen aan geregistreerde gebruikers.');
 DEFINE ('_UDDEADM_PUBDEF0', 'uitgeschakeld');
 DEFINE ('_UDDEADM_PUBDEF1', 'ingeschakeld');
-DEFINE ('_UDDEIM_WRONGCAPTCHA', 'verkeerde beveiligingscode');
+DEFINE ('_UDDEIM_WRONGCAPTCHA', 'Verkeerde beveiligingscode');
 
 // New: 1.0
-DEFINE ('_UDDEADM_NONEORUNKNOWN', 'geen of niet bekend');
+DEFINE ('_UDDEADM_NONEORUNKNOWN', 'geen of onbekend');
 DEFINE ('_UDDEADM_DONATE', 'Indien je uddeIM gebruikt en bent er tevreden mee overweeg dan om een donatie te doen.');
 // New: 1.0rc2
 DEFINE ('_UDDEADM_BACKUPRESTORE_DATE', 'Configuratie gevonden in database: ');
@@ -741,12 +741,12 @@ DEFINE ('_UDDEADM_LANGUAGECHARSET_HEAD', 'Taalbestand karakterset');
 DEFINE ('_UDDEADM_LANGUAGECHARSET_EXP', 'Gewoonlijk gebruiken we <strong>Standaard</strong> (ISO-8859-1) voor Joomla 1.0 en <strong>UTF-8</strong> voor Joomla 1.5.');
 DEFINE ('_UDDEADM_LANGUAGECHARSET_UTF8', 'UTF-8');
 DEFINE ('_UDDEADM_LANGUAGECHARSET_DEFAULT', 'Standaard');
-DEFINE ('_UDDEIM_READ_INFO_1', 'Gelezen berichten zullen maximaal  ');
-DEFINE ('_UDDEIM_READ_INFO_2', ' dagen in de inbox blijven voordat ze automatisch verwijderd worden.');
-DEFINE ('_UDDEIM_UNREAD_INFO_1', 'Ongelezen berichten zullen maximaal ');
-DEFINE ('_UDDEIM_UNREAD_INFO_2', ' dagen in de inbox blijven voordat ze automatisch verwijderd worden.');
-DEFINE ('_UDDEIM_SENT_INFO_1', 'Verzonden berichten zullen maximaal ');
-DEFINE ('_UDDEIM_SENT_INFO_2', ' dagen in de outbox blijven voordat ze automatisch verwijderd worden.');
+DEFINE ('_UDDEIM_READ_INFO_1', 'Gelezen berichten blijven maximaal  ');
+DEFINE ('_UDDEIM_READ_INFO_2', ' dagen in Postvak IN staan en worden daarna automatisch verwijderd.');
+DEFINE ('_UDDEIM_UNREAD_INFO_1', 'Ongelezen berichten blijven maximaal ');
+DEFINE ('_UDDEIM_UNREAD_INFO_2', ' dagen in Postvak IN staan en worden daarna automatisch verwijderd.');
+DEFINE ('_UDDEIM_SENT_INFO_1', 'Verzonden berichten blijven maximaal ');
+DEFINE ('_UDDEIM_SENT_INFO_2', ' dagen in Postvak UIT staan en worden daarna automatisch verwijderd.');
 DEFINE ('_UDDEADM_DELETEREADAFTERNOTE_HEAD', 'Geef inbox notificatie weer voor gelezen berichten');
 DEFINE ('_UDDEADM_DELETEREADAFTERNOTE_EXP', 'Geef inbox notificatie "Gelezen berichten zullen worden verwijderd na n dagen" weer');
 DEFINE ('_UDDEADM_DELETEUNREADAFTERNOTE_HEAD', 'Geef inbox notificatie weer voor ongelezen berichten');
@@ -757,21 +757,21 @@ DEFINE ('_UDDEADM_DELETETRASHAFTERNOTE_HEAD', 'Geef prullenbak notificatie weer 
 DEFINE ('_UDDEADM_DELETETRASHAFTERNOTE_EXP', 'Geef prullenbak notificatie "Verwijderde berichten zullen worden verwijderd na n dagen" weer');
 DEFINE ('_UDDEADM_DELETESENTAFTER_HEAD', 'Verzonden berichten bewaren (dagen)');
 DEFINE ('_UDDEADM_DELETESENTAFTER_EXP', 'Vul het aantal dagen in waarna <b>verzonden</b> berichten automatisch uit de outbox zullen worden verwijderd.');
-DEFINE ('_UDDEIM_SEND_TOALLSPECIAL', 'verstuur aan alle speciale gebruikers');
+DEFINE ('_UDDEIM_SEND_TOALLSPECIAL', 'Versturen naar alle speciale gebruikers');
 DEFINE ('_UDDEIM_SYSGM_WILLSENDTOALLSPECIAL', 'Bericht aan <strong>alle speciale gebruikers</strong>');
-DEFINE ('_UDDEADM_USERSET_SELUSERNAME', '- Selecteer gebruikersnaam -');
-DEFINE ('_UDDEADM_USERSET_SELNAME', '- Selecteer naam -');
+DEFINE ('_UDDEADM_USERSET_SELUSERNAME', '- Gebruikersnaam -');
+DEFINE ('_UDDEADM_USERSET_SELNAME', '- Naam -');
 DEFINE ('_UDDEADM_USERSET_EDITSETTINGS', 'Wijzig gebruikers instellingen');
 DEFINE ('_UDDEADM_USERSET_EXISTING', 'bestaand');
-DEFINE ('_UDDEADM_USERSET_NONEXISTING', 'niet bestaand');
-DEFINE ('_UDDEADM_USERSET_SELENTRY', '- Selecteer invoeging -');
-DEFINE ('_UDDEADM_USERSET_SELNOTIFICATION', '- Selecteer informatie -');
-DEFINE ('_UDDEADM_USERSET_SELPOPUP', '- Selecteer popup -');
+DEFINE ('_UDDEADM_USERSET_NONEXISTING', 'niet-bestaand');
+DEFINE ('_UDDEADM_USERSET_SELENTRY', '- Instellingen -');
+DEFINE ('_UDDEADM_USERSET_SELNOTIFICATION', '- Melding -');
+DEFINE ('_UDDEADM_USERSET_SELPOPUP', '- Pop-up -');
 
 DEFINE ('_UDDEADM_USERSET_USERNAME', 'Gebruikersnaam');
 DEFINE ('_UDDEADM_USERSET_NAME', 'Naam');
-DEFINE ('_UDDEADM_USERSET_NOTIFICATION', 'Notificatie');
-DEFINE ('_UDDEADM_USERSET_POPUP', 'Popup');
+DEFINE ('_UDDEADM_USERSET_NOTIFICATION', 'Melding');
+DEFINE ('_UDDEADM_USERSET_POPUP', 'Pop-up');
 DEFINE ('_UDDEADM_USERSET_LASTACCESS', 'Laatste toegang');
 DEFINE ('_UDDEADM_USERSET_NO', 'Nee');
 DEFINE ('_UDDEADM_USERSET_YES', 'Ja');
@@ -781,36 +781,36 @@ DEFINE ('_UDDEADM_USERSET_ALWAYSEXCEPT', 'Altijd (behalve bij antwoorden)');
 DEFINE ('_UDDEADM_USERSET_WHENOFFLINE', 'Offline');
 DEFINE ('_UDDEADM_USERSET_ALWAYS', 'Altijd');
 DEFINE ('_UDDEADM_USERSET_NONOTIFICATION', 'Geen melding');
-DEFINE ('_UDDEADM_WELCOMEMSG', "Welkom bij uddeIM!\n\nJe hebt uddeIM succesvol geïnstalleerd.\n\nProbeer dit bericht met meerdere templates te bekijken. Je kunt een template kiezen in het backend van uddeIM.\n\nuddeIM is een project waaraan veel wordt gewerkt en waar dus ook fouten kunnen insluipen. Vind je een fout of iets anders wat niet in orde is, stuur mij dan ajb een e-mail waardoor wij uddeIM nog beter kunnen maken.\n\nVeel plezier met uddeIM.");
-DEFINE ('_UDDEADM_UDDEINSTCOMPLETE', 'uddeIM installatie is voltooid.');
-DEFINE ('_UDDEADM_REVIEWSETTINGS', 'Ga nu eerst verder met de configuratie van uddeIM.');
-DEFINE ('_UDDEADM_REVIEWLANG', 'Als je een ander karakter set gebruikt in je CMS dan ISO 8859-1, pas de instellingen daar dan ook op aan.');
-DEFINE ('_UDDEADM_REVIEWEMAILSTOP', 'Na installatie is alle uddeIM e-mail berichtgeving uitgeschakeld. Dit is handig bij het testen van de uddeIM. Vergeet niet om na het testen om het "Stop e-mails verzenden" in de configuratie uit te zetten .');
+DEFINE ('_UDDEADM_WELCOMEMSG', "Welkom bij uddeIM!\n\nJe hebt uddeIM succesvol geïnstalleerd.\n\nProbeer dit bericht met verschillende templates te bekijken. Je kunt een template kiezen in de backend van uddeIM.\n\nuddeIM is een project in ontwikkeling. Vind je een fout of een zwak punt, laat het dan weten. Zo maken we uddeIM samen beter.\n\nVeel plezier met uddeIM.");
+DEFINE ('_UDDEADM_UDDEINSTCOMPLETE', 'De installatie van uddeIM is voltooid.');
+DEFINE ('_UDDEADM_REVIEWSETTINGS', 'Ga nu naar het beheergedeelte en controleer de instellingen.');
+DEFINE ('_UDDEADM_REVIEWLANG', 'Gebruikt je CMS een andere tekenset dan ISO 8859-1, pas de instellingen daar dan op aan.');
+DEFINE ('_UDDEADM_REVIEWEMAILSTOP', 'Na de installatie verstuurt uddeIM geen e-mails (meldingen en herinneringen), zodat je rustig kunt testen. Vergeet niet om "Alle e-mail stoppen" in de instellingen uit te zetten als je klaar bent.');
 DEFINE ('_UDDEADM_MAXRECIPIENTS_HEAD', 'Maximaal aantal ontvangers');
 DEFINE ('_UDDEADM_MAXRECIPIENTS_EXP', 'Maximaal aantal ontvangers toegestaan per bericht(0 = onbeperkt)');
 DEFINE ('_UDDEIM_TOOMANYRECIPIENTS', 'te veel ontvangers');
-DEFINE ('_UDDEIM_STOPPEDEMAIL', 'Versturen van e-mails uitgeschakeld.');
+DEFINE ('_UDDEIM_STOPPEDEMAIL', 'Het versturen van e-mails is uitgeschakeld.');
 DEFINE ('_UDDEADM_SEARCHINSTRING_HEAD', 'Uitgebreid zoeken');
 DEFINE ('_UDDEADM_SEARCHINSTRING_EXP', 'Automatisch aanvullen doorzoekt ook delen van de tekst(dus niet alleen vanaf het begin en het hele woord)');
 DEFINE ('_UDDEADM_MODESHOWALLUSERS_HEAD', 'Gedrag van de "Alle gebruikers" link');
 DEFINE ('_UDDEADM_MODESHOWALLUSERS_EXP', 'Maak een keuze of de link "Alle gebruikers" moet worden weggelaten, weergegeven of dat alle gebruikers zichtbaar moeten zijn.');
-DEFINE ('_UDDEADM_MODESHOWALLUSERS_0', 'Laat de link "Alle gebruikers" weg');
-DEFINE ('_UDDEADM_MODESHOWALLUSERS_1', 'Geef de link "Alle gebruikers" weer');
-DEFINE ('_UDDEADM_MODESHOWALLUSERS_2', 'Geef altijd alle gebruikers weer');
+DEFINE ('_UDDEADM_MODESHOWALLUSERS_0', 'Link "Alle gebruikers" weglaten');
+DEFINE ('_UDDEADM_MODESHOWALLUSERS_1', 'Link "Alle gebruikers" tonen');
+DEFINE ('_UDDEADM_MODESHOWALLUSERS_2', 'Altijd alle gebruikers tonen');
 DEFINE ('_UDDEADM_CONFIGNOTWRITEABLE', 'Configuratie is onschrijfbaar:');
 DEFINE ('_UDDEADM_CONFIGWRITEABLE', 'Configuratie is schrijfbaar:');
 DEFINE ('_UDDEIM_FORWARDLINK', 'doorsturen');
 DEFINE ('_UDDEIM_RECIPIENTFOUND', 'ontvanger gevonden');
 DEFINE ('_UDDEIM_RECIPIENTSFOUND', 'ontvangers gevonden');
-DEFINE ('_UDDEADM_MAILSYSTEM_MOSMAIL', 'mosMail');
-DEFINE ('_UDDEADM_MAILSYSTEM_PHPMAIL', 'php mail (standaard)');
+DEFINE ('_UDDEADM_MAILSYSTEM_MOSMAIL', 'Joomla Mail gebruiken');
+DEFINE ('_UDDEADM_MAILSYSTEM_PHPMAIL', 'PHP mail (standaard)');
 DEFINE ('_UDDEADM_MAILSYSTEM_HEAD', 'E-mailsysteem');
 DEFINE ('_UDDEADM_MAILSYSTEM_EXP', 'Selecteer het e-mailsysteem dat moet worden gebruikt door uddeIM voor het versturen van informatieve berichten.');
 DEFINE ('_UDDEADM_SHOWGROUPS_HEAD', 'Geef Joomla! groepen weer');
 DEFINE ('_UDDEADM_SHOWGROUPS_EXP', 'Geef Joomla! groepen weer in standaard lijsten.');
 DEFINE ('_UDDEADM_ALLOWFORWARDS_HEAD', 'Doorsturen van berichten');
 DEFINE ('_UDDEADM_ALLOWFORWARDS_EXP', 'Sta het doorsturen van berichten toe.');
-DEFINE ('_UDDEIM_FWDFROM', 'Orgineel bericht van');
+DEFINE ('_UDDEIM_FWDFROM', 'Oorspronkelijk bericht van');
 DEFINE ('_UDDEIM_FWDTO', 'aan');
 
 // New: 0.9+
@@ -818,7 +818,7 @@ DEFINE ('_UDDEIM_UNARCHIVE', 'Bericht uit archief halen');
 DEFINE ('_UDDEIM_CANTUNARCHIVE', 'Het bericht kan niet uit het archief worden gehaald.');
 DEFINE ('_UDDEADM_ALLOWMULTIPLERECIPIENTS_HEAD', 'Sta meerdere ontvangers toe');
 DEFINE ('_UDDEADM_ALLOWMULTIPLERECIPIENTS_EXP', 'Sta meerdere ontvangers toe(geschieden door komma).');
-DEFINE ('_UDDEIM_CHARSLEFT', 'Tekens over');
+DEFINE ('_UDDEIM_CHARSLEFT', 'tekens over');
 DEFINE ('_UDDEADM_SHOWTEXTCOUNTER_HEAD', 'Geef tekens-teller weer');
 DEFINE ('_UDDEADM_SHOWTEXTCOUNTER_EXP', 'Laat een teller zien waarop aangegeven staat hoeveel tekens je nog kunt gebruiken in het bericht.');
 DEFINE ('_UDDEIM_CLEAR', 'Wissen');
@@ -826,8 +826,8 @@ DEFINE ('_UDDEADM_ALLOWMULTIPLEUSER_HEAD', 'Voeg geselecteerde ontvangers toe aa
 DEFINE ('_UDDEADM_ALLOWMULTIPLEUSER_EXP', 'Dit geeft de mogelijkheid om naar meerdere gebruikers te sturen.');
 DEFINE ('_UDDEADM_CBALLOWMULTIPLEUSER_HEAD', 'Geselecteerde CB-connecties toevoegen aan de ontvangers');
 DEFINE ('_UDDEADM_CBALLOWMULTIPLEUSER_EXP', 'Dit geeft de mogelijkheid om naar meerdere gebruikers te sturen.');
-DEFINE ('_UDDEADM_PMSFOUND', 'Privéberichten gevonden: ');
-DEFINE ('_UDDEIM_ENTERNAME', 'vul een naam in');
+DEFINE ('_UDDEADM_PMSFOUND', 'PMS gevonden: ');
+DEFINE ('_UDDEIM_ENTERNAME', 'Vul een naam in');
 DEFINE ('_UDDEADM_USEAUTOCOMPLETE_HEAD', 'Gebruik automatisch aanvullen');
 DEFINE ('_UDDEADM_USEAUTOCOMPLETE_EXP', 'Gebruik automatisch aanvullen voor het aanvullen van gebruikersnamen.');
 DEFINE ('_UDDEADM_OBFUSCATING_HEAD', 'Sleutel gebruikt voor het versleutelen van de berichten');
@@ -842,7 +842,7 @@ DEFINE ('_UDDEADM_CFGFILE_WRITEFAILED', 'Kritieke Fout: Het schrijven naar het c
 // New: 0.8+
 DEFINE ('_UDDEIM_ENCRYPTDOWN', 'Versleuteld bericht! - Downloaden is niet mogelijk!');
 DEFINE ('_UDDEIM_WRONGPASSDOWN', 'Foutief wachtwoord! - Downloaden is niet mogelijk!');
-DEFINE ('_UDDEIM_WRONGPW', 'Foutief wachtwoord! - Neem contact op met de database beheerder!');
+DEFINE ('_UDDEIM_WRONGPW', 'Onjuist wachtwoord! Neem contact op met de beheerder van de database.');
 DEFINE ('_UDDEIM_WRONGPASS', 'Onjuist wachtwoord!');
 DEFINE ('_UDDEADM_MAINTENANCE_D1', 'Foute verwijderings datums (inbox/outbox): ');
 DEFINE ('_UDDEADM_MAINTENANCE_D2', 'Herstellen van foute verwijderings datums');
@@ -867,32 +867,32 @@ DEFINE ('_UDDEIM_MORE', 'Meer');
 
 // uddeIM Module
 DEFINE ('_UDDEMODULE_PRIVATEMESSAGES', 'Privéberichten');
-DEFINE ('_UDDEMODULE_NONEW', 'geen nieuwe');
+DEFINE ('_UDDEMODULE_NONEW', 'Geen nieuwe berichten');
 DEFINE ('_UDDEMODULE_NEWMESSAGES', 'Nieuwe berichten: ');
 DEFINE ('_UDDEMODULE_MESSAGE', 'bericht');
 DEFINE ('_UDDEMODULE_MESSAGES', 'berichten');
 DEFINE ('_UDDEMODULE_YOUHAVE', 'Je hebt');
 DEFINE ('_UDDEMODULE_HELLO', 'Hallo');
-DEFINE ('_UDDEMODULE_EXPRESSMESSAGE', 'BELANGRIJK bericht');
+DEFINE ('_UDDEMODULE_EXPRESSMESSAGE', 'Belangrijk bericht');
 
 // New: 0.7+
 DEFINE ('_UDDEADM_USEENCRYPTION', 'Gebruik codering');
 DEFINE ('_UDDEADM_USEENCRYPTIONDESC', 'Codeer opgeslagen berichten');
 DEFINE ('_UDDEADM_CRYPT0', 'Geen');
-DEFINE ('_UDDEADM_CRYPT1', 'Vertroebel berichten');
-DEFINE ('_UDDEADM_CRYPT2', 'Versleutel berichten');
+DEFINE ('_UDDEADM_CRYPT1', 'Berichten verhullen');
+DEFINE ('_UDDEADM_CRYPT2', 'Versleutelen met wachtwoord');
 DEFINE ('_UDDEADM_NOTIFYDEFAULT_HEAD', 'Standaard instellingen voor e-mail notificatie');
 DEFINE ('_UDDEADM_NOTIFYDEFAULT_EXP', 'Standaard instellingen voor e-mail notificatie (voor gebruikers die hun instellingen nog niet hebben gewijzigd).');
-DEFINE ('_UDDEADM_NOTIFYDEF_0', 'Geen');
+DEFINE ('_UDDEADM_NOTIFYDEF_0', 'Geen melding');
 DEFINE ('_UDDEADM_NOTIFYDEF_1', 'Altijd');
-DEFINE ('_UDDEADM_NOTIFYDEF_2', 'Alleen als gebruiker offline is');
+DEFINE ('_UDDEADM_NOTIFYDEF_2', 'Alleen als de gebruiker offline is');
 DEFINE ('_UDDEADM_SUPPRESSALLUSERS_HEAD', 'Verwijder de link "Alle gebruikers"');
 DEFINE ('_UDDEADM_SUPPRESSALLUSERS_EXP', 'Verwijder de link "Alle gebruikers" bij nieuw berichten pagina (handig indien je veel gebruikers hebt).');
 DEFINE ('_UDDEADM_POPUP_HEAD','Popup informatie');
 DEFINE ('_UDDEADM_POPUP_EXP','Geef een popup weer indien er een nieuw bericht binnenkomt. (Kan alleen gebruikt worden met mod_uddeIM)');
 DEFINE ('_UDDEIM_OPTIONS', 'Meer instellingen');
-DEFINE ('_UDDEIM_OPTIONS_EXP', 'Hier kun je nog wat extra instellingen veranderen.');
-DEFINE ('_UDDEIM_OPTIONS_P', 'Geeft een popup weer wanneer er een nieuw bericht komt');
+DEFINE ('_UDDEIM_OPTIONS_EXP', 'Hier vind je nog meer instellingen.');
+DEFINE ('_UDDEIM_OPTIONS_P', 'Toon een pop-up als er een nieuw bericht binnenkomt');
 DEFINE ('_UDDEADM_POPUPDEFAULT_HEAD', 'Popup notificatie als standaard');
 DEFINE ('_UDDEADM_POPUPDEFAULT_EXP', 'Zet popup notificatie aan (voor gebruikers die hun instellingen nog niet hebben gewijzigd).');
 DEFINE ('_UDDEADM_MAINTENANCE', 'Onderhoud');
@@ -912,14 +912,14 @@ DEFINE ('_UDDEADM_MAINTENANCE_MT2', 'Alle voorkeuren van de gebruiker verwijdere
 DEFINE ('_UDDEADM_MAINTENANCE_MT3', 'Blokkeringen van de gebruiker verwijderen');
 DEFINE ('_UDDEADM_MAINTENANCE_MT4', 'Alle berichten aan de verwijderde gebruiker naar de prullenbak verplaatsen in het Postvak UIT van de afzender en het Postvak IN van de verwijderde gebruiker');
 DEFINE ('_UDDEADM_MAINTENANCE_MT5', 'Alle berichten van de verwijderde gebruiker naar de prullenbak verplaatsen in diens Postvak UIT en het Postvak IN van de ontvangers');
-DEFINE ('_UDDEADM_MAINTENANCE_NOTHINGTODO', '<b>Niets te doen<b><br />');
-DEFINE ('_UDDEADM_MAINTENANCE_JOBTODO', '<b>Onderhoud Benodigd<b><br />');
+DEFINE ('_UDDEADM_MAINTENANCE_NOTHINGTODO', '<b>Niets te doen</b><br />');
+DEFINE ('_UDDEADM_MAINTENANCE_JOBTODO', '<b>Onderhoud nodig</b><br />');
 
 // New: 0.6+
 DEFINE ('_UDDEADM_NAMESTEXT', 'Geef echte namen weer');
 DEFINE ('_UDDEADM_NAMESDESC', 'Echte namen of gebruikersnamen weergeven?');
 DEFINE ('_UDDEADM_REALNAMES', 'Echte namen');
-DEFINE ('_UDDEADM_USERNAMES', 'Gebruikersnaam');
+DEFINE ('_UDDEADM_USERNAMES', 'Gebruikersnamen');
 DEFINE ('_UDDEADM_CONLISTBOX', 'Connectie Lijst');
 DEFINE ('_UDDEADM_CONLISTBOXDESC', 'Connecties weergeven in een lijst of in een tabel?');
 DEFINE ('_UDDEADM_LISTBOX', 'Lijst');
@@ -927,12 +927,12 @@ DEFINE ('_UDDEADM_TABLE', 'Tabel');
 
 DEFINE ('_UDDEIM_TRASHCAN_INFO', 'Berichten in de prullenbak worden automatisch na 48 uur gewist. Je kunt alleen de eerste woorden van het bericht zien. Om het hele bericht te lezen moet je het bericht terug zetten.');
 DEFINE ('_UDDEIM_TRASHCAN_INFO_1', 'Berichten in de prullenbak worden na ');
-DEFINE ('_UDDEIM_TRASHCAN_INFO_2', ' uur automatisch gewist. Je kunt alleen de eerste woorden van het bericht zien. Om het hele bericht te lezen moet je het bericht terug zetten.');
+DEFINE ('_UDDEIM_TRASHCAN_INFO_2', ' uur automatisch definitief gewist. Je kunt alleen de eerste woorden van het bericht zien. Om het hele bericht te lezen moet je het eerst terugzetten.');
 DEFINE ('_UDDEIM_RECALLEDMESSAGE_INFO', 'Dit bericht is teruggeroepen. Je kunt het nu bewerken en opnieuw versturen.');
 DEFINE ('_UDDEIM_COULDNOTRECALL', 'Het bericht kon niet worden teruggeroepen (waarschijnlijk omdat het al is gelezen of verwijderd).');
-DEFINE ('_UDDEIM_CANTRESTORE', 'Het terugzetten is mislukt. (Waarschijnlijk is het bericht zojuist automatisch gewist.)');
+DEFINE ('_UDDEIM_CANTRESTORE', 'Het terugzetten is mislukt. (Mogelijk stond het bericht te lang in de prullenbak en is het intussen gewist.)');
 DEFINE ('_UDDEIM_COULDNOTRESTORE', 'Het terugzetten is mislukt.');
-DEFINE ('_UDDEIM_DONTSEND', 'Verwijderen');
+DEFINE ('_UDDEIM_DONTSEND', 'Niet versturen');
 DEFINE ('_UDDEIM_SENDAGAIN', 'Opnieuw verzenden');
 DEFINE ('_UDDEIM_NOTLOGGEDIN', 'Je bent niet ingelogd.');
 DEFINE ('_UDDEIM_NOMESSAGES_INBOX', 'Je hebt geen berichten in Postvak IN.');
@@ -963,7 +963,7 @@ DEFINE ('_UDDEIM_DELETE', 'Verwijderen');
 DEFINE ('_UDDEIM_ONLINEPIC', 'images/icon_online.gif');
 DEFINE ('_UDDEIM_OFFLINEPIC', 'images/icon_offline.gif');
 DEFINE ('_UDDEIM_DELETELINK', 'verwijderen');
-DEFINE ('_UDDEIM_MESSAGENOACCESS', 'Dit bericht kan niet worden weergegeven. <br />Mogelijke redenen:<ul><li>Je hebt geen rechten om dit bericht te lezen</li><li>Het bericht is verwijderd</li></ul>');
+DEFINE ('_UDDEIM_MESSAGENOACCESS', 'Dit bericht kan niet worden weergegeven. <br />Mogelijke redenen:<ul><li>Je hebt geen rechten om dit bericht te lezen.</li><li>Het bericht is verwijderd.</li></ul>');
 DEFINE ('_UDDEIM_YOUMOVEDTOTRASH', '<b>Je hebt dit bericht naar de prullenbak verplaatst.</b>');
 DEFINE ('_UDDEIM_MESSAGEFROM', 'Bericht van ');
 
@@ -972,13 +972,13 @@ DEFINE ('_UDDEIM_REPLY', 'Beantwoorden');
 DEFINE ('_UDDEIM_SUBMIT', 'Versturen');
 // DEFINE ('_UDDEIM_DELETEREPLIED', 'Verplaats na het antwoorden het originele bericht naar de prullenbak ');
 	// translators info: _UDDEIM_DELETEREPLIED is obsolete in 0.4. You can delete it.
-DEFINE ('_UDDEIM_NOID', 'Er is een fout opgetreden: Deze gebruiker bestaat niet. Het bericht is niet verzonden.');
+DEFINE ('_UDDEIM_NOID', 'Fout: de ontvanger is niet gevonden. Het bericht is niet verzonden.');
 DEFINE ('_UDDEIM_NOMESSAGE', 'Er is een fout opgetreden: Het bericht bevat geen tekst! Het bericht is niet verzonden.');
 DEFINE ('_UDDEIM_MESSAGE_REPLIEDTO', 'Antwoord is verzonden');
 DEFINE ('_UDDEIM_MESSAGE_SENT', 'Bericht is verzonden');
 DEFINE ('_UDDEIM_MOVEDTOTRASH', ' en het originele bericht is naar de prullenbak verplaatst');
-DEFINE ('_UDDEIM_NOSUCHUSER', 'Er is geen gebruiker met deze naam!');
-DEFINE ('_UDDEIM_NOTTOYOURSELF', 'Het is niet mogelijk berichten aan jezelf te sturen!');
+DEFINE ('_UDDEIM_NOSUCHUSER', 'Er is geen gebruiker met deze gebruikersnaam!');
+DEFINE ('_UDDEIM_NOTTOYOURSELF', 'Je kunt geen berichten aan jezelf sturen!');
 DEFINE ('_UDDEIM_VIOLATION', '<b>Geen toegang!</b> Je hebt geen rechten om deze bewerking uit te voeren.');
 DEFINE ('_UDDEIM_PRUNELINK', 'Alleen voor Admins: Snoeien');
 
@@ -1003,14 +1003,14 @@ DEFINE ('_UDDEADM_LDATEFORMAT_HEAD', 'Lange datum weergave');
 DEFINE ('_UDDEADM_LDATEFORMAT_EXP', 'Wanneer de berichten daar worden weergeven is er meer plaats voor de datum. Hier kun je dus aangeven hoe de lange datum  moet worden weergegeven.');
 
 DEFINE ('_UDDEADM_ADMINIGNITIONONLY_HEAD', 'Automatisch verwijderen alleen voor admins');
-DEFINE ('_UDDEADM_ADMINIGNITIONONLY_YES', 'Ja, enkel door admins');
-DEFINE ('_UDDEADM_ADMINIGNITIONONLY_NO', 'Nee, door iedere gebruiker');
+DEFINE ('_UDDEADM_ADMINIGNITIONONLY_YES', 'alleen door beheerders');
+DEFINE ('_UDDEADM_ADMINIGNITIONONLY_NO', 'door iedereen');
 DEFINE ('_UDDEADM_ADMINIGNITIONONLY_EXP', 'Automatisch verwijderen is een erg zware belasting voor je server en database. Indien je kiest voor <i>Ja</i> worden de berichten automatisch verwijderd op het moment dat een admin zijn inbox of uitbox bekijkt. Meestal logt een admin meer dan eens per dag in (dit geldt zeker indien er meerdere admins zijn). Als je een kleine website hebt waar de admin niet vaak zijn inbox controleert raden wij je aan om <i>Nee</i> te kiezen. Indien je deze optie niet snapt raden wij ook aan om deze opties op <i>Nee</i> te zetten.');
 
 	// above string changed in 0.4
 DEFINE ('_UDDEADM_SAVESETTINGS', 'Sla instellingen op');
 DEFINE ('_UDDEADM_THISHASBEENSAVED', 'De volgende instellingen zijn opgeslagen in het configuratiebestand:');
-DEFINE ('_UDDEADM_SETTINGSSAVED', 'Instellingen zijn opgeslagen.');
+DEFINE ('_UDDEADM_SETTINGSSAVED', 'De instellingen zijn opgeslagen.');
 DEFINE ('_UDDEADM_ICONONLINEPIC_HEAD', 'Icon: Gebruiker is online');
 DEFINE ('_UDDEADM_ICONONLINEPIC_EXP', 'Vul de locatie in van het icoon dat weergegeven moet worden naast de gebruikersnaam indien deze gebruiker online is.');
 DEFINE ('_UDDEADM_ICONOFFLINEPIC_HEAD', 'Icon: Gebruiker is offline');
@@ -1027,7 +1027,7 @@ DEFINE ('_UDDEADM_MODULENEWMESS_EXP', 'Deze instelling is voor de mod_uddeim_new
 DEFINE ('_UDDEADM_UDDEINSTALL', 'Installatie van uddeIM');
 DEFINE ('_UDDEADM_FINISHED', 'Installatie is afgerond. Welkom bij uddeIM. ');
 DEFINE ('_UDDEADM_NOCB', '<span style="color: red;">Je hebt Community Builder niet geinstalleerd. Om goed gebruik van uddeIM te maken raden wij je aan om Community Builder te installeren.');
-DEFINE ('_UDDEADM_CONTINUE', 'Ga verder');
+DEFINE ('_UDDEADM_CONTINUE', 'Doorgaan');
 DEFINE ('_UDDEADM_PMSFOUND_1', 'Er zijn ');
 DEFINE ('_UDDEADM_PMSFOUND_2', ' berichten uit je vorige PMS component. Wil je ze importeren in uddeIM?');
 
@@ -1038,7 +1038,7 @@ DEFINE ('_UDDEADM_IMPORT_YES', 'Importeer oude PMS berichten nu naar uddeIM');
 DEFINE ('_UDDEADM_IMPORT_NO', 'Nee, importeer geen PMS berichten');
 DEFINE ('_UDDEADM_IMPORTING', 'Wacht totdat alle berichten zijn geïmporteerd.');
 DEFINE ('_UDDEADM_IMPORTDONE', 'Het importeren van berichten uit oudere PMS-systemen is voltooid. Gebruik dit script maar één keer. Als je het opnieuw gebruikt, kunnen berichten dubbel in de database terechtkomen.');
-DEFINE ('_UDDEADM_IMPORT', 'Importeer');
+DEFINE ('_UDDEADM_IMPORT', 'Importeren');
 DEFINE ('_UDDEADM_IMPORT_HEADER', 'Berichten uit oude PMS-systemen importeren');
 DEFINE ('_UDDEADM_PMSNOTFOUND', 'Geen andere PMS-installatie gevonden. Importeren is niet mogelijk.');
 DEFINE ('_UDDEADM_ALREADYIMPORTED', '<span style="color: red;">Je hebt al berichten uit het oude PMS-systeem geïmporteerd.</span>');
@@ -1047,15 +1047,15 @@ DEFINE ('_UDDEADM_ALREADYIMPORTED', '<span style="color: red;">Je hebt al berich
 DEFINE ('_UDDEIM_BLOCKS', 'Blokkeringen');
 
 DEFINE ('_UDDEIM_YOUAREBLOCKED', 'Niet verzonden (de gebruiker heeft je geblokkeerd)');
-DEFINE ('_UDDEIM_BLOCKNOW', 'blokkeer&nbsp;gebruiker');
+DEFINE ('_UDDEIM_BLOCKNOW', 'gebruiker&nbsp;blokkeren');
 DEFINE ('_UDDEIM_BLOCKS_EXP', 'Dit is een lijst van gebruikers die je hebt geblokkeerd. Deze gebruikers kunnen je geen berichten sturen.');
 DEFINE ('_UDDEIM_NOBODYBLOCKED', 'Je hebt momenteel niemand geblokkeerd.');
 DEFINE ('_UDDEIM_YOUBLOCKED_PRE', 'Je hebt momenteel ');
 DEFINE ('_UDDEIM_YOUBLOCKED_POST', ' gebruiker(s) geblokkeerd.');
 DEFINE ('_UDDEIM_UNBLOCKNOW', '[deblokkeren]');
-DEFINE ('_UDDEIM_BLOCKALERT_EXP_ON', 'Als een geblokkeerde gebruiker een bericht aan je probeert te versturen, zal hij het bericht krijgen dat jij deze persoon hebt geblokkeerd en dat het bericht niet verzonden is en zal worden.');
-DEFINE ('_UDDEIM_BLOCKALERT_EXP_OFF', 'Een geblokkeerde gebruiker kan niet zien dat hij door jou geblokkeerd is.');
-DEFINE ('_UDDEIM_CANTBLOCKADMINS', 'Je kunt geen administrators blokkeren.');
+DEFINE ('_UDDEIM_BLOCKALERT_EXP_ON', 'Als een geblokkeerde gebruiker je een bericht probeert te sturen, krijgt die de melding dat je hem of haar hebt geblokkeerd en dat het bericht niet wordt verzonden.');
+DEFINE ('_UDDEIM_BLOCKALERT_EXP_OFF', 'Een geblokkeerde gebruiker kan niet zien dat je hem of haar hebt geblokkeerd.');
+DEFINE ('_UDDEIM_CANTBLOCKADMINS', 'Je kunt geen beheerders blokkeren.');
 
 // new in 0.3 Admin
 DEFINE ('_UDDEADM_BLOCKSYSTEM_HEAD', 'Activeer blokkade systeem');
@@ -1067,7 +1067,7 @@ DEFINE ('_UDDEADM_BLOCKALERT_HEAD', 'Geblokkeerde gebruiker krijgt bericht');
 DEFINE ('_UDDEADM_BLOCKALERT_EXP', 'Bij <i>ja</i> krijgt de geblokkeerde gebruiker een melding dat het bericht niet is verzonden omdat de ontvanger deze gebruiker heeft geblokkeerd. Bij <i>nee</i> krijgt de geblokkeerde gebruiker geen melding dat het bericht niet is verzonden.');
 DEFINE ('_UDDEADM_BLOCKALERT_YES', 'ja');
 DEFINE ('_UDDEADM_BLOCKALERT_NO', 'nee');
-DEFINE ('_UDDEIM_BLOCKSDISABLED', 'Blokkeer systeem niet ingeschakeld');
+DEFINE ('_UDDEIM_BLOCKSDISABLED', 'Blokkeren is niet ingeschakeld');
 // DEFINE ('_UDDEADM_DELETIONS', 'Messages');
 	// translators info: comment out or delete line above to avoid double definition.
 	// new definition right below.
@@ -1095,7 +1095,7 @@ DEFINE ('_UDDEADM_MAXLENGTH_HEAD', 'Maximale lengte van bericht');
 DEFINE ('_UDDEADM_MAXLENGTH_EXP', 'Geef aan wat de maximale lengte van een bericht is. Het bericht zal na deze lengte worden stopgezet. Je kunt hem ook op \'0\' zetten waardoor er geen maximale lengte is.');
 DEFINE ('_UDDEADM_YES', 'ja');
 DEFINE ('_UDDEADM_NO', 'nee');
-DEFINE ('_UDDEADM_ADMINSONLY', 'enkel voor admins');
+DEFINE ('_UDDEADM_ADMINSONLY', 'alleen beheerders');
 
 DEFINE ('_UDDEADM_SYSTEM', 'Systeem');
 DEFINE ('_UDDEADM_SYSM_USERNAME_HEAD', 'Systeem berichten gebruikersnaam');
@@ -1159,30 +1159,30 @@ DEFINE ('_UDDEADM_ARCHIVETOTRASH_INBOX_EXP', 'Berichten worden verplaatst naar P
 
 // 0.4 frontend, admins only (no translation necessary)
 DEFINE ('_UDDEIM_VALIDFOR_1', 'geldig voor ');
-DEFINE ('_UDDEIM_VALIDFOR_2', ' uren. 0=oneindig (wordt automatisch verwijderd)');
-DEFINE ('_UDDEIM_WRITE_SYSM_GM', '[Maak systeem of algemeen bericht aan]');
+DEFINE ('_UDDEIM_VALIDFOR_2', ' uur. 0 = onbeperkt (automatisch verwijderen blijft gelden)');
+DEFINE ('_UDDEIM_WRITE_SYSM_GM', '[Systeembericht of algemeen bericht maken]');
 DEFINE ('_UDDEIM_WRITE_NORMAL', '[Maak een normaal (standaard) bericht aan]');
-DEFINE ('_UDDEIM_NOTALLOWED_SYSM_GM', 'Systeem en algemene berichten niet toegestaan.');
+DEFINE ('_UDDEIM_NOTALLOWED_SYSM_GM', 'Systeemberichten en algemene berichten zijn niet toegestaan.');
 DEFINE ('_UDDEIM_SYSGM_TYPE', 'Soort bericht');
 DEFINE ('_UDDEIM_HELPON_SYSGM', 'Hulp bij systeem berichten');
 DEFINE ('_UDDEIM_HELPON_SYSGM_2', '(opent in nieuw scherm)');
 
 
-DEFINE ('_UDDEIM_SYSGM_PLEASECONFIRM', 'Je staat op het punt het onderstaande bericht te verzenden. Kijk het na en bevestig of annuleer het bericht!');
+DEFINE ('_UDDEIM_SYSGM_PLEASECONFIRM', 'Je staat op het punt het onderstaande bericht te verzenden. Controleer het en kies voor verzenden of annuleren.');
 DEFINE ('_UDDEIM_SYSGM_WILLSENDTOALL', 'Bericht aan <strong>alle gebruikers</strong>');
-DEFINE ('_UDDEIM_SYSGM_WILLSENDTOALLADMINS', 'Bericht aan <strong>alle admins</strong>');
+DEFINE ('_UDDEIM_SYSGM_WILLSENDTOALLADMINS', 'Bericht aan <strong>alle beheerders</strong>');
 DEFINE ('_UDDEIM_SYSGM_WILLSENDTOALLLOGGED', 'Bericht aan <strong>alle ingelogde gebruikers</strong>');
 DEFINE ('_UDDEIM_SYSGM_WILLDISABLEREPLY', 'Ontvangers kunnen dit bericht niet beantwoorden.');
-DEFINE ('_UDDEIM_SYSGM_WILLSENDAS_1', 'Bericht zal worden verstuurd met <strong>');
+DEFINE ('_UDDEIM_SYSGM_WILLSENDAS_1', 'Het bericht wordt verstuurd met <strong>');
 DEFINE ('_UDDEIM_SYSGM_WILLSENDAS_2', '</strong> als gebruikersnaam');
 
 
-DEFINE ('_UDDEIM_SYSGM_WILLEXPIRE', 'Bericht zal verlopen');
+DEFINE ('_UDDEIM_SYSGM_WILLEXPIRE', 'Het bericht verloopt op');
 DEFINE ('_UDDEIM_SYSGM_WILLNOTEXPIRE', 'Bericht zal niet verlopen');
-DEFINE ('_UDDEIM_SYSGM_CHECKLINK', '<b>Bekijk de link (door er op te klikken) voordat je verder gaat!</b>');
-DEFINE ('_UDDEIM_SYSGM_SHORTHELP', 'Gebruik <strong>enkel in het berichtensysteem </strong>:<br />[b]<strong>vet</strong>[/b] [i]<em>schuin</em>[/i]<br />
-[url=http://www.mijnwebsite.nl] Website adres [/url] of [url]http://www.mijnwebsite.nl[/url] zijn links.');
-DEFINE ('_UDDEIM_SYSGM_ERRORNORECIPS', 'Waarschuwing: Geen ontvangers gevonden. Bericht zal niet worden verstuurd.');
+DEFINE ('_UDDEIM_SYSGM_CHECKLINK', '<b>Controleer de link (door erop te klikken) voordat je verdergaat!</b>');
+DEFINE ('_UDDEIM_SYSGM_SHORTHELP', 'Gebruik <strong>alleen in systeemberichten</strong>:<br />[b]<strong>vet</strong>[/b] [i]<em>schuin</em>[/i]<br />
+[url=http://www.mijnwebsite.nl]Webadres[/url] of [url]http://www.mijnwebsite.nl[/url] zijn links.');
+DEFINE ('_UDDEIM_SYSGM_ERRORNORECIPS', 'Fout: geen ontvangers gevonden. Het bericht is niet verstuurd.');
 
 
 
@@ -1193,7 +1193,7 @@ DEFINE ('_UDDEIM_EMNON', 'E-mail notificatie staat aan. ');
 DEFINE ('_UDDEIM_SETEMNON', '[aanzetten]');
 DEFINE ('_UDDEIM_SETEMNOFF', '[uitzetten]');
 
-DEFINE ('_UDDEIM_EMN_SUBJECT', 'Je hebt nieuwe privéberichten op %site%');
+DEFINE ('_UDDEIM_EMN_SUBJECT', 'Je hebt berichten op %site%');
 DEFINE ('_UDDEIM_SEND_ASSYSM', 'Versturen als systeembericht (ontvangers kunnen niet antwoorden)');
 DEFINE ('_UDDEIM_SEND_TOALL', 'Versturen naar alle gebruikers');
 DEFINE ('_UDDEIM_SEND_TOALLADMINS', 'Versturen naar alle beheerders');
@@ -1202,28 +1202,28 @@ DEFINE ('_UDDEIM_SEND_TOALLLOGGED', 'Versturen naar alle online gebruikers');
 
 
 
-DEFINE ('_UDDEIM_UNEXPECTEDERROR_QUIT', 'Een fout is opgetreden: ');
-DEFINE ('_UDDEIM_ARCHIVENOTENABLED', 'Archief is niet actief.');
+DEFINE ('_UDDEIM_UNEXPECTEDERROR_QUIT', 'Onverwachte fout: ');
+DEFINE ('_UDDEIM_ARCHIVENOTENABLED', 'Archief is niet ingeschakeld.');
 DEFINE ('_UDDEIM_ARCHIVE_ERROR', 'Het verplaatsen naar het archief is mislukt.');
 DEFINE ('_UDDEIM_ARC_SAVED_1', 'Je hebt in het archief ');
 DEFINE ('_UDDEIM_ARC_SAVED_NONE', '<strong>Je hebt geen berichten in het archief.</strong>');
 DEFINE ('_UDDEIM_ARC_SAVED_2', ' berichten');
 DEFINE ('_UDDEIM_ARC_SAVED_ONE', 'Je hebt één bewaard ');
-DEFINE ('_UDDEIM_ARC_SAVED_3', 'Om berichten te bewaren in het archief, moet je eerst andere berichten verwijderen.');
+DEFINE ('_UDDEIM_ARC_SAVED_3', 'Verwijder eerst een paar berichten om nieuwe berichten te kunnen archiveren.');
 DEFINE ('_UDDEIM_ARC_CANSAVEMAX_1', 'Je kan maximaal ');
 DEFINE ('_UDDEIM_ARC_CANSAVEMAX_2', ' berichten bewaren.');
 DEFINE ('_UDDEIM_INBOX_LIMIT_1', 'Je hebt ');
 
-DEFINE ('_UDDEIM_INBOX_LIMIT_2', ' berichten in jouw');
+DEFINE ('_UDDEIM_INBOX_LIMIT_2', ' berichten in je');
 DEFINE ('_UDDEIM_ARC_UNIVERSE_ARC', 'archief');
 DEFINE ('_UDDEIM_ARC_UNIVERSE_INBOX', 'Postvak IN');
-DEFINE ('_UDDEIM_ARC_UNIVERSE_BOTH', 'inbox en archief');
+DEFINE ('_UDDEIM_ARC_UNIVERSE_BOTH', 'Postvak IN en archief');
 DEFINE ('_UDDEIM_INBOX_LIMIT_3', 'Het toegestane maximum is ');
-DEFINE ('_UDDEIM_INBOX_LIMIT_4', 'Je kunt nog steeds berichten ontvangen en lezen, maar niet antwoorden of nieuwe berichten sturen zolang het aantal berichten in je inbox de toegestane limiet overschrijdt.');
+DEFINE ('_UDDEIM_INBOX_LIMIT_4', 'Je kunt nog wel berichten ontvangen en lezen, maar pas weer antwoorden of een nieuw bericht schrijven als je berichten hebt verwijderd.');
 DEFINE ('_UDDEIM_SHOWINBOXLIMIT_1', 'Aantal berichten in Inbox: ');
 DEFINE ('_UDDEIM_SHOWINBOXLIMIT_2', '(van max. ');
 
-DEFINE ('_UDDEIM_MESSAGE_ARCHIVED', 'Bericht in archief geplaatst.');
+DEFINE ('_UDDEIM_MESSAGE_ARCHIVED', 'Bericht gearchiveerd.');
 DEFINE ('_UDDEIM_STORE', 'archiveren');
 		// translators info: as in: 'store this message in archive now'
 
@@ -1239,7 +1239,7 @@ DEFINE ('_UDDEIM_SHOWALL', 'Alles tonen');
 DEFINE ('_UDDEIM_ARCHIVE', 'Archief');
 	// should be same as _UDDEADM_ARCHIVE
 
-DEFINE ('_UDDEIM_ARCHIVEFULL', 'Archief is vol. Bericht is niet verplaatst.');
+DEFINE ('_UDDEIM_ARCHIVEFULL', 'Het archief is vol. Het bericht is niet opgeslagen.');
 
 DEFINE ('_UDDEIM_NOMSGSELECTED', 'Geen berichten geselecteerd.');
 DEFINE ('_UDDEIM_THISISACOPY', 'Kopie van het bericht dat je hebt verzonden naar ');
@@ -1249,7 +1249,7 @@ DEFINE ('_UDDEIM_SENDCOPYTOARCHIVE', 'Kopie naar archief');
 DEFINE ('_UDDEIM_TRASHORIGINAL', 'Oorspronkelijk bericht verwijderen');
 
 DEFINE ('_UDDEIM_MESSAGEDOWNLOAD', 'Berichten downloaden');
-DEFINE ('_UDDEIM_EXPORT_MAILED', 'E-mail met gekozen berichten is verzonden');
+DEFINE ('_UDDEIM_EXPORT_MAILED', 'E-mail met geselecteerde berichten is verzonden');
 DEFINE ('_UDDEIM_EXPORT_NOW', 'Geselecteerde berichten per e-mail naar mezelf sturen');
 DEFINE ('_UDDEIM_EXPORT_MAIL_INTRO', 'Het versturen van de e-mail is mislukt.');
 
@@ -1269,7 +1269,7 @@ DEFINE ('_UDDEADM_SHOWSETTINGSLINK_HEAD', 'Link naar instellingen tonen');
 DEFINE ('_UDDEADM_SHOWSETTINGSLINK_EXP', 'De link naar de instellingen verschijnt als er relevante gebruikersinstellingen beschikbaar zijn, bijvoorbeeld voor e-mailnotificaties, pop-upmeldingen of het blokkadesysteem. Je kunt de positie van de link instellen of de link volledig verbergen. ');
 DEFINE ('_UDDEADM_SHOWSETTINGS_ATBOTTOM', 'Ja, onderaan de pagina');
 DEFINE ('_UDDEADM_ALLOWBB_HEAD', 'Sta BB Codes toe');
-DEFINE ('_UDDEADM_FONTFORMATONLY', 'Alleen lettertypen');
+DEFINE ('_UDDEADM_FONTFORMATONLY', 'Alleen tekstopmaak');
 DEFINE ('_UDDEADM_ALLOWBB_EXP', 'Gebruik <i>enkel het formaat voor lettertypes</i> om gebruikers toe te staan vet, schuin, onderstreept, lettertypekleur en lettergrootte aan te geven. Indien je deze optie op <i>ja</i> zet hebben alle gebruikers toegang tot <strong>alle</strong> ondersteunende BB Codes in hun berichten (zelfs links en afbeeldingen).');
 DEFINE ('_UDDEADM_ALLOWSMILE_HEAD', 'Sta emoticons toe');
 DEFINE ('_UDDEADM_ALLOWSMILE_EXP', 'Indien ingesteld op <i>ja</i> worden emoticons zoals :-) vervangen door hun grafische variant.');
@@ -1281,15 +1281,15 @@ DEFINE ('_UDDEADM_SHOWTITLE_HEAD', 'Component titel');
 DEFINE ('_UDDEADM_SHOWTITLE_EXP', 'Vul de header in van de component. Deze header komt boven de component te staan. Indien je geen header wilt hoef je niets in te vullen.');
 DEFINE ('_UDDEADM_STOPALLEMAIL_HEAD', 'Alle e-mail stoppen');
 DEFINE ('_UDDEADM_STOPALLEMAIL_EXP', 'Vink dit selectievakje aan om te voorkomen dat uddeIM e-mails verstuurt (notificaties en herinneringsmails), ongeacht de instellingen van de gebruikers. Dit is bijvoorbeeld handig bij het testen van de site.');
-DEFINE ('_UDDEADM_ADMINIGNITIONONLY_MANUALLY', 'Handmatig');
+DEFINE ('_UDDEADM_ADMINIGNITIONONLY_MANUALLY', 'handmatig');
 
 DEFINE ('_UDDEADM_GETPICLINK_HEAD', 'Miniaturen van Community Builder in lijsten');
 DEFINE ('_UDDEADM_GETPICLINK_EXP', 'Kies <i>ja</i> om miniaturen van Community Builder in de berichtenlijsten weer te geven, zoals in Postvak IN en Postvak UIT.');
 
 // new in 0.5 FRONTEND
 
-DEFINE ('_UDDEIM_SHOWUSERS', 'Gebruikerslijst');
-DEFINE ('_UDDEIM_CONNECTIONS', 'Vriendenlijst');
+DEFINE ('_UDDEIM_SHOWUSERS', 'Gebruikers tonen');
+DEFINE ('_UDDEIM_CONNECTIONS', 'Connecties');
 DEFINE ('_UDDEIM_SETTINGS', 'Mijn instellingen');
 DEFINE ('_UDDEIM_NOSETTINGS', 'Er zijn geen instellingen.');
 DEFINE ('_UDDEIM_COMPOSE', 'Nieuw bericht'); // as in "write new message", but only one word
@@ -1299,16 +1299,16 @@ DEFINE ('_UDDEIM_EMN_ALWAYS', 'E-mailmeldingen bij nieuwe berichten');
 
 DEFINE ('_UDDEIM_EMN_NONE', 'Geen e-mailmeldingen');
 DEFINE ('_UDDEIM_EMN_WHENOFFLINE', 'E-mailmeldingen wanneer ik offline ben');
-DEFINE ('_UDDEIM_EMN_NOTONREPLY', 'Geen e-mailmeldingen bij antwoorden op mijn berichten.');
+DEFINE ('_UDDEIM_EMN_NOTONREPLY', 'Geen e-mailmeldingen bij antwoorden op mijn berichten');
 DEFINE ('_UDDEIM_BLOCKSYSTEM', 'Gebruikers blokkeren'); // Headline for blocking system in settings
 DEFINE ('_UDDEIM_BLOCKSYSTEM_EXP', 'Je kunt voorkomen dat een gebruiker je berichten stuurt door die gebruiker te blokkeren. Kies <i>Blokkeer gebruiker</i> wanneer je een bericht van die gebruiker leest.'); // block user is the same as _UDDEIM_BLOCKNOW
 DEFINE ('_UDDEIM_SAVECHANGE', 'Opslaan');
 DEFINE ('_UDDEIM_TOOLTIP_BOLD', 'BBCode voor vetgedrukte tekst: [b]vet[/b]');
 DEFINE ('_UDDEIM_TOOLTIP_ITALIC', 'BBCode voor cursieve tekst: [i]cursief[/i]');
 DEFINE ('_UDDEIM_TOOLTIP_UNDERLINE', 'BBCode voor onderstreepte tekst: [u]onderstreept[/u]');
-DEFINE ('_UDDEIM_TOOLTIP_COLORRED', 'BBCode om tekst te kleuren: [color=#XXXXXX]colored[/color], waarbij XXXXXX de hexadecimale kleurcode is, bijvoorbeeld FF0000 voor rood.');
-DEFINE ('_UDDEIM_TOOLTIP_COLORGREEN', 'BBCode om tekst te kleuren: [color=#XXXXXX]colored[/color], waarbij XXXXXX de hexadecimale kleurcode is, bijvoorbeeld 00FF00 voor groen.');
-DEFINE ('_UDDEIM_TOOLTIP_COLORBLUE', 'BBCode om tekst te kleuren: [color=#XXXXXX]colored[/color], waarbij XXXXXX de hexadecimale kleurcode is, bijvoorbeeld 0000FF voor blauw.');
+DEFINE ('_UDDEIM_TOOLTIP_COLORRED', 'BBCode om tekst te kleuren: [color=#XXXXXX]gekleurd[/color], waarbij XXXXXX de hexadecimale kleurcode is, bijvoorbeeld FF0000 voor rood.');
+DEFINE ('_UDDEIM_TOOLTIP_COLORGREEN', 'BBCode om tekst te kleuren: [color=#XXXXXX]gekleurd[/color], waarbij XXXXXX de hexadecimale kleurcode is, bijvoorbeeld 00FF00 voor groen.');
+DEFINE ('_UDDEIM_TOOLTIP_COLORBLUE', 'BBCode om tekst te kleuren: [color=#XXXXXX]gekleurd[/color], waarbij XXXXXX de hexadecimale kleurcode is, bijvoorbeeld 0000FF voor blauw.');
 DEFINE ('_UDDEIM_TOOLTIP_FONTSIZE1', 'BBCode voor zeer kleine tekst: [size=1]zeer kleine tekst.[/size]');
 DEFINE ('_UDDEIM_TOOLTIP_FONTSIZE2', 'BBCode voor kleine tekst: [size=2]kleine tekst.[/size]');
 
@@ -1316,8 +1316,8 @@ DEFINE ('_UDDEIM_TOOLTIP_FONTSIZE4', 'BBCode voor grote tekst: [size=4]grote tek
 DEFINE ('_UDDEIM_TOOLTIP_FONTSIZE5', 'BBCode voor zeer grote tekst: [size=5]zeer grote tekst.[/size]');
 DEFINE ('_UDDEIM_TOOLTIP_IMAGE', 'BBCode om een afbeelding via een link in te voegen: [img]afbeeldings-URL[/img]');
 DEFINE ('_UDDEIM_TOOLTIP_URL', 'BBCode om een hyperlink in te voegen: [url]webadres[/url]. Vergeet niet http:// aan het begin van het webadres toe te voegen.');
-DEFINE ('_UDDEIM_TOOLTIP_CLOSEALLTAGS', 'Sluit alle BBCode-tags automatisch.');
-DEFINE ('_UDDEIM_INBOX_LIMIT_2_SINGULAR', ' bericht in uw'); // same as _UDDEIM_INBOX_LIMIT_2, but singular (as in 1 "message in your")
+DEFINE ('_UDDEIM_TOOLTIP_CLOSEALLTAGS', 'Alle openstaande BBCode-tags sluiten.');
+DEFINE ('_UDDEIM_INBOX_LIMIT_2_SINGULAR', ' bericht in je'); // same as _UDDEIM_INBOX_LIMIT_2, but singular (as in 1 "message in your")
 DEFINE ('_UDDEIM_ARC_SAVED_NONE_2', '<strong>Je hebt geen berichten in je archief.</strong>');
 // *******************************************************************
 
@@ -1370,7 +1370,7 @@ DEFINE ('_UDDEIM_EMN_BODY_NOMESSAGE',
 DEFINE ('_UDDEIM_EMN_BODY_WITHMESSAGE',
 "Hallo %you%,\n\n%user% heeft je het volgende privébericht gestuurd via %site%. Log in om te beantwoorden.\n\n%livesite%\n__________________\n%pmessage%");
 DEFINE ('_UDDEIM_EMN_FORGETMENOT',
-"Hallo %you%,\n\nJe hebt ongelezen privéberichten op %site%. Log in om ze te lezen.\n\n%livesite%");
+"Hallo %you%,\n\nje hebt ongelezen privéberichten op %site%. Log in om ze te lezen.\n\n%livesite%");
 DEFINE ('_UDDEIM_EXPORT_FORMAT', '
 ================================================================================
 %user% (%msgdate%)
@@ -1422,8 +1422,8 @@ DEFINE ('_UDDEADM_AUTOCOMPLETESTART_EXP', 'Aantal tekens voordat automatisch aan
 DEFINE ('_UDDEADM_SEPERROR', 'Het vereiste scheidingsteken voor meerdere namen is ');
 DEFINE ('_UDDEADM_SEP', ' [komma]');
 DEFINE ('_UDDEADM_SEP1', ' [puntkomma]');
-DEFINE ('_UDDEIM_TODP_TITLE_CC0', ' (gescheiden door komma\'s)');
-DEFINE ('_UDDEIM_TODP_TITLE_CC1', ' (gescheiden door puntkomma\'s)');
+DEFINE ('_UDDEIM_TODP_TITLE_CC0', ' (gescheiden door een komma)');
+DEFINE ('_UDDEIM_TODP_TITLE_CC1', ' (gescheiden door een puntkomma)');
 DEFINE ('_UDDEIM_DOREPLY', 'Beantwoorden');
 
 // Other earlier definitions restored from the English reference.
