@@ -18,9 +18,6 @@ class HtmlView extends LegacyHtmlView
     /** @var int|null Number of tables still needing the Unicode update, null if unknown */
     public $unicodeCount;
 
-    /** @var string Language key for the Unicode status */
-    public $unicodeStatus;
-
     /** @var array|null Check report (layout "check") */
     public $report;
 
@@ -38,6 +35,15 @@ class HtmlView extends LegacyHtmlView
 
     protected function prepare(array $legacy): void
     {
+        require_once $legacy['pathtoadmin'] . '/UnicodeSchemaMigration.php';
+
+        try {
+            $this->unicodeCount = count(\UddeimUnicodeSchemaMigration::inspect(uddeIMgetDatabase()));
+        } catch (\Throwable $e) {
+            // Keep the page accessible; no database details.
+            $this->unicodeCount = null;
+        }
+
         if ($this->getLayout() === 'check') {
             $this->report = $this->getModel()->getReport();
 
@@ -54,18 +60,6 @@ class HtmlView extends LegacyHtmlView
         ];
         $this->pruneStart = [0 => 'USERS', 1 => 'ADMINS'][(int) $config->adminignitiononly] ?? 'MANUAL';
         $this->archiveEnabled = (bool) $config->allowarchive;
-
-        require_once $legacy['pathtoadmin'] . '/UnicodeSchemaMigration.php';
-
-        try {
-            $this->unicodeCount = count(\UddeimUnicodeSchemaMigration::inspect(uddeIMgetDatabase()));
-        } catch (\Throwable $e) {
-            // Keep the page accessible; no database details.
-            $this->unicodeCount = null;
-        }
-
-        $this->unicodeStatus = $this->unicodeCount === null ? 'COM_UDDEIM_UNICODE_REVIEW'
-            : ($this->unicodeCount ? 'COM_UDDEIM_UNICODE_PENDING' : 'COM_UDDEIM_UNICODE_READY');
     }
 
     /**
