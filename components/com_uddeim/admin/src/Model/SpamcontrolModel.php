@@ -15,6 +15,9 @@ use Joomla\Database\QueryInterface;
  */
 class SpamcontrolModel extends ListModel
 {
+    /** Copies of one message are sent at most this many seconds before or after the reported one. */
+    private const COPY_WINDOW = 86400;
+
     public function __construct($config = [], $factory = null)
     {
         if (empty($config['filter_fields'])) {
@@ -44,8 +47,8 @@ class SpamcontrolModel extends ListModel
         $query = $db->getQuery(true);
 
         $query->select($db->quoteName(['a.id', 'a.mid', 'a.datum', 'a.reported', 'a.fromid', 'a.toid', 'a.message']))
-            ->select($db->quoteName(['b.totrashoutbox', 'b.totrash', 'b.publicname', 'b.publicemail'],
-                ['trashoutbox', 'trashinbox', 'publicname', 'publicemail']))
+            ->select($db->quoteName(['b.totrashoutbox', 'b.totrash', 'b.publicname', 'b.publicemail', 'b.cryptmode'],
+                ['trashoutbox', 'trashinbox', 'publicname', 'publicemail', 'cryptmode']))
             ->select($db->quoteName(['ufrom.name', 'ufrom.username', 'uto.name', 'uto.username'],
                 ['fromname', 'fromusername', 'toname', 'tousername']))
             ->from($db->quoteName('#__uddeim_spam', 'a'))
@@ -176,5 +179,209 @@ class SpamcontrolModel extends ListModel
         $this->removeReports($ids);
 
         return $deleted;
+    }
+
+    /**
+     * Delete the reported message for everyone who received it, with the
+     * reports of all copies.
+     *
+     * @param  int[]   $ids     Report ids
+     * @param  object  $config  uddeIM configuration
+     *
+     * @return int[]  Number of recipients and number of removed reports
+     */
+    public function deleteForEveryone(array $ids, $config): array
+    {
+        if (!$ids) {
+            return [0, 0];
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('mid'))
+            ->from($db->quoteName('#__uddeim_spam'))
+            ->whereIn($db->quoteName('id'), array_map('intval', $ids));
+
+        $messages   = [];
+        $recipients = 0;
+
+        foreach ($this->findCopies($db->setQuery($query)->loadColumn(), $config) as $copies) {
+            // Two selected reports can be about the same message.
+            if (array_diff($copies['ids'], $messages)) {
+                $messages    = array_merge($messages, $copies['ids']);
+                $recipients += $copies['recipients'];
+            }
+        }
+
+        $reports = $this->removeReports($ids);
+
+        foreach (array_chunk(array_unique($messages), 500) as $chunk) {
+            foreach (['#__uddeim' => 'id', '#__uddeim_spam' => 'mid'] as $table => $column) {
+                $query = $db->getQuery(true)->delete($db->quoteName($table))->whereIn($db->quoteName($column), $chunk);
+                $db->setQuery($query)->execute();
+
+                if ($table === '#__uddeim_spam') {
+                    $reports += (int) $db->getAffectedRows();
+                }
+            }
+        }
+
+        return [$recipients, $reports];
+    }
+
+    /**
+     * The copies of a message. uddeIM stores one row per recipient without a
+     * common number, so copies are recognised by the same sender and exactly
+     * the same text within one day. Automatically forwarded copies and the
+     * sender's "copy to me" have one extra line with the name of the recipient.
+     *
+     * AES encryption with a password gives every copy a different text, so
+     * only the message itself is returned. System messages are never matched.
+     *
+     * @param  int[]   $mids    Message ids
+     * @param  object  $config  uddeIM configuration
+     *
+     * @return array  Per message id: 'ids' of all copies and the number of 'recipients'
+     */
+    public function findCopies(array $mids, $config): array
+    {
+        $mids = array_values(array_unique(array_filter(array_map('intval', $mids))));
+
+        if (!$mids) {
+            return [];
+        }
+
+        $db      = $this->getDatabase();
+        $columns = $db->quoteName(['id', 'fromid', 'toid', 'message', 'datum', 'systemflag', 'cryptmode', 'crypthash', 'publicname', 'publicemail']);
+        $query   = $db->getQuery(true)->select($columns)->from($db->quoteName('#__uddeim'))->whereIn($db->quoteName('id'), $mids);
+        $found   = [];
+        $senders = [];
+
+        foreach ($db->setQuery($query)->loadObjectList() as $message) {
+            $senders[(int) $message->fromid][] = $message;
+        }
+
+        foreach ($senders as $fromid => $messages) {
+            $dates = array_map('intval', array_column($messages, 'datum'));
+            $first = min($dates) - self::COPY_WINDOW;
+            $last  = max($dates) + self::COPY_WINDOW;
+            $query = $db->getQuery(true)
+                ->select($columns)
+                ->from($db->quoteName('#__uddeim'))
+                ->where($db->quoteName('fromid') . ' = :fromid')
+                ->where($db->quoteName('datum') . ' BETWEEN :first AND :last')
+                ->where($db->quoteName('systemflag') . ' <> 1')
+                ->bind(':fromid', $fromid, ParameterType::INTEGER)
+                ->bind(':first', $first, ParameterType::INTEGER)
+                ->bind(':last', $last, ParameterType::INTEGER);
+            $rows  = $db->setQuery($query)->loadObjectList();
+            $names = $this->recipientNames(array_column($rows, 'toid'));
+
+            foreach ($rows as $row) {
+                $row->plain = $this->comparableText($row, $config);
+            }
+
+            foreach ($messages as $message) {
+                $message->plain = $this->comparableText($message, $config);
+                $copies = (int) $message->systemflag === 1 ? [] : $this->matchCopies($message, $rows, $names);
+                $toids  = [(int) $message->toid];
+
+                foreach ($copies as $copy) {
+                    // systemflag 2 is the sender's own "copy to me"
+                    if ((int) $copy->systemflag !== 2) {
+                        $toids[] = (int) $copy->toid;
+                    }
+                }
+
+                $found[(int) $message->id] = [
+                    'ids'        => array_values(array_unique(array_merge([(int) $message->id], array_map('intval', array_column($copies, 'id'))))),
+                    'recipients' => \count(array_unique($toids)),
+                ];
+            }
+        }
+
+        return $found;
+    }
+
+    /** The copies of one message among the messages of the same sender. */
+    private function matchCopies(object $message, array $rows, array $names): array
+    {
+        // A guest has no user id. Without an e-mail address only the same moment is certain.
+        $guest  = (int) $message->fromid === 0;
+        $window = $guest && (string) $message->publicemail === '' ? 0 : self::COPY_WINDOW;
+        $rows   = array_filter($rows, static fn ($row) => abs((int) $row->datum - (int) $message->datum) <= $window
+            && (int) $row->cryptmode === (int) $message->cryptmode
+            && (string) $row->crypthash === (string) $message->crypthash
+            && (!$guest || ((string) $row->publicname === (string) $message->publicname && (string) $row->publicemail === (string) $message->publicemail)));
+
+        $isCopyOf = static function (string $text, string $original, int $toid) use ($names): bool {
+            if (!str_starts_with($text, $original)
+                || !preg_match('/^\n\n(?:\[i\])?\(([^\n]+)\)(?:\[\/i\])?$/D', substr($text, \strlen($original)), $line)) {
+                return false;
+            }
+
+            foreach ($names[$toid] ?? [] as $name) {
+                if (str_ends_with(stripslashes($line[1]), ' ' . $name)) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+
+        // The reported message can itself be a forwarded copy.
+        $text = $message->plain;
+
+        foreach ($rows as $row) {
+            if ($isCopyOf($message->plain, $row->plain, (int) $row->toid)) {
+                $text = $row->plain;
+                break;
+            }
+        }
+
+        $originals = array_filter($rows, static fn ($row) => $row->plain === $text);
+        $toids     = array_unique(array_map('intval', array_column($originals, 'toid')));
+
+        return array_filter($rows, static function ($row) use ($text, $toids, $isCopyOf) {
+            if ($row->plain === $text) {
+                return true;
+            }
+
+            foreach ($toids as $toid) {
+                if ($isCopyOf($row->plain, $text, $toid)) {
+                    return true;
+                }
+            }
+
+            return false;
+        });
+    }
+
+    /** The text to compare; a message with a password stays as it is stored. */
+    private function comparableText(object $row, $config): string
+    {
+        $text = uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $config->cryptkey, $success);
+
+        return $success ? (string) $text : (string) $row->message;
+    }
+
+    /** Name and username per user id; the extra line has one of them. */
+    private function recipientNames(array $toids): array
+    {
+        $db    = $this->getDatabase();
+        $names = [];
+
+        foreach (array_chunk(array_values(array_unique(array_map('intval', $toids))), 500) as $chunk) {
+            $query = $db->getQuery(true)
+                ->select($db->quoteName(['id', 'name', 'username']))
+                ->from($db->quoteName('#__users'))
+                ->whereIn($db->quoteName('id'), $chunk);
+
+            foreach ($db->setQuery($query)->loadObjectList() as $user) {
+                $names[(int) $user->id] = [stripslashes($user->name), stripslashes($user->username)];
+            }
+        }
+
+        return $names;
     }
 }

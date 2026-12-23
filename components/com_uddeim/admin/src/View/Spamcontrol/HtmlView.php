@@ -16,6 +16,9 @@ class HtmlView extends LegacyHtmlView
     /** @var array */
     public $items = [];
 
+    /** @var array  Copies per message id, see SpamcontrolModel::findCopies() */
+    public $copies = [];
+
     /** @var \Joomla\CMS\Pagination\Pagination */
     public $pagination;
 
@@ -33,6 +36,7 @@ class HtmlView extends LegacyHtmlView
         $model = $this->getModel();
 
         $this->items         = $model->getItems() ?: [];
+        $this->copies        = $model->findCopies(array_column($this->items, 'mid'), $legacy['config']);
         $this->pagination    = $model->getPagination();
         $this->state         = $model->getState();
         $this->filterForm    = $model->getFilterForm();

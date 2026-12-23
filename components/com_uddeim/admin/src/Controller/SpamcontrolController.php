@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /**
@@ -39,8 +40,20 @@ class SpamcontrolController extends BaseController
         }
     }
 
+    /** Delete the reported message for every recipient, also for those who did not report it. */
+    public function deleteForEveryone(): void
+    {
+        $ids = $this->selectedReports();
+
+        if ($ids) {
+            $legacy = LegacyBootstrap::load();
+            [$recipients, $reports] = $this->getModel('Spamcontrol', 'Administrator', ['ignore_request' => true])->deleteForEveryone($ids, $legacy['config']);
+            $this->setMessage(Text::sprintf('COM_UDDEIM_SPAMCONTROL_EVERYONE_DONE', $recipients, $reports));
+        }
+    }
+
     /**
-     * Checks shared by both actions: POST with a valid token, core.admin, and
+     * Checks shared by all actions: POST with a valid token, core.admin, and
      * every posted id is an existing report.
      *
      * @return int[]
