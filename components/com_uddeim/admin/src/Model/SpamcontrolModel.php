@@ -44,7 +44,8 @@ class SpamcontrolModel extends ListModel
         $query = $db->getQuery(true);
 
         $query->select($db->quoteName(['a.id', 'a.mid', 'a.datum', 'a.reported', 'a.fromid', 'a.toid', 'a.message']))
-            ->select($db->quoteName(['b.totrashoutbox', 'b.totrash'], ['trashoutbox', 'trashinbox']))
+            ->select($db->quoteName(['b.totrashoutbox', 'b.totrash', 'b.publicname', 'b.publicemail'],
+                ['trashoutbox', 'trashinbox', 'publicname', 'publicemail']))
             ->select($db->quoteName(['ufrom.name', 'ufrom.username', 'uto.name', 'uto.username'],
                 ['fromname', 'fromusername', 'toname', 'tousername']))
             ->from($db->quoteName('#__uddeim_spam', 'a'))
@@ -62,7 +63,7 @@ class SpamcontrolModel extends ListModel
                 $like  = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search) . '%';
                 $parts = [];
 
-                foreach (['ufrom.name', 'ufrom.username', 'uto.name', 'uto.username'] as $n => $column) {
+                foreach (['ufrom.name', 'ufrom.username', 'uto.name', 'uto.username', 'b.publicname', 'b.publicemail'] as $n => $column) {
                     $parts[] = $db->quoteName($column) . ' LIKE :search' . $n;
                     $query->bind(':search' . $n, $like);
                 }
