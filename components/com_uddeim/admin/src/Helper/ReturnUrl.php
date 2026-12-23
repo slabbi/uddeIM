@@ -19,7 +19,7 @@ final class ReturnUrl
     private const DASHBOARD = 'index.php?option=com_uddeim';
 
     /** Only uddeIM administrator pages, never a task or another address. */
-    private const ALLOWED = '#^index\.php\?option=com_uddeim&view=[a-z]+(&layout=[a-z]+)?(&return=[A-Za-z0-9%]+)?$#D';
+    private const ALLOWED = '#^index\.php\?option=com_uddeim&view=[a-z]+(&layout=[a-z]+)?(&userid=[0-9]+)?(&return=[A-Za-z0-9%]+)?$#D';
 
     /** Address of the Back button. */
     public static function back(): string

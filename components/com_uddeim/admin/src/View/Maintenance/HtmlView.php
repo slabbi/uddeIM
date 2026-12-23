@@ -45,7 +45,7 @@ class HtmlView extends LegacyHtmlView
         }
 
         if ($this->getLayout() === 'check') {
-            $this->report = $this->getModel()->getReport();
+            $this->report = $this->getModel()->getReport($legacy['config']);
 
             return;
         }
@@ -90,7 +90,7 @@ class HtmlView extends LegacyHtmlView
             . '<div class="modal-header"><h2 class="modal-title h5" id="' . $id . '-title">' . $this->escape(Text::_($title)) . '</h2>'
             . '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="' . $this->escape(Text::_('JCLOSE')) . '"></button></div>'
             . '<div class="modal-body p-3">' . $body . '</div>'
-            . '<form class="d-flex flex-wrap justify-content-end gap-2 p-3 border-top" action="' . Route::_(ReturnUrl::keep('index.php?option=com_uddeim')) . '" method="post">'
+            . '<form id="' . $id . '-form" class="d-flex flex-wrap justify-content-end gap-2 p-3 border-top" action="' . Route::_(ReturnUrl::keep('index.php?option=com_uddeim')) . '" method="post">'
             . '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">' . $this->escape(Text::_($submit === '' ? 'JCLOSE' : 'JCANCEL')) . '</button>'
             . ($submit === '' ? '' : $hidden . HTMLHelper::_('form.token') . '<button type="submit" class="btn ' . $class . '">' . $this->escape(Text::_($submit)) . '</button>')
             . '</form></div></div></div>';

@@ -7,7 +7,7 @@ defined('_JEXEC') or die;
 
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
-/** Message statistics and the reminder ("forget me not") preview. */
+/** Message statistics, the reminder ("forget me not") preview and the messages per user. */
 class HtmlView extends LegacyHtmlView
 {
     /** @var array<string, int> */
@@ -25,6 +25,21 @@ class HtmlView extends LegacyHtmlView
     /** @var int user time zone offset for uddeDate() */
     public $timezone = 0;
 
+    /** @var object[] messages per user, one page */
+    public $items = [];
+
+    /** @var \Joomla\CMS\Pagination\Pagination */
+    public $pagination;
+
+    /** @var \Joomla\CMS\Form\Form|null */
+    public $filterForm;
+
+    /** @var array */
+    public $activeFilters = [];
+
+    /** @var \Joomla\Registry\Registry */
+    public $state;
+
     protected function prepare(array $legacy): void
     {
         /** @var \Uddeim\Component\Uddeim\Administrator\Model\StatisticsModel $model */
@@ -36,6 +51,11 @@ class HtmlView extends LegacyHtmlView
         $this->remindersSoon = $model->getReminders($config, 7);
         $this->interval      = (int) $config->longwaitingdays * 86400;
         $this->timezone      = uddeIMgetUserTZ();
+
+        $this->items      = $model->getItems() ?: [];
+        $this->pagination = $model->getPagination();
+        $this->state      = $model->getState();
+        $this->filterForm = $model->getFilterForm();
     }
 
     protected function pageTitle(): string

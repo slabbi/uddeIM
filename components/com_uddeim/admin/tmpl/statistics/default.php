@@ -3,7 +3,12 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
+use Joomla\CMS\Router\Route;
+use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
+use Uddeim\Component\Uddeim\Administrator\Model\StatisticsModel;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Statistics\HtmlView $this */
 
@@ -16,6 +21,21 @@ $sent  = [
     '_UDDEADM_MAINTENANCE_365DAYS' => 'COM_UDDEIM_STATISTICS_SENT_365DAYS',
 ];
 $date  = fn (int $time): string => uddeDate($time, $this->config, $this->timezone);
+
+$here  = ReturnUrl::keep('index.php?option=com_uddeim&view=statistics');
+$columns = [];
+
+foreach (StatisticsModel::MAILBOXES as $column) {
+    $columns[$column] = 'COM_UDDEIM_STATISTICS_' . strtoupper($column);
+}
+
+$sort = fn (string $title, string $column): string => HTMLHelper::_(
+    'searchtools.sort',
+    $this->escape($title),
+    $column,
+    $this->state->get('list.direction'),
+    $this->state->get('list.ordering')
+);
 
 $reminderTable = function (array $rows, string $caption) use ($label, $date): void {
     ?>
@@ -77,3 +97,45 @@ $reminderTable = function (array $rows, string $caption) use ($label, $date): vo
         <?php $reminderTable($this->remindersSoon, rtrim(sprintf(_UDDEADM_MAINTENANCE_HEAD2, 7), ': ')); ?>
     </div>
 </div>
+
+<?php // The anchor brings the list back into view after searching, sorting or changing the page. ?>
+<form action="<?php echo Route::_($here); ?>#uddeim-per-user" method="post" name="adminForm" id="adminForm">
+    <div class="card mb-3" id="uddeim-per-user">
+        <div class="card-body">
+            <h2 class="card-title h5"><?php echo Text::_('COM_UDDEIM_MAINTENANCE_PER_USER'); ?></h2>
+            <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
+            <?php if (!$this->items) : ?>
+                <p class="mb-0 text-body-secondary"><?php echo Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?></p>
+            <?php else : ?>
+            <div class="table-responsive">
+                <table class="table table-striped table-sm">
+                    <caption class="visually-hidden"><?php echo Text::_('COM_UDDEIM_MAINTENANCE_PER_USER'); ?></caption>
+                    <thead>
+                        <tr>
+                            <th scope="col"><?php echo $sort($label('_UDDEADM_MAINTENANCE_USERID'), 'u.id'); ?></th>
+                            <th scope="col"><?php echo $sort(Text::_('JGLOBAL_USERNAME'), 'u.username'); ?></th>
+                            <?php foreach ($columns as $column => $text) : ?>
+                                <th scope="col" class="text-end"><?php echo $sort(Text::_($text), $column); ?></th>
+                            <?php endforeach; ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($this->items as $row) : ?>
+                        <tr>
+                            <td><?php echo (int) $row->id; ?></td>
+                            <td><a href="<?php echo Route::_(ReturnUrl::from('index.php?option=com_uddeim&view=usercheck&userid=' . (int) $row->id, $here)); ?>"><?php echo $this->escape($row->username); ?></a></td>
+                            <?php foreach (array_keys($columns) as $column) : ?>
+                                <td class="text-end"><?php echo (int) $row->$column; ?></td>
+                            <?php endforeach; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <?php echo $this->pagination->getListFooter(); ?>
+            <?php endif; ?>
+        </div>
+    </div>
+    <input type="hidden" name="task" value="">
+    <?php echo HTMLHelper::_('form.token'); ?>
+</form>

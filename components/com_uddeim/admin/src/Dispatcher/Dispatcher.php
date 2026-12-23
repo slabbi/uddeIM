@@ -18,7 +18,7 @@ use Joomla\CMS\Language\Text;
 class Dispatcher extends ComponentDispatcher
 {
     /** Administrator views that are already native MVC. */
-    private const NATIVE_VIEWS = ['settings', 'import', 'maintenance', 'about', 'usersettings', 'emn', 'mcp', 'spamcontrol', 'statistics', 'modules', 'dashboard'];
+    private const NATIVE_VIEWS = ['settings', 'import', 'maintenance', 'about', 'usersettings', 'usercheck', 'emn', 'mcp', 'spamcontrol', 'statistics', 'modules', 'dashboard'];
 
     public function dispatch()
     {
