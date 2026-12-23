@@ -23,7 +23,7 @@ class HtmlView extends BaseHtmlView
 
     public function display($tpl = null)
     {
-        $this->logoUrl = Uri::root() . 'administrator/components/com_uddeim/uddeim-menuicon.png';
+        $this->logoUrl = Uri::root() . 'administrator/components/com_uddeim/uddeim-logo.svg';
         $this->prepareGroups();
 
         $document = Factory::getApplication()->getDocument();

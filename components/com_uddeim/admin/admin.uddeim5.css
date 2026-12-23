@@ -29,3 +29,14 @@
     background: var(--danger);
     border-color: var(--danger);
 }
+/* Thin line in the colours of the uddeIM logo below the page title. Decoration only: buttons, links and notices keep the Joomla colours. */
+.com_uddeim #subhead-container::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(to right, #009a32 calc(100% - 6rem), #ffde01 calc(100% - 6rem));
+    pointer-events: none;
+}

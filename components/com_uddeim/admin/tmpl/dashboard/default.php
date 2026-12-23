@@ -10,7 +10,7 @@ use Joomla\CMS\Language\Text;
 <div class="container-fluid px-0">
     <section class="card shadow-sm mb-4" aria-label="<?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_TITLE')); ?>">
         <div class="card-body d-flex align-items-center gap-3">
-            <img src="<?php echo $this->escape($this->logoUrl); ?>" alt="" width="32" height="32" class="flex-shrink-0">
+            <img src="<?php echo $this->escape($this->logoUrl); ?>" alt="" width="48" height="48" class="flex-shrink-0">
             <div>
                 <p class="h4 mb-1">uddeIM</p>
                 <p class="mb-0 text-body-secondary"><?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_INTRO')); ?></p>
