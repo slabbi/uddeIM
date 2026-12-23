@@ -72,7 +72,7 @@
             <menu link="option=com_uddeim&amp;view=mcp">COM_UDDEIM_SUBMENU_MCP</menu>
             <menu link="option=com_uddeim&amp;view=spamcontrol">COM_UDDEIM_SUBMENU_SPAMCONTROL</menu>
             <menu link="option=com_uddeim&amp;view=maintenance">COM_UDDEIM_SUBMENU_MAINTENANCE</menu>
-            <menu link="option=com_modules&amp;view=modules&amp;filter[module]=0&amp;filter[search]=uddeim&amp;client_id=0">COM_UDDEIM_SUBMENU_MODULES</menu>
+            <menu link="option=com_uddeim&amp;view=modules">COM_UDDEIM_SUBMENU_MODULES</menu>
             <menu link="option=com_uddeim&amp;view=statistics">COM_UDDEIM_SUBMENU_STATISTICS</menu>
             <menu link="option=com_uddeim&amp;view=about">COM_UDDEIM_SUBMENU_ABOUT</menu>
         </submenu>
