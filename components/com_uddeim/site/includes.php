@@ -1822,6 +1822,17 @@ function uddeIMarrowReplace($shownav, $templatedir) {
 	return $shownav;
 }
 
+/** Replace every entry of the badwords list with "***". The entries are plain text, separated by ";". */
+function uddeIMreplaceBadwords(string $text, $config): string {
+	$patterns = [];
+	foreach (explode(';', (string) $config->badwords) as $word) {
+		$word = trim($word);
+		if ($word !== '')		// an empty entry (e.g. a trailing semicolon) would match every message
+			$patterns[] = '/'.preg_quote($word, '/').'/i';
+	}
+	return $patterns ? (string) preg_replace($patterns, '***', $text) : $text;
+}
+
 function uddeIMRemoveXSS($val) {
 //	$aAllowedTags = array();
 //	$aDisabledAttributes = array('onclick', 'ondblclick', 'onkeydown', 'onkeypress', 'onkeyup', 'onload', 'onmousedown', 'onmousemove', 'onmouseout', 'onmouseover', 'onmouseup', 'onunload');

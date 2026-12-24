@@ -438,33 +438,11 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	}
 
 	// BADWORDFILTER
-	$temp = trim($config->badwords);
-	if ($temp) {
-		$badwordlist = explode(";", $temp);
-		//$badwordlist = Array();
-		//$badwordlist[] = 'badword1';
-		//$badwordlist[] = 'badword2';
-
-		$pmessage_orig = $pmessage;
-		// foreach ($badwordlist as $val) {
-		//	$tval = trim($val);
-		//	$pmessage = preg_replace("/\b$tval\b/i", '***',$pmessage);
-		// }
-		foreach ($badwordlist as $key => $val) {
-			$tval = trim($val);
-			if ($tval === '') {		// an empty entry (e.g. a trailing semicolon) would match every message
-				unset($badwordlist[$key]);
-				continue;
-			}
-			$badwordlist[$key] = '/'.preg_quote($tval, '/').'/i';
-		}
-		$pmessage = preg_replace($badwordlist, '***',$pmessage);
-
-		if ($pmessage_orig!=$pmessage) {
-			$to_name = $to_name_bak;
-			uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 21, $config);
-			return;
-		}
+	$filtered = uddeIMreplaceBadwords($pmessage, $config);
+	if ($filtered !== $pmessage) {
+		$to_name = $to_name_bak;
+		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $filtered, 21, $config);
+		return;
 	}
 
 	// UDDEIMFILE

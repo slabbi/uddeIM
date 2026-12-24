@@ -20,6 +20,9 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 // v6: 	function sendNewSysMessage($fromid, $recipients, $message, $systemmsg=0, $validfor=0, $sendnotification=0, $forceembedded=0, $onerecipient=0)
 //			new parameter "$onerecipient", used when $recipients=="one" 
+// v7:	canSendMessage, sendUserMessage, canReadMessages, getMessage, getMessages, getConversation, getMessageHtml, markAsRead,
+//			getLinkToMessage, getLinkToCompose
+//			sendNewMessage() returns 0 when the recipient does not exist, appendAttachment() returns true or false
 
 require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 require_once( uddeIMgetPath('admin')."/config.class.php" );
@@ -27,6 +30,7 @@ require_once( uddeIMgetPath('admin')."/admin.shared.php" );
 require_once( uddeIMgetPath('user') ."/includes.php" );
 require_once( uddeIMgetPath('user') ."/includes.db.php" );
 require_once( uddeIMgetPath('user') ."/crypt.class.php" );
+require_once( uddeIMgetPath('user') ."/bbparser.php" );
 require_once( uddeIMgetPath('user') ."/attachment.php" );			// https://github.com/slabbi/uddeIM/issues/133 Issue 2
 
 class uddeIMAPI {
@@ -43,11 +47,12 @@ class uddeIMAPI {
 		$this->pathtoadmin   = uddeIMgetPath('admin');
 		$this->pathtouser    = uddeIMgetPath('user');
 		$this->pathtosite    = uddeIMgetPath('live_site');
+		uddeIMcheckConfig($this->pathtouser, $this->pathtoadmin, $this->config);
 		uddeIMloadLanguage($this->pathtoadmin, $this->config);
 	}
 
 	function version() {
-		return 6;
+		return 7;
 	}
 
 	function mainVersion() {
@@ -90,9 +95,30 @@ class uddeIMAPI {
 				$link = "index.php?option=com_uddeim&task=inbox".($Itemid ? "&Itemid=".$Itemid : "");
 				break;
 		}
-		if ($sef)
-			$link = uddeIMsefRelToAbs($link);
-		return $link;
+		return $this->siteLink($link, $sef);
+	}
+
+	// Link to a message in the inbox of the recipient. Password protected messages open the password page.
+	function getLinkToMessage($messageid, $sef=0) {
+		$database = uddeIMgetDatabase();
+		$database->setQuery("SELECT cryptmode FROM `#__uddeim` WHERE id=".(int)$messageid);
+		$task = in_array((int)$database->loadResult(), [2, 4], true) ? "showpass" : "show";
+		$Itemid = uddeIMgetItemid($this->config);
+		return $this->siteLink("index.php?option=com_uddeim&task=".$task."&messageid=".(int)$messageid.($Itemid ? "&Itemid=".$Itemid : ""), $sef);
+	}
+
+	// Link to the form for a new message to this user.
+	function getLinkToCompose($toid, $sef=0) {
+		$Itemid = uddeIMgetItemid($this->config);
+		return $this->siteLink("index.php?option=com_uddeim&task=new&recip=".(int)$toid.($Itemid ? "&Itemid=".$Itemid : ""), $sef);
+	}
+
+	// $sef: 0 = internal Joomla link, 1 = full address for HTML, 2 = full address for redirects and e-mails.
+	// The address always points to the site, also in the administrator and on the command line.
+	private function siteLink($link, $sef) {
+		if (!$sef)
+			return $link;
+		return \Joomla\CMS\Router\Route::link('site', $link, $sef != 2, \Joomla\CMS\Router\Route::TLS_IGNORE, true);
 	}
 
 	function isInboxLimitReached($userid) {
@@ -110,8 +136,9 @@ class uddeIMAPI {
 		return false;
 	}
 
-	function getInboxUnreadMessages($userid) {
-		return uddeIMgetInboxCount($userid, 0, true);
+	// $fromid: count only messages from this user
+	function getInboxUnreadMessages($userid, $fromid=0) {
+		return uddeIMgetInboxCount($userid, (int)$fromid, true);
 	}
 
 	function getInboxTotalMessages($userid) {
@@ -149,23 +176,214 @@ class uddeIMAPI {
 	function getConfiguration() {
 		return $this->config;
 	}
+
+	// May this user write to the other user? The rules are those of the uddeIM form. $reason tells why not:
+	// 'sender'    the sender does not exist or is disabled
+	// 'locked'    the sender may not use uddeIM
+	// 'newmember' the sender has to wait after registration
+	// 'full'      the mailbox of the sender is full
+	// 'recipient' the recipient does not exist or is disabled
+	// 'self'      sender and recipient are the same user
+	// 'banned'    the recipient is banned in Community Builder
+	// 'blocked'   the recipient blocks the sender. Only tell the sender if the setting "blockalert" is on.
+	// 'group'     the sender may not write to the group of the recipient
+	function canSendMessage($fromid, $toid, &$reason=null) {
+		$reason = $this->whyNotSend((int)$fromid, (int)$toid);
+		return $reason === '';
+	}
+
+	private function whyNotSend(int $fromid, int $toid): string {
+		if (!uddeIMgetUserExists($fromid) || uddeIMgetUserBlock($fromid))
+			return 'sender';
+
+		$gid = uddeIMgetGID($fromid);
+		$isadmin = uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $this->config);
+		$isregistered = uddeIMisReggedOnly($gid);
+
+		if (uddeIMgetEMNlocked($fromid) || ($isregistered && uddeIMisBanned($fromid, $this->config)))
+			return 'locked';
+		if (uddeIMgetWaitingDays($fromid, $gid, $this->config)>0)
+			return 'newmember';
+		if ($this->isInboxLimitReached($fromid))
+			return 'full';
+		if (!uddeIMgetUserExists($toid) || uddeIMgetUserBlock($toid))
+			return 'recipient';
+		if ($fromid === $toid)
+			return 'self';
+		if (!$isadmin && uddeIMisBanned($toid, $this->config))
+			return 'banned';
+		if ($this->config->blocksystem && uddeIMcheckBlockerBlocked($toid, $fromid))
+			return 'blocked';
+		if ($isregistered && uddeIMisRecipientBlockedReg($fromid, $toid, $this->config))
+			return 'group';
+		return '';
+	}
+
+	// Send a message as if the user wrote it in uddeIM. Returns the ID of the message, or 0 when it was refused.
+	// $replyid: ID of the message that this one answers.
+	// $reason:  see canSendMessage(), and also
+	// 'empty'     there is no text
+	// 'toosoon'   the pause between two messages is not over
+	// 'badword'   the text contains a word of the badwords list
+	// 'reply'     the message to answer is not between these users or does not allow an answer
+	function sendUserMessage($fromid, $toid, $message, $replyid=0, &$reason=null) {
+		$fromid = (int)$fromid;
+		$toid = (int)$toid;
+		$replyid = (int)$replyid;
+
+		if (!$this->canSendMessage($fromid, $toid, $reason))
+			return 0;
+
+		if (!uddeIMexistsEMN($fromid))
+			uddeIMinsertEMNdefaults($fromid, $this->config);
+
+		$message = trim(uddeIMstripTags($message));
+		$lastsent = uddeIMgetEMNlastsent($fromid);
+		if ($message === '')
+			$reason = 'empty';
+		elseif ($this->config->timedelay>0 && $lastsent && uddeIMisReggedOnly(uddeIMgetGID($fromid))
+			&& uddetime($this->config->timezone) - $lastsent <= $this->config->timedelay)
+			$reason = 'toosoon';
+		elseif (uddeIMreplaceBadwords($message, $this->config) !== $message)
+			$reason = 'badword';
+		elseif ($replyid && !$this->canReply($fromid, $toid, $replyid))
+			$reason = 'reply';
+		if ($reason !== '')
+			return 0;
+
+		$savemessage = uddeIMprepareMessage($message, $this->config, !$this->config->allowbb, (int)$this->config->maxlength);
+		// 1 = held, the autoresponder answers after the approval
+		$held = uddeIMgetEMNmoderated($fromid) ? 1 : 0;
+		return $this->storeMessage($fromid, $toid, $savemessage, 1, 1, $held, $replyid, true);
+	}
+
+	private function canReply(int $fromid, int $toid, int $replyid): bool {
+		$original = $this->loadMessages("a.id=".$replyid." AND a.delayed=0 AND a.systemflag=0 AND a.disablereply=0 AND (".
+			"(a.toid=".$fromid." AND a.fromid=".$toid." AND a.totrash=0) OR (a.fromid=".$fromid." AND a.toid=".$toid." AND a.totrashoutbox=0))", 1, 0);
+		return (bool)$original;
+	}
+
+	// ##################################################################################################
+	// Read messages. A user can only read messages in the own mailbox, without the trash.
+	// The administrator decides with the setting "apiread" if this is allowed. If not, these methods find nothing.
+	// ##################################################################################################
+
+	// May extensions read the messages of this user here?
+	function canReadMessages($userid) {
+		if ((int)$userid <= 0)
+			return false;
+		switch ((int)$this->config->apiread) {
+			case 1:		$user = \Joomla\CMS\Factory::getApplication()->getIdentity();
+						return $user && (int)$user->id === (int)$userid;
+			case 2:		return true;
+			default:	return false;
+		}
+	}
+
+	// One message, or null when this user has no such message.
+	function getMessage($userid, $messageid) {
+		if (!$this->canReadMessages($userid))
+			return null;
+		$messages = $this->loadMessages("a.id=".(int)$messageid." AND ".
+			"((a.toid=".(int)$userid." AND a.totrash=0 AND a.delayed=0) OR (a.fromid=".(int)$userid." AND a.totrashoutbox=0 AND a.systemflag=0))", 1, 0);
+		return $messages[0] ?? null;
+	}
+
+	// Messages of a user, newest first. $box: inbox, outbox or archive. $unread: only unread messages.
+	function getMessages($userid, $box='inbox', $limit=20, $start=0, $unread=false) {
+		if (!$this->canReadMessages($userid))
+			return [];
+		switch ($box) {
+			case 'inbox':	$where = "a.toid=".(int)$userid." AND a.totrash=0 AND a.archived=0 AND a.delayed=0";
+							break;
+			case 'archive':	$where = "a.toid=".(int)$userid." AND a.totrash=0 AND a.archived=1 AND a.delayed=0";
+							break;
+			case 'outbox':	$where = "a.fromid=".(int)$userid." AND a.totrashoutbox=0 AND a.systemflag=0";
+							break;
+			default:		return [];
+		}
+		if ($unread)
+			$where .= " AND a.toread=0";
+		return $this->loadMessages($where, $limit, $start);
+	}
+
+	// Messages between a user and a partner that the user can see on the Postbox page, newest first.
+	function getConversation($userid, $partnerid, $limit=20, $start=0) {
+		if (!$this->canReadMessages($userid))
+			return [];
+		return $this->loadMessages("(a.toid=".(int)$userid." AND a.fromid=".(int)$partnerid." AND a.totrash=0 AND a.archived=0 AND a.delayed=0)".
+			" OR (a.fromid=".(int)$userid." AND a.toid=".(int)$partnerid." AND a.totrashoutbox=0)", $limit, $start);
+	}
+
+	// Mark a received message as read or unread. Returns false when this user did not receive the message.
+	function markAsRead($userid, $messageid, $read=true) {
+		if (!$this->canReadMessages($userid) || !uddeIMselectInboxMessage($userid, $messageid, $this->config, 0))
+			return false;
+		uddeIMupdateToread($userid, $messageid, $read ? 1 : 0);
+		return true;
+	}
+
+	// The text of a message from getMessage(), getMessages() or getConversation() as safe HTML, with BB codes and smileys.
+	function getMessageHtml($message) {
+		$html = nl2br(htmlspecialchars((string)$message->text, ENT_QUOTES, 'UTF-8'));
+		$html = str_replace("&amp;#", "&#", $html);		// as on the pages of uddeIM
+		if ($message->type != 'message' || $this->config->allowbb)
+			$html = uddeIMbbcode_replace($html, $this->config);
+		if ($this->config->allowsmile)
+			$html = uddeIMsmile_replace($html, $this->config);
+		return $html;
+	}
+
+	private function loadMessages(string $where, $limit, $start): array {
+		$database = uddeIMgetDatabase();
+		$name = $this->config->realnames ? "name" : "username";
+		$database->setQuery("SELECT a.*, f.".$name." AS fromname, t.".$name." AS toname FROM `#__uddeim` AS a".
+			" LEFT JOIN `#__users` AS f ON a.fromid=f.id LEFT JOIN `#__users` AS t ON a.toid=t.id".
+			" WHERE ".$where." ORDER BY a.datum DESC, a.id DESC", max(0, (int)$start), max(1, (int)$limit));
+
+		$messages = [];
+		foreach ($database->loadObjectList() as $row) {
+			$text = uddeIMgetMessage($row->message, "", $row->cryptmode, $row->crypthash, $this->config->cryptkey, $readable);
+			$types = [0 => 'message', 1 => 'system', 2 => 'copy'];
+			$messages[] = (object) [
+				'id'       => (int)$row->id,
+				'type'     => $types[(int)$row->systemflag] ?? 'system',
+				'fromid'   => (int)$row->fromid,
+				'fromname' => $row->systemflag==1 ? $row->systemmessage : uddeIMevaluateUsername($row->fromname, $row->fromid, $row->publicname),
+				'toid'     => (int)$row->toid,
+				'toname'   => uddeIMevaluateUsername($row->toname, $row->toid, $row->toid ? null : $row->publicname),
+				'replyid'  => (int)$row->replyid,
+				'date'     => (int)$row->datum - (int)((float)$this->config->timezone * 3600),		// Unix time
+				'text'     => $readable ? stripslashes((string)$text) : null,						// null = needs a password or key
+				'read'     => (bool)$row->toread,
+				'archived' => (bool)$row->archived,
+				'held'     => (bool)$row->delayed,
+			];
+		}
+		return $messages;
+	}
 	
 	function sendNewMessageDelayed($fromid, $toid, $message, $sendnotification=0, $updatelastsent=0) {
 		return $this->sendNewMessage($fromid, $toid, $message, $sendnotification, $updatelastsent, 1);		// https://github.com/slabbi/uddeIM/issues/130
 	}
 	
 	// $delayed=1 holds the message for approval: it is not delivered, forwarded or announced by email yet
+	// Returns the ID of the message, or 0 when the recipient does not exist
 	function sendNewMessage($fromid, $toid, $message, $sendnotification=0, $updatelastsent=0, $delayed=0) {
-		$item_id = (int) uddeIMgetItemid($this->config);		// https://github.com/slabbi/uddeIM/issues/134
-
+		if (!uddeIMgetUserExists($toid))
+			return 0;
 		$savemessage = uddeIMprepareMessage($message, $this->config);
+		return $this->storeMessage($fromid, $toid, $savemessage, $sendnotification, $updatelastsent, $delayed ? 2 : 0);	// 2 = held without an automatic reply
+	}
 
+	// $delayed: 0 = deliver, 1 = hold, 2 = hold without an automatic reply. $asuser: follow all rules for messages of users.
+	private function storeMessage($fromid, $toid, $savemessage, $sendnotification, $updatelastsent, $delayed, $replyid=0, $asuser=false) {
+		$item_id = (int) uddeIMgetItemid($this->config);		// https://github.com/slabbi/uddeIM/issues/134
 		$date  = uddetime($this->config->timezone);
-		$replyid = 0;
 		$cryptmode = $this->config->cryptmode;
 		$insID = uddeIMsaveRAWmessage($fromid, $toid, $replyid, $savemessage, $date, $this->config, $cryptmode, "", $storedCryptmode);
 		if ($delayed)
-			uddeIMupdateDelayed($fromid, $insID, 2);		// 2 = held without an automatic reply
+			uddeIMupdateDelayed($fromid, $insID, $delayed);
 		uddeIMemitAfterSave($insID, $fromid, $toid, $replyid, $delayed);
 
 		if ($updatelastsent) {
@@ -197,7 +415,9 @@ class uddeIMAPI {
 				$autoforwardid = uddeIMgetEMNautoforwardid($toid);	// new recipient
 
 				if ($autoforwardid != $toid && uddeIMgetUserExists($autoforwardid)) {
-					if (!uddeIMgetUserBlock($autoforwardid)) {
+					// a message of a user does not go to somebody who blocks this user
+					if (!uddeIMgetUserBlock($autoforwardid) &&
+						!($asuser && $this->config->blocksystem && uddeIMcheckBlockerBlocked($autoforwardid, $fromid))) {
 						$temp = uddeIMgetNameFromID($toid, $this->config);
 						$temp = (($this->config->cryptmode>=1) ? $temp : addslashes($temp));
 						if ($this->config->allowbb)
@@ -222,8 +442,8 @@ class uddeIMAPI {
 		// ##################################################################################################
 		// autoresponder
 		// ##################################################################################################
-
-		// nothing to do
+		if ($asuser && !$delayed)
+			uddeIMautorespond($toid, $fromid, $date, $this->config);
 
 		// ##################################################################################################
 		// email notification
@@ -240,13 +460,13 @@ class uddeIMAPI {
 			
 			if($this->config->allowemailnotify==1) {
 				$ison = uddeIMgetEMNstatus($toid);
-				if (($ison==1) || ($ison==2 && !$currentlyonline) || $ison==10 || ($ison==20 && !$currentlyonline)) {
+				if (($ison==1) || ($ison==2 && !$currentlyonline) || (!$replyid && ($ison==10 || ($ison==20 && !$currentlyonline)))) {
 					uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $fromid, $toid, $email, 0, $this->config);
 				}
 			} elseif($this->config->allowemailnotify==2) {
 				if (uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $this->config)) {
 					$ison = uddeIMgetEMNstatus($toid);
-					if (($ison==1) || ($ison==2 && !$currentlyonline) || $ison==10  || ($ison==20 && !$currentlyonline)) {
+					if (($ison==1) || ($ison==2 && !$currentlyonline) || (!$replyid && ($ison==10 || ($ison==20 && !$currentlyonline)))) {
 						uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $fromid, $toid, $email, 0, $this->config);
 					}
 				}
@@ -255,14 +475,18 @@ class uddeIMAPI {
 		return $insID;
 	}
 	
+	// Returns false when the message or the file does not exist
 	function appendAttachment($messageID, $filename, $originalname, $id) {
-		$file = $this->absolute_path."/images/uddeimfiles/".$filename;
+		$file = $this->absolute_path."/images/uddeimfiles/".basename($filename);
+		if (!uddeIMexistsMessage($messageID) || !is_file($file))
+			return false;
 		$uploadfile_temppathname[] = $file;
 		$uploadfile_original[] = $originalname;
 		$uploadfile_id[] = $id;
 		$uploadfile_size[] = filesize($file);
 		$savedatum = uddetime($this->config->timezone);			// https://github.com/slabbi/uddeIM/issues/133 Issue 1
 		uddeIMsaveAttachments($messageID, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $savedatum, NULL);
+		return true;
 	}
 
 	function isAttachmentAvailable() {

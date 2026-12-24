@@ -15,4 +15,11 @@ use Joomla\CMS\Extension\MVCComponent;
  */
 class UddeimComponent extends MVCComponent
 {
+    /** The API for other extensions, see DEVELOPER/API.md. */
+    public function getApi(): \uddeIMAPI
+    {
+        require_once JPATH_SITE . '/components/com_uddeim/uddeim.api.php';
+
+        return new \uddeIMAPI();
+    }
 }

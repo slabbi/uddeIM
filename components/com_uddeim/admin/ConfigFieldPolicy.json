@@ -173,6 +173,14 @@
       "1"
     ]
   },
+  "apiread": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
   "autocompleter": {
     "kind": "choice",
     "values": [
