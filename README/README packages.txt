@@ -20,6 +20,8 @@ plug_uddeim_hooks_j50             legacy, only for older extensions that
                                   use the hooks of uddeIM
 plug_uddeim_user_j50              removes the uddeIM data of a user when
                                   the Joomla account is deleted
+plug_uddeim_task_j50              scheduled tasks: clean-up of messages
+                                  and attachments, reminder e-mails
 cb2_plug_pms_uddeim_j50           Community Builder: messages
 cb2_plug_pms_uddeim_inbox_j50         "     inbox tab
 cb2_plug_pms_uddeim_blocking_j50      "     blocking tab
@@ -112,6 +114,15 @@ Uses uddeIM for private messages in the Kunena forum: links to
 write a message, a link to the inbox and the number of unread
 messages. A short form opens in the forum page. Update uddeIM itself
 before this plugin, and enable the plugin after installation.
+
+
+plug_uddeim_task                                         (PLUGIN)
+------------------------------------------------------------------
+Two routines for Joomla's scheduled tasks: clean up messages (with
+the reminder e-mails for unread messages), and remove attachments
+that no message uses. Enable the plugin after installation and make
+the tasks in System - Scheduled Tasks, or with the buttons in the
+Maintenance page of uddeIM.
 
 
 plug_uddeim_hooks                                        (PLUGIN)

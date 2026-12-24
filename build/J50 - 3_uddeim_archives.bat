@@ -18,6 +18,7 @@ rd /s /q 	plug_uddeim_contentlink_j50
 rd /s /q 	plug_uddeim_kunena_j50
 rd /s /q 	plug_uddeim_hooks_j50
 rd /s /q 	plug_uddeim_user_j50
+rd /s /q 	plug_uddeim_task_j50
 cd ..
 
 7z a -tzip -r	%uddeIM%_j50_unzip1st.zip 		%uddeIM%_j50_unzip1st\*.*

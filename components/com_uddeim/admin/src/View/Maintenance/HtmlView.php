@@ -37,6 +37,9 @@ class HtmlView extends LegacyHtmlView
     /** @var array Folder of the attachments: path, standard (bool), files (number) */
     public $attachmentFolder;
 
+    /** @var array Scheduled tasks: plugin, pluginId, tasks, and per routine whether the settings wait for a task */
+    public $scheduledTasks;
+
     protected function prepare(array $legacy): void
     {
         require_once $legacy['pathtoadmin'] . '/UnicodeSchemaMigration.php';
@@ -71,7 +74,11 @@ class HtmlView extends LegacyHtmlView
             'sent'   => $config->SentMessagesLifespan,
             'trash'  => $config->TrashLifespan,
         ];
-        $this->pruneStart = [0 => 'USERS', 1 => 'ADMINS'][(int) $config->adminignitiononly] ?? 'MANUAL';
+        $this->pruneStart = [0 => 'USERS', 1 => 'ADMINS', 3 => 'TASK'][(int) $config->adminignitiononly] ?? 'MANUAL';
+        $this->scheduledTasks = $this->getModel()->getScheduledTasks() + ['waits' => [
+            'messages' => (int) $config->adminignitiononly === 3,
+            'files'    => (int) $config->fileadminignitiononly === 3 && (int) $config->enableattachment === 1,
+        ]];
         $this->archiveEnabled = (bool) $config->allowarchive;
     }
 

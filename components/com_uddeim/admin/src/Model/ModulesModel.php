@@ -32,6 +32,7 @@ class ModulesModel extends BaseDatabaseModel
         'search/uddeim_searchbot'    => 'uddeIM Searchbot (legacy)',
         'user/uddeim'                => 'User - uddeIM',
         'kunena/uddeim_kunena'       => 'uddeIM Kunena',
+        'task/uddeim'                => 'Task - uddeIM',
     ];
 
     /** Community Builder plugins that belong to uddeIM. Community Builder keeps them in its own table. */

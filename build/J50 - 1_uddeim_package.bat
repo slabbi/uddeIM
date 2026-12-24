@@ -18,6 +18,7 @@ xcopy /e "..\github\uddeIM-github\plugins\plug_uddeim_contentlink"			"%uddeIM%_j
 xcopy /e "..\github\uddeIM-github\plugins\plug_uddeim_kunena"				"%uddeIM%_j50_unzip1st\plug_uddeim_kunena_j50\"
 xcopy /e "..\github\uddeIM-github\plugins\plug_uddeim_hooks"				"%uddeIM%_j50_unzip1st\plug_uddeim_hooks_j50\"
 xcopy /e "..\github\uddeIM-github\plugins\plug_uddeim_user"				"%uddeIM%_j50_unzip1st\plug_uddeim_user_j50\"
+xcopy /e "..\github\uddeIM-github\plugins\plug_uddeim_task"				"%uddeIM%_j50_unzip1st\plug_uddeim_task_j50\"
 echo. >	"%uddeIM%_j50_unzip1st\%uddeIM%.txt"
 rem copy     "..\github\uddeIM-github\MANUALS\FAQ.pdf"					"%uddeIM%_j50_unzip1st\"							
 
