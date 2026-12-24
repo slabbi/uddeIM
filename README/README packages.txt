@@ -85,16 +85,15 @@ when you have performance problems on your server.
 plug_uddeim_contentlink                           (MAMBOT/PLUGIN)
 ------------------------------------------------------------------
 A content mambot/plugin which creates a simple link allowing to 
-compose a message to a certain user. Please refer to the FAQ for
-more information about this Joomla plugin.
+compose a message to a certain user. See "How do I link to a user
+from an article?" in FAQ.md.
 
 
 plug_uddeim_searchbot                             (MAMBOT/PLUGIN)
 ------------------------------------------------------------------
 A search mambot/plugin which integrates uddeIM into Joomla
 search. Note: It does not search inside obfuscated, encrypted or
-encoded messages. Please refer to the FAQ for more information 
-about this Joomla plugin.
+encoded messages.
 
 
 plug_uddeim_user                                         (PLUGIN)
@@ -107,9 +106,9 @@ mailboxes of other users. Enable the plugin after installation.
 plug_uddeim_hooks                                        (PLUGIN)
 ------------------------------------------------------------------
 A system plugin which enables the uddeIM hook mechanism. Please 
-refer to the FAQ for more information about this Joomla plugin.
+refer to API.md in the DEVELOPER folder for more information.
 Only older extensions that use registerHook() need it. New
-extensions use the Joomla events of uddeIM, see DEVELOPER/README.txt.
+extensions use the Joomla events of uddeIM, see API.md as well.
 
 
 cb_plug_pms_uddeim                 (COMMUNITY BUILDER 1.x PLUGIN)
@@ -154,8 +153,7 @@ cb_plug_pms_uddeim_profilelink     (COMMUNITY BUILDER 1.x PLUGIN)
 cb2_plug_pms_uddeim_profilelink    (COMMUNITY BUILDER 2.x PLUGIN)
 ------------------------------------------------------------------
 This plugin adds a simple link that points to the uddeIM compose 
-page to the users' profile page. Please read the FAQ for more
-information about this plugin (you may also use CB's field
+page to the users' profile page (you may also use CB's field
 substitution feature for that).
 
 

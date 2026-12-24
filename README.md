@@ -6,7 +6,7 @@
 
 uddeIM (udde Instant Messages) is a private messaging extension for the Joomla content management system. It allows users to exchange messages directly within a website and offers optional modules and integrations with Community Builder and the Kunena forum.
 
-[Download uddeIM](https://github.com/slabbi/uddeIM/releases) · [Screenshots](docs/screenshots/README.md) · [Documentation](https://github.com/slabbi/uddeIM/tree/main/README) · [FAQ (PDF)](https://github.com/slabbi/uddeIM/blob/main/README/FAQ.pdf) · [Issue tracker](https://github.com/slabbi/uddeIM/issues)
+[Download uddeIM](https://github.com/slabbi/uddeIM/releases) · [Screenshots](docs/screenshots/README.md) · [Documentation](https://github.com/slabbi/uddeIM/tree/main/README) · [FAQ](README/FAQ.md) · [Issue tracker](https://github.com/slabbi/uddeIM/issues)
 
 ## Features
 
@@ -133,11 +133,12 @@ uddeIM supports message interface templates. The core component includes a templ
 - [Installation and upgrade](https://github.com/slabbi/uddeIM/blob/main/README/INSTALL%20AND%20UPGRADE.txt)
 - [Changelog](https://github.com/slabbi/uddeIM/blob/main/README/CHANGELOG.txt)
 - [README and historical installation guides](https://github.com/slabbi/uddeIM/tree/main/README)
-- [Historical FAQ (PDF)](https://github.com/slabbi/uddeIM/blob/main/README/FAQ.pdf)
+- [Frequently asked questions](README/FAQ.md)
+- [Information for developers](DEVELOPER/API.md): API, events, hooks and database tables
 - [Release downloads and notes](https://github.com/slabbi/uddeIM/releases)
 - [Issues and bug reports](https://github.com/slabbi/uddeIM/issues)
 
-The FAQ was last updated in 2017 and describes Joomla 1.0 to 3. Do not follow its instructions for installing, upgrading, backing up settings or importing messages on Joomla 5 or 6.
+The [FAQ of 2017 (PDF)](MANUALS/FAQ.pdf) is kept as a historical document. It describes Joomla 1.0 to 3; do not follow its instructions on Joomla 5 or 6.
 
 When reporting a problem, include your Joomla, PHP and uddeIM versions, the affected extension and steps to reproduce it. Remove personal data, message contents, passwords and other secrets from screenshots and logs.
 

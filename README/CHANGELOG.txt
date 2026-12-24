@@ -48,7 +48,7 @@ New and improved:
 17.) API: sendNewMessage() can hold a message for approval with the new
      optional parameter $delayed.
      Joomla plugins can react to uddeIM with Joomla events, for example
-     when a message has been stored. See DEVELOPER/README.txt.
+     when a message has been stored. See DEVELOPER/API.md.
 18.) New installations start with safer settings: at most 10 recipients,
      10 seconds between messages, blocking and "Report message" on, and
      a list of common file types for attachments. Updates keep your
@@ -58,120 +58,125 @@ New and improved:
 20.) Administrator pages: a line in the colours of the logo, and a sharp
      logo on the dashboard and "About uddeIM".
 21.) The internal captcha uses a font with an open licence.
+22.) New FAQ for Joomla 5 and 6 with pictures (FAQ.md), and a page about
+     the API, events and tables for developers (API.md). They replace the
+     FAQ of 2017.
 
 New and improved - administrator tools:
-22.) Page "Modules and plugins": shows which uddeIM modules and plugins
+23.) Page "Modules and plugins": shows which uddeIM modules and plugins
      are installed and enabled.
-23.) Page "Check one user": numbers, settings and possible problems of a
+24.) Page "Check one user": numbers, settings and possible problems of a
      user, without the content of messages.
-24.) Messages can be restored from the trash of a user, per day.
-25.) "Check and repair the database" lists each check with its result,
+25.) Messages can be restored from the trash of a user, per day.
+26.) "Check and repair the database" lists each check with its result,
      also finds problems in contact lists, forwarding and settings, and
      lets you choose what to repair and for which users. The report opens
      much faster on large sites.
-26.) Maintenance shows what a clean-up will delete before you start it.
-27.) Statistics: "Messages per user" can be searched and sorted.
-28.) New optional user plugin that removes the uddeIM data of a user when
+27.) Maintenance shows what a clean-up will delete before you start it.
+28.) Statistics: "Messages per user" can be searched and sorted.
+29.) New optional user plugin that removes the uddeIM data of a user when
      the Joomla account is deleted.
 
 Fixed - messages and mailboxes:
-29.) Messages could be lost when a sent message was recalled.
-30.) Paging, sorting, filters and message counts in the mailboxes and
+30.) Messages could be lost when a sent message was recalled.
+31.) Paging, sorting, filters and message counts in the mailboxes and
      the postbox.
-31.) Restoring messages from the trash respects the folder limits.
-32.) Messages stay unread when a wrong password was entered.
-33.) Names with an apostrophe, quotation marks or a backslash are shown
+32.) Restoring messages from the trash respects the folder limits.
+33.) Messages stay unread when a wrong password was entered.
+34.) Names with an apostrophe, quotation marks or a backslash are shown
      and filled in completely in the recipient lists.
-34.) The recipients are kept when a message is refused, for example
+35.) The recipients are kept when a message is refused, for example
      because of an attachment.
-35.) An empty entry or a special character in the badwords list no
+36.) An empty entry or a special character in the badwords list no
      longer blocks normal messages.
-36.) Smiley codes are no longer replaced inside links and words.
-37.) System messages to online users are sent once per user.
-38.) The newdark template is readable on a light site template.
-39.) Text after a "<" and backslashes are kept in messages.
+37.) Smiley codes are no longer replaced inside links and words.
+38.) System messages to online users are sent once per user.
+39.) The newdark template is readable on a light site template.
+40.) Text after a "<" and backslashes are kept in messages.
      Images with an https address in [img] tags are shown.
-40.) Pages fit on a phone in all uddeIM templates, and the tabs stay in
+41.) Pages fit on a phone in all uddeIM templates, and the tabs stay in
      one row in Helix Ultimate.
-41.) Autoforward for administrators or special users only checks the
+42.) Autoforward for administrators or special users only checks the
      group of the recipient instead of the sender.
-42.) Reminders by e-mail about unread messages also reach users who never
+43.) Reminders by e-mail about unread messages also reach users who never
      opened uddeIM.
+44.) A copy to yourself is also stored when the name of the recipient
+     contains an apostrophe.
 
 Fixed - public frontend, moderation and autoresponder:
-43.) Moderated messages from the public frontend were forwarded and
+45.) Moderated messages from the public frontend were forwarded and
      announced by e-mail before they were approved.
-44.) Links and names in e-mails about public messages, and PHP warnings
+46.) Links and names in e-mails about public messages, and PHP warnings
      when such messages were forwarded.
-45.) Automatic forwarding of public messages follows the same rules as
+47.) Automatic forwarding of public messages follows the same rules as
      for registered users, and the copy keeps the name of the sender.
-46.) The public form uses its own settings for real names and hidden
+48.) The public form uses its own settings for real names and hidden
      users.
-47.) The autoresponder answers a moderated message after its approval.
-48.) Messages that wait for approval are left out of the automatic
+49.) The autoresponder answers a moderated message after its approval.
+50.) Messages that wait for approval are left out of the automatic
      clean-up and of the reminders by e-mail.
-49.) The numeric captcha no longer stops with an error.
-50.) Guests can use e-mail addresses with newer domain names.
-51.) Spam control and the e-mail about a reported message show the name
+51.) The numeric captcha no longer stops with an error.
+52.) Guests can use e-mail addresses with newer domain names.
+53.) Spam control and the e-mail about a reported message show the name
      of a guest, and "User deleted" for a deleted account.
-52.) Messages can only be reported when "Report message link" is on.
+54.) Messages can only be reported when "Report message link" is on.
 
 Fixed - attachments:
-53.) A file above the upload limit of PHP shows an error message and
+55.) A file above the upload limit of PHP shows an error message and
      keeps the text.
-54.) Upper case, spaces, commas and leading dots in the list of file
+56.) Upper case, spaces, commas and leading dots in the list of file
      types, and special characters in file names.
-55.) All recipients of a system message receive the attachment.
-56.) Files are removed when the message is not sent.
+57.) All recipients of a system message receive the attachment.
+58.) Files are removed when the message is not sent.
 
 Fixed - Community Builder:
-57.) Messages sent through Community Builder keep their line breaks and
+59.) Messages sent through Community Builder keep their line breaks and
      can be read with every setting for storing messages.
-58.) Only accepted connections count as connections, and "Show
+60.) Only accepted connections count as connections, and "Show
      connections only" works in contact lists.
-59.) Inbox tab: messages that wait for approval are left out, and an
+61.) Inbox tab: messages that wait for approval are left out, and an
      empty number of messages no longer causes an error.
 
 Fixed - modules, plugins, RSS and API:
-60.) Simple Notifier: links use the uddeIM menu item, and messages that
+62.) Simple Notifier: links use the uddeIM menu item, and messages that
      wait for approval are not counted.
-61.) Notifier module: names, number of lines and refreshing the counter.
-62.) Content Link plugin: accepts more characters in names and texts.
-63.) PHP warnings in the RSS feed. Existing feed links keep working.
-64.) API: sendNewMessageDelayed() works, and also holds the forwarded
+63.) Notifier module: names, number of lines and refreshing the counter.
+64.) Content Link plugin: accepts more characters in names and texts.
+65.) PHP warnings in the RSS feed. Existing feed links keep working.
+66.) API: sendNewMessageDelayed() works, and also holds the forwarded
      copy and the notification.
-65.) API: system messages to "admins" or "special" also reach the
+67.) API: system messages to "admins" or "special" also reach the
      additional groups from the settings.
 
 Fixed - administrator:
-66.) The options of uddeIM (permissions) have a title, and the Help
+68.) The options of uddeIM (permissions) have a title, and the Help
      button opens a help page of uddeIM.
      The group Administrator has access to uddeIM by default, as in
      Joomla's own components.
-67.) Spam control: administrators can delete a reported message for
+69.) Spam control: administrators can delete a reported message for
      all recipients, from one Actions menu.
-68.) "Trash messages" in the user settings keeps unread messages unread
+70.) "Trash messages" in the user settings keeps unread messages unread
      and leaves messages that wait for approval in place.
 
 Fixed - user settings:
-69.) "Moderate new users" is applied correctly to new members, and
+71.) "Moderate new users" is applied correctly to new members, and
      administrators no longer become moderated by it.
-70.) E-mail notification "except replies" recognises replies without
+72.) E-mail notification "except replies" recognises replies without
      quoted text and replies that waited for approval. Messages that are
      forwarded by hand are announced.
-71.) The autoresponder sends the default text when its text is empty,
+73.) The autoresponder sends the default text when its text is empty,
      and no longer answers for a locked user.
-72.) Autoforward skips users who block the sender, and no longer sends a
+74.) Autoforward skips users who block the sender, and no longer sends a
      second copy to users who forward to themselves.
-73.) Notifier module: the popup follows "Popup notification" in the
+75.) Notifier module: the popup follows "Popup notification" in the
      settings, and is not shown to locked users. Sites that use the
      popup need this setting switched on.
-74.) PHP warnings when all recipients block the sender.
-75.) Repair in Maintenance keeps a working autoforward of a user with
+76.) PHP warnings when all recipients block the sender.
+77.) Repair in Maintenance keeps a working autoforward of a user with
      double settings, and a contact list without an owner.
-76.) The numbers of messages to moderate and reported messages are on
+78.) The numbers of messages to moderate and reported messages are on
      the dashboard instead of two buttons on the settings page.
-77.) "Report message" looks like the other actions of a message, and no
+79.) "Report message" looks like the other actions of a message, and no
      longer covers the Delete button in three templates.
 
 

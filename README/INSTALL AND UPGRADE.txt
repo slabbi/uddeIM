@@ -2,9 +2,12 @@ uddeIM for Joomla 5 and 6 - installation and upgrade
 ====================================================
 
 This file describes the version in this package. uddeIM 5.6.3 and older
-behave differently where noted. The FAQ and "README uddeIM 4.1.txt" were
-written for Joomla 1.0 to 3 and their installation, upgrade, backup and
-restore instructions no longer apply.
+behave differently where noted. "README uddeIM 4.1.txt" was written
+for Joomla 1.0 to 3 and its installation, upgrade, backup and restore
+instructions no longer apply.
+
+Answers to common questions, with pictures:
+https://github.com/slabbi/uddeIM/blob/main/README/FAQ.md
 
 
 REQUIREMENTS

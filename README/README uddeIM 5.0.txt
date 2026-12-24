@@ -38,7 +38,7 @@ people cannot access files directly. The ".htaccess" file only works
 on web servers that support it, such as Apache. On other servers block
 access to this folder in the server configuration.
 
-The FAQ was written for uddeIM 4.0 and Joomla 1.0 to 3.
+Answers to common questions: see "FAQ.md".
 
 Have Fun
 
