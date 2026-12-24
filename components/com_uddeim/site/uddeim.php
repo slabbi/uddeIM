@@ -593,6 +593,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		if( $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config))
 			uddeIMsaveAttachments($insID, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $savedatum, $config);
 
+		uddeIMemitAfterSave($insID, $savefromid, $savetoid, $messageid, $ismoderated);
 		
 		// ##################################################################################################
 		// autoforward code
@@ -921,6 +922,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		throw new Exception("SQL error when attempting to save a message. " . get_class($e));
 	}
 	$insID = $database->insertid();
+	uddeIMemitAfterSave($insID, $myself, $savetoid, $replyid);
 
 	// update lastsent field (record already exists since we check this at the very beginning of this component)
 	uddeIMupdateEMNlastsent($myself, uddetime($config->timezone));
@@ -1410,7 +1412,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 			if ($attachmentallowed)
 				uddeIMsaveAttachments($insID, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $savedatum, $config);
 
-			
+			uddeIMemitAfterSave($insID, $savefromid, $savetoid, 0, false, true);
 
 			// Check if E-Mail notification or popups are enabled by default, if so create a record for the receiver.
 			if ($config->modnewusers>0 || $config->notifydefault>0 || $config->popupdefault>0 || $config->pubfrontenddefault>0 || $config->autoresponder>0 || $config->autoforward>0) {

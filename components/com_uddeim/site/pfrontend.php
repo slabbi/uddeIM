@@ -357,6 +357,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 		die("SQL error when attempting to save a message" . $database->stderr(true));
 	}
 	$insID = $database->insertid();
+	uddeIMemitAfterSave($insID, $savefromid, $savetoid, 0, $delayed);
 
 	// When public users are moderated, delay the message
 	// if (uddeIMgetEMNmoderated($savefromid) ) { // && uddeIMisReggedOnly($my_gid)) {

@@ -108,6 +108,8 @@ plug_uddeim_hooks                                        (PLUGIN)
 ------------------------------------------------------------------
 A system plugin which enables the uddeIM hook mechanism. Please 
 refer to the FAQ for more information about this Joomla plugin.
+Only older extensions that use registerHook() need it. New
+extensions use the Joomla events of uddeIM, see DEVELOPER/README.txt.
 
 
 cb_plug_pms_uddeim                 (COMMUNITY BUILDER 1.x PLUGIN)

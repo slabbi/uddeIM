@@ -52,6 +52,29 @@ function uddeIMemit($event, $params) {
 	global $uddeIMhook;
 	if (class_exists('uddeIMhookclass'))			// Plugin has been loaded, so the class exists
 		$uddeIMhook->emit($event, $params);
+	uddeIMdispatchEvent('onUddeim' . substr($event, 2), $params);	// e.g. onInbox becomes onUddeimInbox
+}
+
+// Send an event to the Joomla plugins. The parameters are the named arguments of the event.
+function uddeIMdispatchEvent($name, $params) {
+	\Joomla\CMS\Factory::getApplication()->getDispatcher()->dispatch($name, new \Joomla\Event\Event($name, $params));
+}
+
+// Tell the Joomla plugins that a message has been stored. $held: the message waits for approval.
+function uddeIMemitAfterSave($id, $fromid, $toid, $replyid = 0, $held = false, $system = false) {
+	try {
+		uddeIMdispatchEvent('onUddeimAfterSaveMessage', [
+			'id'      => (int) $id,
+			'fromid'  => (int) $fromid,
+			'toid'    => (int) $toid,
+			'replyid' => (int) $replyid,
+			'held'    => (bool) $held,
+			'system'  => (bool) $system,
+		]);
+	} catch (\Throwable $e) {
+		// The message is stored already, so a fault in a plugin must not look like a failed message.
+		\Joomla\CMS\Log\Log::add('onUddeimAfterSaveMessage: ' . $e->getMessage(), \Joomla\CMS\Log\Log::ERROR, 'com_uddeim');
+	}
 }
 
 function uddeIMcheckJversion() {					// borrowed from Cummunity Builder, -1 = Mambo>=4.6, 0 = Mambo <=4.5/J1.0, 1 = J1.5

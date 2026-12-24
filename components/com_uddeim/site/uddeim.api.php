@@ -166,6 +166,7 @@ class uddeIMAPI {
 		$insID = uddeIMsaveRAWmessage($fromid, $toid, $replyid, $savemessage, $date, $this->config, $cryptmode, "", $storedCryptmode);
 		if ($delayed)
 			uddeIMupdateDelayed($fromid, $insID, 2);		// 2 = held without an automatic reply
+		uddeIMemitAfterSave($insID, $fromid, $toid, $replyid, $delayed);
 
 		if ($updatelastsent) {
 			if (!uddeIMexistsEMN((int)$fromid))
@@ -367,6 +368,7 @@ class uddeIMAPI {
 				throw new Exception("SQL error when attempting to save a message. " . get_class($e));
 			}
 			$insID = $database->insertid();
+			uddeIMemitAfterSave($insID, $fromid, $toid, 0, false, true);
 
 			if ($sendnotification) {
 				// Check if E-Mail notification or popups are enabled by default, if so create a record for the receiver.
