@@ -26,7 +26,7 @@ class EmnTable extends Table
     /**
      * Same rules as the former legacy save handlers: switches are 0 or 1,
      * the autoresponder text has no HTML, and a forward target must be an
-     * existing, unblocked user.
+     * existing, unblocked other user.
      */
     public function check()
     {
@@ -49,6 +49,12 @@ class EmnTable extends Table
 
             if ($id <= 0 || (int) $db->setQuery($query)->loadResult() !== 1) {
                 $this->setError(Text::_('COM_UDDEIM_EMN_FORWARD_INVALID'));
+
+                return false;
+            }
+
+            if ($id === (int) $this->userid) {
+                $this->setError(Text::_('COM_UDDEIM_EMN_FORWARD_SELF'));
 
                 return false;
             }

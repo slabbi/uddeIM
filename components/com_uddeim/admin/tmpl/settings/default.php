@@ -89,6 +89,10 @@ $wa->useScript('showon');
 
         // Restore only representable values into controls, never into the stored config.
         for (const [key, value] of Object.entries(Joomla.getOptions('uddeim.validationDraft', {}))) {
+            if (Array.isArray(value)) {
+                for (const box of [...form.elements].filter(e => e.type === 'checkbox' && e.name === 'config_' + key + '[]')) box.checked = value.includes(box.value);
+                continue;
+            }
             const controls = [...form.elements].filter(e => e.name === 'config_' + key);
             const radio = controls.find(e => e.type === 'radio' && e.value === value);
             if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change', {bubbles:true})); }

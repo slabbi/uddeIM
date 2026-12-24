@@ -59,14 +59,7 @@ class SettingsController extends BaseController
             foreach (\UddeimValidationMessages::translate($e->errors, $app->getLanguage()) as $field => $message) {
                 $feedback[$field] = ['label' => $labels[$field] ?? $field, 'message' => $message];
             }
-            // Only reviewed, non-sensitive migrated fields; never persist arbitrary POST data.
-            $draft = [];
-            foreach (['cols', 'rows', 'showonline', 'allowpopup', 'popupdefault', 'inboxlimit', 'showinboxlimit', 'allowemailnotify', 'notifydefault', 'emailwithmessage', 'ReadMessagesLifespan', 'ReadMessagesLifespanNote', 'UnreadMessagesLifespan', 'UnreadMessagesLifespanNote', 'SentMessagesLifespan', 'SentMessagesLifespanNote', 'TrashLifespan', 'TrashLifespanNote', 'autocompleter', 'autocompletestart', 'autoresponder', 'autoforward', 'emn_sendername', 'encodeheader', 'dontsefmsglink', 'waitdays', 'datumsformat', 'ldatumsformat', 'emn_sendermail', 'maxarchive', 'sysm_username', 'connex_listbox', 'avatarw', 'avatarh', 'postboxfull', 'postboxavatars', 'showlistattachment', 'maxsizeattachment', 'rsslimit', 'stime', 'gravatard', 'gravatarr', 'restrictcon', 'hideallusers', 'restrictallusers', 'modeshowallusers', 'searchinstring', 'useautocomplete', 'width', 'firstwordsinbox', 'perpage', 'enablesort', 'enablereply', 'allowflagged', 'showhelp', 'bottomlineicons', 'actionicons', 'showmenucount', 'enablefilter', 'showmenuicons', 'restrictrem', 'allowmultiplerecipients', 'maxrecipients', 'allowmultipleuser', 'enablelists', 'maxonlists', 'replytext', 'separator', 'realnames', 'allowbb', 'addccline', 'allowforwards', 'allowcopytome', 'trashoriginalsent', 'trashoriginal', 'showtextcounter', 'replytruncate', 'maxlength', 'showtitle', 'showsettingslink', 'allowemoji', 'allowsmile', 'animated', 'animatedex', 'longwaitingdays'] as $key) {
-                $value = $post['config_' . $key] ?? null;
-                if (is_string($value) && strlen($value) <= 1000 && preg_match('//u', $value) && !preg_match('/[\x00-\x1f\x7f]/', $value)) {
-                    $draft[$key] = $value;
-                }
-            }
+            $draft = self::draft($post);
             $app->setUserState('com_uddeim.edit.settings.data', ['stamp' => $post['settings_stamp'], 'values' => $draft, 'feedback' => $feedback]);
         } catch (\DomainException|\JsonException $e) {
             $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_INVALID'), 'warning');
@@ -123,6 +116,35 @@ class SettingsController extends BaseController
         $this->checkToken();
         $this->app->setUserState('com_uddeim.edit.settings.data', null);
         $this->setRedirect('index.php?option=com_uddeim');
+    }
+
+    /**
+     * What was entered, to show it again after a refused save. The two secret keys
+     * are left out: they are not stored in the session.
+     */
+    private static function draft(array $post): array
+    {
+        $draft = [];
+
+        foreach ($post as $name => $value) {
+            if (!preg_match('/^config_(\w+)$/D', (string) $name, $match) || \in_array($match[1], ['cryptkey', 'recaptchaprv'], true)) {
+                continue;
+            }
+
+            if (str_ends_with($match[1], '_present')) {
+                // Group checkboxes: nothing selected is also a choice.
+                $key    = substr($match[1], 0, -8);
+                $groups = $post['config_' . $key] ?? [];
+
+                if (\is_array($groups)) {
+                    $draft[$key] = array_values(array_filter($groups, static fn($id): bool => \is_string($id) && ctype_digit($id)));
+                }
+            } elseif (\is_string($value) && \strlen($value) <= 10000 && preg_match('//u', $value) && !preg_match('/[\x00-\x1f\x7f]/', $value)) {
+                $draft[$match[1]] = $value;
+            }
+        }
+
+        return $draft;
     }
 
     /**
