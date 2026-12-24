@@ -29,7 +29,7 @@ class ModulesModel extends BaseDatabaseModel
     private const PLUGINS = [
         'content/uddeim_contentlink' => 'uddeIM Content Link',
         'system/uddeim_hooks'        => 'uddeIM Hooks (legacy)',
-        'search/uddeim_searchbot'    => 'uddeIM Searchbot',
+        'search/uddeim_searchbot'    => 'uddeIM Searchbot (legacy)',
         'user/uddeim'                => 'User - uddeIM',
     ];
 
@@ -111,8 +111,8 @@ class ModulesModel extends BaseDatabaseModel
             }
         }
 
-        // The searchbot works with com_search only, which Joomla itself no longer has.
-        if (!$plugins['search/uddeim_searchbot']->id && !ComponentHelper::isInstalled('com_search')) {
+        // The searchbot is no longer part of the release: uddeIM has its own message search.
+        if (!$plugins['search/uddeim_searchbot']->id) {
             unset($plugins['search/uddeim_searchbot']);
         }
 

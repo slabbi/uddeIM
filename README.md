@@ -80,9 +80,9 @@ Optional extensions are available for the j50 package family. Check the contents
 | `mod_uddeim_statistics_j50.zip` | Aggregate messaging statistics |
 | `plug_uddeim_contentlink_j50.zip` | Links in content to write a message to a user, without leaving the page |
 | `plug_uddeim_hooks_j50.zip` | Legacy: only for older extensions that use the hooks of uddeIM |
-| `pkg_uddeim_search_j50.zip` | Search in a user's own messages; installs the classic Joomla search component with the uddeIM search plugin |
-| `plug_uddeim_searchbot_j50.zip` | The uddeIM search plugin alone, for sites that already have the classic search component |
 | `plug_uddeim_user_j50.zip` | Removes the uddeIM data of a user when the Joomla account is deleted |
+
+uddeIM has its own message search. The former package `pkg_uddeim_search_j50.zip` and plugin `plug_uddeim_searchbot_j50.zip` are no longer needed; see [Installation and upgrade](https://github.com/slabbi/uddeIM/blob/main/README/INSTALL%20AND%20UPGRADE.txt) for removing them.
 
 The mailbox and statistics modules perform additional database queries; consider their impact on busy sites.
 
@@ -150,7 +150,6 @@ When reporting a problem, include your Joomla, PHP and uddeIM versions, the affe
 | `components/` | The uddeIM component |
 | `modules/` | Joomla modules |
 | `plugins/` | Joomla plugins |
-| `packages/` | Joomla packages |
 | `integrations/community-builder/` | Community Builder plugins |
 | `build/` | Scripts that make the release package |
 | `README/`, `MANUALS/`, `DEVELOPER/` | Documentation |

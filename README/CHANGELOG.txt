@@ -16,6 +16,9 @@ Please note before upgrading:
      backup and restore buttons for the settings, the importers for old
      message components, the iGoogle button, and the three settings for
      character sets. uddeIM always uses UTF-8.
+     The search package and the Searchbot plugin are no longer in the
+     release, because uddeIM has its own message search. A site that
+     uses them keeps them, see "INSTALL AND UPGRADE.txt".
  4.) Actions that change data need a Joomla form token. Bookmarked or
      mailed links to such actions lead to the inbox.
  5.) The badwords filter compares plain text. Regular expressions in
