@@ -21,7 +21,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 // v6: 	function sendNewSysMessage($fromid, $recipients, $message, $systemmsg=0, $validfor=0, $sendnotification=0, $forceembedded=0, $onerecipient=0)
 //			new parameter "$onerecipient", used when $recipients=="one" 
 // v7:	canSendMessage, sendUserMessage, canReadMessages, getMessage, getMessages, getConversation, getMessageHtml, markAsRead,
-//			getLinkToMessage, getLinkToCompose
+//			getLinkToMessage, getLinkToCompose, getQuickMessageAttributes
 //			sendNewMessage() returns 0 when the recipient does not exist, appendAttachment() returns true or false
 
 require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
@@ -40,6 +40,7 @@ class uddeIMAPI {
 	var $pathtoadmin;
 	var $pathtouser;
 	var $pathtosite;
+	private $quickmessage = null;		// may the current user use the short form?
 
 	function __construct() {
 		$this->config 		 = new uddeimconfigclass();
@@ -111,6 +112,48 @@ class uddeIMAPI {
 	function getLinkToCompose($toid, $sef=0) {
 		$Itemid = uddeIMgetItemid($this->config);
 		return $this->siteLink("index.php?option=com_uddeim&task=new&recip=".(int)$toid.($Itemid ? "&Itemid=".$Itemid : ""), $sef);
+	}
+
+	// Attributes for a link to the form for a new message, so that a click opens a short form on the same page.
+	// $display: 'window' = in a window above the page, 'inline' = in the page, below the link.
+	// The result is empty when the user has to use the normal form: guests, users who have to solve a CAPTCHA,
+	// and users who may not write now (uddeIM tells them why). The link then works as a normal link.
+	function getQuickMessageAttributes($toid, $display='window') {
+		$app = \Joomla\CMS\Factory::getApplication();
+		$document = $app->isClient('site') ? $app->getDocument() : null;
+		$fromid = (int)$app->getIdentity()?->id;
+		$toid = (int)$toid;
+		if (!$fromid || $toid <= 0 || $toid === $fromid || !($document instanceof \Joomla\CMS\Document\HtmlDocument))
+			return '';
+
+		if ($this->quickmessage === null) {
+			$this->quickmessage = !uddeIMneedsCAPTCHA(uddeIMgetGID($fromid), $this->config) && $this->whyNotWrite($fromid) === '';
+			if ($this->quickmessage) {
+				$assets = $document->getWebAssetManager();
+				$assets->getRegistry()->addExtensionRegistryFile('com_uddeim');
+				$assets->useScript('com_uddeim.quick-message')->useStyle('com_uddeim.quick-message');
+				$emoji = (int)($this->config->allowemoji ?? 0) === 1;
+				if ($emoji) {
+					require_once($this->pathtouser."/emoji-picker.php");
+					UddeimEmojiPicker::load();
+				}
+				$document->addScriptOptions('com_uddeim.quickMessage', [
+					'url'       => \Joomla\CMS\Router\Route::_('index.php?option=com_uddeim&task=quickmessage.send&format=json', false),
+					'emoji'     => $emoji ? \Joomla\CMS\Router\Route::_('index.php?option=com_uddeim&task=quickmessage.emoji&format=raw', false) : '',
+					'maxlength' => (int)$this->config->maxlength,
+					'title'     => _UDDEIM_QUICK_TITLE,
+					'message'   => _UDDEIM_MESSAGE,
+					'send'      => _UDDEIM_SUBMIT,
+					'full'      => _UDDEIM_QUICK_FULLFORM,
+					'close'     => \Joomla\CMS\Language\Text::_('JCLOSE'),
+					'error'     => _UDDEIM_QUICK_ERROR,
+				]);
+			}
+		}
+		if (!$this->quickmessage)
+			return '';
+		return ' data-uddeim-quick="'.$toid.'" data-uddeim-quick-display="'.($display === 'inline' ? 'inline' : 'window').'"'.
+			' data-uddeim-quick-name="'.htmlspecialchars((string)uddeIMgetNameFromID($toid, $this->config), ENT_QUOTES, 'UTF-8').'"';
 	}
 
 	// $sef: 0 = internal Joomla link, 1 = full address for HTML, 2 = full address for redirects and e-mails.
@@ -192,20 +235,30 @@ class uddeIMAPI {
 		return $reason === '';
 	}
 
-	private function whyNotSend(int $fromid, int $toid): string {
+	// Why the sender may not write to anybody, or an empty string.
+	private function whyNotWrite(int $fromid): string {
 		if (!uddeIMgetUserExists($fromid) || uddeIMgetUserBlock($fromid))
 			return 'sender';
 
 		$gid = uddeIMgetGID($fromid);
-		$isadmin = uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $this->config);
-		$isregistered = uddeIMisReggedOnly($gid);
-
-		if (uddeIMgetEMNlocked($fromid) || ($isregistered && uddeIMisBanned($fromid, $this->config)))
+		if (uddeIMgetEMNlocked($fromid) || (uddeIMisReggedOnly($gid) && uddeIMisBanned($fromid, $this->config)))
 			return 'locked';
 		if (uddeIMgetWaitingDays($fromid, $gid, $this->config)>0)
 			return 'newmember';
 		if ($this->isInboxLimitReached($fromid))
 			return 'full';
+		return '';
+	}
+
+	private function whyNotSend(int $fromid, int $toid): string {
+		$reason = $this->whyNotWrite($fromid);
+		if ($reason !== '')
+			return $reason;
+
+		$gid = uddeIMgetGID($fromid);
+		$isadmin = uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $this->config);
+		$isregistered = uddeIMisReggedOnly($gid);
+
 		if (!uddeIMgetUserExists($toid) || uddeIMgetUserBlock($toid))
 			return 'recipient';
 		if ($fromid === $toid)

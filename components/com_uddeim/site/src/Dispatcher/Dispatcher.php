@@ -87,7 +87,7 @@ class Dispatcher extends ComponentDispatcher
             return;
         }
 
-        if (in_array($this->input->getCmd('task', ''), ['captcha.image', 'rss'], true)) {
+        if (in_array($this->input->getCmd('task', ''), ['captcha.image', 'rss', 'quickmessage.send', 'quickmessage.emoji'], true)) {
             parent::dispatch();
 
             return;

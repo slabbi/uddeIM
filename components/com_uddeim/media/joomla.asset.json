@@ -2,9 +2,27 @@
   "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
   "name": "com_uddeim",
   "version": "5.0.0",
-  "description": "Scripts of the uddeIM administrator pages",
+  "description": "Scripts and styles of uddeIM",
   "license": "GPL-3.0-or-later",
   "assets": [
+    {
+      "name": "com_uddeim.quick-message",
+      "type": "script",
+      "uri": "com_uddeim/quick-message.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "com_uddeim.quick-message",
+      "type": "style",
+      "uri": "com_uddeim/quick-message.css",
+      "version": "auto"
+    },
     {
       "name": "com_uddeim.admin-settings",
       "type": "script",

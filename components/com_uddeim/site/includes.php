@@ -598,11 +598,16 @@ function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $confi
 	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
 }
 
+// Does a user of this group have to solve a CAPTCHA for a new message?
+function uddeIMneedsCAPTCHA($my_gid, $config): bool {
+	return $config->usecaptcha>=4 ||													// all users (incl. admins)
+		($config->usecaptcha==3 && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) ||						// CAPTCHA enabled for public frontend, registered and special users
+		($config->usecaptcha==2 && !uddeIMisSpecial($my_gid) && !uddeIMisSpecial2($my_gid, $config));					// CAPTCHA enabled for public frontend and registered users (note: 0 is not required since this is done in public.php)
+}
+
 function uddeIMcheckCAPTCHA($my_gid, $config) {
 	// CAPTCHA (first check for all other errors and then the CAPTCHA)
-	if ( $config->usecaptcha>=4 ||													// all users (incl. admins)
-		($config->usecaptcha==3 && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) ||						// CAPTCHA enabled for public frontend, registered and special users
-		($config->usecaptcha==2 && !uddeIMisSpecial($my_gid) && !uddeIMisSpecial2($my_gid, $config)) ) {				// CAPTCHA enabled for public frontend and registered users (note: 0 is not required since this is done in public.php)
+	if (uddeIMneedsCAPTCHA($my_gid, $config)) {
 
 		if ($config->captchatype==0) {			
 				$session = Factory::getApplication()->getSession(); 
@@ -2766,9 +2771,7 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 
 	// ================================== CAPTCHA ==============================
 
-	if ( $config->usecaptcha>=4 ||																			// all users (incl. admins)
-		($config->usecaptcha==3 && !uddeIMisAdmin($my_gid)   && !uddeIMisAdmin2($my_gid, $config)) ||		// CAPTCHA enabled for public frontend, registered and special users
-		($config->usecaptcha==2 && !uddeIMisSpecial($my_gid) && !uddeIMisSpecial2($my_gid, $config)) ) {	// CAPTCHA enabled for public frontend and registered users (note: 0 is not required since this is done in public.php)
+	if (uddeIMneedsCAPTCHA($my_gid, $config)) {
 		// CAPTCHA
 		if ($config->captchatype==0) {			
 			$errorstyle= $dwf_errorcode==7 ? 'style="border: 2px solid red;height:30px;" ' : 'style="height:30px;"';  //background-color: #ff0000;

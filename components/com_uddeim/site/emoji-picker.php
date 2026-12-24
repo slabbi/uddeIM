@@ -23,15 +23,27 @@ final class UddeimEmojiPicker
         return $ready;
     }
 
-    public static function render(object $config): void
+    /** Load the script and the style of the picker. */
+    public static function load(): void
     {
-        if (!self::ready($config)) return;
-        $tag = strtolower(substr(Factory::getApplication()->getLanguage()->getTag(), 0, 2));
-        $catalog = json_decode(file_get_contents(__DIR__ . '/js/emoji-catalog.json'), true, 512, JSON_THROW_ON_ERROR);
-        $strings = $catalog[$tag] ?? $catalog['en'];
         $base = uddeIMgetPath('live_site') . '/components/com_uddeim/js/';
         uddeIMaddScript($base . 'emoji-picker.js');
         uddeIMaddCSS($base . 'emoji-picker.css');
+    }
+
+    public static function render(object $config): void
+    {
+        if (!self::ready($config)) return;
+        self::load();
+        self::output($config);
+    }
+
+    /** Only the HTML, for a form that is already on the page. */
+    public static function output(object $config): void
+    {
+        $tag = strtolower(substr(Factory::getApplication()->getLanguage()->getTag(), 0, 2));
+        $catalog = json_decode(file_get_contents(__DIR__ . '/js/emoji-catalog.json'), true, 512, JSON_THROW_ON_ERROR);
+        $strings = $catalog[$tag] ?? $catalog['en'];
         $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
         echo '<details class="uddeim-emoji-picker" data-theme="' . $escape((string)($config->templatedir ?? '')) . '" data-max="' . max(0, (int)$config->maxlength) . '" data-limit="' . $escape($strings['limit']) . '">';
         echo '<summary>' . $escape($strings['title']) . '</summary>';

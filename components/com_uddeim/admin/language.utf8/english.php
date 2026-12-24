@@ -21,6 +21,10 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 DEFINE ('_UDDEADM_TRANSLATORS_CREDITS', 'English language file by <a href="http://slabihoud.de/software/" target="_new">uddeIM HQ (Stephan Slabihoud)</a>');	// Enter your credits line here, e.g. 'Translation by <a href="http://domain.com" target="_new">John Doe</a>'
+// New: 5.7 - short form on the same page
+DEFINE ('_UDDEIM_QUICK_TITLE', 'Message to %s');	// %s = name of the recipient
+DEFINE ('_UDDEIM_QUICK_FULLFORM', 'Open the full form');
+DEFINE ('_UDDEIM_QUICK_ERROR', 'The message was not sent. Your text is still here. Please try again.');
 // New: 5.6.4
 DEFINE ('_UDDEIM_LISTSLIMIT_NOSAVE', ' - this list cannot be saved!'); 
 DEFINE ('_UDDEIM_LISTSLIMIT_3', 'WARNING: The maximum number of list entries has been exceeded: max.'); 
