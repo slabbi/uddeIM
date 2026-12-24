@@ -188,13 +188,20 @@ function uddeIMhandleAttachments(&$uploadfile_temppathname, &$uploadfile_origina
 	return $noerror;
 }
 
+function uddeIMattachmentNames(array $names): array {
+	return array_map(function ($name) {
+		$stored = uddeIMcolumnText($name, '#__uddeim_attachments', 'filename');
+		return $stored !== $name && str_starts_with($stored, '.') ? 'file' . $stored : $stored;		// keep a name before the extension
+	}, $names);
+}
+
 function uddeIMsaveAttachments($insID, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $savedatum, $config) {
-	Attachments::store((int)$insID, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, (int)$savedatum);
+	Attachments::store((int)$insID, $uploadfile_temppathname, uddeIMattachmentNames($uploadfile_original), $uploadfile_id, $uploadfile_size, (int)$savedatum);
 }
 
 // Stores the uploads of a system message that waits for the confirmation of the sender.
 function uddeIMpreSaveAttachments($uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $savedatum, $config) {
-	Attachments::store(Attachments::PENDING, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, (int)$savedatum);
+	Attachments::store(Attachments::PENDING, $uploadfile_temppathname, uddeIMattachmentNames($uploadfile_original), $uploadfile_id, $uploadfile_size, (int)$savedatum);
 }
 
 // Reads the uploads that wait for the confirmation of a system message.

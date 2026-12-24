@@ -232,6 +232,8 @@ Older installations may use a character set that cannot store emoji. If
 uddeIM reports this after the upgrade, make a backup of the database, open
 Components > uddeIM > Maintenance and check the database. Then choose
 "Update database for emoji" below the report. Existing messages are kept.
+Until then, users can send messages with emoji, but emoji in other texts,
+such as the names of lists and files, are left out.
 New installations do not need this.
 
 

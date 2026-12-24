@@ -301,6 +301,37 @@ function uddeIMprepareMessage($text, $config, bool $stripBbcode = false, int $ma
     return $config->cryptmode >= 1 ? $text : addslashes($text);
 }
 
+/** Can this column store emoji? Not on an older site, until the administrator updates the database in Maintenance. */
+function uddeIMstoresEmoji(string $table, string $column): bool {
+    static $columns = [];
+    $columns[$table] ??= uddeIMgetDatabase()->getTableColumns($table, false);
+    $collation = (string) ($columns[$table][$column]->Collation ?? '');
+    return !preg_match('/^utf8(mb3)?_/', $collation);
+}
+
+/** Does the text contain emoji or other characters that need four bytes? */
+function uddeIMhasEmoji(string $text): bool {
+    return (bool) preg_match('/[\x{10000}-\x{10FFFF}]/u', $text);
+}
+
+/**
+ * Settings for storing a message with these texts. If the database cannot store emoji yet, a message
+ * with emoji is stored as base64 (mode 3), which every view can read. Other messages stay as they are.
+ */
+function uddeIMstorageConfig($config, string ...$texts) {
+    if ((int) $config->cryptmode === 0 && uddeIMhasEmoji(implode(' ', $texts)) && !uddeIMstoresEmoji('#__uddeim', 'message')) {
+        $config = clone $config;
+        $config->cryptmode = 3;
+    }
+    return $config;
+}
+
+/** Text for a column other than the message: without emoji if the database cannot store them yet. */
+function uddeIMcolumnText($text, string $table, string $column): string {
+    $text = (string) $text;
+    return uddeIMhasEmoji($text) && !uddeIMstoresEmoji($table, $column) ? (string) preg_replace('/[\x{10000}-\x{10FFFF}]/u', '', $text) : $text;
+}
+
 /**
  * Page to go back to after sending a message, as in Joomla core: a base64
  * "return" value, otherwise the referring page. Only addresses on this site

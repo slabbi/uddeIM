@@ -718,6 +718,7 @@ function uddeIMautorespond($savetoid, $savefromid, $savedatum, $config) {
 	// NOTE: An autoresponder message is created and the outbox message is marked deleted.
 	// This is not a bug since in my opinion it does not make sense to store autoresponder messages AND the received message.
 	$autorespondertext = uddeIMgetEMNautorespondertext($savetoid) ?: _UDDEIM_AUTORESPONDER_DEFAULT;
+	$config = uddeIMstorageConfig($config, $autorespondertext);
 	$savemessage2=uddeIMprepareMessage($autorespondertext, $config);
 	// $sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $savemessage ."', ".$savedatum.", 1,".$savedatum.")";
 

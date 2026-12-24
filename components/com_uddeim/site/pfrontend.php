@@ -309,6 +309,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 	$savetoid   = $to_id;
 	$savefromid = 0;			// This is '0' in public frontend
 
+	$config = uddeIMstorageConfig($config, $pmessage, (string) uddeIMgetNameFromID($savetoid, $config));
 	$savemessage=uddeIMstripTags($pmessage);
 
 	// strip bbcodes
@@ -330,7 +331,7 @@ function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmess
 	// The e-mails need the values without SQL escaping
 	$mailname=$fromname;
 	$mailaddress=$fromemail;
-	$fromname=addslashes($fromname);
+	$fromname=addslashes(uddeIMcolumnText($fromname, '#__uddeim', 'publicname'));
 	$fromemail=addslashes($fromemail);
 
 	$delayed = 0;
