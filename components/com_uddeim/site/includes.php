@@ -882,6 +882,14 @@ function uddeIMisAttachmentAllowed($mygid, $config) {
 	return $allowed;
 }
 
+/** The number of days that a new member still has to wait before sending messages, or 0. */
+function uddeIMgetWaitingDays($userid, $gid, $config): float {
+	if (!$config->waitdays || !uddeIMisReggedOnly($gid))
+		return 0;
+	$end = uddeIMgetRegisterDate($userid, $config) + (float)$config->waitdays * 86400;
+	return max(0, ($end - uddetime()) / 86400);
+}
+
 function uddeIMisBanned($userid, $config) {
 	$database = uddeIMgetDatabase();
 
@@ -2460,23 +2468,16 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 	// This functions expects values stripslashed
 
 	// allowed to send messages?
-	if ($config->waitdays && uddeIMisReggedOnly($my_gid)) {
-		$rightnow=uddetime($config->timezone);
-		$offset=((float)$config->waitdays) * 86400;
-		$timeframe=$rightnow-$offset;
-		$registerDate=uddeIMgetRegisterDate($myself, $config);
-		// $registerDate=mktime(0, 0, 0, 3, 28, 2010);
-		if ($timeframe<$registerDate) {
-			$temp = ($registerDate-$timeframe)/86400;
-			$showinboxlimit_borderbottom = "<span class='uddeim-warning'>";
-			if ($temp>=1)
-				$showinboxlimit_borderbottom.= _UDDEIM_WAITDAYS1.sprintf("%0.1f", $temp)._UDDEIM_WAITDAYS2;
-			else 
-				$showinboxlimit_borderbottom.= _UDDEIM_WAITDAYS1.sprintf("%0.1f", $temp*24)._UDDEIM_WAITDAYS2H;
-			$showinboxlimit_borderbottom.= "</span>";
-			echo "<div id='uddeim-bottomlines'>".$showinboxlimit_borderbottom."</div>";
-			return;
-		}
+	$temp = uddeIMgetWaitingDays($myself, $my_gid, $config);
+	if ($temp>0) {
+		$showinboxlimit_borderbottom = "<span class='uddeim-warning'>";
+		if ($temp>=1)
+			$showinboxlimit_borderbottom.= _UDDEIM_WAITDAYS1.sprintf("%0.1f", $temp)._UDDEIM_WAITDAYS2;
+		else 
+			$showinboxlimit_borderbottom.= _UDDEIM_WAITDAYS1.sprintf("%0.1f", $temp*24)._UDDEIM_WAITDAYS2H;
+		$showinboxlimit_borderbottom.= "</span>";
+		echo "<div id='uddeim-bottomlines'>".$showinboxlimit_borderbottom."</div>";
+		return;
 	}
 	
 	echo "<div id='uddeim-writeform'>\n";

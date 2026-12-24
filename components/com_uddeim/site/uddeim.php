@@ -262,6 +262,12 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 
 	$to_name = stripslashes($to_name ?? '');
 
+	// a new member has to wait: the form shows how long
+	if (uddeIMgetWaitingDays($myself, $config->usergid, $config)>0) {
+		uddeIMmenuWriteform($myself, $config->usergid, $item_id, $to_name, $pmessage, 0, $config);
+		return;
+	}
+
 	// I could have modified this function to process mails to public users but instead of adding
 	// several exceptions it is better to have an own function for this purpose.
 	// Everything we need is available here, so we can use this for the new function.
