@@ -131,6 +131,7 @@ class SettingsModel extends FormModel
             'datumsformat' => ['j. n. H:i' => '5. 8. 22:40', 'd.m. H:i' => '05.08. 22:40', 'j.m.y H:i' => '5.08.07 22:40', 'd.m.y H:i' => '05.08.07 22:40', 'd.m.Y, H:i' => '05.08.2007, 22:40', 'j M, H:i' => '5 Aug, 22:40', 'j. M H:i' => '5. Aug 22:40', 'j. M, H:i' => '5. Aug, 22:40', 'j M y, H:i' => '5 Aug 07, 22:40', 'j. M y H:i' => '5. Aug 07 22:40', 'j. M y, H:i' => '5. Aug 07, 22:40', 'M j, H:i' => 'Aug 5, 22:40', 'M j, h:i a' => 'Aug 5, 10:40 pm', 'Y-m-d H:i' => '2007-08-05 22:40', 'm/d/y h:i a' => '08/05/07 10:40 pm'],
             'autoforward' => [2 => _UDDEADM_ADMINSONLY, 3 => _UDDEADM_AUTOFORWARD_SPECIAL, 1 => _UDDEADM_YES, 0 => _UDDEADM_NO],
             'autoresponder' => [2 => _UDDEADM_ADMINSONLY, 1 => _UDDEADM_YES, 0 => _UDDEADM_NO],
+            'apiread' => [0 => _UDDEADM_NO, 1 => Text::_('COM_UDDEIM_APIREAD_OWN'), 2 => Text::_('COM_UDDEIM_APIREAD_ALL')],
             'autocompletestart' => [1 => 1, 2 => 2, 3 => 3],
             'autocompleter' => [1 => _UDDEADM_AUTOCOMPLETER_1, 2 => _UDDEADM_AUTOCOMPLETER_2],
             'emailwithmessage' => [2 => _UDDEADM_ADDEMAIL_ADMIN, 1 => _UDDEADM_YES, 0 => _UDDEADM_NO],

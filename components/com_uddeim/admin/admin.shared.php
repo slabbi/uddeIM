@@ -62,18 +62,32 @@ function uddeIMdispatchEvent($name, $params) {
 
 // Tell the Joomla plugins that a message has been stored. $held: the message waits for approval.
 function uddeIMemitAfterSave($id, $fromid, $toid, $replyid = 0, $held = false, $system = false) {
+	uddeIMdispatchAfterEvent('onUddeimAfterSaveMessage', [
+		'id'      => (int) $id,
+		'fromid'  => (int) $fromid,
+		'toid'    => (int) $toid,
+		'replyid' => (int) $replyid,
+		'held'    => (bool) $held,
+		'system'  => (bool) $system,
+	]);
+}
+
+// Tell the Joomla plugins that a held message has been approved and delivered.
+function uddeIMemitAfterApprove($id, $fromid, $toid, $replyid = 0) {
+	uddeIMdispatchAfterEvent('onUddeimAfterApproveMessage', [
+		'id'      => (int) $id,
+		'fromid'  => (int) $fromid,
+		'toid'    => (int) $toid,
+		'replyid' => (int) $replyid,
+	]);
+}
+
+// The message is stored already, so a fault in a plugin must not look like a failed message.
+function uddeIMdispatchAfterEvent($name, $params) {
 	try {
-		uddeIMdispatchEvent('onUddeimAfterSaveMessage', [
-			'id'      => (int) $id,
-			'fromid'  => (int) $fromid,
-			'toid'    => (int) $toid,
-			'replyid' => (int) $replyid,
-			'held'    => (bool) $held,
-			'system'  => (bool) $system,
-		]);
+		uddeIMdispatchEvent($name, $params);
 	} catch (\Throwable $e) {
-		// The message is stored already, so a fault in a plugin must not look like a failed message.
-		\Joomla\CMS\Log\Log::add('onUddeimAfterSaveMessage: ' . $e->getMessage(), \Joomla\CMS\Log\Log::ERROR, 'com_uddeim');
+		\Joomla\CMS\Log\Log::add($name . ': ' . $e->getMessage(), \Joomla\CMS\Log\Log::ERROR, 'com_uddeim');
 	}
 }
 

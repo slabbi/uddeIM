@@ -150,6 +150,7 @@ class McpModel extends ListModel
             }
 
             $count++;
+            $this->emitApproved($id);
             $this->notify($id, $config);
 
             // 2 = held without an automatic reply, such as a forwarded copy.
@@ -182,6 +183,22 @@ class McpModel extends ListModel
         $db->setQuery($query)->execute();
 
         return (int) $db->getAffectedRows();
+    }
+
+    /** Tell the Joomla plugins that the recipient can see the message now. */
+    private function emitApproved(int $id): void
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['fromid', 'toid', 'replyid']))
+            ->from($db->quoteName('#__uddeim'))
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':id', $id, ParameterType::INTEGER);
+        $row = $db->setQuery($query)->loadObject();
+
+        if ($row) {
+            uddeIMemitAfterApprove($id, $row->fromid, $row->toid, $row->replyid);
+        }
     }
 
     /** The autoresponder waits for approval too, so it answers when the message is delivered. */

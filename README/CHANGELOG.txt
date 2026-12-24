@@ -49,6 +49,12 @@ New and improved:
      optional parameter $delayed.
      Joomla plugins can react to uddeIM with Joomla events, for example
      when a message has been stored. See DEVELOPER/API.md.
+     API version 7: extensions can send a message with the rules of the
+     uddeIM form, read messages and conversations, and get links to a
+     message or to the form for a new message. sendNewMessage() returns
+     0 when the recipient does not exist. Extensions can only read
+     messages when the new setting "Other extensions may read messages"
+     on the tab Integration allows it.
 18.) New installations start with safer settings: at most 10 recipients,
      10 seconds between messages, blocking and "Report message" on, and
      a list of common file types for attachments. Updates keep your

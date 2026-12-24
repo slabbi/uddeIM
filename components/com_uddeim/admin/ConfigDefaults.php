@@ -34,7 +34,7 @@ class UddeimConfigDefaults extends stdClass {
    * Migration values are fixed independently of future factory defaults.
    * Only historical import/update paths use this list, never normal reads.
    */
-  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => ''];
+  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0];
   /** Importable legacy formats, each with the settings it does not have yet.
    * uddeIM 5.3 to 5.5 wrote format 2.8, uddeIM 5.6.x wrote format 2.9.
    */
@@ -298,6 +298,8 @@ class UddeimConfigDefaults extends stdClass {
   var $postboxfull = 0;
   var $postboxavatars = 0;
   var $replytext = 0;
+  // may other extensions read messages with the API: 0 = no, 1 = of the logged in user, 2 = of all users
+  var $apiread = 0;
   var $saveconfigdb = 0;
   // temporary variables
   var $flags = 0;

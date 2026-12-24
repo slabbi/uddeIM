@@ -175,6 +175,7 @@
     <field name="config_gravatar" label="COM_UDDEIM_SETTING_GRAVATAR_LABEL" description="COM_UDDEIM_SETTING_GRAVATAR_DESC" type="list" class="form-select" />
     <field name="config_gravatard" label="COM_UDDEIM_SETTING_GRAVATARD_LABEL" description="COM_UDDEIM_SETTING_GRAVATARD_DESC" showon="config_gravatar:1" type="list" class="form-select" />
     <field name="config_gravatarr" label="COM_UDDEIM_SETTING_GRAVATARR_LABEL" description="COM_UDDEIM_SETTING_GRAVATARR_DESC" showon="config_gravatar:1" type="list" class="form-select" />
+    <field name="config_apiread" label="COM_UDDEIM_SETTING_APIREAD_LABEL" description="COM_UDDEIM_SETTING_APIREAD_DESC" type="list" class="form-select" required="true" />
   </fieldset>
   <fieldset name="email" label="COM_UDDEIM_SETTING_TAB_EMAIL">
     <field name="config_allowemailnotify" label="COM_UDDEIM_SETTING_ALLOWEMAILNOTIFY_LABEL" description="COM_UDDEIM_SETTING_ALLOWEMAILNOTIFY_DESC" type="list" class="form-select" required="true" />

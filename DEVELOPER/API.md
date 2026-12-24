@@ -16,40 +16,189 @@ Use the API to send messages. Do not write to the tables of uddeIM yourself: not
 ## The API
 
 ```php
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
+
+if (ComponentHelper::isEnabled('com_uddeim')) {
+    $uddeim = Factory::getApplication()->bootComponent('com_uddeim')->getApi();
+    $id = $uddeim->sendUserMessage(62, 97, "Hello!\nThis is [b]important[/b].");
+}
+```
+
+This sends a message from user 62 to user 97, as if user 62 wrote it in uddeIM.
+
+`getApi()` exists since version 7 of the API. This also works with older versions:
+
+```php
 $file = JPATH_SITE . '/components/com_uddeim/uddeim.api.php';
 
 if (is_file($file)) {
     require_once $file;
-
     $uddeim = new uddeIMAPI();
-    $id = $uddeim->sendNewMessage(62, 97, "Hello!\nThis is [b]important[/b].", 1);
 }
 ```
 
-This sends a message from user 62 to user 97 and an e-mail notification, if user 97 wants those.
+The API works on the site, in the administrator, in web services and on the command line, for example in a scheduled task. For links and e-mails from the command line, set `$live_site` in `configuration.php`.
 
-The API does not check whether the sender may write to the recipient, whether the recipient has blocked the sender or whether the inbox is full. Check this yourself where needed.
+The API does not check who is logged in. Use the ID of the current user where the user acts, and check the form token in your own forms.
+
+### Which method sends my message?
+
+| Method | Use it when | Rules |
+| --- | --- | --- |
+| `sendUserMessage()` | A user writes to another user through your extension | The same as in the uddeIM form |
+| `sendNewMessage()` | Your extension writes in the name of a user | Only checks that the recipient exists |
+| `sendNewSysMessage()` | Your site informs one user, a group or everybody | None |
 
 ### Methods
 
 | Method | Result | Since |
 | --- | --- | --- |
-| `version()` | API version, now 6 | 1 |
+| `version()` | API version, now 7 | 1 |
 | `mainVersion()` | Array with `version`, `hotfix` and `text` of uddeIM | 3 |
+| `canSendMessage($fromid, $toid, &$reason)` | `true` if the user may write to the other user | 7 |
 | `isInboxLimitReached($userid)` | `true` if the mailbox is full | 1 |
-| `getInboxUnreadMessages($userid)` | Number of unread messages in the inbox | 2 |
+| `getInboxUnreadMessages($userid, $fromid = 0)` | Number of unread messages in the inbox. `$fromid`: only from this user (since 7) | 2 |
 | `getInboxTotalMessages($userid)` | Number of messages in the inbox | 2 |
-| `getItemid()` | ID of the uddeIM menu item | 2 |
+| `canReadMessages($userid)` | `true` if the settings let you read the messages of this user | 7 |
+| `getMessage($userid, $messageid)` | One message, or `null` | 7 |
+| `getMessages($userid, $box, $limit, $start, $unread)` | List of messages | 7 |
+| `getConversation($userid, $partnerid, $limit, $start)` | List of the messages between two users | 7 |
+| `getMessageHtml($message)` | Text of a message as safe HTML | 7 |
+| `markAsRead($userid, $messageid, $read = true)` | `true` if the message was marked as read or unread | 7 |
+| `getItemid()` | ID of the uddeIM menu item, or `null` | 2 |
 | `getLinkToBox($box, $sef = 0)` | Address of a page. `$box`: `inbox`, `outbox`, `archive`, `trashcan`, `settings`, `compose` or `contacts` | 1 |
+| `getLinkToMessage($messageid, $sef = 0)` | Address of a received message | 7 |
+| `getLinkToCompose($toid, $sef = 0)` | Address of the form for a new message to this user | 7 |
 | `getConfiguration()` | Object with the uddeIM settings | 2 |
-| `sendNewMessage(...)` | ID of the message | 1 |
-| `sendNewMessageDelayed(...)` | ID of the message | 4 |
+| `sendUserMessage(...)` | ID of the message, or 0 if it was refused | 7 |
+| `sendNewMessage(...)` | ID of the message, or 0 if the recipient does not exist (0 since 7) | 1 |
+| `sendNewMessageDelayed(...)` | The same as `sendNewMessage()` | 4 |
 | `sendNewSysMessage(...)` | `0` = sent, `1` = no recipients found | 1 |
 | `isAttachmentAvailable()` | `1` if attachments are available in this version. It does not tell whether they are turned on | 2 |
-| `appendAttachment(...)` | Nothing | 2 |
+| `appendAttachment(...)` | `false` if the message or the file does not exist (since 7) | 2 |
 | `registerHook($event, $callback)` | `true` if the hook was registered | 5 |
 
-"Since" is the version of the API.
+"Since" is the version of the API. Check `version()` before you use a newer method:
+
+```php
+if ($uddeim->version() >= 7) {
+    // ...
+}
+```
+
+### Links
+
+`$sef` is the kind of address:
+
+| Value | Address |
+| --- | --- |
+| 0 | Internal, such as `index.php?option=com_uddeim&task=inbox`. Use `Route::_()` on it |
+| 1 | Complete address for HTML |
+| 2 | Complete address for redirects, e-mails and JSON (since 7) |
+
+Since version 7, 1 and 2 always give the address on the site, also in the administrator.
+
+For example, a button on a profile page:
+
+```php
+$user = $app->getIdentity();
+
+if ($uddeim->canSendMessage($user->id, $profileId)) {
+    echo '<a class="btn btn-primary" href="' . $uddeim->getLinkToCompose($profileId, 1) . '">Send a message</a>';
+}
+```
+
+### sendUserMessage
+
+```php
+sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null)
+```
+
+| Parameter | Meaning |
+| --- | --- |
+| `$fromid`, `$toid` | User IDs of sender and recipient |
+| `$message` | Text, may contain BB code if the settings allow it |
+| `$replyid` | ID of the message that this one answers, or 0 |
+| `$reason` | Receives the reason if the message was refused, otherwise an empty text |
+
+Notifications, forwarding, the autoresponder, the maximum length, the pause between messages, the badwords list and the approval of moderated users work as in uddeIM. A message that waits for approval also gets an ID. "Copy to me", captcha and passwords are not used.
+
+If the message cannot be stored, for example because the key file for secure storage is missing, all methods that send throw an exception.
+
+```php
+$id = $uddeim->sendUserMessage($user->id, $toid, $text, 0, $reason);
+
+if (!$id && $reason === 'toosoon') {
+    // ask the user to wait
+}
+```
+
+| Reason | Meaning |
+| --- | --- |
+| `sender` | The sender does not exist or is disabled |
+| `locked` | The sender cannot use uddeIM |
+| `newmember` | The sender has to wait after registration |
+| `full` | The mailbox of the sender is full |
+| `recipient` | The recipient does not exist or is disabled |
+| `self` | Sender and recipient are the same user |
+| `banned` | The recipient is banned in Community Builder |
+| `blocked` | The recipient blocks the sender |
+| `group` | The sender may not write to the group of the recipient |
+| `empty` | There is no text |
+| `toosoon` | The pause between two messages is not over |
+| `badword` | The text contains a word of the badwords list |
+| `reply` | The message to answer is not between these users, or it cannot be answered |
+
+`canSendMessage()` checks the reasons up to `group`. Only tell a user about `blocked` if `$uddeim->getConfiguration()->blockalert` is on.
+
+### Reading messages
+
+The administrator decides with **Integration > Other extensions may read messages** which messages you can read. This setting is off by default:
+
+| Setting | Effect |
+| --- | --- |
+| No | You cannot read messages |
+| Only of the logged in user | `$userid` must be the user who is logged in. Not possible on the command line |
+| Of all users | You can read the messages of every user, for example in a scheduled task |
+
+Check this with `canReadMessages()`. If reading is not allowed, `getMessage()` returns `null`, the lists are empty and `markAsRead()` returns `false`. Sending, links and the number of unread messages always work.
+
+```php
+if ($uddeim->canReadMessages($user->id)) {
+    $messages = $uddeim->getMessages($user->id);
+}
+```
+
+The setting prevents that an extension reads messages without permission of the administrator. It is not a protection against a malicious extension, because every installed extension can read the database.
+
+A user can only read messages in the own mailbox. Messages in the trash, and received messages that wait for approval, are left out. The newest message comes first.
+
+- `getMessages()`: `$box` is `inbox` (default), `outbox` or `archive`. `$limit` is 20 and `$start` is 0 by default. `$unread = true` gives only unread messages.
+- `getConversation()`: sent and received messages, as on the Postbox page. Archived messages are left out.
+
+Each message is an object:
+
+| Property | Meaning |
+| --- | --- |
+| `id`, `replyid` | ID of the message, and of the message that it answers (or 0) |
+| `type` | `message`, `system` (system or general message) or `copy` (copy to the sender) |
+| `fromid`, `fromname` | Sender. `fromid` is 0 for a visitor |
+| `toid`, `toname` | Recipient |
+| `date` | Unix time |
+| `text` | Text with BB code, or `null` if the message needs a password or cannot be decrypted |
+| `read`, `archived`, `held` | `true` or `false`. `held`: waits for approval |
+
+Names and texts come from users. Use `htmlspecialchars()` for the names and `getMessageHtml()` for the text:
+
+```php
+foreach ($uddeim->getMessages($user->id, 'inbox', 5, 0, true) as $message) {
+    echo '<h3>' . htmlspecialchars($message->fromname) . '</h3>';
+    echo $uddeim->getMessageHtml($message);
+}
+```
+
+Reading a message with the API does not mark it as read. Use `markAsRead()` for that.
 
 ### sendNewMessage
 
@@ -133,6 +282,36 @@ uddeIM sends this event when a message has been stored, once for each recipient.
 There is no event for a copy to the sender, a forwarded copy, an automatic reply, or a message sent by the Community Builder plugin of uddeIM.
 
 An error in your plugin does not stop the message. It goes to the Joomla log if "Log Almost Everything" is on in the Global Configuration.
+
+If `held` is `true`, the recipient cannot see the message yet. Wait for the next event.
+
+If your plugin sends a message itself from this event, uddeIM sends the event again. Make sure that this stops.
+
+### onUddeimAfterApproveMessage
+
+uddeIM sends this event when an administrator has approved a message and the recipient can see it. Arguments: `id`, `fromid`, `toid` and `replyid`, as above.
+
+For example, a plugin that sends push messages:
+
+```php
+public static function getSubscribedEvents(): array
+{
+    return [
+        'onUddeimAfterSaveMessage'    => 'notify',
+        'onUddeimAfterApproveMessage' => 'notify',
+    ];
+}
+
+public function notify(\Joomla\Event\Event $event): void
+{
+    if ($event->getArgument('held', false) || !$event->getArgument('toid')) {
+        return;
+    }
+
+    $uddeim = $this->getApplication()->bootComponent('com_uddeim')->getApi();
+    $this->push($event->getArgument('toid'), $uddeim->getLinkToMessage($event->getArgument('id'), 2));
+}
+```
 
 ### Other events
 

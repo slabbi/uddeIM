@@ -478,6 +478,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->postboxfull = 0;
 	$config->postboxavatars = 0;
 	$config->replytext = 1;
+	$config->apiread = 0;
     $config->saveconfigdb = 0;
 	// temporary variables
 	$config->flags = 0;
