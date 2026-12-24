@@ -141,8 +141,8 @@ a "Quick message" from a user's profile. Install this
 with the plugin installer in CB. You have also to publish
 and configure a tab in CB.
 
-Note: This plugin does not use the CAPTCHA of uddeIM. The delay
-      between two messages does apply.
+Note: The version for Community Builder 2.x uses the CAPTCHA of uddeIM
+      and the delay between two messages.
 
 You can also use plug_pms_mypmspro instead (note that it does not
 offer all features of plug_pms_uddeim).

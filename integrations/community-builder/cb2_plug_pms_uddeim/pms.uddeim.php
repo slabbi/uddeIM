@@ -326,6 +326,7 @@ class getuddeimTab extends cbPMSHandler {
 			return null;
 		}
 
+		$groups = uddeIMgetGID($myself);	// decides about the CAPTCHA, as in uddeIM
 		$newsub = null;
 		$newmsg = null;
 
@@ -343,7 +344,10 @@ class getuddeimTab extends cbPMSHandler {
 
 					if ((count($parts)==3) && ($parts[0]=='cbpms1') && (strlen($parts[2])==32) && ($parts[1]==md5($parts[2].$user->id.$user->lastvisitDate.$usermy->password.$usermy->lastvisitDate))) {
 						if (!$newsub && $capabilities["subject"]) $newsub = _UDDEIM_PM_PROFILEMSG;
-						if ($this->sendUserPMS($recip, $sender, $newsub, $newmsg, false)) {
+						if (!uddeIMcheckCAPTCHA($groups, $this->config)) {
+							if ($this->config->captchatype != 1)	// the numeric CAPTCHA already shows a message
+								$return .= $this->_alert(_UDDEIM_WRONGCAPTCHA);
+						} elseif ($this->sendUserPMS($recip, $sender, $newsub, $newmsg, false)) {
 							$return .= $this->_alert(_UDDEIM_PM_SENTSUCCESS);
 							$newsub = null;
 							$newmsg = null;
@@ -377,6 +381,11 @@ class getuddeimTab extends cbPMSHandler {
 		}
 		$return .= '<tr><td colspan="2"><textarea name="'.$this->_getPagingParamName("newmsg")
 				.'" class="inputbox" rows="'.$height.'" cols="'.$width.'">'.htmlspecialchars($newmsg ?? '', ENT_QUOTES, 'UTF-8').'</textarea></td></tr>';
+		if (uddeIMneedsCAPTCHA($groups, $this->config)) {
+			ob_start();
+			uddeIMshowCAPTCHA($groups, $this->config);
+			$return .= '<tr><td colspan="2">'.ob_get_clean().'</td></tr>';
+		}
 		$return .= '<tr><td colspan="2"><input type="submit" class="button" name="'.$this->_getPagingParamName("sndnewmsg").'" value="'._UDDEIM_PM_SENDMESSAGE.'" /></td></tr>';
 		$return .= '</table>';
 		$return .= "<input type=\"hidden\"  name=\"".$this->_getPagingParamName("sender")."\" value=\"$myself\" />";
