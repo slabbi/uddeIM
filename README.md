@@ -4,7 +4,7 @@
 
 <a href="docs/screenshots/README.md"><img src="docs/screenshots/inbox.png" alt="The uddeIM inbox on a Joomla site" width="300" align="right"></a>
 
-uddeIM (udde Instant Messages) is a private messaging extension for the Joomla content management system. It allows users to exchange messages directly within a website and offers optional modules and integrations, including integration with Community Builder.
+uddeIM (udde Instant Messages) is a private messaging extension for the Joomla content management system. It allows users to exchange messages directly within a website and offers optional modules and integrations with Community Builder and the Kunena forum.
 
 [Download uddeIM](https://github.com/slabbi/uddeIM/releases) · [Screenshots](docs/screenshots/README.md) · [Documentation](https://github.com/slabbi/uddeIM/tree/main/README) · [FAQ (PDF)](https://github.com/slabbi/uddeIM/blob/main/README/FAQ.pdf) · [Issue tracker](https://github.com/slabbi/uddeIM/issues)
 
@@ -14,7 +14,8 @@ uddeIM (udde Instant Messages) is a private messaging extension for the Joomla c
 - Inbox, outbox and trash, with optional message archiving.
 - User blocking and configurable messaging options.
 - Optional email and on-site notifications, attachments and additional templates.
-- Optional modules and Community Builder integrations.
+- Optional modules.
+- Integrations with Community Builder and the Kunena forum.
 
 Available features depend on the installed extensions, their versions and the site configuration.
 
@@ -29,7 +30,7 @@ For uddeIM 5.6.3, the [official update metadata](https://github.com/slabbi/uddeI
 | Database | MySQL or MariaDB, meeting the requirements of your Joomla version; the component ships a MySQL-driver schema |
 | Component source | `components/com_uddeim` |
 
-The `j50` name identifies the package family, not a Joomla 5-only restriction. Check release notes before installing or updating, including the compatibility of optional extensions. Community Builder is not required for the core messaging component.
+The `j50` name identifies the package family, not a Joomla 5-only restriction. Check release notes before installing or updating, including the compatibility of optional extensions. Community Builder and Kunena are not required for the core messaging component.
 
 ## Installation
 
@@ -94,6 +95,28 @@ Four optional Community Builder plugins are available in the j50 package family:
 | `cb2_plug_pms_uddeim_profilelink_j50.zip` | Profile link to the compose page |
 
 Install Community Builder plugins using Community Builder's plugin installer. Configure and publish the relevant tabs where required. Check the specific plugin's requirements and behaviour before enabling it; in particular, do not assume profile-based message submission enforces the same options as the main compose form.
+
+## Kunena integration
+
+uddeIM works together with the [Kunena](https://www.kunena.org) forum. No extra uddeIM package is needed: one part is in the uddeIM component, the other part is a plugin that Kunena supplies.
+
+| Function | Supplied by | Where to set it |
+| --- | --- | --- |
+| Links in the forum to send a private message, a link to the uddeIM inbox and the number of unread messages | Kunena | Enable the plugin "Kunena - UddeIM Integration" in Joomla, with "Enable Private Messages" on |
+| Names in uddeIM link to the Kunena profile | uddeIM | Settings > Integration > "Use profile links": Kunena 6.0+ |
+| Kunena avatars in uddeIM | uddeIM | Settings > Integration > "Show thumbnails": Kunena 6.0+ |
+| Link to the forum in the uddeIM menu | uddeIM | Settings > Integration > "Show menu entry": Kunena 6.0+ |
+
+Profile links and avatars for Kunena 6 and later need the next uddeIM release; they do not work in 5.6.3.
+
+The development version was tested with Kunena 6.4.18 on Joomla 5 and with Kunena 7.1.2 on Joomla 5 and 6. Kunena 8 was tested only as a beta version (8.0.0-BETA1).
+
+**Kunena and Community Builder together:** Kunena also has a plugin "Kunena - Community Builder Integration". If both Kunena plugins are enabled, the private message links can disappear from the forum. To prevent this, use one of these options:
+
+- Disable the plugin "Kunena - Community Builder Integration" in Joomla, if you do not need it.
+- In Community Builder, turn off its own "Private Message System" plugin, or set "Model" in that plugin to "UddeIM". Do not use the model "UddeIM" when uddeIM stores messages as Base64. It was not tested with secure message storage.
+
+Known limitation: Kunena can still show a private message link for a disabled account. uddeIM refuses such a message ([#183](https://github.com/slabbi/uddeIM/issues/183)).
 
 ## Templates
 
