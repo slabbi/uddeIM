@@ -108,15 +108,25 @@ The installer refuses these versions, because it cannot read their
 configuration file. Nothing is changed in that case.
 
 uddeIM 5.6.3 needs Joomla 5 or 6. If the site still runs Joomla 3 or 4,
-update Joomla first. That Joomla update was not tested with uddeIM
-installed, so try it on a copy of the site.
+update Joomla first and keep uddeIM installed. The update from Joomla
+4.4.14 to 5.4.12 was tested with uddeIM 4.0 installed; messages and
+settings were kept. Joomla 3 was not tested. Joomla warns that it has no
+update information for uddeIM. You can confirm that warning.
+
+uddeIM 4.0 works on Joomla 5 only while the plugin "Behaviour - Backward
+Compatibility" is enabled. The Joomla update enables it. Leave it on until
+step 2 is done. If it is off, pages with uddeIM show an error, but step 2
+still works.
 
 1. Write down your settings. The message key ("Key used for obfuscating")
-   is the most important one: old messages stored with your own key
-   cannot be read without it.
+   is the most important one: old messages stored with a key cannot be
+   read without it. Write it down even if you never changed it, because
+   5.6.3 has another default key.
 2. Install uddeIM 5.6.3. Messages are kept, but 5.6.3 resets all settings
    to their defaults. The old settings are saved in
    /administrator/components/com_uddeim/config.class_bak.php
+   If you did not write down the message key, you can find it there
+   after "$cryptkey".
 3. Enter your settings again in 5.6.3, starting with the message key.
    Do this before users send new messages.
 4. Turn on "always save Configuration to db" and save. This replaces an
