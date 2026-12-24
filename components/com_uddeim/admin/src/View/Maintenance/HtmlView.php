@@ -9,6 +9,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
@@ -33,6 +34,9 @@ class HtmlView extends LegacyHtmlView
     /** @var bool Whether users can archive messages */
     public $archiveEnabled;
 
+    /** @var array Folder of the attachments: path, standard (bool), files (number) */
+    public $attachmentFolder;
+
     protected function prepare(array $legacy): void
     {
         require_once $legacy['pathtoadmin'] . '/UnicodeSchemaMigration.php';
@@ -51,6 +55,15 @@ class HtmlView extends LegacyHtmlView
         }
 
         $config = $legacy['config'];
+        $folder = Attachments::folder();
+        $files  = 0;
+        if (is_dir($folder)) {
+            foreach (new \FilesystemIterator($folder, \FilesystemIterator::SKIP_DOTS) as $entry) {
+                $files += (int) ($entry->isFile() && !\in_array($entry->getFilename(), ['index.html', '.htaccess'], true));
+            }
+        }
+        $this->attachmentFolder = ['path' => $folder, 'standard' => Attachments::isStandardFolder(), 'files' => $files,
+            'example' => \dirname(JPATH_ROOT) . '/uddeimfiles'];
         $this->prunePreview = $this->getModel()->getPrunePreview($config);
         $this->pruneDays = [
             'read'   => $config->ReadMessagesLifespan,

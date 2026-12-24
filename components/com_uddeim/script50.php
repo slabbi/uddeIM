@@ -346,6 +346,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->recaptchaprv = '';
 	$config->recaptchapub = '';
 	$config->allowedextensions = 'jpg;jpeg;png;gif;webp;pdf;txt;csv;docx;xlsx;pptx;odt;ods;odp';
+	$config->attachmentfolder = '';
 	$config->badwords = '';
 	$config->gravatard = '';
 	$config->gravatarr = '';
