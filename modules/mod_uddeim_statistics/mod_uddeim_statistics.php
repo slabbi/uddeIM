@@ -55,6 +55,9 @@ if (file_exists($uddpathtouser.'/templates/'.$uddconfig->templatedir.'/css/uddem
 	uddeIMaddCSS($css);
 }
 
+$timezone = new \DateTimeZone(uddeIMgetOffset());
+$uddrightnow = time() + $timezone->getOffset(new \DateTime) + (int)$uddconfig->timezone * 3600;
+
 $uddout = "<div id='uddeim-module'>";
 
 $uddsql="SELECT max(id) FROM `#__uddeim`";
@@ -68,7 +71,6 @@ if ( $uddshowall ) {
 }
 
 if ( $uddshow7 ) {
-	$uddrightnow=moduddestatisticstime((int)$uddconfig->timezone);
 	$uddtimeframe=$uddrightnow-(86400*7);
 
 	$uddsql="SELECT min(datum) FROM `#__uddeim` WHERE datum>=".(int)$uddtimeframe;
@@ -89,7 +91,6 @@ if ( $uddshow7 ) {
 }
 
 if ( $uddshow30 ) {
-	$uddrightnow=moduddestatisticstime((int)$uddconfig->timezone);
 	$uddtimeframe=$uddrightnow-(86400*30);
 
 	$uddsql="SELECT min(datum) FROM `#__uddeim` WHERE datum>=".(int)$uddtimeframe;
@@ -110,7 +111,6 @@ if ( $uddshow30 ) {
 }
 
 if ( $uddshow365 ) {
-	$uddrightnow=moduddestatisticstime((int)$uddconfig->timezone);
 	$uddtimeframe=$uddrightnow-(86400*365);
 
 	$uddsql="SELECT min(datum) FROM `#__uddeim` WHERE datum>=".(int)$uddtimeframe;
@@ -133,11 +133,3 @@ if ( $uddshow365 ) {
 $uddout .= "</div>";
 
 echo $uddout;
-
-function moduddestatisticstime($uddtimezone = 0) {
-	//$uddmosConfig_offset = uddeIMgetOffset();
-    $timezone = new \DateTimeZone(uddeIMgetOffset());
-    $uddmosConfig_offset = $timezone->getOffset(new \DateTime)/3600;
-    $uddrightnow=time()+(($uddmosConfig_offset+$uddtimezone)*3600);
-	return $uddrightnow;
-}

@@ -7,10 +7,11 @@
 	<license>GNU/GPL version 2</license>
 	<authorEmail>ssl@gmx.de</authorEmail>
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
-	<version>5.6</version>
+	<version>5.7</version>
 	<description>MOD_UDDEIM_XML_DESCRIPTION</description>
 	<files>
       <filename module="mod_uddeim">mod_uddeim.php</filename>
+      <filename>functions.php</filename>
       <filename>mod_uddeim.xml</filename>
       <filename>mod_uddeim/mail.gif</filename>
       <filename>mod_uddeim/users.gif</filename>

@@ -153,7 +153,12 @@ Fixed - modules, plugins, RSS and API:
 62.) Simple Notifier: links use the uddeIM menu item, and messages that
      wait for approval are not counted.
 63.) Notifier module: names, number of lines and refreshing the counter.
+     It no longer counts messages that wait for approval, and it finds a
+     menu item with its own access level. The notifier and statistics
+     modules can be on a page more than once.
 64.) Content Link plugin: accepts more characters in names and texts.
+     No PHP warning when the Smart Search index is made from the command
+     line.
 65.) PHP warnings in the RSS feed. Existing feed links keep working.
 66.) API: sendNewMessageDelayed() works, and also holds the forwarded
      copy and the notification.

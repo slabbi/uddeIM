@@ -28,7 +28,7 @@ class ModulesModel extends BaseDatabaseModel
     /** Plugins that belong to uddeIM: group/element. */
     private const PLUGINS = [
         'content/uddeim_contentlink' => 'uddeIM Content Link',
-        'system/uddeim_hooks'        => 'uddeIM Hooks',
+        'system/uddeim_hooks'        => 'uddeIM Hooks (legacy)',
         'search/uddeim_searchbot'    => 'uddeIM Searchbot',
         'user/uddeim'                => 'User - uddeIM',
     ];

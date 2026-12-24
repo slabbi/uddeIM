@@ -7,7 +7,7 @@
 	<license>GNU/GPL version 2</license>
 	<authorEmail>ssl@gmx.de</authorEmail>
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
-	<version>5.1</version>
+	<version>5.7</version>
 	<description>MOD_UDDEIM_STATISTICS_XML_DESCRIPTION</description>
 	<files>
 		<filename module="mod_uddeim_statistics">mod_uddeim_statistics.php</filename>

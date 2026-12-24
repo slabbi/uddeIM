@@ -15,7 +15,8 @@ mod_uddeim_simple_notifier_j50    icon with optional message count
 mod_uddeim_mailbox_j50            mailbox module
 mod_uddeim_statistics_j50         statistics module
 plug_uddeim_contentlink_j50       link to the compose form in content
-plug_uddeim_hooks_j50             uddeIM hooks for developers
+plug_uddeim_hooks_j50             legacy, only for older extensions that
+                                  use the hooks of uddeIM
 plug_uddeim_user_j50              removes the uddeIM data of a user when
                                   the Joomla account is deleted
 pkg_uddeim_search_j50             classic Joomla search component with
@@ -105,7 +106,7 @@ mailboxes of other users. Enable the plugin after installation.
 
 plug_uddeim_hooks                                        (PLUGIN)
 ------------------------------------------------------------------
-A system plugin which enables the uddeIM hook mechanism. Please 
+Legacy. A system plugin for the older uddeIM hooks. Please
 refer to API.md in the DEVELOPER folder for more information.
 Only older extensions that use registerHook() need it. New
 extensions use the Joomla events of uddeIM, see API.md as well.
@@ -119,10 +120,8 @@ a "Quick message" from a user's profile. Install this
 with the plugin installer in CB. You have also to publish
 and configure a tab in CB.
 
-Note: This plugin does currently not recognize the timedelay
-      and CAPTCHA settings. So do only use the "Quick message"
-      feature when you do not need CAPTCHA or timedelay 
-      protection.
+Note: This plugin does not use the CAPTCHA of uddeIM. The delay
+      between two messages does apply.
 
 You can also use plug_pms_mypmspro instead (note that it does not
 offer all features of plug_pms_uddeim).

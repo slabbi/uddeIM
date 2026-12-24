@@ -6,7 +6,7 @@ This page is for developers who want to use uddeIM from another extension on Joo
 
 - [The API](#the-api)
 - [Joomla events](#joomla-events)
-- [Hooks](#hooks)
+- [Hooks (legacy)](#hooks-legacy)
 - [Links to uddeIM](#links-to-uddeim)
 - [BB code tags](#bb-code-tags)
 - [Database tables](#database-tables)
@@ -323,7 +323,7 @@ public function notify(\Joomla\Event\Event $event): void
 | `onUddeimSaveMessageAttachment` | Just before the attachments of a message are stored | `num`, `fromid`, `toid`, `replyid` |
 | `onUddeimSavePublicMessage` | Just before a reply to a visitor is stored | `fromid`, `toid` (always 0), `replyid` |
 
-## Hooks
+## Hooks (legacy)
 
 This is the older system, kept for existing extensions. Use the Joomla events for new extensions.
 
