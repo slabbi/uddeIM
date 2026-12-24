@@ -2,9 +2,11 @@
 
 ![uddeIM logo](https://raw.githubusercontent.com/slabbi/uddeIM/0dd9e9f7f415acf531b6f97975de8a0ed0ad77d6/com_uddeim_j50/site/templates/images/uddeim_logo.png)
 
+<a href="docs/screenshots/README.md"><img src="docs/screenshots/inbox.png" alt="The uddeIM inbox on a Joomla site" width="300" align="right"></a>
+
 uddeIM (udde Instant Messages) is a private messaging extension for the Joomla content management system. It allows users to exchange messages directly within a website and offers optional modules and integrations, including integration with Community Builder.
 
-[Download uddeIM](https://github.com/slabbi/uddeIM/releases) · [Documentation](https://github.com/slabbi/uddeIM/tree/main/README) · [FAQ (PDF)](https://github.com/slabbi/uddeIM/blob/main/README/FAQ.pdf) · [Issue tracker](https://github.com/slabbi/uddeIM/issues)
+[Download uddeIM](https://github.com/slabbi/uddeIM/releases) · [Screenshots](docs/screenshots/README.md) · [Documentation](https://github.com/slabbi/uddeIM/tree/main/README) · [FAQ (PDF)](https://github.com/slabbi/uddeIM/blob/main/README/FAQ.pdf) · [Issue tracker](https://github.com/slabbi/uddeIM/issues)
 
 ## Features
 
@@ -121,6 +123,7 @@ When reporting a problem, include your Joomla, PHP and uddeIM versions, the affe
 | `integrations/community-builder/` | Community Builder plugins |
 | `build/` | Scripts that make the release package |
 | `README/`, `MANUALS/`, `DEVELOPER/` | Documentation |
+| `docs/screenshots/` | Screenshots |
 | `LICENSES/` | Licence texts |
 | `legacy/` | Historical source, kept for reference |
 
