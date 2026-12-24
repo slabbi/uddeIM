@@ -14,8 +14,14 @@ update 2024-03-28
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Helper\ModuleHelper;
 use Joomla\CMS\Router\Route;
+
+// Show nothing when uddeIM is not installed or is disabled
+if (!ComponentHelper::isEnabled('com_uddeim')) {
+	return;
+}
 
 // Include the syndicate functions only once
 require_once( dirname(__FILE__) . '/helper.php' );

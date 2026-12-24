@@ -18,15 +18,15 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
-if (!file_exists(JPATH_SITE.'/components/com_uddeim/uddeim.php'))
-	die( 'pms.uddeim: UddeIM main component not installed.' );
-require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
-
-require_once(uddeIMgetPath('admin')."/admin.shared.php");		// before includes.php is included!
-require_once(uddeIMgetPath('user').'/includes.php');
-require_once(uddeIMgetPath('user').'/includes.db.php');
-require_once(uddeIMgetPath('user').'/crypt.class.php');
-require_once(uddeIMgetPath('admin')."/config.class.php");			// get the configuration file
+// Community Builder loads this file on every page, also when uddeIM has been uninstalled
+if (file_exists(JPATH_SITE.'/components/com_uddeim/uddeim.php')) {
+	require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
+	require_once(uddeIMgetPath('admin')."/admin.shared.php");		// before includes.php is included!
+	require_once(uddeIMgetPath('user').'/includes.php');
+	require_once(uddeIMgetPath('user').'/includes.db.php');
+	require_once(uddeIMgetPath('user').'/crypt.class.php');
+	require_once(uddeIMgetPath('admin')."/config.class.php");			// get the configuration file
+}
 
 // 1: UddeIM 0.9
 
@@ -49,6 +49,8 @@ class getuddeimTab extends cbPMSHandler {
 			$this->cbPMSHandler();
 		else
 			parent::__construct();
+		if (!$this->_checkPMSinstalled())
+			return;
 		$this->config = new uddeimconfigclass();
 		$this->absolute_path = uddeIMgetPath('absolute_path');
 		$this->mosConfig_lang = uddeIMgetLang();
@@ -62,8 +64,8 @@ class getuddeimTab extends cbPMSHandler {
 	function _setStatusMenuSBstats($sbConfig, $user, &$params, $sbUserDetails) {
 	}
 	function _checkPMSinstalled() {
-		if (!file_exists($this->absolute_path.'/components/com_uddeim/uddeim.php')) {
-			$this->_setErrorMSG(_UE_PMS_NOTINSTALLED);
+		if (!file_exists(JPATH_SITE.'/components/com_uddeim/uddeim.php')) {
+			$this->_setErrorMSG('uddeIM is not installed.');
 			return false;
 		}
 		return true;

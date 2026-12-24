@@ -34,7 +34,7 @@ class getUddeIMblockingTab extends cbTabHandler {
 	function __construct() {
 		$this->cbTabHandler();
 		if (!file_exists(JPATH_SITE.'/components/com_uddeim/uddeim.php'))
-			die( 'blocking.uddeim: UddeIM main component not installed.' );
+			return;
 		require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 
 		$this->absolute_path = uddeIMgetPath('absolute_path');
@@ -57,6 +57,9 @@ class getUddeIMblockingTab extends cbTabHandler {
 
 	function getDisplayTab($tab,$user,$ui) {
 		global $_CB_database;
+
+		if (!$this->config)		// uddeIM is not installed
+			return null;
 
 		if (!$this->config->blocksystem)
 			return null;

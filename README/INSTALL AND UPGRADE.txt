@@ -249,6 +249,10 @@ UNINSTALL AND REINSTALL
 Uninstalling removes the component but keeps the tables with messages and
 settings. A later installation uses them again.
 
+Update the uddeIM modules and the Community Builder plugins of uddeIM first,
+or disable them. With older versions of these, the site and the
+administrator pages stop working as soon as uddeIM is removed.
+
 If you uninstalled 5.6.3 or older, its configuration file is gone. The new
 version then uses the copy of the settings in the database, which may be
 older than your last settings. Without a copy it uses the defaults. If you
