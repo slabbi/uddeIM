@@ -232,6 +232,7 @@ class com_uddeimInstallerScript extends \stdClass
             $this->storage()->validatePublished();
             // Joomla reads the address of the Help button in the options from this parameter.
             $this->setParams(['helpURL' => 'components/com_uddeim/help/{keyref}.html']);
+            $this->setDefaultAccess();
             if ($type === 'update' && function_exists('opcache_reset')) opcache_reset();
             $message = match ($this->configMode) {
                 'migration' => 'COM_UDDEIM_CONFIG_INSTALL_MIGRATED',
@@ -250,6 +251,20 @@ class com_uddeimInstallerScript extends \stdClass
             }
             return true;
         } catch (\Throwable $e) { return $this->refuse(); }
+    }
+
+    // As in Joomla's own components, the group Administrator (7) gets full access.
+    // Only when uddeIM has no permissions of its own: "Allowed" and "Denied" set by a site stay.
+    private function setDefaultAccess(): void {
+        try {
+            $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+            $where = ' WHERE name = ' . $db->quote('com_uddeim');
+            $rules = json_decode((string) $db->setQuery('SELECT rules FROM #__assets' . $where)->loadResult(), true);
+            if ($rules !== [] || !$db->setQuery('SELECT COUNT(*) FROM #__usergroups WHERE id = 7')->loadResult()) return;
+            // Not when the site took access to the administrator pages away from this group.
+            if (!\Joomla\CMS\Access\Access::checkGroup(7, 'core.manage', 'com_uddeim')) return;
+            $db->setQuery('UPDATE #__assets SET rules = ' . $db->quote('{"core.admin":{"7":1}}') . $where)->execute();
+        } catch (\Throwable $e) { /* Access can also be set in the options of uddeIM. */ }
     }
 
 	function getParam( $name ) {

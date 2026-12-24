@@ -140,6 +140,8 @@ Fixed - modules, plugins, RSS and API:
 Fixed - administrator:
 66.) The options of uddeIM (permissions) have a title, and the Help
      button opens a help page of uddeIM.
+     The group Administrator has access to uddeIM by default, as in
+     Joomla's own components.
 67.) Spam control: administrators can delete a reported message for
      all recipients, from one Actions menu.
 68.) "Trash messages" in the user settings keeps unread messages unread
