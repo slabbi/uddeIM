@@ -1,0 +1,385 @@
+# uddeIM – frequently asked questions
+
+[Back to the main page](../README.md) · [Installation and upgrade](INSTALL%20AND%20UPGRADE.txt) · [Changelog](CHANGELOG.txt) · [Screenshots](../docs/screenshots/README.md) · [Information for developers](../DEVELOPER/API.md)
+
+This FAQ is for uddeIM on Joomla 5 and 6. It describes the next release, which is still in development; uddeIM 5.6.3 differs in places. It replaces the FAQ of 2017 for Joomla 1.0 to 3. That version is still available as a historical document: [FAQ of 2017 (PDF)](../MANUALS/FAQ.pdf).
+
+Names of settings are given as **tab > setting**. You find them in the Joomla administrator under Components > uddeIM > Settings.
+
+**Contents**
+
+- [Installation and access](#installation-and-access)
+- [E-mail notifications](#e-mail-notifications)
+- [Pop-ups, modules and plugins](#pop-ups-modules-and-plugins)
+- [Settings per user](#settings-per-user)
+- [Writing messages](#writing-messages)
+- [Contact lists, system messages and blocking](#contact-lists-system-messages-and-blocking)
+- [Attachments](#attachments)
+- [Messages from visitors](#messages-from-visitors)
+- [Moderation and spam](#moderation-and-spam)
+- [Deleting messages and maintenance](#deleting-messages-and-maintenance)
+- [Privacy and encryption](#privacy-and-encryption)
+- [Appearance and language](#appearance-and-language)
+- [Community Builder and Kunena](#community-builder-and-kunena)
+- [Problems](#problems)
+
+## Installation and access
+
+### How do I install or upgrade uddeIM?
+
+See [Installation and upgrade](INSTALL%20AND%20UPGRADE.txt). It also tells which versions can be upgraded directly.
+
+### Do I need Community Builder or Kunena?
+
+No. uddeIM works on its own. Both can be connected if you use them.
+
+### Do I need a menu item?
+
+Yes. Create a menu item of the uddeIM component, also if you only use the modules. uddeIM uses it for the addresses of its pages. If you do not want to show the item, put it in a menu that is not displayed. Set its access to Registered, unless visitors may write messages too.
+
+### Do I still need the premium plugins?
+
+No. Public frontend, RSS, attachments, postbox, spam control and message control are part of the component. Do not copy old premium files over it.
+
+### What is the postbox?
+
+An alternative to the separate inbox and outbox. It shows the conversations per user. Turn it on with **System > Enable Postbox**.
+
+## E-mail notifications
+
+### Why does uddeIM not send e-mails?
+
+Check these points in this order:
+
+1. **E-mail > Stop e-mail** must be off. It is on after a new installation, so that you can test first.
+2. **E-mail > Allow e-mail notification** must be on.
+3. The user must have turned on notifications. See [Settings per user](#settings-per-user).
+4. **E-mail > E-mail sender address** must be a complete, existing address, such as `messages@example.com`. The default `webmaster` is not complete.
+5. **System > Mailsystem**: choose "use Joomla Mail" if Joomla sends its mail through SMTP. Test the mail settings of Joomla itself in System > Global Configuration > Server.
+6. Look in the spam folder of the recipient.
+
+![The E-mail tab of the settings, with Stop e-mail turned on](../docs/screenshots/faq-email-settings.png)
+
+### How do I turn on notifications for all users?
+
+**E-mail > Default for e-mail notification** applies to users who have no settings of their own yet. uddeIM creates those settings when a user opens the inbox for the first time, or earlier when a message arrives. For existing users, change them on the page User settings.
+
+### Can the e-mail contain the message itself?
+
+Yes, with **E-mail > E-mail contains message**. The message then leaves your site in a normal e-mail. The default is off.
+
+### Someone got an e-mail, but there is no new message. Why?
+
+It can be a reminder about older unread messages (**E-mail > Forgetmenot e-mail**), or the sender recalled the message before it was read.
+
+### Why does a reply to the e-mail not reach the sender?
+
+uddeIM does not disclose the e-mail address of the sender. The reply address is the address of the recipient, so a reply comes back to the recipient. Answer in uddeIM instead.
+
+### Can I change the text of the e-mails?
+
+Yes, but only in the language files, and an update overwrites them. Keep a copy of your changes. The files are in `/administrator/components/com_uddeim/language.utf8/`, for example `english.php`.
+
+| Text | Used for |
+| --- | --- |
+| `_UDDEIM_EMN_SUBJECT` | Subject |
+| `_UDDEIM_EMN_BODY_NOMESSAGE` | Notification without the message |
+| `_UDDEIM_EMN_BODY_WITHMESSAGE` | Notification with the message |
+| `_UDDEIM_EMN_FORGETMENOT` | Reminder about unread messages |
+
+You can use these placeholders: `%you%` (recipient), `%user%` (sender, not in the reminder), `%site%` (name of the site) and `%livesite%` (address of the site). The three body texts also accept `%msglink%` (link to the message), and the notification with the message accepts `%pmessage%` (the message).
+
+### How does the RSS feed work?
+
+Turn it on with **System > Enable RSS**. Users then find a personal address on their settings page in uddeIM. Anyone who has this address can read the messages in the feed, so it must stay secret. The address changes when the user changes the password.
+
+The feed shows unread messages. Add `&showall=1` to the address for all messages in the inbox.
+
+## Pop-ups, modules and plugins
+
+### How do I show a pop-up for new messages?
+
+1. Turn on **Integration > Popup notification**.
+2. Install and publish the module `mod_uddeim`.
+3. In the module, set "Enable popup" to "Enable popups".
+4. The user must have turned on pop-ups. **Integration > Popup notification by default** sets this for users without settings of their own.
+
+The pop-up does not appear on the pages of uddeIM itself.
+
+### Can I show the pop-up without the module?
+
+The module must be published, but it can be invisible: set "No output" to Yes in the module and hide the module title. If the template still shows an empty box, try another module style or module class.
+
+### Why is there no sound?
+
+Many browsers block sound until the visitor has clicked somewhere on the page. The sound does not play for the notification type "DHTML boxes".
+
+### Can I publish a module twice?
+
+Publish `mod_uddeim` and `mod_uddeim_statistics` only once per page. Two copies on one page cause an error.
+
+### Which numbers does the statistics module show?
+
+They are estimates. uddeIM does not keep a separate count. The module derives the numbers from the message IDs and the dates of the messages that are still stored.
+
+### How do I link to a user from an article?
+
+Install and enable the plugin `plug_uddeim_contentlink`, and put one of these in the article:
+
+```text
+{pmslink:id=123}
+{pmslink:username=jane}
+{pmslink:realname=Jane Doe}
+{pmslink:username=jane,Write to Jane}
+```
+
+Without a text, an envelope icon appears. Visitors who are not logged in see nothing, unless the public frontend is on. If several users have the same real name, use the ID or username.
+
+### Why does the search not find my messages?
+
+The search plugin works with the classic Joomla search, not with Smart Search. It only finds messages that are stored without encryption.
+
+## Settings per user
+
+### What can users set themselves?
+
+That depends on what you allow: e-mail notifications, pop-ups, autoresponder, autoforwarding, messages from visitors, and blocked users.
+
+![The settings page of a user in uddeIM](../docs/screenshots/faq-user-preferences.png)
+
+### Can an administrator change the settings of a user?
+
+Yes, in Components > uddeIM > User settings. You can also moderate a user or lock the mailbox there.
+
+![The page User settings in the administrator](../docs/screenshots/faq-user-settings.png)
+
+### Why can I not click the icons of some users?
+
+These users have no settings yet. Select them and choose "Create settings". "Remove settings" does the opposite: uddeIM creates them again with your defaults at the next visit to the inbox.
+
+## Writing messages
+
+### Is there a subject field?
+
+No. uddeIM messages have no subject.
+
+### Two users have the same name. How do I choose the right one?
+
+uddeIM asks for the name with the username, for example `Jane Doe (jane2)`. You can also show usernames instead of real names with **Messages > Show realnames**.
+
+### How do I hide users from the list?
+
+Use **Display > Hide users from userlist** for user IDs, or **Display > Hide from "All users" list** for groups. This only hides the names; the users can still receive messages. The list for visitors has its own settings on the tab Public.
+
+### Which formatting can I use?
+
+**Messages > Allow BB code tags** decides:
+
+| Setting | Tags |
+| --- | --- |
+| font formats only | `[b]`, `[i]`, `[u]`, `[color=#336699]`, `[size=1]` to `[size=7]`, `[ul]`, `[ol]`, `[li]` |
+| yes | Also `[url]`, `[url=https://example.com]text[/url]`, `[topurl]` (opens in the same window), `[img]` and `[img size=120]` |
+
+If messages show the tags as text, this setting is off.
+
+### What does "Show recipients" do?
+
+If you send one message to several users, uddeIM can add a line with the names of all recipients. Turn it on with **Messages > Button "Show recipients"**.
+
+### Can I recall a message?
+
+Yes, from the outbox, as long as the recipient has not read it.
+
+## Contact lists, system messages and blocking
+
+### Who can see a contact list?
+
+| Type | Visible to |
+| --- | --- |
+| Normal | The owner |
+| Global | All users who may use contact lists |
+| Restricted | The members of the list |
+
+Only administrators can create global and restricted lists. **Messages > Enable contact lists** decides who may use lists.
+
+### How do I send a message to all users or to a group?
+
+Turn on **System > Allow sending system messages**. Then choose "[Create system or general message]" on the compose page. Users cannot reply to a system message; they can reply to a general message.
+
+These messages do not appear in your outbox, because uddeIM stores one copy per recipient. On a large site, sending can take longer than PHP allows. In that case, send to smaller groups or raise `max_execution_time`.
+
+### Does uddeIM send a welcome message to new users?
+
+No. Another extension can do that, for example with the [uddeIM API](../DEVELOPER/API.md).
+
+### How does a user block someone?
+
+Open a message of that person and choose "block user". The settings page of the user shows the list and can unblock users. **Blocking > Enable blocking system** must be on. Administrators cannot be blocked.
+
+### Why can I still write to a group that I blocked?
+
+**Blocking > Blocked groups (registered users)** only applies to ordinary registered users. Administrators and special users can always write to all groups. Test with an ordinary account.
+
+## Attachments
+
+### Why can nobody send attachments?
+
+Turn on **System > Enable file attachments** and select at least one group in **Allowed groups**. Also check **Extensions allowed** and **Max. file size**. The size is in bytes and the default is 16384 (16 KB), which is too small for most photos. For example, 2097152 is 2 MB. The limits of PHP apply too.
+
+![The settings for file attachments](../docs/screenshots/faq-attachments.png)
+
+### Where are the files, and are they protected?
+
+In `/images/uddeimfiles`. On Apache the file `.htaccess` in that folder blocks direct access; uddeIM checks who may download a file. Other web servers, such as nginx, ignore `.htaccess`. Block the folder in the configuration of the server, for example on nginx:
+
+```nginx
+location ^~ /images/uddeimfiles/ { deny all; }
+```
+
+### Should I turn on "Unprotected file downloads"?
+
+Normally not. uddeIM then links straight to the file, and everybody who knows the address can download it, also without logging in. The links only work if the server allows direct access to the folder; with the `.htaccess` file in place they give error 403.
+
+## Messages from visitors
+
+### Can visitors write to my users?
+
+Yes:
+
+1. Turn on **Public > Enable public frontend**.
+2. Set the access of the uddeIM menu item to Public.
+3. Each user decides on the uddeIM settings page to receive messages from visitors. **Public > Public frontend default** sets this for users without settings of their own.
+
+Also turn on the captcha (**System > Captcha spam protection**), and consider **Public > Moderate public users**.
+
+### Can visitors send attachments?
+
+No.
+
+### Can I reply to a visitor?
+
+Yes, if **Public > Allow replies** is on and the visitor entered an e-mail address. The reply is sent by e-mail.
+
+## Moderation and spam
+
+### How do I check messages before they are delivered?
+
+Turn on moderation for new users (**System > Moderate new users**), for visitors (**Public > Moderate public users**) or for one user on the page User settings. The messages wait in Components > uddeIM > Message Control Center until you deliver or delete them.
+
+![The Message Control Center with two waiting messages](../docs/screenshots/faq-message-control.png)
+
+### How do users report a message?
+
+With the link "Report message" (**Messages > Report message link**). You find the reports in Components > uddeIM > Spam control.
+
+### What else helps against spam?
+
+- a captcha, on the tab System
+- a pause between two messages: **System > Timedelay**
+- a waiting period for new accounts: **System > Days to wait**
+- a maximum number of recipients: **Messages > Max. recipients**
+
+The Quick Message form of the Community Builder plugin does not use the captcha and the pause.
+
+## Deleting messages and maintenance
+
+### When does uddeIM delete messages?
+
+The periods are on the tab Deletion. Messages in the archive are not deleted automatically. After the period, messages disappear from the trash; the clean-up then removes them from the database. **System > Deletions invoked** decides when it runs: when an administrator opens the inbox, when any user opens the inbox, or only by hand in Components > uddeIM > Maintenance.
+
+### A user deleted messages by mistake. Can I restore them?
+
+Yes, as long as they are still in the database: Components > uddeIM > Maintenance > Check one user.
+
+### What does "Check and repair the database" do?
+
+It first shows a report: messages and settings of users who no longer exist, wrong dates and leftover files, and whether the database can store emoji. Then you choose what to repair. Make a backup first.
+
+### What happens to the messages when I delete a user?
+
+They stay in the database until you run a repair. The optional plugin `plug_uddeim_user` cleans up directly when the Joomla account is deleted. Messages in the mailboxes of other users stay.
+
+## Privacy and encryption
+
+### Can an administrator read messages?
+
+uddeIM has no page to browse the mailboxes of users. An administrator does see reported messages and messages that wait for approval, except when they are encrypted with a password. Someone with access to the files and the database can read more; see the next question.
+
+### Which encryption should I choose?
+
+| Messages > Use encryption | Meaning |
+| --- | --- |
+| None | Messages are readable in the database |
+| Obfuscate messages, Base64 encoded | Only prevents reading by accident; no real protection |
+| Encrypt with password, OpenSSL and password | The sender chooses a password and must give it to the recipient. |
+| Secure (key file on this server) | New messages cannot be read from a copy of the database alone |
+
+"Secure" needs the file `uddeim-key.php`. Keep a copy of it: without this file nobody can read the messages. Read "Secure message storage" in [Installation and upgrade](INSTALL%20AND%20UPGRADE.txt) first.
+
+None of these choices is end-to-end encryption. A change applies to new messages only.
+
+### Old messages show unreadable text. What can I do?
+
+They were probably stored with another key. Enter that key at **Messages > Add an old key**.
+
+### Does uddeIM contact other servers?
+
+Only if you turn on functions that need it. With **Integration > gravatar enabled**, browsers load pictures from gravatar.com. With the choice reCaptcha, visitors contact Google.
+
+## Appearance and language
+
+### How do I change the look?
+
+Choose a template with **Display > uddeIM Template**. The styles are in `/components/com_uddeim/templates/<template>/css/uddeim.css`, and those of the modules in `uddemodule.css`. To make changes, copy a template to a new folder and choose the copy, because an update overwrites the included templates.
+
+### Which languages are there?
+
+English, German (formal and informal), French and Dutch. uddeIM follows the language of Joomla and uses English if there is no translation. Files of older uddeIM versions lack newer texts, which causes an error; see `other-translations-readme.txt` in the language folder.
+
+### Why does uddeIM show the wrong time?
+
+uddeIM shows times in UTC and does not use the time zone of Joomla or of the user. You can set a difference in hours with **Date/time > Adjust timezone**, for example 1 for Central European Time. It applies to new messages, and you have to change it yourself for daylight saving time.
+
+## Community Builder and Kunena
+
+### How do I connect them?
+
+See [Community Builder integration](../README.md#community-builder-integration) and [Kunena integration](../README.md#kunena-integration) on the main page.
+
+### Kunena shows no link to send a private message. Why?
+
+Enable the Joomla plugin "Kunena - UddeIM Integration". If you also use Community Builder, two plugins can get in each other's way; the main page tells how to solve this.
+
+### Community Builder shows two links, or messages arrive twice. Why?
+
+Two private message plugins are active in Community Builder. Keep only one of them enabled: the one of uddeIM or Community Builder's own.
+
+## Problems
+
+### "This message cannot be displayed"
+
+The message was deleted or belongs to another user. Check that you are logged in with the right account. If it happens with every message, turn off extensions that change addresses (SEF), clear the Joomla cache and try again.
+
+### A page looks wrong after an update
+
+Refresh the page without the browser cache (Ctrl+F5). Then update the uddeIM modules and plugins too: they are not updated with the component.
+
+### The captcha shows no picture
+
+PHP needs the GD extension with FreeType. Ask your hosting provider, or choose another service at **System > Captcha service**.
+
+### Name suggestions do not work while typing
+
+Check that **Display > Use autocomplete** is on. If it is, turn off "Debug System" in Joomla and look for errors in the console of the browser: another extension may add text to the answer of the server.
+
+### Emoji disappear or show as question marks
+
+Open Components > uddeIM > Maintenance and check the database. If needed, make a backup and choose "Update database for emoji".
+
+### uddeIM makes my site slow
+
+These functions need extra database queries: **Display > Show counters**, sorting and filtering, the online status, pictures in lists, and the mailbox and statistics modules. Turn off what you do not need, and let only administrators start the clean-up.
+
+### My question is not here
+
+Search the [issues](https://github.com/slabbi/uddeIM/issues) or open a new one. Give your Joomla, PHP and uddeIM versions and the steps that lead to the problem. Do not include passwords, message texts or personal data.
