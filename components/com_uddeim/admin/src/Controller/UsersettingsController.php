@@ -5,11 +5,8 @@ namespace Uddeim\Component\Uddeim\Administrator\Controller;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
-use Joomla\Database\DatabaseInterface;
-use Joomla\Database\ParameterType;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\Model\UsersettingsModel;
 
@@ -63,32 +60,11 @@ class UsersettingsController extends BaseController
             return;
         }
 
-        $userId = (int) reset($ids);
-        $db     = Factory::getContainer()->get(DatabaseInterface::class);
-        $query  = $db->getQuery(true)
-            ->select($db->quoteName(['e.id', 'e.' . $column], ['id', 'value']))
-            ->from($db->quoteName('#__uddeim_emn', 'e'))
-            ->join('INNER', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = ' . $db->quoteName('e.userid'))
-            ->where($db->quoteName('e.userid') . ' = :userid')
-            ->bind(':userid', $userId, ParameterType::INTEGER);
-        $row = $db->setQuery($query, 0, 1)->loadObject();
+        $model = $this->getModel('Usersettings', 'Administrator', ['ignore_request' => true]);
 
-        if ($row === null) {
+        if (!$model->changeSetting((int) reset($ids), $column, $column === 'status' ? (int) $status : null)) {
             $this->app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
-
-            return;
         }
-
-        $value = $column === 'status' ? (int) $status : ((int) $row->value ? 0 : 1);
-        $id    = (int) $row->id;
-
-        $query = $db->getQuery(true)
-            ->update($db->quoteName('#__uddeim_emn'))
-            ->set($db->quoteName($column) . ' = :value')
-            ->where($db->quoteName('id') . ' = :id')
-            ->bind(':value', $value, ParameterType::INTEGER)
-            ->bind(':id', $id, ParameterType::INTEGER);
-        $db->setQuery($query)->execute();
     }
 
     /** Create settings with the site defaults for the selected users. */

@@ -57,6 +57,48 @@ class UsersettingsModel extends ListModel
         return parent::getStoreId($id);
     }
 
+    /**
+     * Change one setting of one user. Only users that already have a settings row can be changed.
+     *
+     * @param   integer       $userId  User
+     * @param   string        $column  status, popup, public, moderated or locked
+     * @param   integer|null  $value   New value, null switches a yes/no setting to the other value
+     *
+     * @return  boolean  False when the user or the settings row does not exist
+     */
+    public function changeSetting(int $userId, string $column, ?int $value): bool
+    {
+        if (!\in_array($column, ['status', 'popup', 'public', 'moderated', 'locked'], true)) {
+            return false;
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['e.id', 'e.' . $column], ['id', 'value']))
+            ->from($db->quoteName('#__uddeim_emn', 'e'))
+            ->join('INNER', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = ' . $db->quoteName('e.userid'))
+            ->where($db->quoteName('e.userid') . ' = :userid')
+            ->bind(':userid', $userId, ParameterType::INTEGER);
+        $row = $db->setQuery($query, 0, 1)->loadObject();
+
+        if ($row === null) {
+            return false;
+        }
+
+        $value ??= (int) $row->value ? 0 : 1;
+        $id      = (int) $row->id;
+
+        $query = $db->getQuery(true)
+            ->update($db->quoteName('#__uddeim_emn'))
+            ->set($db->quoteName($column) . ' = :value')
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':value', $value, ParameterType::INTEGER)
+            ->bind(':id', $id, ParameterType::INTEGER);
+        $db->setQuery($query)->execute();
+
+        return true;
+    }
+
     protected function getListQuery(): QueryInterface
     {
         $db    = $this->getDatabase();

@@ -42,6 +42,10 @@
         <filename>uddeimlib50.php</filename>
 		<filename>userlists.php</filename>
 	</files>
+	<media destination="com_uddeim" folder="media">
+		<folder>js</folder>
+		<filename>joomla.asset.json</filename>
+	</media>
 	<scriptfile>script50.php</scriptfile>
 	<install>
 		<sql>
@@ -86,7 +90,6 @@
 			<folder>help</folder>
 			<filename>access.xml</filename>
 			<filename>admin.bootstrap.php</filename>
-			<filename>admin.includes.php</filename>
             <filename>admin.mcp.php</filename>
 			<filename>admin.shared.php</filename>
             <filename>admin.spamcontrol.php</filename>
