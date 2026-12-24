@@ -304,10 +304,11 @@ class uddeIMAPI {
 		if ($reason !== '')
 			return 0;
 
-		$savemessage = uddeIMprepareMessage($message, $this->config, !$this->config->allowbb, (int)$this->config->maxlength);
+		$config = $this->storageConfig($message, $toid);
+		$savemessage = uddeIMprepareMessage($message, $config, !$config->allowbb, (int)$config->maxlength);
 		// 1 = held, the autoresponder answers after the approval
 		$held = uddeIMgetEMNmoderated($fromid) ? 1 : 0;
-		return $this->storeMessage($fromid, $toid, $savemessage, 1, 1, $held, $replyid, true);
+		return $this->storeMessage($config, $fromid, $toid, $savemessage, 1, 1, $held, $replyid, true);
 	}
 
 	private function canReply(int $fromid, int $toid, int $replyid): bool {
@@ -425,32 +426,38 @@ class uddeIMAPI {
 	function sendNewMessage($fromid, $toid, $message, $sendnotification=0, $updatelastsent=0, $delayed=0) {
 		if (!uddeIMgetUserExists($toid))
 			return 0;
-		$savemessage = uddeIMprepareMessage($message, $this->config);
-		return $this->storeMessage($fromid, $toid, $savemessage, $sendnotification, $updatelastsent, $delayed ? 2 : 0);	// 2 = held without an automatic reply
+		$config = $this->storageConfig((string)$message, (int)$toid);
+		$savemessage = uddeIMprepareMessage($message, $config);
+		return $this->storeMessage($config, $fromid, $toid, $savemessage, $sendnotification, $updatelastsent, $delayed ? 2 : 0);	// 2 = held without an automatic reply
+	}
+
+	// A forwarded copy also contains the name of the recipient
+	private function storageConfig(string $message, int $toid) {
+		return uddeIMstorageConfig($this->config, $message, (string)uddeIMgetNameFromID($toid, $this->config));
 	}
 
 	// $delayed: 0 = deliver, 1 = hold, 2 = hold without an automatic reply. $asuser: follow all rules for messages of users.
-	private function storeMessage($fromid, $toid, $savemessage, $sendnotification, $updatelastsent, $delayed, $replyid=0, $asuser=false) {
-		$item_id = (int) uddeIMgetItemid($this->config);		// https://github.com/slabbi/uddeIM/issues/134
-		$date  = uddetime($this->config->timezone);
-		$cryptmode = $this->config->cryptmode;
-		$insID = uddeIMsaveRAWmessage($fromid, $toid, $replyid, $savemessage, $date, $this->config, $cryptmode, "", $storedCryptmode);
+	private function storeMessage($config, $fromid, $toid, $savemessage, $sendnotification, $updatelastsent, $delayed, $replyid=0, $asuser=false) {
+		$item_id = (int) uddeIMgetItemid($config);		// https://github.com/slabbi/uddeIM/issues/134
+		$date  = uddetime($config->timezone);
+		$cryptmode = $config->cryptmode;
+		$insID = uddeIMsaveRAWmessage($fromid, $toid, $replyid, $savemessage, $date, $config, $cryptmode, "", $storedCryptmode);
 		if ($delayed)
 			uddeIMupdateDelayed($fromid, $insID, $delayed);
 		uddeIMemitAfterSave($insID, $fromid, $toid, $replyid, $delayed);
 
 		if ($updatelastsent) {
 			if (!uddeIMexistsEMN((int)$fromid))
-				uddeIMinsertEMNdefaults((int)$fromid, $this->config);
+				uddeIMinsertEMNdefaults((int)$fromid, $config);
 			uddeIMupdateEMNlastsent($fromid, $date);
 		}
 
 		if ($sendnotification) {
 			// Check if E-Mail notification or popups are enabled by default, if so create a record for the receiver.
 			// Note: Not necessary for "copy to myself" sind the record for the current user has been set at the very beginning...
-			if ($this->config->notifydefault>0 || $this->config->popupdefault>0 || $this->config->pubfrontenddefault>0 || $this->config->autoresponder>0 || $this->config->autoforward>0) {
+			if ($config->notifydefault>0 || $config->popupdefault>0 || $config->pubfrontenddefault>0 || $config->autoresponder>0 || $config->autoforward>0) {
 				if (!uddeIMexistsEMN($toid))
-					uddeIMinsertEMNdefaults($toid, $this->config);
+					uddeIMinsertEMNdefaults($toid, $config);
 			}
 		}
 
@@ -460,9 +467,9 @@ class uddeIMAPI {
 		// ##################################################################################################
 		// autoforward code
 		// ##################################################################################################
-		if ($this->config->autoforward==1 || 
-		   ($this->config->autoforward==2 && (uddeIMisAdmin($gid)   || uddeIMisAdmin2($gid, $this->config))) ||
-		   ($this->config->autoforward==3 && (uddeIMisSpecial($gid) || uddeIMisSpecial2($gid, $this->config))) ) {			// https://github.com/slabbi/uddeIM/issues/135
+		if ($config->autoforward==1 || 
+		   ($config->autoforward==2 && (uddeIMisAdmin($gid)   || uddeIMisAdmin2($gid, $config))) ||
+		   ($config->autoforward==3 && (uddeIMisSpecial($gid) || uddeIMisSpecial2($gid, $config))) ) {			// https://github.com/slabbi/uddeIM/issues/135
 			$ison = uddeIMgetEMNautoforward($toid);						// recipient has autoforward enabled
 			if ($ison==1) {
 				$autoforwardid = uddeIMgetEMNautoforwardid($toid);	// new recipient
@@ -470,15 +477,15 @@ class uddeIMAPI {
 				if ($autoforwardid != $toid && uddeIMgetUserExists($autoforwardid)) {
 					// a message of a user does not go to somebody who blocks this user
 					if (!uddeIMgetUserBlock($autoforwardid) &&
-						!($asuser && $this->config->blocksystem && uddeIMcheckBlockerBlocked($autoforwardid, $fromid))) {
-						$temp = uddeIMgetNameFromID($toid, $this->config);
-						$temp = (($this->config->cryptmode>=1) ? $temp : addslashes($temp));
-						if ($this->config->allowbb)
+						!($asuser && $config->blocksystem && uddeIMcheckBlockerBlocked($autoforwardid, $fromid))) {
+						$temp = uddeIMgetNameFromID($toid, $config);
+						$temp = (($config->cryptmode>=1) ? $temp : addslashes($temp));
+						if ($config->allowbb)
 							$forwardheader="\n\n[i]("._UDDEIM_THISISAFORWARD.$temp.")[/i]";
 						else
 							$forwardheader="\n\n("._UDDEIM_THISISAFORWARD.$temp.")";
 						$savemessagecopy = $savemessage.$forwardheader;
-						$insIDforward = uddeIMsaveRAWmessage($fromid, $autoforwardid, 0, $savemessagecopy, $date, $this->config, $this->config->cryptmode, "");
+						$insIDforward = uddeIMsaveRAWmessage($fromid, $autoforwardid, 0, $savemessagecopy, $date, $config, $config->cryptmode, "");
 						if ($delayed)
 							uddeIMupdateDelayed($fromid, $insIDforward, 2);
 					}
@@ -496,7 +503,7 @@ class uddeIMAPI {
 		// autoresponder
 		// ##################################################################################################
 		if ($asuser && !$delayed)
-			uddeIMautorespond($toid, $fromid, $date, $this->config);
+			uddeIMautorespond($toid, $fromid, $date, $config);
 
 		// ##################################################################################################
 		// email notification
@@ -505,22 +512,22 @@ class uddeIMAPI {
 		if ($sendnotification && !$delayed) {		// a held message is announced when it is approved
 			$currentlyonline = uddeIMisOnline($toid);
 
-			if ($this->config->cryptmode>=1) {
+			if ($config->cryptmode>=1) {
 				$email = stripslashes($savemessage);
 			} else {
 				$email = stripslashes(stripslashes($savemessage));
 			}
 			
-			if($this->config->allowemailnotify==1) {
+			if($config->allowemailnotify==1) {
 				$ison = uddeIMgetEMNstatus($toid);
 				if (($ison==1) || ($ison==2 && !$currentlyonline) || (!$replyid && ($ison==10 || ($ison==20 && !$currentlyonline)))) {
-					uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $fromid, $toid, $email, 0, $this->config);
+					uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $fromid, $toid, $email, 0, $config);
 				}
-			} elseif($this->config->allowemailnotify==2) {
-				if (uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $this->config)) {
+			} elseif($config->allowemailnotify==2) {
+				if (uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $config)) {
 					$ison = uddeIMgetEMNstatus($toid);
 					if (($ison==1) || ($ison==2 && !$currentlyonline) || (!$replyid && ($ison==10 || ($ison==20 && !$currentlyonline)))) {
-						uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $fromid, $toid, $email, 0, $this->config);
+						uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $fromid, $toid, $email, 0, $config);
 					}
 				}
 			}
@@ -556,12 +563,12 @@ class uddeIMAPI {
 
 		if ($systemmsg) {		// system message
 			$sendername = $this->config->sysm_username;
-			$savesysflag = addslashes($sendername); 			// system message
+			$savesysflag = addslashes(uddeIMcolumnText($sendername, '#__uddeim', 'systemmessage')); 			// system message
 			$savedisablereply = 1; 								// and users can't reply to them
 			$emn_fromid = 0;									// for email notifications set userid 0
 		} else {
 			$sendername = uddeIMgetNameFromID($fromid, $this->config);
-			$savesysflag = addslashes($sendername);
+			$savesysflag = addslashes(uddeIMcolumnText($sendername, '#__uddeim', 'systemmessage'));
 			$savedisablereply = 0;
 			$emn_fromid = $fromid;
 		}
@@ -574,7 +581,8 @@ class uddeIMAPI {
 			$validuntil = 0;
 		}
 
-		$savemessage = uddeIMprepareMessage($message, $this->config);
+		$config = uddeIMstorageConfig($this->config, (string)$message);
+		$savemessage = uddeIMprepareMessage($message, $config);
 
 		getAdditonalGroups($add_special, $add_admin, $this->config);		// https://github.com/slabbi/uddeIM/issues/132 Issue 1
 		if (uddeIMcheckJversion()>=2) {		// J1.6
@@ -623,15 +631,15 @@ class uddeIMAPI {
 			$toid = $receiver->id;
 
 			$themode = 0;
-			if ($this->config->cryptmode==1 || $this->config->cryptmode==2 || $this->config->cryptmode==4) {
+			if ($config->cryptmode==1 || $config->cryptmode==2 || $config->cryptmode==4) {
 				$themode = 1;
 				$cm = uddeIMencrypt($savemessage,$this->config->cryptkey,CRYPT_MODE_BASE64);
 				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$fromid.", ".(int)$toid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.",1,'".md5($this->config->cryptkey)."')";
-			} elseif ($this->config->cryptmode==5) {
+			} elseif ($config->cryptmode==5) {
 				$themode = 5;
 				$cm = uddeIMsiteKeyEncrypt($savemessage);
 				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$fromid.", ".(int)$toid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.",5,'".uddeIMsiteKeyId()."')";
-			} elseif ($this->config->cryptmode==3) {
+			} elseif ($config->cryptmode==3) {
 				$themode = 3;
 				$cm = uddeIMencrypt($savemessage,"",CRYPT_MODE_STOREBASE64);
 				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode) VALUES (".(int)$fromid.", ".(int)$toid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.",3)";
@@ -662,7 +670,7 @@ class uddeIMAPI {
 			if ($sendnotification) {
 				$currentlyonline = uddeIMisOnline($toid);
 
-				if ($this->config->cryptmode>=1) {
+				if ($config->cryptmode>=1) {
 					$email = stripslashes($savemessage);
 				} else {
 					$email = stripslashes(stripslashes($savemessage));

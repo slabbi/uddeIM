@@ -36,6 +36,8 @@ New and improved:
 10.) Most frontend pages and actions converted to Joomla's MVC structure.
 11.) Emoji can be stored in messages. Existing installations can update
      the database in Maintenance. Optional emoji picker, off by default.
+     Before this update, messages with emoji can be sent too; emoji in
+     other texts, such as names and file names, are left out until then.
 12.) Dutch language support restored for Joomla 5 and 6.
 13.) English, Dutch, German and French texts corrected, and missing German
      and French texts added. All texts are in Joomla language files now,

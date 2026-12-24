@@ -529,6 +529,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		$savefromid = $myself;
 
 		// CRYPT
+		$config = uddeIMstorageConfig($config, $pmessage, implode(' ', $anames), (string) uddeIMgetNameFromID($savetoid, $config));
 		$savemessage = uddeIMprepareMessage(uddeIMRemoveXSS($pmessage), $config, !$config->allowbb, (int) $config->maxlength);
 
 		// add CC: information
@@ -631,7 +632,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 				$copyheader="\n\n("._UDDEIM_THISISACOPY.$temp.")";
 
 			$savemessagecopy = $savemessage.$copyheader;
-			$copyname = _UDDEIM_TO_SMALL." ".addslashes($to_name);		// "to username" in systemmsg
+			$copyname = _UDDEIM_TO_SMALL." ".addslashes(uddeIMcolumnText($to_name, '#__uddeim', 'systemmessage'));		// "to username" in systemmsg
 			// if($config->allowarchive) { $archiveflag=1; }
 
 			// it is a copy to myself, so assume that the message has already been trashed in the senders outbox (remember: system messages are not shown in the outbox)
@@ -857,6 +858,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 	$savetoid   = 0;			// reveiver is a public user
 
 	// CRYPT
+	$config = uddeIMstorageConfig($config, $pmessage);
 	$savemessage = uddeIMprepareMessage(uddeIMRemoveXSS($pmessage), $config, !$config->allowbb, (int) $config->maxlength);
 
 	// maybe its an reply to a message from a public user - https://github.com/slabbi/uddeIM/issues/128
@@ -1278,13 +1280,14 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 		$savedisablereply=0;
 		$savesysflag="";
 		if($sysgm_sys) {
-			$savesysflag=addslashes($config->sysm_username); 	// system message
+			$savesysflag=addslashes(uddeIMcolumnText($config->sysm_username, '#__uddeim', 'systemmessage')); 	// system message
 			$savedisablereply=1; 								// and users can't reply to them
 		} else {
-			$savesysflag=addslashes($sendername);
+			$savesysflag=addslashes(uddeIMcolumnText($sendername, '#__uddeim', 'systemmessage'));
 			$savedisablereply=0;
 		}
 
+		$config = uddeIMstorageConfig($config, $pmessage);
 		$savemessage = uddeIMprepareMessage(uddeIMRemoveXSS($pmessage), $config);
 
 		getAdditonalGroups($add_special, $add_admin, $config);

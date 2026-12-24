@@ -415,6 +415,7 @@ function uddeIMgetUserlistCount($myself, $withglobal=0) {
 
 function uddeIMexistsUserlistName($myself, $listid, $name, $withglobal=0) {
 	$database = uddeIMgetDatabase();
+	$name = uddeIMcolumnText($name, '#__uddeim_userlists', 'name');
 	if ($withglobal) 		// when it is a global list check globally
 		$sql="SELECT COUNT(id) FROM `#__uddeim_userlists` WHERE name=".$database->Quote($name)." AND id<>".(int)$listid." AND (global<>0 OR userid=".(int)$myself.")";	// do I already have a list with this name?
 	else
@@ -479,6 +480,7 @@ function uddeIMselectUserlistsListFromID($myself, $listid, $withglobal=0) {
 
 function uddeIMselectUserlistsListFromName($myself, $listname, $withglobal=0) {
 	$database = uddeIMgetDatabase();
+	$listname = uddeIMcolumnText($listname, '#__uddeim_userlists', 'name');
 	if ($withglobal) 		// when it is a global list check globally
 		$database->setQuery( "SELECT * FROM `#__uddeim_userlists` WHERE name=".$database->Quote($listname)." AND (global<>0 OR userid=".(int)$myself.")");
 	else
@@ -505,6 +507,8 @@ function uddeIMpurgeUserlist($myself, $listid, $withglobal=0) {
 
 function uddeIMupdateUserlist($myself, $listid, $listname, $listdesc, $listids, $lglobal, $withglobal=0) {
 	$database = uddeIMgetDatabase();
+	$listname = uddeIMcolumnText($listname, '#__uddeim_userlists', 'name');
+	$listdesc = uddeIMcolumnText($listdesc, '#__uddeim_userlists', 'description');
 	if ($withglobal) 		// when it is a global list check globally
 		$sql="UPDATE `#__uddeim_userlists` SET name=".$database->Quote($listname).", description=".$database->Quote($listdesc).", userids=".$database->Quote($listids).", global=".(int)$lglobal." WHERE id=".(int)$listid." AND (global<>0 OR userid=".(int)$myself.")";
 	else
@@ -519,6 +523,8 @@ function uddeIMupdateUserlist($myself, $listid, $listname, $listdesc, $listids, 
 
 function uddeIMinsertUserlist($myself, $listname, $listdesc, $listids, $lglobal) {
 	$database = uddeIMgetDatabase();
+	$listname = uddeIMcolumnText($listname, '#__uddeim_userlists', 'name');
+	$listdesc = uddeIMcolumnText($listdesc, '#__uddeim_userlists', 'description');
 	$sql="INSERT INTO `#__uddeim_userlists` (userid, name, description, userids, global) VALUES (".(int)$myself.", ".$database->Quote($listname).", ".$database->Quote($listdesc).", ".$database->Quote($listids).", ".(int)$lglobal.")";
 	$database->setQuery($sql);
 	try {
@@ -665,7 +671,7 @@ function uddeIMupdateEMNautoresponder($myself, $autoresponder) {
 
 function uddeIMupdateEMNautorespondertext($myself, $autorespondertext) {
 	$database = uddeIMgetDatabase();
-	$sql="UPDATE `#__uddeim_emn` SET autorespondertext='".addslashes(uddeIMstripTags($autorespondertext))."' WHERE userid=".(int)$myself;
+	$sql="UPDATE `#__uddeim_emn` SET autorespondertext='".addslashes(uddeIMcolumnText(uddeIMstripTags($autorespondertext), '#__uddeim_emn', 'autorespondertext'))."' WHERE userid=".(int)$myself;
 	$database->setQuery($sql);
 	$database->execute();
 }

@@ -77,7 +77,7 @@ class EmnModel extends AdminModel
                 $text = uddeIM_utf8_substr($config->languagecharset, $text, 0, (int) $config->maxlength);
             }
 
-            $data['autorespondertext'] = $text;
+            $data['autorespondertext'] = uddeIMcolumnText($text, '#__uddeim_emn', 'autorespondertext');
         }
 
         if (empty($data['autoforward'])) {
