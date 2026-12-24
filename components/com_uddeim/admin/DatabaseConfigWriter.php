@@ -239,9 +239,8 @@ final class DatabaseConfigWriter
             $old=$active[$name]===''?[]:explode(',',$active[$name]);
             $visible=array_values(array_intersect($old,$known));
             if (array_diff($visible,$selected)===[] && array_diff($selected,$visible)===[]) continue;
-            // Do not discard historical IDs which are not offered by the current form.
-            if (array_diff($old,$known)!==[]) throw new DomainException('Historical group IDs require review before editing.');
-            $next[$name]=implode(',',array_intersect($known,$selected));
+            // Groups that were deleted in Joomla are not offered by the form: their IDs stay stored.
+            $next[$name]=implode(',',array_merge(array_intersect($known,$selected),array_diff($old,$known)));
         }
         // Original administrative/special group text fields: preserve omitted and
         // unchanged historical values; validate only an explicit replacement.
