@@ -70,6 +70,7 @@ The API does not check who is logged in. Use the ID of the current user where th
 | `getLinkToBox($box, $sef = 0)` | Address of a page. `$box`: `inbox`, `outbox`, `archive`, `trashcan`, `settings`, `compose` or `contacts` | 1 |
 | `getLinkToMessage($messageid, $sef = 0)` | Address of a received message | 7 |
 | `getLinkToCompose($toid, $sef = 0)` | Address of the form for a new message to this user | 7 |
+| `getQuickMessageAttributes($toid, $display = 'window')` | Attributes that let a link open a short form on the same page | 7 |
 | `getConfiguration()` | Object with the uddeIM settings | 2 |
 | `sendUserMessage(...)` | ID of the message, or 0 if it was refused | 7 |
 | `sendNewMessage(...)` | ID of the message, or 0 if the recipient does not exist (0 since 7) | 1 |
@@ -108,6 +109,19 @@ if ($uddeim->canSendMessage($user->id, $profileId)) {
     echo '<a class="btn btn-primary" href="' . $uddeim->getLinkToCompose($profileId, 1) . '">Send a message</a>';
 }
 ```
+
+### Short form on the same page
+
+A link can open a short form, so that the user stays on the page. Add the attributes to a normal link:
+
+```php
+echo '<a href="' . $uddeim->getLinkToCompose($profileId, 1) . '"'
+    . $uddeim->getQuickMessageAttributes($profileId) . '>Send a message</a>';
+```
+
+The method also loads the script and the style. `$display` is `window` (above the page) or `inline` (in the page, below the link).
+
+The result is empty for guests, for users who have to solve a CAPTCHA, and for users who cannot write now. The link then opens the full form, as it does without JavaScript. Call the method while Joomla builds the page: it does not work in output that you keep in a cache for several users.
 
 ### sendUserMessage
 

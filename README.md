@@ -77,7 +77,7 @@ Optional extensions are available for the j50 package family. Check the contents
 | `mod_uddeim_simple_notifier_j50.zip` | Notification icon and optional new-message count |
 | `mod_uddeim_mailbox_j50.zip` | Mailbox navigation and message counters |
 | `mod_uddeim_statistics_j50.zip` | Aggregate messaging statistics |
-| `plug_uddeim_contentlink_j50.zip` | Links to compose a message to a user from content |
+| `plug_uddeim_contentlink_j50.zip` | Links in content to write a message to a user, without leaving the page |
 | `plug_uddeim_hooks_j50.zip` | Legacy: only for older extensions that use the hooks of uddeIM |
 | `pkg_uddeim_search_j50.zip` | Search in a user's own messages; installs the classic Joomla search component with the uddeIM search plugin |
 | `plug_uddeim_searchbot_j50.zip` | The uddeIM search plugin alone, for sites that already have the classic search component |

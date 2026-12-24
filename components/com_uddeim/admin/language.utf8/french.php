@@ -26,6 +26,10 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 DEFINE ('_UDDEADM_TRANSLATORS_CREDITS', 'Translated by Florent Nouvellon, Jyhelle, Baboon, Sarki pour <a href="http://www.joomlatutos.com/" target="_blank">Joomlatutos.com</a>, xillibit pour <a href="http://www.kunena.org" target="_blank">Kunena</a> et lavsteph pour <a href="http://www.aide-joomla.com/" target="_blank">Aide-Joomla.com</a>');
+// New: 5.7 - short form on the same page
+DEFINE ('_UDDEIM_QUICK_TITLE', 'Message à %s');	// %s = name of the recipient
+DEFINE ('_UDDEIM_QUICK_FULLFORM', 'Ouvrir le formulaire complet');
+DEFINE ('_UDDEIM_QUICK_ERROR', 'Le message n’a pas été envoyé. Votre texte est toujours là. Veuillez réessayer.');
 // New: 5.6.4
 DEFINE ('_UDDEIM_LISTSLIMIT_NOSAVE', ' - Cette liste ne peut pas être enregistrée!');
 DEFINE ('_UDDEIM_LISTSLIMIT_3', 'Avertissement: Le nombre maximal d\'entrées dans la liste a été dépassé : max.');

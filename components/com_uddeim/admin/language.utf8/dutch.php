@@ -27,6 +27,10 @@ defined('_JEXEC') or die('Direct Access to this location is not allowed.');
 
 DEFINE ('_UDDEADM_TRANSLATORS_CREDITS', 'Nederlandse vertaling: Michaël Jonkers, fastcat, Ghostdivision en Jerry Janson. Hersteld en bijgewerkt door Jaap Koelman (2026).');	// Enter your credits line here, e.g. 'Translation by <a href="http://domain.com" target="_new">John Doe</a>'
 
+// New: 5.7 - short form on the same page
+DEFINE ('_UDDEIM_QUICK_TITLE', 'Bericht aan %s');	// %s = name of the recipient
+DEFINE ('_UDDEIM_QUICK_FULLFORM', 'Volledig formulier openen');
+DEFINE ('_UDDEIM_QUICK_ERROR', 'Het bericht is niet verzonden. Je tekst staat er nog. Probeer het opnieuw.');
 // New: 3.8
 DEFINE ('_UDDEADM_CAPTCHA_RECAPTCHA2', 'reCAPTCHA 2.0');
 DEFINE ('_UDDEADM_CB2', 'Community Builder 2.0+');

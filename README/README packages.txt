@@ -86,8 +86,10 @@ when you have performance problems on your server.
 plug_uddeim_contentlink                           (MAMBOT/PLUGIN)
 ------------------------------------------------------------------
 A content mambot/plugin which creates a simple link allowing to 
-compose a message to a certain user. See "How do I link to a user
-from an article?" in FAQ.md.
+compose a message to a certain user. A short form opens on the same
+page. A button in the Joomla editor inserts the link. Update
+uddeIM itself before this plugin. See "How do I link to a user from
+an article?" in FAQ.md.
 
 
 plug_uddeim_searchbot                             (MAMBOT/PLUGIN)

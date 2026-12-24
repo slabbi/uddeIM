@@ -1,15 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<extension version="5.0" type="plugin" group="content" method="upgrade">
+<extension type="plugin" group="content" method="upgrade">
 	<name>uddeIM Content Link</name>
-	<creationDate>2017-10-01</creationDate>
+	<creationDate>2026-12-24</creationDate>
 	<author>Stephan Slabihoud</author>
 	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt. This version is based on uddeIM 0.5b which has been written by Benjamin Zweifel in 2006.</copyright>
-	<license>GNU/GPL version 2</license>
+	<license>GNU/GPL version 3</license>
 	<authorEmail>ssl@gmx.de</authorEmail>
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
 	<version>5.7</version>
-	<description>uddeIM Content Link plugin</description>
+	<description>PLG_CONTENT_UDDEIM_CONTENTLINK_DESC</description>
+	<namespace path="src">Uddeim\Plugin\Content\UddeimContentlink</namespace>
 	<files>
-		<filename plugin="uddeim_contentlink">uddeim_contentlink.php</filename>
+		<folder plugin="uddeim_contentlink">services</folder>
+		<folder>src</folder>
+		<folder>language</folder>
 	</files>
+	<media destination="plg_content_uddeim_contentlink" folder="media">
+		<folder>js</folder>
+	</media>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field name="display" type="list" default="window" validate="options" label="PLG_CONTENT_UDDEIM_CONTENTLINK_DISPLAY_LABEL" description="PLG_CONTENT_UDDEIM_CONTENTLINK_DISPLAY_DESC">
+					<option value="window">PLG_CONTENT_UDDEIM_CONTENTLINK_DISPLAY_WINDOW</option>
+					<option value="inline">PLG_CONTENT_UDDEIM_CONTENTLINK_DISPLAY_INLINE</option>
+					<option value="link">PLG_CONTENT_UDDEIM_CONTENTLINK_DISPLAY_LINK</option>
+				</field>
+				<field name="editorbutton" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="PLG_CONTENT_UDDEIM_CONTENTLINK_EDITORBUTTON_LABEL" description="PLG_CONTENT_UDDEIM_CONTENTLINK_EDITORBUTTON_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+			</fieldset>
+		</fields>
+	</config>
 </extension>

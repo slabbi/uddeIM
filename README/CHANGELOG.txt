@@ -156,7 +156,13 @@ Fixed - modules, plugins, RSS and API:
      It no longer counts messages that wait for approval, and it finds a
      menu item with its own access level. The notifier and statistics
      modules can be on a page more than once.
-64.) Content Link plugin: accepts more characters in names and texts.
+64.) Content Link plugin: a click opens a short form, so the user stays
+     on the page. The form opens in a window or in the page, or the link
+     opens the full form as before (plugin option). A button in the
+     Joomla editor inserts the link for a user. Accepts more
+     characters in names and texts. Visitors no longer see "Invalid
+     Username" when a user does not exist. Rebuilt with the current
+     structure of Joomla plugins; existing codes keep working.
      No PHP warning when the Smart Search index is made from the command
      line.
 65.) PHP warnings in the RSS feed. Existing feed links keep working.

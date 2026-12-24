@@ -1,4 +1,8 @@
 <?php
+// New: 5.7 - short form on the same page
+DEFINE ('_UDDEIM_QUICK_TITLE', 'Message to %s');	// %s = name of the recipient
+DEFINE ('_UDDEIM_QUICK_FULLFORM', 'Open the full form');
+DEFINE ('_UDDEIM_QUICK_ERROR', 'The message was not sent. Your text is still here. Please try again.');
 // New: 5.6.4
 DEFINE ('_UDDEIM_LISTSLIMIT_3', 'The maximum of list entries has been exceeded: max.');
 DEFINE ('_UDDEIM_USERLIST_UNAVAILABLE','One or more selected recipients are unavailable.');

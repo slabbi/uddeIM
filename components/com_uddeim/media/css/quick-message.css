@@ -1,0 +1,63 @@
+/* uddeIM - short form for a message on the same page. The colours follow the site template. */
+.uddeim-quick {
+  box-sizing: border-box;
+  width: min(34rem, 100%);
+  padding: 1.25rem;
+  color: var(--body-color, var(--bs-body-color, CanvasText));
+  text-align: start;
+  background: var(--body-bg, var(--bs-body-bg, Canvas));
+  border: 1px solid rgba(128, 128, 128, .5);
+  border-radius: .5rem;
+}
+
+dialog.uddeim-quick {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  overflow: auto;
+  box-shadow: 0 .5rem 2rem rgba(0, 0, 0, .3);
+}
+
+dialog.uddeim-quick::backdrop {
+  background: rgba(0, 0, 0, .5);
+}
+
+div.uddeim-quick {
+  margin-block: .75rem;
+}
+
+.uddeim-quick-title {
+  margin: 0 0 .75rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.uddeim-quick label {
+  display: block;
+  margin-bottom: .25rem;
+}
+
+.uddeim-quick textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.uddeim-quick-status:not(:empty) {
+  margin-top: .75rem;
+}
+
+.uddeim-quick-status[data-state="error"] {
+  padding-inline-start: .75rem;
+  border-inline-start: .25rem solid #c52827;
+}
+
+.uddeim-quick-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1rem;
+}

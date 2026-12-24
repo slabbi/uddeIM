@@ -16,8 +16,8 @@
     return;
   }
   // Keep the full catalogue usable if the category enhancement is unavailable.
-  function initCategories() {
-    document.querySelectorAll('.uddeim-emoji-picker').forEach(picker => {
+  function initCategories(parent) {
+    parent.querySelectorAll('.uddeim-emoji-picker').forEach(picker => {
       const select = picker.querySelector('.uddeim-emoji-category');
       const groups = Array.from(picker.querySelectorAll('.uddeim-emoji-group'));
       if (!select || !groups.length) return;
@@ -30,8 +30,10 @@
       select.hidden = false;
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCategories);
-  else initCategories();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => initCategories(document));
+  else initCategories(document);
+  // The short form adds its picker later.
+  document.addEventListener('uddeim:emoji-added', event => initCategories(event.target));
   const composing = new WeakSet();
   document.addEventListener('compositionstart', event => composing.add(event.target));
   document.addEventListener('compositionend', event => composing.delete(event.target));
@@ -40,7 +42,7 @@
     if (!button) return;
     const picker = button.closest('.uddeim-emoji-picker');
     const form = button.form;
-    if (!picker || !form || form.name !== 'sendeform') return;
+    if (!picker || !form || (form.name !== 'sendeform' && !form.classList.contains('uddeim-quick-form'))) return;
     const field = form.elements.pmessage;
     if (!field || field.tagName !== 'TEXTAREA' || field.disabled || field.readOnly || composing.has(field)) return;
     const status = picker.querySelector('.uddeim-emoji-status');

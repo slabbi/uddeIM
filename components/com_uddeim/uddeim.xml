@@ -43,6 +43,7 @@
 		<filename>userlists.php</filename>
 	</files>
 	<media destination="com_uddeim" folder="media">
+		<folder>css</folder>
 		<folder>js</folder>
 		<filename>joomla.asset.json</filename>
 	</media>

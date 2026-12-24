@@ -124,7 +124,7 @@ They are estimates. uddeIM does not keep a separate count. The module derives th
 
 ### How do I link to a user from an article?
 
-Install and enable the plugin `plug_uddeim_contentlink`, and put one of these in the article:
+Install and enable the plugin `plug_uddeim_contentlink`. In the editor, choose **uddeIM message link** (with TinyMCE under **CMS Content**), search for the user and insert the link. You can also type one of these codes in the article:
 
 ```text
 {pmslink:id=123}
@@ -132,6 +132,12 @@ Install and enable the plugin `plug_uddeim_contentlink`, and put one of these in
 {pmslink:realname=Jane Doe}
 {pmslink:username=jane,Write to Jane}
 ```
+
+A click opens a short form in a window, so the user stays in the article. The plugin options can also show the form in the page, below the link, or open the full form of uddeIM. Guests and users who have to solve a CAPTCHA always get the full form.
+
+The plugin options can hide the button in the editor. Authors who cannot manage users only find the users that uddeIM shows them.
+
+If the user does not exist or is disabled, only the text appears, without a link.
 
 Without a text, an envelope icon appears. Visitors who are not logged in see nothing, unless the public frontend is on. If several users have the same real name, use the ID or username.
 
