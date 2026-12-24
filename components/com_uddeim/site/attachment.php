@@ -49,6 +49,15 @@ function uddeIMshowUploadButtons($config) {
 	Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('com_uddeim.attachments');
 	Text::script('COM_UDDEIM_ATTACHMENT_TOO_MANY');
 	Text::script('COM_UDDEIM_ATTACHMENT_TOO_LARGE');
+	$uploader = '';
+	if ((int)$config->attachmentuploader === 1) {
+		$uploader = 'filepond';
+		Factory::getApplication()->getDocument()->getWebAssetManager()->usePreset('com_uddeim.filepond');
+		foreach (array('IDLE', 'INVALID_FIELD', 'LOADING', 'LOAD_ERROR', 'ADDED', 'REMOVED', 'COUNT_SINGULAR', 'COUNT_PLURAL',
+			'WAITING_FOR_SIZE', 'SIZE_NOT_AVAILABLE', 'TAP_TO_CANCEL', 'TAP_TO_RETRY', 'REMOVE', 'ABORT', 'RETRY',
+			'TYPE_NOT_ALLOWED', 'EXPECTED_TYPES', 'TOO_LARGE', 'MAX_SIZE', 'BYTES') as $key)
+			Text::script('COM_UDDEIM_FILEPOND_'.$key);
+	}
 	$accept = '';
 	if (trim($config->allowedextensions) !== '')
 		$accept = implode(',', array_map(static fn($ext) => '.'.$ext, uddeIMallowedExtensions($config)));
@@ -57,6 +66,7 @@ function uddeIMshowUploadButtons($config) {
 		'max'     => max(1, (int)$config->maxattachments),
 		'maxSize' => (int)$config->maxsizeattachment,
 		'accept'  => $accept,
+		'uploader' => $uploader,
 	));
 }
 
