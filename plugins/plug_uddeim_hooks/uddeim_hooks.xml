@@ -4,11 +4,11 @@
 	<creationDate>2017-10-01</creationDate>
 	<author>Stephan Slabihoud</author>
 	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt. This version is based on uddeIM 0.5b which has been written by Benjamin Zweifel in 2006.</copyright>
-	<license>GNU/GPL version 2</license>
+	<license>GNU/GPL version 3</license>
 	<authorEmail>ssl@gmx.de</authorEmail>
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
-	<version>5.1</version>
-	<description>uddeIM Hooks plugin</description>
+	<version>5.7</version>
+	<description>For older extensions that use the hooks of uddeIM (registerHook). New extensions use the Joomla events of uddeIM and do not need this plugin.</description>
 	<files>
 		<filename plugin="uddeim_hooks">uddeim_hooks.php</filename>
 	</files>

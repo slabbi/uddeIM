@@ -47,6 +47,8 @@ New and improved:
      "real name (username)".
 17.) API: sendNewMessage() can hold a message for approval with the new
      optional parameter $delayed.
+     Joomla plugins can react to uddeIM with Joomla events, for example
+     when a message has been stored. See DEVELOPER/README.txt.
 18.) New installations start with safer settings: at most 10 recipients,
      10 seconds between messages, blocking and "Report message" on, and
      a list of common file types for attachments. Updates keep your

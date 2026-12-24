@@ -20,10 +20,9 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Plugin\CMSPlugin;
 
-class plgContentUddeim_hooks extends CMSPlugin {
-	public function onAfterInitialise() {
-		return true;
-	}
+// Joomla loads this file at the start of every page. Only older extensions that use registerHook()
+// need it. New extensions use the Joomla events of uddeIM, see DEVELOPER/README.txt.
+class PlgSystemUddeim_hooks extends CMSPlugin {
 }
 
 class uddeIMhookclass {
