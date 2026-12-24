@@ -6,6 +6,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Joomla\String\StringHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Modules\HtmlView $this */
@@ -57,7 +58,6 @@ $pluginStatus = static fn (object $plugin): string => !$plugin->id
             <table class="table align-middle mb-0" id="uddeim-modules" aria-labelledby="uddeim-modules-title">
                 <thead>
                     <tr>
-                        <th scope="col"><?php echo Text::_('COM_UDDEIM_MODULES_TYPE'); ?></th>
                         <th scope="col"><?php echo Text::_('JGLOBAL_TITLE'); ?></th>
                         <th scope="col"><?php echo Text::_('JSTATUS'); ?></th>
                         <th scope="col"><?php echo Text::_('COM_UDDEIM_MODULES_POSITION'); ?></th>
@@ -72,17 +72,20 @@ $pluginStatus = static fn (object $plugin): string => !$plugin->id
                         <?php for ($i = 0; $i < $rows; $i++) : ?>
                             <?php $item = $type->items[$i] ?? null; ?>
                             <tr>
-                                <?php if ($i === 0) : ?>
-                                    <th scope="row" rowspan="<?php echo $rows; ?>"><?php echo $this->escape($type->name); ?></th>
-                                <?php endif; ?>
                                 <?php if ($item) : ?>
-                                    <td><?php echo $manageModules && $user->authorise('core.edit', 'com_modules.module.' . (int) $item->id)
+                                    <th scope="row"><?php echo $manageModules && $user->authorise('core.edit', 'com_modules.module.' . (int) $item->id)
                                         ? $link('index.php?option=com_modules&task=module.edit&id=' . (int) $item->id, $item->title)
-                                        : $this->escape($item->title); ?></td>
+                                        : $this->escape($item->title); ?>
+                                        <?php // A new module has the name of its type as title, so show the type only when it adds something. ?>
+                                        <?php if (StringHelper::strcasecmp(trim($item->title), $type->name) !== 0) : ?>
+                                            <div class="small fw-normal text-body-secondary"><?php echo Text::_('COM_UDDEIM_MODULES_TYPE'); ?>: <?php echo $this->escape($type->name); ?></div>
+                                        <?php endif; ?>
+                                    </th>
                                     <td><?php echo $status($type, $item); ?></td>
                                     <td><?php echo $item->position === '' ? $none('JNONE') : $badge($item->position, 'bg-info'); ?></td>
                                 <?php else : ?>
-                                    <td colspan="3"><?php echo $none($type->id ? 'COM_UDDEIM_MODULES_NO_MODULE' : 'COM_UDDEIM_MODULES_NOT_INSTALLED'); ?></td>
+                                    <th scope="row"><?php echo $this->escape($type->name); ?></th>
+                                    <td colspan="2"><?php echo $none($type->id ? 'COM_UDDEIM_MODULES_NO_MODULE' : 'COM_UDDEIM_MODULES_NOT_INSTALLED'); ?></td>
                                 <?php endif; ?>
                                 <?php if ($createModules && $i === 0) : ?>
                                     <td class="text-end" rowspan="<?php echo $rows; ?>">
