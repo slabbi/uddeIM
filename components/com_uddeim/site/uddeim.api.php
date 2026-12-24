@@ -530,7 +530,7 @@ class uddeIMAPI {
 	
 	// Returns false when the message or the file does not exist
 	function appendAttachment($messageID, $filename, $originalname, $id) {
-		$file = $this->absolute_path."/images/uddeimfiles/".basename($filename);
+		$file = \Uddeim\Component\Uddeim\Administrator\Helper\Attachments::path((string)$filename);
 		if (!uddeIMexistsMessage($messageID) || !is_file($file))
 			return false;
 		$uploadfile_temppathname[] = $file;

@@ -586,64 +586,14 @@ function uddeIMdoPrune($config) {
 
 // Attachments that no longer belong to a message
 function uddeIMgetUnusedFiles($config) {
-	$database = uddeIMgetDatabase();
-
-	$rightnow=uddetime($config->timezone);
-
-	// mid=-1: file waits for the confirmation of a system message, keep it for one day
-	$sql = "SELECT count(b.id) AS count,a.id,a.filename,a.tempname,a.fileid FROM `#__uddeim_attachments` AS a LEFT JOIN `#__uddeim` AS b ON a.mid=b.id WHERE a.mid<>-1 OR a.datum<".($rightnow-86400)." GROUP BY a.fileid HAVING count=0";
-	$database->setQuery( $sql );
-	$value = $database->loadObjectList();
-	return $value ? $value : Array();
+	return \Uddeim\Component\Uddeim\Administrator\Helper\Attachments::unused((int)uddetime($config->timezone));
 }
 
 function uddeIMdoFilePrune($config) {
-	$database = uddeIMgetDatabase();
-	$uploaddir = uddeIMgetPath('absolute_path')."/images/uddeimfiles";
-
-	$value = uddeIMgetUnusedFiles($config);
-
-	foreach ($value as $key => $row) {
-		if (file_exists($uploaddir."/".$row->tempname))
-			unlink($uploaddir."/".$row->tempname);
-		$sql="DELETE FROM `#__uddeim_attachments` WHERE fileid=".$database->Quote($row->fileid);
-		$database->setQuery($sql);
-		try {
-			$database->execute();
-		} catch(Exception $e) {
-			throw new Exception("SQL error when attempting to delete an attachment. " . get_class($e));
-		}
-	}
+	\Uddeim\Component\Uddeim\Administrator\Helper\Attachments::pruneUnused((int)uddetime($config->timezone));
 }
 
 // Without $ids all waiting files are removed.
 function uddeIMpreSaveAttachmentsRemove($config, $ids = null) {
-	$database = uddeIMgetDatabase();
-	$uploaddir = uddeIMgetPath('absolute_path')."/images/uddeimfiles";
-	
-	$where = "mid=-1";
-	if ($ids !== null) {
-		if (!$ids)
-			return;
-		$where .= " AND fileid IN (".implode(',', array_map(array($database, 'quote'), $ids)).")";
-	}
-	$sql = "SELECT * FROM `#__uddeim_attachments` WHERE ".$where;
-	$database->setQuery( $sql );
-	$value = $database->loadObjectList();
-	if (!$value)
-		$value = Array();
-
-	if (count($value)>0) {		// we have temporary file markers, so remove the files and all entries
-		foreach ($value as $key => $row) {
-			if (file_exists($uploaddir."/".$row->tempname))
-				unlink($uploaddir."/".$row->tempname);
-		}
-		$sql = "DELETE FROM `#__uddeim_attachments` WHERE ".$where;
-		$database->setQuery($sql);
-		try {
-			$database->execute();
-		} catch(Exception $e) {
-			throw new Exception("SQL error when attempting to delete temporary attachment markers. " . get_class($e));
-		}
-	}
+	\Uddeim\Component\Uddeim\Administrator\Helper\Attachments::removePending($ids === null ? null : (array)$ids);
 }

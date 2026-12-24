@@ -805,11 +805,7 @@ function uddeIMgetTrashcanCount($myself, $timeframe) {
 }
 
 function uddeIMgetAttachmentCount($messageid) {
-	$database = uddeIMgetDatabase();
-	$sql="SELECT COUNT(id) FROM `#__uddeim_attachments` WHERE mid=".(int)$messageid;
-	$database->setQuery($sql);
-	$value = (int)$database->loadResult();
-	return $value;
+	return \Uddeim\Component\Uddeim\Administrator\Helper\Attachments::count((int)$messageid);
 }
 
 function uddeIMgetFlagged($messageid) {
