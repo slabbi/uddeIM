@@ -58,7 +58,7 @@ class MaintenanceController extends BaseController
     {
         $config = $this->allowed();
         uddeIMdoPrune($config);
-        $this->setMessage(_UDDEADM_PRUNE_DONE);
+        $this->setMessage(Text::_('COM_UDDEIM_ADM_PRUNE_DONE'));
     }
 
     /** Delete expired file attachments (was task=filemaintenanceprune). */
@@ -66,7 +66,7 @@ class MaintenanceController extends BaseController
     {
         $config = $this->allowed();
         uddeIMdoFilePrune($config);
-        $this->setMessage(_UDDEADM_FILEPRUNE_DONE);
+        $this->setMessage(Text::_('COM_UDDEIM_ADM_FILEPRUNE_DONE'));
     }
 
     /** Move the attachment files to another folder, or back to the standard folder (empty field). */

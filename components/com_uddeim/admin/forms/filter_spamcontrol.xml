@@ -13,19 +13,19 @@
 			name="username"
 			type="constantlist"
 			letters="true"
-			label="_UDDEADM_USERSET_SELUSERNAME"
+			label="COM_UDDEIM_ADM_USERSET_SELUSERNAME"
 			onchange="this.form.submit();"
 			>
-			<option value="">_UDDEADM_USERSET_SELUSERNAME</option>
+			<option value="">COM_UDDEIM_ADM_USERSET_SELUSERNAME</option>
 		</field>
 		<field
 			name="name"
 			type="constantlist"
 			letters="true"
-			label="_UDDEADM_USERSET_SELNAME"
+			label="COM_UDDEIM_ADM_USERSET_SELNAME"
 			onchange="this.form.submit();"
 			>
-			<option value="">_UDDEADM_USERSET_SELNAME</option>
+			<option value="">COM_UDDEIM_ADM_USERSET_SELNAME</option>
 		</field>
 	</fields>
 	<fields name="list">

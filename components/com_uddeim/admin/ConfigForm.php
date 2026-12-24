@@ -1,6 +1,8 @@
 <?php
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
+
 /** Settings form presentation; DatabaseConfigWriter stays authoritative for validation and storage. */
 final class UddeimConfigForm
 {
@@ -29,11 +31,11 @@ final class UddeimConfigForm
             // string as missing and would render the factory default instead.
             $attributes = [];
             if (isset($units[$key]) && $units[$key] !== '') {
-                $attributes['label'] = \Joomla\CMS\Language\Text::_((string) $form->getFieldAttribute($name, 'label')) . ' (' . $units[$key] . ')';
+                $attributes['label'] = Text::_((string) $form->getFieldAttribute($name, 'label')) . ' (' . $units[$key] . ')';
                 $attributes['translateLabel'] = 'false';
             }
             if (isset($extra[$key])) {
-                $attributes['description'] = \Joomla\CMS\Language\Text::_((string) $form->getFieldAttribute($name, 'description')) . $extra[$key];
+                $attributes['description'] = Text::_((string) $form->getFieldAttribute($name, 'description')) . $extra[$key];
                 $attributes['translateDescription'] = 'false';
             }
             if (in_array($key, ['showcblink', 'showcbpic', 'showmenulink'], true)) {
@@ -113,8 +115,8 @@ final class UddeimConfigForm
      */
     private static function populateIntegrationList(\Joomla\CMS\Form\Form $form, string $key, int|string $value): void
     {
-        $names = [13 => _UDDEADM_CB2, 16 => _UDDEADM_KUNENA6, 8 => _UDDEADM_JOOCM, 7 => _UDDEADM_AUP,
-            6 => _UDDEADM_JOMSOCIAL, 4 => _UDDEADM_CBE, 3 => _UDDEADM_AGORA, 0 => _UDDEADM_DISABLED];
+        $names = [13 => Text::_('COM_UDDEIM_ADM_CB2'), 16 => Text::_('COM_UDDEIM_ADM_KUNENA6'), 8 => Text::_('COM_UDDEIM_ADM_JOOCM'), 7 => Text::_('COM_UDDEIM_ADM_AUP'),
+            6 => Text::_('COM_UDDEIM_ADM_JOMSOCIAL'), 4 => Text::_('COM_UDDEIM_ADM_CBE'), 3 => Text::_('COM_UDDEIM_ADM_AGORA'), 0 => Text::_('COM_UDDEIM_ADM_DISABLED')];
         $choices = ConfigContextPolicy::choices()[$key] ?? null;
         if (!is_array($choices) || !in_array(0, $choices, true) || array_diff($choices, array_keys($names))) {
             throw new \DomainException('Unexpected integration choices');
@@ -131,7 +133,7 @@ final class UddeimConfigForm
             if (in_array($id, $choices, true)) $append((string)$id, $label);
         }
         if (!in_array((string)$value, array_map('strval', $choices), true)) {
-            $append((string)$value, \Joomla\CMS\Language\Text::_('COM_UDDEIM_CONFIG_STORED_UNAVAILABLE'));
+            $append((string)$value, Text::_('COM_UDDEIM_CONFIG_STORED_UNAVAILABLE'));
         }
     }
     private static function populateProviderList(\Joomla\CMS\Form\Form $form, string $key, int|string $value): void
@@ -140,9 +142,9 @@ final class UddeimConfigForm
         if ($key === 'enablerss' ? !in_array($values, [[0], [0, 1, 2]], true) : (!in_array($key, ConfigContextPolicy::NATIVE_PROVIDER_BINARY_FIELDS, true) || !in_array($values, [[0], [0, 1]], true))) {
             throw new \DomainException('Unexpected provider choices');
         }
-        $labels = [0 => _UDDEADM_NO, 1 => _UDDEADM_YES];
+        $labels = [0 => Text::_('COM_UDDEIM_ADM_NO'), 1 => Text::_('COM_UDDEIM_ADM_YES')];
         if ($key === 'enablerss') {
-            $labels[2] = _UDDEADM_ADMINSONLY;
+            $labels[2] = Text::_('COM_UDDEIM_ADM_ADMINSONLY');
             $values = array_reverse($values);
         }
         $xml = $form->getFieldXml('config_' . $key);
@@ -154,7 +156,7 @@ final class UddeimConfigForm
         };
         foreach ($values as $allowed) $append((string)$allowed, $labels[$allowed]);
         if (!in_array((string)$value, array_map('strval', $values), true)) {
-            $append((string)$value, \Joomla\CMS\Language\Text::_($values === [0] ? 'COM_UDDEIM_CONFIG_STORED_UNAVAILABLE' : 'COM_UDDEIM_CONFIG_STORED_CHOICE'));
+            $append((string)$value, Text::_($values === [0] ? 'COM_UDDEIM_CONFIG_STORED_UNAVAILABLE' : 'COM_UDDEIM_CONFIG_STORED_CHOICE'));
         }
     }
     private static function populateList(\Joomla\CMS\Form\Form $form, string $key, int|string $value, array $labels): void
@@ -174,6 +176,6 @@ final class UddeimConfigForm
             dom_import_simplexml($option)->appendChild(dom_import_simplexml($option)->ownerDocument->createTextNode($label));
         };
         foreach ($values as $allowed) $append($allowed, $labels[$allowed]);
-        if (!in_array((string)$value, $values, true)) $append((string)$value, \Joomla\CMS\Language\Text::_('COM_UDDEIM_CONFIG_STORED_CHOICE'));
+        if (!in_array((string)$value, $values, true)) $append((string)$value, Text::_('COM_UDDEIM_CONFIG_STORED_CHOICE'));
     }
 }

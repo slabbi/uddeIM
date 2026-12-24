@@ -18,6 +18,10 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\LanguageHelper;
+use Joomla\CMS\Language\Text;
+
 // The installer may already have loaded the packaged defaults during preflight.
 if (!class_exists('UddeimConfigDefaults', false)) {
 	require_once __DIR__ . '/ConfigDefaults.php';
@@ -323,27 +327,70 @@ function uddeLdate($ofwhat, $config, $timezone=0) {
 	return $wert;
 }
 
-function uddeIMloadLanguage($pathtoadmin, $config) {
-	global $udde_smon, $udde_lmon, $udde_sweekday, $udde_lweekday;
-	$mosConfig_lang = uddeIMgetLang();
-	// Get right language file or use english
-	$usedlanguage="";
-	if (file_exists($pathtoadmin.'/language.utf8/'.$mosConfig_lang.'.php')) {
-		include_once($pathtoadmin.'/language.utf8/'.$mosConfig_lang.'.php');
-		$usedlanguage='/language.utf8/'.$mosConfig_lang.'.php';
-	} elseif (file_exists($pathtoadmin.'/language.utf8/english.php')) {
-		include_once($pathtoadmin.'/language.utf8/english.php');
-		$usedlanguage='/language.utf8/english.php';
-	} elseif (file_exists($pathtoadmin.'/language/english.php')) {
-		include_once($pathtoadmin.'/language/english.php');
-		$usedlanguage='/language/english.php';
+/**
+ * Load the texts of uddeIM and define them as constants.
+ *
+ * The texts are in Joomla's language files: COM_UDDEIM_INBOX there is the constant _UDDEIM_INBOX here,
+ * and COM_UDDEIM_ADM_YES is _UDDEADM_YES. English is loaded first, so a text without a translation is
+ * shown in English. Language overrides of Joomla work as well.
+ */
+function uddeIMloadLanguage($pathtoadmin, $config = null) {
+	static $loaded = false;
+	if ($loaded)
+		return;
+	$loaded = true;
+
+	$app = Factory::getApplication();
+	$language = $app->getLanguage();
+	$tag = $language->getTag();
+	$related = ['de' => 'de-DE', 'fr' => 'fr-FR', 'nl' => 'nl-NL'][substr($tag, 0, 2)] ?? 'en-GB';		// de-AT uses de-DE
+
+	// component folder => folder of Joomla, which can hold a translation that is not part of uddeIM
+	$folders = [JPATH_SITE.'/components/com_uddeim' => JPATH_SITE];
+	if (!$app->isClient('site'))
+		$folders[JPATH_ADMINISTRATOR.'/components/com_uddeim'] = JPATH_ADMINISTRATOR;
+
+	$translated = $related != 'en-GB' || $tag == 'en-GB';
+	foreach ($folders as $component => $joomla) {
+		foreach (array_unique(['en-GB', $related, $tag]) as $load) {
+			$found = $language->load('com_uddeim', $component, $load, true, false);
+			$found = $language->load('com_uddeim', $joomla, $load, true, false) || $found;
+			if ($load != 'en-GB' && $found)
+				$translated = true;
+		}
 	}
-	// register vars from language file
-	$GLOBALS['udde_smon'] = $udde_smon;
-	$GLOBALS['udde_lmon'] = $udde_lmon;
-	$GLOBALS['udde_sweekday'] = $udde_sweekday;
-	$GLOBALS['udde_lweekday'] = $udde_lweekday;
-	return $usedlanguage;
+
+	// A translation for an older version of uddeIM is a PHP file with constants. Texts it does not have are added below.
+	if (!$translated) {
+		$file = $pathtoadmin.'/language/'.uddeIMgetLang().'.php';
+		if (basename($file) != 'english.php' && is_file($file) && preg_match('//u', file_get_contents($file)))
+			include_once($file);
+	}
+
+	foreach ($folders as $component => $joomla) {
+		$site = $joomla == JPATH_SITE;
+		$texts = LanguageHelper::parseIniFile($component.'/language/en-GB/'.($site ? '' : 'en-GB.').'com_uddeim.ini');
+		foreach (array_keys($texts) as $key) {
+			if (!$site && !str_starts_with($key, 'COM_UDDEIM_ADM_'))
+				continue;
+			$constant = str_replace(
+				['COM_UDDEIM_ADM_', 'COM_UDDEIM_MODULE_', 'COM_UDDEIM_PLUGIN_', 'COM_UDDEIM_'],
+				['_UDDEADM_', '_UDDEMODULE_', '_UDDEPLUGIN_', '_UDDEIM_'], $key);
+			if (!defined($constant))
+				define($constant, Text::_($key));
+		}
+	}
+
+	// Names of the months and days, from Joomla
+	$months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+	foreach ($months as $i => $month) {
+		$GLOBALS['udde_lmon'][$i + 1] = Text::_($month);
+		$GLOBALS['udde_smon'][$i + 1] = Text::_($month.'_SHORT');
+	}
+	foreach (['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'] as $i => $day) {
+		$GLOBALS['udde_lweekday'][$i] = Text::_($day);
+		$GLOBALS['udde_sweekday'][$i] = Text::_(substr($day, 0, 3));
+	}
 }
 
 function uddeIMcheckConfig($pathtouser, $pathtoadmin, &$config) {

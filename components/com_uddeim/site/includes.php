@@ -2866,8 +2866,8 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 	}
 	// Email notifications must be on AND emailwithmessage for admins AND its an admin
 	if($config->allowemailnotify && $config->emailwithmessage==2 && (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config))) {
-		echo "<span title='"._UDDEAIM_ADDEMAIL_TITLE."'>";
-		echo "<input type='checkbox' value='1' name='forceembedded' />"._UDDEAIM_ADDEMAIL_SELECT;
+		echo "<span title='"._UDDEIM_ADDEMAIL_TITLE."'>";
+		echo "<input type='checkbox' value='1' name='forceembedded' />"._UDDEIM_ADDEMAIL_SELECT;
 		echo "</span>";
 	}
 	if($config->allowemailnotify && $dwf_sysgm) {

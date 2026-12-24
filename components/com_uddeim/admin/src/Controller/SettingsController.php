@@ -47,7 +47,7 @@ class SettingsController extends BaseController
             $archiveDisabled = (new \DatabaseConfigWriter(uddeIMgetDatabase(), $reader))->save($post, (string)$this->app->get('secret'));
             if ($archiveDisabled) $this->app->getSession()->set('com_uddeim.archive_decision', true);
             elseif (($post['config_allowarchive'] ?? null) === '1') $this->app->getSession()->set('com_uddeim.archive_decision', false);
-            $this->app->enqueueMessage(_UDDEADM_SETTINGSSAVED, 'message');
+            $this->app->enqueueMessage(Text::_('COM_UDDEIM_ADM_SETTINGSSAVED'), 'message');
         } catch (\StaleConfigFormException $e) {
             $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_STALE'), 'warning');
         } catch (\UnknownConfigFormFieldException $e) {

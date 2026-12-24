@@ -6,6 +6,7 @@ namespace Uddeim\Component\Uddeim\Administrator\View;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
@@ -36,7 +37,7 @@ abstract class LegacyHtmlView extends BaseHtmlView
     /** Title and a Back button. */
     protected function addToolbar(): void
     {
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
+        ToolbarHelper::title(Text::_('COM_UDDEIM_ADM_UDDEIM') . ': ' . $this->pageTitle(), $this->pageIcon());
         ToolbarHelper::link(ReturnUrl::back(), 'JTOOLBAR_BACK', 'arrow-left');
     }
 

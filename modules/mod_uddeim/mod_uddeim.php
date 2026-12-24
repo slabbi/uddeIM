@@ -25,7 +25,6 @@ $udd_pathtoadmin = uddeIMgetPath('admin');
 $udd_pathtouser  = uddeIMgetPath('user');
 $udd_pathtosite  = uddeIMgetPath('live_site');
 $udd_database    = uddeIMgetDatabase();
-$udd_mosConfig_lang = uddeIMgetLang();
 
 require_once(__DIR__.'/functions.php');		// once, the module can be on a page more than once
 require_once($udd_pathtoadmin."/admin.shared.php");		// before includes.php is included!
@@ -35,22 +34,7 @@ require_once($udd_pathtouser.'/crypt.class.php');
 require_once($udd_pathtoadmin.'/config.class.php');
 $udd_config = new uddeimconfigclass();
 
-if(!defined('_UDDEIM_INBOX')) {
-	$udd_postfix = "";
-	if ($udd_config->languagecharset)
-		$udd_postfix = ".utf8";
-	if (file_exists($udd_pathtoadmin.'/language'.$udd_postfix.'/'.$udd_mosConfig_lang.'.php')) {
-		include_once($udd_pathtoadmin.'/language'.$udd_postfix.'/'.$udd_mosConfig_lang.'.php');
-	} elseif (file_exists($udd_pathtoadmin.'/language'.$udd_postfix.'/english.php')) {
-		include_once($udd_pathtoadmin.'/language'.$udd_postfix.'/english.php');
-	} elseif (file_exists($udd_pathtoadmin.'/language/english.php')) {
-		include_once($udd_pathtoadmin.'/language/english.php');
-	}
-	$GLOBALS['udde_smon'] = $udde_smon;
-	$GLOBALS['udde_lmon'] = $udde_lmon;
-	$GLOBALS['udde_sweekday'] = $udde_sweekday;
-	$GLOBALS['udde_lweekday'] = $udde_lweekday;
-}
+uddeIMloadLanguage($udd_pathtoadmin, $udd_config);
 
 $udd_par_hidenotifier = (int)$params->get( 'uddhidenotifier', '0' );
 $udd_par_showmsg      = (int)$params->get( 'uddshowmsg', '1' );

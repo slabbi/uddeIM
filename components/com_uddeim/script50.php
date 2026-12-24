@@ -25,6 +25,8 @@ use Joomla\CMS\Version;
 
 class com_uddeimInstallerScript extends \stdClass
 {
+    private const OLD_LANGUAGE_FILES = ['english.php', 'dutch.php', 'french.php', 'german.php', 'germanf.php', 'new_defines_v5+.php', 'other-translations-readme.txt'];
+
     public $release;
     public $minimum_joomla_release;
     private string $configMode = '';
@@ -124,6 +126,12 @@ class com_uddeimInstallerScript extends \stdClass
     }
 
     function preflight($type, $parent) {
+        if (!$this->checkInstallation($type, $parent)) return false;
+        if ($type === 'update') $this->keepAddedTranslations();
+        return true;
+    }
+
+    private function checkInstallation($type, $parent) {
         // Uninstall must not depend on a working configuration reader.
         if ($type === 'uninstall') return true;
         $ver = new Version();
@@ -228,6 +236,7 @@ class com_uddeimInstallerScript extends \stdClass
 
     function postflight($type, $parent) {
         if ($type === 'uninstall') return true;
+        $this->removeOldLanguageFiles();
         try {
             $this->storage()->validatePublished();
             // Joomla reads the address of the Help button in the options from this parameter.
@@ -252,6 +261,23 @@ class com_uddeimInstallerScript extends \stdClass
             }
             return true;
         } catch (\Throwable $e) { return $this->refuse(); }
+    }
+
+    // Until 5.6.3 the texts were in PHP files in language.utf8. Joomla removes that folder during the update,
+    // so first move translations that a site added itself. uddeIMloadLanguage() still reads them.
+    private function keepAddedTranslations(): void {
+        $folder = JPATH_ADMINISTRATOR.'/components/com_uddeim/';
+        foreach (glob($folder.'language.utf8/*.php') ?: [] as $file) {
+            if (!in_array(basename($file), self::OLD_LANGUAGE_FILES, true) && is_dir($folder.'language')) copy($file, $folder.'language/'.basename($file));
+        }
+    }
+
+    private function removeOldLanguageFiles(): void {
+        // english.php stays: it loads the texts for modules and plugins of older versions.
+        foreach (array_diff(self::OLD_LANGUAGE_FILES, ['english.php']) as $name) {
+            $file = JPATH_ADMINISTRATOR.'/components/com_uddeim/language/'.$name;
+            if (is_file($file)) unlink($file);
+        }
     }
 
     // Messages stored before the settings were replaced stay readable. The key can also be entered in the settings.
@@ -581,17 +607,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 		}
 	}
 
-	// is the correct lang file installed?
-	if (file_exists($pathtoadmin.'/language.utf8/'.$mosConfig_lang.'.php')) {
-		include_once($pathtoadmin.'/language.utf8/'.$mosConfig_lang.'.php');
-		$langinfo="";
-	} elseif (file_exists($pathtoadmin.'/language.utf8/english.php')) {
-		include_once($pathtoadmin.'/language.utf8/english.php');
-		$langinfo="<p>There is no <b>".ucfirst($mosConfig_lang)." (UTF-8)</b> language file installed. uddeIM will use English (UTF-8).</p>";
-	} elseif (file_exists($pathtoadmin.'/language/english.php')) {
-		include_once($pathtoadmin.'/language/english.php');
-		$langinfo="<p>There is no <b>".ucfirst($mosConfig_lang)."</b> language file installed. uddeIM will use English.</p>";
-	}
+	uddeIMloadLanguage($pathtoadmin, $config);
 
 	// Now save these settings
 	$storage->prepare('fresh', array_diff_key(get_object_vars($config), array_flip(['version','flags','userid','usergid','cbitemid'])));
@@ -602,9 +618,9 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 		$rightnow = uddetime($config->timezone);
 		$welcome_time = $rightnow;
 		$welcome_user = "uddeIM";
-		$welcome_msg = _UDDEADM_WELCOMEMSG;
+		$welcome_msg = Text::_('COM_UDDEIM_ADM_WELCOMEMSG');
 		// its not a reply, so replyid=0
-		$sql="INSERT INTO `#__uddeim` (fromid, toid, toread, message, datum, systemflag, disablereply, systemmessage, totrashoutbox, totrashdateoutbox) VALUES (".$userid.", ".$userid.", 0, '".$welcome_msg."', ".$welcome_time.", 1, 1, '".$welcome_user."', 1, ".$welcome_time.")";
+		$sql="INSERT INTO `#__uddeim` (fromid, toid, toread, message, datum, systemflag, disablereply, systemmessage, totrashoutbox, totrashdateoutbox) VALUES (".$userid.", ".$userid.", 0, ".$database->quote($welcome_msg).", ".$welcome_time.", 1, 1, '".$welcome_user."', 1, ".$welcome_time.")";
 		$database->setQuery($sql);
 		try {
 			$database->execute();
@@ -617,7 +633,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$folder = "/images/uddeimfiles";
 	if (!uddeIMfolderExists($folder)) {
 		if (!uddeIMmkdir($folder)) {
-			echo "<b><span style='color: red;'>"._UDDEADM_FOLDERCREATE_ERROR.$folder."</span></b>";
+			echo "<b><span style='color: red;'>".Text::_('COM_UDDEIM_ADM_FOLDERCREATE_ERROR').$folder."</span></b>";
 		} else {
 			// uddeIMchmod($folder, "766");		// BUGBUG: Joomla send CHMOD instead of SITE CHMOD
 			$file = $folder."/index.html";
@@ -639,20 +655,19 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	}
 	
 	echo "<div style='width: 600px; text-align: left;'>";
-	echo "<p><b>"._UDDEADM_UDDEINSTCOMPLETE."</b></p>";
-	echo $langinfo;
-	echo "<p>"._UDDEADM_REVIEWSETTINGS."</p>";
+	echo "<p><b>".Text::_('COM_UDDEIM_ADM_UDDEINSTCOMPLETE')."</b></p>";
+	echo "<p>".Text::_('COM_UDDEIM_ADM_REVIEWSETTINGS')."</p>";
 	echo "<ul>";
-	echo "<li>"._UDDEADM_REVIEWLANG."</li>";
-	echo "<li>"._UDDEADM_REVIEWEMAILSTOP."</li>";
-	echo "<li>"._UDDEADM_REVIEWUPDATE."</li>";
+	echo "<li>".Text::_('COM_UDDEIM_ADM_REVIEWLANG')."</li>";
+	echo "<li>".Text::_('COM_UDDEIM_ADM_REVIEWEMAILSTOP')."</li>";
+	echo "<li>".Text::_('COM_UDDEIM_ADM_REVIEWUPDATE')."</li>";
 	$folder = "/uddeimfiles";
 	if (uddeIMfolderExists($folder)) {
-		echo "<li>"._UDDEADM_CHECKFILESFOLDER."</li>";
+		echo "<li>".Text::_('COM_UDDEIM_ADM_CHECKFILESFOLDER')."</li>";
 	}
 	echo "</ul>";
 
 	// redirect to settings
-	echo "<p><a href='".uddeIMredirectIndex()."?option=com_uddeim'>".ucfirst(_UDDEADM_CONTINUE)."</a></p>";
+	echo "<p><a href='".uddeIMredirectIndex()."?option=com_uddeim'>".ucfirst(Text::_('COM_UDDEIM_ADM_CONTINUE'))."</a></p>";
 	echo "</div>";
 }

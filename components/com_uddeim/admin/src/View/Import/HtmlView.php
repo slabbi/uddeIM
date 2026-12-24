@@ -5,6 +5,7 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Import;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
 /** Import messages from other PMS components. */
@@ -34,6 +35,6 @@ class HtmlView extends LegacyHtmlView
 
     protected function pageTitle(): string
     {
-        return _UDDEADM_IMPORT;
+        return Text::_('COM_UDDEIM_ADM_IMPORT');
     }
 }

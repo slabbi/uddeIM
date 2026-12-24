@@ -53,18 +53,18 @@ $users = fn (array $blocks): string => $blocks
     : $text('NOBODY');
 
 $notify = [
-    0  => _UDDEADM_USERSET_NONOTIFICATION,
-    1  => _UDDEADM_USERSET_ALWAYS,
-    2  => _UDDEADM_USERSET_WHENOFFLINE,
-    10 => _UDDEADM_USERSET_ALWAYSEXCEPT,
-    20 => _UDDEADM_USERSET_WHENOFFLINEEXCEPT,
+    0  => Text::_('COM_UDDEIM_ADM_USERSET_NONOTIFICATION'),
+    1  => Text::_('COM_UDDEIM_ADM_USERSET_ALWAYS'),
+    2  => Text::_('COM_UDDEIM_ADM_USERSET_WHENOFFLINE'),
+    10 => Text::_('COM_UDDEIM_ADM_USERSET_ALWAYSEXCEPT'),
+    20 => Text::_('COM_UDDEIM_ADM_USERSET_WHENOFFLINEEXCEPT'),
 ];
 // Without settings of their own, these are what the user gets.
 $status       = (int) ($settings ? $settings->status : $config->notifydefault);
 $popup        = $settings ? $settings->popup : $config->popupdefault;
 $public       = $settings ? $settings->public : $config->pubfrontenddefault;
 $moderated    = $settings ? $settings->moderated : $config->modnewusers && $account && uddeIMisReggedOnly(uddeIMgetGID((int) $account->id));
-$notification = $notify[$status] ?? _UDDEADM_USERSET_UNKNOWN;
+$notification = $notify[$status] ?? Text::_('COM_UDDEIM_ADM_USERSET_UNKNOWN');
 
 $forward = $yesNo(0);
 if ($settings && $settings->autoforward) {

@@ -761,7 +761,7 @@ return;
     } elseif ($emailallowed && $notify && !intval($notify) && !$tobedeleted) {
         $mosmsg=_UDDEIM_MESSAGEINFO_ERROR.", 'error'";
 	} else {
-		$mosmsg=_UDDEIM_MESSAGE_SENT.(!$emailallowed ? ' (no infomail accepted)' : '');
+		$mosmsg=_UDDEIM_MESSAGE_SENT.(!$emailallowed ? _UDDEIM_MESSAGE_NOINFOMAIL : '');
 	}
 	if ($tobedeleted) {
 		$mosmsg.=_UDDEIM_MOVEDTOTRASH;

@@ -84,14 +84,14 @@ uddeIM does not disclose the e-mail address of the sender. The reply address is 
 
 ### Can I change the text of the e-mails?
 
-Yes, but only in the language files, and an update overwrites them. Keep a copy of your changes. The files are in `/administrator/components/com_uddeim/language.utf8/`, for example `english.php`.
+Yes. Go in Joomla to **System > Language Overrides**, choose your language with **Site**, and click **New**. Fill in one of the constants below and your text, with `\n` for a new line. An update keeps your overrides. You can change the other texts of uddeIM in the same way.
 
 | Text | Used for |
 | --- | --- |
-| `_UDDEIM_EMN_SUBJECT` | Subject |
-| `_UDDEIM_EMN_BODY_NOMESSAGE` | Notification without the message |
-| `_UDDEIM_EMN_BODY_WITHMESSAGE` | Notification with the message |
-| `_UDDEIM_EMN_FORGETMENOT` | Reminder about unread messages |
+| `COM_UDDEIM_EMN_SUBJECT` | Subject |
+| `COM_UDDEIM_EMN_BODY_NOMESSAGE` | Notification without the message |
+| `COM_UDDEIM_EMN_BODY_WITHMESSAGE` | Notification with the message |
+| `COM_UDDEIM_EMN_FORGETMENOT` | Reminder about unread messages |
 
 You can use these placeholders: `%you%` (recipient), `%user%` (sender, not in the reminder), `%site%` (name of the site) and `%livesite%` (address of the site). The three body texts also accept `%msglink%` (link to the message), and the notification with the message accepts `%pmessage%` (the message).
 
@@ -342,7 +342,16 @@ Choose a template with **Display > uddeIM Template**. The styles are in `/compon
 
 ### Which languages are there?
 
-English, German (formal and informal), French and Dutch. uddeIM follows the language of Joomla and uses English if there is no translation. Files of older uddeIM versions lack newer texts, which causes an error; see `other-translations-readme.txt` in the language folder.
+English, German (formal), French and Dutch. uddeIM follows the language of Joomla and shows a text in English if there is no translation.
+
+The texts are in normal Joomla language files. To add a language, for example Spanish, translate a copy of these files and save them as:
+
+| Copy of | Save as |
+| --- | --- |
+| `/components/com_uddeim/language/en-GB/com_uddeim.ini` | `/language/es-ES/com_uddeim.ini` |
+| `/administrator/components/com_uddeim/language/en-GB/en-GB.com_uddeim.ini` | `/administrator/language/es-ES/com_uddeim.ini` |
+
+An update keeps them. A PHP language file that you added to an older version, such as `spanish.php`, is kept during the update and still works on the pages for your users. Texts that it does not have, and the administrator pages, are shown in English.
 
 ### Why does uddeIM show the wrong time?
 

@@ -18,18 +18,18 @@ HTMLHelper::_('bootstrap.dropdown', '.dropdown-toggle');
 $config = $this->config;
 $statusText = static function ($value): string {
     switch ((int) $value) {
-        case 0:  return _UDDEADM_USERSET_NONOTIFICATION;
-        case 1:  return _UDDEADM_USERSET_ALWAYS;
-        case 2:  return _UDDEADM_USERSET_WHENOFFLINE;
-        case 10: return _UDDEADM_USERSET_ALWAYSEXCEPT;
-        case 20: return _UDDEADM_USERSET_WHENOFFLINEEXCEPT;
-        default: return _UDDEADM_USERSET_UNKNOWN;
+        case 0:  return Text::_('COM_UDDEIM_ADM_USERSET_NONOTIFICATION');
+        case 1:  return Text::_('COM_UDDEIM_ADM_USERSET_ALWAYS');
+        case 2:  return Text::_('COM_UDDEIM_ADM_USERSET_WHENOFFLINE');
+        case 10: return Text::_('COM_UDDEIM_ADM_USERSET_ALWAYSEXCEPT');
+        case 20: return Text::_('COM_UDDEIM_ADM_USERSET_WHENOFFLINEEXCEPT');
+        default: return Text::_('COM_UDDEIM_ADM_USERSET_UNKNOWN');
     }
 };
 // Joomla's own yes/no icon; faded when the user has no settings yet and the site default applies.
 $tick = static function ($value, bool $default = false): string {
     return '<span class="tbody-icon' . ($default ? ' opacity-50' : '') . '"><span class="icon-' . ($value ? 'publish' : 'unpublish') . '" aria-hidden="true"></span></span>'
-        . '<span class="visually-hidden">' . ($value ? _UDDEADM_USERSET_YES : _UDDEADM_USERSET_NO) . '</span>';
+        . '<span class="visually-hidden">' . ($value ? Text::_('COM_UDDEIM_ADM_USERSET_YES') : Text::_('COM_UDDEIM_ADM_USERSET_NO')) . '</span>';
 };
 // A switch for one row: selects the row's checkbox and submits the task.
 $toggle = static function (int $i, string $task, string $content): string {
@@ -41,7 +41,7 @@ $toggle = static function (int $i, string $task, string $content): string {
 $statusMenu = static function (int $i, $current, string $name) use ($statusText): string {
     $e    = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
     $html = '<div class="dropdown"><button type="button" class="btn btn-sm btn-secondary dropdown-toggle text-wrap text-start" data-bs-toggle="dropdown" data-bs-popper-config=\'{"strategy":"fixed","modifiers":[{"name":"flip","options":{"padding":70}},{"name":"offset","options":{"offset":[0,2]}}]}\' aria-expanded="false">'
-        . '<span class="visually-hidden">' . $e(_UDDEADM_USERSET_NOTIFICATION . ', ' . $name . ': ') . '</span>' . $e($statusText($current)) . '</button><ul class="dropdown-menu">';
+        . '<span class="visually-hidden">' . $e(Text::_('COM_UDDEIM_ADM_USERSET_NOTIFICATION') . ', ' . $name . ': ') . '</span>' . $e($statusText($current)) . '</button><ul class="dropdown-menu">';
 
     foreach (UsersettingsModel::STATUS_VALUES as $value) {
         $active = (int) $value === (int) $current;
@@ -74,16 +74,16 @@ $e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, '
         <summary><?php echo $e(Text::_('COM_UDDEIM_USERSET_HELP_TITLE')); ?></summary>
         <dl class="row small mt-2 mb-0">
         <?php foreach ([
-            '_UDDEADM_USERSET_NOTIFICATION' => 'NOTIFICATION', '_UDDEADM_USERSET_POPUP' => 'POPUP',
-            '_UDDEADM_USERSET_PUBLIC' => 'PUBLIC', '_UDDEADM_USERSET_AUTOR' => 'AUTOR', '_UDDEADM_USERSET_AUTOF' => 'AUTOF',
-            '_UDDEADM_USERSET_MODERATE' => 'MODERATE', '_UDDEADM_USERSET_LOCKED' => 'LOCKED',
+            'COM_UDDEIM_ADM_USERSET_NOTIFICATION' => 'NOTIFICATION', 'COM_UDDEIM_ADM_USERSET_POPUP' => 'POPUP',
+            'COM_UDDEIM_ADM_USERSET_PUBLIC' => 'PUBLIC', 'COM_UDDEIM_ADM_USERSET_AUTOR' => 'AUTOR', 'COM_UDDEIM_ADM_USERSET_AUTOF' => 'AUTOF',
+            'COM_UDDEIM_ADM_USERSET_MODERATE' => 'MODERATE', 'COM_UDDEIM_ADM_USERSET_LOCKED' => 'LOCKED',
         ] as $column => $key) : ?>
-            <dt class="col-sm-2"><?php echo constant($column); ?></dt>
+            <dt class="col-sm-2"><?php echo Text::_($column); ?></dt>
             <dd class="col-sm-10"><?php echo $e(Text::_('COM_UDDEIM_USERSET_HELP_' . $key)); ?></dd>
         <?php endforeach; ?>
         </dl>
-        <p class="small mb-1"><?php echo $e(Text::sprintf('COM_UDDEIM_USERSET_HELP_DATES', _UDDEADM_USERSET_LASTACCESS, _UDDEADM_USERSET_LASTSENT)); ?></p>
-        <p class="small mb-0"><?php echo $e(Text::sprintf('COM_UDDEIM_USERSET_HELP_DEFAULTS', _UDDEIM_TOOLBAR_CREATESETTINGS)); ?></p>
+        <p class="small mb-1"><?php echo $e(Text::sprintf('COM_UDDEIM_USERSET_HELP_DATES', Text::_('COM_UDDEIM_ADM_USERSET_LASTACCESS'), Text::_('COM_UDDEIM_ADM_USERSET_LASTSENT'))); ?></p>
+        <p class="small mb-0"><?php echo $e(Text::sprintf('COM_UDDEIM_USERSET_HELP_DEFAULTS', Text::_('COM_UDDEIM_TOOLBAR_CREATESETTINGS'))); ?></p>
     </details>
 
     <div class="table-responsive position-relative">
@@ -93,16 +93,16 @@ $e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, '
             <tr>
                 <td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
                 <th scope="col" class="d-none d-md-table-cell">UID</th>
-                <th scope="col"><?php echo _UDDEADM_USERSET_NAME; ?></th>
-                <th scope="col"><?php echo _UDDEADM_USERSET_NOTIFICATION; ?></th>
-                <th scope="col" class="text-center"><?php echo _UDDEADM_USERSET_POPUP; ?></th>
-                <th scope="col" class="text-center"><?php echo _UDDEADM_USERSET_PUBLIC; ?></th>
-                <th scope="col" class="text-center"><?php echo _UDDEADM_USERSET_AUTOR; ?></th>
-                <th scope="col" class="text-center"><?php echo _UDDEADM_USERSET_AUTOF; ?></th>
-                <th scope="col" class="text-center"><?php echo _UDDEADM_USERSET_MODERATE; ?></th>
-                <th scope="col" class="text-center"><?php echo _UDDEADM_USERSET_LOCKED; ?></th>
-                <th scope="col" class="d-none d-lg-table-cell"><?php echo _UDDEADM_USERSET_LASTACCESS; ?></th>
-                <th scope="col" class="d-none d-lg-table-cell"><?php echo _UDDEADM_USERSET_LASTSENT; ?></th>
+                <th scope="col"><?php echo Text::_('COM_UDDEIM_ADM_USERSET_NAME'); ?></th>
+                <th scope="col"><?php echo Text::_('COM_UDDEIM_ADM_USERSET_NOTIFICATION'); ?></th>
+                <th scope="col" class="text-center"><?php echo Text::_('COM_UDDEIM_ADM_USERSET_POPUP'); ?></th>
+                <th scope="col" class="text-center"><?php echo Text::_('COM_UDDEIM_ADM_USERSET_PUBLIC'); ?></th>
+                <th scope="col" class="text-center"><?php echo Text::_('COM_UDDEIM_ADM_USERSET_AUTOR'); ?></th>
+                <th scope="col" class="text-center"><?php echo Text::_('COM_UDDEIM_ADM_USERSET_AUTOF'); ?></th>
+                <th scope="col" class="text-center"><?php echo Text::_('COM_UDDEIM_ADM_USERSET_MODERATE'); ?></th>
+                <th scope="col" class="text-center"><?php echo Text::_('COM_UDDEIM_ADM_USERSET_LOCKED'); ?></th>
+                <th scope="col" class="d-none d-lg-table-cell"><?php echo Text::_('COM_UDDEIM_ADM_USERSET_LASTACCESS'); ?></th>
+                <th scope="col" class="d-none d-lg-table-cell"><?php echo Text::_('COM_UDDEIM_ADM_USERSET_LASTSENT'); ?></th>
             </tr>
         </thead>
         <tbody>

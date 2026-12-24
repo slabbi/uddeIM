@@ -51,7 +51,7 @@ if ($repairs) {
 }
 ?>
 <div class="alert <?php echo $todo ? 'alert-warning' : 'alert-success'; ?>">
-    <?php echo $this->escape($plain($todo ? _UDDEADM_MAINTENANCE_JOBTODO : _UDDEADM_MAINTENANCE_NOTHINGTODO)); ?>
+    <?php echo $this->escape($plain($todo ? Text::_('COM_UDDEIM_ADM_MAINTENANCE_JOBTODO') : Text::_('COM_UDDEIM_ADM_MAINTENANCE_NOTHINGTODO'))); ?>
 </div>
 
 <section class="card mb-3">

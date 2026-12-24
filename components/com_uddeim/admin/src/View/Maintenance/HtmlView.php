@@ -135,7 +135,7 @@ class HtmlView extends LegacyHtmlView
             return;
         }
 
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
+        ToolbarHelper::title(Text::_('COM_UDDEIM_ADM_UDDEIM') . ': ' . $this->pageTitle(), $this->pageIcon());
         ToolbarHelper::link(ReturnUrl::keep('index.php?option=com_uddeim&view=maintenance'), 'JTOOLBAR_BACK', 'arrow-left');
     }
 }

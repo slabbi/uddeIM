@@ -195,8 +195,14 @@ What changes with this version
   answered before and gets a second answer when you approve it. To avoid
   that, handle waiting messages before the upgrade.
 - If several users have the same real name, uddeIM asks for the name with
-  the username, for example: Jane Doe (jane2). Language files that are
-  not part of this package need the new text _UDDEIM_AMBIGUOUSNAME.
+  the username, for example: Jane Doe (jane2).
+- The PHP language files (english.php and others) and the folder
+  language.utf8 were replaced by Joomla language files. Changes that you
+  made in english.php, dutch.php, french.php or germanf.php are not kept,
+  as in earlier updates. Make them again with System > Language
+  Overrides in Joomla, see FAQ.md. A PHP file for another language that
+  you added yourself is moved to the folder language and still works
+  on the pages for your users. The administrator pages are in English.
 - The importers for old message components were removed. If you still
   need one, import with uddeIM 5.6.3 before you upgrade.
 - Do not go back to an older version by installing it over this one: it

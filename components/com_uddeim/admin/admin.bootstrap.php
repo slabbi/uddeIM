@@ -46,7 +46,4 @@ $config = new uddeimconfigclass();
 $storedContext = clone $config;
 uddeIMcheckConfig($pathtouser, $pathtoadmin, $config);
 require_once $pathtoadmin.'/ConfigContextPolicy.php';
-$usedlanguage = uddeIMloadLanguage($pathtoadmin, $config);
-$language = Factory::getApplication()->getLanguage();
-$language->load('com_uddeim', JPATH_ADMINISTRATOR, 'en-GB', false, true);
-$language->load('com_uddeim', JPATH_ADMINISTRATOR, $language->getTag(), true, false);
+uddeIMloadLanguage($pathtoadmin, $config);

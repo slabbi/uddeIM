@@ -5,6 +5,7 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Statistics;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
 /** Message statistics, the reminder ("forget me not") preview and the messages per user. */
@@ -60,7 +61,7 @@ class HtmlView extends LegacyHtmlView
 
     protected function pageTitle(): string
     {
-        return rtrim(_UDDEADM_STATISTICS, ': ');
+        return rtrim(Text::_('COM_UDDEIM_ADM_STATISTICS'), ': ');
     }
 
     protected function pageIcon(): string

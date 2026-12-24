@@ -24,23 +24,12 @@ $uddpathtoadmin = uddeIMgetPath('admin');
 $uddpathtouser  = uddeIMgetPath('user');
 $uddpathtosite  = uddeIMgetPath('live_site');
 $udddatabase 	= uddeIMgetDatabase();
-$uddmosConfig_lang = uddeIMgetLang();
 
 require_once($uddpathtoadmin.'/config.class.php');
 $uddconfig = new uddeimconfigclass();
 
-if(!defined('_UDDEIM_INBOX')) {
-	$uddpostfix = "";
-	if ($uddconfig->languagecharset)
-		$uddpostfix = ".utf8";
-	if (file_exists($uddpathtoadmin.'/language'.$uddpostfix.'/'.$uddmosConfig_lang.'.php')) {
-		include_once($uddpathtoadmin.'/language'.$uddpostfix.'/'.$uddmosConfig_lang.'.php');
-	} elseif (file_exists($uddpathtoadmin.'/language'.$uddpostfix.'/english.php')) {
-		include_once($uddpathtoadmin.'/language'.$uddpostfix.'/english.php');
-	} elseif (file_exists($uddpathtoadmin.'/language/english.php')) {
-		include_once($uddpathtoadmin.'/language/english.php');
-	}
-}
+require_once($uddpathtoadmin.'/admin.shared.php');
+uddeIMloadLanguage($uddpathtoadmin, $uddconfig);
 
 $uddshowall		= $params->get( 'uddshowall', 1 );
 $uddshow7		= $params->get( 'uddshow7', 1 );

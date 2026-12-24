@@ -158,17 +158,7 @@ class getUddeIMblockingTab extends cbTabHandler {
 	}
 
 	function _getLanguageFile() {
-		if(!defined('_UDDEIM_INBOX')) {
-			$postfix = "";
-			if ($this->config->languagecharset)
-				$postfix = ".utf8";
-			if (file_exists($this->pathtoadmin.'/language'.$postfix.'/'.$this->mosConfig_lang.'.php')) {
-				include_once($this->pathtoadmin.'/language'.$postfix.'/'.$this->mosConfig_lang.'.php');
-			} elseif (file_exists($this->pathtoadmin.'/language'.$postfix.'/english.php')) {
-				include_once($this->pathtoadmin.'/language'.$postfix.'/english.php');
-			} elseif (file_exists($this->pathtoadmin.'/language/english.php')) {
-				include_once($this->pathtoadmin.'/language/english.php');
-			}
-		}
+		require_once($this->pathtoadmin.'/admin.shared.php');
+		uddeIMloadLanguage($this->pathtoadmin, $this->config);
 	}
 }

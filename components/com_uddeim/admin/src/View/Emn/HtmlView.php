@@ -48,7 +48,7 @@ class HtmlView extends LegacyHtmlView
     {
         Factory::getApplication()->getInput()->set('hidemainmenu', true);
 
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
+        ToolbarHelper::title(Text::_('COM_UDDEIM_ADM_UDDEIM') . ': ' . $this->pageTitle(), $this->pageIcon());
         ToolbarHelper::apply('emn.apply');
         ToolbarHelper::save('emn.save');
         ToolbarHelper::cancel('emn.cancel', 'JTOOLBAR_CLOSE');
