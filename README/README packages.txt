@@ -30,6 +30,9 @@ cb2_plug_pms_uddeim_profilelink_j50   "     link on the profile page
 Install the "cb2_" packages with the plugin installer of Community
 Builder, all other packages with the Joomla extension installer.
 
+For the Kunena forum no uddeIM package is needed. Kunena supplies the
+plugin "Kunena - UddeIM Integration".
+
 The descriptions below apply to the packages of all generations.
 
 
