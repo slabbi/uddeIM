@@ -176,17 +176,6 @@ JS, [], [], ['form.validate']);
     </div>
 <?php endif; ?>
 
-<?php if ($this->heldMessages !== null || $this->spamReports !== null) : ?>
-    <p>
-        <?php if ($this->heldMessages !== null) : ?>
-            <a class="btn btn-sm btn-<?php echo $this->heldMessages ? 'primary' : 'secondary'; ?> me-2 mb-2" href="<?php echo Route::_($this->pageUrl('mcp')); ?>"><?php echo rtrim(_UDDEADM_MCP_STAT, ': '); ?> <span class="badge bg-light text-dark ms-1"><?php echo $this->heldMessages; ?></span></a>
-        <?php endif; ?>
-        <?php if ($this->spamReports !== null) : ?>
-            <a class="btn btn-sm btn-<?php echo $this->spamReports ? 'primary' : 'secondary'; ?> mb-2" href="<?php echo Route::_($this->pageUrl('spamcontrol')); ?>"><?php echo rtrim(_UDDEADM_SPAMCONTROL_STAT, ': '); ?> <span class="badge bg-light text-dark ms-1"><?php echo $this->spamReports; ?></span></a>
-        <?php endif; ?>
-    </p>
-<?php endif; ?>
-
 <form action="<?php echo Route::_('index.php?option=com_uddeim&view=settings'); ?>" method="post" name="adminForm" id="adminForm" class="form-validate">
     <div class="main-card">
         <?php echo HTMLHelper::_('uitab.startTabSet', 'uddeim-settings', ['active' => 'uddeim-messages', 'recall' => true, 'breakpoint' => 768]); ?>

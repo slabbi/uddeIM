@@ -43,12 +43,6 @@ class HtmlView extends LegacyHtmlView
     /** @var bool A Joomla menu item for uddeIM exists */
     public $hasMenuItem;
 
-    /** @var int|null Messages held for moderation; null without the Message Control Center */
-    public $heldMessages;
-
-    /** @var int|null Spam reports; null without spam control */
-    public $spamReports;
-
     /** @var bool Show the choice what to do with archived messages */
     public $archiveDecision;
 
@@ -114,14 +108,6 @@ class HtmlView extends LegacyHtmlView
         }
 
         $this->hasMenuItem = (bool) uddeIMgetItemidComponent('com_uddeim', $config);
-
-        if (uddeIMcheckVersionPlugin('mcp')) {
-            $this->heldMessages = (int) $db->setQuery('SELECT COUNT(id) FROM `#__uddeim` WHERE `delayed` != 0')->loadResult();
-        }
-
-        if (uddeIMcheckVersionPlugin('spamcontrol')) {
-            $this->spamReports = (int) $db->setQuery('SELECT COUNT(a.id) FROM `#__uddeim_spam` AS a LEFT JOIN `#__uddeim` AS b ON a.mid = b.id')->loadResult();
-        }
 
         $this->archiveDecision = $storedContext->allowarchive === 0 && $app->getSession()->get('com_uddeim.archive_decision');
     }

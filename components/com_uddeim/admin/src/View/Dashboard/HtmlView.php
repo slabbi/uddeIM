@@ -18,7 +18,7 @@ class HtmlView extends BaseHtmlView
     /** @var string uddeIM administrator logo URL */
     public $logoUrl = '';
 
-    /** @var array<int, array{title: string, buttons: array<int, array{link: string, image: string, name: string}>}> */
+    /** @var array<int, array{title: string, buttons: array<int, array{link: string, image: string, name: string, waiting: string}>}> */
     public $groups = [];
 
     public function display($tpl = null)
@@ -41,10 +41,11 @@ class HtmlView extends BaseHtmlView
     private function prepareGroups(): void
     {
         // Like Joomla's own quick icons, all icons use the administrator template colour.
-        $button = static fn (string $key, string $link, string $icon): array => [
-            'link'  => $link,
-            'image' => 'icon-' . $icon,
-            'name'  => 'COM_UDDEIM_DASHBOARD_' . strtoupper($key),
+        $button = static fn (string $key, string $link, string $icon, string $waiting = ''): array => [
+            'link'    => $link,
+            'image'   => 'icon-' . $icon,
+            'name'    => 'COM_UDDEIM_DASHBOARD_' . strtoupper($key),
+            'waiting' => $waiting,
         ];
         $view = static fn (string $name): string => 'index.php?option=com_uddeim&view=' . $name;
 
@@ -56,11 +57,11 @@ class HtmlView extends BaseHtmlView
 
         // The MCP and spam control pages only exist when their feature files are installed.
         if (is_file(JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.mcp.php')) {
-            $tools[] = $button('mcp', $view('mcp'), 'envelope');
+            $tools[] = $button('mcp', $view('mcp'), 'envelope', $this->waiting('COM_UDDEIM_DASHBOARD_HELD', '#__uddeim', 'delayed'));
         }
 
         if (is_file(JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.spamcontrol.php')) {
-            $tools[] = $button('spamcontrol', $view('spamcontrol'), 'flag');
+            $tools[] = $button('spamcontrol', $view('spamcontrol'), 'flag', $this->waiting('COM_UDDEIM_DASHBOARD_REPORTED', '#__uddeim_spam'));
         }
 
         // Only when a supported component was found and nothing was imported yet.
@@ -81,6 +82,27 @@ class HtmlView extends BaseHtmlView
             ['title' => 'COM_UDDEIM_DASHBOARD_GROUP_TOOLS', 'buttons' => $tools],
             ['title' => 'COM_UDDEIM_DASHBOARD_GROUP_OVERVIEW', 'buttons' => $overview],
         ];
+    }
+
+    /**
+     * Text with the number of rows that wait for the administrator, or '' when there are none.
+     *
+     * @param string $text  Language key with %d
+     * @param string $table Table to count
+     * @param string $flag  Only rows where this column is not 0
+     */
+    private function waiting(string $text, string $table, string $flag = ''): string
+    {
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)->select('COUNT(*)')->from($db->quoteName($table));
+
+        if ($flag !== '') {
+            $query->where($db->quoteName($flag) . ' <> 0');
+        }
+
+        $count = (int) $db->setQuery($query)->loadResult();
+
+        return $count ? Text::sprintf($text, $count) : '';
     }
 
     private function pageTitle(): string
