@@ -468,7 +468,7 @@ class MaintenanceModel extends BaseDatabaseModel
         $lists = $this->chosenRows($this->getOutdatedLists(), $only);
 
         foreach ($lists as $list) {
-            if (!(int) $list->global && !$this->existingUsers([(int) $list->userid])) {
+            if (!(int) $list->global && (int) $list->userid > 0 && !$this->existingUsers([(int) $list->userid])) {
                 $id = (int) $list->id;
                 $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__uddeim_userlists'))->where($db->quoteName('id') . ' = :id')->bind(':id', $id, ParameterType::INTEGER))->execute();
 
@@ -484,16 +484,18 @@ class MaintenanceModel extends BaseDatabaseModel
         return \count($lists);
     }
 
-    /** Switch off forwarding to a deleted user. */
+    /** Switch off forwarding to a deleted user. A user with double settings keeps a row that forwards to an existing user. */
     private function repairForwards(?array $only): int
     {
         $db = $this->getDatabase();
         $ids = array_map(static fn (object $row): int => (int) $row->userid, $this->chosenRows($this->getBrokenForwards(), $only));
+        $users = $db->getQuery(true)->select($db->quoteName('id'))->from($db->quoteName('#__users'));
 
         foreach (array_chunk($ids, 1000) as $some) {
             $db->setQuery($db->getQuery(true)
                 ->update($db->quoteName('#__uddeim_emn'))
                 ->set([$db->quoteName('autoforward') . ' = 0', $db->quoteName('autoforwardid') . ' = 0'])
+                ->where([$db->quoteName('autoforward') . ' = 1', $db->quoteName('autoforwardid') . ' > 0', $db->quoteName('autoforwardid') . ' NOT IN (' . $users . ')'])
                 ->whereIn($db->quoteName('userid'), $some))->execute();
         }
 
