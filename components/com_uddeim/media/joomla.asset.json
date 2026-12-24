@@ -55,6 +55,24 @@
         "defer": true
       },
       "version": "auto"
+    },
+    {
+      "name": "com_uddeim.attachments",
+      "type": "script",
+      "uri": "com_uddeim/attachments.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "com_uddeim.attachments",
+      "type": "style",
+      "uri": "com_uddeim/attachments.css",
+      "version": "auto"
     }
   ]
 }

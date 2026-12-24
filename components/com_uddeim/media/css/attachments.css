@@ -1,0 +1,6 @@
+/* uddeIM - GNU/GPLv3, see LICENSES folder. Attachments below a message and the upload field. */
+.uddeim-attachmentlist { list-style: none; margin: 0; padding: 0; }
+.uddeim-attachmentitem { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; padding: 2px 0; }
+.uddeim-attachmentitem img { vertical-align: middle; }
+.uddeim-attachmentbox label { display: block; margin-bottom: 0.4em; }
+.uddeim-attachmentbox input.uddeim-attachment { max-width: 30em; }
