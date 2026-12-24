@@ -40,10 +40,11 @@ function uddeIMgetMessage($message, $cryptpass, $cryptmode, $crypthash, $cryptke
 	$success = false;
 	$ret = "";
 	if ($cryptmode==1) {
-		if (!strlen($cryptkey ?? '') || ($crypthash && !hash_equals((string)$crypthash, md5($cryptkey))))
+		$key = uddeIMreadingKey((string)$cryptkey, (string)$crypthash);
+		if ($key === null)
 			$ret = _UDDEIM_WRONGPW;
 		else
-			$ret = uddeIMdecrypt($message, $cryptkey, CRYPT_MODE_BASE64, $success);
+			$ret = uddeIMdecrypt($message, $key, CRYPT_MODE_BASE64, $success);
 	} elseif ($cryptmode==2 && !strlen($cryptpass ?? '')) {
 		$ret = _UDDEIM_PASSWORDREQ;
 	} elseif ($cryptmode==2 && strlen($cryptpass)) {
@@ -69,6 +70,19 @@ function uddeIMgetMessage($message, $cryptpass, $cryptmode, $crypthash, $cryptke
 		$success = ($cryptmode === 0 || $cryptmode === "0");
 	}
 	return $ret;
+}
+
+/** The key of a message in mode 1: the current key or one that was used before. Null when it is not known. */
+function uddeIMreadingKey(string $cryptkey, string $crypthash): ?string
+{
+	static $keys = null;
+
+	if ($crypthash === '' || hash_equals($crypthash, md5($cryptkey)))
+		return $cryptkey !== '' ? $cryptkey : null;
+
+	// Only read when a message needs it. The callers pass the current key, not the whole configuration.
+	$keys ??= class_exists('uddeimconfigclass', false) ? UddeimConfigDefaults::readingKeys('', (new uddeimconfigclass())->oldcryptkeys) : [];
+	return $keys[$crypthash] ?? null;
 }
 
 // ********************************************************************************************

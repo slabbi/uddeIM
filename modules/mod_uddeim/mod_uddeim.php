@@ -338,7 +338,7 @@ if (!$udd_par_hidenotifier) {
 						$udd_whofrom=$udd_whofrom.".";
 					}
 
-					$udd_cm = uddeIMgetMessage($udd_themessage->message, "", $udd_themessage->cryptmode, "", $udd_config->cryptkey);
+					$udd_cm = uddeIMgetMessage($udd_themessage->message, "", $udd_themessage->cryptmode, $udd_themessage->crypthash, $udd_config->cryptkey);
 					$udd_displaymessage=stripslashes($udd_cm);
 					if($udd_themessage->systemmessage || $udd_config->allowbb) {
 						require_once ($udd_pathtouser."/bbparser.php");

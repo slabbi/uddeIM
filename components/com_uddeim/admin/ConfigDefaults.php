@@ -34,7 +34,7 @@ class UddeimConfigDefaults extends stdClass {
    * Migration values are fixed independently of future factory defaults.
    * Only historical import/update paths use this list, never normal reads.
    */
-  public const UPGRADE_DEFAULTS = ['allowemoji' => 0];
+  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => ''];
   /** Importable legacy formats, each with the settings it does not have yet.
    * uddeIM 5.3 to 5.5 wrote format 2.8, uddeIM 5.6.x wrote format 2.9.
    */
@@ -44,6 +44,32 @@ class UddeimConfigDefaults extends stdClass {
    * snapshots keep them unchanged.
    */
   public const REMOVED_FIELDS = ['csrfprotection', 'showabout', 'showigoogle', 'charset', 'mailcharset', 'languagecharset'];
+  /** The message keys that earlier versions of uddeIM used by default. */
+  public const PACKAGED_KEYS = ['uddeIMcryptkey', 'uddeIMOpensslKey'];
+
+  /** Keys that were used before, from the setting oldcryptkeys. */
+  public static function oldKeys(string $stored): array {
+    $keys = json_decode($stored, true);
+    return is_array($keys) ? array_values(array_filter($keys, static fn($key) => is_string($key) && $key !== '')) : [];
+  }
+
+  /** Every key that can open a message in mode 1, indexed by the value in the crypthash column. */
+  public static function readingKeys(string $current, string $stored): array {
+    $result = [];
+    foreach ([$current, ...self::oldKeys($stored), ...self::PACKAGED_KEYS] as $key) {
+      if ($key !== '') $result[md5($key)] = $key;
+    }
+    return $result;
+  }
+
+  /** The setting oldcryptkeys with one more key. Packaged keys are known already. */
+  public static function rememberKey(string $stored, string $key): string {
+    $keys = self::oldKeys($stored);
+    if ($key === '' || in_array($key, $keys, true) || in_array($key, self::PACKAGED_KEYS, true)) return $stored;
+    $keys[] = $key;
+    return json_encode($keys, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+  }
+
   // uddeIM always uses UTF-8. No longer settings, but modules and Community
   // Builder plugins of an older version still read these two values.
   public $charset = 'UTF-8';
@@ -116,6 +142,9 @@ class UddeimConfigDefaults extends stdClass {
   }
   var $version = self::CONFIG_VERSION;
   var $cryptkey = 'uddeIMOpensslKey';
+  // JSON list of earlier keys, only used to read existing messages.
+  #[UddeimPreference(type: 'string', introduced: '5.7.0', editable: false)]
+  var $oldcryptkeys = '';
   var $datumsformat = 'j M, H:i';
   var $ldatumsformat = 'j F Y, H:i';
   var $emn_sendermail = 'webmaster';

@@ -126,6 +126,30 @@ final class ConfigInstallStorage
         $this->validatePublished(true);
     }
 
+    /**
+     * Remember the message key from an older settings file, when stored messages need it.
+     * uddeIM 5.6.3 replaces the settings of 4.0 to 5.2 and keeps the file as config.class_bak.php.
+     */
+    public function rememberFileKey(string $source): void
+    {
+        if (!preg_match("/^\s*var \\\$cryptkey\s*=\s*'((?:[^'\\\\]|\\\\.)*)';/m", $source, $match)) return;
+        $key = preg_replace("/\\\\(['\\\\])/", '$1', $match[1]);
+        if ($key === '' || !mb_check_encoding($key, 'UTF-8')) return;
+        $used = $this->db->setQuery('SELECT COUNT(*) FROM '.$this->db->quoteName('#__uddeim').' WHERE cryptmode=1 AND crypthash='.$this->db->quote(md5($key)))->loadResult();
+        if ((int)$used === 0) return;
+        $this->db->transactionStart();
+        try {
+            $values = $this->reader->validate(json_decode((string)$this->db->setQuery('SELECT payload FROM '.$this->name('').' WHERE id=1 FOR UPDATE')->loadResult(),true,512,JSON_THROW_ON_ERROR));
+            $old = $values['oldcryptkeys'];
+            if ($key !== $values['cryptkey']) $values['oldcryptkeys'] = UddeimConfigDefaults::rememberKey($old,$key);
+            if ($values['oldcryptkeys'] !== $old) $this->sql('UPDATE '.$this->name('').' SET payload='.$this->payload($values).' WHERE id=1');
+            $this->db->transactionCommit();
+        } catch (\Throwable $e) {
+            $this->db->transactionRollback();
+            throw $e;
+        }
+    }
+
     /** Extend the active row only; keep historical snapshots byte-for-byte unchanged. */
     public function upgradePublished(): void
     {

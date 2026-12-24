@@ -71,6 +71,7 @@
     </field>
     <field name="config_cryptmode" label="COM_UDDEIM_SETTING_CRYPTMODE_LABEL" description="COM_UDDEIM_SETTING_CRYPTMODE_DESC" type="list" class="form-select" />
     <field name="config_cryptkey" label="COM_UDDEIM_SETTING_CRYPTKEY_LABEL" description="COM_UDDEIM_SETTING_CRYPTKEY_DESC" type="uddeimcryptkey" />
+    <field name="config_oldcryptkeys" label="COM_UDDEIM_SETTING_OLDCRYPTKEYS_LABEL" description="COM_UDDEIM_SETTING_OLDCRYPTKEYS_DESC" type="uddeimoldkeys" />
   </fieldset>
   <fieldset name="display" label="COM_UDDEIM_SETTING_TAB_DISPLAY">
     <field name="config_showtitle" label="COM_UDDEIM_SETTING_SHOWTITLE_LABEL" description="COM_UDDEIM_SETTING_SHOWTITLE_DESC" type="text" class="form-control validate-uddeim-text" validationtext="COM_UDDEIM_CONFIG_TEXT_INVALID" />

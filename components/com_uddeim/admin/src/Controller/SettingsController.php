@@ -112,7 +112,7 @@ class SettingsController extends BaseController
     }
 
     /**
-     * What was entered, to show it again after a refused save. The two secret keys
+     * What was entered, to show it again after a refused save. The secret keys
      * are left out: they are not stored in the session.
      */
     private static function draft(array $post): array
@@ -120,7 +120,7 @@ class SettingsController extends BaseController
         $draft = [];
 
         foreach ($post as $name => $value) {
-            if (!preg_match('/^config_(\w+)$/D', (string) $name, $match) || \in_array($match[1], ['cryptkey', 'recaptchaprv'], true)) {
+            if (!preg_match('/^config_(\w+)$/D', (string) $name, $match) || \in_array($match[1], ['cryptkey', 'oldcryptkeys', 'recaptchaprv'], true)) {
                 continue;
             }
 

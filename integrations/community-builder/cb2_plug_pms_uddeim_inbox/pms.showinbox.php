@@ -220,7 +220,7 @@ class getInboxTab extends cbTabHandler {
 				else
 					$pms_show = uddeIMsefRelToAbs("index.php?option=com_uddeim&Itemid=".$item_id."&task=show&messageid=".$item->id);
                 
-				$cm = uddeIMgetMessage($item->message, "", $item->cryptmode, "", $this->config->cryptkey);
+				$cm = uddeIMgetMessage($item->message, "", $item->cryptmode, $item->crypthash, $this->config->cryptkey);
 				$cm = stripslashes($cm);
 				if($item->systemmessage || $this->config->allowbb) {					
 					require_once ($this->absolute_path."/components/com_uddeim/bbparser.php");
