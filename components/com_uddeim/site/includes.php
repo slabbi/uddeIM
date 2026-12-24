@@ -1212,8 +1212,16 @@ function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config, $publicnam
 function uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, $error, $config, $rejectedRecipient = '') {
 	uddeIMprintMenu($myself, 'new', $item_id, $config);
 	echo "<div id='uddeim-m'>\n";
-	$to_name=stripslashes($to_name);
-	uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, $error, 0, $config, stripslashes($rejectedRecipient));
+	// A reply has a fixed recipient (to_id) and no name. Show the reply form again, so that it stays linked to the message.
+	$post    = Factory::getApplication()->getInput()->post;
+	$replyto = $post->getInt('to_id');
+	$replyid = $post->getInt('messageid');
+	if ($replyto && $replyid && !uddeIMinputString($post, 'to_name')) {
+		uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $replyto, $pmessage, $replyid, 1, $error, 0, $config);
+	} else {
+		$to_name=stripslashes($to_name);
+		uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, $error, 0, $config, stripslashes($rejectedRecipient));
+	}
 	echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 }
 
@@ -2712,12 +2720,29 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 		} else { // it IS a reply
 			if ($dwf_errorcode) {
 				echo "<table width='100%' cellspacing='0' cellpadding='0'>";
+				if ($recipname) {
+					echo "<tr><td valign=left colspan=2>"._UDDEIM_TODP." ".htmlspecialchars(uddeIMgetRecipientNameFromID((int)$recipname, $config), ENT_QUOTES, $config->charset)."</td></tr>";
+				}
 				if ($dwf_errorcode==7) {
 					echo "<tr><td valign=left colspan=2><b>"._UDDEIM_WRONGCAPTCHA."</b></td></tr>";
 				} elseif ($dwf_errorcode==13) {
 					echo "<tr><td valign=left colspan=2><b>"._UDDEIM_ERRORINEMAIL."</b></td></tr>";
 				} elseif ($dwf_errorcode==14) {
 					echo "<tr><td valign=left colspan=2><b>"._UDDEIM_YOUHAVETOWAIT."</b></td></tr>";
+				} elseif ($dwf_errorcode==9) {
+					echo "<tr><td valign=left colspan=2><b>"._UDDEIM_ONEUSERBLOCKS."</b></td></tr>";
+				} elseif ($dwf_errorcode==10) {
+					echo "<tr><td valign=left colspan=2><b>"._UDDEIM_GROUPBLOCKED."</b></td></tr>";
+				} elseif ($dwf_errorcode==17) {
+					echo "<tr><td valign=left colspan=2><b>"._UDDEIM_USERBANNED."</b></td></tr>";
+				} elseif ($dwf_errorcode==18) {
+					echo "<tr><td valign=left colspan=2><b>"._UDDEIM_FILEUPLOAD_FAILED."</b></td></tr>";
+				} elseif ($dwf_errorcode==19) {
+					echo "<tr><td valign=left colspan=2><b>"._UDDEIM_FILESIZE_EXCEEDED."</b></td></tr>";
+				} elseif ($dwf_errorcode==20) {
+					echo "<tr><td valign=left colspan=2><b>"._UDDEIM_FILETYPE_NOTALLOWED."</b></td></tr>";
+				} elseif ($dwf_errorcode==21) {
+					echo "<tr><td valign=left colspan=2><b>"._UDDEIM_BADWORD."</b></td></tr>";
 				}
 				echo "</table>";
 				echo "<br />";
@@ -2816,7 +2841,9 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 		echo "<div class='uddeim-sendoption'>";
 	}
 	if($config->trashoriginal && $dwf_isreply==1) {
-		echo "<input type='checkbox' value='1' checked='checked' name='tobedeleted' />"._UDDEIM_TRASHORIGINAL."&nbsp;";
+		// after an error the box keeps the choice of the user
+		$checked = !$dwf_errorcode || Factory::getApplication()->getInput()->post->getInt('tobedeleted') ? "checked='checked' " : "";
+		echo "<input type='checkbox' value='1' ".$checked."name='tobedeleted' />"._UDDEIM_TRASHORIGINAL."&nbsp;";
 	}
 	if($config->trashoriginalsent && !$dwf_sysgm) {
 		echo "<input type='checkbox' value='1' name='tobedeletedsent' />"._UDDEIM_TRASHORIGINALSENT."&nbsp;";
