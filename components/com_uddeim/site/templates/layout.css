@@ -15,6 +15,33 @@
 	overflow-wrap: anywhere;
 }
 
+/* "Report message" looks like the other actions of a message. */
+#uddeim .uddeim-messageactionlink-spam {
+	float: none !important;
+	font-variant: normal;
+	white-space: nowrap;
+}
+#uddeim a.uddeim-messageactionlink-spam {
+	display: block;
+}
+#uddeim #uddeim-m .uddeim-messageheader li.uddeim-messageactionlink-spam {
+	position: static;
+	margin-top: 0;
+}
+#uddeim #uddeim-m .uddeim-messageheader li.uddeim-messageactionlink-spam a {
+	font-weight: inherit !important;
+}
+#uddeim .uddeim-messagefrom-spam {
+	font-variant: normal;
+}
+/* The link to the original message or the replies stays below the date. */
+#uddeim .uddeim-messagefrom .btn-sm {
+	margin: 5px 5px 0 0;
+}
+#uddeim .uddeim-messageheader li::first-letter {
+	text-transform: uppercase;
+}
+
 @media (max-width: 767px) {
 	#uddeim textarea,
 	#uddeim select,

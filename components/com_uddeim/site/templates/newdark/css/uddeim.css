@@ -63,12 +63,6 @@ tr:hover .uddeim-replyquote{
     font-variant: all-petite-caps;
     white-space:nowrap;
 }
-.uddeim-messageactionlink-spam.unreport {
-    color:skyblue!important;
-}
-.uddeim-messageactionlink-spam a:not(:hover) {
-  background: #DB7093 !important;
-}
 .uddeim-messagefrom-spam {
     display: table-cell;
     font-variant: all-petite-caps;

@@ -163,6 +163,8 @@ Fixed - user settings:
      double settings, and a contact list without an owner.
 76.) The numbers of messages to moderate and reported messages are on
      the dashboard instead of two buttons on the settings page.
+77.) "Report message" looks like the other actions of a message, and no
+     longer covers the Delete button in three templates.
 
 
 Changes in 5.6.3:
