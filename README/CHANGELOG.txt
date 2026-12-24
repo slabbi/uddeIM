@@ -249,6 +249,9 @@ Fixed - messages and lists:
      description. System messages accept every character in the password.
 86.) The RSS feed stays valid with accents, quotes and "&", and links in
      the outbox to encrypted answers open the password page.
+87.) A reply that is shown again after an error, such as an empty text
+     or a wrong captcha, keeps its recipient and its link to the
+     original message.
 
 
 Changes in 5.6.3:
