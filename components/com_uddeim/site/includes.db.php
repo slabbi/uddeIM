@@ -758,7 +758,7 @@ function uddeIMgetInboxCount($myself, $filter_user=0, $filter_unread=0, $filter_
 
 function uddeIMgetUnreadMessageCount($myself): int {
 	$database = uddeIMgetDatabase();
-	$sql = "SELECT COUNT(id) FROM `#__uddeim` WHERE totrash=0 AND toread=0 AND toid=".(int)$myself;
+	$sql = "SELECT COUNT(id) FROM `#__uddeim` WHERE `delayed`=0 AND totrash=0 AND toread=0 AND toid=".(int)$myself;
 	$database->setQuery($sql);
 	return (int)$database->loadResult();
 }

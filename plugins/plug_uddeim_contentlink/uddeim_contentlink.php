@@ -36,8 +36,7 @@ function uddeIMpmsLink( $published, &$row, &$params, $page=0 ) {
 
 		$pathtosite = substr_replace(URI::root(), '', -1, 1);
 		$pathtoadmin = JPATH_ADMINISTRATOR."/components/com_uddeim";
-		//$user = Factory::getApplication()->getIdentity();
-		$userid = Factory::getApplication()->getIdentity()->id;
+		$userid = Factory::getApplication()->getIdentity()?->id;		// no user on the command line
 		$database = Factory::getContainer()->get('DatabaseDriver');
 
 	require($pathtoadmin."/config.class.php");

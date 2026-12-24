@@ -19,8 +19,6 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 
-use Joomla\CMS\Factory;
-
 require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 
 $udd_pathtoadmin = uddeIMgetPath('admin');
@@ -29,7 +27,10 @@ $udd_pathtosite  = uddeIMgetPath('live_site');
 $udd_database    = uddeIMgetDatabase();
 $udd_mosConfig_lang = uddeIMgetLang();
 
-require_once($udd_pathtoadmin."/admin.shared.php");
+require_once(__DIR__.'/functions.php');		// once, the module can be on a page more than once
+require_once($udd_pathtoadmin."/admin.shared.php");		// before includes.php is included!
+require_once($udd_pathtouser.'/includes.php');
+require_once($udd_pathtouser.'/includes.db.php');
 require_once($udd_pathtouser.'/crypt.class.php');
 require_once($udd_pathtoadmin.'/config.class.php');
 $udd_config = new uddeimconfigclass();
@@ -66,12 +67,19 @@ $udd_timeout          = (int)$params->get( 'uddtimeout', '10000' );
 $udd_rightspeed       = (int)$params->get( 'uddrightspeed', '20' );
 $udd_leftspeed        = (int)$params->get( 'uddleftspeed', '20' );
 
+// The popup and the automatic update use fixed names in the page, so one copy of the module does this.
+if ($udd_cbenablepopup) {
+	if (defined('UDDEIM_MODULE_POPUP'))
+		$udd_cbenablepopup = 0;
+	else
+		define('UDDEIM_MODULE_POPUP', 1);
+}
+
 if (!$udd_par_maxchars)		$udd_par_maxchars = 24;
 if ($udd_par_manylines<0)	$udd_par_manylines = 0;
 if ($udd_uddeajaxtime<5)	$udd_uddeajaxtime = 5;
 
 $udd_userid = uddeIMgetUserID();
-$udd_mygroupid = uddeIMgetGroupID();
 
 $udd_moduleSubPath = $udd_pathtosite."/modules/mod_uddeim/mod_uddeim";
 //joomla and mambo switch deleted
@@ -105,35 +113,8 @@ switch($udd_nametype) {
 }
 $udd_database->setQuery( $udd_query );
 $udd_name = htmlspecialchars($udd_database->loadResult() ?? '');
-$lang = Factory::getApplication()->getLanguage();
 
-
-//first check if itemid overwrite is set
-if ($udd_config->overwriteitemid && $udd_config->useitemid)
-	$udd_item_id = (int)$udd_config->useitemid;
-
-else {
-// then try to find a published link assuming the lowest id is uddeim main
-//add &view as all valid uddeim menulinks are created with the new &view&select=
-//edit the access to the new joomla viewlevels starting with 1 (joomla 1.5 started with 0)
-$udd_sql = "SELECT MIN(id) FROM `#__menu` WHERE link LIKE '%com_uddeim&view%' AND published=1 AND access".($udd_mygroupid==1 ? "=" : "<=").$udd_mygroupid;
-if (uddeIMcheckJversion()>=2) {		// Joomla 1.6+
-	$udd_sql .= " AND language IN (" . $udd_database->Quote($lang->get('tag')) . ",'*')";
-}
-//$udd_sql .= " LIMIT 1";  //using MIN returns only a single row
-$udd_database->setQuery($udd_sql);
-$udd_item_id = (int)$udd_database->loadResult();
-}
-if (!$udd_item_id) {
-	// when no published link has been found, try to find an unpublished one
-	$udd_sql="SELECT MIN(id) FROM `#__menu` WHERE link LIKE '%com_uddeim%' AND published=0 AND access".($udd_mygroupid==1 ? "=" : "<=").$udd_mygroupid;
-	if (uddeIMcheckJversion()>=2) {		// Joomla 1.6+
-		$udd_sql .= " AND language IN (" . $udd_database->Quote($lang->get('tag')) . ",'*')";
-	}
-	//$udd_sql .= " LIMIT 1";
-	$udd_database->setQuery($udd_sql);
-	$udd_item_id = (int)$udd_database->loadResult();
-}
+$udd_item_id = (int)uddeIMgetItemid($udd_config);
 
 $udd_pms_link = uddeIMsefRelToAbs("index.php?option=com_uddeim&task=inbox".($udd_item_id ? "&Itemid=".$udd_item_id : ""));
 
@@ -232,17 +213,13 @@ if ($udd_cbenablepopup) {		// NEW MESSAGES, so do notification popups when enabl
 		        var uddAllValue = uddXMLHttp.responseText;
 		        uddChkval = uddAllValue.split('~');
 
-		    if (uddChkval[0]!=0) {
-			if (document.getElementById('uddeim-nomessage'))            /* +uddChkval[0] checks if it is a number*/
-				document.getElementById('uddeim-nomessage').innerHTML = (+uddChkval[0] ? '"._UDDEMODULE_NEWMESSAGES." ' : '') + uddChkval;
-			if (document.getElementById('uddeim-noimage'))
-				document.getElementById('uddeim-noimage').src = (+uddChkval[0] ? '".$udd_uddeicons_modulenewmess."' : '".$udd_uddeicons_modulenonewmess."'); //nonew if uddChkval not is a number
-		    } else {
-			if (document.getElementById('uddeim-nomessage'))
-				document.getElementById('uddeim-nomessage').innerHTML = '"._UDDEMODULE_NONEW."';
-			if (document.getElementById('uddeim-noimage'))
-				document.getElementById('uddeim-noimage').src = '".$udd_uddeicons_modulenonewmess."';
-		    }
+		        /* the module can be on the page more than once; +uddChkval[0] checks if it is a number */
+		        document.querySelectorAll('#uddeim-nomessage').forEach(function (uddItem) {
+			        uddItem.innerHTML = uddChkval[0]!=0 ? (+uddChkval[0] ? '"._UDDEMODULE_NEWMESSAGES." ' : '') + uddChkval : '"._UDDEMODULE_NONEW."';
+		        });
+		        document.querySelectorAll('#uddeim-noimage').forEach(function (uddItem) {
+			        uddItem.src = +uddChkval[0] ? '".$udd_uddeicons_modulenewmess."' : '".$udd_uddeicons_modulenonewmess."';
+		        });
 
             if (uddTotal!=uddChkval[0] && uddChkval[0]>uddTotal) { \n";
 			switch( $udd_cbDHTMLPopup ) {
@@ -368,182 +345,4 @@ if (!$udd_par_hidenotifier) {
 		echo "</div>";	  
 
 	}
-}
-
-if (!function_exists('uddeIMmodCheckCB')){ //no longer needed - integrated
-function uddeIMmodCheckCB() {
-	$udd_pathtocb = uddeIMgetPath('absolute_path')."/components/com_comprofiler/comprofiler.php";
-	if (file_exists($udd_pathtocb))
-		return true;
-	return false;
-}}
-  
-function uddTeaserHead($ofwhat, $howlong, $quotedivider, $utf8) {
-	$msgparts=explode($quotedivider, $ofwhat, 2);
-	$words=explode(" ", $msgparts[0]);
-	$howmanywords=count($words);
-	$x=0;
-	if (!$howlong)
-		$howlong=10;
-	$trailstring="";
-	if (uddeIM_utf8_strlen($utf8,$msgparts[0])>$howlong) {
-		$howlong = $howlong-3;
-		$trailstring = "...";
-	}
-	$construct="";
-	if (uddeIM_utf8_strlen($utf8,$words[0])>$howlong) {
-		$construct = uddeIM_utf8_substr($utf8, $words[0], 0, $howlong);
-	} else {
-		for($x=0; $x < $howmanywords; $x++) {
-			$posslen = uddeIM_utf8_strlen($utf8,$construct) + uddeIM_utf8_strlen($utf8,$words[$x]);
-			if ($posslen<=$howlong) {
-				$construct .= " ".$words[$x];
-			} else {
-				break;
-			}
-		}
-	}
-	$construct .= $trailstring;
-	$construct = ltrim($construct);
-	if (empty($construct))
-		$construct="...";
-	return $construct;
-}
-
-function uddepmscalldhtml($udd_DoAlert, $udd_message, $udd_pms_link, $udd_moduleSubPath, $udd_sound){
-	$udd_link = '<a href="'.$udd_pms_link.'"><div style="text-align: justify; padding: 2px 5px; font-size: 13px; font-family: Arial; width: 250px; background-color: #FFFFFF; color: #000000;">'.$udd_message.'</div></a>';
-//	$udd_link = '<div style="text-align: justify; padding: 2px 5px; font-size: 13px; font-family: Arial; background-color: #FFFFFF; color: #000000;">'.$udd_message.'</div>';
-        $udd_title = _UDDEMODULE_EXPRESSMESSAGE;
-        //$udd_title = "<img src=\"$udd_mosConfig_live_site/modules/mod_uddeim/close.gif\" style=\"vertical-align: bottom;\" width=\"16\" height=\"14\" />".$udd_title;
-
-	$css = $udd_moduleSubPath."/popup.css";
-	uddeIMaddCSS($css);
-	$temp = $udd_moduleSubPath."/domLib.js";
-	uddeIMaddScript($temp);
-	$temp = $udd_moduleSubPath."/domTT.js";
-	uddeIMaddScript($temp);
-	$temp = $udd_moduleSubPath."/domTT_drag.js";
-	uddeIMaddScript($temp);
-	$udd_ret = 
-		  " var domTT_styleClass = 'domTTWin';\n"
-		. "	var domTT_draggable = true;\n"
-		. "	var domTT_closeLink = '<img src=\"".$udd_moduleSubPath."/close.gif\" style=\"vertical-align: bottom;\" width=\"16\" height=\"14\" alt=\"\" />';\n";
-
-	$udd_ret .=
-		  "function uddfloatOut() {\n"
-		. "}\n"
-		. "function uddstart() {\n"
-		. "}\n";	// dummy functions
-	if ($udd_DoAlert)
-		$udd_ret .= "	window.onload = function(in_event) {\n"
-				 . "	  domTT_addPredefined('popup', 'caption', '$udd_title', 'content', '$udd_link', 'type', 'sticky');\n"
-				 . "	  domTT_activate('popup1', in_event, 'predefined', 'popup', 'x', 400, 'y', 150, 'delay', 200 );\n"	// 'width', 273, 
-				 . "	};\n"
-				 . "	window.onmousemove = function(in_event) {};\n";	// compatibility fix for overlib_mini.js
-	return $udd_ret;
-}
-
-function uddepmscalldhtmlfloater($udd_DoAlert, $udd_timeout, $udd_rightpos, $udd_rightspeed, $udd_leftspeed, $udd_uddeicons_modulenewmess, $udd_message, $udd_pms_link, $udd_moduleSubPath, $udd_sound){
-	$udd_link = "<a href='".$udd_pms_link."'>".$udd_message."</a>";
-	$css = $udd_moduleSubPath."/popupex.css";
-	uddeIMaddCSS($css);
-
-	echo "<div style='left: -450px;visibility:hidden;' id='floaterDiv' class='floaterTranslucent'>";
-	echo " <div class='floaterTitle'>"._UDDEMODULE_EXPRESSMESSAGE;
-	echo "  <a href='javascript:uddfloatOut()'><img src='".$udd_moduleSubPath."/close.gif' border='0' alt='' /></a>";
-	echo " </div>";
-	echo " <div class='floaterBody'><br />".$udd_link."<br /><br /><img src='".$udd_moduleSubPath."/mail.gif' border='0' alt='' /></div>\n";
-	echo "</div>\n";
-	$udd_ret = '
-function uddfloatIn() {
-	if (document.getElementById) {
-		obj = document.getElementById("floaterDiv");
-		if (parseInt(obj.style["left"]) <  rightpos) {
-			obj.style["left"] = parseInt(obj.style["left"]) + 20 + "px";
-			setTimeout("uddfloatIn()", '.$udd_rightspeed.');
-		}
-	}
-}
-
-function uddfloatOut() {
-	if (document.getElementById) {
-		obj = document.getElementById("floaterDiv");
-		if (parseInt(obj.style["left"]) > -450) {
-			obj.style["left"] = parseInt(obj.style["left"]) - 20 + "px";
-			setTimeout("uddfloatOut()", '.$udd_leftspeed.');
-		} else {
-			obj.style.visibility = "hidden";
-		}
-	}
-}
-
-function uddstart() {
-	if (document.getElementById) {
-		obj = document.getElementById("floaterDiv");
-		obj.style["left"] = "-450px";
-		obj.style.visibility = "visible";
-	}
-	uddfloatIn();
-}
-
-function uddaddOnloadEvent(fnc){
-  if ( typeof window.addEventListener != "undefined" )
-    window.addEventListener( "load", fnc, false );
-  else if ( typeof window.attachEvent != "undefined" ) {
-    window.attachEvent( "onload", fnc );
-  }
-  else {
-    if ( window.onload != null ) {
-      var oldOnload = window.onload;
-      window.onload = function ( e ) {
-        oldOnload( e );
-        window[fnc]();
-      };
-    }
-    else
-      window.onload = fnc;
-  }
-}
-
-var rightpos = '.$udd_rightpos.';
-if (document.getElementById) {
-	if (rightpos<0) {
-		rightpos = document.body.clientWidth + rightpos;
-	}
-}';
-if ($udd_DoAlert) {
-	$udd_ret .= '
-setTimeout("uddfloatOut();", '.$udd_timeout.');
-// window.onload = uddstart;
-// addOnloadEvent(function(){ uddstart(\'\') });
-';
-if ($udd_sound==1) {
-	$udd_ret .= 'playSound(\''.$udd_moduleSubPath.'/alert.mp3'.'\');';
-}
-if ($udd_sound==2) {
-	$udd_ret .= 'var uddaudio = document.getElementById("uddsound");
-uddaudio.play();';
-}
-	$udd_ret .= '
-uddaddOnloadEvent(uddstart);
-';
-	}
-	return $udd_ret;
-}
-
-function uddepmscallsound($udd_DoAlert, $udd_moduleSubPath, $udd_sound) {
-	$udd_ret = "function uddfloatOut() {\n}\nfunction uddstart() {\n}\n";	// dummy functions for the AJAX refresh
-	if ($udd_DoAlert) {
-		if ($udd_sound==1) {
-			$udd_ret .= 'playSound(\''.$udd_moduleSubPath.'/alert.mp3'.'\');';
-		}
-		if ($udd_sound==2) {
-			$udd_ret .= 'var uddaudio = document.getElementById("uddsound");
-		uddaudio.play();';
-		}
-		//$udd_ret .= '
-		//uddaddOnloadEvent(uddstart);
-		//';
-	}
-	return $udd_ret;
 }

@@ -7,7 +7,7 @@
 	<license>GNU/GPL version 2</license>
 	<authorEmail>ssl@gmx.de</authorEmail>
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
-	<version>5.1</version>
+	<version>5.7</version>
 	<description>uddeIM Content Link plugin</description>
 	<files>
 		<filename plugin="uddeim_contentlink">uddeim_contentlink.php</filename>
