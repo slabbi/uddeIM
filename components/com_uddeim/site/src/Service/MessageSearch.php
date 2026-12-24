@@ -89,7 +89,7 @@ class MessageSearch
         $key = $box . ':' . $partner;
 
         if (!isset($this->conditions[$key])) {
-            $names = array_map(fn ($word) => $this->nameCondition($box, $this->like($word)), $this->words);
+            $names = array_map(fn ($word) => $this->nameCondition($box, $word), $this->words);
             $words = [];
 
             foreach ($this->words as $i => $word) {
@@ -124,24 +124,36 @@ class MessageSearch
         return ' LIKE ' . $this->db->quote('%' . $word . '%', false);
     }
 
+    /**
+     * A text column of the messages. On a site that was updated and whose tables are not converted
+     * for emoji yet, the database refuses to compare such a column with an emoji.
+     */
+    private function column(string $name, string $word): string
+    {
+        $column = 'a.' . $name;
+
+        return preg_match('/[\x{10000}-\x{10FFFF}]/u', $word) ? 'CONVERT(' . $column . ' USING utf8mb4)' : $column;
+    }
+
     /** Messages are stored with double backslashes, messages of older versions with single ones. */
     private function textCondition(string $word): string
     {
         $forms = array_unique([$word, str_replace('\\', '\\\\', $word)]);
 
-        return '(' . implode(' OR ', array_map(fn ($form) => 'a.message' . $this->like($form), $forms)) . ')';
+        return '(' . implode(' OR ', array_map(fn ($form) => $this->column('message', $form) . $this->like($form), $forms)) . ')';
     }
 
     /** The name of the other user, as the lists show it. */
-    private function nameCondition(string $box, string $like): string
+    private function nameCondition(string $box, string $word): string
     {
+        $like   = $this->like($word);
         $column = $this->db->quoteName('u.' . ($this->config->realnames ? 'name' : 'username'));
         $other  = $box === 'outbox' ? 'a.toid' : 'a.fromid';
         $user   = 'SELECT 1 FROM ' . $this->db->quoteName('#__users', 'u') . ' WHERE u.id = ' . $other;
 
         // The name of a guest or deleted user is stored in the message.
         $name = '(EXISTS (' . $user . ' AND ' . $column . $like . ')'
-            . ' OR (a.publicname' . $like . ' AND NOT EXISTS (' . $user . ')))';
+            . ' OR (' . $this->column('publicname', $word) . $like . ' AND NOT EXISTS (' . $user . ')))';
 
         if ($box === 'outbox') {
             return $name;
@@ -150,7 +162,7 @@ class MessageSearch
         // System messages show their own sender name, only the postbox lists them under the user.
         $grouped = $box === 'inbox' && $this->config->enablepostbox;
 
-        return '((a.systemflag <> 0 AND a.systemmessage' . $like . ')'
+        return '((a.systemflag <> 0 AND ' . $this->column('systemmessage', $word) . $like . ')'
             . ' OR ' . ($grouped ? $name : '(a.systemflag = 0 AND ' . $name . ')') . ')';
     }
 
