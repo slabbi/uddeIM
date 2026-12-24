@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="task" method="upgrade">
+	<name>PLG_TASK_UDDEIM</name>
+	<creationDate>2026-12-24</creationDate>
+	<author>Stephan Slabihoud</author>
+	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt.</copyright>
+	<license>GNU/GPL version 3</license>
+	<authorEmail>ssl@gmx.de</authorEmail>
+	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
+	<version>5.7</version>
+	<description>PLG_TASK_UDDEIM_XML_DESCRIPTION</description>
+	<namespace path="src">Uddeim\Plugin\Task\Uddeim</namespace>
+	<files>
+		<folder plugin="uddeim">services</folder>
+		<folder>src</folder>
+		<folder>language</folder>
+	</files>
+</extension>

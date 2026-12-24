@@ -169,6 +169,17 @@ What changes with this version
   install and enable it. If you use Community Builder, keep the option
   "Auto Delete" of its private message plugin off: it also deletes
   messages in the mailboxes of other users.
+- A new optional plugin, plug_uddeim_task_j50.zip, lets Joomla's scheduled
+  tasks do the clean-up of uddeIM. Install and enable it, then make the
+  tasks in Maintenance. To stop the clean-up when the inbox is opened,
+  choose "by a Joomla scheduled task" in "Deletions invoked" and "File
+  deletions invoked". Joomla runs due tasks when someone visits the site;
+  for a fixed time use a web cron or a cron job. A cron job that runs
+  "php cli/joomla.php scheduler:run" needs --live-site=https://your.site
+  or the setting $live_site, otherwise no reminder e-mails are sent.
+- Attachments of earlier versions keep working. Maintenance can move them
+  to a folder outside the website. Uploads are checked with Joomla's check
+  for unsafe files, so a few files that were accepted before are refused.
 - If autoforward is limited to administrators or special users, uddeIM now
   checks the group of the recipient instead of the sender.
 - Users who never opened uddeIM can now receive a reminder by e-mail about

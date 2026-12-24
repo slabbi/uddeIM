@@ -4,6 +4,7 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
@@ -54,6 +55,44 @@ $attBody    = $paragraph(Text::_('COM_UDDEIM_ATTFOLDER_DIALOG'))
     . ' value="' . $this->escape($att['standard'] ? $att['example'] : '') . '" spellcheck="false" autocomplete="off">'
     . '<p class="small text-body-secondary mt-2">' . $this->escape(Text::_('COM_UDDEIM_ATTFOLDER_FIELD_HINT')) . '</p>';
 
+// Scheduled tasks: per routine the tasks with their last and next run.
+$sched     = $this->scheduledTasks;
+$date      = fn (?string $value): string => $value ? HTMLHelper::_('date', $value, Text::_('DATE_FORMAT_LC6')) : Text::_('COM_UDDEIM_TASKS_NEVER');
+$schedRows = '';
+$schedWarn = '';
+foreach (['messages', 'files'] as $routine) {
+    $runs = [];
+    $enabled = false;
+    foreach ($sched['tasks'][$routine] as $task) {
+        $enabled = $enabled || (int) $task->state === 1;
+        $runs[] = $this->escape(Text::sprintf(
+            (int) $task->state === 1 ? 'COM_UDDEIM_TASKS_RUN' : 'COM_UDDEIM_TASKS_DISABLED',
+            $task->title,
+            $date($task->last_execution),
+            $date($task->next_execution)
+        ));
+    }
+    $schedRows .= '<li><strong>' . $this->escape(Text::_('COM_UDDEIM_TASKS_' . strtoupper($routine))) . '</strong><br>'
+        . ($runs ? implode('<br>', $runs) : $this->escape(Text::_('COM_UDDEIM_TASKS_NONE'))) . '</li>';
+    if ($sched['waits'][$routine] && (!$enabled || $sched['plugin'] !== 1)) {
+        $schedWarn = 'COM_UDDEIM_TASKS_WARNING';
+    }
+}
+$schedButtons = [];
+if ($sched['plugin'] === 1) {
+    foreach (['messages', 'files'] as $routine) {
+        if (!$sched['tasks'][$routine]) {
+            $schedButtons[] = $link('index.php?option=com_scheduler&task=task.add&type=uddeim.' . $routine, 'COM_UDDEIM_TASKS_ADD_' . strtoupper($routine));
+        }
+    }
+    $schedButtons[] = $link('index.php?option=com_scheduler&view=tasks', 'COM_UDDEIM_TASKS_LIST');
+} elseif ($sched['plugin'] === 0) {
+    $schedButtons[] = $link('index.php?option=com_plugins&task=plugin.edit&extension_id=' . $sched['pluginId'], 'COM_UDDEIM_TASKS_PLUGIN');
+}
+$schedText = $this->escape(Text::_('COM_UDDEIM_TASKS_EXP')) . '</p><p>'
+    . $this->escape(Text::_(match ($sched['plugin']) { null => 'COM_UDDEIM_TASKS_NOPLUGIN', 0 => 'COM_UDDEIM_TASKS_PLUGIN_OFF', default => 'COM_UDDEIM_TASKS_SETTING' }))
+    . '</p><ul class="list-unstyled">' . $schedRows . '</ul><p class="small text-body-secondary mb-0">' . $this->escape(Text::_('COM_UDDEIM_TASKS_WHEN'));
+
 $blocks = [
     [
         'title'   => 'COM_UDDEIM_MAINTENANCE_DATABASE_HEAD',
@@ -92,6 +131,12 @@ $blocks = [
             $filesBody,
             $files ? 'COM_UDDEIM_MAINTENANCE_FILEPRUNE' : ''
         )],
+    ],
+    [
+        'title'   => 'COM_UDDEIM_TASKS_HEAD',
+        'status'  => $schedWarn,
+        'text'    => $schedText,
+        'buttons' => $schedButtons,
     ],
     [
         'title'   => 'COM_UDDEIM_ATTFOLDER_HEAD',

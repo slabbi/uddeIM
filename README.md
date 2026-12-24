@@ -82,6 +82,7 @@ Optional extensions are available for the j50 package family. Check the contents
 | `plug_uddeim_kunena_j50.zip` | Private messages in the Kunena forum, see [Kunena integration](#kunena-integration) |
 | `plug_uddeim_hooks_j50.zip` | Legacy: only for older extensions that use the hooks of uddeIM |
 | `plug_uddeim_user_j50.zip` | Removes the uddeIM data of a user when the Joomla account is deleted |
+| `plug_uddeim_task_j50.zip` | Joomla scheduled tasks that clean up messages and attachments and send the reminder e-mails |
 
 uddeIM has its own message search. The former package `pkg_uddeim_search_j50.zip` and plugin `plug_uddeim_searchbot_j50.zip` are no longer needed; see [Installation and upgrade](https://github.com/slabbi/uddeIM/blob/main/README/INSTALL%20AND%20UPGRADE.txt) for removing them.
 

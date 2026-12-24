@@ -519,4 +519,43 @@ class MaintenanceModel extends BaseDatabaseModel
 
         return \count($rows);
     }
+
+    /** Routines of the uddeIM task plugin. */
+    public const TASK_TYPES = ['messages' => 'uddeim.messages', 'files' => 'uddeim.files'];
+
+    /**
+     * State of the scheduled tasks of uddeIM: whether the task plugin is
+     * installed and enabled, and per routine the tasks that are not trashed.
+     *
+     * @return array plugin (null = not installed, else enabled 0/1), pluginId, tasks [routine => object[]]
+     */
+    public function getScheduledTasks(): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['extension_id', 'enabled']))
+            ->from($db->quoteName('#__extensions'))
+            ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+            ->where($db->quoteName('folder') . ' = ' . $db->quote('task'))
+            ->where($db->quoteName('element') . ' = ' . $db->quote('uddeim'));
+        $plugin = $db->setQuery($query)->loadObject();
+        $result = ['plugin' => $plugin ? (int) $plugin->enabled : null, 'pluginId' => $plugin ? (int) $plugin->extension_id : 0,
+            'tasks' => array_fill_keys(array_keys(self::TASK_TYPES), [])];
+
+        try {
+            $query = $db->getQuery(true)
+                ->select($db->quoteName(['id', 'title', 'type', 'state', 'last_execution', 'next_execution', 'last_exit_code']))
+                ->from($db->quoteName('#__scheduler_tasks'))
+                ->whereIn($db->quoteName('type'), array_values(self::TASK_TYPES), ParameterType::STRING)
+                ->where($db->quoteName('state') . ' >= 0')
+                ->order($db->quoteName('id'));
+            foreach ($db->setQuery($query)->loadObjectList() as $task) {
+                $result['tasks'][array_search($task->type, self::TASK_TYPES, true)][] = $task;
+            }
+        } catch (\RuntimeException $e) {
+            // No scheduler table (component removed): show no tasks.
+        }
+
+        return $result;
+    }
 }
