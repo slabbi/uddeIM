@@ -96,6 +96,8 @@ Four optional Community Builder plugins are available in the j50 package family:
 
 Install Community Builder plugins using Community Builder's plugin installer. Configure and publish the relevant tabs where required. Check the specific plugin's requirements and behaviour before enabling it; in particular, do not assume profile-based message submission enforces the same options as the main compose form.
 
+[Screenshots with Community Builder](docs/screenshots/README.md#community-builder)
+
 ## Kunena integration
 
 uddeIM works together with the [Kunena](https://www.kunena.org) forum. No extra uddeIM package is needed: one part is in the uddeIM component, the other part is a plugin that Kunena supplies.
@@ -117,6 +119,8 @@ The development version was tested with Kunena 6.4.18 on Joomla 5 and with Kunen
 - In Community Builder, turn off its own "Private Message System" plugin, or set "Model" in that plugin to "UddeIM". Do not use the model "UddeIM" when uddeIM stores messages as Base64. It was not tested with secure message storage.
 
 Known limitation: Kunena can still show a private message link for a disabled account. uddeIM refuses such a message ([#183](https://github.com/slabbi/uddeIM/issues/183)).
+
+[Screenshots with Kunena](docs/screenshots/README.md#kunena)
 
 ## Templates
 
