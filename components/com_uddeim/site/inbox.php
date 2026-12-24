@@ -87,7 +87,8 @@ function uddeIMshowInbox($myself, $item_id, $limit, $limitstart, $cryptpass, $co
 	}
 
 	// how many messages total in inbox?
-	$totalinbox = uddeIMgetInboxCount($myself, $filter_user, $filter_unread, $filter_flagged);	// also used for navigation
+	$search = uddeIMgetSearch($myself, $config);
+	$totalinbox = uddeIMgetInboxCount($myself, $filter_user, $filter_unread, $filter_flagged, $search);	// also used for navigation
 
 	if ($config->inboxlimit && $config->allowarchive) {		// inbox + archive, already stored messages in archive are not counted, when archive is disabled
 		$total = uddeIMgetInboxArchiveCount($myself);
@@ -125,7 +126,7 @@ function uddeIMshowInbox($myself, $item_id, $limit, $limitstart, $cryptpass, $co
 	if ($limitstart>=$totalinbox)
 		$limitstart=max(0,$limitstart - $limit);
 
-	$allmessages = uddeIMselectInbox($myself, $limitstart, $limit, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
+	$allmessages = uddeIMselectInbox($myself, $limitstart, $limit, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode, $search);
 
 	// write the uddeim menu
 	uddeIMprintMenu($myself, 'inbox', $item_id, $config);
@@ -134,9 +135,11 @@ function uddeIMshowInbox($myself, $item_id, $limit, $limitstart, $cryptpass, $co
 	if ($config->enablefilter==1 || $config->enablefilter==3)
 		uddeIMprintFilter($myself, 'inbox', $totalinbox, $item_id, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
 
+	uddeIMprintSearch($search, 'inbox', $item_id, $totalinbox, $addlink.$addlink2, ['inbox']);
+
 	// if no messages:
 	if (empty($allmessages)) { // no messages to list
-		uddeIMshowNoMessage('inbox', $filter_user, $filter_unread, $filter_flagged);
+		uddeIMshowNoMessage('inbox', $filter_user || $search?->isActive(), $filter_unread, $filter_flagged);
 		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 		return;
 	}

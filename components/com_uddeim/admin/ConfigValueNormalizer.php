@@ -16,7 +16,7 @@ final class UddeimConfigValueNormalizer
         'actionicons', 'addccline', 'allowarchive', 'allowcopytome', 'allowflagged', 'allowforwards',
         'allowmultiplerecipients', 'allowmultipleuser', 'allowpopup', 'allowsmile', 'allowurltext', 'animated',
         'animatedex', 'blockalert', 'blocksystem', 'bottomlineicons', 'checkbanned',
-        'dontsefmsglink', 'enabledownload', 'enablereply', 'enablesort', 'encodeheader', 'inboxlimit',
+        'dontsefmsglink', 'enabledownload', 'enablereply', 'enablesearch', 'enablesort', 'encodeheader', 'inboxlimit',
         'longwaitingemail', 'overwriteitemid', 'popupdefault', 'postboxavatars', 'pubemail', 'pubreplies',
         'pubsearchinstring', 'pubuseautocomplete', 'replytext', 'replytruncate', 'restrictrem', 'searchinstring',
         'showgroups', 'showhelp', 'showinboxlimit', 'showlistattachment',

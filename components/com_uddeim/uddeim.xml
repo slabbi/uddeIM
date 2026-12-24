@@ -13,6 +13,8 @@
 	<files folder="site">
 		<folder>src</folder>
 		<folder>views</folder>
+		<folder>layouts</folder>
+		<folder>language</folder>
 		<folder>js</folder>
 		<folder>fonts</folder>
 		<folder>templates</folder>

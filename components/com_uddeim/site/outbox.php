@@ -62,7 +62,8 @@ function uddeIMshowOutbox($myself, $item_id, $limit, $limitstart, $cryptpass, $c
 	}
 
 	// how many messages total?
-	$total = uddeIMgetOutboxCount($myself, $filter_user, $filter_unread, $filter_flagged);
+	$search = uddeIMgetSearch($myself, $config);
+	$total = uddeIMgetOutboxCount($myself, $filter_user, $filter_unread, $filter_flagged, $search);
 
 	// now load messages as required
 	if(!$limitstart)
@@ -74,7 +75,7 @@ function uddeIMshowOutbox($myself, $item_id, $limit, $limitstart, $cryptpass, $c
 	if ($limitstart>=$total)
 		$limitstart=max(0,$limitstart - $limit);
 
-	$allmessages = uddeIMselectOutbox($myself, $limitstart, $limit, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
+	$allmessages = uddeIMselectOutbox($myself, $limitstart, $limit, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode, $search);
 
 	// write the uddeim menu
 	uddeIMprintMenu($myself, 'outbox', $item_id, $config);
@@ -83,10 +84,12 @@ function uddeIMshowOutbox($myself, $item_id, $limit, $limitstart, $cryptpass, $c
 	if ($config->enablefilter==1 || $config->enablefilter==3)
 		uddeIMprintFilter($myself, 'outbox', $total, $item_id, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
 
+	uddeIMprintSearch($search, 'outbox', $item_id, $total, $addlink.$addlink2, ['outbox']);
+
 	// if no messages:
 	//if(count($allmessages)<1) { // no messages to list
     if(empty($allmessages)) { // no messages to list
-		uddeIMshowNoMessage('outbox', $filter_user, $filter_unread, $filter_flagged);
+		uddeIMshowNoMessage('outbox', $filter_user || $search?->isActive(), $filter_unread, $filter_flagged);
 		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 		return;
 	}

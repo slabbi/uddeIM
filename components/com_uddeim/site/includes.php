@@ -20,10 +20,12 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Utilities\IpHelper;
+use Uddeim\Component\Uddeim\Site\Service\MessageSearch;
 
 function uddeIMloadAttachments($config): bool {
 	// attachment.php ships with the component. Keep the legacy compatibility checks.
@@ -1212,6 +1214,33 @@ function uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, $e
 	$to_name=stripslashes($to_name);
 	uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, $error, 0, $config, stripslashes($rejectedRecipient));
 	echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
+}
+
+/** The search of the current user, or null when searching is switched off. */
+function uddeIMgetSearch($myself, $config): ?MessageSearch {
+	if (!$config->enablesearch || !$myself)
+		return null;
+
+	return new MessageSearch(uddeIMgetDatabase(), (int)$myself, $config, (string)Factory::getApplication()->getUserState('com_uddeim.search', ''));
+}
+
+/** Search bar above a message list. $link holds the other parameters of the list, $boxes the boxes it shows. */
+function uddeIMprintSearch(?MessageSearch $search, $task, $item_id, $count, $link, array $boxes, ?int $partner = null) {
+	if (!$search || (!$count && !$search->isActive()))
+		return;
+
+	Factory::getApplication()->getLanguage()->load('com_uddeim', JPATH_SITE.'/components/com_uddeim');
+	Factory::getApplication()->getDocument()->getWebAssetManager()->addInlineStyle(
+		'#uddeim-search { margin: 0.5em 0; } #uddeim-search form { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0 0 0.5em; }'
+		.' #uddeim-search .input-group { width: auto; flex: 0 1 22em; }');
+
+	echo LayoutHelper::render('search.bar', [
+		'search' => $search,
+		'action' => uddeIMsefRelToAbs("index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id.$link),
+		'count'  => (int)$count,
+		'result' => $task == 'postbox' ? 'COM_UDDEIM_SEARCH_N_CONVERSATIONS' : 'COM_UDDEIM_SEARCH_N_RESULTS',
+		'locked' => $search->isActive() ? $search->countLocked($boxes, $partner) : 0,
+	], JPATH_SITE.'/components/com_uddeim/layouts', ['component' => 'com_uddeim']);
 }
 
 function uddeIMshowNoMessage($type, $filter_user, $filter_unread, $filter_flagged) {

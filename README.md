@@ -12,6 +12,7 @@ uddeIM (udde Instant Messages) is a private messaging extension for the Joomla c
 
 - Send, receive, reply to and manage private messages.
 - Inbox, outbox and trash, with optional message archiving.
+- Search in the text and names of your own messages.
 - User blocking and configurable messaging options.
 - Optional email and on-site notifications, attachments and additional templates.
 - Optional modules.
