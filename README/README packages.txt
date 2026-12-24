@@ -15,6 +15,7 @@ mod_uddeim_simple_notifier_j50    icon with optional message count
 mod_uddeim_mailbox_j50            mailbox module
 mod_uddeim_statistics_j50         statistics module
 plug_uddeim_contentlink_j50       link to the compose form in content
+plug_uddeim_kunena_j50            private messages in the Kunena forum
 plug_uddeim_hooks_j50             legacy, only for older extensions that
                                   use the hooks of uddeIM
 plug_uddeim_user_j50              removes the uddeIM data of a user when
@@ -27,8 +28,8 @@ cb2_plug_pms_uddeim_profilelink_j50   "     link on the profile page
 Install the "cb2_" packages with the plugin installer of Community
 Builder, all other packages with the Joomla extension installer.
 
-For the Kunena forum no uddeIM package is needed. Kunena supplies the
-plugin "Kunena - UddeIM Integration".
+The plugin for Kunena replaces "Kunena - UddeIM Integration" that came
+with Kunena up to version 7.1. The Kunena team no longer develops it.
 
 The descriptions below apply to the packages of all generations.
 
@@ -103,6 +104,14 @@ plug_uddeim_user                                         (PLUGIN)
 Removes the uddeIM settings, blocks, contact lists and mailbox of
 a user when the account is deleted in Joomla. Messages stay in the
 mailboxes of other users. Enable the plugin after installation.
+
+
+plug_uddeim_kunena                                       (PLUGIN)
+------------------------------------------------------------------
+Uses uddeIM for private messages in the Kunena forum: links to
+write a message, a link to the inbox and the number of unread
+messages. A short form opens in the forum page. Update uddeIM itself
+before this plugin, and enable the plugin after installation.
 
 
 plug_uddeim_hooks                                        (PLUGIN)

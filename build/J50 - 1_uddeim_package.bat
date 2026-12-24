@@ -15,6 +15,7 @@ xcopy /e "..\github\uddeIM-github\modules\mod_uddeim_mailbox"				"%uddeIM%_j50_u
 xcopy /e "..\github\uddeIM-github\modules\mod_uddeim_simple_notifier"		"%uddeIM%_j50_unzip1st\mod_uddeim_simple_notifier_j50\"
 xcopy /e "..\github\uddeIM-github\modules\mod_uddeim_statistics"			"%uddeIM%_j50_unzip1st\mod_uddeim_statistics_j50\"
 xcopy /e "..\github\uddeIM-github\plugins\plug_uddeim_contentlink"			"%uddeIM%_j50_unzip1st\plug_uddeim_contentlink_j50\"
+xcopy /e "..\github\uddeIM-github\plugins\plug_uddeim_kunena"				"%uddeIM%_j50_unzip1st\plug_uddeim_kunena_j50\"
 xcopy /e "..\github\uddeIM-github\plugins\plug_uddeim_hooks"				"%uddeIM%_j50_unzip1st\plug_uddeim_hooks_j50\"
 xcopy /e "..\github\uddeIM-github\plugins\plug_uddeim_user"				"%uddeIM%_j50_unzip1st\plug_uddeim_user_j50\"
 echo. >	"%uddeIM%_j50_unzip1st\%uddeIM%.txt"

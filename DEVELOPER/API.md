@@ -121,6 +121,8 @@ echo '<a href="' . $uddeim->getLinkToCompose($profileId, 1) . '"'
 
 The method also loads the script and the style. `$display` is `window` (above the page) or `inline` (in the page, below the link).
 
+If the link is in a narrow column, name a better place for the `inline` form with `data-uddeim-quick-place` on the link. The value is a CSS selector. The form appears at the end of the nearest element around the link that matches it, for example `data-uddeim-quick-place=".message"`.
+
 The result is empty for guests, for users who have to solve a CAPTCHA, and for users who cannot write now. The link then opens the full form, as it does without JavaScript. Call the method while Joomla builds the page: it does not work in output that you keep in a cache for several users.
 
 ### sendUserMessage

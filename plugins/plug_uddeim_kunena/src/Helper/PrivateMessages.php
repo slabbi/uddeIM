@@ -1,0 +1,77 @@
+<?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+
+namespace Uddeim\Plugin\Kunena\UddeimKunena\Helper;
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
+use Kunena\Forum\Libraries\Factory\KunenaFactory;
+use Kunena\Forum\Libraries\Icons\KunenaIcons;
+use Kunena\Forum\Libraries\Integration\KunenaPrivate;
+use Kunena\Forum\Libraries\User\KunenaUserHelper;
+
+/**
+ * The links to uddeIM in the forum. Kunena calls these methods from its pages.
+ */
+class PrivateMessages extends KunenaPrivate
+{
+    /** @param string $display inline, window or link: what happens after a click on "write a message" */
+    public function __construct(private \uddeIMAPI $api, private string $display)
+    {
+    }
+
+    public function getUnreadCount(int $userid): int
+    {
+        return (int) $this->api->getInboxUnreadMessages($userid);
+    }
+
+    public function getInboxURL()
+    {
+        return Route::_($this->api->getLinkToBox('inbox'));
+    }
+
+    public function getInboxLink(string $text)
+    {
+        return '<a href="' . $this->getInboxURL() . '" rel="follow">' . ($text ?: Text::_('COM_KUNENA_PMS_INBOX')) . '</a>';
+    }
+
+    /** The button next to a post. The version of Kunena has a quote too many, which breaks the attributes of the link. */
+    public function showIcon(int $userid): string
+    {
+        $url = $this->getURL($userid);
+
+        if ($url === '' || (int) Factory::getApplication()->getIdentity()?->id === $userid) {
+            return '';
+        }
+
+        $class = KunenaFactory::getTemplate()->params->get('topicicontype') === 'svg' ? 'btn btn-outline-primary btn-sm' : 'btn btn-small';
+        $label = htmlspecialchars(Text::_('COM_KUNENA_PM_WRITE'), ENT_QUOTES, 'UTF-8');
+
+        return '<a class="' . $class . '" href="' . $url . '" aria-label="' . $label . '"' . $this->getOnClick($userid) . '>' . KunenaIcons::pm() . '</a>';
+    }
+
+    /** Link to the form for a message, or nothing if this user cannot get messages. Kunena then shows no button. */
+    protected function getURL(int $userid): string
+    {
+        if ($userid <= 0 || !Factory::getApplication()->getIdentity()?->id) {
+            return '';
+        }
+
+        // Kunena has already loaded the authors of a page.
+        $user = KunenaUserHelper::get($userid);
+
+        return $user->exists() && !$user->isBlocked() ? Route::_($this->api->getLinkToCompose($userid)) : '';
+    }
+
+    /** Kunena puts this text in the tag of the link. */
+    protected function getOnClick(int $userid): string
+    {
+        $attributes = $this->display === 'link' ? '' : $this->api->getQuickMessageAttributes($userid, $this->display);
+
+        // The form comes below the whole post or profile, not in the narrow column with the link.
+        return $attributes === '' ? '' : $attributes . ' data-uddeim-quick-place=".message, .row"';
+    }
+}
