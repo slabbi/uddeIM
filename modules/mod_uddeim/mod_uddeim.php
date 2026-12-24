@@ -19,6 +19,13 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 
+use Joomla\CMS\Component\ComponentHelper;
+
+// Show nothing when uddeIM is not installed or is disabled
+if (!ComponentHelper::isEnabled('com_uddeim')) {
+	return;
+}
+
 require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 
 $udd_pathtoadmin = uddeIMgetPath('admin');

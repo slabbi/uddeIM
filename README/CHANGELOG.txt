@@ -163,6 +163,8 @@ Fixed - Community Builder:
      in uddeIM, such as blocked users, the waiting period and badwords.
      The Community Builder plugin now needs uddeIM 5.7. E-mails with
      the text of a message no longer contain BB codes.
+     When uddeIM is uninstalled, its Community Builder plugins and
+     modules no longer make the site and the administrator unusable.
 
 Fixed - modules, plugins, RSS and API:
 62.) Simple Notifier: links use the uddeIM menu item, and messages that
