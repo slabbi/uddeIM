@@ -28,27 +28,22 @@ class DisplayController extends BaseController
             return;
         }
 
-        // Without a feed, guests get the public pages like every other address.
-        if (!$context['userid']) {
+        // Without a feed, this address shows the public pages or the mailbox.
+        if ($context['userid']) {
+            $this->renderMailboxPage('');
+        } else {
             $this->renderGuestPage($context);
-
-            return;
         }
-
-        $legacyEntry = JPATH_SITE . '/components/com_uddeim/uddeim.php';
-
-        if (!is_file($legacyEntry)) {
-            throw new \RuntimeException(
-                $this->app->getLanguage()->_('JLIB_APPLICATION_ERROR_COMPONENT_NOT_FOUND'),
-                404
-            );
-        }
-
-        require $legacyEntry;
     }
 
     public function ajaxGetNewMessages(): void
     {
+        if (!$this->isRawRequest()) {
+            $this->renderMailboxPage('ajaxGetNewMessages');
+
+            return;
+        }
+
         $context = $this->loadLegacyContext();
         $accessError = \uddeIMcheckMailboxAccess($context['userid'], $context['config']);
 
@@ -65,8 +60,20 @@ class DisplayController extends BaseController
         $this->downloadAttachment('downloadOutbox');
     }
 
+    /** Requests without the uddeIM page around the answer. */
+    private function isRawRequest(): bool
+    {
+        return $this->input->getBool('no_html') || $this->input->getString('format', 'html') === 'raw';
+    }
+
     private function downloadAttachment(string $task): void
     {
+        if (!$this->isRawRequest()) {
+            $this->renderMailboxPage($task);
+
+            return;
+        }
+
         $context = $this->loadLegacyContext();
         $config = $context['config'];
         $attachmentsEnabled = \uddeIMloadAttachments($config);
@@ -403,7 +410,9 @@ class DisplayController extends BaseController
         }
 
         $itemId = \uddeIMresolveMailboxItemid($this->input, $config);
-        if (in_array($task, \uddeIMtokenTasks(), true)) {
+        // The default mailbox has no task of its own, so look at the requested one.
+        $requested = $task === '' ? \uddeIMinputString($this->input, 'task', '') : $task;
+        if (in_array($requested, \uddeIMtokenTasks(), true)) {
             \uddeIMrequireFormToken($itemId);
         }
 
@@ -490,6 +499,14 @@ class DisplayController extends BaseController
             }
         } elseif ($task === 'save' || $task === 'savesysgm') {
             $this->sendMessage($userId, $itemId, $config, $task);
+        } elseif ($task === 'ajaxGetNewMessages') {
+            echo \uddeIMgetUnreadMessageCount($userId);
+        } elseif ($task === 'downloadInbox' || $task === 'downloadOutbox') {
+            if ($config->enableattachment) {
+                \uddeIMdownloadAttachments(
+                    $task, $userId, $itemId, $this->input->getInt('messageid'), $this->input->getInt('fileid'), $config
+                );
+            }
         } elseif ($task === 'prune') {
             // Clean-up by address (cron); the setting decides who may start it.
             \uddeIMpruneMessages($userId, $itemId, 0, $task, $config);

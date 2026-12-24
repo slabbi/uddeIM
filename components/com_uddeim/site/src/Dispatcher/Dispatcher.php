@@ -10,9 +10,8 @@ use Joomla\CMS\Dispatcher\ComponentDispatcher;
 /**
  * Site dispatcher for uddeIM.
  *
- * Routes migrated tasks through Joomla MVC and keeps all remaining
- * requests on the legacy entry file. The component language is already
- * loaded by the parent constructor.
+ * Routes every request through Joomla MVC. The component language is
+ * already loaded by the parent constructor.
  */
 class Dispatcher extends ComponentDispatcher
 {
@@ -74,12 +73,9 @@ class Dispatcher extends ComponentDispatcher
         }
 
         $task = $this->input->getRaw('task');
-        $attachmentDownload = $authenticated && in_array($task, ['downloadInbox', 'downloadOutbox'], true);
+        $task = is_string($task) ? trim($task) : $task;
 
-        // Keep the legacy page rendering for requests that ask for HTML.
-        if (($task === 'ajaxGetNewMessages' || $attachmentDownload)
-            && ($this->input->getBool('no_html') || $this->input->getString('format', 'html') === 'raw')
-        ) {
+        if ($task === 'ajaxGetNewMessages' || ($authenticated && in_array($task, ['downloadInbox', 'downloadOutbox'], true))) {
             $this->input->set('controller', 'display');
             parent::dispatch();
 
@@ -92,27 +88,11 @@ class Dispatcher extends ComponentDispatcher
             return;
         }
 
-        // Guests get the public frontend, or the request to log in.
-        if (!$authenticated) {
-            $this->checkAccess();
-            $controller = $this->getController('display', '', ['option' => $this->option]);
-            $controller->execute('guestPage');
-            $controller->redirect();
-
-            return;
-        }
-
-        $path = JPATH_BASE . '/components/com_uddeim/uddeim.php';
-
-        if (!is_file($path)) {
-            throw new \Exception($this->app->getLanguage()->_('JLIB_APPLICATION_ERROR_COMPONENT_NOT_FOUND'), 404);
-        }
-
-        // Same isolated scope as LegacyComponentDispatcher: the legacy file's
-        // top-level variables stay local to this closure.
-        $loader = static function ($path) {
-            require_once $path;
-        };
-        $loader($path);
+        // Every other address: guests get the public frontend or the request to log in,
+        // users get their default mailbox.
+        $this->checkAccess();
+        $controller = $this->getController('display', '', ['option' => $this->option]);
+        $controller->execute($authenticated ? 'defaultMailbox' : 'guestPage');
+        $controller->redirect();
     }
 }
