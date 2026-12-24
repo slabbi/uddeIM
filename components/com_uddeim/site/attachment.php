@@ -21,6 +21,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\InputFilter;
+use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
 
 function uddeIMcheckPluginA() {
 	return 7;
@@ -89,7 +90,9 @@ function uddeIMhandleAttachments(&$uploadfile_temppathname, &$uploadfile_origina
 			$i++;
 
 			$ext = pathinfo($name, PATHINFO_EXTENSION);
-			$block = uddeIMisExtensionBlocked($ext, $config);
+			// own list of allowed or blocked types, then Joomla's check for unsafe files
+			$block = uddeIMisExtensionBlocked($ext, $config)
+				|| ($tmp_name && !Attachments::isSafeUpload(['name' => $name, 'type' => (string) ($file['type'] ?? ''), 'tmp_name' => $tmp_name, 'error' => $error, 'size' => $size]));
 
 			if ( $error == UPLOAD_ERR_INI_SIZE || $error == UPLOAD_ERR_FORM_SIZE ) {
 
@@ -123,12 +126,12 @@ function uddeIMhandleAttachments(&$uploadfile_temppathname, &$uploadfile_origina
 				$ext = preg_replace('/[^a-z0-9]+/i', '', $ext);
 				$suffix = $ext !== '' ? '.'.$ext : '';
 
-				$uddeimfiles = '/images/uddeimfiles';
+				$uddeimfiles = Attachments::FOLDER;
 				if (!uddeIMfolderExists($uddeimfiles)) {
 					if (!uddeIMcreateAttachmentFolder($uddeimfiles, $config))
 						echo "<b><span style='color: red;'>"._UDDEADM_FOLDERCREATE_ERROR.$uddeimfiles."</span></b>";
 				}
-				$uploaddir  = uddeIMgetPath('absolute_path').$uddeimfiles;
+				$uploaddir  = Attachments::folder();
 				$id = bin2hex(random_bytes(16));
 				if (!$config->unprotectdownloads) {
 					$uploadfile_temppathname[$key] = $uploaddir.'/file_'.date("Ymd").'_'.$id.$suffix;
@@ -160,60 +163,22 @@ function uddeIMhandleAttachments(&$uploadfile_temppathname, &$uploadfile_origina
 }
 
 function uddeIMsaveAttachments($insID, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $savedatum, $config) {
-	$database = uddeIMgetDatabase();
-
-	foreach ($uploadfile_temppathname as $key => $value) {
-		// store only the name, not the complete path to the file
-		$temp = basename($uploadfile_temppathname[$key]);
-		$sql="INSERT INTO `#__uddeim_attachments` (mid, tempname, filename, fileid, size, datum) VALUES (".
-			(int)$insID.", ".
-			$database->Quote($temp).", ".
-			$database->Quote($uploadfile_original[$key]).", ".
-			$database->Quote($uploadfile_id[$key]).", ".
-			(int)$uploadfile_size[$key].", ".
-			(int)$savedatum.
-			")";
-		$database->setQuery($sql);
-		if (!$database->execute())
-			die("SQL error when attempting to save the attachment" . $database->stderr(true));
-	}
+	Attachments::store((int)$insID, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, (int)$savedatum);
 }
 
+// Stores the uploads of a system message that waits for the confirmation of the sender.
 function uddeIMpreSaveAttachments($uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $savedatum, $config) {
-	$database = uddeIMgetDatabase();
-	$insID = -1;	// its a dummy message ID used for temporary file markers
-	foreach ($uploadfile_temppathname as $key => $value) {
-		// store only the name, not the complete path to the file
-		$temp = basename($uploadfile_temppathname[$key]);
-		$sql="INSERT INTO `#__uddeim_attachments` (mid, tempname, filename, fileid, size, datum) VALUES (".
-			(int)$insID.", ".
-			$database->Quote($temp).", ".
-			$database->Quote($uploadfile_original[$key]).", ".
-			$database->Quote($uploadfile_id[$key]).", ".
-			(int)$uploadfile_size[$key].", ".
-			(int)$savedatum.
-			")";
-		$database->setQuery($sql);
-		if (!$database->execute())
-			die("SQL error when attempting to save the attachment" . $database->stderr(true));
-	}
+	Attachments::store(Attachments::PENDING, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, (int)$savedatum);
 }
 
 // Reads the uploads that wait for the confirmation of a system message.
 function uddeIMloadPendingAttachments($ids, &$uploadfile_temppathname, &$uploadfile_original, &$uploadfile_id, &$uploadfile_size) {
-	$database = uddeIMgetDatabase();
-	$uploaddir = uddeIMgetPath('absolute_path')."/images/uddeimfiles";
 	$uploadfile_temppathname = array();
 	$uploadfile_original = array();
 	$uploadfile_id = array();
 	$uploadfile_size = array();
-	if (!$ids)
-		return;
-
-	$sql = "SELECT * FROM `#__uddeim_attachments` WHERE mid=-1 AND fileid IN (".implode(',', array_map(array($database, 'quote'), $ids)).") ORDER BY id";
-	$database->setQuery($sql);
-	foreach ($database->loadObjectList() as $row) {
-		$uploadfile_temppathname[] = $uploaddir."/".$row->tempname;
+	foreach (Attachments::pending((array)$ids) as $row) {
+		$uploadfile_temppathname[] = Attachments::path($row->tempname);
 		$uploadfile_original[] = $row->filename;
 		$uploadfile_id[] = $row->fileid;
 		$uploadfile_size[] = $row->size;
@@ -222,13 +187,7 @@ function uddeIMloadPendingAttachments($ids, &$uploadfile_temppathname, &$uploadf
 
 // Removes the markers of these uploads, the files stay.
 function uddeIMpreSaveAttachmentsFinish($ids, $config) {
-	if (!$ids)
-		return;
-	$database = uddeIMgetDatabase();
-	$sql = "DELETE FROM `#__uddeim_attachments` WHERE mid=-1 AND fileid IN (".implode(',', array_map(array($database, 'quote'), $ids)).")";
-	$database->setQuery($sql);
-	if (!$database->execute())
-		die("SQL error when attempting to delete temporary attachment markers" . $database->stderr(true));
+	Attachments::forgetPending((array)$ids);
 }
 
 function uddeIMunlinkTempfiles($uploadfile_temppathname, $config) {
@@ -241,19 +200,13 @@ function uddeIMunlinkTempfiles($uploadfile_temppathname, $config) {
 }
 
 function uddeIMshowAttachments($box, $item_id, $messageid, $config) {
-	$database = uddeIMgetDatabase();
 	$pathtosite = uddeIMgetPath('live_site');
-	$uploaddir = uddeIMgetPath('absolute_path')."/images/uddeimfiles";
 
 	$temp = "downloadInbox";
 	if ($box=="outbox")
 		$temp = "downloadOutbox";
 	
-	$sql = "SELECT * FROM `#__uddeim_attachments` WHERE mid=".(int)$messageid;
-	$database->setQuery( $sql );
-	$value = $database->loadObjectList();
-	if (!$value)
-		$value = Array();
+	$value = Attachments::forMessage((int)$messageid);
 
 	if (count($value)>0) {
 		echo "<div class='uddeim-messageattachments'><table class='innermost' width='100%'><tr style='border:0px none !important;'><td style='border:0px none !important;' valign='top'>";
@@ -264,14 +217,14 @@ function uddeIMshowAttachments($box, $item_id, $messageid, $config) {
 			if (!$config->unprotectdownloads) {					
 				$link = "<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=".$temp."&Itemid=".$item_id."&messageid=".$row->mid."&fileid=".$row->id."&no_html=1")."'>"; 
 			} else {
-				$link = "<a href='".$pathtosite."/images/uddeimfiles/".rawurlencode($row->tempname)."'>";
+				$link = "<a href='".$pathtosite.Attachments::FOLDER."/".rawurlencode($row->tempname)."'>";
 			}
 
 			$filename = htmlspecialchars($row->filename, ENT_QUOTES, 'UTF-8');
 			$piclink = $link.$pic."</a>";
 			$textlink = $link.$filename."</a>";
 
-			if (file_exists($uploaddir."/".$row->tempname)) {
+			if (Attachments::exists($row->tempname)) {
 				echo "<tr style='border:0px none !important;'><td style='border:0px none !important;'>". $piclink ."</td><td style='border:0px none !important;'>".$textlink.     "</td><td style='border:0px none !important;'>(".uddeIMformatFilesize($row->size).")</td></tr>";
 			} else {
 				echo "<tr style='border:0px none !important;'><td style='border:0px none !important;'>". $pic     ."</td><td style='border:0px none !important;'>".$filename."</td><td >(".uddeIMformatFilesize($row->size).")</td><td>"._UDDEIM_ATT_FILEDELETED."</td></tr>";
@@ -282,60 +235,12 @@ function uddeIMshowAttachments($box, $item_id, $messageid, $config) {
 	}
 }
 
+// Sends an attachment the user may download; otherwise Joomla shows an error page.
 function uddeIMdownloadAttachments($box, $userid, $item_id, $messageid, $fileid, $config) {
-	$database = uddeIMgetDatabase();
-
-	$sql = "";
-	if ($box=="downloadOutbox")
-		$sql = "SELECT a.* FROM `#__uddeim_attachments` AS a LEFT JOIN `#__uddeim` AS b ON a.mid=b.id WHERE a.mid=".(int)$messageid." AND a.id=".(int)$fileid." AND b.fromid=".$userid;
-	if ($box=="downloadInbox")
-		$sql = "SELECT a.* FROM `#__uddeim_attachments` AS a LEFT JOIN `#__uddeim` AS b ON a.mid=b.id WHERE a.mid=".(int)$messageid." AND a.id=".(int)$fileid." AND b.`delayed`=0 AND b.toid=".$userid;
-
-	if ($sql) {
-		$database->setQuery( $sql );
-		$value = $database->loadObjectList();
-		if (!$value)
-			$value = Array();
-
-		if (count($value)>0) {
-
-			foreach ($value as $key => $row) {
-				
-				$uploaddir  = uddeIMgetPath('absolute_path')."/images/uddeimfiles";
-				if (file_exists($uploaddir."/".$row->tempname)) {
-
-					// $ct = "application/force-download";
-					$ct = uddeIMext2mime(pathinfo($row->filename, PATHINFO_EXTENSION));
-					$asciiname = preg_replace('/[^\x20-\x7E]|["\\\\%]/', '_', $row->filename);
-
-					// fix for IE catching or PHP bug issue
-					header("Pragma: public");
-					header("Expires: 0"); // set expiration time
-					header("Last-Modified: ".gmdate("D, d M Y H:i:s")." GMT");
-					header("Cache-Control: must-revalidate, post-check=0, pre-check=0");
-					// download
-					header("Cache-Control: public");
-					header("Content-Description: File Transfer");
-					header("Content-Disposition: attachment; filename=\"".$asciiname."\"; filename*=UTF-8''".rawurlencode($row->filename));
-					header("X-Content-Type-Options: nosniff");
-					header("Content-Type: ".$ct);
-					header("Content-Transfer-Encoding: binary"); 
-					header("Content-Length: ".(int)$row->size);
-					error_reporting(0);
-					ob_clean();
-					// flush();
-					readfile($uploaddir."/".$row->tempname);
-					exit;	// only one file
-				} else {
-					echo _UDDEIM_ATT_FILENOTEXISTS;
-					exit;
-				}
-			}
-		} else {
-			echo _UDDEIM_MESSAGENOACCESS;
-		}
-	}
-	exit;
+	$row = Attachments::forDownload((string)$box, (int)$userid, (int)$messageid, (int)$fileid);
+	if (!$row)
+		throw new \RuntimeException(trim(preg_replace('/\s+/', ' ', strip_tags(str_replace(array('<br />', '<li>'), ' ', _UDDEIM_MESSAGENOACCESS)))), 403);
+	Attachments::send($row, uddeIMext2mime(pathinfo($row->filename, PATHINFO_EXTENSION)));
 }
 
 function uddeIMformatFilesize($bytes) {

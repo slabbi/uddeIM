@@ -66,21 +66,21 @@ class DisplayController extends BaseController
         $accessError = \uddeIMcheckMailboxAccess($context['userid'], $config);
 
         if ($accessError !== null) {
-            echo $accessError;
-
-            return;
+            throw new \RuntimeException(trim(strip_tags($accessError)), 403);
         }
 
-        if ($attachmentsEnabled) {
-            \uddeIMdownloadAttachments(
-                $task,
-                $context['userid'],
-                $this->input->getInt('Itemid'),
-                $this->input->getInt('messageid'),
-                $this->input->getInt('fileid'),
-                $config
-            );
+        if (!$attachmentsEnabled || !$config->enableattachment) {
+            throw new \RuntimeException($this->app->getLanguage()->_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
         }
+
+        \uddeIMdownloadAttachments(
+            $task,
+            $context['userid'],
+            $this->input->getInt('Itemid'),
+            $this->input->getInt('messageid'),
+            $this->input->getInt('fileid'),
+            $config
+        );
     }
 
     public function saveemn(): void
