@@ -809,7 +809,6 @@ class DisplayController extends BaseController
     {
         global $versionstring;
 
-        $GLOBALS['uddeim_isadmin'] = 0;
         $userPath = JPATH_SITE . '/components/com_uddeim';
 
         require_once $userPath . '/uddeimlib50.php';

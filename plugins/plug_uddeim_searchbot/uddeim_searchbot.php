@@ -21,27 +21,18 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
 
-$uddeim_isadmin = 0;
-if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-	require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
-} else {
-	global $mainframe;
-	require_once($mainframe->getCfg('absolute_path').'/components/com_uddeim/uddeimlib50.php');
-}
+require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 
-if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-
-		class plgSearchUddeim_searchbot extends CMSPlugin {
-			public function onContentSearch($text, $phrase='', $ordering='', $areas=null) {
-				$limit = $this->params->get('search_limit', 50);
-				return plgSearchUddeIM16( $text, $phrase, $ordering, $areas, $limit );
-			}
-			public function onContentSearchAreas() {
-				$areas = plgSearchUddeIMAreas();
-				return $areas;
-			}
-		}
+class plgSearchUddeim_searchbot extends CMSPlugin {
+	public function onContentSearch($text, $phrase='', $ordering='', $areas=null) {
+		$limit = $this->params->get('search_limit', 50);
+		return plgSearchUddeIM16( $text, $phrase, $ordering, $areas, $limit );
 	}
+	public function onContentSearchAreas() {
+		$areas = plgSearchUddeIMAreas();
+		return $areas;
+	}
+}
 
 
 $uddpathtoadmin = uddeIMgetPath('admin');
@@ -145,15 +136,9 @@ function plgSearchUddeIMmain( $text, $phrase='', $ordering='', $areas=null, $lim
 
 function botSearchUddeIM( $text, $phrase='', $ordering='', $limit=50 ) {
 
-	if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-		$database = Factory::getContainer()->get('DatabaseDriver');
-		$user	  = Factory::getApplication()->getIdentity();
-		$userid	  = $user->id;
-
-	} else {
-		global $database, $my;
-		$userid = $my->id;
-	}
+	$database = Factory::getContainer()->get('DatabaseDriver');
+	$user	  = Factory::getApplication()->getIdentity();
+	$userid	  = $user->id;
 
 	$text = trim( $text );
 	if ($text == '') {

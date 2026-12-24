@@ -28,8 +28,6 @@ use Joomla\CMS\Client\FtpClient;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 
-global $uddeim_isadmin;
-
 DEFINE ('_UDDEIM_GID_GUEST',		 9);
 DEFINE ('_UDDEIM_GID_SADMIN',		 8);
 DEFINE ('_UDDEIM_GID_ADMIN',		 7);

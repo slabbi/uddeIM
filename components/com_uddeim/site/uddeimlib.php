@@ -20,24 +20,3 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 require_once(JPATH_SITE . '/components/com_uddeim/uddeimlib50.php');
-
-
-// may be for future settings
-/*use Joomla\CMS\Version;
-
-defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
-
-global $uddeim_isadmin;
-global $ver;
-
-    $ver = new Version();
-    $shortVersion = $ver->getShortVersion();
-    if (!strncasecmp($shortVersion, "5.3", 3) ||
-        !strncasecmp($shortVersion, "5.2", 3) ||
-        !strncasecmp($shortVersion, "5.1", 3) ||
-        !strncasecmp($shortVersion, "5.0", 3) ||
-        !strncasecmp($shortVersion, "4.4", 3) ||
-        !strncasecmp($shortVersion, "4.3", 3)) {
-        require_once(JPATH_SITE . '/components/com_uddeim/uddeimlib50.php');
-    }
- */

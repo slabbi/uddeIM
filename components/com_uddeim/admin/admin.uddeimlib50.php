@@ -18,9 +18,6 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
-
-global $uddeim_isadmin;
-
 // Admin stylesheet: template override first, then the shared admin copy.
 function uddeIMadminCSS($config, $pathtouser, $pathtoadmin, $pathtosite) {
 	if (uddeIMcheckJversion()>=5) {

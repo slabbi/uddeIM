@@ -24,17 +24,16 @@ if (!class_exists('UddeimConfigDefaults', false)) {
 }
 
 // some global variables
-global $versionstring, $checkversion, $checkhotfix, $configversion;
+global $versionstring, $checkversion, $configversion;
 $checkversion	= "5.7.0-dev5";							// version as above for check for update - this is the version we have
 $versionstring	= "uddeIM " . $checkversion;						// version string for about boxes
-$checkhotfix	= "0";								// version as above for check for update - this is the version we have
 $configversion	= UddeimConfigDefaults::CONFIG_VERSION;	// database-backed configuration version
 
 function uddeIMgetVersionArray() {
-	global $versionstring, $checkversion, $checkhotfix;
+	global $versionstring, $checkversion;
 	$temp = Array();
 	$temp["version"] = $checkversion;		// e.g. "2.1"
-	$temp["hotfix"]  = $checkhotfix;		// e.g. "0"
+	$temp["hotfix"]  = "0";					// kept for extensions that read it
 	$temp["text"]  	 = $versionstring;		// e.g. "uddeIM 2.1/stable"
 	return $temp;
 }

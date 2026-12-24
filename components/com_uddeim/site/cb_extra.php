@@ -18,8 +18,6 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
-
-$uddeim_isadmin = 0;
 require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 require_once(uddeIMgetPath('absolute_path')."/administrator/components/com_uddeim/config.class.php");
 

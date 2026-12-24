@@ -9,7 +9,6 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
 
-$uddeim_isadmin = 1;
 require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 require_once(JPATH_SITE.'/administrator/components/com_uddeim/admin.uddeimlib50.php');
 
