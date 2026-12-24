@@ -64,6 +64,17 @@ class SettingsModel extends FormModel
         return \UddeimConfigForm::prepare($form, $config, $this->optionLabels(), $this->units(), $this->siteDescriptions($config));
     }
 
+    /** Move all archived messages back to the inbox, after archiving was switched off. */
+    public function moveArchivedToInbox(): void
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->update($db->quoteName('#__uddeim'))
+            ->set($db->quoteName('archived') . ' = 0')
+            ->where($db->quoteName('archived') . ' = 1');
+        $db->setQuery($query)->execute();
+    }
+
     /**
      * Description parts that depend on the site, added after the translated description.
      */

@@ -94,14 +94,7 @@ class SettingsController extends BaseController
         }
 
         if ($decision === 'inbox') {
-            // Same update as the original archive choice.
-            $db = uddeIMgetDatabase();
-            $db->setQuery(
-                $db->getQuery(true)
-                    ->update($db->quoteName('#__uddeim'))
-                    ->set($db->quoteName('archived') . ' = 0')
-                    ->where($db->quoteName('archived') . ' = 1')
-            )->execute();
+            $this->getModel('Settings', 'Administrator', ['ignore_request' => true])->moveArchivedToInbox();
         }
 
         $session->set('com_uddeim.archive_decision', false);

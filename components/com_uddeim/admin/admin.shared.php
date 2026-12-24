@@ -115,20 +115,6 @@ function getAdditonalGroups(&$add_special, &$add_admin, $config) {
 	$add_special = $tadd_special;
 }		
 
-function uddeIMshowValueNULL($value) {
-	if (is_null($value))
-		return "---";
-	return ($value) ? _UDDEADM_USERSET_YES : _UDDEADM_USERSET_NO;
-}
-
-function uddeIMshowTick($value,$opacity=false) {
-	$pathtosite  = uddeIMgetPath('live_site');
-	$temp="";
-	if ($opacity)
-		$temp = "style='opacity: 0.30; -moz-opacity: 0.30; filter:alpha(opacity=30);' ";
-	echo "<img ".$temp."src='".$pathtosite."/components/com_uddeim/templates/images/".($value ? "tick.png" : "publish_x.png")."' alt='".($value ? _UDDEADM_USERSET_YES : _UDDEADM_USERSET_NO)."' border='0' height='12' width='12' />";
-}
-
 function uddeIMcheckPlugin($plugin) {
 	$pathtoadmin = uddeIMgetPath('admin');
 	$pathtouser = uddeIMgetPath('user');

@@ -9,7 +9,6 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Version;
-use Joomla\Database\DatabaseInterface;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
@@ -40,7 +39,7 @@ class HtmlView extends BaseHtmlView
         require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/ConfigDefaults.php';
 
         $this->logoUrl = Uri::root() . 'administrator/components/com_uddeim/uddeim-logo.svg';
-        $this->version = $this->installedVersion() ?: Text::_('COM_UDDEIM_ABOUT_VERSION_UNKNOWN');
+        $this->version = $this->getModel()->getInstalledVersion() ?: Text::_('COM_UDDEIM_ABOUT_VERSION_UNKNOWN');
         $this->configversion = \UddeimConfigDefaults::CONFIG_VERSION;
         $this->administratorLanguage = Factory::getApplication()->getLanguage()->getTag();
         $this->joomlaversion = (new Version())->getShortVersion();
@@ -56,19 +55,5 @@ class HtmlView extends BaseHtmlView
         ToolbarHelper::link(ReturnUrl::back(), 'JTOOLBAR_BACK', 'arrow-left');
 
         parent::display($tpl);
-    }
-
-    /** Version as recorded by the Joomla installer, or '' when unknown. */
-    private function installedVersion(): string
-    {
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true)
-            ->select($db->quoteName('manifest_cache'))
-            ->from($db->quoteName('#__extensions'))
-            ->where($db->quoteName('type') . ' = ' . $db->quote('component'))
-            ->where($db->quoteName('element') . ' = ' . $db->quote('com_uddeim'));
-        $manifest = json_decode((string) $db->setQuery($query)->loadResult(), true);
-
-        return \is_array($manifest) ? (string) ($manifest['version'] ?? '') : '';
     }
 }

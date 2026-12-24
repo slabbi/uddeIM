@@ -1,0 +1,42 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "com_uddeim",
+  "version": "5.0.0",
+  "description": "Scripts of the uddeIM administrator pages",
+  "license": "GPL-3.0-or-later",
+  "assets": [
+    {
+      "name": "com_uddeim.admin-settings",
+      "type": "script",
+      "uri": "com_uddeim/admin-settings.js",
+      "dependencies": [
+        "core",
+        "form.validate"
+      ],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "com_uddeim.admin-check",
+      "type": "script",
+      "uri": "com_uddeim/admin-check.js",
+      "dependencies": [],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "com_uddeim.admin-cryptkey",
+      "type": "script",
+      "uri": "com_uddeim/admin-cryptkey.js",
+      "dependencies": [],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    }
+  ]
+}

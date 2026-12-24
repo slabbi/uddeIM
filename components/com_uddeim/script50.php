@@ -303,7 +303,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 
 	// ConfigDefaults was loaded from the validated installer source in preflight.
 	require_once($adminpath."admin.shared.php");
-	require_once($adminpath."admin.includes.php");
 
 	$mosConfig_locale = uddeIMgetLocale();
 	$mosConfig_sitename = uddeIMgetSitename();

@@ -1,0 +1,54 @@
+<?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+
+namespace Uddeim\Component\Uddeim\Administrator\Model;
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\MVC\Model\BaseDatabaseModel;
+
+/** Numbers and choices for the uddeIM start page. */
+class DashboardModel extends BaseDatabaseModel
+{
+    /** Messages that wait for approval. */
+    public function getHeldCount(): int
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__uddeim'))
+            ->where($db->quoteName('delayed') . ' <> 0');
+
+        return (int) $db->setQuery($query)->loadResult();
+    }
+
+    /** Reported messages. */
+    public function getReportedCount(): int
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__uddeim_spam'));
+
+        return (int) $db->setQuery($query)->loadResult();
+    }
+
+    /** True when a supported source exists and no import has already been ruled out. */
+    public function isImportAvailable(): bool
+    {
+        require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/ConfigDefaults.php';
+        require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/DatabaseConfigReader.php';
+
+        $defaults = new \UddeimConfigDefaults();
+        $config   = (new \DatabaseConfigReader($this->getDatabase(), $defaults))->read($defaults);
+
+        if ((int) $config->pmsimportdone > 1) {
+            return false;
+        }
+
+        /** @var ImportModel $model */
+        $model = $this->getMVCFactory()->createModel('Import', 'Administrator', ['ignore_request' => true]);
+
+        return $model->getSources() !== [];
+    }
+}

@@ -10,7 +10,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Toolbar\ToolbarHelper;
-use Joomla\Database\DatabaseInterface;
+use Uddeim\Component\Uddeim\Administrator\Model\DashboardModel;
 
 /** uddeIM start page with grouped administrator shortcuts. */
 class HtmlView extends BaseHtmlView
@@ -40,6 +40,9 @@ class HtmlView extends BaseHtmlView
 
     private function prepareGroups(): void
     {
+        /** @var DashboardModel $model */
+        $model = $this->getModel();
+
         // Like Joomla's own quick icons, all icons use the administrator template colour.
         $button = static fn (string $key, string $link, string $icon, string $waiting = ''): array => [
             'link'    => $link,
@@ -57,15 +60,15 @@ class HtmlView extends BaseHtmlView
 
         // The MCP and spam control pages only exist when their feature files are installed.
         if (is_file(JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.mcp.php')) {
-            $tools[] = $button('mcp', $view('mcp'), 'envelope', $this->waiting('COM_UDDEIM_DASHBOARD_HELD', '#__uddeim', 'delayed'));
+            $tools[] = $button('mcp', $view('mcp'), 'envelope', $this->waiting('COM_UDDEIM_DASHBOARD_HELD', $model->getHeldCount()));
         }
 
         if (is_file(JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.spamcontrol.php')) {
-            $tools[] = $button('spamcontrol', $view('spamcontrol'), 'flag', $this->waiting('COM_UDDEIM_DASHBOARD_REPORTED', '#__uddeim_spam'));
+            $tools[] = $button('spamcontrol', $view('spamcontrol'), 'flag', $this->waiting('COM_UDDEIM_DASHBOARD_REPORTED', $model->getReportedCount()));
         }
 
         // Only when a supported component was found and nothing was imported yet.
-        if ($this->importAvailable()) {
+        if ($model->isImportAvailable()) {
             $tools[] = $button('import', $view('import'), 'upload');
         }
 
@@ -84,50 +87,14 @@ class HtmlView extends BaseHtmlView
         ];
     }
 
-    /**
-     * Text with the number of rows that wait for the administrator, or '' when there are none.
-     *
-     * @param string $text  Language key with %d
-     * @param string $table Table to count
-     * @param string $flag  Only rows where this column is not 0
-     */
-    private function waiting(string $text, string $table, string $flag = ''): string
+    /** Text with the number of rows that wait for the administrator, or '' when there are none. */
+    private function waiting(string $text, int $count): string
     {
-        $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true)->select('COUNT(*)')->from($db->quoteName($table));
-
-        if ($flag !== '') {
-            $query->where($db->quoteName($flag) . ' <> 0');
-        }
-
-        $count = (int) $db->setQuery($query)->loadResult();
-
         return $count ? Text::sprintf($text, $count) : '';
     }
 
     private function pageTitle(): string
     {
         return 'uddeIM: ' . Text::_('COM_UDDEIM_DASHBOARD_TITLE');
-    }
-
-    /** True when a supported source exists and no import has already been ruled out. */
-    private function importAvailable(): bool
-    {
-        require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/ConfigDefaults.php';
-        require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/DatabaseConfigReader.php';
-
-        $defaults = new \UddeimConfigDefaults();
-        $database = Factory::getContainer()->get(DatabaseInterface::class);
-        $config   = (new \DatabaseConfigReader($database, $defaults))->read($defaults);
-
-        if ((int) $config->pmsimportdone > 1) {
-            return false;
-        }
-
-        /** @var \Uddeim\Component\Uddeim\Administrator\Model\ImportModel $model */
-        $model = Factory::getApplication()->bootComponent('com_uddeim')->getMVCFactory()
-            ->createModel('Import', 'Administrator', ['ignore_request' => true]);
-
-        return $model->getSources() !== [];
     }
 }
