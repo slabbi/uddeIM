@@ -269,7 +269,7 @@ function uddeIMsaveLists($myself, $item_id, $listid, $listname, $listdesc, $list
 	} while($exists);
 	
 	$listname=$listname.$suffix;
-	$listdesc=$database->escape(strip_tags($listdesc));
+	$listdesc=strip_tags($listdesc);	// escaped when it is stored
 
 	$raw = is_string($listids) && $listids !== '' ? explode(',', $listids) : [];
 	$ar_ids2 = [];

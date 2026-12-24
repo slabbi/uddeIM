@@ -388,10 +388,10 @@ function uddeIMshowOutmessage($myself, $item_id, $messageid, $isforward, $cryptp
 				$orig = $temp;
 
 				if (!empty($orig)) {		// the message should be stored in the outbox
-					if ($orig->cryptmode==2 || $orig->cryptmode==4)	// Message is encrypted, so go to enter password page
-                        $goto .= 'pass';
+					// Message is encrypted, so go to enter password page
+					$goto = ($orig->cryptmode==2 || $orig->cryptmode==4) ? 'showpass' : 'show';
 
-					$msgnavigation .= " <a class='btn btn-sm btn-outline-info' href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=show&Itemid=".$item_id."&messageid=".$replyid)."'>".$msgnavigationstr." ".$pic."</a>";
+					$msgnavigation .= " <a class='btn btn-sm btn-outline-info' href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=".$goto."&Itemid=".$item_id."&messageid=".$replyid)."'>".$msgnavigationstr." ".$pic."</a>";
 
 				} else {
 					$msgnavigation .= " ".$picdel;
@@ -403,10 +403,10 @@ function uddeIMshowOutmessage($myself, $item_id, $messageid, $isforward, $cryptp
 
 				$msgnavigationstr = _UDDEIM_PMNAV_THEREARERESPONSES;
 				foreach($repls as $repl) {
-					if ($repl->cryptmode==2 || $repl->cryptmode==4)	// Message is encrypted, so go to enter password page
-						$goto .= 'pass';
+					// Message is encrypted, so go to enter password page
+					$goto = ($repl->cryptmode==2 || $repl->cryptmode==4) ? 'showpass' : 'show';
 
-					$msgnavigation .= " <a class='btn btn-sm btn-outline-secondary' href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=show&Itemid=".$item_id."&messageid=".$repl->id)."'>".$msgnavigationstr." ".$pic."</a>";
+					$msgnavigation .= " <a class='btn btn-sm btn-outline-secondary' href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=".$goto."&Itemid=".$item_id."&messageid=".$repl->id)."'>".$msgnavigationstr." ".$pic."</a>";
 
 					$msgnavigation .= " ";
 				}

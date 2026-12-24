@@ -104,7 +104,7 @@ function uddeIMrssFeedPlugin($versionstring, $userid, $config) {
 				$fromname = uddeIMevaluateUsername($row->fromname, $row->fromid, $row->publicname);
 				if($row->systemmessage)
 					$fromname = $row->systemmessage;
-				if ($row->cryptmode==2)
+				if ($row->cryptmode==2 || $row->cryptmode==4)
 					$pms_show = uddeIMsefRelToAbs("index.php?option=com_uddeim&Itemid=".$item_id."&task=showpass&messageid=".$row->id);
 				else
 					$pms_show = uddeIMsefRelToAbs("index.php?option=com_uddeim&Itemid=".$item_id."&task=show&messageid=".$row->id);
@@ -113,13 +113,11 @@ function uddeIMrssFeedPlugin($versionstring, $userid, $config) {
 				if($row->systemflag || $config->allowbb) {					
 					$cm = uddeIMbbcode_strip($cm);
 				}
-				$cm = htmlspecialchars($cm ?? '', ENT_QUOTES, $config->charset);
-				$cm = str_replace("&amp;#", "&#", $cm); 
-				$cm = str_replace("&amp;&lt;/br&gt;", " ", $cm);
+				$cm = str_replace("&</br>", " ", $cm ?? '');
 
-				$title = $fromname.": ".substr($cm,0,30);
+				$title = uddeIMrssText($fromname.": ".mb_substr($cm, 0, 30, 'UTF-8'));
 				$pubdate = date("r",$row->datum);
-				$desc = substr($cm,0,500);
+				$desc = uddeIMrssText(mb_substr($cm, 0, 500, 'UTF-8'));
 				uddeIMrssOutputItem(0, "", $title, $desc, $pms_show, $pubdate);
 			}
 		}
@@ -132,6 +130,12 @@ function uddeIMrssFeedPlugin($versionstring, $userid, $config) {
 	}
 }
 
+
+/** Text for the XML of the feed; a complete character code such as &#8364; stays. */
+function uddeIMrssText($text) {
+	$text = htmlspecialchars((string)$text, ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+	return preg_replace('/&amp;(#[0-9]+;)/', '&$1', $text);
+}
 
 function uddeIMrssOutputItem($type, $code, $title, $desc, $link=null, $pdate=null) {
 	echo "<item>\n";
@@ -160,7 +164,7 @@ function uddeIMrssOutputHeader($versionstring) {
 	echo "<channel>\n";
 	echo "<title>".stripslashes(htmlspecialchars($sitename ?? ''))."</title>\n";
 	echo "<link>".$live_site."</link>\n";
-	echo "<description>".uddeIMgetMetaDesc()."</description>\n";
+	echo "<description>".uddeIMrssText(uddeIMgetMetaDesc())."</description>\n";
 	echo "<language>en-us</language>\n";
 	echo "<lastBuildDate>".date("r")."</lastBuildDate>\n";
 	echo "<image>\n";

@@ -985,7 +985,7 @@ function uddeIMdeletePostbox($myself, $arcmes, $limit, $limitstart, $item_id, $c
     $n = count($arcmes);
 	for ($i = 0; $i <= ($n-1); $i++) {
 		$deletetime=uddetime($config->timezone);
-		if ($arcmes[$i]>0) {
+		if (is_numeric($arcmes[$i])) {	// 0 = messages of guests, "" = the box "check all"
 			$totalpostbox = uddeIMgetPostboxUserCount($myself, $arcmes[$i], 0, 0, 0);
 			$allmessages = uddeIMselectPostboxUser($myself, $arcmes[$i], 0, $totalpostbox, $config);
 			foreach($allmessages as $themessage) {

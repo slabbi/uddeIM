@@ -137,7 +137,7 @@ $backto			= uddeIMgetPostedReturnUrl();
 $sysgm_sys	    = uddeIMinputString($input->post, 'sysgm_sys');
 $sysgm_nonotify = uddeIMinputString($input->post, 'sysgm_nonotify');
 $sysgm_universe	= uddeIMinputString($input->post, 'sysgm_universe');
-$sysgm_validfor	= uddeIMinputString($input->post, 'sysgm_validfor');
+$sysgm_validfor	= $input->post->getInt('sysgm_validfor');
 $sysgm_really	= uddeIMinputString($input->post, 'sysgm_really');
 
 $fileid			= (int) $input->getInt('fileid');
@@ -1206,7 +1206,6 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 		// strip any HTML from message but don't add slashes yet
 		$dmessage=uddeIMstripTags($pmessage);
 		$hmessage=htmlspecialchars($dmessage, ENT_QUOTES, $config->charset);
-		$jmessage=$dmessage;
 
 		$containslink=stristr($dmessage, "[url");
 		// parse bb code if it is a sysgm
@@ -1233,11 +1232,11 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 			echo "<input type='hidden' name='sysgm_universe' value='".$sysgm_universe."' />\n";
 		} 
 		echo "<input type='hidden' name='sysgm_validfor' value='".(int)$sysgm_validfor."' />\n";
-		echo "<textarea style='visibility: hidden;' name='pmessage' class='inputbox' rows='1' cols='60'>".$jmessage."</textarea>\n";
+		echo "<textarea style='visibility: hidden;' name='pmessage' class='inputbox' rows='1' cols='60'>".$hmessage."</textarea>\n";
 		echo "<input type='hidden' name='sysgm_really' value='1' />\n";
 		echo "<input type='hidden' name='forceembedded' value='".(int)$forceembedded."' />\n";
 		echo "<input type='hidden' name='sysgm_nonotify' value='".(int)$sysgm_nonotify."' />\n";
-		echo "<span id='divpass' style='visibility:hidden;'><input type='hidden' name='cryptpass' value='".$cryptpass."' /></span>\n";
+		echo "<span id='divpass' style='visibility:hidden;'><input type='hidden' name='cryptpass' value='".htmlspecialchars((string)$cryptpass, ENT_QUOTES, $config->charset)."' /></span>\n";
 
 		if( $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config)) {
 			foreach ($uploadfile_id as $key => $value) {
