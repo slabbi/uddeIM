@@ -58,6 +58,8 @@ New and improved:
      in the messages of the user. The text of messages that are encrypted
      with a password cannot be searched. New setting "Enable message
      search", on by default. No search plugin is needed.
+     Searching with an emoji also works on an updated site whose
+     database has not been updated for emoji yet.
      Users with the same real name can be addressed individually, as
      "real name (username)".
 17.) API: sendNewMessage() can hold a message for approval with the new
