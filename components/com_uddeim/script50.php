@@ -233,6 +233,7 @@ class com_uddeimInstallerScript extends \stdClass
             // Joomla reads the address of the Help button in the options from this parameter.
             $this->setParams(['helpURL' => 'components/com_uddeim/help/{keyref}.html']);
             $this->setDefaultAccess();
+            $this->rememberOldKey();
             if ($type === 'update' && function_exists('opcache_reset')) opcache_reset();
             $message = match ($this->configMode) {
                 'migration' => 'COM_UDDEIM_CONFIG_INSTALL_MIGRATED',
@@ -251,6 +252,14 @@ class com_uddeimInstallerScript extends \stdClass
             }
             return true;
         } catch (\Throwable $e) { return $this->refuse(); }
+    }
+
+    // Messages stored before the settings were replaced stay readable. The key can also be entered in the settings.
+    private function rememberOldKey(): void {
+        $file = JPATH_ADMINISTRATOR.'/components/com_uddeim/config.class_bak.php';
+        try {
+            if (is_file($file) && !is_link($file) && filesize($file) <= 1048576) $this->storage()->rememberFileKey((string) file_get_contents($file));
+        } catch (\Throwable $e) { /* Not needed to install uddeIM. */ }
     }
 
     // As in Joomla's own components, the group Administrator (7) gets full access.

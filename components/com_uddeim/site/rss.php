@@ -108,7 +108,7 @@ function uddeIMrssFeedPlugin($versionstring, $userid, $config) {
 					$pms_show = uddeIMsefRelToAbs("index.php?option=com_uddeim&Itemid=".$item_id."&task=showpass&messageid=".$row->id);
 				else
 					$pms_show = uddeIMsefRelToAbs("index.php?option=com_uddeim&Itemid=".$item_id."&task=show&messageid=".$row->id);
-				$cm = uddeIMgetMessage($row->message, "", $row->cryptmode, "", $config->cryptkey);
+				$cm = uddeIMgetMessage($row->message, "", $row->cryptmode, $row->crypthash, $config->cryptkey);
 				$cm = stripslashes($cm);
 				if($row->systemflag || $config->allowbb) {					
 					$cm = uddeIMbbcode_strip($cm);

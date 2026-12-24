@@ -39,7 +39,10 @@ New and improved:
 14.) Kunena avatars and profile links work with current Kunena versions.
 15.) New choice "Secure" in "Use encryption": new messages are stored
      encrypted, with the key in a file outside the database. Passwords
-     for encrypted messages are masked while typing.
+     for encrypted messages are masked while typing. If you change the
+     "Key used for obfuscating", uddeIM keeps the previous key, so older
+     messages stay readable. Messages stored with a key of uddeIM 4.0 to
+     5.2 can be read again, and an old key can be added in the settings.
 16.) Users with the same real name can be addressed individually, as
      "real name (username)".
 17.) API: sendNewMessage() can hold a message for approval with the new

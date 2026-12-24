@@ -43,6 +43,13 @@ final class UddeimConfigForm
                 if (!$field || $field->type !== 'Uddeimgroups') {
                     throw new \DomainException('Expected group checkboxes');
                 }
+            } elseif ($key === 'oldcryptkeys') {
+                $field = $form->getField($name);
+                if (!$field || $field->type !== 'Uddeimoldkeys') {
+                    throw new \DomainException('Expected old message keys field');
+                }
+                // The remembered keys are not shown. The field only adds one.
+                $value = '';
             } elseif ($key === 'cryptkey') {
                 $field = $form->getField($name);
                 if (!$field || $field->type !== 'Uddeimcryptkey') {

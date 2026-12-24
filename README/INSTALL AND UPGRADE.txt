@@ -118,21 +118,21 @@ Compatibility" is enabled. The Joomla update enables it. Leave it on until
 step 2 is done. If it is off, pages with uddeIM show an error, but step 2
 still works.
 
-1. Write down your settings. The message key ("Key used for obfuscating")
-   is the most important one: old messages stored with a key cannot be
-   read without it. Write it down even if you never changed it, because
-   5.6.3 has another default key.
+1. Write down your settings, also the message key ("Key used for
+   obfuscating") if you changed it. Old messages stored with a key cannot
+   be read without it.
 2. Install uddeIM 5.6.3. Messages are kept, but 5.6.3 resets all settings
    to their defaults. The old settings are saved in
    /administrator/components/com_uddeim/config.class_bak.php
-   If you did not write down the message key, you can find it there
-   after "$cryptkey".
-3. Enter your settings again in 5.6.3, starting with the message key.
-   Do this before users send new messages.
+   Keep this file: step 5 reads the old message key from it.
+3. Enter your settings again in 5.6.3. Old messages stored with a key
+   cannot be read in 5.6.3 yet. That is solved in step 5.
 4. Turn on "always save Configuration to db" and save. This replaces an
    older copy of the settings in the database, which could otherwise stop
    the next step.
-5. Install this version. It takes over the settings of 5.6.3.
+5. Install this version. It takes over the settings of 5.6.3 and finds the
+   old message key. If old messages still cannot be read, open the settings
+   of uddeIM and enter the old key at "Add an old key".
 
 
 Updating Joomla 5 to Joomla 6

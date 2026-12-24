@@ -27,7 +27,7 @@ final class DatabaseConfigWriter
 {
     public const GROUP_TEXT_FIELDS = ['groupsadmin', 'groupsspecial'];
     /** Form fields with their own write route: provider lists, group checkboxes and the message key. */
-    public const SPECIAL_FORM_FIELDS = ['showcblink', 'showcbpic', 'showmenulink', 'blockgroups', 'pubblockgroups', 'attachmentgroups', 'cryptkey'];
+    public const SPECIAL_FORM_FIELDS = ['showcblink', 'showcbpic', 'showmenulink', 'blockgroups', 'pubblockgroups', 'attachmentgroups', 'cryptkey', 'oldcryptkeys'];
     public function __construct(private \Joomla\Database\DatabaseInterface $db, private DatabaseConfigReader $reader) {}
 
     public static function policy(): array
@@ -107,7 +107,7 @@ final class DatabaseConfigWriter
         $allowed = array_fill_keys(array_map(static fn($name) => 'config_'.$name, array_merge(
             array_keys(self::policy()), array_keys(ConfigContextPolicy::choices()),
             ConfigContextPolicy::LIFECYCLE_FIELDS, self::GROUP_TEXT_FIELDS,
-            ['cryptkey', 'blockgroups', 'pubblockgroups', 'attachmentgroups',
+            ['cryptkey', 'oldcryptkeys', 'blockgroups', 'pubblockgroups', 'attachmentgroups',
              'blockgroups_present', 'pubblockgroups_present', 'attachmentgroups_present',
              // Historical hidden metadata: accepted but never written by this form.
              'version', 'quotedivider', 'forgetmenotstart']
@@ -144,6 +144,8 @@ final class DatabaseConfigWriter
                     throw new DomainException('Invalid or unconfirmed message key change.');
                 }
                 $next['cryptkey'] = $key;
+                // Existing messages keep the key they were stored with.
+                $next['oldcryptkeys'] = UddeimConfigDefaults::rememberKey($active['oldcryptkeys'], $active['cryptkey']);
             }
         }
         $errors = [];
@@ -274,6 +276,19 @@ final class DatabaseConfigWriter
         if (!uddeIMcreateSiteKey()) throw new ConfigFieldValidationException(['cryptmode' => 'keyfile_write']);
     }
 
+    /** Remember an old key that was entered. Only a key that belongs to stored messages is accepted. */
+    private function addOldKey(array $next, mixed $key): array
+    {
+        if ($key === null || $key === '') return $next;
+        if (!is_string($key)) throw new DomainException('Scalar message key required.');
+        if (isset(UddeimConfigDefaults::readingKeys($next['cryptkey'], $next['oldcryptkeys'])[md5($key)])) return $next;
+        $used = $this->db->setQuery('SELECT COUNT(*) FROM ' . $this->db->quoteName('#__uddeim') . ' WHERE ' . $this->db->quoteName('cryptmode') . ' = 1 AND '
+            . $this->db->quoteName('crypthash') . ' = ' . $this->db->quote(md5($key)))->loadResult();
+        if ((int)$used === 0) throw new ConfigFieldValidationException(['oldcryptkeys' => 'oldkey_unused']);
+        $next['oldcryptkeys'] = UddeimConfigDefaults::rememberKey($next['oldcryptkeys'], $key);
+        return $next;
+    }
+
     public function save(array $input, string $secret): bool
     {
         $this->db->transactionStart();
@@ -286,6 +301,7 @@ final class DatabaseConfigWriter
             }
             self::assertFormContract($input);
             $next = ConfigContextPolicy::apply($active, self::changes($active, $input), $input);
+            $next = $this->addOldKey($next, $input['config_oldcryptkeys'] ?? null);
             $known=$this->db->setQuery('SELECT id FROM #__usergroups ORDER BY id')->loadColumn();
             $next = $this->reader->validate(self::groupChanges($active,$next,$input,$known));
             if ($next['cryptmode'] === 5) {
@@ -313,7 +329,7 @@ final class DatabaseConfigWriter
 /** Review prototype: map trusted rule codes to Joomla translation keys. */
 final class UddeimValidationMessages
 {
-    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','idlist','cryptmode','recaptcha','keyfile_lost','keyfile_write'];
+    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','idlist','cryptmode','recaptcha','keyfile_lost','keyfile_write','oldkey_unused'];
     public static function key(string $code): string
     {
         return 'COM_UDDEIM_CONFIG_ERROR_' . strtoupper(in_array($code, self::CODES, true) ? $code : 'unknown');
@@ -321,7 +337,7 @@ final class UddeimValidationMessages
     public static function translate(array $errors, \Joomla\CMS\Language\Language $language): array
     {
         $result = [];
-        $policy = DatabaseConfigWriter::policy();
+        $policy = DatabaseConfigWriter::policy() + ['oldcryptkeys' => true];
         foreach ($errors as $field => $code) {
             if (!is_string($field) || !isset($policy[$field]) || !is_string($code)) {
                 throw new LogicException('Invalid validation error contract.');
