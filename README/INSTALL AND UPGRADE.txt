@@ -71,16 +71,18 @@ on:
 
 KUNENA
 ------
-The Kunena forum works together with uddeIM without an extra uddeIM
-package:
-- private message links in the forum: enable the Joomla plugin "Kunena -
-  UddeIM Integration". It is part of Kunena.
+The Kunena forum works together with uddeIM:
+- private message links in the forum: install the package
+  plug_uddeim_kunena_j50 and enable the plugin "uddeIM Kunena". Update
+  uddeIM itself first.
+- the older plugin "Kunena - UddeIM Integration" came with Kunena up to
+  version 7.1. The Kunena team no longer develops it. After you have enabled
+  "uddeIM Kunena" you can disable the older plugin. If both are enabled,
+  Kunena uses the one of uddeIM.
 - Kunena profile links, avatars and a link to the forum in uddeIM: open the
   settings of uddeIM, tab Integration, and choose "Kunena 6.0+" for "Use
   profile links", "Show thumbnails" and "Show menu entry".
-If you use Kunena together with Community Builder, the private message
-links can disappear from the forum. README.md on GitHub tells how to
-prevent this: https://github.com/slabbi/uddeIM#kunena-integration
+More information: https://github.com/slabbi/uddeIM#kunena-integration
 
 
 UPGRADE

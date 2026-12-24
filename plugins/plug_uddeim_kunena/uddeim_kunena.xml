@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="kunena" method="upgrade">
+	<name>uddeIM Kunena</name>
+	<creationDate>2026-12-24</creationDate>
+	<author>Stephan Slabihoud</author>
+	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt.</copyright>
+	<license>GNU/GPL version 3</license>
+	<authorEmail>ssl@gmx.de</authorEmail>
+	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
+	<version>5.7</version>
+	<description>PLG_KUNENA_UDDEIM_KUNENA_DESC</description>
+	<namespace path="src">Uddeim\Plugin\Kunena\UddeimKunena</namespace>
+	<files>
+		<folder plugin="uddeim_kunena">services</folder>
+		<folder>src</folder>
+		<folder>language</folder>
+	</files>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field name="display" type="list" default="inline" validate="options" label="PLG_KUNENA_UDDEIM_KUNENA_DISPLAY_LABEL" description="PLG_KUNENA_UDDEIM_KUNENA_DISPLAY_DESC">
+					<option value="inline">PLG_KUNENA_UDDEIM_KUNENA_DISPLAY_INLINE</option>
+					<option value="window">PLG_KUNENA_UDDEIM_KUNENA_DISPLAY_WINDOW</option>
+					<option value="link">PLG_KUNENA_UDDEIM_KUNENA_DISPLAY_LINK</option>
+				</field>
+			</fieldset>
+		</fields>
+	</config>
+</extension>

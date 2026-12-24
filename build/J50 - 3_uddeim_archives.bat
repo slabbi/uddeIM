@@ -15,6 +15,7 @@ rd /s /q 	mod_uddeim_simple_notifier_j50
 rd /s /q 	mod_uddeim_statistics_j50
 
 rd /s /q 	plug_uddeim_contentlink_j50
+rd /s /q 	plug_uddeim_kunena_j50
 rd /s /q 	plug_uddeim_hooks_j50
 rd /s /q 	plug_uddeim_user_j50
 cd ..

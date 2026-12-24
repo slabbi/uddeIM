@@ -40,6 +40,10 @@ New and improved:
 13.) English, Dutch, German and French texts corrected, and missing German
      and French texts added.
 14.) Kunena avatars and profile links work with current Kunena versions.
+     New plugin "uddeIM Kunena" for private messages in the forum, with a
+     short form in the page. It replaces the plugin that came with Kunena
+     up to version 7.1 and that the Kunena team no longer develops.
+     Disabled and deleted accounts no longer get a message link.
 15.) New choice "Secure" in "Use encryption": new messages are stored
      encrypted, with the key in a file outside the database. Passwords
      for encrypted messages are masked while typing. If you change the

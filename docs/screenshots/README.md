@@ -42,7 +42,7 @@ The Inbox tab on your own profile:
 
 ## Kunena
 
-These pictures were made with Kunena 7.1.2 and its plugin "Kunena - UddeIM Integration". See [Kunena integration](../../README.md#kunena-integration).
+These pictures were made with Kunena 7.1.2. See [Kunena integration](../../README.md#kunena-integration).
 
 The button "Write Private Message" on a forum profile:
 

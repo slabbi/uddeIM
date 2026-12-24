@@ -31,6 +31,7 @@ class ModulesModel extends BaseDatabaseModel
         'system/uddeim_hooks'        => 'uddeIM Hooks (legacy)',
         'search/uddeim_searchbot'    => 'uddeIM Searchbot (legacy)',
         'user/uddeim'                => 'User - uddeIM',
+        'kunena/uddeim_kunena'       => 'uddeIM Kunena',
     ];
 
     /** Community Builder plugins that belong to uddeIM. Community Builder keeps them in its own table. */
@@ -114,6 +115,10 @@ class ModulesModel extends BaseDatabaseModel
         // The searchbot is no longer part of the release: uddeIM has its own message search.
         if (!$plugins['search/uddeim_searchbot']->id) {
             unset($plugins['search/uddeim_searchbot']);
+        }
+
+        if (!$plugins['kunena/uddeim_kunena']->id && !ComponentHelper::isEnabled('com_kunena')) {
+            unset($plugins['kunena/uddeim_kunena']);
         }
 
         return array_values($plugins);

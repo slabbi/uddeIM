@@ -161,7 +161,10 @@
 
     return () => {
       // Below the paragraph with the link, but inside a table cell or list item.
-      const block = link.closest('p, h1, h2, h3, h4, h5, h6, td, th, li, dd, div, section, article') || link;
+      // An extension can name a better place in data-uddeim-quick-place, a CSS selector.
+      const place = link.dataset.uddeimQuickPlace;
+      const block = (place && link.closest(place))
+        || link.closest('p, h1, h2, h3, h4, h5, h6, td, th, li, dd, div, section, article') || link;
 
       if (block.matches('p, h1, h2, h3, h4, h5, h6, a')) {
         block.after(container);
