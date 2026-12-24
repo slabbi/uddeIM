@@ -212,27 +212,12 @@ switch ($task) {
 
 // --------------------------------------------------
 
-	case "prune":
-		uddeIMpruneMessages($userid, $item_id, 0, $task, $config);	// group id not required here
-		break;
-
-	case "fileprune":
-		uddeIMpruneFiles($userid, $item_id, 0, $task, $config);	// group id not required here
-		break;
-
-// --------------------------------------------------
-
 	case "save":
 		uddeIMsaveMessage($userid, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $addccinfo, $sendeform_showallusers, $cryptpass, $backto, $config);
 		break;
 
 	case "savesysgm":
 	    uddeIMsaveSysgm($userid, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $sysgm_sys, $sysgm_nonotify, $sysgm_universe, $sysgm_validfor, $sysgm_really, $cryptpass, $config);
-		break;
-
-	// 2007-11-21 zenny: added this to route onto autocomplete ajax return
-	case 'completeUserName':
-		uddeIMcompleteUserName($userid, $config);
 		break;
 
 	case 'ajaxGetNewMessages':
