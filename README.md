@@ -41,6 +41,8 @@ The `j50` name identifies the package family, not a Joomla 5-only restriction. C
 5. Create a menu item for uddeIM, normally with access restricted to registered users.
 6. Test sending and receiving messages using two ordinary registered accounts.
 
+The `main` branch contains the next version, which is still in development. Its version number ends in `-dev` and a number. For a live site, use a release from the releases page.
+
 The former premium plugins (public frontend, RSS, attachments, postbox, report centre and message control centre) are part of the component since uddeIM 5.2. Do not copy the files from the historical `legacy/premium` folder over a current installation: they are older versions of files in the component.
 
 Install and configure optional extensions separately as needed. Public frontend messaging is a separate configuration choice; do not enable public access unintentionally.
