@@ -1240,7 +1240,7 @@ function uddeIMprintSearch(?MessageSearch $search, $task, $item_id, $count, $lin
 		'count'  => (int)$count,
 		'result' => $task == 'postbox' ? 'COM_UDDEIM_SEARCH_N_CONVERSATIONS' : 'COM_UDDEIM_SEARCH_N_RESULTS',
 		'locked' => $search->isActive() ? $search->countLocked($boxes, $partner) : 0,
-	], JPATH_SITE.'/components/com_uddeim/layouts', ['component' => 'com_uddeim']);
+	], null, ['component' => 'com_uddeim', 'client' => 0]);
 }
 
 function uddeIMshowNoMessage($type, $filter_user, $filter_unread, $filter_flagged) {

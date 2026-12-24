@@ -21,21 +21,43 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\InputFilter;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
 
 function uddeIMcheckPluginA() {
 	return 7;
 }
 
+// Loads the site language strings, the script and the style of attachments.
+function uddeIMattachmentAssets() {
+	$app = Factory::getApplication();
+	$app->getLanguage()->load('com_uddeim', JPATH_SITE.'/components/com_uddeim');
+	$wa = $app->getDocument()->getWebAssetManager();
+	$wa->getRegistry()->addExtensionRegistryFile('com_uddeim');
+	$wa->useStyle('com_uddeim.attachments');
+}
+
+// Renders a layout of layouts/attachments; a site template may override it.
+function uddeIMattachmentLayout($name, array $data) {
+	// no base path: that would come before the template override
+	return LayoutHelper::render('attachments.'.$name, $data, null, ['component' => 'com_uddeim', 'client' => 0]);
+}
+
 function uddeIMshowUploadButtons($config) {
-	echo "<div class='uddeim-attachmentbox'>";
-	$temp2 = uddeIMformatFilesize($config->maxsizeattachment);
-	$temp = sprintf(_UDDEIM_ATTACHMENTS2, $temp2);
-	echo "<p>".$temp."</p>";
-	for ($i=1;$i<=$config->maxattachments;$i++) {
-		echo "<input class='uddeim-attachment' type='file' name='uddeimfile[]' /><br /><br />";
-	}
-	echo "</div>";
+	uddeIMattachmentAssets();
+	Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('com_uddeim.attachments');
+	Text::script('COM_UDDEIM_ATTACHMENT_TOO_MANY');
+	Text::script('COM_UDDEIM_ATTACHMENT_TOO_LARGE');
+	$accept = '';
+	if (trim($config->allowedextensions) !== '')
+		$accept = implode(',', array_map(static fn($ext) => '.'.$ext, uddeIMallowedExtensions($config)));
+	echo uddeIMattachmentLayout('upload', array(
+		'label'   => sprintf(_UDDEIM_ATTACHMENTS2, uddeIMformatFilesize($config->maxsizeattachment)),
+		'max'     => max(1, (int)$config->maxattachments),
+		'maxSize' => (int)$config->maxsizeattachment,
+		'accept'  => $accept,
+	));
 }
 
 // Returns the allowed extensions in lower case. Accepts ";", "," and spaces
@@ -201,38 +223,30 @@ function uddeIMunlinkTempfiles($uploadfile_temppathname, $config) {
 
 function uddeIMshowAttachments($box, $item_id, $messageid, $config) {
 	$pathtosite = uddeIMgetPath('live_site');
+	$task = ($box=="outbox") ? "downloadOutbox" : "downloadInbox";
 
-	$temp = "downloadInbox";
-	if ($box=="outbox")
-		$temp = "downloadOutbox";
-	
-	$value = Attachments::forMessage((int)$messageid);
-
-	if (count($value)>0) {
-		echo "<div class='uddeim-messageattachments'><table class='innermost' width='100%'><tr style='border:0px none !important;'><td style='border:0px none !important;' valign='top'>";
-		echo "<table style='border:0px none !important; padding: 4px !important;'>";
-		foreach ($value as $key => $row) {
-			$pic = '<img src="'.$pathtosite.'/components/com_uddeim/templates/'.$config->templatedir.'/images/disk.gif" alt="'. _UDDEIM_DOWNLOAD .'" title="'. _UDDEIM_DOWNLOAD .'" />';
-
-			if (!$config->unprotectdownloads) {					
-				$link = "<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=".$temp."&Itemid=".$item_id."&messageid=".$row->mid."&fileid=".$row->id."&no_html=1")."'>"; 
-			} else {
-				$link = "<a href='".$pathtosite.Attachments::FOLDER."/".rawurlencode($row->tempname)."'>";
-			}
-
-			$filename = htmlspecialchars($row->filename, ENT_QUOTES, 'UTF-8');
-			$piclink = $link.$pic."</a>";
-			$textlink = $link.$filename."</a>";
-
-			if (Attachments::exists($row->tempname)) {
-				echo "<tr style='border:0px none !important;'><td style='border:0px none !important;'>". $piclink ."</td><td style='border:0px none !important;'>".$textlink.     "</td><td style='border:0px none !important;'>(".uddeIMformatFilesize($row->size).")</td></tr>";
-			} else {
-				echo "<tr style='border:0px none !important;'><td style='border:0px none !important;'>". $pic     ."</td><td style='border:0px none !important;'>".$filename."</td><td >(".uddeIMformatFilesize($row->size).")</td><td>"._UDDEIM_ATT_FILEDELETED."</td></tr>";
-			}
+	$files = array();
+	foreach (Attachments::forMessage((int)$messageid) as $row) {
+		$exists = Attachments::exists($row->tempname);
+		$link = '';
+		if ($exists) {
+			if (!$config->unprotectdownloads)
+				$link = uddeIMsefRelToAbs("index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id."&messageid=".$row->mid."&fileid=".$row->id."&no_html=1");
+			else
+				$link = $pathtosite.Attachments::FOLDER."/".rawurlencode($row->tempname);
 		}
-		echo "</td></tr></table>";
-		echo "</td></tr></table></div>";
+		$files[] = array('name' => $row->filename, 'size' => uddeIMformatFilesize($row->size), 'link' => $link, 'deleted' => !$exists);
 	}
+	if (!$files)
+		return;
+
+	uddeIMattachmentAssets();
+	echo uddeIMattachmentLayout('list', array(
+		'files'    => $files,
+		'icon'     => $pathtosite.'/components/com_uddeim/templates/'.$config->templatedir.'/images/disk.gif',
+		'download' => _UDDEIM_DOWNLOAD,
+		'deleted'  => _UDDEIM_ATT_FILEDELETED,
+	));
 }
 
 // Sends an attachment the user may download; otherwise Joomla shows an error page.
