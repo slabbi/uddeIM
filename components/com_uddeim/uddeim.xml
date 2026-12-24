@@ -7,7 +7,7 @@
     <license>GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html</license>
     <authorEmail>ssl@gmx.de</authorEmail>
     <authorUrl>https://github.com/slabbi/uddeIM</authorUrl>
-    <version>5.6.3</version>
+    <version>5.7.0-dev5</version>
     <description>uddeIM Instant Messages for Joomla 5 and 6</description>
 	<namespace path="src">Uddeim\Component\Uddeim</namespace>
 	<files folder="site">
