@@ -2,7 +2,7 @@
 
 This directory keeps the source of earlier uddeIM generations for reference. It is not developed further, and it is not part of the current installation packages.
 
-The current source, for Joomla 5 and Joomla 6, is in `components/`, `modules/`, `plugins/`, `packages/` and `integrations/` at the top level of the repository.
+The current source, for Joomla 5 and Joomla 6, is in `components/`, `modules/`, `plugins/` and `integrations/` at the top level of the repository.
 
 | Extensions | Platform |
 | --- | --- |
@@ -10,6 +10,7 @@ The current source, for Joomla 5 and Joomla 6, is in `components/`, `modules/`, 
 | `j16/` | Joomla 1.6, 1.7 and 2.5 |
 | `j30/` | Joomla 3.x |
 | `j40/` | Joomla 4.x |
+| `j50/` | Joomla 5.x: the search package and the Searchbot plugin. They need the classic Joomla search component (`com_search`), which Joomla itself no longer contains. uddeIM now has its own message search. |
 | `community-builder/` | Community Builder 1.x (`cb_`) and 2.x (`cb2_`) plugins from before Joomla 5 |
 
 | Other files | Contents |

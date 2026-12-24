@@ -171,6 +171,9 @@ What changes with this version
   checks the group of the recipient instead of the sender.
 - Users who never opened uddeIM can now receive a reminder by e-mail about
   unread messages, if you use these reminders.
+- The search package (pkg_uddeim_search) and the Searchbot plugin are no
+  longer part of the download. An upgrade does not remove them, and they
+  are not updated any more. See "Remove the old search" below.
 - The frontend pages "About" and "Version" were removed.
 - The badwords filter compares plain text. If you used regular
   expressions in the list, replace them with words.
@@ -185,6 +188,23 @@ What changes with this version
   need one, import with uddeIM 5.6.3 before you upgrade.
 - Do not go back to an older version by installing it over this one: it
   does not read the settings of this version. Restore your backup.
+
+
+Remove the old search
+---------------------
+Only for sites that use the package pkg_uddeim_search or the Searchbot
+plugin. They install or need the classic Joomla search (com_search), which
+Joomla itself no longer contains. uddeIM now has a search field above the
+messages, so messages do not need them any more.
+1. Open System > Manage > Extensions, choose the type Plugin and uninstall
+   "uddeIM Searchbot".
+2. Check whether you use the classic search for other content as well, such
+   as articles. If so, stop here.
+3. Otherwise choose the type Package and uninstall "UddeIM Search Extension
+   Package". This removes the classic search and its module.
+4. Remove menu items that point to the classic search. Joomla's own Smart
+   Search can replace it for articles; it does not search messages.
+Your messages are not changed.
 
 
 Emoji

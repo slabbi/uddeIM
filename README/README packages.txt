@@ -19,10 +19,6 @@ plug_uddeim_hooks_j50             legacy, only for older extensions that
                                   use the hooks of uddeIM
 plug_uddeim_user_j50              removes the uddeIM data of a user when
                                   the Joomla account is deleted
-pkg_uddeim_search_j50             classic Joomla search component with
-                                  the uddeIM search plugin
-plug_uddeim_searchbot_j50         the uddeIM search plugin alone, for
-                                  sites that have the classic search
 cb2_plug_pms_uddeim_j50           Community Builder: messages
 cb2_plug_pms_uddeim_inbox_j50         "     inbox tab
 cb2_plug_pms_uddeim_blocking_j50      "     blocking tab
@@ -97,6 +93,9 @@ plug_uddeim_searchbot                             (MAMBOT/PLUGIN)
 A search mambot/plugin which integrates uddeIM into Joomla
 search. Note: It does not search inside obfuscated, encrypted or
 encoded messages.
+This plugin needs the classic Joomla search component (com_search).
+It is no longer part of the current release, because uddeIM has its
+own message search.
 
 
 plug_uddeim_user                                         (PLUGIN)
