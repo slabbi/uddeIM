@@ -32,8 +32,11 @@ use Joomla\CMS\Language\Text;
                             <?php foreach ($group['buttons'] as $button) : ?>
                                 <a class="list-group-item list-group-item-action bg-transparent text-body d-flex align-items-center gap-3 px-2 py-3"
                                    href="<?php echo $this->escape($button['link']); ?>">
-                                    <span class="<?php echo $this->escape($button['image']); ?> fs-4 fa-fw text-primary" aria-hidden="true"></span>
+                                    <span class="<?php echo $this->escape($button['image']); ?> fs-4 fa-fw flex-shrink-0 text-primary" aria-hidden="true"></span>
                                     <span class="fw-semibold"><?php echo $this->escape(Text::_($button['name'])); ?></span>
+                                    <?php if ($button['waiting'] !== '') : ?>
+                                        <span class="badge bg-warning text-dark ms-auto"><?php echo $this->escape($button['waiting']); ?></span>
+                                    <?php endif; ?>
                                 </a>
                             <?php endforeach; ?>
                         </div>

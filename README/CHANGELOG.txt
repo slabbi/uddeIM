@@ -157,6 +157,10 @@ Fixed - user settings:
      settings, and is not shown to locked users. Sites that use the
      popup need this setting switched on.
 74.) PHP warnings when all recipients block the sender.
+75.) Repair in Maintenance keeps a working autoforward of a user with
+     double settings, and a contact list without an owner.
+76.) The numbers of messages to moderate and reported messages are on
+     the dashboard instead of two buttons on the settings page.
 
 
 Changes in 5.6.3:
