@@ -279,7 +279,7 @@ uddeIM sends this event when a message has been stored, once for each recipient.
 | `held` | `true` = the message waits for approval |
 | `system` | `true` = system or general message |
 
-There is no event for a copy to the sender, a forwarded copy, an automatic reply, or a message sent by the Community Builder plugin of uddeIM.
+There is no event for a copy to the sender, a forwarded copy, or an automatic reply.
 
 An error in your plugin does not stop the message. It goes to the Joomla log if "Log Almost Everything" is on in the Global Configuration.
 

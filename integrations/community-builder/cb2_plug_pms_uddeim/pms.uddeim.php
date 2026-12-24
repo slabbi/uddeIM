@@ -42,6 +42,7 @@ class getuddeimTab extends cbPMSHandler {
 	var $mosConfig_live_site;
 	var $myuserid;
 	var $mygroupid;
+	var $api = null;
 
 	function __construct() {
 		if (method_exists($this, "cbPMSHandler"))
@@ -68,142 +69,86 @@ class getuddeimTab extends cbPMSHandler {
 		return true;
 	}
 
-	function _sendPMSuddesysMSG($udde_toid,$udde_fromid,$sub,$msg) {
-		global $_CB_database; 
-
-		require_once($this->absolute_path."/components/com_uddeim/crypt.class.php");
-
-		$udde_sysm = "System";
-		if ($this->config->sysm_username) {
-			$udde_sysm = $this->config->sysm_username;		
+	/**
+	* The uddeIM API sends the messages, so they follow the same rules as in uddeIM
+	* @return uddeIMAPI|null : null if ErrorMSG generated
+	*/
+	function _getApi() {
+		require_once(uddeIMgetPath('user').'/uddeim.api.php');
+		if ($this->api === null)
+			$this->api = new uddeIMAPI();
+		if ($this->api->version() < 7) {
+			$this->_setErrorMSG('This plugin needs uddeIM 5.7 or newer.');
+			return null;
 		}
-		// set the udde systemmessage username to the virtual sender
-		if ($udde_fromid) {
-			$udde_sysm = uddeIMgetNameFromID($udde_fromid, $this->config);
-		}
-
-		// format the message
-		if($sub) {
-			$udde_msg = "[b]".$sub."[/b]\n\n".$msg;
-		} else {
-			$udde_msg = $msg;
-		}
-		
-		// now change the <strong> or <b> tags to BB Code
-		$udde_msg = str_replace("<strong>","[b]",$udde_msg);
-		$udde_msg = str_replace("<b>","[b]",$udde_msg);
-		$udde_msg = str_replace("</strong>","[/b]",$udde_msg);
-		$udde_msg = str_replace("</b>","[/b]",$udde_msg);
-		
-		// now change the links to BB code links
-		$udde_msg = str_replace("<a href=\"", "[url=", $udde_msg);
-		$udde_msg = str_replace("<a href=\\\"", "[url=", $udde_msg);		
-		$udde_msg = str_replace("\">", "]", $udde_msg);
-		$udde_msg = str_replace("\\\">", "]", $udde_msg);		
-		$udde_msg = str_replace("</a>", "[/url]", $udde_msg);
-		$udde_msg = str_replace("<br/>", "\n", $udde_msg);
-		$udde_msg = str_replace("<br />", "\n", $udde_msg);
-		$udde_msg = str_replace("<br>", "\n", $udde_msg);
-		$udde_msg = str_replace("&amp;", "&", $udde_msg);
-		
-		// workaround
-		// commands above made the closing bracket of the div to a ]
-		// we change it back to a > here so that the next command can strip the div entirely
-		$udde_msg = str_replace("cbNotice\\\"]", "cbNotice\\\">", $udde_msg);
-		$udde_msg = str_replace("cbNotice]", "cbNotice\">", $udde_msg);
-		$udde_msg = str_replace("cbNotice\\]", "cbNotice\">", $udde_msg);
-		
-		$udde_msg = strip_tags($udde_msg);
-
-		$udde_time = uddetime($this->config->timezone);
-
-		$udde_sysm = $_CB_database->getEscaped($udde_sysm);
-
-		if ($this->config->cryptmode==1 ||
-			$this->config->cryptmode==2 ||
-			$this->config->cryptmode==4) {			// encryption not possible, so fall back to obfuscating
-			$cm = $udde_msg;
-			$cm = uddeIMencrypt($cm,$this->config->cryptkey,CRYPT_MODE_BASE64);
-			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, systemmessage, disablereply, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.", '".$udde_sysm."', 0, 1,'".md5($this->config->cryptkey)."')";
-		} elseif ($this->config->cryptmode==5) {
-			$cm = $udde_msg;
-			$cm = uddeIMsiteKeyEncrypt($cm);
-			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, systemmessage, disablereply, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.", '".$udde_sysm."', 0, 5,'".uddeIMsiteKeyId()."')";
-		} else if ($this->config->cryptmode==3) {
-			$cm = $udde_msg;
-			$cm = uddeIMencrypt($cm,"",CRYPT_MODE_STOREBASE64);
-			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, systemmessage, disablereply, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.", '".$udde_sysm."', 0, 3,'')";
-		} else {
-			$cm = $_CB_database->getEscaped($udde_msg);
-			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, systemmessage, disablereply) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.", '".$udde_sysm."', 0)";
-		}
-
-		// now insert the message as system message
-		// REPLY IS NOT DISABLED AS THE SYSTEMMESSAGE USERNAME WILL CONTAIN A VALID USERNAME
-		if($udde_fromid && $udde_toid) {
-			$_CB_database->setQuery($sql);
-			if (!$_CB_database->query()) {
-				die("SQL error" . $_CB_database->stderr(true));
-			}
-			$insID = $_CB_database->insertid();
-			
-			$ismoderated = uddeIMgetEMNmoderated($udde_fromid);
-			if ($ismoderated) { // && uddeIMisReggedOnly($my_gid)) {
-				uddeIMupdateDelayed($udde_fromid, $insID, 1);
-			}
-			$this->_pmsUddeNotify($insID, $udde_fromid, $udde_toid, $udde_msg);
-		}
+		return $this->api;
 	}
 
-	function _sendPMSuddeimMSG($udde_toid,$udde_fromid,$sub,$msg) {
-		global $_CB_database; 
-
-		// format the message
-		if($sub) { // is actually impossible
-			$udde_msg = "[b]".$sub."[/b]\n\n".$msg;
-		} else {
-			$udde_msg = $msg;
+	/**
+	* Text for a reason of uddeIMAPI::canSendMessage() or uddeIMAPI::sendUserMessage()
+	*/
+	function _reasonText($reason, $fromid) {
+		switch ($reason) {
+			case 'locked':
+				return _UDDEIM_ACCOUNTLOCKED;
+			case 'newmember':
+				$days = uddeIMgetWaitingDays($fromid, uddeIMgetGID($fromid), $this->config);
+				if ($days >= 1)
+					return _UDDEIM_WAITDAYS1.sprintf("%0.1f", $days)._UDDEIM_WAITDAYS2;
+				return _UDDEIM_WAITDAYS1.sprintf("%0.1f", $days*24)._UDDEIM_WAITDAYS2H;
+			case 'full':
+				return _UDDEIM_MSGLIMITREACHED;
+			case 'banned':
+				return _UDDEIM_USERBANNED;
+			case 'blocked':
+				return $this->config->blockalert ? _UDDEIM_YOUAREBLOCKED : _UDDEIM_PM_NOTSENT;
+			case 'group':
+				return _UDDEIM_GROUPBLOCKED;
+			case 'empty':
+				return _UDDEIM_PM_EMPTYMESSAGE;
+			case 'toosoon':
+				return _UDDEIM_YOUHAVETOWAIT;
+			case 'badword':
+				return _UDDEIM_BADWORD;
 		}
-		
-		// now strip the remaining html tags
-		$udde_msg = strip_tags($udde_msg);
-		
-		// get current time but recognize mosConfig Offset
-		$udde_time = uddetime($this->config->timezone);
-		
-		if ($this->config->cryptmode==1 ||
-			$this->config->cryptmode==2 ||
-			$this->config->cryptmode==4) {			// encryption not possible, so fall back to obfuscating
-			$cm = $udde_msg;
-			$cm = uddeIMencrypt($cm,$this->config->cryptkey,CRYPT_MODE_BASE64);
-   			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.",1,'".md5($this->config->cryptkey)."')";
-		} elseif ($this->config->cryptmode==5) {
-			$cm = $udde_msg;
-			$cm = uddeIMsiteKeyEncrypt($cm);
-   			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.",5,'".uddeIMsiteKeyId()."')";
-		} else if ($this->config->cryptmode==3) {	// store base64 encoded
-			$cm = $udde_msg;
-			$cm = uddeIMencrypt($cm,"",CRYPT_MODE_STOREBASE64);
-   			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.",3,'')";
-		} else {
-			$cm = $_CB_database->getEscaped($udde_msg);
-			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.")";
-		}
-
-		if($udde_fromid && $udde_toid) {
-			$_CB_database->setQuery($sql);
-			if (!$_CB_database->query()) {
-				die("SQL error" . $_CB_database->stderr(true));
-			}
-			$insID = $_CB_database->insertid();
-			$ismoderated = uddeIMgetEMNmoderated($udde_fromid);
-			if ($ismoderated) { // && uddeIMisReggedOnly($my_gid)) {
-				uddeIMupdateDelayed($udde_fromid, $insID, 1);
-			}
-			$this->_pmsUddeNotify($insID, $udde_fromid, $udde_toid, $udde_msg);
-		}
+		return _UDDEIM_PM_NOTSENT;
 	}
-	
+
+	/**
+	* Messages generated by Community Builder contain HTML
+	* @param string html
+	* @param boolean true: BB codes for bold text
+	* @param boolean true: BB codes for links; false: address behind the text
+	*/
+	function _htmlToText($html, $bbcode, $bblinks) {
+		$html = preg_replace('~<br\s*/?>~i', "\n", $html);
+		if ($bbcode)
+			$html = preg_replace('~<(/?)(?:strong|b)>~i', '[$1b]', $html);
+		$html = preg_replace('~<a\s[^>]*?\bhref=(["\'])(.*?)\1[^>]*>(.*?)</a>~is', $bblinks ? '[url=$2]$3[/url]' : '$3 ($2)', $html);
+		return html_entity_decode(uddeIMstripTags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+	}
+
+	/**
+	* Message generated by Community Builder or one of its plugins, for example about a connection
+	*/
+	function _sendSystemPMS($api, $toid, $fromid, $subject, $message) {
+		$bbcode = $this->config->allowbb > 0;
+		$text = $this->_htmlToText((string)$message, $bbcode, $this->config->allowbb == 2);
+		if ($subject) {
+			$subject = $this->_htmlToText($subject, false, false);
+			$text = ($bbcode ? "[b]".$subject."[/b]" : $subject)."\n\n".$text;
+		}
+
+		if (!$fromid)
+			return !$api->sendNewSysMessage(0, 'one', $text, 1, 0, 1, 0, $toid);
+
+		if ($this->config->blocksystem && uddeIMcheckBlockerBlocked($toid, $fromid)) {
+			$this->_setErrorMSG($this->_reasonText('blocked', $fromid));
+			return false;
+		}
+		return (bool)$api->sendNewMessage($fromid, $toid, $text, 1, 0, uddeIMgetEMNmoderated($fromid) ? 1 : 0);
+	}
+
 	/**
 	* Sends a PMS message
 	* @param int userId of receiver
@@ -221,12 +166,30 @@ class getuddeimTab extends cbPMSHandler {
 		$toid	= (int) $toid;
 		$fromid	= (int) $fromid;
 
-		if($systemGenerated || !$fromid) {
-			$this->_sendPMSuddesysMSG($toid,$fromid,$subject,$message);
-		} else {
-			$this->_sendPMSuddeimMSG($toid,$fromid,$subject,$message);				
+		$api = $this->_getApi();
+		if (!$api) {
+			return false;
 		}
-		return true;
+
+		if (!$fromid && ($fromName || $fromEmail)) {	// messages of visitors are not supported
+			$this->_setErrorMSG(_UDDEIM_PM_NOTSENT);
+			return false;
+		}
+
+		if ($systemGenerated || !$fromid) {
+			if ($this->_sendSystemPMS($api, $toid, $fromid, $subject, $message))
+				return true;
+			if (!$this->getErrorMSG())
+				$this->_setErrorMSG(_UDDEIM_PM_NOTSENT);
+			return false;
+		}
+
+		if ($subject)
+			$message = "[b]".$subject."[/b]\n\n".$message;
+		if ($api->sendUserMessage($fromid, $toid, $message, 0, $reason))
+			return true;
+		$this->_setErrorMSG($this->_reasonText($reason, $fromid));
+		return false;
 	}
 	/**
 	* returns all the parameters needed for a hyperlink or a menu entry to do a pms action
@@ -328,7 +291,7 @@ class getuddeimTab extends cbPMSHandler {
 	* @returns mixed : either string HTML for tab content, or false if ErrorMSG generated
 	*/
 	function getDisplayTab($tab,$user,$ui) {
-		global $_CB_OneTwoRowsStyleToggle, $_CB_database;
+		global $_CB_OneTwoRowsStyleToggle;
 
 		$myself = $this->myuserid;
 		if (!$myself) {
@@ -349,34 +312,18 @@ class getuddeimTab extends cbPMSHandler {
 		if (!$this->_checkPMSinstalled() || ($capabilities === false)) {
 			return false;
 		}
-		if ($myself == $user->id) {		// do not send messages to myself
+
+		// the same rules as in uddeIM
+		$api = $this->_getApi();
+		if (!$api) {
+			return false;
+		}
+		if (!$api->canSendMessage($myself, (int)$user->id, $reason)) {
+			if ($reason == 'newmember' || $reason == 'full')
+				return "<div class=\"tab_Description\">".$this->_reasonText($reason, $myself)."</div>";
 			return null;
 		}
 
-		$my_gid = uddeIMgetGID($myself);	// ARRAY(!))
-
-		// now check banning
-		if (uddeIMisReggedOnly($my_gid)) {	// I am a registered user, so check if the recipient has been banned
-			$is_banned = uddeIMisBanned((int)$user->id, $this->config);
-			if ($is_banned) {
-				return null;
-			}
-		}
-
-		// now check blocking
-		$isblocked = uddeIMcheckBlockerBlocked((int)$user->id, $myself);
-		if ($isblocked && $this->config->blocksystem) {
-			return null;
-		}
-
-		// now check group blocking
-		if (uddeIMisReggedOnly($my_gid)) {	// I am a registered user, so check if I am allowed to send to this group
-			$is_group_blocked = uddeIMisRecipientBlockedReg($myself, $user->id, $this->config);
-			if ($is_group_blocked) {
-				return null;
-			}
-		}
-		
 		$newsub = null;
 		$newmsg = null;
 
@@ -385,27 +332,27 @@ class getuddeimTab extends cbPMSHandler {
 			$sender = $this->_getReqParam("sender", null);
 			$recip = $this->_getReqParam("recip", null);
 			if ( $sender && $recip && ($sender==$myself) && ($recip==$user->id) ) {
-				$newsub = htmlspecialchars($this->_getReqParam("newsub", ''));	//urldecode done in _getReqParam
-				$newmsg = $this->_getReqParam("newmsg", null);
-//				$newmsg = htmlspecialchars($this->_getReqParam("newmsg", null));	//don't allow html input on user profile!
+				$input = \Joomla\CMS\Factory::getApplication()->getInput()->post;
+				$newsub = uddeIMinputMessage($input, $this->_getPagingParamName("newsub"));
+				$newmsg = uddeIMinputMessage($input, $this->_getPagingParamName("newmsg"));
 
 				if ( ( $newsub || $newmsg ) && isset( $_POST[$this->_getPagingParamName( "protect" )] ) ) {
 					$parts	=	explode( '_', $this->_getReqParam('protect', '' ) );
 
 					if ((count($parts)==3) && ($parts[0]=='cbpms1') && (strlen($parts[2])==32) && ($parts[1]==md5($parts[2].$user->id.$user->lastvisitDate.$usermy->password.$usermy->lastvisitDate))) {
 						if (!$newsub && $capabilities["subject"]) $newsub = _UDDEIM_PM_PROFILEMSG;
-						if ($this->sendUserPMS($recip, $sender, $newsub, $newmsg, $systemGenerated=false, $escaped=true)) {
-							$return .= "\n<script type='text/javascript'>alert('"._UDDEIM_PM_SENTSUCCESS."')</script>";
+						if ($this->sendUserPMS($recip, $sender, $newsub, $newmsg, false)) {
+							$return .= $this->_alert(_UDDEIM_PM_SENTSUCCESS);
 							$newsub = null;
 							$newmsg = null;
 						} else {
-							$return .= "\n<script type='text/javascript'>alert('".$this->getErrorMSG()."')</script>";
+							$return .= $this->_alert($this->getErrorMSG());
 						}
 					} else {
-						$return .= "\n<script type='text/javascript'>alert('"._UDDEIM_PM_SESSIONTIMEOUT." "._UDDEIM_PM_NOTSENT." "._UDDEIM_PM_TRYAGAIN."')</script>";
+						$return .= $this->_alert(_UDDEIM_PM_SESSIONTIMEOUT." "._UDDEIM_PM_NOTSENT." "._UDDEIM_PM_TRYAGAIN);
 					}
 				} else {
-					$return .= "\n<script type='text/javascript'>alert('"._UDDEIM_PM_EMPTYMESSAGE." "._UDDEIM_PM_NOTSENT."')</script>";
+					$return .= $this->_alert(_UDDEIM_PM_EMPTYMESSAGE." "._UDDEIM_PM_NOTSENT);
 				}
 			}
 		}
@@ -423,11 +370,11 @@ class getuddeimTab extends cbPMSHandler {
 		if ($showSubject && $capabilities["subject"]) {
 			$return .= '<tr><td><b>'._UDDEIM_PM_EMAILFORMSUBJECT.'</b></td>';
 			$return .= '<td><input type="text" class="inputbox" name="'.$this->_getPagingParamName("newsub")
-					.'" size="'.($width-8).'" value="'.stripslashes($newsub ?? '').'" /></td></tr>';
+					.'" size="'.($width-8).'" value="'.htmlspecialchars($newsub ?? '', ENT_QUOTES, 'UTF-8').'" /></td></tr>';
 			$return .= '<tr><td colspan="2"><b>'._UDDEIM_PM_EMAILFORMMESSAGE.'</b></td></tr>';
 		}
 		$return .= '<tr><td colspan="2"><textarea name="'.$this->_getPagingParamName("newmsg")
-				.'" class="inputbox" rows="'.$height.'" cols="'.$width.'">'.stripslashes($newmsg ?? '').'</textarea></td></tr>';
+				.'" class="inputbox" rows="'.$height.'" cols="'.$width.'">'.htmlspecialchars($newmsg ?? '', ENT_QUOTES, 'UTF-8').'</textarea></td></tr>';
 		$return .= '<tr><td colspan="2"><input type="submit" class="button" name="'.$this->_getPagingParamName("sndnewmsg").'" value="'._UDDEIM_PM_SENDMESSAGE.'" /></td></tr>';
 		$return .= '</table>';
 		$return .= "<input type=\"hidden\"  name=\"".$this->_getPagingParamName("sender")."\" value=\"$myself\" />";
@@ -446,76 +393,10 @@ class getuddeimTab extends cbPMSHandler {
 	//****************************************************************************
 	// UddeIM specific private methods:
 	
-	/**
-	 * Udde PMS notification by email depending on user's settings
-	 *
-	 * @access private
-	 * @param int $savefromid
-	 * @param int $savetoid
-	 * @param string $savemessage
-	 */
-
-	function _pmsUddeNotify($var_msgid, $savefromid, $savetoid, $savemessage) {
-		
-		$item_id = uddeIMgetItemid($this->config);
-
-		if (!uddeIMexistsEMN($savetoid))
-			uddeIMinsertEMNdefaults($savetoid, $this->config);
-
-		$ismoderated = uddeIMgetEMNmoderated($savefromid);
-		$itisareply = stristr($savemessage, $this->config->quotedivider);
-		$currentlyonline = uddeIMisOnline($savetoid);
-		
-		$savemessage = $this->_pmsMailcompatible($savemessage);
-
-		if($this->config->allowemailnotify==1 && !$ismoderated) {
-			$ison = uddeIMgetEMNstatus($savetoid);
-			if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10 && !$itisareply) || ($ison==20 && !$currentlyonline && !$itisareply))  {
-				uddeIMdispatchEMN($var_msgid, $item_id, 0, $savefromid, $savetoid, $savemessage, 0, $this->config);  // 0=cryptmode, 0=stands for normal (not forgetmenot)
-			}
-		} elseif($this->config->allowemailnotify==2 && !$ismoderated) {
-			$rec_gid = uddeIMgetGID((int)$savetoid);
-			if (uddeIMisAdmin($rec_gid)) {
-				$ison = uddeIMgetEMNstatus($savetoid);
-				if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10 && !$itisareply) || ($ison==20 && !$currentlyonline && !$itisareply))  {
-					uddeIMdispatchEMN($var_msgid, $item_id, 0, $savefromid, $savetoid, $savemessage, 0, $this->config);  // 0=cryptmode, 0=stands for normal (not forgetmenot)
-				}
-			}
-		}
+	function _alert($text) {
+		return "\n<script>alert(".json_encode($text, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_UNESCAPED_UNICODE).")</script>";
 	}
 
-	function _pmsMailcompatible($string) {
-	    if ($string) {
-	    $string = preg_replace("/(\[b\])(.*?)(\[\/b\])/si","\\2",$string);
-	    $string = preg_replace("/(\[u\])(.*?)(\[\/u\])/si","\\2",$string);
-		$string = preg_replace("/(\[i\])(.*?)(\[\/i\])/si","\\2",$string);
-		$string = preg_replace("/\[size=([1-7])\](.+?)\[\/size\]/si","\\2",$string);
-		$string = preg_replace("%\[color=(.*?)\](.*?)\[/color\]%si","\\2",$string);
-		$string = preg_replace("/(\[ul\])(.*?)(\[\/ul\])/si","\\2",$string);
-		$string = preg_replace("/(\[ol\])(.*?)(\[\/ol\])/si","\\2",$string);
-		$string = preg_replace("/(\[li\])(.*?)(\[\/li\])/si","\\2\\n",$string);
-		$string = preg_replace('/\[url\](.*?)javascript(.*?)\[\/url\]/si','',$string);
-		$string = preg_replace('/\[url=(.*?)javascript(.*?)\](.*?)\[\/url\]/si','',$string);
-		$string = preg_replace("/\[url\](.*?)\[\/url\]/si","\\1",$string);
-		$string = preg_replace("/\[url=(.*?)\](.*?)\[\/url\]/si","\\2 (\\1)",$string);	
-		$string = preg_replace("/\[url=(.*?)\]/si","",$string);	
-		$string = preg_replace("/\[img size=([0-9][0-9][0-9])\](.*?)\[\/img\]/si","",$string);
-		$string = preg_replace("/\[img size=([0-9][0-9])\](.*?)\[\/img\]/si","",$string);
-		$string = preg_replace("/\[img\](.*?)\[\/img\]/si","",$string);
-		$string = preg_replace("/<img(.*?)javascript(.*?)>/si",'',$string);	
-		$string = preg_replace("/\[img size=([0-9][0-9][0-9])\]]/si","",$string);
-		$string = preg_replace("/\[img size=([0-9][0-9])\]]/si","",$string);
-		$string = str_replace(array("[i]","[/i]","[b]","[/b]","[u]","[/u]","[ul]","[/ul]","[ol]","[/ol]","[li]","[/li]"), "", $string);
-	    $string = preg_replace('/\[url=(.*?)javascript(.*?)\]/si','',$string);	
-	    $string = preg_replace("/\[img size=([0-9][0-9][0-9])\]/si","",$string);
-	    $string = preg_replace("/\[img size=([0-9][0-9])\]/si","",$string);
-	    $string = preg_replace("/\[size=([1-7])\]/si","",$string);
-	    $string = preg_replace("%\[color=(.*?)\]%si","",$string);
-		$string = str_replace(array("[img]","[/img]","[url]","[/url]","[/color]","[/size]"), "", $string);
-        }
-		return $string;
-	}	
-		
 	// nants delete user code (not yet activated)
 	function userDeleted($user, $success) {
 		global $_CB_database;
