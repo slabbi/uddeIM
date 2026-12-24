@@ -18,7 +18,6 @@ class Dispatcher extends ComponentDispatcher
 {
     public function dispatch()
     {
-        // Guests may be routed to the public frontend by the legacy entry point.
         $authenticated = (int) ($this->app->getIdentity()->id ?? 0) !== 0;
         $mailboxAction = $this->input->getString('task', '');
         if ($authenticated && is_string($mailboxAction)) {
@@ -89,6 +88,16 @@ class Dispatcher extends ComponentDispatcher
 
         if (in_array($this->input->getCmd('task', ''), ['captcha.image', 'rss', 'quickmessage.send', 'quickmessage.emoji'], true)) {
             parent::dispatch();
+
+            return;
+        }
+
+        // Guests get the public frontend, or the request to log in.
+        if (!$authenticated) {
+            $this->checkAccess();
+            $controller = $this->getController('display', '', ['option' => $this->option]);
+            $controller->execute('guestPage');
+            $controller->redirect();
 
             return;
         }

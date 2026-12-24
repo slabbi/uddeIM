@@ -27,12 +27,10 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 //
 // Note: $my->id is ZERO
 //
-// all REQUEST vars must be evaluated here for security reasons
+// The site controller (DisplayController) reads and checks the request, and calls these functions.
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
-use Joomla\CMS\Session\Session;
-use Joomla\CMS\Language\Text;
 use Joomla\CMS\Mail\MailHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Router\Route;
@@ -42,102 +40,32 @@ function uddeIMcheckPluginPF() {
 	return 7;
 }
 
-function uddeIMpublicFrontendPlugin($versionstring, $pathtouser, $pathtosite, $config) {
-	// not required since I do this in uddeim.php now
-	//	session_start();
+function uddeIMstartPublicOutput($config, $versionstring) {
+	$pathtouser  = uddeIMgetPath('user');
+	$pathtosite  = uddeIMgetPath('live_site');
 
-	$input = Factory::getApplication()->getInput();
-	$Itemid 	= uddeIMinputString($input, 'Itemid');
-	if (!$Itemid || !isset($Itemid) || empty( $Itemid )) {
-		$Itemid = uddeIMgetItemid($config);
-	} else if ($config->overwriteitemid) {
-		$Itemid = (int)$config->useitemid;
+	echo "\n<!-- ".$versionstring." output below -->\n";
+
+	// load the css file
+	$css = "";
+	if(file_exists($pathtouser.'/templates/'.$config->templatedir.'/css/uddeim.css')) {
+		$css = $pathtosite."/components/com_uddeim/templates/".$config->templatedir."/css/uddeim.css";
+	} else {
+		// template css doesn't exist, now we try to load the default css file
+		if(file_exists($pathtouser.'/templates/default/css/uddeim.css'))
+			$css = $pathtosite."/components/com_uddeim/templates/default/css/uddeim.css";
 	}
+	uddeIMaddCSS($css);
+	uddeIMaddCSS($pathtosite."/components/com_uddeim/templates/layout.css");
 
-	$item_id	= (int) $Itemid;
-	$task		= uddeIMinputString($input, 'task', 'inbox');	// task is publicnew or publicsave
+	echo "<div id='uddeim'><div id='uddeim-topborder'></div>\n";
+}
 
-	$recip		= (int) $input->getInt('recip');				// für blocking nach ID and new message
-	$runame		= uddeIMinputString($input, 'runame');	// für blocking nach NAME and new message
-
-	$to_id		= (int) $input->post->getInt('to_id');
-	$to_name	= uddeIMinputString($input->post, 'to_name');
-	$fromname	= uddeIMinputString($input->post, 'from_name');
-	$fromemail	= uddeIMinputString($input->post, 'from_email');
-	$pmessage	= uddeIMinputMessage($input->post, 'pmessage');
-	$spamtrap	= uddeIMinputString($input->post, 'city');
-	if ($spamtrap)
-		$task = "spamtrap";
-
-	$sendeform_showallusers = uddeIMinputString($input->post, 'sendeform_showallusers', '');
-	$backto			= uddeIMgetPostedReturnUrl();
-
-	// load template css file
-	if(!$config->templatedir) {
-		$config->templatedir="default";
-	}
-
-	$omitDefaultOutput = false;
-
-	if (Factory::getApplication()->getInput()->get('no_html',false))
-		$omitDefaultOutput = true;
-
-	//if (uddeIMmosGetParam( $_REQUEST, 'no_html', false ))
-		//$omitDefaultOutput = true;
-
-	// now start the output
-	if (!$omitDefaultOutput){
-		echo "\n<!-- ".$versionstring." output below -->\n";
-
-		// load the css file
-		$css = "";
-		if(file_exists($pathtouser.'/templates/'.$config->templatedir.'/css/uddeim.css')) {
-			$css = $pathtosite."/components/com_uddeim/templates/".$config->templatedir."/css/uddeim.css";
-		} else {
-			// template css doesn't exist, now we try to load the default css file
-			if(file_exists($pathtouser.'/templates/default/css/uddeim.css'))
-				$css = $pathtosite."/components/com_uddeim/templates/default/css/uddeim.css";
-		}
-		uddeIMaddCSS($css);
-		uddeIMaddCSS($pathtosite."/components/com_uddeim/templates/layout.css");
-
-
-		if ($config->pubuseautocomplete) {
-		 // no more special css needed, some line include in uddeim.css
-		}
-		echo "<div id='uddeim'><div id='uddeim-topborder'></div>\n";
-	}
-	// fork according to task
-	switch ($task) {
-		case "spamtrap":
-			uddeIMprintPublicMenu($item_id, $config);
-			echo "<div id='uddeim-m'>\n<div id='uddeim-bottomlines'>\n";
-			echo "<p><b>"._UDDEIM_PUBLICSENT."</b></p>";
-			echo "</div>\n</div>\n<div id='uddeim-bottomborder'></div>\n";
-			break;
-		case "publicsent":
-			uddeIMprintPublicMenu($item_id, $config);
-			echo "<div id='uddeim-m'>\n<div id='uddeim-bottomlines'>\n";
-			echo "<p><b>"._UDDEIM_PUBLICSENT."</b></p>";
-			echo "</div>\n</div>\n<div id='uddeim-bottomborder'></div>\n";
-			break;
-		case "publicsave":
-			if (!Session::checkToken('post')) {
-				Factory::getApplication()->enqueueMessage(Text::_('JINVALID_TOKEN'), 'warning');
-				Factory::getApplication()->redirect(Route::_("index.php?option=com_uddeim&task=publicnew&Itemid=".$item_id, false));
-			}
-			uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmessage, $item_id, $sendeform_showallusers, $backto, $config);
-			break;
-		case "publicnew":
-		default:
-			uddeIMpublicNewMessage($item_id, $to_id, $recip, $runame, $pmessage, $config);
-			break;
-	}
-
-	if (!$omitDefaultOutput){
-		echo "</div>\n";		// </div id='uddeim'>
-		echo "<!-- ".$versionstring." output above -->\n";
-	}
+function uddeIMpublicSentPage($item_id, $config) {
+	uddeIMprintPublicMenu($item_id, $config);
+	echo "<div id='uddeim-m'>\n<div id='uddeim-bottomlines'>\n";
+	echo "<p><b>"._UDDEIM_PUBLICSENT."</b></p>";
+	echo "</div>\n</div>\n<div id='uddeim-bottomborder'></div>\n";
 }
 
 // *****************************************************************************************

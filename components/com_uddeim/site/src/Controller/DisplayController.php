@@ -28,6 +28,13 @@ class DisplayController extends BaseController
             return;
         }
 
+        // Without a feed, guests get the public pages like every other address.
+        if (!$context['userid']) {
+            $this->renderGuestPage($context);
+
+            return;
+        }
+
         $legacyEntry = JPATH_SITE . '/components/com_uddeim/uddeim.php';
 
         if (!is_file($legacyEntry)) {
@@ -266,6 +273,14 @@ class DisplayController extends BaseController
     public function defaultMailbox(): void
     {
         $this->renderMailboxPage('');
+    }
+
+    /**
+     * Every page for visitors who are not logged in.
+     */
+    public function guestPage(): void
+    {
+        $this->renderGuestPage($this->loadLegacyContext());
     }
 
     public function postbox(): void
@@ -617,6 +632,85 @@ class DisplayController extends BaseController
             $userId, $itemId, $post->getInt('to_id'), $this->input->getInt('recip'),
             \uddeIMinputString($this->input, 'runame'), $message,
             $task === 'reply' ? $this->input->getInt('messageid') : 0, 0, $config
+        );
+    }
+
+    /**
+     * The public frontend: write a message as a guest, send it, or the page after sending.
+     * Without the public frontend, guests are asked to log in.
+     */
+    private function renderGuestPage(array $context): void
+    {
+        $config = $context['config'];
+        $task = \uddeIMinputString($this->input, 'task', '');
+        $plugin = \uddeIMcheckPlugin('pfrontend');
+
+        // The unread counter never shows the public form.
+        if (!$plugin || !$config->pubfrontend || $task === 'ajaxGetNewMessages') {
+            echo \uddeIMcheckMailboxAccess($context['userid'], $config);
+
+            return;
+        }
+
+        require_once $plugin;
+
+        if (!\uddeIMcheckVersionPlugin('pfrontend')) {
+            return;
+        }
+
+        $config->flags = $this->input->getInt('nouserlist', 0) & 0x07;
+        $config->templatedir = $config->templatedir ?: 'default';
+        $post = $this->input->post;
+        $itemId = $this->getGuestItemid($config);
+        $versionstring = $context['versionstring'];
+        $withFrame = !$this->input->get('no_html', false);
+
+        if ($withFrame) {
+            \uddeIMstartPublicOutput($config, $versionstring);
+        }
+
+        // Visitors never see the field "city". A filled field comes from a spam robot,
+        // which gets the normal page after sending.
+        if (\uddeIMinputString($post, 'city') || $task === 'publicsent') {
+            \uddeIMpublicSentPage($itemId, $config);
+        } elseif ($task === 'publicsave') {
+            $this->sendGuestMessage($itemId, $config);
+        } else {
+            \uddeIMpublicNewMessage(
+                $itemId, (int) $post->getInt('to_id'), (int) $this->input->getInt('recip'),
+                \uddeIMinputString($this->input, 'runame'), \uddeIMinputMessage($post, 'pmessage'), $config
+            );
+        }
+
+        if ($withFrame) {
+            \uddeIMendFrontendOutput($versionstring);
+        }
+    }
+
+    private function getGuestItemid($config): int
+    {
+        $itemId = \uddeIMinputString($this->input, 'Itemid');
+
+        if (!$itemId) {
+            return (int) \uddeIMgetItemid($config);
+        }
+
+        return (int) ($config->overwriteitemid ? $config->useitemid : $itemId);
+    }
+
+    private function sendGuestMessage(int $itemId, $config): void
+    {
+        if (!$this->checkToken('post', false)) {
+            $this->app->enqueueMessage(Text::_('JINVALID_TOKEN'), 'warning');
+            $this->app->redirect(Route::_('index.php?option=com_uddeim&task=publicnew&Itemid=' . $itemId, false));
+        }
+
+        $post = $this->input->post;
+        \uddeIMpublicSaveMessage(
+            \uddeIMinputString($post, 'from_name'), \uddeIMinputString($post, 'from_email'),
+            \uddeIMinputString($post, 'to_name'), (int) $post->getInt('to_id'),
+            \uddeIMinputMessage($post, 'pmessage'), $itemId,
+            \uddeIMinputString($post, 'sendeform_showallusers', ''), \uddeIMgetPostedReturnUrl(), $config
         );
     }
 
