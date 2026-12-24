@@ -6,6 +6,7 @@ namespace Uddeim\Component\Uddeim\Administrator\Model;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
 
@@ -41,7 +42,7 @@ class EmnModel extends AdminModel
             // As before: an empty autoresponder text shows the default text.
             if ($data && trim((string) $data->autorespondertext) === '') {
                 LegacyBootstrap::load();
-                $data->autorespondertext = _UDDEIM_AUTORESPONDER_DEFAULT;
+                $data->autorespondertext = Text::_('COM_UDDEIM_AUTORESPONDER_DEFAULT');
             }
         }
 

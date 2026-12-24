@@ -12,13 +12,13 @@ use Uddeim\Component\Uddeim\Administrator\Model\StatisticsModel;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Statistics\HtmlView $this */
 
-$label = static fn (string $constant): string => rtrim(constant($constant), ': ');
+$label = static fn (string $key): string => rtrim(Text::_($key), ': ');
 // These count every message sent in the period, also when it was deleted later.
 $sent  = [
-    '_UDDEADM_MAINTENANCE_ALLDAYS' => 'COM_UDDEIM_STATISTICS_SENT_TOTAL',
-    '_UDDEADM_MAINTENANCE_7DAYS'   => 'COM_UDDEIM_STATISTICS_SENT_7DAYS',
-    '_UDDEADM_MAINTENANCE_30DAYS'  => 'COM_UDDEIM_STATISTICS_SENT_30DAYS',
-    '_UDDEADM_MAINTENANCE_365DAYS' => 'COM_UDDEIM_STATISTICS_SENT_365DAYS',
+    'COM_UDDEIM_ADM_MAINTENANCE_ALLDAYS' => 'COM_UDDEIM_STATISTICS_SENT_TOTAL',
+    'COM_UDDEIM_ADM_MAINTENANCE_7DAYS'   => 'COM_UDDEIM_STATISTICS_SENT_7DAYS',
+    'COM_UDDEIM_ADM_MAINTENANCE_30DAYS'  => 'COM_UDDEIM_STATISTICS_SENT_30DAYS',
+    'COM_UDDEIM_ADM_MAINTENANCE_365DAYS' => 'COM_UDDEIM_STATISTICS_SENT_365DAYS',
 ];
 $date  = fn (int $time): string => uddeDate($time, $this->config, $this->timezone);
 
@@ -50,12 +50,12 @@ $reminderTable = function (array $rows, string $caption) use ($label, $date): vo
                     <caption class="visually-hidden"><?php echo $this->escape($caption); ?></caption>
                     <thead>
                         <tr>
-                            <th scope="col"><?php echo $label('_UDDEADM_MAINTENANCE_NO'); ?></th>
-                            <th scope="col"><?php echo $label('_UDDEADM_MAINTENANCE_USERID'); ?></th>
-                            <th scope="col"><?php echo $label('_UDDEADM_MAINTENANCE_TONAME'); ?></th>
-                            <th scope="col"><?php echo $label('_UDDEADM_MAINTENANCE_MID'); ?></th>
-                            <th scope="col"><?php echo $label('_UDDEADM_MAINTENANCE_WRITTEN'); ?></th>
-                            <th scope="col"><?php echo $label('_UDDEADM_MAINTENANCE_TIMER'); ?></th>
+                            <th scope="col"><?php echo $label('COM_UDDEIM_ADM_MAINTENANCE_NO'); ?></th>
+                            <th scope="col"><?php echo $label('COM_UDDEIM_ADM_MAINTENANCE_USERID'); ?></th>
+                            <th scope="col"><?php echo $label('COM_UDDEIM_ADM_MAINTENANCE_TONAME'); ?></th>
+                            <th scope="col"><?php echo $label('COM_UDDEIM_ADM_MAINTENANCE_MID'); ?></th>
+                            <th scope="col"><?php echo $label('COM_UDDEIM_ADM_MAINTENANCE_WRITTEN'); ?></th>
+                            <th scope="col"><?php echo $label('COM_UDDEIM_ADM_MAINTENANCE_TIMER'); ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -93,8 +93,8 @@ $reminderTable = function (array $rows, string $caption) use ($label, $date): vo
         </div>
     </div>
     <div class="col-lg-7">
-        <?php $reminderTable($this->remindersNow, rtrim(sprintf(_UDDEADM_MAINTENANCE_HEAD1, (int) $this->config->longwaitingdays), ': ')); ?>
-        <?php $reminderTable($this->remindersSoon, rtrim(sprintf(_UDDEADM_MAINTENANCE_HEAD2, 7), ': ')); ?>
+        <?php $reminderTable($this->remindersNow, rtrim(sprintf(Text::_('COM_UDDEIM_ADM_MAINTENANCE_HEAD1'), (int) $this->config->longwaitingdays), ': ')); ?>
+        <?php $reminderTable($this->remindersSoon, rtrim(sprintf(Text::_('COM_UDDEIM_ADM_MAINTENANCE_HEAD2'), 7), ': ')); ?>
     </div>
 </div>
 
@@ -112,7 +112,7 @@ $reminderTable = function (array $rows, string $caption) use ($label, $date): vo
                     <caption class="visually-hidden"><?php echo Text::_('COM_UDDEIM_MAINTENANCE_PER_USER'); ?></caption>
                     <thead>
                         <tr>
-                            <th scope="col"><?php echo $sort($label('_UDDEADM_MAINTENANCE_USERID'), 'u.id'); ?></th>
+                            <th scope="col"><?php echo $sort($label('COM_UDDEIM_ADM_MAINTENANCE_USERID'), 'u.id'); ?></th>
                             <th scope="col"><?php echo $sort(Text::_('JGLOBAL_USERNAME'), 'u.username'); ?></th>
                             <?php foreach ($columns as $column => $text) : ?>
                                 <th scope="col" class="text-end"><?php echo $sort(Text::_($text), $column); ?></th>

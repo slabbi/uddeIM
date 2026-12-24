@@ -43,6 +43,6 @@ class ImportController extends BaseController
         }
 
         $model->import($type, $batch ? $start : 0, $batch ? ImportModel::BATCH : 0, $config);
-        $this->setMessage(strip_tags($batch ? _UDDEADM_PARTIALIMPORTDONE : _UDDEADM_IMPORTDONE));
+        $this->setMessage(strip_tags($batch ? Text::_('COM_UDDEIM_ADM_PARTIALIMPORTDONE') : Text::_('COM_UDDEIM_ADM_IMPORTDONE')));
     }
 }

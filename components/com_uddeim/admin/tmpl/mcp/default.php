@@ -40,10 +40,10 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
             <tr>
                 <td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
                 <th scope="col" class="w-1 d-none d-md-table-cell"><?php echo HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ID', 'a.id', $listDirn, $listOrder); ?></th>
-                <th scope="col"><?php echo $e(_UDDEADM_MCP_FROM); ?></th>
-                <th scope="col"><?php echo $e(_UDDEADM_MCP_TO); ?></th>
+                <th scope="col"><?php echo $e(Text::_('COM_UDDEIM_ADM_MCP_FROM')); ?></th>
+                <th scope="col"><?php echo $e(Text::_('COM_UDDEIM_ADM_MCP_TO')); ?></th>
                 <th scope="col" class="d-none d-md-table-cell"><?php echo HTMLHelper::_('searchtools.sort', 'JDATE', 'a.datum', $listDirn, $listOrder); ?></th>
-                <th scope="col"><?php echo $e(_UDDEADM_MCP_TEXT); ?></th>
+                <th scope="col"><?php echo $e(Text::_('COM_UDDEIM_ADM_MCP_TEXT')); ?></th>
                 <th scope="col" class="w-1"><span class="visually-hidden"><?php echo Text::_('JACTION'); ?></span></th>
             </tr>
         </thead>
@@ -61,19 +61,19 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
                         <span class="badge bg-secondary"><?php echo $e(Text::_('COM_UDDEIM_MCP_PUBLIC')); ?></span>
                         <?php echo $e($row->publicname); ?> <span class="small text-body-secondary">(<?php echo $e($row->publicemail); ?>)</span>
                     <?php endif; ?>
-                    <?php echo $trashed($row->trashoutbox, _UDDEADM_MCP_TRASHED); ?>
+                    <?php echo $trashed($row->trashoutbox, Text::_('COM_UDDEIM_ADM_MCP_TRASHED')); ?>
                 </td>
-                <td><?php echo $e($row->toname); ?> <span class="small text-body-secondary">(<?php echo $e($row->tousername); ?>)</span><?php echo $trashed($row->trashinbox, _UDDEADM_MCP_TRASHED); ?></td>
+                <td><?php echo $e($row->toname); ?> <span class="small text-body-secondary">(<?php echo $e($row->tousername); ?>)</span><?php echo $trashed($row->trashinbox, Text::_('COM_UDDEIM_ADM_MCP_TRASHED')); ?></td>
                 <td class="text-nowrap d-none d-md-table-cell"><?php echo $e(date('Y-m-d H:i:s', (int) $row->datum + (3600 * uddeIMgetUserTZ()))); ?></td>
                 <td>
                     <details>
-                        <summary><?php echo $e(_UDDEADM_MCP_SHOWHIDE); ?></summary>
+                        <summary><?php echo $e(Text::_('COM_UDDEIM_ADM_MCP_SHOWHIDE')); ?></summary>
                         <div class="mt-2"><?php echo nl2br($e(stripslashes((string) $message))); ?></div>
                     </details>
                 </td>
                 <td class="text-nowrap">
-                    <?php echo $rowAction($i, 'deliver', _UDDEADM_MCP_NOTEDELIVER, _UDDEADM_MCP_DELIVER, 'btn-success'); ?>
-                    <?php echo $rowAction($i, 'delete', _UDDEADM_MCP_NOTEDEL, _UDDEADM_MCP_DELETE, 'btn-danger'); ?>
+                    <?php echo $rowAction($i, 'deliver', Text::_('COM_UDDEIM_ADM_MCP_NOTEDELIVER'), Text::_('COM_UDDEIM_ADM_MCP_DELIVER'), 'btn-success'); ?>
+                    <?php echo $rowAction($i, 'delete', Text::_('COM_UDDEIM_ADM_MCP_NOTEDEL'), Text::_('COM_UDDEIM_ADM_MCP_DELETE'), 'btn-danger'); ?>
                 </td>
             </tr>
         <?php endforeach; ?>

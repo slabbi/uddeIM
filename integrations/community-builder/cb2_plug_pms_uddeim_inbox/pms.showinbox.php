@@ -76,18 +76,7 @@ class getInboxTab extends cbTabHandler {
 
 	function _getLanguageFile() {
 		require_once( $this->pathtouser."/crypt.class.php");
-		if(!defined('_UDDEIM_INBOX')) {
-			$postfix = "";
-			if ($this->config->languagecharset)
-				$postfix = ".utf8";
-			if (file_exists($this->pathtoadmin.'/language'.$postfix.'/'.$this->mosConfig_lang.'.php')) {
-				include_once($this->pathtoadmin.'/language'.$postfix.'/'.$this->mosConfig_lang.'.php');
-			} elseif (file_exists($this->pathtoadmin.'/language'.$postfix.'/english.php')) {
-				include_once($this->pathtoadmin.'/language'.$postfix.'/english.php');
-			} elseif (file_exists($this->pathtoadmin.'/language/english.php')) {
-				include_once($this->pathtoadmin.'/language/english.php');
-			}
-		}
+		uddeIMloadLanguage($this->pathtoadmin, $this->config);
 		$this->uddeicons_readpic    = "<img alt='"._UDDEIM_STATUS_READ   ."' title='"._UDDEIM_STATUS_READ   ."' src='".$this->pathtosite."/components/com_uddeim/templates/".$this->config->templatedir."/images/nonew_im.gif' border='0'>";
 		$this->uddeicons_unreadpic  = "<img alt='"._UDDEIM_STATUS_UNREAD ."' title='"._UDDEIM_STATUS_UNREAD ."' src='".$this->pathtosite."/components/com_uddeim/templates/".$this->config->templatedir."/images/new_im.gif' border='0'>";
 	}

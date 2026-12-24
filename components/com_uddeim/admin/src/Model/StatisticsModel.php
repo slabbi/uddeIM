@@ -117,19 +117,19 @@ class StatisticsModel extends ListModel
         };
 
         $counts = [
-            '_UDDEADM_MAINTENANCE_COUNT'           => $count(),
-            '_UDDEADM_MAINTENANCE_COUNT_RECIPIENT' => $count($db->quoteName('totrash') . ' = 1'),
-            '_UDDEADM_MAINTENANCE_COUNT_SENDER'    => $count($db->quoteName('totrashoutbox') . ' = 1'),
-            '_UDDEADM_MAINTENANCE_COUNT_TRASH'     => $count($db->quoteName('totrash') . ' = 1 AND ' . $db->quoteName('totrashoutbox') . ' = 1'),
+            'COM_UDDEIM_ADM_MAINTENANCE_COUNT'           => $count(),
+            'COM_UDDEIM_ADM_MAINTENANCE_COUNT_RECIPIENT' => $count($db->quoteName('totrash') . ' = 1'),
+            'COM_UDDEIM_ADM_MAINTENANCE_COUNT_SENDER'    => $count($db->quoteName('totrashoutbox') . ' = 1'),
+            'COM_UDDEIM_ADM_MAINTENANCE_COUNT_TRASH'     => $count($db->quoteName('totrash') . ' = 1 AND ' . $db->quoteName('totrashoutbox') . ' = 1'),
         ];
 
         $max = (int) $db->setQuery(
             $db->getQuery(true)->select('MAX(' . $db->quoteName('id') . ')')->from($db->quoteName('#__uddeim'))
         )->loadResult();
-        $counts['_UDDEADM_MAINTENANCE_ALLDAYS'] = $max;
+        $counts['COM_UDDEIM_ADM_MAINTENANCE_ALLDAYS'] = $max;
 
         $now = uddetime((int) $config->timezone);
-        foreach (['_UDDEADM_MAINTENANCE_7DAYS' => 7, '_UDDEADM_MAINTENANCE_30DAYS' => 30, '_UDDEADM_MAINTENANCE_365DAYS' => 365] as $key => $days) {
+        foreach (['COM_UDDEIM_ADM_MAINTENANCE_7DAYS' => 7, 'COM_UDDEIM_ADM_MAINTENANCE_30DAYS' => 30, 'COM_UDDEIM_ADM_MAINTENANCE_365DAYS' => 365] as $key => $days) {
             $since = $now - 86400 * $days;
             $query = $db->getQuery(true)
                 ->select('MIN(' . $db->quoteName('id') . ')')
@@ -142,10 +142,10 @@ class StatisticsModel extends ListModel
         }
 
         if ($config->enableattachment) {
-            $counts['_UDDEADM_MAINTENANCE_COUNTFILES'] = (int) $db->setQuery(
+            $counts['COM_UDDEIM_ADM_MAINTENANCE_COUNTFILES'] = (int) $db->setQuery(
                 $db->getQuery(true)->select('COUNT(' . $db->quoteName('id') . ')')->from($db->quoteName('#__uddeim_attachments'))
             )->loadResult();
-            $counts['_UDDEADM_MAINTENANCE_COUNTFILESDISTINCT'] = (int) $db->setQuery(
+            $counts['COM_UDDEIM_ADM_MAINTENANCE_COUNTFILESDISTINCT'] = (int) $db->setQuery(
                 $db->getQuery(true)->select('COUNT(DISTINCT ' . $db->quoteName('fileid') . ')')->from($db->quoteName('#__uddeim_attachments'))
             )->loadResult();
         }

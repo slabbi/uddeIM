@@ -12,102 +12,102 @@
 			name="username"
 			type="constantlist"
 			letters="true"
-			label="_UDDEADM_USERSET_SELUSERNAME"
+			label="COM_UDDEIM_ADM_USERSET_SELUSERNAME"
 			onchange="this.form.submit();"
 			>
-			<option value="">_UDDEADM_USERSET_SELUSERNAME</option>
+			<option value="">COM_UDDEIM_ADM_USERSET_SELUSERNAME</option>
 		</field>
 		<field
 			name="name"
 			type="constantlist"
 			letters="true"
-			label="_UDDEADM_USERSET_SELNAME"
+			label="COM_UDDEIM_ADM_USERSET_SELNAME"
 			onchange="this.form.submit();"
 			>
-			<option value="">_UDDEADM_USERSET_SELNAME</option>
+			<option value="">COM_UDDEIM_ADM_USERSET_SELNAME</option>
 		</field>
 		<field
 			name="status"
 			type="constantlist"
-			label="_UDDEADM_USERSET_SELNOTIFICATION"
+			label="COM_UDDEIM_ADM_USERSET_SELNOTIFICATION"
 			onchange="this.form.submit();"
 			>
-			<option value="">_UDDEADM_USERSET_SELNOTIFICATION</option>
-			<option value="0">_UDDEADM_USERSET_NONOTIFICATION</option>
-			<option value="1">_UDDEADM_USERSET_ALWAYS</option>
-			<option value="2">_UDDEADM_USERSET_WHENOFFLINE</option>
-			<option value="10">_UDDEADM_USERSET_ALWAYSEXCEPT</option>
-			<option value="20">_UDDEADM_USERSET_WHENOFFLINEEXCEPT</option>
+			<option value="">COM_UDDEIM_ADM_USERSET_SELNOTIFICATION</option>
+			<option value="0">COM_UDDEIM_ADM_USERSET_NONOTIFICATION</option>
+			<option value="1">COM_UDDEIM_ADM_USERSET_ALWAYS</option>
+			<option value="2">COM_UDDEIM_ADM_USERSET_WHENOFFLINE</option>
+			<option value="10">COM_UDDEIM_ADM_USERSET_ALWAYSEXCEPT</option>
+			<option value="20">COM_UDDEIM_ADM_USERSET_WHENOFFLINEEXCEPT</option>
 		</field>
 		<field
 			name="popup"
 			type="constantlist"
-			label="_UDDEADM_USERSET_SELPOPUP"
+			label="COM_UDDEIM_ADM_USERSET_SELPOPUP"
 			onchange="this.form.submit();"
 			>
-			<option value="">_UDDEADM_USERSET_SELPOPUP</option>
-			<option value="0">_UDDEADM_USERSET_NO</option>
-			<option value="1">_UDDEADM_USERSET_YES</option>
+			<option value="">COM_UDDEIM_ADM_USERSET_SELPOPUP</option>
+			<option value="0">COM_UDDEIM_ADM_USERSET_NO</option>
+			<option value="1">COM_UDDEIM_ADM_USERSET_YES</option>
 		</field>
 		<field
 			name="public"
 			type="constantlist"
-			label="_UDDEADM_USERSET_SELPUBLIC"
+			label="COM_UDDEIM_ADM_USERSET_SELPUBLIC"
 			onchange="this.form.submit();"
 			>
-			<option value="">_UDDEADM_USERSET_SELPUBLIC</option>
-			<option value="0">_UDDEADM_USERSET_NO</option>
-			<option value="1">_UDDEADM_USERSET_YES</option>
+			<option value="">COM_UDDEIM_ADM_USERSET_SELPUBLIC</option>
+			<option value="0">COM_UDDEIM_ADM_USERSET_NO</option>
+			<option value="1">COM_UDDEIM_ADM_USERSET_YES</option>
 		</field>
 		<field
 			name="autoresponder"
 			type="constantlist"
-			label="_UDDEADM_USERSET_SELAUTOR"
+			label="COM_UDDEIM_ADM_USERSET_SELAUTOR"
 			onchange="this.form.submit();"
 			>
-			<option value="">_UDDEADM_USERSET_SELAUTOR</option>
-			<option value="0">_UDDEADM_USERSET_NO</option>
-			<option value="1">_UDDEADM_USERSET_YES</option>
+			<option value="">COM_UDDEIM_ADM_USERSET_SELAUTOR</option>
+			<option value="0">COM_UDDEIM_ADM_USERSET_NO</option>
+			<option value="1">COM_UDDEIM_ADM_USERSET_YES</option>
 		</field>
 		<field
 			name="autoforward"
 			type="constantlist"
-			label="_UDDEADM_USERSET_SELAUTOF"
+			label="COM_UDDEIM_ADM_USERSET_SELAUTOF"
 			onchange="this.form.submit();"
 			>
-			<option value="">_UDDEADM_USERSET_SELAUTOF</option>
-			<option value="0">_UDDEADM_USERSET_NO</option>
-			<option value="1">_UDDEADM_USERSET_YES</option>
+			<option value="">COM_UDDEIM_ADM_USERSET_SELAUTOF</option>
+			<option value="0">COM_UDDEIM_ADM_USERSET_NO</option>
+			<option value="1">COM_UDDEIM_ADM_USERSET_YES</option>
 		</field>
 		<field
 			name="moderated"
 			type="constantlist"
-			label="_UDDEADM_USERSET_SELMODERATE"
+			label="COM_UDDEIM_ADM_USERSET_SELMODERATE"
 			onchange="this.form.submit();"
 			>
-			<option value="">_UDDEADM_USERSET_SELMODERATE</option>
-			<option value="0">_UDDEADM_USERSET_NO</option>
-			<option value="1">_UDDEADM_USERSET_YES</option>
+			<option value="">COM_UDDEIM_ADM_USERSET_SELMODERATE</option>
+			<option value="0">COM_UDDEIM_ADM_USERSET_NO</option>
+			<option value="1">COM_UDDEIM_ADM_USERSET_YES</option>
 		</field>
 		<field
 			name="locked"
 			type="constantlist"
-			label="_UDDEADM_USERSET_SELLOCKED"
+			label="COM_UDDEIM_ADM_USERSET_SELLOCKED"
 			onchange="this.form.submit();"
 			>
-			<option value="">_UDDEADM_USERSET_SELLOCKED</option>
-			<option value="0">_UDDEADM_USERSET_NO</option>
-			<option value="1">_UDDEADM_USERSET_YES</option>
+			<option value="">COM_UDDEIM_ADM_USERSET_SELLOCKED</option>
+			<option value="0">COM_UDDEIM_ADM_USERSET_NO</option>
+			<option value="1">COM_UDDEIM_ADM_USERSET_YES</option>
 		</field>
 		<field
 			name="entry"
 			type="constantlist"
-			label="_UDDEADM_USERSET_SELENTRY"
+			label="COM_UDDEIM_ADM_USERSET_SELENTRY"
 			onchange="this.form.submit();"
 			>
-			<option value="">_UDDEADM_USERSET_SELENTRY</option>
-			<option value="1">_UDDEADM_USERSET_EXISTING</option>
-			<option value="0">_UDDEADM_USERSET_NONEXISTING</option>
+			<option value="">COM_UDDEIM_ADM_USERSET_SELENTRY</option>
+			<option value="1">COM_UDDEIM_ADM_USERSET_EXISTING</option>
+			<option value="0">COM_UDDEIM_ADM_USERSET_NONEXISTING</option>
 		</field>
 	</fields>
 	<fields name="list">

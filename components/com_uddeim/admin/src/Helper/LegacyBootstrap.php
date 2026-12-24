@@ -19,7 +19,7 @@ final class LegacyBootstrap
         if (self::$context === null) {
             require JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.bootstrap.php';
 
-            self::$context = compact('config', 'storedContext', 'usedlanguage', 'pathtoadmin', 'pathtouser', 'pathtosite')
+            self::$context = compact('config', 'storedContext', 'pathtoadmin', 'pathtouser', 'pathtosite')
                 + ['versionstring' => $versionstring, 'configversion' => $configversion];
         }
 

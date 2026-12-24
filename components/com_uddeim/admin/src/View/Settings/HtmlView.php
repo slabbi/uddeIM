@@ -99,11 +99,11 @@ class HtmlView extends LegacyHtmlView
         $this->validDatabase = (bool) uddeIMcheckForValidDB('com_uddeim', 'settings', $this->versionstring, $config);
 
         // Premium plugins that are installed but older than this uddeIM version.
-        $plugins = ['postbox' => '_UDDEADM_OOD_PB', 'mcp' => '_UDDEADM_OOD_MCP', 'spamcontrol' => '_UDDEADM_OOD_ASC',
-            'rss' => '_UDDEADM_OOD_RSS', 'pfrontend' => '_UDDEADM_OOD_PF', 'attachment' => '_UDDEADM_OOD_A'];
+        $plugins = ['postbox' => 'COM_UDDEIM_ADM_OOD_PB', 'mcp' => 'COM_UDDEIM_ADM_OOD_MCP', 'spamcontrol' => 'COM_UDDEIM_ADM_OOD_ASC',
+            'rss' => 'COM_UDDEIM_ADM_OOD_RSS', 'pfrontend' => 'COM_UDDEIM_ADM_OOD_PF', 'attachment' => 'COM_UDDEIM_ADM_OOD_A'];
         foreach ($plugins as $plugin => $text) {
             if (uddeIMcheckPlugin($plugin) && !uddeIMcheckVersionPlugin($plugin)) {
-                $this->outdatedPlugins[] = \constant($text);
+                $this->outdatedPlugins[] = Text::_($text);
             }
         }
 
@@ -131,17 +131,17 @@ class HtmlView extends LegacyHtmlView
     /** Save and Close first, then the other uddeIM pages; Options is on the right, as on other Joomla pages. */
     protected function addToolbar(): void
     {
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
-        ToolbarHelper::save('settings.save', _UDDEIM_TOOLBAR_SAVE);
+        ToolbarHelper::title(Text::_('COM_UDDEIM_ADM_UDDEIM') . ': ' . $this->pageTitle(), $this->pageIcon());
+        ToolbarHelper::save('settings.save', Text::_('COM_UDDEIM_TOOLBAR_SAVE'));
         ToolbarHelper::cancel('settings.cancel', 'JTOOLBAR_CLOSE');
-        ToolbarHelper::link($this->pageUrl('usersettings'), _UDDEIM_TOOLBAR_USERSETTINGS, 'edit');
+        ToolbarHelper::link($this->pageUrl('usersettings'), Text::_('COM_UDDEIM_TOOLBAR_USERSETTINGS'), 'edit');
 
         if ($this->importAvailable()) {
-            ToolbarHelper::link($this->pageUrl('import'), _UDDEADM_IMPORT, 'upload');
+            ToolbarHelper::link($this->pageUrl('import'), Text::_('COM_UDDEIM_ADM_IMPORT'), 'upload');
         }
 
-        ToolbarHelper::link($this->pageUrl('maintenance'), _UDDEADM_MAINTENANCE, 'wrench');
-        ToolbarHelper::link($this->pageUrl('about'), _UDDEADM_ABOUT, 'info-circle');
+        ToolbarHelper::link($this->pageUrl('maintenance'), Text::_('COM_UDDEIM_ADM_MAINTENANCE'), 'wrench');
+        ToolbarHelper::link($this->pageUrl('about'), Text::_('COM_UDDEIM_ADM_ABOUT'), 'info-circle');
         ToolbarHelper::preferences('com_uddeim');
     }
 }

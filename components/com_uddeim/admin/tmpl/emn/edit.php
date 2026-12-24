@@ -4,6 +4,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
@@ -18,14 +19,14 @@ $e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, '
 
     <div class="main-card p-3 p-md-4">
     <fieldset class="options-form">
-        <legend><?php echo _UDDEIM_AUTORESPONDER; ?></legend>
-        <p><?php echo _UDDEIM_AUTORESPONDER_EXP; ?></p>
+        <legend><?php echo Text::_('COM_UDDEIM_AUTORESPONDER'); ?></legend>
+        <p><?php echo Text::_('COM_UDDEIM_AUTORESPONDER_EXP'); ?></p>
         <?php echo $this->form->renderFieldset('autoresponder'); ?>
     </fieldset>
 
     <fieldset class="options-form">
-        <legend><?php echo _UDDEIM_AUTOFORWARD; ?></legend>
-        <p><?php echo _UDDEIM_AUTOFORWARD_EXP; ?></p>
+        <legend><?php echo Text::_('COM_UDDEIM_AUTOFORWARD'); ?></legend>
+        <p><?php echo Text::_('COM_UDDEIM_AUTOFORWARD_EXP'); ?></p>
         <?php echo $this->form->renderFieldset('autoforward'); ?>
     </fieldset>
     </div>

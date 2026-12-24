@@ -24,7 +24,6 @@ $uddpathtoadmin = uddeIMgetPath('admin');
 $uddpathtouser  = uddeIMgetPath('user');
 $uddpathtosite  = uddeIMgetPath('live_site');
 $udddatabase 	= uddeIMgetDatabase();
-$uddmosConfig_lang = uddeIMgetLang();
 
 require_once($uddpathtoadmin."/admin.shared.php");		// before includes.php is included!
 require_once($uddpathtouser.'/includes.php');
@@ -34,9 +33,7 @@ require_once($uddpathtoadmin."/config.class.php");		// get the configuration fil
 
 $uddconfig = new uddeimconfigclass();
 
-if(!defined('_UDDEIM_INBOX')) {
-	uddeIMloadLanguage($uddpathtoadmin, $uddconfig);
-}
+uddeIMloadLanguage($uddpathtoadmin, $uddconfig);
 
 $uddshownew		= $params->get( 'uddshownew', 1 );
 $uddshowinbox	= $params->get( 'uddshowinbox', 1 );

@@ -53,10 +53,10 @@ class HtmlView extends LegacyHtmlView
     /** Same buttons as the former legacy toolbar of this page. */
     protected function addToolbar(): void
     {
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
-        ToolbarHelper::addNew('usersettings.create', _UDDEIM_TOOLBAR_CREATESETTINGS, true);
-        ToolbarHelper::deleteList('COM_UDDEIM_USERSET_REMOVE_CONFIRM', 'usersettings.remove', _UDDEIM_TOOLBAR_REMOVESETTINGS);
-        ToolbarHelper::deleteList('COM_UDDEIM_USERSET_TRASH_CONFIRM', 'usersettings.trashMessages', _UDDEIM_TOOLBAR_TRASHMSGS);
+        ToolbarHelper::title(Text::_('COM_UDDEIM_ADM_UDDEIM') . ': ' . $this->pageTitle(), $this->pageIcon());
+        ToolbarHelper::addNew('usersettings.create', Text::_('COM_UDDEIM_TOOLBAR_CREATESETTINGS'), true);
+        ToolbarHelper::deleteList('COM_UDDEIM_USERSET_REMOVE_CONFIRM', 'usersettings.remove', Text::_('COM_UDDEIM_TOOLBAR_REMOVESETTINGS'));
+        ToolbarHelper::deleteList('COM_UDDEIM_USERSET_TRASH_CONFIRM', 'usersettings.trashMessages', Text::_('COM_UDDEIM_TOOLBAR_TRASHMSGS'));
         ToolbarHelper::link(ReturnUrl::back(), 'JTOOLBAR_BACK', 'arrow-left');
     }
 }

@@ -59,9 +59,9 @@ class HtmlView extends LegacyHtmlView
     /** Same buttons as the former legacy toolbar of this page. */
     protected function addToolbar(): void
     {
-        ToolbarHelper::title(_UDDEADM_UDDEIM . ': ' . $this->pageTitle(), $this->pageIcon());
-        ToolbarHelper::publishList('mcp.deliver', _UDDEIM_TOOLBAR_DELIVERMESSAGE);
-        ToolbarHelper::deleteList('COM_UDDEIM_MCP_DELETE_CONFIRM', 'mcp.delete', _UDDEIM_TOOLBAR_REMOVEMESSAGE);
+        ToolbarHelper::title(Text::_('COM_UDDEIM_ADM_UDDEIM') . ': ' . $this->pageTitle(), $this->pageIcon());
+        ToolbarHelper::publishList('mcp.deliver', Text::_('COM_UDDEIM_TOOLBAR_DELIVERMESSAGE'));
+        ToolbarHelper::deleteList('COM_UDDEIM_MCP_DELETE_CONFIRM', 'mcp.delete', Text::_('COM_UDDEIM_TOOLBAR_REMOVEMESSAGE'));
         ToolbarHelper::link(ReturnUrl::back(), 'JTOOLBAR_BACK', 'arrow-left');
     }
 }

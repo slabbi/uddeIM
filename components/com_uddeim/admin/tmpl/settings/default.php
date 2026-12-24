@@ -48,12 +48,12 @@ $wa->useScript('showon')->useScript('com_uddeim.admin-settings');
 <?php endif; ?>
 
 <?php if (!$this->validDatabase) : ?>
-    <div class="alert alert-danger" role="alert"><?php echo _UDDEADM_UPDATEYOURDB; ?></div>
+    <div class="alert alert-danger" role="alert"><?php echo Text::_('COM_UDDEIM_ADM_UPDATEYOURDB'); ?></div>
 <?php endif; ?>
 
 <?php if ($this->outdatedPlugins) : ?>
     <div class="alert alert-warning" role="status">
-        <p class="mb-1"><?php echo _UDDEADM_VERSIONCHECK_INFO; ?></p>
+        <p class="mb-1"><?php echo Text::_('COM_UDDEIM_ADM_VERSIONCHECK_INFO'); ?></p>
         <ul class="mb-0">
             <?php foreach ($this->outdatedPlugins as $plugin) : ?>
                 <li><?php echo $plugin; ?></li>
