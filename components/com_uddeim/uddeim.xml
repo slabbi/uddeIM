@@ -37,6 +37,7 @@
         <filename>postbox.php</filename>
 		<filename>recaptchalib.php</filename>
         <filename>rss.php</filename>
+		<filename>send.php</filename>
 		<filename>trashcan.php</filename>
 		<filename>uddeim.api.php</filename>
 		<filename>uddeim.php</filename>

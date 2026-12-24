@@ -243,6 +243,16 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('archive');
     }
 
+    public function save(): void
+    {
+        $this->renderMailboxPage('save');
+    }
+
+    public function savesysgm(): void
+    {
+        $this->renderMailboxPage('savesysgm');
+    }
+
     public function prune(): void
     {
         $this->renderMailboxPage('prune');
@@ -463,6 +473,8 @@ class DisplayController extends BaseController
                     \uddeIMshowOutmessage($userId, $itemId, $messageId, $task === 'forwardoutbox', $cryptpass, $config);
                 }
             }
+        } elseif ($task === 'save' || $task === 'savesysgm') {
+            $this->sendMessage($userId, $itemId, $config, $task);
         } elseif ($task === 'prune') {
             // Clean-up by address (cron); the setting decides who may start it.
             \uddeIMpruneMessages($userId, $itemId, 0, $task, $config);
@@ -543,6 +555,44 @@ class DisplayController extends BaseController
             . ($task === 'postboxuser' ? '&recip=' . $this->input->getInt('recip') : '')
             . \uddeIMmailboxListQuery(\uddeIMgetMailboxListState($this->input, $config));
         $this->setRedirect(Route::_($link, false));
+    }
+
+    /**
+     * Send the posted message form: a normal message or a system message.
+     * The fields are read as the legacy entry file did.
+     */
+    private function sendMessage(int $userId, int $itemId, $config, string $task): void
+    {
+        $post = $this->input->post;
+        $message = \uddeIMinputMessage($post, 'pmessage');
+        if (!$message && !empty($config->allowurltext)) {
+            $message = \uddeIMinputMessage($this->input, 'pm');
+        }
+
+        $toId = (int) $post->getInt('to_id');
+        $toName = \uddeIMinputString($post, 'to_name');
+        $cryptpass = \uddeIMinputString($post, 'cryptpass');
+        $toBeDeleted = (int) $post->getInt('tobedeleted', 0);
+        $toBeDeletedSent = (int) $post->getInt('tobedeletedsent', 0);
+        $forceEmbedded = (int) $post->getInt('forceembedded', 0);
+        $messageId = (int) $this->input->getInt('messageid');
+
+        if ($task === 'savesysgm') {
+            \uddeIMsaveSysgm(
+                $userId, $toName, $toId, $message, $toBeDeleted, $toBeDeletedSent, $forceEmbedded, $itemId, $messageId,
+                \uddeIMinputString($post, 'sysgm_sys'), \uddeIMinputString($post, 'sysgm_nonotify'),
+                \uddeIMinputString($post, 'sysgm_universe'), $post->getInt('sysgm_validfor'),
+                \uddeIMinputString($post, 'sysgm_really'), $cryptpass, $config
+            );
+
+            return;
+        }
+
+        \uddeIMsaveMessage(
+            $userId, $toName, $toId, $message, $toBeDeleted, $toBeDeletedSent, $forceEmbedded, $itemId, $messageId,
+            (int) $post->getInt('copytome', 0), $config->addccline ? (int) $post->getInt('addccinfo', 0) : 0,
+            \uddeIMinputString($post, 'sendeform_showallusers', ''), $cryptpass, \uddeIMgetPostedReturnUrl(), $config
+        );
     }
 
     private function renderWriteForm(int $userId, int $itemId, $config, string $task): void
@@ -871,6 +921,7 @@ class DisplayController extends BaseController
         require_once $userPath . '/includes.db.php';
         require_once $userPath . '/crypt.class.php';
         require_once $userPath . '/getpiclink.php';
+        require_once $userPath . '/send.php';
         require $adminPath . '/config.class.php';
 
         $config = new \uddeimconfigclass();

@@ -1,0 +1,1208 @@
+<?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+// Sending a message and a system message from the frontend form (moved unchanged from uddeim.php).
+
+defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
+
+use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
+
+// *****************************************************************************************
+
+function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $addccinfo, $sendeform_showallusers, $cryptpass, $backto, $config) {
+	$database = uddeIMgetDatabase();
+
+	$to_name = stripslashes($to_name ?? '');
+
+	// a new member has to wait: the form shows how long
+	if (uddeIMgetWaitingDays($myself, $config->usergid, $config)>0) {
+		uddeIMmenuWriteform($myself, $config->usergid, $item_id, $to_name, $pmessage, 0, $config);
+		return;
+	}
+
+	// I could have modified this function to process mails to public users but instead of adding
+	// several exceptions it is better to have an own function for this purpose.
+	// Everything we need is available here, so we can use this for the new function.
+	// When we have the public frontend enabled and the user saves a REPLY (=$messageid exists) and the receiver is a public user then do it...
+	if ($config->pubfrontend && $messageid && !$to_id) {
+		uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $cryptpass, $backto, $config);
+		return;
+	}
+
+	$my_gid = $config->usergid;
+	$to_name_bak = $to_name;				// save all already typed in names
+
+	if($config->inboxlimit) {
+		if ($config->allowarchive) {		// have an archive and an "archive and inbox" limit, so get number of messages in inbox and archive
+			$total = uddeIMgetInboxArchiveCount($myself);
+		} else {							// user has switched of archive but there is an limit for "inbox and archive", so count inbox messages only
+			$total = uddeIMgetInboxCount($myself);
+		}
+		if($total>$config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
+			$mosmsg=_UDDEIM_MSGLIMITREACHED;
+			uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+		}
+	}
+	
+	// link to drop down box with names of connected users, value is 2 since it is shown the first time (so selecting the link does not show an error message because of an empty recipient field)
+	if(!$to_id && !$to_name && $sendeform_showallusers!=2) {
+		// write the uddeim menu
+		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 5, $config);
+		return;
+	}
+
+	if($sendeform_showallusers) {	// =2, click on button / =1, keep on showing
+		// write the uddeim menu
+		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 1, $config);
+		return;
+	}
+
+	$lastsent = uddeIMgetEMNlastsent($myself);
+	$flooding = 0;
+	if ($config->timedelay>0) {
+		if (uddeIMisReggedOnly($config->usergid)) {
+			if ($lastsent) {
+				$delay = uddetime($config->timezone) - $lastsent;
+				if ($delay <= $config->timedelay)
+					$flooding = 1;
+			}
+		}
+	}
+	if($flooding) {
+		// write the uddeim menu
+		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 14, $config);
+		return;
+	}
+	
+	if( ($config->enablelists==1) ||
+	    ($config->enablelists==2 && (uddeIMisSpecial($my_gid) || uddeIMisSpecial2($my_gid, $config))) ||
+	    ($config->enablelists==3 && (uddeIMisAdmin($my_gid)   || uddeIMisAdmin2($my_gid, $config))) ) {
+		// when userlists are not enabled, then "#listname" is treated as "normal" username
+		$ok = uddeIMreplaceListsWithNames($to_name, $myself, $config);
+		if (!$ok) {
+			// write the uddeim menu
+			uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 11, $config);
+			return;
+		}
+		// the list is ok, so we work with the expanded names from now
+		$to_name_bak = $to_name;					// save all expanded names, we do not want to work with lists because this minimizes db queries
+	}
+
+	// A reply has no name, only $to_id. Show the recipient when the form is displayed again.
+	if (!$to_name && $to_id)
+		$to_name_bak = uddeIMgetRecipientNameFromID($to_id, $config);
+
+	if ($config->separator==1)
+		$anames = explode(";", $to_name);
+	else
+		$anames = explode(",", $to_name);
+
+	// Deduplicate by the resolved Joomla user ID, not by a display-name string.
+	// A list recipient may also have been entered explicitly as a second name.
+	// Preserve unresolved names so the existing recipient error is still shown.
+	$uniqueNames = array();
+	$seenRecipientIDs = array();
+	foreach ($anames as $nameCandidate) {
+		$nameCandidateTrimmed = trim($nameCandidate);
+		if ($nameCandidateTrimmed !== '') {
+			$foundRecipientID = uddeIMgetIDfromName($nameCandidateTrimmed, $config, true);
+			if ($foundRecipientID) {
+				if (isset($seenRecipientIDs[(int)$foundRecipientID]))
+					continue;
+				$seenRecipientIDs[(int)$foundRecipientID] = true;
+			}
+		}
+		$uniqueNames[] = $nameCandidate;
+	}
+	$anames = $uniqueNames;
+
+	// expand always, so the next condition may be fulfilled
+	if( ( $config->allowmultiplerecipients && count($anames)>$config->maxrecipients && $config->maxrecipients>0) ||
+		(!$config->allowmultiplerecipients && count($anames)>1)	) { // too many recipients
+		// write the uddeim menu
+		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 6, $config);
+		return;
+	}
+
+	// FIRST ROUND: Check all names that were typed in (lists have been replaced by the corresponding names)
+	// ATTENTION: $to_name contains one name only below this line, to restore what the user typed in use $to_name_bak
+
+	// NOTE: A reply contains a valid $to_id and an emtpy string in $to_name, so the array contains an empty entry here.
+	foreach ($anames as $value) {
+
+		$to_name = trim($value);
+
+		// when we have a name, then resolve the name
+		// remember that replies provide $to_id only and $to_name is empty, so do not try to resolve names when it is empty
+		if ($to_name) {
+			$to_id = uddeIMgetIDfromName($to_name, $config, true, $ambiguous);		// add "AND block=0"
+
+			if ($ambiguous) { // several users match, never guess the recipient
+				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 22, $config, $to_name);
+				return;
+			}
+
+			if(!$to_id) { // no user with this username found
+				// display to form again so that the user can correct his/her fault
+				// the wrong name is displayed in brackets (add brackets only once)
+				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 3, $config, $to_name);
+				return;
+			} elseif ($to_id==$myself) { // don't send to yourself
+				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 2, $config, $to_name);
+				return;
+			}
+		}
+
+		// now check banning
+		if (uddeIMisAllNotAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {	// I am not an admin, so check if the recipient has been banned
+			$is_banned = uddeIMisBanned($to_id, $config);
+			if ($is_banned) {
+				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 17, $config, $to_name);
+				return;
+			}
+		}
+
+		// now check blocking
+		$isblocked = uddeIMcheckBlockerBlocked($to_id, $myself);
+		// well, should be changed in a way that the user can change his input again
+		if ($isblocked && $config->blocksystem) { // must not send message to to_id
+			if ($config->blockalert) { // sending user shall be informed that (s)he's been blocked
+				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 9, $config, $to_name);
+				return;
+			}
+		}
+
+		// now check group blocking
+		 if (uddeIMisReggedOnly($my_gid) && !uddeIMisAdmin($my_gid)) {	// I am a registered user, so check if I am allowed to send to this group
+			$is_group_blocked = uddeIMisRecipientBlockedReg($myself, $to_id, $config);
+			if ($is_group_blocked) {
+				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 10, $config, $to_name);
+				return;
+			}
+		}
+	}
+
+	if(!$pmessage) {
+		// write the uddeim menu
+		$to_name = $to_name_bak;
+		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 4, $config);
+		return;
+	}
+
+	// BADWORDFILTER
+	$filtered = uddeIMreplaceBadwords($pmessage, $config);
+	if ($filtered !== $pmessage) {
+		$to_name = $to_name_bak;
+		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $filtered, 21, $config);
+		return;
+	}
+
+	// UDDEIMFILE
+	// We have checked that everything is ok, now do the file uploads
+	$uploadfile_temppathname = array();
+	$uploadfile_original = array();
+	$uploadfile_id = array(); 
+	$uploadfile_size = array(); 
+	$uploadfile_error = array();
+	if( $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config)) {
+		$noerror = uddeIMhandleAttachments($uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $uploadfile_error, $config);
+		if (!$noerror) { // something goes wrong
+			// BUGBUG: that is not the best error handling possible but is will do the work
+			// iterate through all errorcodes and show the first error found, rest of data will be lost
+			// ==> delete all files that were uploaded ok
+			foreach ($uploadfile_temppathname as $key => $value) {
+				if (file_exists($value))
+					unlink($value);
+			}
+			$to_name = $to_name_bak;
+			foreach ($uploadfile_error as $key => $value) {
+				if ($value==-1) {	// upload failed
+					uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 18, $config);
+					return;
+				}
+				if ($value==-2) {	// file size exceeded
+					uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 19, $config);
+					return;
+				}
+				if ($value==-3) {	// file type not allowed
+					uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 20, $config);
+					return;
+				}
+			}
+			$uploadfile_temppathname = array();		// should never been reached when an error occurs but neverthless destroy old arrays
+			$uploadfile_original = array();
+			$uploadfile_id = array(); 
+			$uploadfile_size = array(); 
+			$uploadfile_error = array();
+		}
+	}
+	// The uploaded file is stored in "$uploadfile_tempname" (with path) ad the original name in "$uploadfile_original" (without path) and an Id for the file.
+	// When we reach this line we can store these fileames in the DB.
+
+
+	if(!$to_id) {					// this should never be reached
+		$mosmsg = _UDDEIM_NOID;
+		uddeJSEFredirect("index.php?option=com_uddeim&task=new&Itemid=".$item_id, $mosmsg);
+	}
+
+	// CAPTCHA (first check for all other errors and then the CAPTCHA)
+	if (!uddeIMcheckCAPTCHA($my_gid, $config)) {
+		if ($uploadfile_temppathname)
+			uddeIMunlinkTempfiles($uploadfile_temppathname, $config);
+		$to_name = $to_name_bak;
+		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 7, $config);
+		return;
+	}
+
+	// stay like this when every recipient blocks the sender
+	$emailallowed = false;
+	$notify = '';
+	$messagesaved = false;
+	foreach ($anames as $value) {
+
+		$to_name = trim($value);
+
+		if ($to_name) {
+			$to_id = uddeIMgetIDfromName($to_name, $config, true);		// add "AND block=0"
+		}
+		if (!$to_id) {	// that should never happen, but you never know...
+			$mosmsg=_UDDEIM_NOID;
+			uddeJSEFredirect("index.php?option=com_uddeim&task=new&Itemid=".$item_id, $mosmsg);
+		}
+
+		// now check blocking
+		$isblocked = uddeIMcheckBlockerBlocked($to_id, $myself);
+		if ($isblocked && $config->blocksystem) { // must not send message to to_id
+			continue;
+		}
+
+		$savedatum  = uddetime($config->timezone);
+		$savetoid   = $to_id;
+		$savefromid = $myself;
+
+		// CRYPT
+		$config = uddeIMstorageConfig($config, $pmessage, implode(' ', $anames), (string) uddeIMgetNameFromID($savetoid, $config));
+		$savemessage = uddeIMprepareMessage(uddeIMRemoveXSS($pmessage), $config, !$config->allowbb, (int) $config->maxlength);
+
+		// add CC: information
+		if ($config->allowmultipleuser && $addccinfo && count($anames)>1) {
+			$ccinfo = implode(", ", $anames);
+			if ($config->allowbb)
+				$ccheader = "\n\n[i]"._UDDEIM_CC." ".(($config->cryptmode>=1) ? $ccinfo : addslashes($ccinfo))."[/i]";
+			else
+				$ccheader = "\n\n"._UDDEIM_CC." ".(($config->cryptmode>=1) ? $ccinfo : addslashes($ccinfo))."";
+			$savemessage .= $ccheader;
+		}
+
+		// ##################################################################################################
+		// SAVE MESSAGE
+		// ##################################################################################################
+
+		uddeIMemit("onSaveMessage", Array( "fromid" => $savefromid, "toid" => $savetoid, "replyid" => $messageid ) );
+		$insID = uddeIMsaveRAWmessage($savefromid, $savetoid, $messageid, $savemessage, $savedatum, $config, $config->cryptmode, $cryptpass, $storedCryptmode);
+		$messagesaved = true;
+
+		// update lastsent field (record already exists since we check this at the very beginning of this component)
+		uddeIMupdateEMNlastsent($myself, uddetime($config->timezone));
+
+		// When the account is moderated, delay the message
+		$ismoderated = uddeIMgetEMNmoderated($myself);
+		if ($ismoderated) { // && uddeIMisReggedOnly($my_gid)) {
+			uddeIMupdateDelayed($myself, $insID, 1);
+		}
+
+		// Check if E-Mail notification or popups are enabled by default, if so create a record for the receiver.
+		// Note: Not necessary for "copy to myself" sind the record for the current user has been set at the very beginning...
+		if ($config->modnewusers>0 || $config->notifydefault>0 || $config->popupdefault>0 || $config->pubfrontenddefault>0 || $config->autoresponder>0 || $config->autoforward>0) {
+			if (!uddeIMexistsEMN($savetoid))
+				uddeIMinsertEMNdefaults($savetoid, $config);
+		}
+
+		// get the group ID of the recipient
+		$rec_gid = uddeIMgetGID((int)$savetoid);
+		
+		// UDDEIMFILE
+		// Now save the uploads
+		if (count($uploadfile_temppathname)>=1) {
+			$num = count($uploadfile_temppathname);
+			uddeIMemit("onSaveMessageAttachment", Array( "num" => $num, "fromid" => $savefromid, "toid" => $savetoid, "replyid" => $messageid ) );
+		}
+		if( $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config))
+			uddeIMsaveAttachments($insID, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $savedatum, $config);
+
+		uddeIMemitAfterSave($insID, $savefromid, $savetoid, $messageid, $ismoderated);
+		
+		// ##################################################################################################
+		// autoforward code
+		// ##################################################################################################
+		if ($config->autoforward==1 || 
+		   ($config->autoforward==2 && (uddeIMisAdmin($rec_gid)   || uddeIMisAdmin2($rec_gid, $config))) ||
+		   ($config->autoforward==3 && (uddeIMisSpecial($rec_gid) || uddeIMisSpecial2($rec_gid, $config))) ) {
+
+           $ison = uddeIMgetEMNautoforward($savetoid);						// recipient has autoforward enabled
+			if ($ison==1) {
+				$autoforwardid = uddeIMgetEMNautoforwardid($savetoid);	// new recipient
+
+				if ($autoforwardid != $savetoid && uddeIMgetUserExists($autoforwardid)) {
+					// not to a user who blocks the sender
+					if (!uddeIMgetUserBlock($autoforwardid) && !($config->blocksystem && uddeIMcheckBlockerBlocked($autoforwardid, $myself))) {
+						$temp = uddeIMgetNameFromID($savetoid, $config);
+						$temp = (($config->cryptmode>=1) ? $temp : addslashes($temp));
+						if ($config->allowbb)
+							$forwardheader="\n\n[i]("._UDDEIM_THISISAFORWARD.$temp.")[/i]";
+						else
+							$forwardheader="\n\n("._UDDEIM_THISISAFORWARD.$temp.")";
+						$savemessagecopy = $savemessage.$forwardheader;
+
+						$insIDforward = uddeIMsaveRAWmessage($savefromid, $autoforwardid, 0, $savemessagecopy, $savedatum, $config, $config->cryptmode, $cryptpass);
+
+						// When the account is moderated, delay also the forwarded message
+						if (uddeIMgetEMNmoderated($myself) ) { // && uddeIMisReggedOnly($my_gid)) {
+							uddeIMupdateDelayed($myself, $insIDforward, 2);	// 2 = held copy
+						}
+
+						// UDDEIMFILE
+						if( $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config))
+							uddeIMsaveAttachments($insIDforward, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $savedatum, $config);
+					}
+				}
+			}
+		}
+
+		// ##################################################################################################
+		// copy to myself?
+		// ##################################################################################################
+		if($copytome && $config->allowcopytome) {
+			$to_name = uddeIMgetNameFromID($savetoid, $config);
+			// set reply id if necessary (also copy2me messages might be replies)
+			$replyid = $messageid;
+
+			$temp = (($config->cryptmode>=1) ? $to_name : addslashes($to_name));
+			if ($config->allowbb)
+				$copyheader="\n\n[i]("._UDDEIM_THISISACOPY.$temp.")[/i]";
+			else
+				$copyheader="\n\n("._UDDEIM_THISISACOPY.$temp.")";
+
+			$savemessagecopy = $savemessage.$copyheader;
+			$copyname = _UDDEIM_TO_SMALL." ".addslashes(uddeIMcolumnText($to_name, '#__uddeim', 'systemmessage'));		// "to username" in systemmsg
+			// if($config->allowarchive) { $archiveflag=1; }
+
+			// it is a copy to myself, so assume that the message has already been trashed in the senders outbox (remember: system messages are not shown in the outbox)
+			// so set totrashoutbox=1, totrashdateoutbox=uddetime($config->timezone)
+			// CRYPT
+			$themode=0;
+			if ($config->cryptmode==1) {
+				$cm = uddeIMencrypt($savemessagecopy,$config->cryptkey,CRYPT_MODE_BASE64);
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savefromid.", ".(int)$replyid.", 1, '".$cm."', ".$savedatum.", 1, 2, '".$copyname."', 1,".$savedatum.",1,'".md5($config->cryptkey)."')";
+			} elseif ($config->cryptmode==5) {
+				$cm = uddeIMsiteKeyEncrypt($savemessagecopy);
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savefromid.", ".(int)$replyid.", 1, '".$cm."', ".$savedatum.", 1, 2, '".$copyname."', 1,".$savedatum.",5,'".uddeIMsiteKeyId()."')";
+			} elseif ($config->cryptmode==2) {
+				$themode=2;
+				$thepass=$cryptpass;
+				if (!$thepass) {	// no password entered, then fallback to obfuscating
+					$themode=1;
+					$thepass=$config->cryptkey;
+				}
+				$cm = uddeIMencrypt($savemessagecopy,$thepass,CRYPT_MODE_BASE64);
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savefromid.", ".(int)$replyid.", 1, '".$cm.             "', ".$savedatum.", 1, 2, '".$copyname."', 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
+			} elseif ($config->cryptmode==3) {
+				$cm = uddeIMencrypt($savemessagecopy,"",CRYPT_MODE_STOREBASE64);
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, totrashoutbox, totrashdateoutbox, cryptmode) VALUES (".(int)$savefromid.", ".(int)$savefromid.", ".(int)$replyid.", 1, '".$cm."', ".$savedatum.", 1, 2, '".$copyname."', 1,".$savedatum.",3)";
+			} elseif ($config->cryptmode==4) {
+				$themode=4;
+				$thepass=$cryptpass;
+				$cipher = CRYPT_MODE_OSSL_AES_256;
+				if (!$thepass) {	// no password entered, then fallback to obfuscating
+					$themode=1;
+					$thepass=$config->cryptkey;
+					$cipher = CRYPT_MODE_BASE64;
+				}
+				$cm = uddeIMencrypt($savemessagecopy,$thepass,$cipher);
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savefromid.", ".(int)$replyid.", 1, '".$cm.             "', ".$savedatum.", 1, 2, '".$copyname."', 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
+			} else {
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, totrashoutbox, totrashdateoutbox) VALUES (".(int)$savefromid.", ".(int)$savefromid.", ".(int)$replyid.", 1, '".$savemessagecopy."', ".$savedatum.", 1, 2, '".$copyname."', 1,".$savedatum.")";
+			}
+			$database->setQuery($sql);
+			try {
+				$database->execute();
+			} catch(Exception $e) {
+				throw new Exception("SQL error when attempting to save a message. " . get_class($e));
+			}
+			
+			// UDDEIMFILE
+			$insCopyID = $database->insertid();
+			if( $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config))
+				uddeIMsaveAttachments($insCopyID, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $savedatum, $config);
+			
+		}
+
+		// ##################################################################################################
+		// autoresponder
+		// ##################################################################################################
+		// When the message waits for approval, the reply is sent when it is delivered.
+		if (!$ismoderated)
+			uddeIMautorespond($savetoid, $savefromid, $savedatum, $config);
+
+		// ##################################################################################################
+		// email notification
+		// ##################################################################################################
+		// is this a reply?
+		$itisareply = $messageid > 0;
+		// is the receiver currently online?
+		$currentlyonline = uddeIMisOnline($savetoid);
+
+		if ($config->cryptmode>=1) {
+			$email=stripslashes($savemessage);
+		} else {
+			$email=stripslashes(stripslashes($savemessage));	// without encoding remove the safety slashes
+		}
+
+		if ($config->emailwithmessage==2 && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config) ||
+			$config->emailwithmessage==1 ||
+			$config->emailwithmessage==0)
+			$forceembedded = 0;
+
+		$type = $forceembedded ? 2 : 0;  // 0=normal, 1=forgetmenot, 2=admin forces text
+
+        $ison = uddeIMgetEMNstatus($savetoid); //get user status setting
+        $emailallowed = (($ison==1) || ($ison==10 && !$itisareply) ||
+                        ($ison==20 && !$currentlyonline && !$itisareply) ||
+                        ($ison==2 && !$currentlyonline)) ? true : false;
+
+        $notify = '';
+
+		// Use the actual stored mode, including the no-password fallback.
+        if ($emailallowed && !$ismoderated) {     //send email if...
+            if (($config->allowemailnotify==1) ||
+                ($config->allowemailnotify==2 && (uddeIMisAdmin($rec_gid) || uddeIMisAdmin2($rec_gid, $config))))
+
+        $notify = uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $savefromid, $savetoid, $email, $type, $config);
+        }
+
+		if ($tobedeletedsent) {
+			$deletetime=uddetime($config->timezone);
+			uddeIMdeleteMessageFromOutbox($myself, $insID, $deletetime);
+		}
+	}
+
+	// nobody received the message, so the uploaded files are not needed
+	if (!$messagesaved && $uploadfile_temppathname)
+		uddeIMunlinkTempfiles($uploadfile_temppathname, $config);
+
+	// delete original message?
+	if ($tobedeleted) {
+		$deletetime=uddetime($config->timezone);
+		uddeIMdeleteMessageFromInbox($myself, $messageid, $deletetime);
+	}
+
+//Debug   $config->mailsystem==2 = debug  $config->mailsystem==3 = debug on sent
+if ( $notify && ($config->mailsystem ==3 || ($config->mailsystem ==2 && !intval($notify))) ){   //debug only if email used (see 'good' value delete &&!intval($notify))
+echo '<span class="alert alert-secondary">Message <b>has been sent</b> and Email shown below - only the <b>return</b> (to Inbox) <b>is skipped</b></span><br><br>';
+echo  '<u>basics:</u>&emsp;allowed='.$emailallowed.' | ID='.$insID.' | item='.$item_id.' | crypt='.$config->cryptmode.' | von:'.$savefromid.' | to:'.$savetoid.' | text='.$email.' | type='.$type.'<br>';
+echo '<u>maildata:</u><br>'.$notify.'<br><u>Config settings:</u><br>';
+var_dump($config);
+return;
+}
+
+	if($messageid) {
+		$mosmsg = _UDDEIM_MESSAGE_REPLIEDTO;
+        if(intval($notify))
+        $mosmsg .= _UDDEIM_MESSAGE_REPLY_INFO;
+    } elseif (intval($notify)) {
+        $mosmsg=_UDDEIM_MESSAGEINFO_SENT.uddeIMgetNameFromID($savetoid, $config);
+    } elseif ($emailallowed && $notify && !intval($notify) && !$tobedeleted) {
+        $mosmsg=_UDDEIM_MESSAGEINFO_ERROR.", 'error'";
+	} else {
+		$mosmsg=_UDDEIM_MESSAGE_SENT.(!$emailallowed ? _UDDEIM_MESSAGE_NOINFOMAIL : '');
+	}
+	if ($tobedeleted) {
+		$mosmsg.=_UDDEIM_MOVEDTOTRASH;
+	}
+  
+
+	if($backto) {
+		uddeIMmosRedirect($backto, $mosmsg);
+	}
+	uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+}
+
+
+
+// Sends a message to a "Public User"
+// we need the email address here...
+// instead of $to_name use the messageid and query the corresponding parameters with (messageid/toid=myself)
+// $forceembedded has no function since messages TO PUBLIC USERS are always WITH full text
+function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $cryptpass, $backto, $config) {
+	$mosConfig_sitename = uddeIMgetSitename();
+	$pathtosite  = uddeIMgetPath('live_site');
+
+	$database = uddeIMgetDatabase();
+	$my_gid = $config->usergid;
+
+	if($config->inboxlimit) {
+		if ($config->allowarchive) {		// have an archive and an "archive and inbox" limit, so get number of messages in inbox and archive
+			$total = uddeIMgetInboxArchiveCount($myself);
+		} else {							// user has switched of archive but there is an limit for "inbox and archive", so count inbox messages only
+			$total = uddeIMgetInboxCount($myself);
+		}
+		if($total>$config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
+			$mosmsg=_UDDEIM_MSGLIMITREACHED;
+			uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+		}
+	}
+
+	$lastsent = uddeIMgetEMNlastsent($myself);
+	$flooding = 0;
+	if ($config->timedelay>0) {
+		if (uddeIMisReggedOnly($config->usergid)) {
+			if ($lastsent) {
+				$delay = uddetime($config->timezone) - $lastsent;
+				if ($delay <= $config->timedelay)
+					$flooding = 1;
+			}
+		}
+	}
+	if($flooding) {
+		// write the uddeim menu
+		uddeIMprintMenu($myself, 'new', $item_id, $config);
+		echo "<div id='uddeim-m'>\n";
+		uddeIMdrawWriteform($myself, $my_gid, $item_id, "", "", $pmessage, $messageid, 1, 14, 0, $config);	// reply!!!
+		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
+		return;
+	}
+	
+	// select the message I write a reply to
+	// I need the email address and the sender name of the public user (the message id is $messageid and I am $myself)
+	// das war vorher... a.toid=b.id??? richtig sollte a.fromid=b.id sein, also selectInboxMessage nehmen
+	// $sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.toid=b.id WHERE a.toid=".(int)$myself." AND a.id=".(int)$messageid;
+	$displaymessages = 	uddeIMselectInboxMessage($myself, $messageid, $config);
+	if (count($displaymessages)<1) {
+		echo _UDDEIM_MESSAGENOACCESS;
+		return;
+	}
+	foreach($displaymessages as $displaymessage) {
+		$var_toname = $displaymessage->publicname;
+		$var_tomail = $displaymessage->publicemail;
+	}
+	if (!$var_toname || $var_toname==NULL)
+		$var_toname = _UDDEIM_PUBLICUSER;
+	
+	if(!$pmessage) {
+		// write the uddeim menu
+		uddeIMprintMenu($myself, 'new', $item_id, $config);
+		echo "<div id='uddeim-m'>\n";
+		uddeIMdrawWriteform($myself, $my_gid, $item_id, "", "", $pmessage, $messageid, 1, 4, 0, $config);	// reply!!!
+		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
+		return;
+	}
+
+	// CAPTCHA (first check for all other errors and then the CAPTCHA)
+	if (!uddeIMcheckCAPTCHA($my_gid, $config)) {
+		uddeIMprintMenu($myself, 'new', $item_id, $config);
+		echo "<div id='uddeim-m'>\n";
+		uddeIMdrawWriteform($myself, $my_gid, $item_id, "", "", $pmessage, $messageid, 1, 7, 0, $config);	// reply!!!
+		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
+		return;
+	}
+
+	$savedatum  = uddetime($config->timezone);
+	$savetoid   = 0;			// reveiver is a public user
+
+	// CRYPT
+	$config = uddeIMstorageConfig($config, $pmessage);
+	$savemessage = uddeIMprepareMessage(uddeIMRemoveXSS($pmessage), $config, !$config->allowbb, (int) $config->maxlength);
+
+	// maybe its an reply to a message from a public user - https://github.com/slabbi/uddeIM/issues/128
+	$replyid = $messageid;
+
+	uddeIMemit("onSavePublicMessage", Array( "fromid" => $myself, "toid" => $savetoid, "replyid" => $replyid ) );
+	// we have all we need, now save it
+	// CRYPT
+	$fromname=addslashes(strip_tags($var_toname));
+	$fromemail=addslashes(strip_tags($var_tomail));
+	if ($config->cryptmode==1) {
+		$cm = uddeIMencrypt($savemessage,$config->cryptkey,CRYPT_MODE_BASE64);
+		$sql="INSERT INTO `#__uddeim` (publicname, publicemail, fromid, toid, replyid, message, datum, totrash, totrashdate, toread, cryptmode, crypthash) VALUES ('".$fromname."', '".$fromemail."', ".(int)$myself.", ".(int)$savetoid.", ".(int)$replyid.", '".$cm."', ".$savedatum.",1,".$savedatum.",1,1,'".md5($config->cryptkey)."')";
+	} elseif ($config->cryptmode==5) {
+		$cm = uddeIMsiteKeyEncrypt($savemessage);
+		$sql="INSERT INTO `#__uddeim` (publicname, publicemail, fromid, toid, replyid, message, datum, totrash, totrashdate, toread, cryptmode, crypthash) VALUES ('".$fromname."', '".$fromemail."', ".(int)$myself.", ".(int)$savetoid.", ".(int)$replyid.", '".$cm."', ".$savedatum.",1,".$savedatum.",1,5,'".uddeIMsiteKeyId()."')";
+	} elseif ($config->cryptmode==2) {
+		$themode=2;
+		$thepass=$cryptpass;
+		if (!$thepass) {	// no password entered, then fallback to obfuscating
+			$themode=1;
+			$thepass=$config->cryptkey;
+		}
+		$cm = uddeIMencrypt($savemessage,$thepass,CRYPT_MODE_BASE64);
+		$sql="INSERT INTO `#__uddeim` (publicname, publicemail, fromid, toid, replyid, message, datum, totrash, totrashdate, toread, cryptmode, crypthash) VALUES ('".$fromname."', '".$fromemail."', ".(int)$myself.", ".(int)$savetoid.", ".(int)$replyid.", '".$cm."', ".$savedatum.",1,".$savedatum.",1,".$themode.",'".md5($thepass)."')";
+	} elseif ($config->cryptmode==3) {
+		$cm = uddeIMencrypt($savemessage,"",CRYPT_MODE_STOREBASE64);
+		$sql="INSERT INTO `#__uddeim` (publicname, publicemail, fromid, toid, replyid, message, datum, totrash, totrashdate, toread, cryptmode) VALUES ('".$fromname."', '".$fromemail."', ".(int)$myself.", ".(int)$savetoid.", ".(int)$replyid.", '".$cm."', ".$savedatum.",1,".$savedatum.",1,3)";
+	} elseif ($config->cryptmode==4) {
+		$themode=4;
+		$thepass=$cryptpass;
+		$cipher = CRYPT_MODE_OSSL_AES_256;
+		if (!$thepass) {	// no password entered, then fallback to obfuscating
+			$themode=1;
+			$thepass=$config->cryptkey;
+			$cipher = CRYPT_MODE_BASE64;
+		}
+		$cm = uddeIMencrypt($savemessage,$thepass,$cipher);
+		$sql="INSERT INTO `#__uddeim` (publicname, publicemail, fromid, toid, replyid, message, datum, totrash, totrashdate, toread, cryptmode, crypthash) VALUES ('".$fromname."', '".$fromemail."', ".(int)$myself.", ".(int)$savetoid.", ".(int)$replyid.", '".$cm."', ".$savedatum.",1,".$savedatum.",1,".$themode.",'".md5($thepass)."')";
+	} else {
+		$sql="INSERT INTO `#__uddeim` (publicname, publicemail, fromid, toid, replyid, message, datum, totrash, totrashdate, toread) VALUES ('".$fromname."', '".$fromemail."', ".(int)$myself.", ".(int)$savetoid.", ".(int)$replyid.", '".$savemessage."', ".$savedatum.",1,".$savedatum.",1)";
+	}
+	$database->setQuery($sql);
+	try {
+		$database->execute();
+	} catch(Exception $e) {
+		throw new Exception("SQL error when attempting to save a message. " . get_class($e));
+	}
+	$insID = $database->insertid();
+	uddeIMemitAfterSave($insID, $myself, $savetoid, $replyid);
+
+	// update lastsent field (record already exists since we check this at the very beginning of this component)
+	uddeIMupdateEMNlastsent($myself, uddetime($config->timezone));
+
+	// copy to myself?
+	if($copytome && $config->allowcopytome) {
+
+		$temp = (($config->cryptmode>=1) ? $var_toname : addslashes($var_toname));
+		if ($config->allowbb)
+			$copyheader="\n\n[i]("._UDDEIM_THISISACOPY.$temp.")[/i]";
+		else
+			$copyheader="\n\n("._UDDEIM_THISISACOPY.$temp.")";
+
+		// also copy2me messages can be replies
+		$replyid = $messageid;
+		$savemessagecopy = $savemessage.$copyheader;
+		$copyname = _UDDEIM_TO_SMALL." ".addslashes($var_toname);			// "to username" in systemmsg
+		// if($config->allowarchive) { $archiveflag=1; }
+
+		// it is a copy to myself, so assume that the message has already been trashed in the senders outbox (remember: system messages are not shown in the outbox)
+		// so set totrashoutbox=1, totrashdateoutbox=uddetime($config->timezone)
+		// CRYPT
+		if ($config->cryptmode==1) {
+			$cm = uddeIMencrypt($savemessagecopy,$config->cryptkey,CRYPT_MODE_BASE64);
+			$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, archived, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$myself.", ".(int)$myself.", ".(int)$replyid.", 1, '".$cm."', ".$savedatum.", 1, 2, '".$copyname."', 0, 1,".$savedatum.",1,'".md5($config->cryptkey)."')";
+		} elseif ($config->cryptmode==5) {
+			$cm = uddeIMsiteKeyEncrypt($savemessagecopy);
+			$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, archived, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$myself.", ".(int)$myself.", ".(int)$replyid.", 1, '".$cm."', ".$savedatum.", 1, 2, '".$copyname."', 0, 1,".$savedatum.",5,'".uddeIMsiteKeyId()."')";
+		} elseif ($config->cryptmode==2) {
+			$themode=2;
+			$thepass=$cryptpass;
+			if (!$thepass) {	// no password entered, then fallback to obfuscating
+				$themode=1;
+				$thepass=$config->cryptkey;
+			}
+			$cm = uddeIMencrypt($savemessagecopy,$thepass,CRYPT_MODE_BASE64);
+			$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, archived, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$myself.", ".(int)$myself.", ".(int)$replyid.", 1, '".$cm.             "', ".$savedatum.", 1, 2, '".$copyname."', 0, 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
+		} elseif ($config->cryptmode==3) {
+			$cm = uddeIMencrypt($savemessagecopy,"",CRYPT_MODE_STOREBASE64);
+			$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, archived, totrashoutbox, totrashdateoutbox, cryptmode) VALUES (".(int)$myself.", ".(int)$myself.", ".(int)$replyid.", 1, '".$cm."', ".$savedatum.", 1, 2, '".$copyname."', 0, 1,".$savedatum.",3)";
+		} elseif ($config->cryptmode==4) {
+			$themode=4;
+			$thepass=$cryptpass;
+			$cipher = CRYPT_MODE_OSSL_AES_256;
+			if (!$thepass) {	// no password entered, then fallback to obfuscating
+				$themode=1;
+				$thepass=$config->cryptkey;
+				$cipher = CRYPT_MODE_BASE64;
+			}
+			$cm = uddeIMencrypt($savemessagecopy,$thepass,$cipher);
+			$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, archived, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$myself.", ".(int)$myself.", ".(int)$replyid.", 1, '".$cm.             "', ".$savedatum.", 1, 2, '".$copyname."', 0, 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
+		} else {
+			$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, archived, totrashoutbox, totrashdateoutbox) VALUES (".(int)$myself.", ".(int)$myself.", ".(int)$replyid.", 1, '".$savemessagecopy."', ".$savedatum.", 1, 2, '".$copyname."', 0, 1,".$savedatum.")";
+		}
+		$database->setQuery($sql);
+		try {
+			$database->execute();
+		} catch(Exception $e) {
+			throw new Exception("SQL error when attempting to save a message. " . get_class($e));
+		}
+	}
+
+	// send notification (message) to public user
+	// check if we have an email address
+	//	uddeIMdispatchEMN(msgid, $myself, 0, $savemessage, 0, $config);
+	// if e-mail traffic stopped, don't send.
+	if($config->emailtrafficenabled && $var_tomail) {
+
+		$var_fromname = uddeIMgetNameFromID($myself, $config);
+		if (!$var_fromname)
+			$var_fromname=$config->sysm_username;
+
+		$var_body = _UDDEIM_EMN_BODY_PUBLICWITHMESSAGE;
+		$var_body = str_replace("%livesite%", $pathtosite, $var_body);
+		$var_body = str_replace("%you%", $var_toname, $var_body);
+		$var_body = str_replace("%site%", $mosConfig_sitename, $var_body);
+		$var_body = str_replace("%user%", $var_fromname, $var_body);
+		$var_body = str_replace("%pmessage%", $config->cryptmode>=1 ? stripslashes($savemessage) : stripslashes(stripslashes($savemessage)), $var_body);
+
+		$subject = _UDDEIM_EMN_SUBJECT;
+		$subject = str_replace("%livesite%", $pathtosite, $subject);
+		$subject = str_replace("%site%", $mosConfig_sitename, $subject);
+		$subject = str_replace("%you%", $var_toname, $subject);
+		$subject = str_replace("%user%", $var_fromname, $subject);
+
+		$replyto = $var_tomail;
+		$replytoname = "";
+        $notify = 0;
+        try {
+		  $notify = uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config);
+            //Factory::getApplication()->enqueueMessage('Mail send');
+        } catch(Exception $e) {
+				throw new Exception("Error sending email notification");
+			}
+
+		//if(uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config)) {
+		//  	// maybe a code here that the email cound not have been sent
+		//}
+	}
+    //else // just for testing to see if variables are correct
+    //echo $var_tomail.'='.$config->emailtrafficenabled;
+
+	if ($tobedeletedsent) {
+		$deletetime=uddetime($config->timezone);
+		uddeIMdeleteMessageFromOutbox($myself, $insID, $deletetime);
+	}
+
+	// delete the original message?
+	if ($tobedeleted) {
+		$deletetime=uddetime($config->timezone);
+		uddeIMdeleteMessageFromInbox($myself, $messageid, $deletetime);
+	}
+
+    if($messageid) {
+		$mosmsg=_UDDEIM_MESSAGE_REPLIEDTO;
+    } elseif ($notify) {
+        $mosmsg=_UDDEIM_MESSAGEINFO_SENT.uddeIMgetNameFromID($savetoid, $config);
+    } elseif ($config->allowemailnotify && !$notify && !$tobedeleted) {
+        $mosmsg=_UDDEIM_MESSAGEINFO_ERROR.',error';
+	} else {
+		$mosmsg=_UDDEIM_MESSAGE_SENT;
+	}
+
+	if ($tobedeleted) {
+		$mosmsg.=_UDDEIM_MOVEDTOTRASH;
+	}
+
+	if($backto) {
+		uddeIMmosRedirect($backto, $mosmsg);
+	}
+	uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+}
+
+// *****************************************************************************************
+
+// BUGBUG: $tobedeleted and $tobedeletedsent, $to_id, $to_name not used here
+function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $sysgm_sys, $sysgm_nonotify, $sysgm_universe, $sysgm_validfor, $sysgm_really, $cryptpass, $config) {
+	$database = uddeIMgetDatabase();
+
+	$to_name = stripslashes($to_name ?? '');
+
+	$my_gid = $config->usergid;
+	if ($config->allowsysgm==0 || 
+	   ($config->allowsysgm==1 && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) ||
+	   ($config->allowsysgm==2 && !uddeIMisManager($my_gid)) ) {
+		$mosmsg=_UDDEIM_NOTALLOWED_SYSM_GM;
+		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+	}
+
+	// what is username of sender?
+	$sendername = uddeIMgetNameFromID($myself, $config);
+	if ($sysgm_sys)
+		$sendername=$config->sysm_username;
+
+	if (!$sysgm_really) {
+		// send not confirmed. ask for confirmation
+
+		// CAPTCHA (first check for all other errors and then the CAPTCHA)
+		if (!uddeIMcheckCAPTCHA($my_gid, $config)) {
+			uddeIMprintMenu($myself, 'new', $item_id, $config);
+			echo "<div id='uddeim-m'>\n";
+			$to_name=stripslashes($to_name);
+			uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, 7, 1, $config);
+			echo "</div>\n<div id='uddeim-bottomborder'></div>\n";
+			return;
+		}
+
+		uddeIMprintMenu($myself, 'new', $item_id, $config);
+		echo "<div id='uddeim-m'>\n";
+
+		echo "<div id='uddeim-toplines'><p>"._UDDEIM_SYSGM_PLEASECONFIRM."</p></div>\n";
+		echo "<div id='uddeim-message'><table cellpadding='7' cellspacing='1' width='100%'>\n";
+		$usql="";	// send to unblocked users only
+
+		getAdditonalGroups($add_special, $add_admin, $config);
+
+        $usql = 0;
+        $universe = '';
+		if (uddeIMcheckJversion()>=2) {		// J1.6
+			if ($sysgm_universe=="sysgm_toall") {
+				$universe=_UDDEIM_SYSGM_WILLSENDTOALL;
+				$usql="SELECT count(id) FROM `#__users` WHERE block=0";
+			} elseif ($sysgm_universe=="sysgm_toalllogged") {
+				$universe=_UDDEIM_SYSGM_WILLSENDTOALLLOGGED;
+				$usql="SELECT count(DISTINCT a.id) FROM `#__users` AS a, `#__session` AS b WHERE a.block=0 AND a.id=b.userid";
+			} elseif ($sysgm_universe=="sysgm_toallspecial") {
+				$universe=_UDDEIM_SYSGM_WILLSENDTOALLSPECIAL;
+				$usql="SELECT count(*) FROM (SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+						WHERE u.block=0 AND g.id IN (3,4,5,6,7,8".$add_admin.$add_special.")) AS aTable";
+			} elseif ($sysgm_universe=="sysgm_toalladmins") {
+				$universe=_UDDEIM_SYSGM_WILLSENDTOALLADMINS;
+				$usql="SELECT count(*) FROM (SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+						WHERE u.block=0 AND g.id IN (7,8".$add_admin.")) AS aTable";
+			} elseif ($config->showgroups) {
+				$aclsql = "SELECT title AS name FROM `#__usergroups` WHERE id=".(int)$sysgm_universe;
+				$database->setQuery($aclsql);
+				$universe=$database->loadResult();
+				$usql="SELECT count(*) FROM (SELECT DISTINCT u.id
+						FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+						WHERE g.id=".(int)$sysgm_universe.") AS aTable";
+			}
+		}
+
+
+		if (!$universe) {
+			$mosmsg=_UDDEIM_UNEXPECTEDERROR_QUIT." No recipients selected";
+			uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+		}
+
+		if ($usql) {
+			$database->setQuery($usql);
+			$rf = (int)$database->loadResult();
+			$rft = ($rf==1) ? _UDDEIM_RECIPIENTFOUND : _UDDEIM_RECIPIENTSFOUND;
+			$universe.=" (".$rf." ".$rft.")";
+		}
+
+
+
+		// UDDEIMFILE
+		// We have checked that everything is ok, now do the file uploads
+		$uploadfile_temppathname = array();
+		$uploadfile_original = array();
+		$uploadfile_id = array(); 
+		$uploadfile_size = array(); 
+		$uploadfile_error = array();
+		if( $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config)) {
+			$noerror = uddeIMhandleAttachments($uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $uploadfile_error, $config);
+			if (!$noerror) { // something goes wrong
+				// BUGBUG: that is not the best error handling possible but is will do the work
+				// iterate through all errorcodes and show the first error found, rest of data will be lost
+				// ==> delete all files that were uploaded ok
+				foreach ($uploadfile_temppathname as $key => $value) {
+					if (file_exists($value))
+						unlink($value);
+				}
+				foreach ($uploadfile_error as $key => $value) {
+					if ($value==-1) {	// upload failed
+						uddeIMprintMenu($myself, 'new', $item_id, $config);
+						echo "<div id='uddeim-m'>\n";
+						$to_name=stripslashes($to_name);
+						uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, 18, 1, $config);
+						return;
+					}
+					if ($value==-2) {	// file size exceeded
+						uddeIMprintMenu($myself, 'new', $item_id, $config);
+						echo "<div id='uddeim-m'>\n";
+						$to_name=stripslashes($to_name);
+						uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, 19, 1, $config);
+						return;
+					}
+					if ($value==-3) {	// file type not allowed
+						uddeIMprintMenu($myself, 'new', $item_id, $config);
+						echo "<div id='uddeim-m'>\n";
+						$to_name=stripslashes($to_name);
+						uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, 20, 1, $config);
+						return;
+					}
+				}
+				$uploadfile_temppathname = array();		// should never been reached when an error occurs but neverthless destroy old arrays
+				$uploadfile_original = array();
+				$uploadfile_id = array(); 
+				$uploadfile_size = array(); 
+				$uploadfile_error = array();
+			} else {
+				$savedatum=uddetime($config->timezone);
+				uddeIMpreSaveAttachments($uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $savedatum, $config);
+			}
+		}
+		// The uploaded file is stored in "$uploadfile_tempname" (with path) ad the original name in "$uploadfile_original" (without path) and an Id for the file.
+		// When we reach this line we can store these fileames in the DB.
+
+		$udde_infoheader = $universe."<br />";
+		$udde_infoheader .= _UDDEIM_SYSGM_WILLSENDAS_1.$sendername._UDDEIM_SYSGM_WILLSENDAS_2."<br />";
+		if($sysgm_sys) {
+			$udde_infoheader .= _UDDEIM_SYSGM_WILLDISABLEREPLY."<br />";
+		}
+		if($forceembedded && !$sysgm_nonotify) {
+			$udde_infoheader .= _UDDEIM_SYSGM_FORCEEMBEDDED."<br />";
+		}
+		if($sysgm_nonotify) {
+			$udde_infoheader .= _UDDEIM_SYSGM_NONOTIFY."<br />";
+		}
+		if($sysgm_validfor>0) {
+			$now=uddetime($config->timezone);
+			$validuntil_timestamp=$now+($sysgm_validfor*3600);
+			$validuntil=date("Y-m-d H:i", $validuntil_timestamp);
+			$udde_infoheader .= _UDDEIM_SYSGM_WILLEXPIRE." ".$validuntil."<br />";
+		}
+
+		echo "\t<tr class='sectiontableentry1'>\n\t\t<td>".$udde_infoheader."</td></tr>\n";
+
+		// strip any HTML from message but don't add slashes yet
+		$dmessage=uddeIMstripTags($pmessage);
+		$hmessage=htmlspecialchars($dmessage, ENT_QUOTES, $config->charset);
+
+		$containslink=stristr($dmessage, "[url");
+		// parse bb code if it is a sysgm
+		$dmessage=uddeIMbbcode_replace($dmessage, $config);
+		$dmessage=uddeIMsmile_replace($dmessage, $config);
+
+		echo "\t<tr class='sectiontableentry2'>\n\t\t\n\t\t<td>".nl2br($dmessage)."</td></tr>\n"; // to do
+		echo "</table></div>\n";
+
+		echo "<div id='uddeim-writeform'>\n";
+		echo "<form method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=savesysgm&Itemid=".$item_id)."'><input type='hidden' name='sysgm_sys' value='".$sysgm_sys."' />\n";
+		echo HTMLHelper::_('form.token');
+		echo "<span style='display: none'>\n";
+
+		if ($sysgm_universe=="sysgm_toall") {
+			echo "<input type='hidden' name='sysgm_universe' value='sysgm_toall' />\n";
+		} elseif ($sysgm_universe=="sysgm_toallspecial") {
+			echo "<input type='hidden' name='sysgm_universe' value='sysgm_toallspecial' />\n";
+		} elseif ($sysgm_universe=="sysgm_toalladmins") {
+			echo "<input type='hidden' name='sysgm_universe' value='sysgm_toalladmins' />\n";
+		} elseif ($sysgm_universe=="sysgm_toalllogged") {
+			echo "<input type='hidden' name='sysgm_universe' value='sysgm_toalllogged' />\n";
+		} elseif ($config->showgroups) { 
+			echo "<input type='hidden' name='sysgm_universe' value='".$sysgm_universe."' />\n";
+		} 
+		echo "<input type='hidden' name='sysgm_validfor' value='".(int)$sysgm_validfor."' />\n";
+		echo "<textarea style='visibility: hidden;' name='pmessage' class='inputbox' rows='1' cols='60'>".$hmessage."</textarea>\n";
+		echo "<input type='hidden' name='sysgm_really' value='1' />\n";
+		echo "<input type='hidden' name='forceembedded' value='".(int)$forceembedded."' />\n";
+		echo "<input type='hidden' name='sysgm_nonotify' value='".(int)$sysgm_nonotify."' />\n";
+		echo "<span id='divpass' style='visibility:hidden;'><input type='hidden' name='cryptpass' value='".htmlspecialchars((string)$cryptpass, ENT_QUOTES, $config->charset)."' /></span>\n";
+
+		if( $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config)) {
+			foreach ($uploadfile_id as $key => $value) {
+				echo "<input type='hidden' name='uploadfile_id[". (int)$key ."]' value='". htmlspecialchars($value, ENT_QUOTES, $config->charset) ."' />\n";
+			}
+		}
+
+		echo "</span>\n";
+		echo "<input type='submit' name='reply' class='button' value='"._UDDEIM_SUBMIT."' />\n";
+		echo "<input type='button' class='button' value='".htmlspecialchars(_UDDEIM_DONTSEND, ENT_QUOTES, $config->charset)."' onclick='history.go(-1); return false;' />";
+		echo "</form>";
+		echo "</div>";
+
+		if ($containslink) {
+			echo "<div id='uddeim-bottomlines'><p>"._UDDEIM_SYSGM_CHECKLINK."</p>\n</div>\n";
+		}
+
+		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
+
+	} else { // sysgm_really is set to true, send is confirmed. Now send it.
+
+		$input = Factory::getApplication()->getInput();
+		$pendingfiles = (array) $input->post->get('uploadfile_id', [], 'string');
+		$uploadfile_temppathname = array();
+		$uploadfile_original = array();
+		$uploadfile_id = array();
+		$uploadfile_size = array();
+		$attachmentallowed = $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config);
+		if ($attachmentallowed)
+			uddeIMloadPendingAttachments($pendingfiles, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size);
+
+		$savedatum=uddetime($config->timezone);
+		if($sysgm_validfor>0) {
+			$now=uddetime($config->timezone);
+			$validuntil=$now+($sysgm_validfor*3600);
+		} else {
+			$validuntil=0;
+		}
+		$savefromid=$myself;
+		$savedisablereply=0;
+		$savesysflag="";
+		if($sysgm_sys) {
+			$savesysflag=addslashes(uddeIMcolumnText($config->sysm_username, '#__uddeim', 'systemmessage')); 	// system message
+			$savedisablereply=1; 								// and users can't reply to them
+		} else {
+			$savesysflag=addslashes(uddeIMcolumnText($sendername, '#__uddeim', 'systemmessage'));
+			$savedisablereply=0;
+		}
+
+		$config = uddeIMstorageConfig($config, $pmessage);
+		$savemessage = uddeIMprepareMessage(uddeIMRemoveXSS($pmessage), $config);
+
+		getAdditonalGroups($add_special, $add_admin, $config);
+		if (uddeIMcheckJversion()>=2) {		// J1.6
+			// who shall get the message?
+			if($sysgm_universe=="sysgm_toall") {
+				$sql="SELECT id FROM `#__users` WHERE block=0";
+			} elseif($sysgm_universe=="sysgm_toalllogged") {
+				$sql="SELECT DISTINCT a.id FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
+			} elseif($sysgm_universe=="sysgm_toallspecial") {
+				$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+							WHERE u.block=0 AND g.id IN (3,4,5,6,7,8".$add_admin.$add_special.")";
+			} elseif($sysgm_universe=="sysgm_toalladmins") {
+				$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+							WHERE u.block=0 AND g.id IN (7,8".$add_admin.")";
+			} elseif ($config->showgroups) {
+				$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+							WHERE u.block=0 AND g.id=".(int)$sysgm_universe;
+			}
+		} else {
+			// who shall get the message?
+			if($sysgm_universe=="sysgm_toall") {
+				$sql="SELECT id FROM `#__users` WHERE block=0";
+			} elseif($sysgm_universe=="sysgm_toalllogged") {
+				$sql="SELECT DISTINCT a.id FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
+			} elseif($sysgm_universe=="sysgm_toallspecial") {
+				$sql="SELECT id FROM `#__users` WHERE block=0 AND gid IN (19,20,21,23,24,25".$add_admin.")";
+			} elseif($sysgm_universe=="sysgm_toalladmins") {
+				$sql="SELECT id FROM `#__users` WHERE block=0 AND gid IN (24,25".$add_admin.")";
+			} elseif ($config->showgroups) {
+				$sql="SELECT id FROM `#__users` WHERE block=0 AND gid=".(int)$sysgm_universe;
+			}
+		}
+		// query the database
+		$database->setQuery($sql);
+		$receivers=$database->loadObjectList();
+
+		if (!count($receivers)) {
+			// when there are temporary files, remove them and the markers
+			uddeIMpreSaveAttachmentsRemove($config, $uploadfile_id);
+			$mosmsg = _UDDEIM_SYSGM_ERRORNORECIPS;
+			uddeJSEFredirect("index.php?option=com_uddeim&task=sysgm&Itemid=".$item_id, $mosmsg);
+		}
+		// we have all we need, now save it
+
+
+		// when we have reached that, we can remove the temporary attachment markers since the files will be referenced later
+		if ($attachmentallowed)
+			uddeIMpreSaveAttachmentsFinish($uploadfile_id, $config);
+
+
+		foreach($receivers as $receiver) {
+			$savetoid=$receiver->id;
+
+			// it is a systemmsg to "toid", so assume that the message has already been trashed in the senders outbox (remember: system messages are not shown in the outbox)
+			// so set totrashoutbox=1, totrashdateoutbox=uddetime($config->timezone)
+			// CRYPT
+			$themode = 0;
+			if ($config->cryptmode==1) {
+				$themode = 1;
+				$cm = uddeIMencrypt($savemessage,$config->cryptkey,CRYPT_MODE_BASE64);
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savetoid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.",1,'".md5($config->cryptkey)."')";
+			} elseif ($config->cryptmode==5) {
+				$themode = 5;
+				$cm = uddeIMsiteKeyEncrypt($savemessage);
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savetoid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.",5,'".uddeIMsiteKeyId()."')";
+			} elseif ($config->cryptmode==2) {
+				$themode = 2;
+				$thepass=$cryptpass;
+				if (!$thepass) {	// no password entered, then fallback to obfuscating
+					$themode = 1;
+					$thepass=$config->cryptkey;
+				}
+				$cm = uddeIMencrypt($savemessage,$thepass,CRYPT_MODE_BASE64);
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savetoid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.", ".$themode.",'".md5($thepass)."')";
+			} elseif ($config->cryptmode==3) {
+				$themode = 3;
+				$cm = uddeIMencrypt($savemessage,"",CRYPT_MODE_STOREBASE64);
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode) VALUES (".(int)$savefromid.", ".(int)$savetoid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.",3)";
+			} elseif ($config->cryptmode==4) {
+				$themode = 4;
+				$thepass=$cryptpass;
+				$cipher = CRYPT_MODE_OSSL_AES_256;
+				if (!$thepass) {	// no password entered, then fallback to obfuscating
+					$themode = 1;
+					$thepass=$config->cryptkey;
+					$cipher = CRYPT_MODE_BASE64;
+				}
+				$cm = uddeIMencrypt($savemessage,$thepass,$cipher);
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savetoid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.", ".$themode.",'".md5($thepass)."')";
+			} else {
+				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox) VALUES (".(int)$savefromid.", ".(int)$savetoid.", '".$savemessage."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1,".$savedatum.")";
+			}
+			$database->setQuery($sql);
+			try {
+				$database->execute();
+			} catch(Exception $e) {
+				throw new Exception("SQL error when attempting to save a message. " . get_class($e));
+			}
+			$insID = $database->insertid();
+
+
+
+			// UDDEIMFILE
+			// Now save the uploads
+			if ($attachmentallowed)
+				uddeIMsaveAttachments($insID, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $savedatum, $config);
+
+			uddeIMemitAfterSave($insID, $savefromid, $savetoid, 0, false, true);
+
+			// Check if E-Mail notification or popups are enabled by default, if so create a record for the receiver.
+			if ($config->modnewusers>0 || $config->notifydefault>0 || $config->popupdefault>0 || $config->pubfrontenddefault>0 || $config->autoresponder>0 || $config->autoforward>0) {
+				if (!uddeIMexistsEMN($savetoid))
+					uddeIMinsertEMNdefaults($savetoid, $config);
+			}
+
+			// Check if notifications are not disabled temporary
+			if (!$sysgm_nonotify) {
+
+				// e-mail notification code
+				// is the receiver currently online?
+				$currentlyonline = uddeIMisOnline($savetoid);
+
+				if ($config->cryptmode>=1) {
+					$email=stripslashes($savemessage);
+				} else {
+					$email=stripslashes(stripslashes($savemessage));	// without encoding remove the safety slashes
+				}
+
+				$type = 0; 			// 0=normal message, 1=forgetmenot, 2=admin forces text
+				if ($forceembedded)
+					$type = 2;		// admin forces
+				if($config->allowemailnotify==1) {
+					$ison = uddeIMgetEMNstatus($savetoid);
+					if($sysgm_sys) {
+						$emn_fromid = 0;
+					} else {
+						$emn_fromid = $savefromid;
+					}
+					if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10) || ($ison==20 && !$currentlyonline))  {
+						uddeIMdispatchEMN($insID, $item_id, $themode, $emn_fromid, $savetoid, $email, $type, $config);
+						// 0 stands for normal (not forgetmenot)
+					}
+				} elseif($config->allowemailnotify==2) {
+					$my_gid = uddeIMgetGID($savetoid);
+					if (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config)) {
+						$ison = uddeIMgetEMNstatus($savetoid);
+						if($sysgm_sys) {
+							$emn_fromid = 0;
+						} else {
+							$emn_fromid = $savefromid;
+						}
+						if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10) || ($ison==20 && !$currentlyonline))  {
+							uddeIMdispatchEMN($insID, $item_id, $themode, $emn_fromid, $savetoid, $email, $type, $config);
+							// 0 stands for normal (not forgetmenot)
+						}
+					}
+				}
+			}
+		}
+		$mosmsg=_UDDEIM_MESSAGE_SENT;
+		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+	}
+}
