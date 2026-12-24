@@ -742,7 +742,7 @@ function uddeIMgetArchiveCount($myself, $filter_user=0, $filter_unread=0, $filte
 	if ($filter_unread) $filter .= " AND a.toread=0";
 	if ($filter_flagged) $filter .= " AND a.flagged<>0";
 	if ($search) $filter .= $search->condition('archive');
-	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=1".$filter;
+	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=1 AND a.`delayed`=0".$filter;
 	$database->setQuery($sql);
 	$total = (int)$database->loadResult();
 	return $total;
@@ -803,7 +803,7 @@ function uddeIMgetTrashcanCount($myself, $timeframe) {
 	// !!! systemmessages from me to others should not be shown here when  totrashoutbox=1 and totrashdateoutbox=valid (==add: && systemflag=0)
 	$sql = "SELECT count(a.id)
 				FROM `#__uddeim` AS a 
-				WHERE (totrashdate       >= ".(int)$timeframe." AND a.totrash=1       AND a.toid  =".(int)$myself.") 
+				WHERE (totrashdate       >= ".(int)$timeframe." AND a.totrash=1       AND a.toid  =".(int)$myself." AND a.`delayed`=0) 
 				   OR (totrashdateoutbox >= ".(int)$timeframe." AND a.totrashoutbox=1 AND a.fromid=".(int)$myself." AND a.toid<>".(int)$myself." AND systemflag=0)"; 
 	$database->setQuery($sql);
 	$total = (int)$database->loadResult();
@@ -872,7 +872,7 @@ function uddeIMgetTotrashoutbox($myself, $messageid) {
 
 function uddeIMupdateFlagged($myself, $messageid, $value) {
 	$database = uddeIMgetDatabase();
-	$sql="UPDATE `#__uddeim` SET flagged=".(int)$value." WHERE toid=".(int)$myself." AND id=".(int)$messageid;
+	$sql="UPDATE `#__uddeim` SET flagged=".(int)$value." WHERE toid=".(int)$myself." AND `delayed`=0 AND id=".(int)$messageid;
 	$database->setQuery($sql);
 	try {
 		$database->execute();
@@ -903,7 +903,7 @@ function uddeIMgetReadStatus(int $userId, int $messageId): ?bool {
 function uddeIMupdateToread($myself, $messageid, $value) {
 	$database = uddeIMgetDatabase();
 //	$sql="UPDATE `#__uddeim` SET toread=".(int)$value." WHERE toid=".(int)$myself." AND archived=0 AND id=".(int)$messageid;
-	$sql="UPDATE `#__uddeim` SET toread=".(int)$value." WHERE toid=".(int)$myself." AND id=".(int)$messageid;
+	$sql="UPDATE `#__uddeim` SET toread=".(int)$value." WHERE toid=".(int)$myself." AND `delayed`=0 AND id=".(int)$messageid;
 	$database->setQuery($sql);
 	try {
 		$database->execute();
@@ -925,7 +925,7 @@ function uddeIMupdateArchived($messageid, $value) {
 
 function uddeIMupdateArchivedToid($myself, $messageid, $value) {
 	$database = uddeIMgetDatabase();
-	$sql="UPDATE `#__uddeim` SET archived=".(int)$value." WHERE toid=".(int)$myself." AND id=".(int)$messageid;
+	$sql="UPDATE `#__uddeim` SET archived=".(int)$value." WHERE toid=".(int)$myself." AND `delayed`=0 AND id=".(int)$messageid;
 	$database->setQuery($sql);
 	try {
 		$database->execute();
@@ -963,7 +963,7 @@ function uddeIMpurgeMessageFromUser($fromid, $messageid) {
 
 function uddeIMdeleteMessageFromInbox($myself, $messageid, $deletetime) {
 	$database = uddeIMgetDatabase();
-	$sql="UPDATE `#__uddeim` SET totrash=1, totrashdate=".(int)$deletetime." WHERE toid=".(int)$myself." AND id=".(int)$messageid;
+	$sql="UPDATE `#__uddeim` SET totrash=1, totrashdate=".(int)$deletetime." WHERE toid=".(int)$myself." AND `delayed`=0 AND id=".(int)$messageid;
 	$database->setQuery($sql);
 	try {
 		$database->execute();
@@ -974,7 +974,7 @@ function uddeIMdeleteMessageFromInbox($myself, $messageid, $deletetime) {
 
 function uddeIMdeleteMessageFromArchive($myself, $messageid, $deletetime) {
 	$database = uddeIMgetDatabase();
-	$sql="UPDATE `#__uddeim` SET totrash=1, totrashdate=".(int)$deletetime." WHERE toid=".(int)$myself." AND id=".(int)$messageid;
+	$sql="UPDATE `#__uddeim` SET totrash=1, totrashdate=".(int)$deletetime." WHERE toid=".(int)$myself." AND `delayed`=0 AND id=".(int)$messageid;
 	$database->setQuery($sql);
 	try {
 		$database->execute();
@@ -1029,16 +1029,16 @@ function uddeIMselectFilter($myself, $type, $config) {
 	$database = uddeIMgetDatabase();
 	switch($type) {
 		case 'postbox':	$sql = "SELECT id, displayname FROM (
-								(SELECT b.id, b.".($config->realnames ? "name" : "username")." AS displayname FROM `#__users` AS b LEFT JOIN `#__uddeim` AS a ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=0) 
+								(SELECT b.id, b.".($config->realnames ? "name" : "username")." AS displayname FROM `#__users` AS b LEFT JOIN `#__uddeim` AS a ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.`delayed`=0 AND a.archived=0) 
 								UNION
 								(SELECT b.id, b.".($config->realnames ? "name" : "username")." AS displayname FROM `#__users` AS b LEFT JOIN `#__uddeim` AS a ON a.toid=b.id WHERE a.fromid=".(int)$myself." AND a.totrashoutbox=0)
 								) AS comb_table ORDER BY displayname";
 						break;
-		case 'inbox':	$sql = "SELECT distinct b.id, b.".($config->realnames ? "name" : "username")." AS displayname FROM `#__users` AS b LEFT JOIN `#__uddeim` AS a ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=0 ORDER BY ".($config->realnames ? "name" : "username");
+		case 'inbox':	$sql = "SELECT distinct b.id, b.".($config->realnames ? "name" : "username")." AS displayname FROM `#__users` AS b LEFT JOIN `#__uddeim` AS a ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.`delayed`=0 AND a.archived=0 ORDER BY ".($config->realnames ? "name" : "username");
 						break;
 		case 'outbox':	$sql = "SELECT distinct b.id, b.".($config->realnames ? "name" : "username")." AS displayname FROM `#__users` AS b LEFT JOIN `#__uddeim` AS a ON a.toid=b.id WHERE a.fromid=".(int)$myself." AND a.totrashoutbox=0 ORDER BY ".($config->realnames ? "name" : "username");
 						break;
-		case 'archive':	$sql = "SELECT distinct b.id, b.".($config->realnames ? "name" : "username")." AS displayname FROM `#__users` AS b LEFT JOIN `#__uddeim` AS a ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=1 ORDER BY ".($config->realnames ? "name" : "username");
+		case 'archive':	$sql = "SELECT distinct b.id, b.".($config->realnames ? "name" : "username")." AS displayname FROM `#__users` AS b LEFT JOIN `#__uddeim` AS a ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.`delayed`=0 AND a.archived=1 ORDER BY ".($config->realnames ? "name" : "username");
 						break;
 		default:		return Array();
 						break;
@@ -1058,7 +1058,7 @@ function uddeIMselectMessage($myself, $messageid, $config, $trashed=-1) {
 		$filter = " AND totrash=".(int)$trashed;
 		$filter2 = " AND totrashoutbox=".(int)$trashed;
 	}
-	$sql = "SELECT * FROM `#__uddeim` WHERE id=".(int)$messageid." AND (toid=".(int)$myself.$filter." OR fromid=".(int)$myself.$filter2.")";
+	$sql = "SELECT * FROM `#__uddeim` WHERE id=".(int)$messageid." AND (toid=".(int)$myself." AND `delayed`=0".$filter." OR fromid=".(int)$myself.$filter2.")";
 	$database->setQuery($sql);
 	$value = $database->loadObjectList();
 	if (!$value)
@@ -1144,7 +1144,7 @@ function uddeIMselectArchive($myself, $limitstart, $limit, $config, $filter_user
 //		$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname, c.id AS attid FROM (#__uddeim AS a FORCE INDEX(datum) LEFT JOIN `#__users` AS b ON a.fromid=b.id) LEFT JOIN `#__uddeim_attachments` AS c ON a.id=c.mid WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=1".$filter." GROUP BY a.id".$sort." LIMIT ".(int)$limitstart.", ".(int)$limit;
 //	else
 //		$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname, NULL AS attid FROM `#__uddeim` AS a FORCE INDEX(datum) LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=1".$filter.$sort." LIMIT ".(int)$limitstart.", ".(int)$limit;
-	$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a FORCE INDEX(datum) LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=1".$filter.$sort." LIMIT ".(int)$limitstart.", ".(int)$limit;
+	$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a FORCE INDEX(datum) LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=1 AND a.`delayed`=0".$filter.$sort." LIMIT ".(int)$limitstart.", ".(int)$limit;
 
 	$database->setQuery($sql);
 	$value = $database->loadObjectList();
@@ -1156,7 +1156,7 @@ function uddeIMselectArchive($myself, $limitstart, $limit, $config, $filter_user
 function uddeIMselectArchiveMessage($myself, $messageid, $config) {
 	$database = uddeIMgetDatabase();
 	// does not test on " AND archived=1", but thats ok
-	$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.id=".(int)$messageid;
+	$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.`delayed`=0 AND a.id=".(int)$messageid;
 	$database->setQuery($sql);
 	$value = $database->loadObjectList();
 	if (!$value)
@@ -1233,7 +1233,7 @@ function uddeIMselectTrashcan($myself, $timeframe, $limitstart, $limit, $config)
 						  uto.".($config->realnames ? "name" : "username")." AS toname
 				FROM (#__uddeim AS a FORCE INDEX(PRIMARY) LEFT JOIN `#__users` AS ufrom ON a.fromid = ufrom.id) 
 									 LEFT JOIN `#__users` AS uto   ON a.toid   = uto.id
-				WHERE (totrashdate       >= ".$timeframe." AND a.totrash=1       AND a.toid  =".(int)$myself.") 
+				WHERE (totrashdate       >= ".$timeframe." AND a.totrash=1       AND a.toid  =".(int)$myself." AND a.`delayed`=0) 
 				   OR (totrashdateoutbox >= ".$timeframe." AND a.totrashoutbox=1 AND a.fromid=".(int)$myself." AND a.toid<>".(int)$myself." AND systemflag=0) 
 				ORDER BY a.id DESC LIMIT ".(int)$limitstart.", ".(int)$limit;
 	$database->setQuery($sql);
@@ -1297,7 +1297,7 @@ function uddeIMselectCBbuddies($myself, $config, $extrafilter="") {
 function uddeIMselectMessageReplies($currentid, $type, $myself) {
 	$database = uddeIMgetDatabase();
 	if ($type=='inbox')
-		$sql="SELECT id,fromid,toid,replyid,cryptmode FROM `#__uddeim` WHERE toid=".  (int)$myself." AND replyid=".(int)$currentid." AND totrash=0 LIMIT 10";
+		$sql="SELECT id,fromid,toid,replyid,cryptmode FROM `#__uddeim` WHERE toid=".  (int)$myself." AND replyid=".(int)$currentid." AND totrash=0 AND `delayed`=0 LIMIT 10";
 	else
 		$sql="SELECT id,fromid,toid,replyid,cryptmode FROM `#__uddeim` WHERE fromid=".(int)$myself." AND replyid=".(int)$currentid." AND (totrashoutbox=0 OR (totrash=0 AND fromid=toid)) LIMIT 10";
 

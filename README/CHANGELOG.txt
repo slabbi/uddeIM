@@ -241,6 +241,15 @@ New and improved - attachments:
      invoked" and "File deletions invoked". Maintenance shows when the
      tasks ran.
 
+Fixed - messages and lists:
+84.) Deleting the conversation with guests from the postbox overview
+     works. The archive, the trash and the sender filter leave out
+     messages that wait for approval.
+85.) Contact lists keep line breaks, quotes and backslashes in their
+     description. System messages accept every character in the password.
+86.) The RSS feed stays valid with accents, quotes and "&", and links in
+     the outbox to encrypted answers open the password page.
+
 
 Changes in 5.6.3:
 =================
