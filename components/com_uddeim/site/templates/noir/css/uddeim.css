@@ -50,6 +50,9 @@ li.uddeim-messageactionlink-spam a {
 .uddeim-messageactionlink-spam.unreport,.uddeim-messageactionlink-spam.unreport a {
     color:royalblue!important;
 }
+#uddeim #uddeim-m .uddeim-messageheader li::first-letter {
+    text-transform: lowercase;
+}
 .uddeim-messagefrom-spam {
     font-variant: all-petite-caps;
     font-weight: bold;

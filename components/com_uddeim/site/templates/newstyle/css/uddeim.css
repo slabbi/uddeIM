@@ -58,21 +58,15 @@ tr:hover .uddeim-replyquote{
     font-variant: all-petite-caps;
     white-space:nowrap;
 }
-li.uddeim-messageactionlink-spam a:not(:hover) {
-  background: #DB7093!important;
-  font-weight: bold !important;
+/* The actions of a message form one row of buttons. */
+#uddeim #uddeim-m .uddeim-messageheader table.innermost td ul {
+    display: flex;
+    justify-content: flex-end;
+    gap: 5px;
 }
-li.uddeim-messageactionlink-spam {
-    position: relative;
-    left: -100%;
-    margin-top: -81px;
-}
-li.uddeim-messageactionlink-spam.unreport {
-    left: -75%;
-    margin-top: -27px;
-}
-.uddeim-messageactionlink-spam.unreport {
-    color:royalblue!important;
+#uddeim #uddeim-m .uddeim-messageheader table.innermost td ul li {
+    margin: 0;
+    white-space: nowrap;
 }
 
 .uddeim-messagefrom-spam {
@@ -83,14 +77,8 @@ li.uddeim-messageactionlink-spam.unreport {
 }
 .innermost .uddeim-messagefrom-spam {
     font-size: 1em;
-    float: left;
-    position: relative;
-    left: -60%;
-    margin-top: -82px;
-}
-.innermost .uddeim-messagefrom {
-    position: absolute;
-    margin-top: -20px;
+    float: right;
+    margin-top: 5px;
 }
 
 .cbImgAvatar {
@@ -966,5 +954,29 @@ img[src*="icon_down"], img[src*="icon_up"] {
   #uddeim #uddeim-navbar2 ul li span img,
   #uddeim #uddeim-navbar2 ul li a img {
     display: none;
+  }
+}
+
+/* Small screens: the sender above the buttons. */
+@media (max-width: 767px) {
+  #uddeim #uddeim-m .uddeim-messageheader table.innermost,
+  #uddeim #uddeim-m .uddeim-messageheader table.innermost tbody,
+  #uddeim #uddeim-m .uddeim-messageheader table.innermost tr,
+  #uddeim #uddeim-m .uddeim-messageheader table.innermost tr:first-child td:nth-child(n) {
+    display: block;
+    float: none;
+    min-height: 0;
+    width: auto !important;
+  }
+  #uddeim #uddeim-m .uddeim-messageheader table.innermost td {
+    display: block;
+  }
+  #uddeim #uddeim-m .uddeim-messageheader table.innermost td ul {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .innermost .uddeim-messagefrom-spam {
+    display: inline-block;
+    float: none;
   }
 }
