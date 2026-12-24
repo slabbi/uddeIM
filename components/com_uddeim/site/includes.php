@@ -2801,43 +2801,7 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 
 	// ================================== CAPTCHA ==============================
 
-	if (uddeIMneedsCAPTCHA($my_gid, $config)) {
-		// CAPTCHA
-		if ($config->captchatype==0) {			
-			$errorstyle= $dwf_errorcode==7 ? 'style="border: 2px solid red;height:30px;" ' : 'style="height:30px;"';  //background-color: #ff0000;
-			$captchaUrl = json_encode(Uri::root(true) . '/index.php?option=com_uddeim&task=captcha.image&format=raw', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-			
-			echo "<div class='uddeim-captcha'>";
-			echo "<label for='security_code'>"._UDDEIM_SECURITYCODE." </label>&nbsp;
-   				<input id='security_code' name='security_code' type='text' ".$errorstyle." />&nbsp;";
-
-			echo "<img id='capimg' alt='' style='vertical-align:bottom;' src='' /> <i class='fas fa-lg fa-rotate' style='color:#777;' onclick='newcapimg()'></i><br />";
-			
-            		echo "<script type='text/javascript'>
-    window.onload = newcapimg();
-    function newcapimg() {
-        fetch(" . $captchaUrl . ").then(response => response.text()).then(text => {document.getElementById('capimg').src='data:image/jpg;base64,' + text;}).catch(error => console.error(error));
-    }
-</script>";
-			
-			echo "</div>";
-		} 
-		elseif ($config->captchatype==1) {
-			//$pathtouser  = uddeIMgetPath('user');
-			//require_once($pathtouser."/recaptchalib.php");
-			echo "<div class='uddeim-captcha alert alert-link alert-light' style='display:inline-block;'>"._UDDEIM_SECURITYCODE."*&nbsp;&nbsp;";
-		        echo numericcaptcha($dwf_errorcode);
-			echo "</div>";
-		} 
-		elseif ($config->captchatype==2) {
-			echo "<div class='uddeim-captcha'>";
-            echo '<div class="g-recaptcha" data-sitekey="'. $config->recaptchapub .'"></div>';
-            echo '<script type="text/javascript"';
-            echo ' src="https://www.google.com/recaptcha/api.js?hl='.  uddeIMgetLang()   .'">';
-            echo '</script>';
-			echo "</div>";
-		}
-	}
+	uddeIMshowCAPTCHA($my_gid, $config, $dwf_errorcode);
 
 	// ================================== Show the SEND OPTIONS ==============================
 
@@ -2889,6 +2853,47 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 
 	echo "</form>\n";
 	echo "</div>\n"; // end of uddeim-writeform
+}
+
+// Question for the CAPTCHA in a form, only for users who have to solve one. The Community Builder plugin uses it too.
+function uddeIMshowCAPTCHA($my_gid, $config, $dwf_errorcode = 0) {
+	if (uddeIMneedsCAPTCHA($my_gid, $config)) {
+		// CAPTCHA
+		if ($config->captchatype==0) {			
+			$errorstyle= $dwf_errorcode==7 ? 'style="border: 2px solid red;height:30px;" ' : 'style="height:30px;"';  //background-color: #ff0000;
+			$captchaUrl = json_encode(Uri::root(true) . '/index.php?option=com_uddeim&task=captcha.image&format=raw', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+			
+			echo "<div class='uddeim-captcha'>";
+			echo "<label for='security_code'>"._UDDEIM_SECURITYCODE." </label>&nbsp;
+   				<input id='security_code' name='security_code' type='text' ".$errorstyle." />&nbsp;";
+
+			echo "<img id='capimg' alt='' style='vertical-align:bottom;' src='' /> <i class='fas fa-lg fa-rotate' style='color:#777;' onclick='newcapimg()'></i><br />";
+			
+            		echo "<script type='text/javascript'>
+    window.onload = newcapimg();
+    function newcapimg() {
+        fetch(" . $captchaUrl . ").then(response => response.text()).then(text => {document.getElementById('capimg').src='data:image/jpg;base64,' + text;}).catch(error => console.error(error));
+    }
+</script>";
+			
+			echo "</div>";
+		} 
+		elseif ($config->captchatype==1) {
+			//$pathtouser  = uddeIMgetPath('user');
+			//require_once($pathtouser."/recaptchalib.php");
+			echo "<div class='uddeim-captcha alert alert-link alert-light' style='display:inline-block;'>"._UDDEIM_SECURITYCODE."*&nbsp;&nbsp;";
+		        echo numericcaptcha($dwf_errorcode);
+			echo "</div>";
+		} 
+		elseif ($config->captchatype==2) {
+			echo "<div class='uddeim-captcha'>";
+            echo '<div class="g-recaptcha" data-sitekey="'. $config->recaptchapub .'"></div>';
+            echo '<script type="text/javascript"';
+            echo ' src="https://www.google.com/recaptcha/api.js?hl='.  uddeIMgetLang()   .'">';
+            echo '</script>';
+			echo "</div>";
+		}
+	}
 }
 
 function uddeIMreplySuggestion($decryptedmessage, $displaymessage, $fromname, $toname, $isforward, $box, $config) {

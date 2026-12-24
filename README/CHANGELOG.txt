@@ -140,7 +140,8 @@ Fixed - public frontend, moderation and autoresponder:
 49.) The autoresponder answers a moderated message after its approval.
 50.) Messages that wait for approval are left out of the automatic
      clean-up and of the reminders by e-mail.
-51.) The numeric captcha no longer stops with an error.
+51.) The numeric captcha no longer stops with an error. The message
+     form of the Community Builder plugin asks for the captcha too.
 52.) Guests can use e-mail addresses with newer domain names.
 53.) Spam control and the e-mail about a reported message show the name
      of a guest, and "User deleted" for a deleted account.

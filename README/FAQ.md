@@ -287,7 +287,7 @@ With the link "Report message" (**Messages > Report message link**). You find th
 - a waiting period for new accounts: **System > Days to wait**
 - a maximum number of recipients: **Messages > Max. recipients**
 
-The Quick Message form of the Community Builder plugin does not use the captcha.
+The captcha also applies to the Quick Message form of the Community Builder plugin.
 
 ## Deleting messages and maintenance
 
