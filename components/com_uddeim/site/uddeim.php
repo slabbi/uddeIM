@@ -81,15 +81,7 @@ if ($plugin=uddeIMcheckPlugin('rss')) {
 	$config->enablerss = 0;
 }
 
-// check if public frontend is called
-if ($plugin=uddeIMcheckPlugin('pfrontend')) {
-	if ($config->pubfrontend && !$userid && $task != 'ajaxGetNewMessages') { //not if called by ajax
-		include_once($plugin);
-		if (uddeIMcheckVersionPlugin('pfrontend'))
-			uddeIMpublicFrontendPlugin($versionstring, $pathtouser, $pathtosite, $config);
-		return;		// exit the script here, so no more output is produced
-	}
-} else {
+if (!uddeIMcheckPlugin('pfrontend')) {
 	$config->pubfrontend = 0;
 }
 
