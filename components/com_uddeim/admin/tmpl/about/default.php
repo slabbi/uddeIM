@@ -33,9 +33,11 @@ $translators = [
 					<dt class="col-sm-4"><?php echo Text::_('COM_UDDEIM_ABOUT_CREDITS_ORIGINAL'); ?></dt>
 					<dd class="col-sm-8">Benjamin Zweifel, &copy; 2005-2006</dd>
 					<dt class="col-sm-4"><?php echo Text::_('COM_UDDEIM_ABOUT_CREDITS_DEVELOPMENT'); ?></dt>
-					<dd class="col-sm-8">Stephan Slabihoud, &copy; 2007-2024</dd>
+					<dd class="col-sm-8">Stephan Slabihoud, &copy; 2007-2026</dd>
 					<dt class="col-sm-4"><?php echo Text::_('COM_UDDEIM_ABOUT_CREDITS_JOOMLA'); ?></dt>
-					<dd class="col-sm-8"><?php echo Text::sprintf('COM_UDDEIM_ABOUT_CREDITS_CONTRIBUTORS', 'joomod.de, &copy; 2024', '<a href="https://github.com/slabbi/uddeIM/graphs/contributors" target="_blank" rel="noopener noreferrer">GitHub</a>'); ?></dd>
+					<dd class="col-sm-8">joomod.de, &copy; 2024-2026<br>Jaap Koelman, &copy; 2026</dd>
+					<dt class="col-sm-4"><?php echo Text::_('COM_UDDEIM_ABOUT_CREDITS_OTHERS'); ?></dt>
+					<dd class="col-sm-8"><?php echo Text::sprintf('COM_UDDEIM_ABOUT_CREDITS_OTHERS_TEXT', '<a href="https://github.com/slabbi/uddeIM/graphs/contributors" target="_blank" rel="noopener noreferrer">GitHub</a>'); ?></dd>
 				</dl>
 				<h4 class="h5 mt-3"><?php echo Text::_('COM_UDDEIM_ABOUT_CREDITS_TRANSLATIONS'); ?></h4>
 				<dl class="row mb-0">
