@@ -107,9 +107,9 @@ function uddeIMbbcode_replace($string, $config) {
 			$string=str_replace("#*#LINK".$pass."INDEX]#*#", "[".$pass."]index.php", $string);		
 		}
 		
-		$string = preg_replace("/\[img size=([0-9][0-9][0-9])\](http\:\/\/.*?)\[\/img\]/si","[#*#img size=$1]$2[/#*#img]",$string);
-		$string = preg_replace("/\[img size=([0-9][0-9])\](http\:\/\/.*?)\[\/img\]/si","[#*#img size=$1]$2[/#*#img]",$string);
-		$string = preg_replace("/\[img\](http\:\/\/.*?)\[\/img\]/si","[#*#img]$1[/#*#img]",$string);
+		$string = preg_replace("/\[img size=([0-9][0-9][0-9])\](https?\:\/\/.*?)\[\/img\]/si","[#*#img size=$1]$2[/#*#img]",$string);
+		$string = preg_replace("/\[img size=([0-9][0-9])\](https?\:\/\/.*?)\[\/img\]/si","[#*#img size=$1]$2[/#*#img]",$string);
+		$string = preg_replace("/\[img\](https?\:\/\/.*?)\[\/img\]/si","[#*#img]$1[/#*#img]",$string);
 
 		$string = preg_replace("/\[img size=([0-9][0-9][0-9])\](.*?)\[\/img\]/si","[img size=$1]http://$2[/img]",$string);
 		$string = preg_replace("/\[img size=([0-9][0-9])\](.*?)\[\/img\]/si","[img size=$1]http://$2[/img]",$string);

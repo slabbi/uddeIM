@@ -90,6 +90,7 @@ Fixed - messages and mailboxes:
 37.) System messages to online users are sent once per user.
 38.) The newdark template is readable on a light site template.
 39.) Text after a "<" and backslashes are kept in messages.
+     Images with an https address in [img] tags are shown.
 40.) Pages fit on a phone in all uddeIM templates, and the tabs stay in
      one row in Helix Ultimate.
 41.) Autoforward for administrators or special users only checks the
