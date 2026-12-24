@@ -314,6 +314,10 @@
     <field name="config_maxsizeattachment" label="COM_UDDEIM_SETTING_MAXSIZEATTACHMENT_LABEL" description="COM_UDDEIM_SETTING_MAXSIZEATTACHMENT_DESC" showon="config_enableattachment:1" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
     <field name="config_allowedextensions" label="COM_UDDEIM_SETTING_ALLOWEDEXTENSIONS_LABEL" description="COM_UDDEIM_SETTING_ALLOWEDEXTENSIONS_DESC" showon="config_enableattachment:1" type="text" class="form-control" size="40" />
     <field name="config_maxattachments" label="COM_UDDEIM_SETTING_MAXATTACHMENTS_LABEL" description="COM_UDDEIM_SETTING_MAXATTACHMENTS_DESC" showon="config_enableattachment:1" type="list" class="form-select"><option value="3">3</option><option value="2">2</option><option value="1">1</option></field>
+    <field name="config_attachmentuploader" label="COM_UDDEIM_SETTING_ATTACHMENTUPLOADER_LABEL" description="COM_UDDEIM_SETTING_ATTACHMENTUPLOADER_DESC" showon="config_enableattachment:1" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
     <field name="config_fileadminignitiononly" label="COM_UDDEIM_SETTING_FILEADMINIGNITIONONLY_LABEL" description="COM_UDDEIM_SETTING_FILEADMINIGNITIONONLY_DESC" showon="config_enableattachment:1" type="list" class="form-select" />
     <field name="config_modnewusers" label="COM_UDDEIM_SETTING_MODNEWUSERS_LABEL" description="COM_UDDEIM_SETTING_MODNEWUSERS_DESC" type="list" class="form-select" />
     <field name="config_enablepostbox" label="COM_UDDEIM_SETTING_ENABLEPOSTBOX_LABEL" description="COM_UDDEIM_SETTING_ENABLEPOSTBOX_DESC" type="list" class="form-select" />

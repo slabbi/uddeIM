@@ -353,6 +353,13 @@
       "1"
     ]
   },
+  "attachmentuploader": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
   "enablesearch": {
     "kind": "choice",
     "values": [

@@ -4,3 +4,21 @@
 .uddeim-attachmentitem img { vertical-align: middle; }
 .uddeim-attachmentbox label { display: block; margin-bottom: 0.4em; }
 .uddeim-attachmentbox input.uddeim-attachment { max-width: 30em; }
+.uddeim-attachmentbox-filepond { max-width: 36em; }
+.uddeim-attachmentbox-filepond .filepond--root { margin-bottom: 0.4em; font-family: inherit; }
+.uddeim-attachment-warning { color: var(--danger, #c52827); margin-bottom: 0.4em; }
+/* Files as square tiles of one size (120 px, as TILE in attachments.js), next to each other. */
+.uddeim-attachmentbox-filepond .filepond--item { width: 120px; min-height: 120px; }
+.uddeim-attachmentbox-filepond .filepond--item > .filepond--item-panel { display: none; }
+.uddeim-attachmentbox-filepond .filepond--file-wrapper { height: 120px; border-radius: 0.5em; overflow: hidden; background-color: #64605e; transition: background-color 0.25s; }
+.uddeim-attachmentbox-filepond [data-filepond-item-state*=invalid] .filepond--file-wrapper,
+.uddeim-attachmentbox-filepond [data-filepond-item-state*=error] .filepond--file-wrapper { background-color: #c44e47; }
+.uddeim-attachmentbox-filepond .filepond--file-info-main { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uddeim-attachmentbox-filepond .filepond--file-info { position: absolute; left: 0.6em; right: 0.6em; bottom: 0.5em; margin: 0; transform: none !important; text-shadow: 0 0 3px rgba(0, 0, 0, 0.8); }
+.uddeim-attachmentbox-filepond .filepond--file-info-main { max-width: 100%; }
+.uddeim-attachmentbox-filepond .filepond--file-status { position: absolute; left: 0.6em; right: 0.6em; top: 40px; margin: 0; align-items: flex-start; text-align: left; transform: none !important; }
+.uddeim-attachmentbox-filepond .filepond--file-status-main,
+.uddeim-attachmentbox-filepond .filepond--file-status-sub { white-space: normal; }
+.uddeim-attachmentbox-filepond .filepond--file-status { font-size: 0.75em; line-height: 1.25; }
+.uddeim-attachmentbox-filepond [data-filepond-item-state*=invalid] .filepond--file-info-sub,
+.uddeim-attachmentbox-filepond [data-filepond-item-state*=error] .filepond--file-info-sub { display: none; }

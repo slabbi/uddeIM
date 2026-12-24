@@ -73,6 +73,90 @@
       "type": "style",
       "uri": "com_uddeim/attachments.css",
       "version": "auto"
+    },
+    {
+      "name": "com_uddeim.filepond.core",
+      "type": "script",
+      "uri": "com_uddeim/vendor/filepond/filepond.min.js",
+      "dependencies": [],
+      "attributes": {
+        "defer": true
+      },
+      "version": "4.32.16"
+    },
+    {
+      "name": "com_uddeim.filepond.validate-type",
+      "type": "script",
+      "uri": "com_uddeim/vendor/filepond/filepond-plugin-file-validate-type.min.js",
+      "dependencies": [
+        "com_uddeim.filepond.core"
+      ],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "com_uddeim.filepond.validate-size",
+      "type": "script",
+      "uri": "com_uddeim/vendor/filepond/filepond-plugin-file-validate-size.min.js",
+      "dependencies": [
+        "com_uddeim.filepond.core"
+      ],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "com_uddeim.filepond.exif-orientation",
+      "type": "script",
+      "uri": "com_uddeim/vendor/filepond/filepond-plugin-image-exif-orientation.min.js",
+      "dependencies": [
+        "com_uddeim.filepond.core"
+      ],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "com_uddeim.filepond.image-preview",
+      "type": "script",
+      "uri": "com_uddeim/vendor/filepond/filepond-plugin-image-preview.min.js",
+      "dependencies": [
+        "com_uddeim.filepond.core"
+      ],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "com_uddeim.filepond",
+      "type": "style",
+      "uri": "com_uddeim/vendor/filepond/filepond.min.css",
+      "dependencies": [
+        "com_uddeim.filepond.image-preview"
+      ],
+      "version": "4.32.16"
+    },
+    {
+      "name": "com_uddeim.filepond.image-preview",
+      "type": "style",
+      "uri": "com_uddeim/vendor/filepond/filepond-plugin-image-preview.min.css",
+      "version": "4.6.12"
+    },
+    {
+      "name": "com_uddeim.filepond",
+      "type": "preset",
+      "dependencies": [
+        "com_uddeim.filepond.validate-type#script",
+        "com_uddeim.filepond.validate-size#script",
+        "com_uddeim.filepond.exif-orientation#script",
+        "com_uddeim.filepond.image-preview#script",
+        "com_uddeim.filepond#style"
+      ]
     }
   ]
 }

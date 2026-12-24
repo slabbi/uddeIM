@@ -21,7 +21,7 @@ final class UddeimConfigValueNormalizer
         'pubsearchinstring', 'pubuseautocomplete', 'replytext', 'replytruncate', 'restrictrem', 'searchinstring',
         'showgroups', 'showhelp', 'showinboxlimit', 'showlistattachment',
         'showmenucount', 'showonline', 'showtextcounter', 'stime', 'trashoriginal', 'trashoriginalsent',
-        'unblockCBconnections', 'unprotectdownloads', 'useautocomplete',
+        'unblockCBconnections', 'unprotectdownloads', 'useautocomplete', 'attachmentuploader',
     ];
 
     /** Choices with more than two values: the nearest offered value is used. */
