@@ -37,7 +37,9 @@ New and improved:
 13.) English, Dutch, German and French texts corrected, and missing German
      and French texts added.
 14.) Kunena avatars and profile links work with current Kunena versions.
-15.) Passwords for encrypted messages are masked while typing.
+15.) New choice "Secure" in "Use encryption": new messages are stored
+     encrypted, with the key in a file outside the database. Passwords
+     for encrypted messages are masked while typing.
 16.) Users with the same real name can be addressed individually, as
      "real name (username)".
 17.) API: sendNewMessage() can hold a message for approval with the new

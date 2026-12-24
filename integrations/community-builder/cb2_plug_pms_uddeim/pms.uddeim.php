@@ -133,6 +133,10 @@ class getuddeimTab extends cbPMSHandler {
 			$cm = $udde_msg;
 			$cm = uddeIMencrypt($cm,$this->config->cryptkey,CRYPT_MODE_BASE64);
 			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, systemmessage, disablereply, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.", '".$udde_sysm."', 0, 1,'".md5($this->config->cryptkey)."')";
+		} elseif ($this->config->cryptmode==5) {
+			$cm = $udde_msg;
+			$cm = uddeIMsiteKeyEncrypt($cm);
+			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, systemmessage, disablereply, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.", '".$udde_sysm."', 0, 5,'".uddeIMsiteKeyId()."')";
 		} else if ($this->config->cryptmode==3) {
 			$cm = $udde_msg;
 			$cm = uddeIMencrypt($cm,"",CRYPT_MODE_STOREBASE64);
@@ -181,6 +185,10 @@ class getuddeimTab extends cbPMSHandler {
 			$cm = $udde_msg;
 			$cm = uddeIMencrypt($cm,$this->config->cryptkey,CRYPT_MODE_BASE64);
    			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.",1,'".md5($this->config->cryptkey)."')";
+		} elseif ($this->config->cryptmode==5) {
+			$cm = $udde_msg;
+			$cm = uddeIMsiteKeyEncrypt($cm);
+   			$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, cryptmode, crypthash) VALUES (".$udde_fromid.", ".$udde_toid.", '".$cm."', ".$udde_time.",5,'".uddeIMsiteKeyId()."')";
 		} else if ($this->config->cryptmode==3) {	// store base64 encoded
 			$cm = $udde_msg;
 			$cm = uddeIMencrypt($cm,"",CRYPT_MODE_STOREBASE64);

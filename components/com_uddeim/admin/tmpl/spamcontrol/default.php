@@ -23,7 +23,7 @@ $rowAction = static function (int $i, string $task, string $confirm, string $lab
 };
 // The report keeps a copy of the message as HTML made when it was reported; show it as plain text.
 $text = static function ($stored) use ($e): string {
-    $html  = (string) uddeIMdecrypt((string) $stored, '', CRYPT_MODE_STOREBASE64);
+    $html  = uddeIMdecodeReport((string) $stored);
     $plain = html_entity_decode(strip_tags(preg_replace('#<br\s*/?>\r?\n?#i', "\n", $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
     return nl2br($e(trim($plain)));

@@ -33,6 +33,11 @@ function uddeIMsaveRAWmessage($fromid, $toid, $replyid, $message, $date, $config
 		$cm = uddeIMencrypt($message,$config->cryptkey,CRYPT_MODE_BASE64);
 		$sql  = "INSERT INTO `#__uddeim` (fromid, toid, replyid, message, datum, cryptmode, crypthash) VALUES (".
 				(int)$fromid.", ".(int)$toid.", ".(int)$replyid.", '".$cm."', ".$date.", 1, '".md5($config->cryptkey)."')";
+	} elseif ($cryptmode==5) {
+		$themode = 5;
+		$cm = uddeIMsiteKeyEncrypt($message);
+		$sql  = "INSERT INTO `#__uddeim` (fromid, toid, replyid, message, datum, cryptmode, crypthash) VALUES (".
+				(int)$fromid.", ".(int)$toid.", ".(int)$replyid.", '".$cm."', ".$date.", 5, '".uddeIMsiteKeyId()."')";
 	} elseif ($cryptmode==2) {
 		$themode = 2;
 		$thepass=$pass;
