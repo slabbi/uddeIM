@@ -252,6 +252,8 @@ Fixed - messages and lists:
 87.) A reply that is shown again after an error, such as an empty text
      or a wrong captcha, keeps its recipient and its link to the
      original message.
+88.) The RSS address on the settings page also works for usernames with
+     "+" or "#". The feed follows the same access rules as the mailbox.
 
 
 Changes in 5.6.3:

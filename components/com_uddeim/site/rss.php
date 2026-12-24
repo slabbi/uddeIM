@@ -54,80 +54,74 @@ function uddeIMrssFeedPlugin($versionstring, $userid, $config) {
 	$type  	  = (int) $input->getInt('type', 0);
 
 	$row = uddeIMselectUserrecordFromUsername($username, $config);
-	if ($row) {
-		if ($row->block) {
-			uddeIMrssOutputHeader($versionstring);
-			uddeIMrssOutputItem($type, "Code=5", _UDDEIM_RSS_USERBLOCKED, "");
-			uddeIMrssOutputFooter();
-			return;
-		}
-		$gid = uddeIMgetGID($row->id);	// $userid
-		if (!$config->enablerss || ($config->enablerss==2 && !uddeIMisAdmin($gid) && !uddeIMisAdmin2($gid, $config))) {
-			uddeIMrssOutputHeader($versionstring);
-			uddeIMrssOutputItem($type, "Code=2", _UDDEIM_RSS_NOTALLOWED, "");
-			uddeIMrssOutputFooter();
-			return;
-		}
-		
-		$hash_db   = uddeIMrssToken($row->password);	// the key derived from the user database
-		$hash_post = $passwd;
-		if ($hash_post === '' || !hash_equals($hash_db, $hash_post)) {
-			uddeIMrssOutputHeader($versionstring);
-			uddeIMrssOutputItem($type, "Code=3", _UDDEIM_RSS_WRONGPASSWORD, "");
-			uddeIMrssOutputFooter();
-			return;
-		}
-
+	// The key comes first: without a valid key every request gets the same answer.
+	if (!$row || $passwd === '' || !hash_equals(uddeIMrssToken($row->password), $passwd)) {
 		uddeIMrssOutputHeader($versionstring);
-
-		$filter = "";
-		if (!$showall) {
-			$filter = "AND a.toread=0 ";
-		}
-
-		$limit = "";
-		if ($config->rsslimit)
-			$limit = " LIMIT ".(int)$config->rsslimit;
-			
-		$userid = uddeIMgetIDfromUsername($username, $config, true);
-		$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$userid." AND a.totrash=0 AND a.archived=0 AND `a`.`delayed`=0 ".$filter."ORDER BY a.datum DESC".$limit;
-
-		$database->setQuery($sql);
-		$rows = $database->loadObjectList();
-		if (!$rows) {
-			$pms_show = uddeIMsefRelToAbs("index.php?option=com_uddeim&Itemid=".$item_id);
-			uddeIMrssOutputItem($type,($showall ? "Code=0" : "Code=1"),
-									  ($showall ? _UDDEIM_RSS_NOMESSAGES : _UDDEIM_RSS_NONEWMESSAGES), 
-									  "", $pms_show);
-		} else {
-			foreach ($rows as $row) {
-				$fromname = uddeIMevaluateUsername($row->fromname, $row->fromid, $row->publicname);
-				if($row->systemmessage)
-					$fromname = $row->systemmessage;
-				if ($row->cryptmode==2 || $row->cryptmode==4)
-					$pms_show = uddeIMsefRelToAbs("index.php?option=com_uddeim&Itemid=".$item_id."&task=showpass&messageid=".$row->id);
-				else
-					$pms_show = uddeIMsefRelToAbs("index.php?option=com_uddeim&Itemid=".$item_id."&task=show&messageid=".$row->id);
-				$cm = uddeIMgetMessage($row->message, "", $row->cryptmode, $row->crypthash, $config->cryptkey);
-				$cm = stripslashes($cm);
-				if($row->systemflag || $config->allowbb) {					
-					$cm = uddeIMbbcode_strip($cm);
-				}
-				$cm = str_replace("&</br>", " ", $cm ?? '');
-
-				$title = uddeIMrssText($fromname.": ".mb_substr($cm, 0, 30, 'UTF-8'));
-				$pubdate = date("r",$row->datum);
-				$desc = uddeIMrssText(mb_substr($cm, 0, 500, 'UTF-8'));
-				uddeIMrssOutputItem(0, "", $title, $desc, $pms_show, $pubdate);
-			}
-		}
+		uddeIMrssOutputItem($type, "Code=3", _UDDEIM_RSS_WRONGPASSWORD, "");
 		uddeIMrssOutputFooter();
-
-	} else {
-		uddeIMrssOutputHeader($versionstring);
-		uddeIMrssOutputItem($type, "Code=4", _UDDEIM_RSS_NOOBJECT, "");
-		uddeIMrssOutputFooter();
+		return;
 	}
+
+	$gid = uddeIMgetGID($row->id);	// $userid
+	$access = clone $config;		// the access check needs the groups of the owner of the feed
+	$access->usergid = $gid;
+	if ($row->block || uddeIMcheckMailboxAccess((int)$row->id, $access) !== null) {
+		uddeIMrssOutputHeader($versionstring);
+		uddeIMrssOutputItem($type, "Code=5", _UDDEIM_RSS_USERBLOCKED, "");
+		uddeIMrssOutputFooter();
+		return;
+	}
+	if (!$config->enablerss || ($config->enablerss==2 && !uddeIMisAdmin($gid) && !uddeIMisAdmin2($gid, $config))) {
+		uddeIMrssOutputHeader($versionstring);
+		uddeIMrssOutputItem($type, "Code=2", _UDDEIM_RSS_NOTALLOWED, "");
+		uddeIMrssOutputFooter();
+		return;
+	}
+
+	uddeIMrssOutputHeader($versionstring);
+
+	$filter = "";
+	if (!$showall) {
+		$filter = "AND a.toread=0 ";
+	}
+
+	$limit = "";
+	if ($config->rsslimit)
+		$limit = " LIMIT ".(int)$config->rsslimit;
+		
+	$userid = uddeIMgetIDfromUsername($username, $config, true);
+	$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$userid." AND a.totrash=0 AND a.archived=0 AND `a`.`delayed`=0 ".$filter."ORDER BY a.datum DESC".$limit;
+
+	$database->setQuery($sql);
+	$rows = $database->loadObjectList();
+	if (!$rows) {
+		$pms_show = uddeIMsefRelToAbs("index.php?option=com_uddeim&Itemid=".$item_id);
+		uddeIMrssOutputItem($type,($showall ? "Code=0" : "Code=1"),
+								  ($showall ? _UDDEIM_RSS_NOMESSAGES : _UDDEIM_RSS_NONEWMESSAGES), 
+								  "", $pms_show);
+	} else {
+		foreach ($rows as $row) {
+			$fromname = uddeIMevaluateUsername($row->fromname, $row->fromid, $row->publicname);
+			if($row->systemmessage)
+				$fromname = $row->systemmessage;
+			if ($row->cryptmode==2 || $row->cryptmode==4)
+				$pms_show = uddeIMsefRelToAbs("index.php?option=com_uddeim&Itemid=".$item_id."&task=showpass&messageid=".$row->id);
+			else
+				$pms_show = uddeIMsefRelToAbs("index.php?option=com_uddeim&Itemid=".$item_id."&task=show&messageid=".$row->id);
+			$cm = uddeIMgetMessage($row->message, "", $row->cryptmode, $row->crypthash, $config->cryptkey);
+			$cm = stripslashes($cm);
+			if($row->systemflag || $config->allowbb) {					
+				$cm = uddeIMbbcode_strip($cm);
+			}
+			$cm = str_replace("&</br>", " ", $cm ?? '');
+
+			$title = uddeIMrssText($fromname.": ".mb_substr($cm, 0, 30, 'UTF-8'));
+			$pubdate = date("r",$row->datum);
+			$desc = uddeIMrssText(mb_substr($cm, 0, 500, 'UTF-8'));
+			uddeIMrssOutputItem(0, "", $title, $desc, $pms_show, $pubdate);
+		}
+	}
+	uddeIMrssOutputFooter();
 }
 
 

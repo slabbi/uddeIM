@@ -519,7 +519,7 @@ function uddeIMshowSettings($myself, $item_id, $config) {
 		}
 		if ($row) {
 			$hash_db = uddeIMrssToken($row->password);
-			$pms_show = uddeIMgetPath('live_site')."/index.php?option=com_uddeim&amp;task=rss&amp;no_html=1&amp;format=raw&amp;user=".$row->username."&amp;pass=".$hash_db;
+			$pms_show = uddeIMgetPath('live_site')."/index.php?option=com_uddeim&amp;task=rss&amp;no_html=1&amp;format=raw&amp;user=".rawurlencode($row->username)."&amp;pass=".$hash_db;
 			$link = '<a href="'.$pms_show.'" target="_blank">'.$pms_show.'</a>';
 			echo '<div class="uddeim-set-block">';
 			echo '<h4>'._UDDEIM_RSS_FEED.'</h4>';
