@@ -223,34 +223,26 @@ async function uddeIMchangeReadStatus(link) {
     }
 }
 
-function uddeIMflgSwitch(flag,message=0,recip=0) {
-const params = new URLSearchParams({
-    'task': flag,
-    'messageid': message,
-    'recip': recip,
-    'ret': 'postboxclick'
-});
+async function uddeIMflgSwitch(task, messageId) {
+    // The read status link of the same message has the form token and the address for this site.
+    const status = document.getElementById('uddeim-read-' + messageId);
+    const star = Array.from(document.querySelectorAll('a[href*="uddeIMflgSwitch"]'))
+        .find(link => link.getAttribute('href').includes('flag","' + messageId + '"'));
+    const icon = star.querySelector('img.flagp');
+    const flagged = task === 'flag';
 
-fetch('index.php?option=com_uddeim&'+params)
-.then(i=>i.ok)
-.then(function() {
-var a = document.querySelector('a[href*="flgSwitch"][href*="' + message + '"]');
-var i = document.querySelector('a[href*="' + message + '"] img.flagp');
+    try {
+        const body = new URLSearchParams({[status.dataset.token]: '1'});
+        const url = status.dataset.markRead.replace('task=markread', 'task=' + task);
+        const response = await fetch(url, {method: 'POST', body, redirect: 'error', cache: 'no-store'});
+        if (!response.ok) {
+            throw new Error('Unconfirmed flag');
+        }
 
-if (flag == 'unflag') {
-a.href = a.href.replace('unflag', 'flag');
-i.src = i.src.replace('staron','staroff');
-i.setAttribute('title',_unflagged);
-i.setAttribute('alt',_unflagged);
-}
-else {
-a.href = a.href.replace('flag', 'unflag');
-i.src = i.src.replace('staroff','staron');
-i.setAttribute('title',_flagged);
-i.setAttribute('alt',_flagged);
-}
-})
-.catch(error => {
-    alert('url error');
-});
+        star.setAttribute('href', star.getAttribute('href').replace('"' + task + '"', flagged ? '"unflag"' : '"flag"'));
+        icon.src = icon.src.replace(/star(?:on|off)/, flagged ? 'staron' : 'staroff');
+        icon.alt = icon.title = flagged ? _flagged : _unflagged;
+    } catch (error) {
+        alert('Could not save the flag. Refresh the page and try again.');
+    }
 }
