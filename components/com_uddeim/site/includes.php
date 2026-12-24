@@ -1717,6 +1717,10 @@ function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_t
 		$var_body = str_replace("%msglink%", $msglink, $var_body);
 	} else {
 		if($config->emailwithmessage==1 || $emn_option==2) {
+			// the e-mail is plain text
+			require_once(uddeIMgetPath('user').'/bbparser.php');
+			$var_message = preg_replace('/\[(top|)url=([^\]]*)\](.*?)\[\/\1url\]/si', '$3 ($2)', $var_message);
+			$var_message = uddeIMbbcode_strip($var_message);
 			$var_body = _UDDEIM_EMN_BODY_WITHMESSAGE;
 			$var_body = str_replace("%livesite%", $pathtosite, $var_body);
 			$var_body = str_replace("%you%", $var_toname, $var_body);

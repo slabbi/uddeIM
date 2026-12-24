@@ -244,7 +244,7 @@ function uddeIMbbcode_strip($string) {
 	// ul li replacements
 	$string = preg_replace("/(\[ul\])(.*?)(\[\/ul\])/si", "\\2", $string);
 	$string = preg_replace("/(\[ol\])(.*?)(\[\/ol\])/si", "\\2", $string);
-	$string = preg_replace("/(\[li\])(.*?)(\[\/li\])/si", "\\2\\n", $string);
+	$string = preg_replace("/(\[li\])(.*?)(\[\/li\])/si", "\\2\n", $string);
 	
 	// sanitize javascript
 	$string = preg_replace("/\[(top)?url\](.*?)javascript(.*?)\[\/\\1url\]/si", "", $string);

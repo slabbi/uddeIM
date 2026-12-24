@@ -144,6 +144,10 @@ Fixed - Community Builder:
      connections only" works in contact lists.
 61.) Inbox tab: messages that wait for approval are left out, and an
      empty number of messages no longer causes an error.
+     Messages sent through Community Builder follow the same rules as
+     in uddeIM, such as blocked users, the waiting period and badwords.
+     The Community Builder plugin now needs uddeIM 5.7. E-mails with
+     the text of a message no longer contain BB codes.
 
 Fixed - modules, plugins, RSS and API:
 62.) Simple Notifier: links use the uddeIM menu item, and messages that
