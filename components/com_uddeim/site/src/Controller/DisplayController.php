@@ -5,7 +5,10 @@ namespace Uddeim\Component\Uddeim\Site\Controller;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Joomla\CMS\Router\Route;
+use Uddeim\Component\Uddeim\Site\Service\MessageSearch;
 
 class DisplayController extends BaseController
 {
@@ -369,6 +372,12 @@ class DisplayController extends BaseController
             \uddeIMrequireFormToken($itemId);
         }
 
+        if ($config->enablesearch && $this->input->getMethod() === 'POST' && $this->input->post->exists('searchterm')) {
+            $this->storeSearch($task, $itemId, $config);
+
+            return;
+        }
+
         $versionstring = $context['versionstring'];
         \uddeIMinitMailboxIcons($task, \uddeIMgetPath('live_site'), $config);
         // The default route uses the empty task for icons, even in Postbox mode.
@@ -494,6 +503,31 @@ class DisplayController extends BaseController
         if ($renderedFrontend) {
             \uddeIMendFrontendOutput($versionstring);
         }
+    }
+
+    /**
+     * Keep the search in the session until the user clears it, and show the list
+     * with a normal page request. The search term never becomes part of an address.
+     */
+    private function storeSearch(string $task, int $itemId, $config): void
+    {
+        \uddeIMrequireFormToken($itemId);
+
+        $post = $this->input->post;
+        $term = $post->exists('searchclear') ? '' : MessageSearch::cleanTerm($post->getString('searchterm', ''));
+
+        if ($term !== '' && mb_strlen($term) < MessageSearch::MIN_LENGTH) {
+            $this->app->getLanguage()->load('com_uddeim', JPATH_SITE . '/components/com_uddeim');
+            $this->app->enqueueMessage(Text::sprintf('COM_UDDEIM_SEARCH_TOO_SHORT', MessageSearch::MIN_LENGTH), 'warning');
+        } else {
+            $this->app->setUserState('com_uddeim.search', $term);
+        }
+
+        $task = in_array($task, ['inbox', 'outbox', 'archive', 'postbox', 'postboxuser'], true) ? $task : 'inbox';
+        $link = 'index.php?option=com_uddeim&task=' . $task . '&Itemid=' . $itemId
+            . ($task === 'postboxuser' ? '&recip=' . $this->input->getInt('recip') : '')
+            . \uddeIMmailboxListQuery(\uddeIMgetMailboxListState($this->input, $config));
+        $this->setRedirect(Route::_($link, false));
     }
 
     private function renderWriteForm(int $userId, int $itemId, $config, string $task): void

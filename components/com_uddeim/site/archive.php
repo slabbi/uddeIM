@@ -77,7 +77,8 @@ function uddeIMarchive($myself, $item_id, $limit, $limitstart, $cryptpass, $conf
 	}
 
 	// how many messages total in archive?
-	$totalarchive = uddeIMgetArchiveCount($myself, $filter_user, $filter_unread, $filter_flagged);
+	$search = uddeIMgetSearch($myself, $config);
+	$totalarchive = uddeIMgetArchiveCount($myself, $filter_user, $filter_unread, $filter_flagged, $search);
 
 	if ($config->inboxlimit) {		// inbox + archive
 		$total = uddeIMgetInboxArchiveCount($myself);
@@ -113,7 +114,7 @@ function uddeIMarchive($myself, $item_id, $limit, $limitstart, $cryptpass, $conf
 
 	// read from archive db all msg where toid is me 
 	// this query should return all messages stored by me
-	$allmessages = uddeIMselectArchive($myself, $limitstart, $limit, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
+	$allmessages = uddeIMselectArchive($myself, $limitstart, $limit, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode, $search);
 
 	// write the uddeim menu
 	uddeIMprintMenu($myself, 'archive', $item_id, $config);
@@ -122,8 +123,10 @@ function uddeIMarchive($myself, $item_id, $limit, $limitstart, $cryptpass, $conf
 	if ($config->enablefilter==1 || $config->enablefilter==3)
 		uddeIMprintFilter($myself, 'archive', $totalarchive, $item_id, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
 
+	uddeIMprintSearch($search, 'archive', $item_id, $totalarchive, $addlink.$addlink2, ['archive']);
+
 	if (count($allmessages)<1) { // no messages to list
-		uddeIMshowNoMessage('archive', $filter_user, $filter_unread, $filter_flagged);
+		uddeIMshowNoMessage('archive', $filter_user || $search?->isActive(), $filter_unread, $filter_flagged);
 		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 		return;
 	}

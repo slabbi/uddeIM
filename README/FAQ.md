@@ -45,6 +45,12 @@ No. Public frontend, RSS, attachments, postbox, spam control and message control
 
 An alternative to the separate inbox and outbox. It shows the conversations per user. Turn it on with **System > Enable Postbox**.
 
+### How do I search in my messages?
+
+Use the search field above the messages in the inbox, outbox, archive or postbox. uddeIM searches the text and the name of the other user, only in your own messages. All words must occur. The search stays on in the other lists until you select **Clear**.
+
+The text of a message that is encrypted with a password cannot be searched; such a message is only found by name. Messages in the trash are not searched. An administrator can turn the search off at **Display > Enable message search**.
+
 ## E-mail notifications
 
 ### Why does uddeIM not send e-mails?
@@ -140,10 +146,6 @@ The plugin options can hide the button in the editor. Authors who cannot manage 
 If the user does not exist or is disabled, only the text appears, without a link.
 
 Without a text, an envelope icon appears. Visitors who are not logged in see nothing, unless the public frontend is on. If several users have the same real name, use the ID or username.
-
-### Why does the search not find my messages?
-
-The search plugin works with the classic Joomla search, not with Smart Search. It only finds messages that are stored without encryption.
 
 ## Settings per user
 

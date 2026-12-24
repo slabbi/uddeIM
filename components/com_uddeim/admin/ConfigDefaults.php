@@ -34,7 +34,7 @@ class UddeimConfigDefaults extends stdClass {
    * Migration values are fixed independently of future factory defaults.
    * Only historical import/update paths use this list, never normal reads.
    */
-  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0];
+  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0, 'enablesearch' => 1];
   /** Importable legacy formats, each with the settings it does not have yet.
    * uddeIM 5.3 to 5.5 wrote format 2.8, uddeIM 5.6.x wrote format 2.9.
    */
@@ -281,6 +281,7 @@ class UddeimConfigDefaults extends stdClass {
   var $showmenucount = 0;
   var $encodeheader = 0;
   var $enablesort = 0;
+  var $enablesearch = 1;
   var $captchatype = 0;
   var $unprotectdownloads = 0;
   var $waitdays = 0;

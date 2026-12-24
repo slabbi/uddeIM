@@ -352,6 +352,13 @@
       "1"
     ]
   },
+  "enablesearch": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
   "enablesort": {
     "kind": "choice",
     "values": [

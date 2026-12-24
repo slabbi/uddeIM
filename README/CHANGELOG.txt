@@ -43,7 +43,12 @@ New and improved:
      "Key used for obfuscating", uddeIM keeps the previous key, so older
      messages stay readable. Messages stored with a key of uddeIM 4.0 to
      5.2 can be read again, and an old key can be added in the settings.
-16.) Users with the same real name can be addressed individually, as
+16.) Search field above the messages in the inbox, outbox, archive and
+     postbox. It searches the text and the name of the other user, only
+     in the messages of the user. The text of messages that are encrypted
+     with a password cannot be searched. New setting "Enable message
+     search", on by default. No search plugin is needed.
+     Users with the same real name can be addressed individually, as
      "real name (username)".
 17.) API: sendNewMessage() can hold a message for approval with the new
      optional parameter $delayed.

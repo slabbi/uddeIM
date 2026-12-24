@@ -726,7 +726,7 @@ function uddeIMinsertEMNdefaults($myself, $config) {
 // UDDEIM
 // ===================================================================================================================
 
-function uddeIMgetArchiveCount($myself, $filter_user=0, $filter_unread=0, $filter_flagged=0) {
+function uddeIMgetArchiveCount($myself, $filter_user=0, $filter_unread=0, $filter_flagged=0, $search=null) {
 	$database = uddeIMgetDatabase();
 //	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.totrash=0 AND archived=1 AND a.toid=".(int)$myself;
 // OPT
@@ -735,13 +735,14 @@ function uddeIMgetArchiveCount($myself, $filter_user=0, $filter_unread=0, $filte
 	if ($filter_user==-1) $filter = " AND a.fromid=0";
 	if ($filter_unread) $filter .= " AND a.toread=0";
 	if ($filter_flagged) $filter .= " AND a.flagged<>0";
+	if ($search) $filter .= $search->condition('archive');
 	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=1".$filter;
 	$database->setQuery($sql);
 	$total = (int)$database->loadResult();
 	return $total;
 }
 
-function uddeIMgetInboxCount($myself, $filter_user=0, $filter_unread=0, $filter_flagged=0) {
+function uddeIMgetInboxCount($myself, $filter_user=0, $filter_unread=0, $filter_flagged=0, $search=null) {
 	$database = uddeIMgetDatabase();
 //	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=0";
 // OPT
@@ -750,6 +751,7 @@ function uddeIMgetInboxCount($myself, $filter_user=0, $filter_unread=0, $filter_
 	if ($filter_user==-1) $filter = " AND a.fromid=0";
 	if ($filter_unread) $filter .= " AND a.toread=0";
 	if ($filter_flagged) $filter .= " AND a.flagged<>0";
+	if ($search) $filter .= $search->condition('inbox');
 	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=0 AND `a`.`delayed`=0".$filter;
 	$database->setQuery($sql);
 	$total = (int)$database->loadResult();
@@ -773,13 +775,14 @@ function uddeIMgetInboxArchiveCount($myself) {
 	return $total;
 }
 
-function uddeIMgetOutboxCount($myself, $filter_user=0, $filter_unread=0, $filter_flagged=0) {
+function uddeIMgetOutboxCount($myself, $filter_user=0, $filter_unread=0, $filter_flagged=0, $search=null) {
 	$database = uddeIMgetDatabase();
 	$filter = "";
 	if ($filter_user) $filter .= " AND a.toid=".(int)$filter_user;
 	if ($filter_user==-1) $filter = " AND a.toid=0";
 	if ($filter_unread) $filter .= " AND a.toread=0";
 	if ($filter_flagged) $filter .= " AND a.flagged<>0";
+	if ($search) $filter .= $search->condition('outbox');
 	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a WHERE a.fromid=".(int)$myself." AND a.totrashoutbox=0".$filter." AND a.systemflag=0";
 	$database->setQuery($sql);
 	$total = (int)$database->loadResult();
@@ -1061,7 +1064,7 @@ function uddeIMselectMessage($myself, $messageid, $config, $trashed=-1) {
 	return $value;
 }
 
-function uddeIMselectInbox($myself, $limitstart, $limit, $config, $filter_user=0, $filter_unread=0, $filter_flagged=0, $sort_mode=0) {
+function uddeIMselectInbox($myself, $limitstart, $limit, $config, $filter_user=0, $filter_unread=0, $filter_flagged=0, $sort_mode=0, $search=null) {
 	$database = uddeIMgetDatabase();
 //	$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=0 ORDER BY datum DESC LIMIT ".(int)$limitstart.", ".(int)$limit;
 // OPT
@@ -1070,6 +1073,7 @@ function uddeIMselectInbox($myself, $limitstart, $limit, $config, $filter_user=0
 	if ($filter_user==-1) $filter = " AND a.fromid=0";
 	if ($filter_unread) $filter .= " AND a.toread=0";
 	if ($filter_flagged) $filter .= " AND a.flagged<>0";
+	if ($search) $filter .= $search->condition('inbox');
 
 	$sort = " ORDER BY datum";	// default
 	switch($sort_mode) {
@@ -1110,7 +1114,7 @@ function uddeIMselectInboxMessage($myself, $messageid, $config, $trashed=-1) {
 	return $value;
 }
 
-function uddeIMselectArchive($myself, $limitstart, $limit, $config, $filter_user=0, $filter_unread=0, $filter_flagged=0, $sort_mode=0) {
+function uddeIMselectArchive($myself, $limitstart, $limit, $config, $filter_user=0, $filter_unread=0, $filter_flagged=0, $sort_mode=0, $search=null) {
 	$database = uddeIMgetDatabase();
 //	$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.totrash=0 AND archived=1 AND a.toid=".(int)$myself." ORDER BY datum DESC LIMIT ".(int)$limitstart.", ".(int)$limit;
 // OPT
@@ -1119,6 +1123,7 @@ function uddeIMselectArchive($myself, $limitstart, $limit, $config, $filter_user
 	if ($filter_user==-1) $filter = " AND a.fromid=0";
 	if ($filter_unread) $filter .= " AND a.toread=0";
 	if ($filter_flagged) $filter .= " AND a.flagged<>0";
+	if ($search) $filter .= $search->condition('archive');
 
 	$sort = " ORDER BY datum";	// default
 	switch($sort_mode) {
@@ -1157,7 +1162,7 @@ function uddeIMselectArchiveMessage($myself, $messageid, $config) {
 	return $value;
 }
 
-function uddeIMselectOutbox($myself, $limitstart, $limit, $config, $filter_user=0, $filter_unread=0, $filter_flagged=0, $sort_mode=0) {
+function uddeIMselectOutbox($myself, $limitstart, $limit, $config, $filter_user=0, $filter_unread=0, $filter_flagged=0, $sort_mode=0, $search=null) {
 	$database = uddeIMgetDatabase();
 	// 1. Do not select messages which have been already trashed in the outbox ("totrashoutbox" must be 0)
 	// 2. Do not show Systemmessages ("systemflag=1")
@@ -1172,6 +1177,7 @@ function uddeIMselectOutbox($myself, $limitstart, $limit, $config, $filter_user=
 	if ($filter_user==-1) $filter = " AND a.toid=0";
 	if ($filter_unread) $filter .= " AND a.toread=0";
 	if ($filter_flagged) $filter .= " AND a.flagged<>0";
+	if ($search) $filter .= $search->condition('outbox');
 
 	$sort = " ORDER BY toread ASC, datum";	// default
 	switch($sort_mode) {

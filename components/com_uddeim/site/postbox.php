@@ -25,13 +25,14 @@ function uddeIMcheckPluginPB() {
 	return 7;
 }
 
-function uddeIMselectPostbox($myself, $limitstart, $limit, $config, $filter_user=0, $filter_unread=0, $filter_flagged=0, $sort_mode=0) {
+function uddeIMselectPostbox($myself, $limitstart, $limit, $config, $filter_user=0, $filter_unread=0, $filter_flagged=0, $sort_mode=0, $search=null) {
 	$database = uddeIMgetDatabase();
 	$filter = " WHERE 0=0";
 	if ($filter_user) $filter = " WHERE id=".(int)$filter_user;
 	if ($filter_user==-1) $filter = " WHERE id=0";
 	if ($filter_unread) $filter .= " AND toread=0";
 	if ($filter_flagged) $filter .= " AND flagged<>0";
+	$filter .= uddeIMpostboxSearchCondition($myself, $search);
 
 	$sort = " ORDER BY datum";	// default
 	switch($sort_mode) {
@@ -57,7 +58,20 @@ function uddeIMselectPostbox($myself, $limitstart, $limit, $config, $filter_user
 	return $value;
 }
 
-function uddeIMpostboxUserCondition($myself, $userid, $filter_user, $filter_unread, $filter_flagged) {
+// Conversations with at least one message that matches the search. The search only selects
+// conversations, so the number of messages and the unread status still cover all their messages.
+function uddeIMpostboxSearchCondition($myself, $search) {
+	if (!$search || !$search->isActive())
+		return "";
+
+	return " AND id IN (
+			SELECT a.toid FROM `#__uddeim` AS a WHERE a.fromid=".(int)$myself." AND a.totrashoutbox=0".$search->condition('outbox')."
+			UNION
+			SELECT a.fromid FROM `#__uddeim` AS a WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=0 AND a.delayed=0".$search->condition('inbox')."
+			)";
+}
+
+function uddeIMpostboxUserCondition($myself, $userid, $filter_user, $filter_unread, $filter_flagged, $search=null) {
 	// Both directions already constrain the conversation partner. -1 denotes user 0.
 	if ($filter_user && (int)$userid !== ($filter_user == -1 ? 0 : (int)$filter_user))
 		return '1=0';
@@ -66,13 +80,13 @@ function uddeIMpostboxUserCondition($myself, $userid, $filter_user, $filter_unre
 	if ($filter_unread) $filter .= " AND a.toread=0";
 	if ($filter_flagged) $filter .= " AND a.flagged<>0";
 
-	return "(a.totrash=0 AND a.toid=".(int)$myself." AND a.fromid=".(int)$userid." AND a.archived=0 AND a.delayed=0".$filter.")
-		OR (a.totrashoutbox=0 AND a.fromid=".(int)$myself." AND a.toid=".(int)$userid.")";
+	return "(a.totrash=0 AND a.toid=".(int)$myself." AND a.fromid=".(int)$userid." AND a.archived=0 AND a.delayed=0".$filter.($search ? $search->condition('inbox', (int)$userid) : "").")
+		OR (a.totrashoutbox=0 AND a.fromid=".(int)$myself." AND a.toid=".(int)$userid.($search ? $search->condition('outbox', (int)$userid) : "").")";
 }
 
-function uddeIMselectPostboxUser($myself, $userid, $limitstart, $limit, $config, $filter_user=0, $filter_unread=0, $filter_flagged=0) {
+function uddeIMselectPostboxUser($myself, $userid, $limitstart, $limit, $config, $filter_user=0, $filter_unread=0, $filter_flagged=0, $search=null) {
 	$database = uddeIMgetDatabase();
-	$where = uddeIMpostboxUserCondition($myself, $userid, $filter_user, $filter_unread, $filter_flagged);
+	$where = uddeIMpostboxUserCondition($myself, $userid, $filter_user, $filter_unread, $filter_flagged, $search);
 
 	$sql = "
 			SELECT a.*, ufrom.".($config->realnames ? "name" : "username")." AS fromname, 
@@ -88,13 +102,14 @@ function uddeIMselectPostboxUser($myself, $userid, $limitstart, $limit, $config,
 	return $value;
 }
 
-function uddeIMgetPostboxCount($myself, $userid, $filter_user=0, $filter_unread=0, $filter_flagged=0) {
+function uddeIMgetPostboxCount($myself, $userid, $filter_user=0, $filter_unread=0, $filter_flagged=0, $search=null) {
 	$database = uddeIMgetDatabase();
 	$filter=" WHERE 0=0";
 	if ($filter_user) $filter = " WHERE id=".(int)$filter_user;
 	if ($filter_user==-1) $filter = " WHERE id=0";
 	if ($filter_unread) $filter .= " AND toread=0";
 	if ($filter_flagged) $filter .= " AND flagged<>0";
+	$filter .= uddeIMpostboxSearchCondition($myself, $search);
 
 	$sql = "SELECT COUNT(*) FROM (
 			SELECT count(id) AS cnt, MIN(toread) AS toread, MAX(flagged) AS flagged FROM (
@@ -108,9 +123,9 @@ function uddeIMgetPostboxCount($myself, $userid, $filter_user=0, $filter_unread=
 	return $total;
 }
 
-function uddeIMgetPostboxUserCount($myself, $userid, $filter_user=0, $filter_unread=0, $filter_flagged=0) {
+function uddeIMgetPostboxUserCount($myself, $userid, $filter_user=0, $filter_unread=0, $filter_flagged=0, $search=null) {
 	$database = uddeIMgetDatabase();
-	$where = uddeIMpostboxUserCondition($myself, $userid, $filter_user, $filter_unread, $filter_flagged);
+	$where = uddeIMpostboxUserCondition($myself, $userid, $filter_user, $filter_unread, $filter_flagged, $search);
 	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a WHERE ".$where;
 	$database->setQuery($sql);
 	$total = (int)$database->loadResult();
@@ -212,7 +227,8 @@ function uddeIMshowPostbox($myself, $item_id, $limit, $limitstart, $cryptpass, $
 	}
 
 	// how many users total in postbox?
-	$totalpostbox = uddeIMgetPostboxCount($myself, 0, $filter_user, $filter_unread, $filter_flagged);
+	$search = uddeIMgetSearch($myself, $config);
+	$totalpostbox = uddeIMgetPostboxCount($myself, 0, $filter_user, $filter_unread, $filter_flagged, $search);
 
 	// now load messages as required
 	if(!$limitstart)
@@ -224,7 +240,7 @@ function uddeIMshowPostbox($myself, $item_id, $limit, $limitstart, $cryptpass, $
 	if ($limitstart>=$totalpostbox)
 		$limitstart=max(0,$limitstart - $limit);
 
-	$allmessages = uddeIMselectPostbox($myself, $limitstart, $limit, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
+	$allmessages = uddeIMselectPostbox($myself, $limitstart, $limit, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode, $search);
 
 
 	// write the uddeim menu
@@ -234,9 +250,11 @@ function uddeIMshowPostbox($myself, $item_id, $limit, $limitstart, $cryptpass, $
 	if ($config->enablefilter==1 || $config->enablefilter==3)
 		uddeIMprintFilter($myself, 'postbox', $totalpostbox, $item_id, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode);
 
+	uddeIMprintSearch($search, 'postbox', $item_id, $totalpostbox, $addlink.$addlink2, ['inbox', 'outbox']);
+
 	// if no messages:
 	if (empty($allmessages)) { // no messages to list
-		uddeIMshowNoMessage('postbox', $filter_user, $filter_unread, $filter_flagged);
+		uddeIMshowNoMessage('postbox', $filter_user || $search?->isActive(), $filter_unread, $filter_flagged);
 		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 		return;
 	}
@@ -425,7 +443,8 @@ function uddeIMshowPostboxUser($myself, $userid, $item_id, $limit, $limitstart, 
 		$limitreached.= ".";		// so inbox is unlimited
 	}
 
-	$totalpostbox = uddeIMgetPostboxUserCount($myself, $userid, $filter_user, $filter_unread, $filter_flagged);
+	$search = uddeIMgetSearch($myself, $config);
+	$totalpostbox = uddeIMgetPostboxUserCount($myself, $userid, $filter_user, $filter_unread, $filter_flagged, $search);
 
 	// now load messages as required
 	if(!$limitstart)
@@ -438,7 +457,7 @@ function uddeIMshowPostboxUser($myself, $userid, $item_id, $limit, $limitstart, 
 		$limitstart=max(0,$limitstart - $limit);
 
 	$allmessages = uddeIMselectPostboxUser($myself, $userid, $limitstart, $limit, $config,
-		$filter_user, $filter_unread, $filter_flagged);
+		$filter_user, $filter_unread, $filter_flagged, $search);
 
 
 	// write the uddeim menu
@@ -448,9 +467,11 @@ function uddeIMshowPostboxUser($myself, $userid, $item_id, $limit, $limitstart, 
 	//if ($config->enablefilter==1 || $config->enablefilter==3)
 	//	uddeIMprintFilter($myself, 'postboxuser', $totalpostbox, $item_id, $config, $filter_user, $filter_unread, $filter_flagged);
 
+	uddeIMprintSearch($search, 'postboxuser', $item_id, $totalpostbox, "&recip=".(int)$userid, ['inbox', 'outbox'], (int)$userid);
+
 	// if no messages:
 	if (empty($allmessages)) { // no messages to list
-		uddeIMshowNoMessage('postbox', $filter_user, $filter_unread, $filter_flagged);
+		uddeIMshowNoMessage('postbox', $filter_user || $search?->isActive(), $filter_unread, $filter_flagged);
 		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 		return;
 	}
