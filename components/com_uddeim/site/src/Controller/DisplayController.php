@@ -243,6 +243,16 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('archive');
     }
 
+    public function prune(): void
+    {
+        $this->renderMailboxPage('prune');
+    }
+
+    public function fileprune(): void
+    {
+        $this->renderMailboxPage('fileprune');
+    }
+
     public function defaultMailbox(): void
     {
         $this->renderMailboxPage('');
@@ -453,6 +463,11 @@ class DisplayController extends BaseController
                     \uddeIMshowOutmessage($userId, $itemId, $messageId, $task === 'forwardoutbox', $cryptpass, $config);
                 }
             }
+        } elseif ($task === 'prune') {
+            // Clean-up by address (cron); the setting decides who may start it.
+            \uddeIMpruneMessages($userId, $itemId, 0, $task, $config);
+        } elseif ($task === 'fileprune') {
+            \uddeIMpruneFiles($userId, $itemId, 0, $task, $config);
         } elseif ($task === 'trashcan') {
             require_once \uddeIMgetPath('user') . '/trashcan.php';
             [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);

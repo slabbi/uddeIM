@@ -109,9 +109,6 @@ function uddeIMpublicFrontendPlugin($versionstring, $pathtouser, $pathtosite, $c
 	}
 	// fork according to task
 	switch ($task) {
-		case 'completeUserName':
-			uddeIMcompleteUserName(0, $config);
-			break;
 		case "spamtrap":
 			uddeIMprintPublicMenu($item_id, $config);
 			echo "<div id='uddeim-m'>\n<div id='uddeim-bottomlines'>\n";
