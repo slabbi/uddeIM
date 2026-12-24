@@ -97,7 +97,8 @@ class UsercheckModel extends BaseDatabaseModel
         $db    = $this->getDatabase();
         $where = self::mailboxConditions($config);
         // Messages encrypted with another key than the one in the settings.
-        $key = $db->quoteName('cryptmode') . ' = 1 AND ' . $db->quoteName('crypthash') . " <> '' AND " . $db->quoteName('crypthash') . ' <> ' . $db->quote(md5((string) $config->cryptkey));
+        $key = '((' . $db->quoteName('cryptmode') . ' = 1 AND ' . $db->quoteName('crypthash') . " <> '' AND " . $db->quoteName('crypthash') . ' <> ' . $db->quote(md5((string) $config->cryptkey))
+            . ') OR (' . $db->quoteName('cryptmode') . ' = 5 AND ' . $db->quoteName('crypthash') . ' <> ' . $db->quote(uddeIMsiteKeyId()) . '))';
 
         $where['received'] += [
             'unread'        => $where['received']['inbox'] . ' AND toread = 0',

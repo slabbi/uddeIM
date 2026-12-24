@@ -47,6 +47,25 @@ Attachments are off by default. If you turn them on:
 - the limits of PHP for uploads also apply, besides "Max. file size".
 
 
+SECURE MESSAGE STORAGE
+----------------------
+"Use encryption" has the choice "Secure (key file on this server)". New
+messages are then stored encrypted. This is off by default. If you turn it
+on:
+- uddeIM creates the file "uddeim-key.php" next to configuration.php. The
+  web server must be able to write in that folder at that moment.
+- keep a copy of this file in a safe place, apart from the backup of the
+  database. Without the file the encrypted messages cannot be read, also
+  not by the uddeIM developers.
+- take the file along when you move the site or restore a backup. If it is
+  missing, uddeIM does not send messages and asks you to put it back.
+- uninstalling uddeIM keeps the messages and this file.
+- existing messages and attachments are not encrypted. An administrator
+  with access to the files and the database can still read the messages.
+- update the Community Builder plugin of uddeIM as well. An older plugin
+  stores its messages without this encryption.
+
+
 UPGRADE
 -------
 1. Back up the website files and the database, and check that you can

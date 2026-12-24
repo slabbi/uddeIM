@@ -128,7 +128,7 @@ final class DatabaseConfigWriter
     /** Existing modes only; never change the key or rewrite stored messages. */
     public static function validateCryptmodeReplacement(int $mode, string $key): void
     {
-        if (!in_array($mode, [0, 1, 2, 3, 4], true)) throw new DomainException('Invalid message encoding mode.');
+        if (!in_array($mode, [0, 1, 2, 3, 4, 5], true)) throw new DomainException('Invalid message encoding mode.');
         if (in_array($mode, [1, 2, 4], true) && $key === '') throw new DomainException('Existing message key required.');
     }
 
@@ -188,7 +188,7 @@ final class DatabaseConfigWriter
                     $next[$name]=implode(',',$ids);
                     break;
                 case 'cryptmode':
-                    if (!in_array($value, ['0', '1', '2', '3', '4'], true)) throw new ConfigFieldRuleException('cryptmode');
+                    if (!in_array($value, ['0', '1', '2', '3', '4', '5'], true)) throw new ConfigFieldRuleException('cryptmode');
                     try { self::validateCryptmodeReplacement((int)$value, $next['cryptkey']); } catch (DomainException $e) { throw new ConfigFieldRuleException('cryptmode'); }
                     $next[$name] = (int)$value;
                     break;
@@ -263,6 +263,18 @@ final class DatabaseConfigWriter
         return $next;
     }
 
+    /**
+     * The key file for message mode 5. A new key is only made while no message
+     * needs an earlier one: a lost file has to be put back, not replaced.
+     */
+    private function prepareSiteKey(): void
+    {
+        if (uddeIMsiteKey() !== null) return;
+        $used = (int)$this->db->setQuery('SELECT COUNT(*) FROM ' . $this->db->quoteName('#__uddeim') . ' WHERE ' . $this->db->quoteName('cryptmode') . ' = 5')->loadResult();
+        if ($used > 0) throw new ConfigFieldValidationException(['cryptmode' => 'keyfile_lost']);
+        if (!uddeIMcreateSiteKey()) throw new ConfigFieldValidationException(['cryptmode' => 'keyfile_write']);
+    }
+
     public function save(array $input, string $secret): bool
     {
         $this->db->transactionStart();
@@ -277,6 +289,12 @@ final class DatabaseConfigWriter
             $next = ConfigContextPolicy::apply($active, self::changes($active, $input), $input);
             $known=$this->db->setQuery('SELECT id FROM #__usergroups ORDER BY id')->loadColumn();
             $next = $this->reader->validate(self::groupChanges($active,$next,$input,$known));
+            if ($next['cryptmode'] === 5) {
+                try { $this->prepareSiteKey(); } catch (ConfigFieldValidationException $e) {
+                    // The settings page warns about a missing key file; other settings can still be saved.
+                    if ($active['cryptmode'] !== 5) throw $e;
+                }
+            }
             if ($next !== $active) {
                 $payload = json_encode($next, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
                 $q = $this->db->getQuery(true)->update($this->db->quoteName('#__uddeim_config'))
@@ -296,7 +314,7 @@ final class DatabaseConfigWriter
 /** Review prototype: map trusted rule codes to Joomla translation keys. */
 final class UddeimValidationMessages
 {
-    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','idlist','cryptmode','recaptcha'];
+    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','idlist','cryptmode','recaptcha','keyfile_lost','keyfile_write'];
     public static function key(string $code): string
     {
         return 'COM_UDDEIM_CONFIG_ERROR_' . strtoupper(in_array($code, self::CODES, true) ? $code : 'unknown');

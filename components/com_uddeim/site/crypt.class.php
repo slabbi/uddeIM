@@ -60,11 +60,106 @@ function uddeIMgetMessage($message, $cryptpass, $cryptmode, $crypthash, $cryptke
 			$ret = uddeIMdecrypt($message, $cryptpass, CRYPT_MODE_OSSL_AES_256, $success);
 		else
 			$ret = _UDDEIM_WRONGPASS;
+	} elseif ($cryptmode==5) {
+		$plain = uddeIMsiteKeyDecrypt((string)$message);
+		$success = ($plain !== null);
+		$ret = $success ? $plain : _UDDEIM_WRONGPW;
 	} else {
 		$ret = $message;
 		$success = ($cryptmode === 0 || $cryptmode === "0");
 	}
 	return $ret;
+}
+
+// ********************************************************************************************
+// Message mode 5: authenticated encryption (XChaCha20-Poly1305) with a random key of this site.
+// The key is in a file next to configuration.php, not in the database: a copy of the database
+// alone cannot be read. Uninstalling uddeIM keeps the messages, so it keeps this file as well.
+// ********************************************************************************************
+
+/** The key file of this site. */
+function uddeIMsiteKeyFile(): string
+{
+	return JPATH_CONFIGURATION . '/uddeim-key.php';
+}
+
+/** The key of this site, or null when the file is missing or damaged. */
+function uddeIMsiteKey(): ?string
+{
+	static $key = null;
+
+	if ($key === null && is_file(uddeIMsiteKeyFile())
+		&& preg_match("~^return '([A-Za-z0-9+/=]+)';~m", (string) @file_get_contents(uddeIMsiteKeyFile()), $match)) {
+		$found = base64_decode($match[1], true);
+		if ($found !== false && strlen($found) === SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES)
+			$key = $found;
+	}
+	return $key;
+}
+
+/** Create the key file. An existing file is never replaced. */
+function uddeIMcreateSiteKey(): bool
+{
+	$file = uddeIMsiteKeyFile();
+	$handle = @fopen($file, 'x');
+	if (!$handle)
+		return false;
+	@chmod($file, 0600);
+
+	$content = "<?php\n"
+		. "// uddeIM: key for the stored messages of this site. Keep a copy in a safe place, apart from the\n"
+		. "// database backup. Without this file the encrypted messages cannot be read any more.\n"
+		. "defined('_JEXEC') or die;\n"
+		. "return '" . base64_encode(random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES)) . "';\n";
+	$written = fwrite($handle, $content);
+	fclose($handle);
+
+	if ($written !== strlen($content)) {
+		@unlink($file);
+		return false;
+	}
+	return uddeIMsiteKey() !== null;
+}
+
+/** Identifies the key in the crypthash column; the key cannot be derived from it. */
+function uddeIMsiteKeyId(): string
+{
+	return substr(hash_hmac('sha256', 'uddeim-key-id', (string) uddeIMsiteKey()), 0, 32);
+}
+
+/** Encrypt for storage. Never falls back to a readable message when the key is missing. */
+function uddeIMsiteKeyEncrypt(string $text): string
+{
+	$key = uddeIMsiteKey();
+	if ($key === null)
+		throw new RuntimeException('The message was not saved: the uddeIM key file is missing or damaged. Please contact the administrator.');
+
+	$nonce = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+	return base64_encode($nonce . sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($text, 'uddeim-message', $nonce, $key));
+}
+
+/** The text, or null when the key is missing or the stored message was made with another key or changed. */
+function uddeIMsiteKeyDecrypt(string $stored): ?string
+{
+	$key = uddeIMsiteKey();
+	$data = base64_decode($stored, true);
+	$noncesize = SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES;
+	if ($key === null || $data === false || strlen($data) < $noncesize + SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_ABYTES)
+		return null;
+
+	$text = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt(substr($data, $noncesize), 'uddeim-message', substr($data, 0, $noncesize), $key);
+	return $text === false ? null : $text;
+}
+
+/** The copy of a reported message in #__uddeim_spam: encrypted when the message itself is. */
+function uddeIMencodeReport(string $html, $cryptmode): string
+{
+	return (int) $cryptmode === 5 ? 'key:' . uddeIMsiteKeyEncrypt($html) : (string) uddeIMencrypt($html, '', CRYPT_MODE_STOREBASE64);
+}
+
+function uddeIMdecodeReport(string $stored): string
+{
+	return str_starts_with($stored, 'key:') ? uddeIMsiteKeyDecrypt(substr($stored, 4)) ?? _UDDEIM_WRONGPW : (string) uddeIMdecrypt($stored, '', CRYPT_MODE_STOREBASE64);
 }
 
 function uddeIMencrypt($data,$key,$mode) {

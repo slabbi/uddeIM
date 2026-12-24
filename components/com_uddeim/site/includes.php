@@ -720,6 +720,10 @@ function uddeIMautorespond($savetoid, $savefromid, $savedatum, $config) {
 		$thepass=$config->cryptkey;
 		$cm = uddeIMencrypt($savemessage2,$thepass,CRYPT_MODE_BASE64);
 		$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $cm ."', ".$savedatum.", 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
+	} elseif ($config->cryptmode==5) {
+		$themode=5;
+		$cm = uddeIMsiteKeyEncrypt($savemessage2);
+		$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $cm ."', ".$savedatum.", 1,".$savedatum.",".$themode.",'".uddeIMsiteKeyId()."')";
 	} elseif ($config->cryptmode==2) {
 		// no password entered, then fallback to obfuscating
 		$themode=1;
@@ -1073,7 +1077,7 @@ function uddeIMreportSpam($myself, $item_id, $messageid, $recip, $ret, $limit, $
 			$dm = str_replace("&amp;#", "&#", $dm);
 			$dm = str_replace("&amp;&lt;/br&gt;", "</br>", $dm);
 
-			$dm = uddeIMencrypt($dm,"",CRYPT_MODE_STOREBASE64);
+			$dm = uddeIMencodeReport($dm, $displaymessage->cryptmode);
 
 			$sql  = "INSERT INTO `#__uddeim_spam` (mid, datum, reported, fromid, toid, message) VALUES (".
 					(int)$displaymessage->id.", ".

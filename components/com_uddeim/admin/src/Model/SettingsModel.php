@@ -84,6 +84,12 @@ class SettingsModel extends FormModel
             $extra['emn_sendermail'] = Text::_('COM_UDDEIM_SETTING_EMN_SENDERMAIL_WARNING');
         }
 
+        // Where the key file is, or that it is missing.
+        if ($config->cryptmode == 5) {
+            $extra['cryptmode'] = ' ' . Text::sprintf(uddeIMsiteKey() !== null ? 'COM_UDDEIM_SETTING_CRYPTMODE_KEYFILE' : 'COM_UDDEIM_SETTING_CRYPTMODE_KEYFILE_MISSING',
+                htmlspecialchars(basename(uddeIMsiteKeyFile()), ENT_QUOTES, 'UTF-8'));
+        }
+
         return $extra;
     }
 
@@ -93,7 +99,7 @@ class SettingsModel extends FormModel
         $templateNames = \DatabaseConfigWriter::policy()['templatedir']['values'];
 
         return [
-            'cryptmode' => ['4'=>_UDDEADM_CRYPT4, '3'=>_UDDEADM_CRYPT3, '2'=>_UDDEADM_CRYPT2, '1'=>_UDDEADM_CRYPT1, '0'=>_UDDEADM_CRYPT0],
+            'cryptmode' => ['5'=>Text::_('COM_UDDEIM_CRYPTMODE_SITEKEY'), '4'=>_UDDEADM_CRYPT4, '3'=>_UDDEADM_CRYPT3, '2'=>_UDDEADM_CRYPT2, '1'=>_UDDEADM_CRYPT1, '0'=>_UDDEADM_CRYPT0],
             'mailsystem' => ['1'=>_UDDEADM_MAILSYSTEM_MOSMAIL, '0'=>_UDDEADM_MAILSYSTEM_PHPMAIL, '4'=>'php mail - force \r\n [header]'],
             'captchatype' => ['0'=>_UDDEADM_CAPTCHA_INTERNAL, '1'=>_UDDEADM_CAPTCHA_NUM, '2'=>_UDDEADM_CAPTCHA_RECAPTCHA2],
             'usecaptcha' => ['4'=>_UDDEADM_CAPTCHAF4, '3'=>_UDDEADM_CAPTCHAF3, '2'=>_UDDEADM_CAPTCHAF2, '1'=>_UDDEADM_CAPTCHAF1, '0'=>_UDDEADM_CAPTCHAF0],

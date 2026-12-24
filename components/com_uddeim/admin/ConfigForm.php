@@ -154,7 +154,7 @@ final class UddeimConfigForm
     {
         $rule = DatabaseConfigWriter::policy()[$key] ?? [];
         $cryptmode = $key === 'cryptmode' && ($rule['kind'] ?? null) === 'cryptmode';
-        $values = $cryptmode ? ['4', '3', '2', '1', '0'] : ($rule['values'] ?? []);
+        $values = $cryptmode ? ['5', '4', '3', '2', '1', '0'] : ($rule['values'] ?? []);
         if ((!$cryptmode && !in_array(($rule['kind'] ?? ''), ['choice', 'textchoice'], true)) || (!$values && $key !== 'templatedir') || array_diff($values, array_map('strval', array_keys($labels))) || array_diff(array_map('strval', array_keys($labels)), $values)) {
             throw new \DomainException('Option labels must match central policy');
         }
