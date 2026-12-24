@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\Model\MaintenanceModel;
@@ -66,6 +67,20 @@ class MaintenanceController extends BaseController
         $config = $this->allowed();
         uddeIMdoFilePrune($config);
         $this->setMessage(_UDDEADM_FILEPRUNE_DONE);
+    }
+
+    /** Move the attachment files to another folder, or back to the standard folder (empty field). */
+    public function moveAttachments(): void
+    {
+        $config = $this->allowed();
+        $target = trim($this->input->post->getString('attachmentfolder', ''));
+
+        try {
+            $moved = Attachments::move($target, !$config->unprotectdownloads);
+            $this->setMessage(Text::sprintf('COM_UDDEIM_ATTFOLDER_MOVED', $moved, Attachments::folder()));
+        } catch (\RuntimeException $e) {
+            $this->setMessage(Text::_($e->getMessage()), 'error');
+        }
     }
 
     /** Convert the affected database tables to the supported Unicode collation. */

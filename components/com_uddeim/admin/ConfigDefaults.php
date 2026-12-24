@@ -34,7 +34,7 @@ class UddeimConfigDefaults extends stdClass {
    * Migration values are fixed independently of future factory defaults.
    * Only historical import/update paths use this list, never normal reads.
    */
-  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0, 'enablesearch' => 1];
+  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0, 'enablesearch' => 1, 'attachmentfolder' => ''];
   /** Importable legacy formats, each with the settings it does not have yet.
    * uddeIM 5.3 to 5.5 wrote format 2.8, uddeIM 5.6.x wrote format 2.9.
    */
@@ -165,6 +165,8 @@ class UddeimConfigDefaults extends stdClass {
   var $recaptchaprv = '';
   var $recaptchapub = '';
   var $allowedextensions = '';
+  // Folder of the attachments: '' = /images/uddeimfiles, otherwise an absolute path (Maintenance page)
+  var $attachmentfolder = '';
   var $badwords = '';
   var $gravatard = '';
   var $gravatarr = '';

@@ -43,6 +43,17 @@ $filesBody = $files
     ? $paragraph(Text::sprintf('COM_UDDEIM_MAINTENANCE_FILEPRUNE_NOW', $files)) . $paragraph(Text::_('COM_UDDEIM_MAINTENANCE_FILEPRUNE_CONFIRM'))
     : $nothing;
 
+// Folder of the attachments; the dialog asks for the new folder.
+$att        = $this->attachmentFolder;
+$attFormId  = 'uddeim-maintenance-moveattachments-form';
+$attText    = Text::sprintf('COM_UDDEIM_ATTFOLDER_NOW', '<code>' . $this->escape($att['path']) . '</code>', $att['files'])
+    . '</p><p>' . $this->escape(Text::_($att['standard'] ? 'COM_UDDEIM_ATTFOLDER_INSIDE' : 'COM_UDDEIM_ATTFOLDER_OUTSIDE'));
+$attBody    = $paragraph(Text::_('COM_UDDEIM_ATTFOLDER_DIALOG'))
+    . '<label class="form-label" for="uddeim-attachmentfolder">' . $this->escape(Text::_('COM_UDDEIM_ATTFOLDER_FIELD')) . '</label>'
+    . '<input type="text" class="form-control" id="uddeim-attachmentfolder" name="attachmentfolder" form="' . $attFormId . '"'
+    . ' value="' . $this->escape($att['standard'] ? $att['example'] : '') . '" spellcheck="false" autocomplete="off">'
+    . '<p class="small text-body-secondary mt-2">' . $this->escape(Text::_('COM_UDDEIM_ATTFOLDER_FIELD_HINT')) . '</p>';
+
 $blocks = [
     [
         'title'   => 'COM_UDDEIM_MAINTENANCE_DATABASE_HEAD',
@@ -80,6 +91,19 @@ $blocks = [
             'COM_UDDEIM_MAINTENANCE_FILEPRUNE_HEAD',
             $filesBody,
             $files ? 'COM_UDDEIM_MAINTENANCE_FILEPRUNE' : ''
+        )],
+    ],
+    [
+        'title'   => 'COM_UDDEIM_ATTFOLDER_HEAD',
+        'status'  => $att['standard'] ? 'COM_UDDEIM_ATTFOLDER_ADVICE' : '',
+        'text'    => $attText,
+        'buttons' => [$this->confirmButton(
+            'maintenance.moveAttachments',
+            'COM_UDDEIM_ATTFOLDER_BUTTON',
+            'COM_UDDEIM_ATTFOLDER_HEAD',
+            $attBody,
+            'COM_UDDEIM_ATTFOLDER_SUBMIT',
+            'btn-primary'
         )],
     ],
     [

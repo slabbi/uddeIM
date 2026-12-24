@@ -29,10 +29,214 @@ final class Attachments
     /** A file of a system message that is not confirmed is kept this long. */
     private const PENDING_LIFETIME = 86400;
 
+    /** Folder chosen in the settings; null until it is read. */
+    private static ?string $configured = null;
+
     /** Absolute path of the attachment folder. */
     public static function folder(): string
     {
-        return JPATH_SITE . self::FOLDER;
+        $folder = self::configuredFolder();
+
+        return $folder === '' ? JPATH_SITE . self::FOLDER : $folder;
+    }
+
+    /** Whether the files are in the standard folder inside the website (/images/uddeimfiles). */
+    public static function isStandardFolder(): bool
+    {
+        return self::configuredFolder() === '';
+    }
+
+    /**
+     * Folder from the setting "attachmentfolder": '' for the standard folder,
+     * otherwise an absolute path, normally outside the website.
+     */
+    public static function configuredFolder(): string
+    {
+        if (self::$configured === null) {
+            $db = self::db();
+            $query = $db->getQuery(true)
+                ->select($db->quoteName('payload'))
+                ->from($db->quoteName('#__uddeim_config'))
+                ->where($db->quoteName('id') . ' = 1');
+            $payload = json_decode((string) $db->setQuery($query)->loadResult(), true);
+            $folder = \is_array($payload) ? (string) ($payload['attachmentfolder'] ?? '') : '';
+            self::$configured = rtrim($folder, '/\\');
+        }
+
+        return self::$configured;
+    }
+
+    /** Forget the folder read from the settings, after it was changed. */
+    public static function clearFolderCache(): void
+    {
+        self::$configured = null;
+    }
+
+    /**
+     * Creates the attachment folder when it does not exist, with an empty
+     * index.html and, unless downloads are unprotected, a .htaccess that
+     * blocks direct access on Apache.
+     */
+    public static function ensureFolder(bool $protect = true, ?string $folder = null): bool
+    {
+        $folder ??= self::folder();
+
+        if (!is_dir($folder) && !@mkdir($folder, 0755, true) && !is_dir($folder)) {
+            return false;
+        }
+
+        if (!is_file($folder . '/index.html')) {
+            @file_put_contents($folder . '/index.html', "<!DOCTYPE html>\n<html><head><title></title></head><body></body></html>\n");
+        }
+
+        if ($protect && !is_file($folder . '/.htaccess')) {
+            @file_put_contents($folder . '/.htaccess', "deny from all\n");
+        }
+
+        return is_dir($folder) && is_writable($folder);
+    }
+
+    /**
+     * Checks a folder that the files should move to.
+     *
+     * @return string  '' when it can be used, otherwise a language key with the reason
+     */
+    public static function checkTarget(string $target): string
+    {
+        $target = rtrim(trim($target), '/\\');
+
+        if ($target === '') {
+            return self::isStandardFolder() ? 'COM_UDDEIM_ATTFOLDER_ERROR_SAME' : '';
+        }
+
+        $real = static fn (string $path): string => str_replace('\\', '/', rtrim((string) (realpath($path) ?: $path), '/\\'));
+        $root = $real(JPATH_ROOT);
+
+        if (!preg_match('#^([a-zA-Z]:)?[/\\\\]#', $target) || preg_match('#(^|[/\\\\])\.\.([/\\\\]|$)#', $target)) {
+            return 'COM_UDDEIM_ATTFOLDER_ERROR_ABSOLUTE';
+        }
+
+        $existing = $target;
+        while (!is_dir($existing) && \dirname($existing) !== $existing) {
+            $existing = \dirname($existing);
+        }
+        $resolved = $real($existing) . substr(str_replace('\\', '/', $target), \strlen(str_replace('\\', '/', $existing)));
+
+        if ($resolved === $root || str_starts_with($resolved . '/', $root . '/')) {
+            return 'COM_UDDEIM_ATTFOLDER_ERROR_INSIDE';
+        }
+
+        if ($resolved === $real(self::folder())) {
+            return 'COM_UDDEIM_ATTFOLDER_ERROR_SAME';
+        }
+
+        if (is_dir($target)) {
+            foreach (new \FilesystemIterator($target, \FilesystemIterator::SKIP_DOTS) as $entry) {
+                if (!\in_array($entry->getFilename(), ['index.html', '.htaccess'], true)) {
+                    return 'COM_UDDEIM_ATTFOLDER_ERROR_NOTEMPTY';
+                }
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Moves all files from the current folder to $target and stores $target as
+     * the new folder ('' = back to the standard folder). The files are copied
+     * first; only when every copy is complete is the setting changed and are
+     * the old files removed. On a failure the copies are removed again and
+     * nothing changes.
+     *
+     * @return int  Number of files moved
+     *
+     * @throws \RuntimeException  With a language key as message
+     */
+    public static function move(string $target, bool $protect): int
+    {
+        $target = rtrim(trim($target), '/\\');
+        $reason = self::checkTarget($target);
+
+        if ($reason !== '') {
+            throw new \RuntimeException($reason);
+        }
+
+        $from = self::folder();
+        $to = $target === '' ? JPATH_SITE . self::FOLDER : $target;
+
+        if (!self::ensureFolder($protect || $target !== '', $to)) {
+            throw new \RuntimeException('COM_UDDEIM_ATTFOLDER_ERROR_CREATE');
+        }
+
+        $names = [];
+
+        if (is_dir($from)) {
+            foreach (new \FilesystemIterator($from, \FilesystemIterator::SKIP_DOTS) as $entry) {
+                if ($entry->isFile() && !\in_array($entry->getFilename(), ['index.html', '.htaccess'], true)) {
+                    $names[] = $entry->getFilename();
+                }
+            }
+        }
+
+        $copied = [];
+
+        foreach ($names as $name) {
+            if (!@copy($from . '/' . $name, $to . '/' . $name) || filesize($from . '/' . $name) !== filesize($to . '/' . $name)) {
+                foreach ($copied as $done) {
+                    @unlink($to . '/' . $done);
+                }
+                @unlink($to . '/' . $name);
+
+                throw new \RuntimeException('COM_UDDEIM_ATTFOLDER_ERROR_COPY');
+            }
+            $copied[] = $name;
+        }
+
+        try {
+            self::storeFolder($target);
+        } catch (\RuntimeException $e) {
+            foreach ($copied as $done) {
+                @unlink($to . '/' . $done);
+            }
+
+            throw $e;
+        }
+
+        foreach ($names as $name) {
+            @unlink($from . '/' . $name);
+        }
+
+        return \count($names);
+    }
+
+    /** Stores the setting "attachmentfolder" in the configuration. */
+    private static function storeFolder(string $folder): void
+    {
+        $db = self::db();
+        $db->transactionStart();
+
+        try {
+            $query = $db->getQuery(true)
+                ->select($db->quoteName('payload'))
+                ->from($db->quoteName('#__uddeim_config'))
+                ->where($db->quoteName('id') . ' = 1');
+            $payload = json_decode((string) $db->setQuery($query . ' FOR UPDATE')->loadResult(), true, 512, JSON_THROW_ON_ERROR);
+            $payload['attachmentfolder'] = $folder;
+            $json = json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+            $update = $db->getQuery(true)
+                ->update($db->quoteName('#__uddeim_config'))
+                ->set($db->quoteName('payload') . ' = :payload')
+                ->where($db->quoteName('id') . ' = 1')
+                ->bind(':payload', $json);
+            $db->setQuery($update)->execute();
+            $db->transactionCommit();
+        } catch (\Throwable $e) {
+            $db->transactionRollback();
+
+            throw new \RuntimeException('COM_UDDEIM_ATTFOLDER_ERROR_SAVE', 0, $e);
+        }
+
+        self::$configured = $folder;
     }
 
     /** Absolute path of a stored file; only its name is used. */

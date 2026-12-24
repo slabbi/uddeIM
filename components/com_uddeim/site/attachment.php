@@ -81,12 +81,7 @@ function uddeIMisExtensionBlocked($ext, $config) {
 
 // Creates the folder for the attachments with the same protection as the installer.
 function uddeIMcreateAttachmentFolder($folder, $config) {
-	if (!uddeIMmkdir($folder))
-		return false;
-	uddeIMwriteFile($folder."/index.html", "<!DOCTYPE html>\n<html><head><title></title></head><body></body></html>\n");
-	if (!$config->unprotectdownloads)
-		uddeIMwriteFile($folder."/.htaccess", "deny from all\n");
-	return true;
+	return Attachments::ensureFolder(!$config->unprotectdownloads || !Attachments::isStandardFolder(), $folder);
 }
 
 function uddeIMhandleAttachments(&$uploadfile_temppathname, &$uploadfile_original, &$uploadfile_id, &$uploadfile_size, &$uploadfile_error, $config) {
@@ -148,12 +143,11 @@ function uddeIMhandleAttachments(&$uploadfile_temppathname, &$uploadfile_origina
 				$ext = preg_replace('/[^a-z0-9]+/i', '', $ext);
 				$suffix = $ext !== '' ? '.'.$ext : '';
 
-				$uddeimfiles = Attachments::FOLDER;
-				if (!uddeIMfolderExists($uddeimfiles)) {
-					if (!uddeIMcreateAttachmentFolder($uddeimfiles, $config))
-						echo "<b><span style='color: red;'>"._UDDEADM_FOLDERCREATE_ERROR.$uddeimfiles."</span></b>";
-				}
 				$uploaddir  = Attachments::folder();
+				if (!is_dir($uploaddir) || !is_file($uploaddir.'/index.html')) {
+					if (!uddeIMcreateAttachmentFolder($uploaddir, $config))
+						echo "<b><span style='color: red;'>"._UDDEADM_FOLDERCREATE_ERROR.(Attachments::isStandardFolder() ? Attachments::FOLDER : '')."</span></b>";
+				}
 				$id = bin2hex(random_bytes(16));
 				if (!$config->unprotectdownloads) {
 					$uploadfile_temppathname[$key] = $uploaddir.'/file_'.date("Ymd").'_'.$id.$suffix;
@@ -230,7 +224,8 @@ function uddeIMshowAttachments($box, $item_id, $messageid, $config) {
 		$exists = Attachments::exists($row->tempname);
 		$link = '';
 		if ($exists) {
-			if (!$config->unprotectdownloads)
+			// direct links only work for the standard folder inside the website
+			if (!$config->unprotectdownloads || !Attachments::isStandardFolder())
 				$link = uddeIMsefRelToAbs("index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id."&messageid=".$row->mid."&fileid=".$row->id."&no_html=1");
 			else
 				$link = $pathtosite.Attachments::FOLDER."/".rawurlencode($row->tempname);
