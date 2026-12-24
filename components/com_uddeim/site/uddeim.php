@@ -23,7 +23,6 @@ use Joomla\CMS\Input\Input;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\HTML\HTMLHelper;
 
-$uddeim_isadmin = 0;
 require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 
 $pathtoadmin = uddeIMgetPath('admin');

@@ -21,13 +21,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
 
-$uddeim_isadmin = 0;
-if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-	require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
-} else {
-	global $mainframe;
-	require_once($mainframe->getCfg('absolute_path').'/components/com_uddeim/uddeimlib50.php');
-}
+require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 
 $udd_pathtoadmin = uddeIMgetPath('admin');
 $udd_pathtouser  = uddeIMgetPath('user');
@@ -82,21 +76,13 @@ $udd_mygroupid = uddeIMgetGroupID();
 $udd_moduleSubPath = $udd_pathtosite."/modules/mod_uddeim/mod_uddeim";
 //joomla and mambo switch deleted
 
-	if ( defined( 'JPATH_ADMINISTRATOR' ) ) {	// this works in Joomla 1.5+
-		if (file_exists($udd_pathtouser.'/templates/'.$udd_config->templatedir.'/css/uddemodule.css')) {
-			$css = $udd_pathtosite."/components/com_uddeim/templates/".$udd_config->templatedir."/css/uddemodule.css"; 
-			uddeIMaddCSS($css);
-		} elseif(file_exists($udd_pathtouser.'/templates/default/css/uddemodule.css')) {
-			$css = $udd_pathtosite."/components/com_uddeim/templates/default/css/uddemodule.css"; 
-			uddeIMaddCSS($css);
-		}
-	} else {
-		if (file_exists($udd_pathtouser.'/templates/'.$udd_config->templatedir.'/css/uddemodule.css')) {
-			echo '<link rel="stylesheet" href="'.$udd_pathtosite.'/components/com_uddeim/templates/'.$udd_config->templatedir.'/css/uddemodule.css" type="text/css" />';
-		} elseif(file_exists($udd_pathtouser.'/templates/default/css/uddemodule.css')) {
-			echo '<link rel="stylesheet" href="'.$udd_pathtosite.'/components/com_uddeim/templates/default/css/uddemodule.css" type="text/css" />';
-		}
-	}
+if (file_exists($udd_pathtouser.'/templates/'.$udd_config->templatedir.'/css/uddemodule.css')) {
+	$css = $udd_pathtosite."/components/com_uddeim/templates/".$udd_config->templatedir."/css/uddemodule.css"; 
+	uddeIMaddCSS($css);
+} elseif(file_exists($udd_pathtouser.'/templates/default/css/uddemodule.css')) {
+	$css = $udd_pathtosite."/components/com_uddeim/templates/default/css/uddemodule.css"; 
+	uddeIMaddCSS($css);
+}
 
 if (!$udd_userid) {
 	if (!$udd_par_hidenotifier) {
@@ -430,21 +416,14 @@ function uddepmscalldhtml($udd_DoAlert, $udd_message, $udd_pms_link, $udd_module
         $udd_title = _UDDEMODULE_EXPRESSMESSAGE;
         //$udd_title = "<img src=\"$udd_mosConfig_live_site/modules/mod_uddeim/close.gif\" style=\"vertical-align: bottom;\" width=\"16\" height=\"14\" />".$udd_title;
 
-	if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-		$css = $udd_moduleSubPath."/popup.css";
-		uddeIMaddCSS($css);
-		$temp = $udd_moduleSubPath."/domLib.js";
-		uddeIMaddScript($temp);
-		$temp = $udd_moduleSubPath."/domTT.js";
-		uddeIMaddScript($temp);
-		$temp = $udd_moduleSubPath."/domTT_drag.js";
-		uddeIMaddScript($temp);
-	} else {
-		echo "<link href=\"".$udd_moduleSubPath."/popup.css\" rel=\"stylesheet\" type=\"text/css\" />\n";
-		echo "<script language=\"Javascript\" src=\"".$udd_moduleSubPath."/domLib.js\"></script>\n"
-			. "<script language=\"Javascript\" src=\"".$udd_moduleSubPath."/domTT.js\"></script>\n"
-			. "<script language=\"Javascript\" src=\"".$udd_moduleSubPath."/domTT_drag.js\"></script>\n";
-	}
+	$css = $udd_moduleSubPath."/popup.css";
+	uddeIMaddCSS($css);
+	$temp = $udd_moduleSubPath."/domLib.js";
+	uddeIMaddScript($temp);
+	$temp = $udd_moduleSubPath."/domTT.js";
+	uddeIMaddScript($temp);
+	$temp = $udd_moduleSubPath."/domTT_drag.js";
+	uddeIMaddScript($temp);
 	$udd_ret = 
 		  " var domTT_styleClass = 'domTTWin';\n"
 		. "	var domTT_draggable = true;\n"
@@ -466,12 +445,8 @@ function uddepmscalldhtml($udd_DoAlert, $udd_message, $udd_pms_link, $udd_module
 
 function uddepmscalldhtmlfloater($udd_DoAlert, $udd_timeout, $udd_rightpos, $udd_rightspeed, $udd_leftspeed, $udd_uddeicons_modulenewmess, $udd_message, $udd_pms_link, $udd_moduleSubPath, $udd_sound){
 	$udd_link = "<a href='".$udd_pms_link."'>".$udd_message."</a>";
-	if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-		$css = $udd_moduleSubPath."/popupex.css";
-		uddeIMaddCSS($css);
-	} else {
-		echo "<link href='".$udd_moduleSubPath."/popupex.css' rel='stylesheet' type='text/css' />\n";
-	}
+	$css = $udd_moduleSubPath."/popupex.css";
+	uddeIMaddCSS($css);
 
 	echo "<div style='left: -450px;visibility:hidden;' id='floaterDiv' class='floaterTranslucent'>";
 	echo " <div class='floaterTitle'>"._UDDEMODULE_EXPRESSMESSAGE;

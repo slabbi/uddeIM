@@ -33,17 +33,9 @@ class getUddeIMblockingTab extends cbTabHandler {
 
 	function __construct() {
 		$this->cbTabHandler();
-		$uddeim_isadmin = 0;
-		if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-			if (!file_exists(JPATH_SITE.'/components/com_uddeim/uddeim.php'))
-				die( 'blocking.uddeim: UddeIM main component not installed.' );
-			require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
-		} else {
-			global $mainframe;
-			if (!file_exists($mainframe->getCfg('absolute_path').'/components/com_uddeim/uddeim.php'))
-				die( 'blocking.uddeim: UddeIM main component not installed.' );
-			require_once($mainframe->getCfg('absolute_path').'/components/com_uddeim/uddeimlib50.php');
-		}
+		if (!file_exists(JPATH_SITE.'/components/com_uddeim/uddeim.php'))
+			die( 'blocking.uddeim: UddeIM main component not installed.' );
+		require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 
 		$this->absolute_path = uddeIMgetPath('absolute_path');
 		$this->pathtoadmin   = uddeIMgetPath('absolute_path')."/administrator/components/com_uddeim";

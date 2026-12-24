@@ -18,13 +18,7 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
-$uddeim_isadmin = 0;
-if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-	require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
-} else {
-	global $mainframe;
-	require_once($mainframe->getCfg('absolute_path').'/components/com_uddeim/uddeimlib50.php');
-}
+require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 
 $uddpathtoadmin = uddeIMgetPath('admin');
 $uddpathtouser  = uddeIMgetPath('user');
@@ -56,20 +50,12 @@ $uddshowicons	= $params->get( 'uddshowicons', 0 );
 
 $usepostbox = ($uddshowinbox == 2 && $plugin=uddeIMcheckPlugin('postbox') && $uddconfig->enablepostbox) ? 1 : 0;
 
-if ( defined( 'JPATH_ADMINISTRATOR' ) ) {	// this works in Joomla 1.5+
-	if (file_exists($uddpathtouser.'/templates/'.$uddconfig->templatedir.'/css/uddemodule.css')) {
-		$css = $uddpathtosite."/components/com_uddeim/templates/".$uddconfig->templatedir."/css/uddemodule.css";
-		uddeIMaddCSS($css);
-	} elseif(file_exists($uddpathtouser.'/templates/default/css/uddemodule.css')) {
-		$css = $uddpathtosite."/components/com_uddeim/templates/default/css/uddemodule.css";
-		uddeIMaddCSS($css);
-	}
-} else {
-	if (file_exists($uddpathtouser.'/templates/'.$uddconfig->templatedir.'/css/uddemodule.css')) {
-		echo '<link rel="stylesheet" href="'.$uddpathtosite.'/components/com_uddeim/templates/'.$uddconfig->templatedir.'/css/uddemodule.css" type="text/css" />';
-	} elseif(file_exists($uddpathtouser.'/templates/default/css/uddemodule.css')) {
-		echo '<link rel="stylesheet" href="'.$uddpathtosite.'/components/com_uddeim/templates/default/css/uddemodule.css" type="text/css" />';
-	}
+if (file_exists($uddpathtouser.'/templates/'.$uddconfig->templatedir.'/css/uddemodule.css')) {
+	$css = $uddpathtosite."/components/com_uddeim/templates/".$uddconfig->templatedir."/css/uddemodule.css";
+	uddeIMaddCSS($css);
+} elseif(file_exists($uddpathtouser.'/templates/default/css/uddemodule.css')) {
+	$css = $uddpathtosite."/components/com_uddeim/templates/default/css/uddemodule.css";
+	uddeIMaddCSS($css);
 }
 
 $udduserid    = uddeIMgetUserID();

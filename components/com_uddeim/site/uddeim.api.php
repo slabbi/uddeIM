@@ -21,7 +21,6 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 // v6: 	function sendNewSysMessage($fromid, $recipients, $message, $systemmsg=0, $validfor=0, $sendnotification=0, $forceembedded=0, $onerecipient=0)
 //			new parameter "$onerecipient", used when $recipients=="one" 
 
-$uddeim_isadmin = 0;
 require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 require_once( uddeIMgetPath('admin')."/config.class.php" );
 require_once( uddeIMgetPath('admin')."/admin.shared.php" );
@@ -39,7 +38,6 @@ class uddeIMAPI {
 	var $pathtosite;
 
 	function __construct() {
-		global $udde_smon, $udde_lmon, $udde_sweekday, $udde_lweekday;
 		$this->config 		 = new uddeimconfigclass();
 		$this->absolute_path = uddeIMgetPath('absolute_path');
 		$this->pathtoadmin   = uddeIMgetPath('admin');

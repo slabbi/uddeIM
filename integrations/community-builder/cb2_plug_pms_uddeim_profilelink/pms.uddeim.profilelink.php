@@ -18,17 +18,9 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
-$uddeim_isadmin = 0;
-if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-	if (!file_exists(JPATH_SITE.'/components/com_uddeim/uddeim.php'))
-		die( 'pms.uddeim.profilelink: UddeIM main component not installed.' );
-	require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
-} else {
-	global $mainframe;
-	if (!file_exists($mainframe->getCfg('absolute_path').'/components/com_uddeim/uddeim.php'))
-		die( 'pms.uddeim.profilelink: UddeIM main component not installed.' );
-	require_once($mainframe->getCfg('absolute_path').'/components/com_uddeim/uddeimlib50.php');
-}
+if (!file_exists(JPATH_SITE.'/components/com_uddeim/uddeim.php'))
+	die( 'pms.uddeim.profilelink: UddeIM main component not installed.' );
+require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 
 require_once(uddeIMgetPath('admin')."/admin.shared.php");		// before includes.php is included!
 require_once(uddeIMgetPath('user').'/includes.php');

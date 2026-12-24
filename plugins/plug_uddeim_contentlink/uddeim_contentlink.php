@@ -19,22 +19,14 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\Version;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Uri\Uri;
 
-if ( defined( 'JPATH_ADMINISTRATOR' ) ) {
-	//$ver = new Version();
-      
-		class plgContentUddeim_contentlink extends CMSPlugin {
-			public function onContentPrepare( $context, &$article, &$params, $limitstart=0) {
-				global $mainframe;
-				uddeIMpmsLink( true, $article, $params, $limitstart );
-			}
-		}
+class plgContentUddeim_contentlink extends CMSPlugin {
+	public function onContentPrepare( $context, &$article, &$params, $limitstart=0) {
+		uddeIMpmsLink( true, $article, $params, $limitstart );
+	}
 }
-else
-return;
 
 
 function uddeIMpmsLink( $published, &$row, &$params, $page=0 ) {
