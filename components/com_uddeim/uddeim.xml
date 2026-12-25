@@ -12,6 +12,7 @@
 	<namespace path="src">Uddeim\Component\Uddeim</namespace>
 	<files folder="site">
 		<folder>src</folder>
+		<folder>tmpl</folder>
 		<folder>views</folder>
 		<folder>layouts</folder>
 		<folder>language</folder>
