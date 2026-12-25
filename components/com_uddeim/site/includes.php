@@ -971,7 +971,9 @@ function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_t
 		$var_body = str_replace("%site%", $mosConfig_sitename, $var_body);
 		$var_body = str_replace("%msglink%", $msglink, $var_body);
 	} else {
-		if($config->emailwithmessage==1 || $emn_option==2) {
+		// The text of a message with a password is only shown after entering the password, so never in an e-mail.
+		$haspassword = $cryptmode==2 || $cryptmode==4;
+		if (!$haspassword && ($config->emailwithmessage==1 || $emn_option==2)) {
 			// the e-mail is plain text
 			require_once(uddeIMgetPath('user').'/bbparser.php');
 			$var_message = preg_replace('/\[(top|)url=([^\]]*)\](.*?)\[\/\1url\]/si', '$3 ($2)', $var_message);

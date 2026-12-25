@@ -33,7 +33,9 @@ New and improved:
  9.) Backend converted to Joomla's MVC structure, with a dashboard, a
      Joomla settings form, and Joomla lists for user settings, reported
      messages and moderated messages. The pages can be read in dark mode.
-10.) Most frontend pages and actions converted to Joomla's MVC structure.
+10.) All frontend pages and actions converted to Joomla's MVC structure.
+     A Joomla template can change every page, the menu, the colours and
+     the icons with normal template overrides, see FAQ.md.
 11.) Emoji can be stored in messages. Existing installations can update
      the database in Maintenance. Optional emoji picker, off by default.
      Before this update, messages with emoji can be sent too; emoji in
@@ -254,6 +256,12 @@ Fixed - messages and lists:
      original message.
 88.) The RSS address on the settings page also works for usernames with
      "+" or "#". The feed follows the same access rules as the mailbox.
+89.) The text of a message with a password is no longer sent along in the
+     e-mail notification. The badwords filter also applies to messages of
+     guests.
+90.) Long words and addresses in a message stay inside the page on a
+     phone. A user who writes for a long time stays logged in. Missing
+     icons in the templates newdark and default_ex_pink.
 
 
 Changes in 5.6.3:

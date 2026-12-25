@@ -6,6 +6,7 @@ namespace Uddeim\Component\Uddeim\Site\Service;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Layout\LayoutHelper;
 
 /**
@@ -17,7 +18,7 @@ class MessageForm
 {
     protected const EMPTY_TEXT = 4;
     protected const WRONG_CAPTCHA = 7;
-    private const BAD_WORD = 21;
+    protected const BAD_WORD = 21;
 
     /** Errors in the name of the recipient or in the attachments, these mark the field of the recipient. */
     protected const RECIPIENT_ERRORS = [2, 3, 5, 6, 9, 10, 11, 17, 18, 19, 20, 22];
@@ -59,6 +60,8 @@ class MessageForm
 
     public function render(): string
     {
+        $this->keepSession();
+
         // no base path: that would come before the template override
         return LayoutHelper::render('compose.form', $this->prepare(), null, ['component' => 'com_uddeim', 'client' => 0]);
     }
@@ -191,6 +194,12 @@ class MessageForm
             22 => _UDDEIM_AMBIGUOUSNAME,
             default => '',
         };
+    }
+
+    /** A session that ends while the user is writing would lose the text. */
+    protected function keepSession(): void
+    {
+        HTMLHelper::_('behavior.keepalive');
     }
 
     /** Buttons for BB code, smileys and emoji. */

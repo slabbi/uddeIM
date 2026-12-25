@@ -72,7 +72,7 @@ Check these points in this order:
 
 ### Can the e-mail contain the message itself?
 
-Yes, with **E-mail > E-mail contains message**. The message then leaves your site in a normal e-mail. The default is off.
+Yes, with **E-mail > E-mail contains message**. The message then leaves your site in a normal e-mail. The default is off. The text of a message with a password is never in the e-mail.
 
 ### Someone got an e-mail, but there is no new message. Why?
 
@@ -122,7 +122,7 @@ Many browsers block sound until the visitor has clicked somewhere on the page. T
 
 ### Can I publish a module twice?
 
-Publish `mod_uddeim` and `mod_uddeim_statistics` only once per page. Two copies on one page cause an error.
+Yes, also on the same page. With two copies of `mod_uddeim` on one page, only the first one shows the pop-up.
 
 ### Which numbers does the statistics module show?
 
@@ -238,7 +238,9 @@ Turn on **System > Enable file attachments** and select at least one group in **
 
 ### Where are the files, and are they protected?
 
-In `/images/uddeimfiles`. On Apache the file `.htaccess` in that folder blocks direct access; uddeIM checks who may download a file. Other web servers, such as nginx, ignore `.htaccess`. Block the folder in the configuration of the server, for example on nginx:
+In `/images/uddeimfiles`, unless you move them. The safest place is a folder outside the website: choose it in Components > uddeIM > Maintenance, and uddeIM moves the existing files along.
+
+For the standard folder: on Apache the file `.htaccess` in that folder blocks direct access; uddeIM checks who may download a file. Other web servers, such as nginx, ignore `.htaccess`. Block the folder in the configuration of the server, for example on nginx:
 
 ```nginx
 location ^~ /images/uddeimfiles/ { deny all; }
@@ -287,13 +289,15 @@ With the link "Report message" (**Messages > Report message link**). You find th
 - a waiting period for new accounts: **System > Days to wait**
 - a maximum number of recipients: **Messages > Max. recipients**
 
-The captcha also applies to the Quick Message form of the Community Builder plugin.
+- a list of words that are not allowed: **Messages > Badwords filter**
+
+The captcha also applies to the Quick Message form of the Community Builder plugin. For visitors, the captcha and the badwords filter apply, but not the pause between two messages.
 
 ## Deleting messages and maintenance
 
 ### When does uddeIM delete messages?
 
-The periods are on the tab Deletion. Messages in the archive are not deleted automatically. After the period, messages disappear from the trash; the clean-up then removes them from the database. **System > Deletions invoked** decides when it runs: when an administrator opens the inbox, when any user opens the inbox, or only by hand in Components > uddeIM > Maintenance.
+The periods are on the tab Deletion. Messages in the archive are not deleted automatically. After the period, messages disappear from the trash; the clean-up then removes them from the database. **System > Deletions invoked** decides when it runs: when an administrator opens the inbox, when any user opens the inbox, by a Joomla scheduled task, or only by hand in Components > uddeIM > Maintenance. The scheduled task needs the plugin `plug_uddeim_task`.
 
 ### A user deleted messages by mistake. Can I restore them?
 
@@ -367,6 +371,8 @@ Yes. Your changes are then part of your Joomla template, and an update of uddeIM
 ```
 
 **Icons.** Put your icon in `/media/templates/site/<your template>/images/com_uddeim`, with the same file name as in `/components/com_uddeim/templates/<template>/images`, for example `menu_inbox.gif`. Always replace `staron.gif` and `staroff.gif` together, and also `new_im.gif` and `nonew_im.gif`. uddeIM does not use only one of the two.
+
+**Other folder for some templates.** Templates that do not support child templates, such as Helix Ultimate, do not use `/media/templates/site`. Put the style in `/templates/<your template>/css/com_uddeim/uddeim.css` and the icons in `/templates/<your template>/images/com_uddeim`. The first line of the style is then `@import url("../../../../components/com_uddeim/templates/default/css/uddeim.css");`.
 
 Remove your copy to go back to the standard version. After an update, compare your copies with the new files: Joomla shows changed files on the tab **Updated Files** of the template. Overrides do not change the modules and the pages in the administrator.
 
