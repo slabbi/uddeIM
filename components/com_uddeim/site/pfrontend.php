@@ -30,11 +30,10 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 // The site controller (DisplayController) reads and checks the request, and calls these functions.
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Mail\MailHelper;
-use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Router\Route;
 use Joomla\Utilities\IpHelper;
+use Uddeim\Component\Uddeim\Site\Service\GuestForm;
 
 function uddeIMcheckPluginPF() {
 	return 7;
@@ -61,174 +60,116 @@ function uddeIMstartPublicOutput($config, $versionstring) {
 	echo "<div id='uddeim'><div id='uddeim-topborder'></div>\n";
 }
 
-function uddeIMpublicSentPage($item_id, $config) {
-	uddeIMprintPublicMenu($item_id, $config);
-	echo "<div id='uddeim-m'>\n<div id='uddeim-bottomlines'>\n";
-	echo "<p><b>"._UDDEIM_PUBLICSENT."</b></p>";
-	echo "</div>\n</div>\n<div id='uddeim-bottomborder'></div>\n";
-}
-
 // *****************************************************************************************
 
-function uddeIMpublicSaveMessage($fromname, $fromemail, $to_name, $to_id, $pmessage, $item_id, $sendeform_showallusers, $backto, $config) {
-	$mosConfig_sitename = uddeIMgetSitename();
-	$pathtosite  = uddeIMgetPath('live_site');
-	$database = uddeIMgetDatabase();
+/**
+ * Check the message of a guest. A fault is stored in the form, with the name of the recipient to show again.
+ *
+ * @return int id of the recipient, 0 after a fault
+ */
+function uddeIMcheckPublicMessage(GuestForm $form, $to_id, $showallusers, $config): int {
+	$typed_name = $form->recipient;
 
-	$to_name = stripslashes($to_name);
-
-	$to_name_bak = $to_name;		// save all already typed in names
-
-	if(!$to_id && !$to_name && $sendeform_showallusers!=2) {
-		// write the uddeim menu
-		uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 5, $config);
-		return;
+	if (!$to_id && !$typed_name && $showallusers!=2) {
+		$form->error = 5;
+		return 0;
 	}
-
-	if($sendeform_showallusers) {	// =2, click on button / =1, keep on showing
-		// write the uddeim menu
-		uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 1, $config);
-		return;
+	if ($showallusers) {	// =2, click on button / =1, keep on showing
+		$form->error = 1;
+		return 0;
 	}
 
 	// do not allow multiple recipients from public frontend
-	$to_name = trim($to_name);
-	$fromname = trim($fromname);
-	$fromemail = trim($fromemail);
+	$to_name = trim($typed_name);
+	$form->recipient = $to_name;
+	$form->senderName = trim($form->senderName);
+	$form->senderEmail = trim($form->senderEmail);
+	$email = $form->senderEmail;
 
-	if(!$fromname) {
-		// write the uddeim menu
-		uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 12, $config);
-		return;
+	if (!$form->senderName) {
+		$form->error = 12;
+		return 0;
 	}
 
-	// When there is an email address this must be valid
-	if ($fromemail && (!MailHelper::isEmailAddress($fromemail) || !str_contains((string) strrchr($fromemail, '@'), '.'))) {
-		// write the uddeim menu
-		uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 13, $config);
-		return;
+	// The email address can be required. When there is one, it must be valid.
+	if ($email ? (!MailHelper::isEmailAddress($email) || !str_contains((string) strrchr($email, '@'), '.')) : $config->pubemail) {
+		$form->error = 13;
+		return 0;
 	}
 
-	// Check if an email address is required
-	if (!$fromemail && $config->pubemail) {
-		// write the uddeim menu
-		uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 13, $config);
-		return;
-	}
-
-	$to_id = uddeIMgetIDfromNamePublic($to_name, $config, true, $ambiguous);	// add "AND block=0"
+	$to_id = (int) uddeIMgetIDfromNamePublic($to_name, $config, true, $ambiguous);	// add "AND block=0"
 	if ($ambiguous) { // several users match, never guess the recipient
-		uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 22, $config);
-		return;
+		$form->error = 22;
+		return 0;
 	}
 
-	if(!$to_id) { // no user with this username found
-		// display to form again so that the user can correct his/her fault
+	if (!$to_id) {
+		$form->error = 3;		// no user with this username found
+	} elseif (uddeIMisBanned($to_id, $config)) {
+		$form->error = 17;
+	} elseif (uddeIMisRecipientBlockedPublic($to_id, $config)) {
+		$form->error = 10;
+	}
+	if ($form->error) {
 		// the wrong name is displayed in brackets (add brackets only once)
-		if (substr($to_name,0,1)!="(") {
-			$to_name = str_replace($to_name, "(".$to_name.")", $to_name_bak);
+		if ($to_name !== '' && $to_name[0] !== '(') {
+			$form->recipient = '('.$to_name.')';
 		}
-		// write the uddeim menu
-		uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 3, $config);
-		return;
+		return 0;
 	}
 
-	// now check banning
-	$is_banned = uddeIMisBanned($to_id, $config);
-	if ($is_banned) {
-		if (substr($to_name,0,1)!="(") {
-			$to_name = str_replace($to_name, "(".$to_name.")", $to_name_bak);
+	if (!$form->text) {
+		$form->error = 4;
+	} elseif (!uddeIMgetEMNpublic($to_id)) {
+		// this check must be done after group blocking, because the admin can block a certain group
+		// and the user cannot longer decide if he allows the public frontend or not
+		$form->error = 8;
+	} elseif ($config->usecaptcha>=1 && !uddeIMisPublicCaptchaCorrect($config)) {
+		// first check for all other errors and then the CAPTCHA
+		$form->error = 7;
+	}
+
+	return $form->error ? 0 : $to_id;
+}
+
+function uddeIMisPublicCaptchaCorrect($config): bool {
+	$input = Factory::getApplication()->getInput();
+
+	if ($config->captchatype==0) {
+		$session = Factory::getApplication()->getSession();
+		$securityCode = (string) $session->get('security_code', '');
+
+		if ($securityCode === '' || $securityCode !== strtolower($input->post->getString('security_code', ''))) {
+			return false;
 		}
-		// write the uddeim menu
-		uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 17, $config);
-		return;
-	}
-
-	// now check group blocking
-	$is_group_blocked = uddeIMisRecipientBlockedPublic($to_id, $config);
-	if ($is_group_blocked) {
-		if (substr($to_name,0,1)!="(") {
-			$to_name = str_replace($to_name, "(".$to_name.")", $to_name_bak);
+		// a code can be used once
+		$session->set('security_code', null);
+	} elseif ($config->captchatype==1) {
+		return (bool) CheckCaptcha($input->get('eccl', '', 'RAW'), $config->timedelay);
+	} elseif ($config->captchatype==2) {
+		$response = $input->post->getString('g-recaptcha-response', '');
+		if ($response === '') {		// no answer counts as a wrong answer
+			return false;
 		}
-		uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 10, $config);
+		require_once(uddeIMgetPath('user')."/autoload.php");
+		$recaptcha = new \ReCaptcha\ReCaptcha($config->recaptchaprv);
+		return $recaptcha->verify($response, IpHelper::getIp())->isSuccess();
+	}
+
+	return true;
+}
+
+/** Send the message of a guest and go to the next page. Returns only after a fault, the form then contains it. */
+function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_id, $config): void {
+	$database = uddeIMgetDatabase();
+	$to_id = uddeIMcheckPublicMessage($form, $to_id, $showallusers, $config);
+	if (!$to_id) {
 		return;
 	}
 
-	if(!$pmessage) {
-		// write the uddeim menu
-		$to_name = $to_name_bak;
-		uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 4, $config);
-		return;
-	}
-
-	// check if user allows public access (this check must be done after group blocking, because the admin can block a certain group and the user cannot longer decide if he allows the public frontend or not)
-	$ispublic = uddeIMgetEMNpublic($to_id);
-	if (!$ispublic) {		// user does not allow public messages
-		uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 8, $config);
-		return;
-	}
-			
-	// CAPTCHA (first check for all other errors and then the CAPTCHA)
-	if ($config->usecaptcha>=1) {		// CAPTCHA is enabled for public frontend
-		if ($config->captchatype==0) {
-				// CAPTCHA
-				$session = Factory::getApplication()->getSession();
-				$securityCode = (string) $session->get('security_code', '');
-				$submittedCode = strtolower(Factory::getApplication()->getInput()->post->getString('security_code', ''));
-
-			if ($securityCode !== '' && $securityCode === $submittedCode) {
-				// CAPTCHA is correct, so unset security code
-				$session->set('security_code', null);
-
-			} else {
-				// wrong captcha, so write the uddeim menu
-				$to_name = $to_name_bak;
-				uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 7, $config);
-				return;
-			}
-		} 
-		elseif ($config->captchatype==1) {
-			//$pathtouser  = uddeIMgetPath('user');
-			//require_once($pathtouser."/recaptchalib.php");
-		    	//$resp = recaptcha_check_answer ($config->recaptchaprv,
-		                  //$_SERVER["REMOTE_ADDR"],
-		                  //$_POST["recaptcha_challenge_field"],
-		                  //$_POST["recaptcha_response_field"]);
-		    	//if (!$resp->is_valid)
-			// die ("The reCAPTCHA wasn't entered correctly. Go back and try it again. (reCAPTCHA said: " . $resp->error . ")");
-			
-			$capinput = Factory::getApplication()->getInput()->get('eccl', '', 'RAW');
-            		if (!CheckCaptcha($capinput,$config->timedelay)) {
-				$to_name = $to_name_bak;
-				uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 7, $config);
-				return;				
-		    }
-		} 
-		elseif ($config->captchatype==2) {
-			$response = Factory::getApplication()->getInput()->post->getString('g-recaptcha-response', '');
-			if ($response !== '') {
-				$pathtouser  = uddeIMgetPath('user');
-				require_once($pathtouser."/autoload.php");
-				$recaptcha = new \ReCaptcha\ReCaptcha($config->recaptchaprv);
-				// If file_get_contents() is locked down on your PHP installation to disallow
-				// its use with URLs, then you can use the alternative request method instead.
-				// This makes use of fsockopen() instead.
-				//  $recaptcha = new \ReCaptcha\ReCaptcha($secret, new \ReCaptcha\RequestMethod\SocketPost());
-				// Make the call to verify the response and also pass the user's IP address
-				$resp = $recaptcha->verify($response, IpHelper::getIp());
-				if (!$resp->isSuccess()) {
-					$to_name = $to_name_bak;
-					uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 7, $config);
-					return;
-				}
-			} else {
-				// no answer counts as a wrong answer
-				$to_name = $to_name_bak;
-				uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, 7, $config);
-				return;
-			}
-		}
-	}
+	$fromname = $form->senderName;
+	$fromemail = $form->senderEmail;
+	$pmessage = $form->text;
 
 	$savedatum  = uddetime($config->timezone);
 	$savetoid   = $to_id;
@@ -451,27 +392,8 @@ function uddeIMpublicDispatchEMN($var_msgid, $item_id, $var_fromname, $var_toid,
 
 // *****************************************************************************************
 
-function uddeIMpublicNewMessage($item_id, $to_id, $recip, $runame, $pmessage, $config) {
-
-	$recipname="";
-	if($recip) {
-		$recipname = uddeIMgetRecipientNameFromID($recip, $config, true);
-	} elseif ($runame) {
-		$recipname = uddeIMgetRecipientNameFromID(uddeIMgetIDfromUsername($runame), $config, true);
-	}
-
-	// write the uddeim menu
-	uddeIMprintPublicMenu($item_id, $config);
-	echo "<div id='uddeim-m'>\n";
-
-	// which page did refer to this page?
-	// because we want to send back the user where (s)he came from
-	$tbackto = uddeIMgetReturnUrl("com_pms");
-	uddeIMdrawPublicWriteform($item_id, $tbackto, "", "", $recipname, $pmessage, 0, $config); // isreply, errorcode, sysmsg
-	echo "</div>\n<div id='uddeim-bottomborder'></div>\n";
-}
-
-function uddeIMdoPublicShowAllUsers($config) {						
+/** Names for the list of all users: users who allow messages of guests. */
+function uddeIMgetPublicUserNames($config): array {
 	$database = uddeIMgetDatabase();
 
 	$hide = "";
@@ -497,28 +419,8 @@ function uddeIMdoPublicShowAllUsers($config) {
 	$sql="SELECT a.".($config->pubrealnames ? "name" : "username")." AS displayname FROM `#__users` AS a, `#__uddeim_emn` AS b WHERE a.id=b.userid AND b.public=1 AND a.block=0 ".$hide.$hide2."ORDER BY a.".($config->pubrealnames ? "name" : "username");
 
 	$database->setQuery($sql);
-	$rows=$database->loadObjectList();
-	if (count($rows)>0) {
-		$allnames="<select size=\"1\" class=\"inputbox\" name=\"userlist\" onchange=\"document.sendeform.to_name.value=document.sendeform.userlist.value; return false;\">";
-		$allnames.="<option value=\"\">&nbsp;</option>";
-		foreach ($rows as $row) {
-			$displayname = htmlspecialchars($row->displayname, ENT_QUOTES | ENT_SUBSTITUTE, $config->charset);
-			$allnames.="<option value=\"".$displayname."\">".$displayname."</option>";
-		}
-		$allnames.="</select>";
-		echo _UDDEIM_USERLIST."<br />";
-		echo $allnames;
-	}
-}
 
-function uddeIMpublicMenuWriteform($item_id, $fromname, $fromemail, $to_name, $pmessage, $error, $config) {
-	uddeIMprintPublicMenu($item_id, $config);
-	echo "<div id='uddeim-m'>\n";
-	$fromname=stripslashes($fromname);
-	$fromemail=stripslashes($fromemail);
-	$to_name=stripslashes($to_name);
-	uddeIMdrawPublicWriteform($item_id, "", $fromname, $fromemail, $to_name, $pmessage, $error, $config);
-	echo "</div>\n<div id='uddeim-bottomborder'></div>\n";
+	return $database->loadColumn() ?: [];
 }
 
 function uddeIMprintPublicMenu($item_id, $config) {
@@ -541,231 +443,4 @@ function uddeIMprintPublicMenu($item_id, $config) {
 //	echo _UDDEIM_COMPOSE;
 //	echo "</li>\n";
 	echo "</ul></div>\n";
-}
-
-function uddeIMdrawPublicWriteform($item_id, $backto, $fromname, $fromemail, $recipname, $pmessage, $dwf_errorcode, $config) {
-	$pathtouser  = uddeIMgetPath('user');
-	$pathtosite  = uddeIMgetPath('live_site');
-
-	// possible values for dwf_errorcode:
-	// 0 = no error
-	// 1 = no error, show complete userlist
-	// 2 = don't send to yourself
-	// 3 = username not found
-	// 4 = no message
-	// 5 = no username
-	// 6 = too many recipients
-	// 7 = wrong captcha code
-	// 8 = does not allow public messages
-	// 9 = one user has blocked you
-	// 10 = sending to this group not allowed
-	// 11 = contact list not found
-	// 12 = error in from name
-	// 13 = error in from email
-	// 14 = time delay for spam protection
-	// 16 = administrative blocking
-	// 17 = user has been banned
-	// 18 = file upload failed
-	// 19 = file size exceeded
-	// 20 = file type not allowed
-
-	// This functions expects values stripslashed
-
-	echo "<div id='uddeim-writeform'>\n";
-	echo "<form name='sendeform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=publicsave&Itemid=".$item_id)."'>\n";
-	echo HTMLHelper::_('form.token');
-	echo "<input type='hidden' name='sendeform_showallusers' value='' />\n";
-
-	if($dwf_errorcode==0 && $backto) {
-		echo "<input type='hidden' name='return' value='".base64_encode($backto)."' />\n";
-	}
-
-	echo "<table width='100%' cellspacing='0' cellpadding='0'>";
-
-// START SENDER LINE IN TABLE
-	echo "<tr><td colspan='2' valign='top'>"._UDDEIM_YOURNAME."<br />";
-	$errorstyle='';
-	if($dwf_errorcode==12)
-		$errorstyle='style="background-color: #ff0000;" ';
-
-	echo "<input type='text' ".$errorstyle."name='from_name' value='".htmlentities($fromname, ENT_QUOTES, $config->charset)."' /></td></tr>";
-
-// START SENDER EMAIL LINE IN TABLE
-	echo "<tr><td colspan='2' valign='top'>"._UDDEIM_YOUREMAIL."<br />";
-	$errorstyle='';
-	if($dwf_errorcode==13)
-		$errorstyle='style="background-color: #ff0000;" ';
-	echo "<input type='text' ".$errorstyle."name='from_email' value='".htmlentities($fromemail, ENT_QUOTES, $config->charset)."' /></td></tr>";
-
-// START FIRST LINE IN TABLE (contains two fields: TO USER and select from ALL USER list)
-	echo "<tr><td valign='top'>"._UDDEIM_TODP."<br />";
-
-	if($dwf_errorcode==2 || $dwf_errorcode==3 || $dwf_errorcode==5 || 
-	   $dwf_errorcode==6 || $dwf_errorcode==8 || $dwf_errorcode==9 || 
-	   $dwf_errorcode==10 || $dwf_errorcode==11 || $dwf_errorcode==16 ||
-	   $dwf_errorcode==17 || $dwf_errorcode==18 || $dwf_errorcode==19 ||
-	   $dwf_errorcode==20 || $dwf_errorcode==22) {
-		$errorstyle='style="background-color: #ff0000;" ';
-	} else {
-		$errorstyle='';
-	}
-
-	if (!($config->flags & 0x04)) {
-		echo "<input type='text' ".$errorstyle."name='to_name' id='input_to_name' value='".htmlentities($recipname, ENT_QUOTES, $config->charset)."' />&nbsp;";
-	} else {
-		echo "<span ".$errorstyle.">".htmlentities($recipname, ENT_QUOTES, $config->charset)."</span>";
-		echo "<input type='hidden' name='to_name' id='input_to_name' value='".htmlentities($recipname, ENT_QUOTES, $config->charset)."' />&nbsp;";
-	}
-
-	if ($config->pubuseautocomplete) {
-		uddeIMdoAutocomplete($config,0); //parameter 0 = userid(myself)
-	}
-
-// SECOND FIELD IN FIRST LINE IN TABLE
-	echo "</td><td valign='top' align='right'>\n";
-	if (!($config->flags & 0x01)) {
-		if ($config->pubmodeshowallusers==1 || $config->pubmodeshowallusers==2) {
-			if ($dwf_errorcode==0 && $config->pubmodeshowallusers==1) {
-				// link to drop down box with names of connected users, value is 2 since it is shown the first time (so selecting the link does not show an error message because of an empty recipient field)
-				echo "<br />";
-				echo "<a href=\"#\" onclick=\"document.sendeform.sendeform_showallusers.value='2'; document.sendeform.submit(); return false;\">"._UDDEIM_SHOWUSERS."</a>";
-			} else { // now show all users
-				uddeIMdoPublicShowAllUsers($config);
-			}
-		}
-	}
-	echo "</td></tr>";
-
-// START SECOND LINE IN TABLE (colspan=2)
-	if ($dwf_errorcode==3) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_NOSUCHUSER."</td></tr>";
-	} elseif ($dwf_errorcode==2) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_NOTTOYOURSELF."</td></tr>";
-	} elseif ($dwf_errorcode==5) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_ENTERNAME."</td></tr>";
-	} elseif ($dwf_errorcode==6) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_TOOMANYRECIPIENTS."</td></tr>";
-	} elseif ($dwf_errorcode==7) {
-		if ($config->captchatype==0) {
-			echo "<tr><td valign=left colspan=2><b>"._UDDEIM_WRONGCAPTCHA."</b></td></tr>";
-		} elseif ($config->captchatype==1) {
-			echo "<tr><td valign=left colspan=2><b><span style='background-color: #ff0000;'>"._UDDEIM_WRONGCAPTCHA."</b></span></td></tr>";
-		} elseif ($config->captchatype==2) {
-			echo "<tr><td valign=left colspan=2><b><span style='background-color: #ff0000;'>"._UDDEIM_WRONGCAPTCHA."</b></span></td></tr>";
-		}
-	} elseif ($dwf_errorcode==8) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_NOPUBLICMSG."</td></tr>";
-	} elseif ($dwf_errorcode==9) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_ONEUSERBLOCKS."</td></tr>";
-	} elseif ($dwf_errorcode==10) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_GROUPBLOCKED."</td></tr>";
-	} elseif ($dwf_errorcode==11) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_NOSUCHLIST."</td></tr>";
-	} elseif ($dwf_errorcode==12) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_ERRORINFROMNAME."</td></tr>";
-	} elseif ($dwf_errorcode==13) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_ERRORINEMAIL."</td></tr>";
-	} elseif ($dwf_errorcode==14) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_YOUHAVETOWAIT."</td></tr>";
-	} elseif ($dwf_errorcode==16) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_USERBLOCKED."</td></tr>";
-	} elseif ($dwf_errorcode==17) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_USERBANNED."</td></tr>";
-	} elseif ($dwf_errorcode==18) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_FILEUPLOAD_FAILED."</td></tr>";
-	} elseif ($dwf_errorcode==19) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_FILESIZE_EXCEEDED."</td></tr>";
-	} elseif ($dwf_errorcode==20) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_FILETYPE_NOTALLOWED."</td></tr>";
-	} elseif ($dwf_errorcode==22) {
-		echo "<tr><td valign=left colspan=2>"._UDDEIM_AMBIGUOUSNAME."</td></tr>";
-	}
-	echo "</table>";
-	echo "<br />";
-
-	if($config->showtextcounter && $config->maxlength) {
-		uddeIMaddScript($pathtosite."/components/com_uddeim/js/uddeimtools.js");
-	}
-
-	if($config->allowbb || $config->allowsmile) {
-		uddeIMaddScript($pathtosite."/components/com_uddeim/js/bbsmile.js");
-		$num = uddeIMdoSmileysEx($config);
-		uddeIMdoBB($config);
-		uddeIMdoSmileys($config, $num);
-	}
-	if ((int)($config->allowemoji ?? 0) === 1) {
-		require_once __DIR__ . "/emoji-picker.php";
-		UddeimEmojiPicker::render($config);
-	}
-
-	$errorstyle='';
-	echo "<span".$errorstyle.">"._UDDEIM_MESSAGE."</span>";
-	echo "<br />";
-
-	$thestyle = "";
-	if ($config->width)
-		$thestyle .= "width: ".(int)$config->width."px; ";
-	if ($dwf_errorcode==4)
-		$thestyle .= "background-color: #ff0000; ";
-
-	$errorstyle="";
-	if ($thestyle!="")
-		$errorstyle="style='".$thestyle."' ";
-
-	// ================================== TEXTBOX/TEXTCOUNTER ==============================
-
-	if($config->showtextcounter && $config->maxlength) {
-		$uc = ($config->showtextcounter) ? "textCount(document.sendeform.pmessage,document.sendeform.characterstyped,".$config->maxlength.");" : "";
-		echo "<textarea name='pmessage' ".$errorstyle."class='inputbox' rows='".(int)$config->rows."' cols='".(int)$config->cols."' oninput='if (!event.isComposing) { ".$uc." }' onkeyup='if (!event.isComposing) { ".$uc." }'>".$pmessage."</textarea>";
-		echo "<div class='uddeim-textcounter'>";
-		echo "<input style='background-color: lightgray;' readonly='readonly' type='text' name='characterstyped' size='4' maxlength='4' value='".$config->maxlength."' /> "._UDDEIM_CHARSLEFT;
-		echo "</div>";
-	} else {
-		echo "<textarea name='pmessage' ".$errorstyle."class='inputbox' rows='".(int)$config->rows."' cols='".(int)$config->cols."'>".$pmessage."</textarea>";
-	}
-
-	// ================================== CAPTCHA ==============================
-
-	if ($config->usecaptcha>=1) {
-		if ($config->captchatype==0) {
-		// CAPTCHA
-			$errorstyle= $dwf_errorcode==7 ? 'style="height:30px;border: 2px solid red;" ' : 'style="height:30px;"';  //background-color: #ff0000		
-			$captchaUrl = json_encode(Uri::root(true) . '/index.php?option=com_uddeim&task=captcha.image&format=raw', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-			echo "<div class='uddeim-captcha'>";
-			echo "<label for='security_code'>"._UDDEIM_SECURITYCODE." </label>&nbsp;<input id='security_code' name='security_code' type='text' ".$errorstyle." />&nbsp;";
-            	// CAPTCHA IMG
-			echo "<img id='capimg' style='vertical-align:bottom;' alt='' src='' /> <i class='fas fa-lg fa-rotate' style='color:#777;' onclick='newcapimg()'></i><br />";
-            	//load img
-			echo "<script type='text/javascript'>
-    window.onload = newcapimg();
-    function newcapimg() {
-        fetch(" . $captchaUrl . ").then(response => response.text()).then(text => {document.getElementById('capimg').src='data:image/jpg;base64,' + text;}).catch(error => console.error(error));
-    }
-</script>";
-			
-			echo "</div>";
-
-		} elseif ($config->captchatype==1) {
-			//$pathtouser  = uddeIMgetPath('user');
-			//require_once($pathtouser."/recaptchalib.php");
-			echo "<div class='uddeim-captcha alert alert-link alert-light' style='display:inline-block;'>"._UDDEIM_SECURITYCODE."*&nbsp;&nbsp;";
-		    	echo numericcaptcha($dwf_errorcode);
-			echo "</div>";
-		} elseif ($config->captchatype==2) {
-			echo "<div class='uddeim-captcha'>";
-            echo '<div class="g-recaptcha" data-sitekey="'. $config->recaptchapub .'"></div>';
-            echo '<script type="text/javascript"';
-            echo ' src="https://www.google.com/recaptcha/api.js?hl='.  uddeIMgetLang()   .'">';
-            echo '</script>';
-			echo "</div>";
-		}		
-	}
-
-	echo "<div class='uddeim-sendbutton'>";
-	echo "<input type='submit' name='reply' class='button' value='"._UDDEIM_SUBMIT."' />&nbsp;";
-	echo "</div>";
-	echo "<span id='city' style='visibility:hidden;'><input type='text' name='city' value='' /></span>\n";
-
-	echo "</form>\n";
-	echo "</div>\n"; // end of uddeim-writeform
 }
