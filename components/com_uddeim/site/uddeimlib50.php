@@ -19,6 +19,7 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Filter\InputFilter;
@@ -96,6 +97,54 @@ function uddeIMaddCSS($value) {
     }
 }
 
+/**
+ * Address of the stylesheet for the frontend. The Joomla template can replace the stylesheet of the
+ * uddeIM style with its own com_uddeim/uddeim.css (in media/templates/site/<template>/css).
+ */
+function uddeIMstylesheetUrl($config): string {
+    $override = HTMLHelper::_('stylesheet', 'com_uddeim/uddeim.css', ['relative' => true, 'pathOnly' => true]);
+    if (is_string($override) && $override !== '') {
+        return Uri::root().ltrim(substr($override, strlen(Uri::root(true))), '/');
+    }
+
+    foreach ([$config->templatedir ?: 'default', 'default'] as $style) {
+        $file = '/templates/'.$style.'/css/uddeim.css';
+        if (file_exists(uddeIMgetPath('user').$file)) {
+            return uddeIMgetPath('live_site').'/components/com_uddeim'.$file;
+        }
+    }
+
+    return '';
+}
+
+function uddeIMaddFrontendStyles($config): void {
+    uddeIMaddCSS(uddeIMstylesheetUrl($config));
+    // Layout rules that every style and site template needs
+    uddeIMaddCSS(uddeIMgetPath('live_site').'/components/com_uddeim/templates/layout.css');
+}
+
+/**
+ * Address of an icon in the Joomla template (media/templates/site/<template>/images/com_uddeim), empty without one.
+ * Scripts exchange the icons of a pair, so the template must have both or neither of them.
+ */
+function uddeIMimageOverride(string $file): string {
+    static $urls = [];
+    $pairs = ['staron.gif' => 'staroff.gif', 'staroff.gif' => 'staron.gif', 'new_im.gif' => 'nonew_im.gif', 'nonew_im.gif' => 'new_im.gif'];
+
+    if (!isset($urls[$file])) {
+        $find = static fn (string $name): string => (string) HTMLHelper::_('image', 'com_uddeim/'.$name, '', null, true, 1);
+        $url = $find($file);
+        $urls[$file] = $url !== '' && isset($pairs[$file]) && $find($pairs[$file]) === '' ? '' : $url;
+    }
+
+    return $urls[$file];
+}
+
+/** Address of an icon, from the Joomla template or else from the uddeIM style. */
+function uddeIMimageUrl(string $file, $config): string {
+    return uddeIMimageOverride($file) ?: uddeIMgetPath('live_site').'/components/com_uddeim/templates/'.$config->templatedir.'/images/'.$file;
+}
+
 function uddeIMstartFrontendOutput(\Joomla\Input\Input $input, $config, $versionstring): bool {
     if ($input->get('no_html', false, 'BOOL') || 'raw' == $input->get('format', 'html', 'STRING')) {
         return false;
@@ -110,17 +159,7 @@ function uddeIMstartFrontendOutput(\Joomla\Input\Input $input, $config, $version
         var _unflagged ='"._UDDEIM_STATUS_UNFLAGGED."'
         </script>\n";
 
-    $sitePath = uddeIMgetPath('user');
-    $siteUrl = uddeIMgetPath('live_site');
-    $stylesheet = '/templates/'.($config->templatedir ?: 'default').'/css/uddeim.css';
-    if (!file_exists($sitePath.$stylesheet)) {
-        $stylesheet = '/templates/default/css/uddeim.css';
-    }
-    if (file_exists($sitePath.$stylesheet)) {
-        uddeIMaddCSS($siteUrl.'/components/com_uddeim'.$stylesheet);
-    }
-    // Layout rules that every style and site template needs
-    uddeIMaddCSS($siteUrl.'/components/com_uddeim/templates/layout.css');
+    uddeIMaddFrontendStyles($config);
 
     // Kunena wraps thumbnails in a span. Keep the message headers responsive.
     if ($config->showcbpic == 16) {
@@ -638,7 +677,7 @@ function uddeIMrssToken($storedhash) {
 function uddeIMmosFormatDate($date='now', $format=null, $offset=null) {
     if (!$format)
         $format = Text::_('DATE_FORMAT_LC1');
-    return Joomla\CMS\HTML\HTMLHelper::_('date', $date, $format, $offset);
+    return HTMLHelper::_('date', $date, $format, $offset);
 }
 
 function uddeIMisWritable($file, $forcenoftp=false) {

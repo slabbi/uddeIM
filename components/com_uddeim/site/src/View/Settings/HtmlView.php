@@ -32,7 +32,7 @@ class HtmlView extends MailboxHtmlView
     public function display($tpl = null)
     {
         $config     = $this->config;
-        $this->menu = $this->capture('uddeIMprintMenu', $this->userId, 'settings', $this->itemId, $config);
+        $this->menu = $this->renderMenu('settings');
 
         if ($config->blocksystem) {
             $this->blocked = $this->prepareBlocked();
@@ -72,7 +72,7 @@ class HtmlView extends MailboxHtmlView
                 . '&amp;pass=' . \uddeIMrssToken($user->password);
         }
 
-        $this->footer = \uddeIMcontentBottomborder($this->userId, $this->itemId, 'settings', 'none', $config);
+        $this->footer = $this->renderFooter('none', 'settings');
 
         parent::display($tpl);
     }

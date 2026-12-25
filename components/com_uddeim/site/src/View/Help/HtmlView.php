@@ -19,7 +19,7 @@ class HtmlView extends MailboxHtmlView
     public function display($tpl = null)
     {
         $config     = $this->config;
-        $this->menu = $this->capture('uddeIMprintMenu', $this->userId, 'help', $this->itemId, $config);
+        $this->menu = $this->renderMenu('help');
 
         if ($config->enablepostbox) {
             $this->addSection(_UDDEIM_POSTBOX, 'menu_postbox.png', _UDDEIM_HELP_POSTBOX, [
@@ -54,7 +54,7 @@ class HtmlView extends MailboxHtmlView
         $this->addSection(_UDDEIM_SETTINGS, 'menu_settings.gif', _UDDEIM_HELP_SETTINGS, $this->explainSettings());
         $this->addSection(_UDDEIM_COMPOSE, 'menu_new.gif', _UDDEIM_HELP_COMPOSE);
 
-        $this->footer = \uddeIMcontentBottomborder($this->userId, $this->itemId, 'help', 'none', $config);
+        $this->footer = $this->renderFooter('none', 'help');
 
         parent::display($tpl);
     }
@@ -137,16 +137,5 @@ class HtmlView extends MailboxHtmlView
         }
 
         return $items;
-    }
-
-    /** The trash can setting: 0 = everybody, 1 = special users and administrators, 2 = administrators. */
-    private function canUseTrash(): bool
-    {
-        return match ((int) $this->config->trashrestriction) {
-            0       => true,
-            1       => $this->isSpecialUser(),
-            2       => $this->isAdministrator(),
-            default => false,
-        };
     }
 }

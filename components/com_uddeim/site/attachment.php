@@ -255,7 +255,7 @@ function uddeIMshowAttachments($box, $item_id, $messageid, $config) {
 	uddeIMattachmentAssets();
 	echo uddeIMattachmentLayout('list', array(
 		'files'    => $files,
-		'icon'     => $pathtosite.'/components/com_uddeim/templates/'.$config->templatedir.'/images/disk.gif',
+		'icon'     => uddeIMimageUrl('disk.gif', $config),
 		'download' => _UDDEIM_DOWNLOAD,
 		'deleted'  => _UDDEIM_ATT_FILEDELETED,
 	));

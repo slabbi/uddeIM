@@ -19,7 +19,6 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
@@ -62,7 +61,7 @@ function uddeIMcheckMailboxAccess($userid, $config): ?string {
 	return null;
 }
 
-function uddeIMinitMailboxIcons($task, $pathtosite, $config) {
+function uddeIMinitMailboxIcons($task, $config) {
 	if ($task === 'postbox') {
 		$unflagtitle = _UDDEIM_STATUS_UNFLAGGED_POSTBOX;
 		$flagtitle  = _UDDEIM_STATUS_FLAGGED_POSTBOX;
@@ -74,15 +73,15 @@ function uddeIMinitMailboxIcons($task, $pathtosite, $config) {
 	}
 
 	// change image config values to image links
-	$uddeicons_flagged    = "<img class ='flagp' alt='"._UDDEIM_STATUS_FLAGGED  ."' title='".$flagtitle."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/staron.gif' />";
-	$uddeicons_unflagged  = "<img class ='flagp' alt='"._UDDEIM_STATUS_UNFLAGGED."' title='".$unflagtitle."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/staroff.gif' />";
-	$uddeicons_readpic    = "<img class ='readp' alt='"._UDDEIM_STATUS_READ     ."' title='"._UDDEIM_STATUS_READ     ."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/nonew_im.gif' border='0' />";
-	$uddeicons_unreadpic  = "<img class ='readp' alt='"._UDDEIM_STATUS_UNREAD   ."' title='".$unreadstr ."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/new_im.gif' border='0' />";
-	$uddeicons_sentunread = "<img class ='readp' alt='"._UDDEIM_STATUS_SENT  . "' title='"._UDDEIM_STATUS_SENT_UNREAD ."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/outnew_im.gif' border='0' />";
-	$uddeicons_sentpic    = "<img class ='readp' alt='"._UDDEIM_STATUS_SENT  . "' title='"._UDDEIM_STATUS_SENT ."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/nonew_im.gif' border='0' />";
-	$uddeicons_delayedpic = "<img alt='"._UDDEIM_STATUS_DELAYED  ."' title='"._UDDEIM_STATUS_DELAYED  ."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/delayed_im.gif' border='0' />";
-	$uddeicons_onlinepic  = "<img alt='"._UDDEIM_STATUS_ONLINE   ."' title='"._UDDEIM_STATUS_ONLINE   ."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/icon_online.gif' />";
-	$uddeicons_offlinepic = "<img alt='"._UDDEIM_STATUS_OFFLINE  ."' title='"._UDDEIM_STATUS_OFFLINE  ."' src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/icon_offline.gif' />";
+	$uddeicons_flagged    = "<img class ='flagp' alt='"._UDDEIM_STATUS_FLAGGED  ."' title='".$flagtitle."' src='".uddeIMimageUrl('staron.gif', $config)."' />";
+	$uddeicons_unflagged  = "<img class ='flagp' alt='"._UDDEIM_STATUS_UNFLAGGED."' title='".$unflagtitle."' src='".uddeIMimageUrl('staroff.gif', $config)."' />";
+	$uddeicons_readpic    = "<img class ='readp' alt='"._UDDEIM_STATUS_READ     ."' title='"._UDDEIM_STATUS_READ     ."' src='".uddeIMimageUrl('nonew_im.gif', $config)."' border='0' />";
+	$uddeicons_unreadpic  = "<img class ='readp' alt='"._UDDEIM_STATUS_UNREAD   ."' title='".$unreadstr ."' src='".uddeIMimageUrl('new_im.gif', $config)."' border='0' />";
+	$uddeicons_sentunread = "<img class ='readp' alt='"._UDDEIM_STATUS_SENT  . "' title='"._UDDEIM_STATUS_SENT_UNREAD ."' src='".uddeIMimageUrl('outnew_im.gif', $config)."' border='0' />";
+	$uddeicons_sentpic    = "<img class ='readp' alt='"._UDDEIM_STATUS_SENT  . "' title='"._UDDEIM_STATUS_SENT ."' src='".uddeIMimageUrl('nonew_im.gif', $config)."' border='0' />";
+	$uddeicons_delayedpic = "<img alt='"._UDDEIM_STATUS_DELAYED  ."' title='"._UDDEIM_STATUS_DELAYED  ."' src='".uddeIMimageUrl('delayed_im.gif', $config)."' border='0' />";
+	$uddeicons_onlinepic  = "<img alt='"._UDDEIM_STATUS_ONLINE   ."' title='"._UDDEIM_STATUS_ONLINE   ."' src='".uddeIMimageUrl('icon_online.gif', $config)."' />";
+	$uddeicons_offlinepic = "<img alt='"._UDDEIM_STATUS_OFFLINE  ."' title='"._UDDEIM_STATUS_OFFLINE  ."' src='".uddeIMimageUrl('icon_offline.gif', $config)."' />";
 	$GLOBALS['uddeicons_flagged']    = $uddeicons_flagged;
 	$GLOBALS['uddeicons_unflagged']  = $uddeicons_unflagged;
 	$GLOBALS['uddeicons_onlinepic']  = $uddeicons_onlinepic;
@@ -833,335 +832,6 @@ function uddeIMshowNoMessage($type, $filter_user, $filter_unread, $filter_flagge
 	}
 }
 
-function uddeIMprintFilter($myself, $uddeaction, $count, $item_id, $config, $filter_user, $filter_unread, $filter_flagged, $sort_mode=0) {
-	$database = uddeIMgetDatabase();
-
-	$showfilter = $config->enablefilter && ($uddeaction=="inbox" || $uddeaction=="outbox" || $uddeaction=="archive");
-	$title = _UDDEIM_FILTER_TITLE_INBOX;	// for INBOX and ARCHIVE
-	if ($uddeaction=="outbox") {
-		$title = _UDDEIM_FILTER_TITLE_OUTBOX;
-	} elseif ($uddeaction=="postbox") {
-		$title = _UDDEIM_FILTER_TITLE_POSTBOX;
-	}
-	$users = uddeIMselectFilter($myself, $uddeaction, $config);
-
-	echo "<div id='uddeim-filter'>";
-	echo "<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr>";
-	echo "<td align='left'>";
-	if ($uddeaction=="postbox") {
-		if ($filter_user || $filter_unread || $filter_flagged) {
-			echo ($count==1 ? $count." "._UDDEIM_FILTEREDUSER : $count." "._UDDEIM_FILTEREDUSERS);
-		} else {
-			echo "&nbsp;";
-		}
-	} else {
-		if ($filter_user || $filter_unread || $filter_flagged) {
-			echo ($count==1 ? $count." "._UDDEIM_FILTEREDMESSAGE : $count." "._UDDEIM_FILTEREDMESSAGES);
-		} else {
-			echo "&nbsp;";
-		}
-	}
-	echo "</td>";
-	echo "<td align='right'>";
-	echo "<form name='filterform' method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=".$uddeaction."&Itemid=".$item_id)."'>";
-	echo HTMLHelper::_('form.token');
-	echo "<input type='hidden' name='sort_mode' value='".(int)$sort_mode."' />";
-	echo "<span title='".$title."'>"._UDDEIM_FILTER."</span> ";
-	echo "<select name='filter_user'>\n";
-	echo "<option value='0'>"._UDDEIM_FILTER_ALL."</option>\n";
-	if ($config->pubfrontend)
-		echo "<option value='-1'".($filter_user==-1 ? " selected='selected'" : "").">"._UDDEIM_FILTER_PUBLIC."</option>\n";
-	foreach ($users as $usr) {
-		$sel = ($filter_user == $usr->id) ? " selected='selected'" : "";
-		echo "<option value='".(int)$usr->id."'".$sel.">".$usr->displayname."</option>\n";
-	}
-	echo "</select>\n";
-	$sel = ($filter_unread) ? " checked='checked'" : "";
-	echo " <input type='checkbox' name='filter_unread'".$sel."/> " . _UDDEIM_FILTER_UNREAD;
-	if($config->allowflagged) {
-		if ($uddeaction!="outbox") {
-			$sel = ($filter_flagged) ? " checked='checked'" : "";
-			echo " <input type='checkbox' name='filter_flagged'".$sel."/> " . _UDDEIM_FILTER_FLAGGED;
-		}
-	}
-	echo " <input type='submit' class='button' value='"._UDDEIM_FILTER_SUBMIT."' />";
-	echo "</form>";
-	echo "</td></tr></table>";
-	echo "</div>";
-}
-
-function uddeIMprintMenu($myself, $uddeaction, $item_id, $config) {
-	$pathtosite = uddeIMgetPath('live_site');
-	$my_gid = $config->usergid;
-
-	// write the uddeim title
-	if ($config->showtitle)
-		echo "<div class='contentheading'>".$config->showtitle."</div>";
-
-	if ($config->showmenuicons==3)
-		return;
-
-	// write the uddeim menu
-	echo "\n<div id='uddeim-navbar2'><ul>\n";
-
-	if ( $config->enablepostbox ) {
-		$cnt = "";
-		if ($config->showmenucount)
-			$cnt = " (".uddeIMgetInboxCount($myself, 0, true, 0)."/".uddeIMgetInboxCount($myself)."/".uddeIMgetOutboxCount($myself).")";
-		if ($uddeaction=="postbox") {
-			echo "<li class='uddeim-activemenu menu-postbox'><span>";
-			if ($config->showmenuicons==1 || $config->showmenuicons==2)
-				echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_postbox.gif' alt='"._UDDEIM_POSTBOX."' />";
-			if ($config->showmenuicons==0 || $config->showmenuicons==1)
-				echo _UDDEIM_POSTBOX;
-			echo $cnt;
-			echo "</span>&ensp;</li>\n";
-		} else {
-			echo "<li class='menu-postbox'>";
-			echo "<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=postbox&Itemid=".$item_id)."'>";
-			if ($config->showmenuicons==1 || $config->showmenuicons==2)
-				echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_postbox.gif' border='0' alt='"._UDDEIM_POSTBOX."' />";
-			if ($config->showmenuicons==0 || $config->showmenuicons==1)
-				echo _UDDEIM_POSTBOX;
-			echo $cnt;
-			echo "</a>&ensp;";
-			echo "</li>\n";
-		}
-	} else {
-		$cnt = "";
-		if ($config->showmenucount)
-			$cnt = " (".uddeIMgetInboxCount($myself, 0, true, 0)."/".uddeIMgetInboxCount($myself).")";
-		if ($uddeaction=="inbox") {
-			echo "<li class='uddeim-activemenu menu-inbox'><span>";
-			if ($config->showmenuicons==1 || $config->showmenuicons==2)
-				echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_inbox.gif' alt='"._UDDEIM_INBOX."' />";
-			if ($config->showmenuicons==0 || $config->showmenuicons==1)
-				echo _UDDEIM_INBOX;
-			echo $cnt;
-			echo "</span>&ensp;</li>\n";
-		} else {
-			echo "<li class='menu-inbox'>";
-			echo "<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id)."'>";
-			if ($config->showmenuicons==1 || $config->showmenuicons==2)
-				echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_inbox.gif' border='0' alt='"._UDDEIM_INBOX."' />";
-			if ($config->showmenuicons==0 || $config->showmenuicons==1)
-				echo _UDDEIM_INBOX;
-			echo $cnt;
-			echo "</a>&ensp;";
-			echo "</li>\n";
-		}
-
-		$cnt = "";
-		if ($config->showmenucount)
-			$cnt = " (".uddeIMgetOutboxCount($myself).")";
-		if ($uddeaction=="outbox") {
-			echo "<li class='uddeim-activemenu menu-outbox'><span>";
-			if ($config->showmenuicons==1 || $config->showmenuicons==2)
-				echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_outbox.gif' alt='"._UDDEIM_OUTBOX."' />";
-			if ($config->showmenuicons==0 || $config->showmenuicons==1)
-				echo _UDDEIM_OUTBOX;
-			echo $cnt;
-			echo "</span>&ensp;</li>\n";
-		} else {
-			echo "<li class='menu-outbox'>";
-			echo "<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=outbox&Itemid=".$item_id)."'>";
-			if ($config->showmenuicons==1 || $config->showmenuicons==2)
-				echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_outbox.gif' border='0' alt='"._UDDEIM_OUTBOX."' />";
-			if ($config->showmenuicons==0 || $config->showmenuicons==1)
-				echo _UDDEIM_OUTBOX;
-			echo $cnt;
-			echo "</a>&ensp;";
-			echo "</li>\n";
-		}
-	}
-
-    if ($uddeaction=="new") {
-		echo "<li class='uddeim-activemenu menu-new'><span>";
-		if ($config->showmenuicons==1 || $config->showmenuicons==2)
-			echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_new.gif' alt='"._UDDEIM_COMPOSE."' />";
-		if ($config->showmenuicons==0 || $config->showmenuicons==1)
-			echo _UDDEIM_COMPOSE;
-		echo "</span>&ensp;</li>\n";
-	} else {
-		echo "<li class='menu-new'>";
-		echo "<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=new&Itemid=".$item_id)."'>";
-		if ($config->showmenuicons==1 || $config->showmenuicons==2)
-			echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_new.gif' border='0' alt='"._UDDEIM_COMPOSE."' />";
-		if ($config->showmenuicons==0 || $config->showmenuicons==1)
-			echo _UDDEIM_COMPOSE;
-		echo "</a>&ensp;";
-		echo "</li>\n";
-	}
-
-	$cnt = "";
-	if ($config->showmenucount) {
-		$rightnow=uddetime($config->timezone);
-		$offset=((float)$config->TrashLifespan) * 86400;
-		$timeframe=$rightnow-$offset;
-		$cnt = " (".uddeIMgetTrashcanCount($myself, $timeframe).")";
-	}
-	if ($uddeaction=="trashcan") {
-		echo "<li class='uddeim-activemenu menu-trashcan'><span>";
-		if ($config->showmenuicons==1 || $config->showmenuicons==2)
-			echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_trashcan.gif' alt='"._UDDEIM_TRASHCAN."' />";
-		if ($config->showmenuicons==0 || $config->showmenuicons==1)
-			echo _UDDEIM_TRASHCAN;
-		echo $cnt;
-		echo "</span>&ensp;</li>\n";
-	} else {
-		if( ($config->trashrestriction==0) ||
-			($config->trashrestriction==1 && (uddeIMisSpecial($my_gid) || uddeIMisSpecial2($my_gid, $config))) || 
-			($config->trashrestriction==2 && (uddeIMisAdmin($my_gid)   || uddeIMisAdmin2($my_gid, $config))) ) {
-			echo "<li class='menu-trashcan'>";
-			echo "<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=trashcan&Itemid=".$item_id)."'>";
-			if ($config->showmenuicons==1 || $config->showmenuicons==2)
-				echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_trashcan.gif' border='0' alt='"._UDDEIM_TRASHCAN."' />";
-			if ($config->showmenuicons==0 || $config->showmenuicons==1)
-				echo _UDDEIM_TRASHCAN;
-			echo $cnt;
-			echo "</a>&ensp;";
-			echo "</li>\n";
-		}
-	}
-
-	$cnt = "";
-	if ($config->showmenucount)
-		$cnt = " (".uddeIMgetArchiveCount($myself).")";
-	if ($uddeaction=="archive") {
-		echo "<li class='uddeim-activemenu menu-archive'><span>";
-		if ($config->showmenuicons==1 || $config->showmenuicons==2)
-			echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_archive.gif' alt='"._UDDEIM_ARCHIVE."' />";
-		if ($config->showmenuicons==0 || $config->showmenuicons==1)
-			echo _UDDEIM_ARCHIVE;
-		echo $cnt;
-		echo "</span>&ensp;</li>\n";
-	} else {
-		if ($config->allowarchive) {
-			echo "<li class='menu-archive'>";
-			echo "<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=archive&Itemid=".$item_id)."'>";
-			if ($config->showmenuicons==1 || $config->showmenuicons==2)
-				echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_archive.gif' border='0' alt='"._UDDEIM_ARCHIVE."' />";
-			if ($config->showmenuicons==0 || $config->showmenuicons==1)
-				echo _UDDEIM_ARCHIVE;
-			echo $cnt;
-			echo "</a>&ensp;";
-			echo "</li>\n";
-		}
-	}
-
-	if ($uddeaction=="lists") {
-		echo "<li class='uddeim-activemenu menu-book'><span>";
-		if ($config->showmenuicons==1 || $config->showmenuicons==2)
-			echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_book.gif' alt='"._UDDEIM_LISTS."' />";
-		if ($config->showmenuicons==0 || $config->showmenuicons==1)
-			echo _UDDEIM_LISTS;
-		echo "</span>&ensp;</li>\n";
-	} else {
-		if($config->allowmultiplerecipients &&
-		   (($config->enablelists==1) ||
-			($config->enablelists==2 && (uddeIMisSpecial($my_gid) || uddeIMisSpecial2($my_gid, $config))) || 
-			($config->enablelists==3 && (uddeIMisAdmin($my_gid)   || uddeIMisAdmin2($my_gid, $config))) )
-		  ) {
-			echo "<li class='menu-book'>";
-			echo "<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=showlists&Itemid=".$item_id)."'>";
-			if ($config->showmenuicons==1 || $config->showmenuicons==2)
-				echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_book.gif' border='0' alt='"._UDDEIM_LISTS."' />";
-			if ($config->showmenuicons==0 || $config->showmenuicons==1)
-				echo _UDDEIM_LISTS;
-			echo "</a>&ensp;";
-			echo "</li>\n";
-		}
-	}
-
-	if ($uddeaction=="settings") {
-		if ($config->showsettingslink==1) {
-			echo "<li class='uddeim-activemenu menu-settings'><span>";
-			if ($config->showmenuicons==1 || $config->showmenuicons==2)
-				echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_settings.gif' alt='"._UDDEIM_SETTINGS."' />";
-			if ($config->showmenuicons==0 || $config->showmenuicons==1)
-				echo _UDDEIM_SETTINGS;
-			echo "</span>&ensp;</li>\n";
-		}
-	} else {
-		$showsettings = 0;
-		if ($config->showsettingslink==1) {
-			if ($config->pubfrontend || $config->allowpopup || $config->blocksystem || 
-				$config->allowemailnotify==1 || 
-			   ($config->allowemailnotify==2 && (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config))) ||
-				$config->autoresponder==1 ||
-			   ($config->autoresponder==2 && (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config))) ||
-				$config->autoforward==1 ||
-			   ($config->autoforward==2 && (uddeIMisAdmin($my_gid)   || uddeIMisAdmin2($my_gid, $config))) ||
-			   ($config->autoforward==3 && (uddeIMisSpecial($my_gid) || uddeIMisSpecial2($my_gid, $config))) ||
-			    $config->enablerss==1 || 
-			   ($config->enablerss==2 && (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config))) )
-				$showsettings = 1;
-		}
-		if ($showsettings) {
-			echo "<li class='menu-settings'>";
-			echo "<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=settings&Itemid=".$item_id)."'>";
-			if ($config->showmenuicons==1 || $config->showmenuicons==2)
-				echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_settings.gif' border='0' alt='"._UDDEIM_SETTINGS."' />";
-			if ($config->showmenuicons==0 || $config->showmenuicons==1)
-				echo _UDDEIM_SETTINGS;
-			echo "</a>&ensp;";
-			echo "</li>\n";
-		}
-	}
-
-	// Add menu forum Kunena 
-	if (uddeIMcheckKU() && in_array($config->showmenulink, array(15, 16))) {
-		$cnt = "";
-		echo "<li class='menu-forum'>";
-		echo "<a href='".$pathtosite."/index.php?option=com_kunena'>"; //".uddeIMsefRelToAbs("
-		if ($config->showmenuicons==1 || $config->showmenuicons==2)
-			echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/icon_next.gif' border='0' alt='"._UDDEIM_KUNENA_LINK."' />";
-		if ($config->showmenuicons==0 || $config->showmenuicons==1)
-			echo _UDDEIM_KUNENA_LINK;
-		echo $cnt; 
-		echo "</a>"; 
-		echo "</li>\n"; 
-	}
-	// End of add menu forum Kunena
-
-	echo "</ul></div>\n";
-}
-
-function uddeIMcontentBottomborder($myself, $item_id, $uddemenucontent, $messagetotal, $config) {
-	$zurueck="";
-	$my_gid = $config->usergid;
-
-	if ($uddemenucontent!="settings") {	// do not show on settings page
-		$showsettings = 0;
-		if ($config->showsettingslink==2) {
-			if ($config->pubfrontend || $config->allowpopup || $config->blocksystem || 
-				$config->allowemailnotify==1 || 
-			   ($config->allowemailnotify==2 && (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config))) ||
-				$config->autoresponder==1 ||
-			   ($config->autoresponder==2 && (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config))) ||
-				$config->autoforward==1 ||
-			   ($config->autoforward==2 && (uddeIMisAdmin($my_gid)   || uddeIMisAdmin2($my_gid, $config))) ||
-			   ($config->autoforward==3 && (uddeIMisSpecial($my_gid) || uddeIMisSpecial2($my_gid, $config))) )
-				$showsettings = 1;
-		}
-		if ($showsettings) {
-			$zurueck="<a class='btn' href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=settings&Itemid=".$item_id)."'>"._UDDEIM_SETTINGS."</a> ";
-		}
-	}
-
-	if($config->showhelp && $uddemenucontent!="help") {
-		$zurueck.="<a class='btn' href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=help&Itemid=".$item_id)."'>"._UDDEIM_HELP."</a> ";
-	}
-
-	// BUGBUG this is displayed when $config->showinboxlimit is enabled: Planned for future:
-	// New setting: "Show inbox/archive statusline" and $config->showinboxlimit should display a percent bar at the top in "uddeim-toplines"
-	 //new  show userlist limit
-	if($messagetotal && $messagetotal!='none' && ($config->showinboxlimit || $uddemenucontent == 'userlist')) {
-		$zurueck.="<span class='uddeim-limit-bb'>".$messagetotal."</span>";
-	}
-	return $zurueck;
-}
-
 // *****************************************************************************************
 
 function uddeIMpruneMessages($myself, $item_id, $my_gid, $task, $config) {
@@ -1391,22 +1061,17 @@ function uddeIMteaser($ofwhat, $howlong, $quotedivider, $utf8) {
 	return $construct;
 }
 
-function uddeIMarrowReplace($shownav, $templatedir) {
-	$pathtosite  = uddeIMgetPath('live_site');
-
-	if(uddeIMfileExists('/components/com_uddeim/templates/'.$templatedir.'/images/icon_end.gif')) {
-		$shownav=str_replace("&raquo;",  "<img src='".$pathtosite."/components/com_uddeim/templates/".$templatedir."/images/icon_end.gif' border='0' alt='' />", $shownav);
-		$shownav=str_replace("&gt;&gt;", "<img src='".$pathtosite."/components/com_uddeim/templates/".$templatedir."/images/icon_end.gif' border='0' alt='' />", $shownav);
-	}
-	if(uddeIMfileExists('/components/com_uddeim/templates/'.$templatedir.'/images/icon_start.gif')) {
-		$shownav=str_replace("&laquo;",  "<img src='".$pathtosite."/components/com_uddeim/templates/".$templatedir."/images/icon_start.gif' border='0' alt='' />", $shownav);
-		$shownav=str_replace("&lt;&lt;", "<img src='".$pathtosite."/components/com_uddeim/templates/".$templatedir."/images/icon_start.gif' border='0' alt='' />", $shownav);
-	}
-	if(uddeIMfileExists('/components/com_uddeim/templates/'.$templatedir.'/images/icon_prev.gif')) {
-		$shownav=str_replace("&lt;", "<img src='".$pathtosite."/components/com_uddeim/templates/".$templatedir."/images/icon_prev.gif' border='0' alt='' />", $shownav);
-	}
-	if(uddeIMfileExists('/components/com_uddeim/templates/'.$templatedir.'/images/icon_next.gif')) {
-		$shownav=str_replace("&gt;", "<img src='".$pathtosite."/components/com_uddeim/templates/".$templatedir."/images/icon_next.gif' border='0' alt='' />", $shownav);
+function uddeIMarrowReplace($shownav, $config) {
+	$icons = [
+		'icon_end.gif'   => ['&raquo;', '&gt;&gt;'],
+		'icon_start.gif' => ['&laquo;', '&lt;&lt;'],
+		'icon_prev.gif'  => ['&lt;'],
+		'icon_next.gif'  => ['&gt;'],
+	];
+	foreach ($icons as $file => $arrows) {
+		if (uddeIMimageOverride($file) || uddeIMfileExists('/components/com_uddeim/templates/'.$config->templatedir.'/images/'.$file)) {
+			$shownav = str_replace($arrows, "<img src='".uddeIMimageUrl($file, $config)."' border='0' alt='' />", $shownav);
+		}
 	}
 	return $shownav;
 }
@@ -1617,8 +1282,9 @@ function uddeIMdoSmileysEx($config) {
 			echo("  uddeimWindow = window.open(\"\", title, par);\n");
 			echo("  uddeimWindow.document.writeln(\"<html><head><title>uddeIM<\/title>");
 
-			if(file_exists($pathtouser.'/templates/'.$config->templatedir.'/css/uddeim.css')) {
-				echo "<link rel='stylesheet' href='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/css/uddeim.css' type='text/css' />";
+			$css = uddeIMstylesheetUrl($config);
+			if ($css) {
+				echo "<link rel='stylesheet' href='".$css."' type='text/css' />";
 			}
 			echo("<\/head><body>");
 			echo("<div id='uddeim-smileybox-popup'>");

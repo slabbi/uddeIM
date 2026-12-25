@@ -12,7 +12,7 @@ class HtmlView extends MailboxHtmlView
 {
     public function display($tpl = null)
     {
-        $this->menu = $this->capture('uddeIMprintPublicMenu', $this->itemId, $this->config);
+        $this->menu = $this->renderGuestMenu();
 
         parent::display($tpl);
     }

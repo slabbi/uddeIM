@@ -50,7 +50,7 @@ class HtmlView extends MailboxHtmlView
             $text, $row, $sent ? '' : $name, $sent ? $name : '', $this->forward, $sent ? 'outbox' : 'inbox', $config
         ) : '';
 
-        $this->menu = $this->capture('uddeIMprintMenu', $this->userId, 'message', $this->itemId, $config);
+        $this->menu = $this->renderMenu('message');
 
         if (!$this->forward) {
             $this->item = $this->prepareItem($row, $sent, $name, $text, $quote);
@@ -81,7 +81,7 @@ class HtmlView extends MailboxHtmlView
             }
         }
 
-        $this->footer = $this->prepareFooter($limit ?: 'none');
+        $this->footer = $this->renderFooter($limit ?: 'none');
 
         parent::display($tpl);
     }

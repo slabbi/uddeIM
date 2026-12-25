@@ -42,7 +42,7 @@ class HtmlView extends MessageListHtmlView
         $status = $this->describeStorage();
         $rows   = $model->getItems($config);
 
-        $this->menu = $this->capture('uddeIMprintMenu', $this->userId, 'inbox', $this->itemId, $config);
+        $this->menu = $this->renderMenu('inbox');
         $this->searchBar = $this->capture(
             'uddeIMprintSearch', $search, static::PAGE, $this->itemId, $total, $partner, ['inbox', 'outbox'], $this->partnerId
         );
@@ -51,7 +51,7 @@ class HtmlView extends MessageListHtmlView
             $this->emptyMessage = $this->capture(
                 'uddeIMshowNoMessage', 'postbox', $filter[0] || $search?->isActive(), $filter[1], $filter[2]
             );
-            $this->footer = $this->prepareFooter('none');
+            $this->footer = $this->renderFooter();
             $this->render($tpl);
 
             return;
@@ -77,7 +77,7 @@ class HtmlView extends MessageListHtmlView
         $this->formAction = $this->link(static::FORM_TASK);
         $this->deleteUrl  = $this->getDeleteUrl($partner);
         $this->notes      = $this->describeLifespan();
-        $this->footer     = $this->prepareFooter($status);
+        $this->footer     = $this->renderFooter($status);
 
         $this->render($tpl);
     }
@@ -97,7 +97,7 @@ class HtmlView extends MessageListHtmlView
         // The page numbers lose the other user, so add it again.
         $links = str_replace(static::PAGE, static::PAGE . $partner, $links);
 
-        $this->pagination = \uddeIMarrowReplace($links, $this->config->templatedir);
+        $this->pagination = \uddeIMarrowReplace($links, $this->config);
         $this->showAllUrl = $this->link(static::PAGE, $partner . '&limitstart=0&limit=' . $total . $listQuery);
     }
 

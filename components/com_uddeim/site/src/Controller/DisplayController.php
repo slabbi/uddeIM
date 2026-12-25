@@ -425,7 +425,7 @@ class DisplayController extends BaseController
         }
 
         $versionstring = $context['versionstring'];
-        \uddeIMinitMailboxIcons($task, \uddeIMgetPath('live_site'), $config);
+        \uddeIMinitMailboxIcons($task, $config);
         // The default route uses the empty task for icons, even in Postbox mode.
         if ($task === '') {
             $task = $config->enablepostbox ? 'postbox' : 'inbox';

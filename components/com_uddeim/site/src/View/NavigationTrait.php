@@ -1,0 +1,184 @@
+<?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+
+namespace Uddeim\Component\Uddeim\Site\View;
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Layout\LayoutHelper;
+
+/**
+ * The parts that every page of the mailbox shares: the menu and the bottom bar, and the filter of the lists.
+ * Their HTML is in layouts/navigation, a Joomla template can override it in html/layouts/com_uddeim/navigation.
+ */
+trait NavigationTrait
+{
+    /** The title and the menu. $page is the name of the current page. */
+    protected function renderMenu(string $page): string
+    {
+        $config = $this->config;
+
+        return $this->renderLayout('menu', [
+            'title'    => (string) $config->showtitle,
+            'items'    => $config->showmenuicons == 3 ? [] : $this->getMenuItems($page),
+            'showText' => in_array($config->showmenuicons, [0, 1]),
+        ]);
+    }
+
+    /** The title and the menu for guests, visitors who are not logged in. */
+    protected function renderGuestMenu(): string
+    {
+        $config = $this->config;
+
+        return $this->renderLayout('guestmenu', [
+            'title' => (string) $config->showtitle,
+            'url'   => $this->link('publicnew'),
+            'label' => _UDDEIM_COMPOSE,
+            'icon'  => $config->showmenuicons ? $this->icon('menu_new.gif') : '',
+        ]);
+    }
+
+    /**
+     * The bottom bar.
+     *
+     * @param string $status text about the number of messages, "none" for no text
+     * @param string $page   the pages "settings" and "help" have no link to themselves
+     */
+    protected function renderFooter(string $status = 'none', string $page = ''): string
+    {
+        $config   = $this->config;
+        $isShown  = $config->showinboxlimit || $page === 'userlist';
+        $settings = $config->showsettingslink == 2 && $page !== 'settings' && $this->hasSettings();
+
+        return $this->renderLayout('footer', [
+            'settingsUrl' => $settings ? $this->link('settings') : '',
+            'helpUrl'     => $config->showhelp && $page !== 'help' ? $this->link('help') : '',
+            'status'      => $isShown && $status !== 'none' ? $status : '',
+        ]);
+    }
+
+    /**
+     * The filter of a list.
+     *
+     * @param array $filter user (id, -1 for guests, 0 for all users), unread and flagged
+     * @param int   $total  number of messages, or conversations, that the filter finds
+     */
+    protected function renderFilter(string $page, array $filter, int $total, int $sort): string
+    {
+        [$user, $unread, $flagged] = $filter;
+        $config = $this->config;
+        $users  = ['0' => _UDDEIM_FILTER_ALL];
+
+        if ($config->pubfrontend) {
+            $users['-1'] = _UDDEIM_FILTER_PUBLIC;
+        }
+        foreach (\uddeIMselectFilter($this->userId, $page, $config) as $row) {
+            $users[(int) $row->id] = $this->escapeText($row->displayname);
+        }
+
+        $found = $page === 'postbox'
+            ? ($total === 1 ? _UDDEIM_FILTEREDUSER : _UDDEIM_FILTEREDUSERS)
+            : ($total === 1 ? _UDDEIM_FILTEREDMESSAGE : _UDDEIM_FILTEREDMESSAGES);
+
+        return $this->renderLayout('filter', [
+            'action'      => $this->link($page),
+            'sort'        => $sort,
+            'title'       => match ($page) {
+                'outbox'  => _UDDEIM_FILTER_TITLE_OUTBOX,
+                'postbox' => _UDDEIM_FILTER_TITLE_POSTBOX,
+                default   => _UDDEIM_FILTER_TITLE_INBOX,
+            },
+            'result'      => $user || $unread || $flagged ? $total . ' ' . $found : '',
+            'users'       => $users,
+            'user'        => (int) $user,
+            'unread'      => (bool) $unread,
+            'flagged'     => (bool) $flagged,
+            'showFlagged' => $config->allowflagged && $page !== 'outbox',
+        ]);
+    }
+
+    /** The pages this user can open. The current page is always there. */
+    private function getMenuItems(string $page): array
+    {
+        $config   = $this->config;
+        $settings = $config->showsettingslink == 1 && ($page === 'settings' || $this->hasSettings());
+        $items    = [];
+
+        // name of the page: task, label, name of the icon and the CSS class, is it available
+        $pages = [
+            'postbox'  => ['postbox', _UDDEIM_POSTBOX, 'postbox', $config->enablepostbox],
+            'inbox'    => ['inbox', _UDDEIM_INBOX, 'inbox', !$config->enablepostbox],
+            'outbox'   => ['outbox', _UDDEIM_OUTBOX, 'outbox', !$config->enablepostbox],
+            'new'      => ['new', _UDDEIM_COMPOSE, 'new', true],
+            'trashcan' => ['trashcan', _UDDEIM_TRASHCAN, 'trashcan', $page === 'trashcan' || $this->canUseTrash()],
+            'archive'  => ['archive', _UDDEIM_ARCHIVE, 'archive', $page === 'archive' || $config->allowarchive],
+            'lists'    => ['showlists', _UDDEIM_LISTS, 'book',
+                $page === 'lists' || ($config->allowmultiplerecipients && $this->canUseLists())],
+            'settings' => ['settings', _UDDEIM_SETTINGS, 'settings', $settings],
+        ];
+
+        foreach ($pages as $name => [$task, $label, $icon, $isAvailable]) {
+            if ($isAvailable) {
+                $items[] = $this->createMenuItem(
+                    'menu-' . $icon, $label, $name === $page ? '' : $this->link($task), 'menu_' . $icon . '.gif', $this->countMessages($name)
+                );
+            }
+        }
+        if (\uddeIMcheckKU() && in_array($config->showmenulink, [15, 16])) {
+            $items[] = $this->createMenuItem(
+                'menu-forum', _UDDEIM_KUNENA_LINK, \uddeIMgetPath('live_site') . '/index.php?option=com_kunena', 'icon_next.gif'
+            );
+        }
+
+        return $items;
+    }
+
+    private function createMenuItem(string $class, string $label, string $url, string $icon, string $count = ''): object
+    {
+        return (object) [
+            'class' => $class,
+            'label' => $label,
+            'url'   => $url,
+            'icon'  => in_array($this->config->showmenuicons, [1, 2]) ? $this->icon($icon) : '',
+            'count' => $count,
+        ];
+    }
+
+    /** The numbers behind a name in the menu. */
+    private function countMessages(string $page): string
+    {
+        if (!$this->config->showmenucount) {
+            return '';
+        }
+
+        $user   = $this->userId;
+        $counts = match ($page) {
+            'postbox'  => [\uddeIMgetInboxCount($user, 0, true, 0), \uddeIMgetInboxCount($user), \uddeIMgetOutboxCount($user)],
+            'inbox'    => [\uddeIMgetInboxCount($user, 0, true, 0), \uddeIMgetInboxCount($user)],
+            'outbox'   => [\uddeIMgetOutboxCount($user)],
+            'trashcan' => [\uddeIMgetTrashcanCount(
+                $user, \uddetime($this->config->timezone) - (float) $this->config->TrashLifespan * 86400
+            )],
+            'archive'  => [\uddeIMgetArchiveCount($user)],
+            default    => [],
+        };
+
+        return $counts ? '(' . implode('/', $counts) . ')' : '';
+    }
+
+    /** The user has something to choose on the page with settings. */
+    private function hasSettings(): bool
+    {
+        $config = $this->config;
+
+        return $config->pubfrontend || $config->allowpopup || $config->blocksystem
+            || $this->isOpen($config->allowemailnotify) || $this->isOpen($config->autoresponder)
+            || $this->isOpen($config->autoforward) || $this->isOpen($config->enablerss);
+    }
+
+    private function renderLayout(string $name, array $values): string
+    {
+        // no base path: that would come before the template override
+        return LayoutHelper::render('navigation.' . $name, $values, null, ['component' => 'com_uddeim', 'client' => 0]);
+    }
+}
