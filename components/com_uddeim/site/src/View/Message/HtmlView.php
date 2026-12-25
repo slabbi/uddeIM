@@ -168,7 +168,7 @@ class HtmlView extends MailboxHtmlView
         }
         if ($config->reportspam) {
             $actions['spam'] = [
-                'url'   => $this->link($reported ? 'unreportspam' : 'reportspam', $message),
+                'url'   => $this->link($reported ? 'unreportspam' : 'report', $message),
                 'label' => $reported ? _UDDEIM_SPAMCONTROL_UNREPORT : _UDDEIM_SPAMCONTROL_REPORT,
                 'class' => 'uddeim-messageactionlink-spam' . ($reported ? ' unreport' : ''),
             ];

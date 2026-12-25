@@ -242,6 +242,7 @@ class com_uddeimInstallerScript extends \stdClass
             // Joomla reads the address of the Help button in the options from this parameter.
             $this->setParams(['helpURL' => 'components/com_uddeim/help/{keyref}.html']);
             $this->setDefaultAccess();
+            $this->addReportColumns();
             $this->rememberOldKey();
             if ($type === 'update' && function_exists('opcache_reset')) opcache_reset();
             $message = match ($this->configMode) {
@@ -300,6 +301,17 @@ class com_uddeimInstallerScript extends \stdClass
             if (!\Joomla\CMS\Access\Access::checkGroup(7, 'core.manage', 'com_uddeim')) return;
             $db->setQuery('UPDATE #__assets SET rules = ' . $db->quote('{"core.admin":{"7":1}}') . $where)->execute();
         } catch (\Throwable $e) { /* Access can also be set in the options of uddeIM. */ }
+    }
+
+    // The SQL files of an update add these columns. A table that was kept after uninstalling an older version still needs them.
+    private function addReportColumns(): void {
+        $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+        $present = $db->getTableColumns('#__uddeim_spam');
+        foreach (['reason' => "varchar(100) NOT NULL DEFAULT ''", 'status' => 'tinyint unsigned NOT NULL DEFAULT 0', 'changed' => 'int unsigned NOT NULL DEFAULT 0', 'changedby' => 'int unsigned NOT NULL DEFAULT 0'] as $name => $type) {
+            if (!isset($present[$name])) {
+                $db->setQuery('ALTER TABLE ' . $db->quoteName('#__uddeim_spam') . ' ADD COLUMN ' . $db->quoteName($name) . ' ' . $type)->execute();
+            }
+        }
     }
 
 	function getParam( $name ) {
@@ -482,6 +494,8 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->restrictallusers = 0;
 	$config->trashoriginalsent = 0;
 	$config->reportspam = 1;
+	$config->reportreasons = 'SPAM; INAPPROPRIATE; THREAT; OTHER';
+	$config->reportlifespan = 30;
 	$config->checkbanned = 0;
 	$config->enableattachment = 0;
 	$config->maxsizeattachment = 16384;
@@ -500,6 +514,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->gravatar = 0;
 	$config->addccline = 0;
 	$config->modnewusers = 0;
+	$config->showheldtext = 1;
 	$config->modpubusers = 0;
 	$config->restrictcon = 0;
 	$config->restrictrem = 0;

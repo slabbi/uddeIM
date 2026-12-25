@@ -662,6 +662,14 @@
       "1"
     ]
   },
+  "reportlifespan": {
+    "kind": "integer",
+    "min": 0,
+    "max": 60000
+  },
+  "reportreasons": {
+    "kind": "text"
+  },
   "restrictallusers": {
     "kind": "choice",
     "values": [
@@ -709,6 +717,13 @@
     ]
   },
   "showgroups": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "showheldtext": {
     "kind": "choice",
     "values": [
       "0",

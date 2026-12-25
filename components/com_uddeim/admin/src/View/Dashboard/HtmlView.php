@@ -58,13 +58,13 @@ class HtmlView extends BaseHtmlView
         ];
         $tools = [];
 
-        // The MCP and spam control pages only exist when their feature files are installed.
+        // The pages for held and for reported messages only exist when their feature files are installed.
         if (is_file(JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.mcp.php')) {
             $tools[] = $button('mcp', $view('mcp'), 'envelope', $this->waiting('COM_UDDEIM_DASHBOARD_HELD', $model->getHeldCount()));
         }
 
         if (is_file(JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.spamcontrol.php')) {
-            $tools[] = $button('spamcontrol', $view('spamcontrol'), 'flag', $this->waiting('COM_UDDEIM_DASHBOARD_REPORTED', $model->getReportedCount()));
+            $tools[] = $button('reports', $view('reports'), 'flag', $this->waiting('COM_UDDEIM_DASHBOARD_REPORTED', $model->getReportedCount()));
         }
 
         // Only when a supported component was found and nothing was imported yet.

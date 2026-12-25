@@ -99,3 +99,9 @@
 		width: 100%;
 	}
 }
+
+
+/* Reasons on the page to report a message: visible on every background */
+#uddeim-overview .uddeim-report-reasons .form-check-input {
+	border: 1px solid #6c757d;
+}

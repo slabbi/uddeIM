@@ -122,5 +122,12 @@ final class Uddeim extends CMSPlugin implements SubscriberInterface
                 ->bind(':userid', $userId, ParameterType::INTEGER);
             $db->setQuery($query)->execute();
         }
+
+        // Reports made by the user have a copy of messages from this mailbox.
+        $query = $db->getQuery(true)
+            ->delete($db->quoteName('#__uddeim_spam'))
+            ->where($db->quoteName('toid') . ' = :userid')
+            ->bind(':userid', $userId, ParameterType::INTEGER);
+        $db->setQuery($query)->execute();
     }
 }

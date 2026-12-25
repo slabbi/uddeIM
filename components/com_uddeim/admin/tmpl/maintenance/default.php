@@ -18,7 +18,10 @@ $nothing   = '<p><span class="icon-check text-success" aria-hidden="true"></span
 // The dialog shows what a clean-up does with the current settings, and how many messages that concerns now.
 $pruneRows = '';
 $pruneNow  = 0;
-foreach (['read' => 'TOTRASH', 'unread' => 'TOTRASH', 'sent' => 'TOTRASH', 'trash' => 'DELETED', 'expired' => 'DELETED'] as $kind => $result) {
+foreach (['read' => 'TOTRASH', 'unread' => 'TOTRASH', 'sent' => 'TOTRASH', 'trash' => 'DELETED', 'expired' => 'DELETED', 'reports' => 'DELETED'] as $kind => $result) {
+    if ($kind === 'reports' && !$this->pruneDays[$kind]) {
+        continue;
+    }
     $period = isset($this->pruneDays[$kind])
         ? Text::sprintf('COM_UDDEIM_MAINTENANCE_PRUNE_AFTER_DAYS', $this->pruneDays[$kind])
         : Text::_('COM_UDDEIM_MAINTENANCE_PRUNE_AFTER_EXPIRY');

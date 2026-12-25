@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
+use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 
 /**
  * Database maintenance: the read-only check report and the repair action.
@@ -98,7 +99,7 @@ class MaintenanceModel extends BaseDatabaseModel
      * What a clean-up would do now, without changing anything. A message that
      * is deleted is not counted as moved to the trash as well.
      *
-     * @return int[] read, unread, sent (moved to the trash), trash, expired (deleted), files
+     * @return int[] read, unread, sent (moved to the trash), trash, expired, reports (deleted), files
      */
     public function getPrunePreview(object $config): array
     {
@@ -125,6 +126,7 @@ class MaintenanceModel extends BaseDatabaseModel
             'sent'    => (int) $row->n_sent,
             'trash'   => (int) $row->n_trash,
             'expired' => (int) $row->n_expired,
+            'reports' => Reports::countOld($config),
             'files'   => \count(uddeIMgetUnusedFiles($config)),
         ];
     }

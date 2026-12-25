@@ -24,5 +24,5 @@ function uddeIMcheckPluginASC() {
 	return 7;
 }
 
-// Spam control itself is the native view=spamcontrol (SpamcontrolModel, SpamcontrolController).
-// This file stays as the marker that the spam control feature is installed (see uddeIMcheckPlugin).
+// The page itself is the native view=reports (ReportsModel, ReportsController).
+// This file stays as the marker that the feature for reported messages is installed (see uddeIMcheckPlugin).

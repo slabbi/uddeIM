@@ -7,8 +7,31 @@
 			inputmode="search"
 			label="JSEARCH_FILTER"
 			hint="JSEARCH_FILTER"
-			description="COM_UDDEIM_SPAMCONTROL_SEARCH_DESC"
+			description="COM_UDDEIM_REPORTS_SEARCH_DESC"
 		/>
+		<field
+			name="status"
+			type="list"
+			label="JSTATUS"
+			onchange="this.form.submit();"
+			>
+			<option value="">COM_UDDEIM_REPORTS_SELECT_STATUS</option>
+			<option value="0">COM_UDDEIM_REPORTS_STATUS_NEW</option>
+			<option value="1">COM_UDDEIM_REPORTS_STATUS_ACTIVE</option>
+			<option value="2">COM_UDDEIM_REPORTS_STATUS_HANDLED</option>
+		</field>
+		<field
+			name="reason"
+			type="list"
+			label="COM_UDDEIM_REPORTS_REASON"
+			onchange="this.form.submit();"
+			>
+			<option value="">COM_UDDEIM_REPORTS_SELECT_REASON</option>
+			<option value="SPAM">COM_UDDEIM_REPORT_REASON_SPAM</option>
+			<option value="INAPPROPRIATE">COM_UDDEIM_REPORT_REASON_INAPPROPRIATE</option>
+			<option value="THREAT">COM_UDDEIM_REPORT_REASON_THREAT</option>
+			<option value="OTHER">COM_UDDEIM_REPORT_REASON_OTHER</option>
+		</field>
 		<field
 			name="username"
 			type="constantlist"
@@ -42,8 +65,10 @@
 			<option value="a.id DESC">JGRID_HEADING_ID_DESC</option>
 			<option value="a.datum ASC">JDATE_ASC</option>
 			<option value="a.datum DESC">JDATE_DESC</option>
-			<option value="a.reported ASC">COM_UDDEIM_SPAMCONTROL_REPORTED_ASC</option>
-			<option value="a.reported DESC">COM_UDDEIM_SPAMCONTROL_REPORTED_DESC</option>
+			<option value="a.reported ASC">COM_UDDEIM_REPORTS_REPORTED_ASC</option>
+			<option value="a.reported DESC">COM_UDDEIM_REPORTS_REPORTED_DESC</option>
+			<option value="a.status ASC">JSTATUS_ASC</option>
+			<option value="a.status DESC">JSTATUS_DESC</option>
 		</field>
 		<field
 			name="limit"

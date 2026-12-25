@@ -106,7 +106,7 @@ class HtmlView extends MessageListHtmlView
      * expanded (starts with the whole message open), attachments (number), text (first words), body and
      * files (HTML, whole message and attachments), date, user (HTML, "Message from ..." or a picture),
      * readStatus and flagStatus (HTML), passwordUrl (page that asks for the password, empty when not encrypted),
-     * reportUrl (reports as spam or takes that back, empty when switched off),
+     * reportUrl (page to report the message, or takes the report back, empty when switched off),
      * open, compose and actions (forward, recall, archive, delete): url, label, icon.
      * An icon is a file name, $this->icon() gives its address.
      */
@@ -169,7 +169,7 @@ class HtmlView extends MessageListHtmlView
         }
         if ($config->reportspam) {
             $item->reportUrl = $this->link(
-                $reported ? 'unreportspam' : 'reportspam', $message . $partner . '&ret=postboxuser'
+                $reported ? 'unreportspam' : 'report', $message . $partner . '&ret=postboxuser'
             );
         }
 
