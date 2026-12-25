@@ -513,22 +513,19 @@ class DisplayController extends BaseController
         } elseif ($task === 'fileprune') {
             \uddeIMpruneFiles($userId, $itemId, 0, $task, $config);
         } elseif ($task === 'trashcan') {
-            require_once \uddeIMgetPath('user') . '/trashcan.php';
-            [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
-            $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
             \uddeIMemit('onTrashcan', ['userid' => $userId]);
-            \uddeIMshowTrashCan($userId, $itemId, $limit, $limitStart, $cryptpass, $config);
+            $this->showMessageList('Trashcan', $userId, $itemId, $config);
         } elseif ($task === 'archive') {
-            require_once \uddeIMgetPath('user') . '/archive.php';
-            [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
-            $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
-            $state = \uddeIMgetMailboxListState($this->input, $config);
             \uddeIMemit('onArchive', ['userid' => $userId]);
-            \uddeIMarchive(
-                $userId, $itemId, $limit, $limitStart, $cryptpass, $config,
-                $state['filter_user'], $state['filter_unread'], $state['filter_flagged'], $state['sort_mode']
-            );
-        } elseif (in_array($task, ['inbox', 'outbox', 'postbox', 'postboxuser'], true)) {
+            $this->showMessageList('Archive', $userId, $itemId, $config);
+        } elseif ($task === 'inbox') {
+            \uddeIMemit('onInbox', ['userid' => $userId]);
+            $this->runInboxTasks($userId, $itemId, $config);
+            $this->showMessageList('Inbox', $userId, $itemId, $config);
+        } elseif ($task === 'outbox') {
+            \uddeIMemit('onOutbox', ['userid' => $userId]);
+            $this->showMessageList('Outbox', $userId, $itemId, $config);
+        } elseif (in_array($task, ['postbox', 'postboxuser'], true)) {
             [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
             $state = \uddeIMgetMailboxListState($this->input, $config);
             $args = [
@@ -541,18 +538,9 @@ class DisplayController extends BaseController
                     $recipient = (int) $this->input->getInt('recip');
                     \uddeIMshowPostboxUser($userId, $recipient, ...$args);
                 }
-            } elseif ($task === 'postbox') {
-                if ($config->enablepostbox) {
-                    \uddeIMemit('onPostbox', ['userid' => $userId]);
-                    \uddeIMshowPostbox($userId, ...$args);
-                }
-            } elseif ($task === 'inbox') {
-                \uddeIMemit('onInbox', ['userid' => $userId]);
-                $this->showInbox($userId, ...$args);
-            } else {
-                require_once \uddeIMgetPath('user') . '/outbox.php';
-                \uddeIMemit('onOutbox', ['userid' => $userId]);
-                \uddeIMshowOutbox($userId, ...$args);
+            } elseif ($config->enablepostbox) {
+                \uddeIMemit('onPostbox', ['userid' => $userId]);
+                \uddeIMshowPostbox($userId, ...$args);
             }
         } else {
             \uddeIMemit('onHelp', ['userid' => $userId]);
@@ -563,11 +551,9 @@ class DisplayController extends BaseController
         }
     }
 
-    /** The inbox, with the tasks that uddeIM does when a user opens it. */
-    private function showInbox(
-        int $userId, int $itemId, int $limit, int $limitStart, $cryptpass, $config,
-        int $filterUser, int $filterUnread, int $filterFlagged, int $sortMode
-    ): void {
+    /** What uddeIM does when a user opens the inbox: clean up, and no reminder for this user. */
+    private function runInboxTasks(int $userId, int $itemId, $config): void
+    {
         $isAdmin = \uddeIMisAdmin($config->usergid) || \uddeIMisAdmin2($config->usergid, $config);
 
         // 0 = every user starts the clean-up, 1 = only administrators
@@ -578,24 +564,30 @@ class DisplayController extends BaseController
             \uddeIMpruneFiles($userId, $itemId, $config->usergid, 'inbox', $config);
         }
 
-        // Who opens the inbox does not need a reminder.
         \uddeIMupdateEMNreminder($userId, \uddetime($config->timezone));
+    }
 
-        $model = $this->getModel('Inbox', 'Site', ['ignore_request' => true]);
+    /** One page of the inbox, outbox, archive or trash can. */
+    private function showMessageList(string $name, int $userId, int $itemId, $config): void
+    {
+        [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
+        $list = \uddeIMgetMailboxListState($this->input, $config);
+
+        $model = $this->getModel($name, 'Site', ['ignore_request' => true]);
         $model->setState('user.id', $userId);
-        $model->setState('filter.user', $filterUser);
-        $model->setState('filter.unread', $filterUnread);
-        $model->setState('filter.flagged', $filterFlagged);
-        $model->setState('list.sort', $sortMode);
+        $model->setState('filter.user', $list['filter_user']);
+        $model->setState('filter.unread', $list['filter_unread']);
+        $model->setState('filter.flagged', $list['filter_flagged']);
+        $model->setState('list.sort', $list['sort_mode']);
         $model->setState('list.start', $limitStart);
         $model->setState('list.limit', $limit);
 
-        $view = $this->getView('Inbox', 'Html', 'Site');
+        $view = $this->getView($name, 'Html', 'Site');
         $view->setModel($model, true);
         $view->config = $config;
         $view->userId = $userId;
         $view->itemId = $itemId;
-        $view->cryptpass = $cryptpass;
+        $view->cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
         $view->display();
     }
 

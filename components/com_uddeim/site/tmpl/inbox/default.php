@@ -1,7 +1,8 @@
 <?php
 // uddeIM - GNU/GPLv3, see LICENSES folder.
 // The inbox: everything around the list. The list itself is in default_list.php.
-// Values and what they contain: components/com_uddeim/src/View/Inbox/HtmlView.php.
+// Values and what they contain: components/com_uddeim/src/View/MessageListHtmlView.php
+// and, for one message, prepareItem() in components/com_uddeim/src/View/Inbox/HtmlView.php.
 // All values are ready for output, do not escape them again.
 
 defined('_JEXEC') or die;
