@@ -15,11 +15,12 @@ use Joomla\CMS\Layout\LayoutHelper;
  */
 class MessageForm
 {
-    private const EMPTY_TEXT = 4;
+    protected const EMPTY_TEXT = 4;
+    protected const WRONG_CAPTCHA = 7;
     private const BAD_WORD = 21;
 
     /** Errors in the name of the recipient or in the attachments, these mark the field of the recipient. */
-    private const RECIPIENT_ERRORS = [2, 3, 5, 6, 9, 10, 11, 17, 18, 19, 20, 22];
+    protected const RECIPIENT_ERRORS = [2, 3, 5, 6, 9, 10, 11, 17, 18, 19, 20, 22];
 
     /** @var string name(s) of the recipient, for an answer the user id (empty for a public user) */
     public $recipient = '';
@@ -45,9 +46,9 @@ class MessageForm
     /** @var string page to show after sending */
     public $returnUrl = '';
 
-    private $config;
+    protected $config;
     private $userId;
-    private $itemId;
+    protected $itemId;
 
     public function __construct(object $config, int $userId, int $itemId)
     {
@@ -124,7 +125,7 @@ class MessageForm
         $userLink  = $showUsers && $config->modeshowallusers == 1 && !$this->error;
 
         return [
-            'errorStyle'   => $this->error !== 7 ? ''
+            'errorStyle'   => $this->error !== self::WRONG_CAPTCHA ? ''
                 : 'font-weight: bold;' . ($config->captchatype ? ' background-color: #ff9999;' : ''),
             'title'        => $title,
             'value'        => $this->escape($this->recipient),
@@ -170,14 +171,14 @@ class MessageForm
         return $groups;
     }
 
-    private function getErrorText(): string
+    protected function getErrorText(): string
     {
         return match ($this->error) {
             2 => _UDDEIM_NOTTOYOURSELF,
             3 => _UDDEIM_NOSUCHUSER,
             5 => _UDDEIM_ENTERNAME,
             6 => _UDDEIM_TOOMANYRECIPIENTS,
-            7 => _UDDEIM_WRONGCAPTCHA,
+            self::WRONG_CAPTCHA => _UDDEIM_WRONGCAPTCHA,
             9 => _UDDEIM_ONEUSERBLOCKS,
             10 => _UDDEIM_GROUPBLOCKED,
             11 => _UDDEIM_NOSUCHLIST,
@@ -193,7 +194,7 @@ class MessageForm
     }
 
     /** Buttons for BB code, smileys and emoji. */
-    private function renderToolbar(): string
+    protected function renderToolbar(): string
     {
         $config = $this->config;
         $path   = \uddeIMgetPath('live_site') . '/components/com_uddeim/js/';
@@ -218,7 +219,7 @@ class MessageForm
         return $html;
     }
 
-    private function hasPassword(): bool
+    protected function hasPassword(): bool
     {
         return in_array($this->config->cryptmode, [2, 4]);
     }
@@ -253,12 +254,12 @@ class MessageForm
         return $options;
     }
 
-    private function escape($value, bool $doubleEncode = true): string
+    protected function escape($value, bool $doubleEncode = true): string
     {
         return htmlspecialchars((string) $value, ENT_QUOTES, $this->config->charset, $doubleEncode);
     }
 
-    private function capture(callable $function, ...$arguments): string
+    protected function capture(callable $function, ...$arguments): string
     {
         ob_start();
 

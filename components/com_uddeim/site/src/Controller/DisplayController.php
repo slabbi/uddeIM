@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
+use Uddeim\Component\Uddeim\Site\Service\GuestForm;
 use Uddeim\Component\Uddeim\Site\Service\MessageForm;
 use Uddeim\Component\Uddeim\Site\Service\MessageSearch;
 
@@ -773,14 +774,19 @@ class DisplayController extends BaseController
         // Visitors never see the field "city". A filled field comes from a spam robot,
         // which gets the normal page after sending.
         if (\uddeIMinputString($post, 'city') || $task === 'publicsent') {
-            \uddeIMpublicSentPage($itemId, $config);
-        } elseif ($task === 'publicsave') {
-            $this->sendGuestMessage($itemId, $config);
+            $this->createMailboxView('GuestSent', 0, $itemId, $config)->display();
         } else {
-            \uddeIMpublicNewMessage(
-                $itemId, (int) $post->getInt('to_id'), (int) $this->input->getInt('recip'),
-                \uddeIMinputString($this->input, 'runame'), \uddeIMinputMessage($post, 'pmessage'), $config
-            );
+            $form = new GuestForm($config, $itemId);
+            $form->text = \uddeIMinputMessage($post, 'pmessage');
+            if ($task === 'publicsave') {
+                $this->sendGuestMessage($form, $itemId, $config);
+            } else {
+                $form->recipient = $this->getGuestRecipientName($config);
+                $form->returnUrl = \uddeIMgetReturnUrl('com_pms');
+            }
+            $view = $this->createMailboxView('GuestCompose', 0, $itemId, $config);
+            $view->guestForm = $form;
+            $view->display();
         }
 
         if ($withFrame) {
@@ -799,7 +805,21 @@ class DisplayController extends BaseController
         return (int) ($config->overwriteitemid ? $config->useitemid : $itemId);
     }
 
-    private function sendGuestMessage(int $itemId, $config): void
+    /** Name of the recipient in the address of the page: a user id (recip) or a user name (runame). */
+    private function getGuestRecipientName($config): string
+    {
+        $userId = $this->input->getInt('recip');
+        $userName = \uddeIMinputString($this->input, 'runame');
+
+        if (!$userId && $userName) {
+            $userId = \uddeIMgetIDfromUsername($userName);
+        }
+
+        return $userId ? \uddeIMgetRecipientNameFromID($userId, $config, true) : '';
+    }
+
+    /** Send the message and go to the next page. Returns only after a fault, then the form is shown again. */
+    private function sendGuestMessage(GuestForm $form, int $itemId, $config): void
     {
         if (!$this->checkToken('post', false)) {
             $this->app->enqueueMessage(Text::_('JINVALID_TOKEN'), 'warning');
@@ -807,11 +827,12 @@ class DisplayController extends BaseController
         }
 
         $post = $this->input->post;
+        $getText = static fn (string $name): string => is_string($text = \uddeIMinputString($post, $name)) ? $text : '';
+        $form->senderName = $getText('from_name');
+        $form->senderEmail = $getText('from_email');
+        $form->recipient = $getText('to_name');
         \uddeIMpublicSaveMessage(
-            \uddeIMinputString($post, 'from_name'), \uddeIMinputString($post, 'from_email'),
-            \uddeIMinputString($post, 'to_name'), (int) $post->getInt('to_id'),
-            \uddeIMinputMessage($post, 'pmessage'), $itemId,
-            \uddeIMinputString($post, 'sendeform_showallusers', ''), \uddeIMgetPostedReturnUrl(), $config
+            $form, (int) $post->getInt('to_id'), \uddeIMinputString($post, 'sendeform_showallusers', ''), $itemId, $config
         );
     }
 
