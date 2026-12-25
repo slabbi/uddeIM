@@ -101,7 +101,7 @@ Four optional Community Builder plugins are available in the j50 package family:
 
 Install Community Builder plugins using Community Builder's plugin installer. Configure and publish the relevant tabs where required. Check the specific plugin's requirements and behaviour before enabling it; in particular, do not assume profile-based message submission enforces the same options as the main compose form.
 
-[Screenshots with Community Builder](docs/screenshots/README.md#community-builder)
+[Screenshots with Community Builder](docs/screenshots/community-builder.md)
 
 ## Kunena integration
 
@@ -123,7 +123,7 @@ The plugin shows no link for a disabled or deleted account.
 
 Tested with Kunena 6.4.18 on Joomla 5, with Kunena 7.1.2 and 7.1.3 on Joomla 5 and 6, and with Kunena 8.0 RC1 on Joomla 6. Kunena 8 needs Joomla 6.2.2 or later.
 
-[Screenshots with Kunena](docs/screenshots/README.md#kunena)
+[Screenshots with Kunena](docs/screenshots/kunena.md)
 
 ## Templates
 
