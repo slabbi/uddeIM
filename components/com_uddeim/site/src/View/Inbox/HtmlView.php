@@ -5,43 +5,23 @@ namespace Uddeim\Component\Uddeim\Site\View\Inbox;
 
 defined('_JEXEC') or die;
 
+use Uddeim\Component\Uddeim\Site\View\InboxStatusTrait;
 use Uddeim\Component\Uddeim\Site\View\MessageListHtmlView;
 
 /** The inbox. */
 class HtmlView extends MessageListHtmlView
 {
+    use InboxStatusTrait;
+
     protected const PAGE = 'inbox';
     protected const FORM_TASK = 'inboxfork';
     protected const DELETE_TASK = 'muldelete';
 
     public function display($tpl = null)
     {
-        $config = $this->config;
-
-        if ($config->ReadMessagesLifespanNote) {
-            $this->notes[] = _UDDEIM_READ_INFO_1 . $config->ReadMessagesLifespan * 1 . _UDDEIM_READ_INFO_2;
-        }
-        if ($config->UnreadMessagesLifespanNote) {
-            $this->notes[] = _UDDEIM_UNREAD_INFO_1 . $config->UnreadMessagesLifespan * 1 . _UDDEIM_UNREAD_INFO_2;
-        }
+        $this->notes = $this->describeLifespan();
 
         parent::display($tpl);
-    }
-
-    protected function describeStorage(): string
-    {
-        $config = $this->config;
-        $stored = $this->getModel()->getStored($config);
-
-        if ($config->inboxlimit) {
-            return $this->describeLimit(
-                $stored, $config->allowarchive ? _UDDEIM_ARC_UNIVERSE_BOTH : _UDDEIM_ARC_UNIVERSE_INBOX, _UDDEIM_INBOX_LIMIT_4
-            );
-        }
-
-        // Without a limit for the inbox, only the archive has one.
-        return _UDDEIM_INBOX_LIMIT_1 . ' ' . $stored . ' '
-            . ($stored == 1 ? _UDDEIM_INBOX_LIMIT_2_SINGULAR : _UDDEIM_INBOX_LIMIT_2) . ' ' . _UDDEIM_ARC_UNIVERSE_INBOX . '.';
     }
 
     /**

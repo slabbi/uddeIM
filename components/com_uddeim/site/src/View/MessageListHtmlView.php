@@ -6,7 +6,7 @@ namespace Uddeim\Component\Uddeim\Site\View;
 defined('_JEXEC') or die;
 
 /**
- * Shared base for the pages with a list of messages: inbox, outbox, archive and trash can.
+ * Shared base for the pages with a list of messages: inbox, outbox, archive, trash can and conversations.
  * The public properties are the values for the templates.
  */
 abstract class MessageListHtmlView extends MailboxHtmlView
@@ -17,6 +17,9 @@ abstract class MessageListHtmlView extends MailboxHtmlView
     /** Tasks of the form around the list and of moving the checked messages to the trash can. */
     protected const FORM_TASK = '';
     protected const DELETE_TASK = '';
+
+    /** Boxes the search looks in, when these are not the box of the page. */
+    protected const SEARCH_BOXES = [];
 
     /** @var string password for encrypted messages */
     public $cryptpass = '';
@@ -90,7 +93,9 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         $this->filterTop = in_array($config->enablefilter, [1, 3]) ? $printFilter() : '';
 
         $search = $model->getSearch($config);
-        $this->searchBar = $this->capture('uddeIMprintSearch', $search, $page, $this->itemId, $total, $listQuery, [$page]);
+        $this->searchBar = $this->capture(
+            'uddeIMprintSearch', $search, $page, $this->itemId, $total, $listQuery, static::SEARCH_BOXES ?: [$page]
+        );
 
         if (!$rows) {
             $this->emptyMessage = $this->capture(
@@ -107,7 +112,7 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         $this->prepareList($rows, $listQuery);
 
         $this->formAction   = $this->link(static::FORM_TASK);
-        $this->deleteUrl    = $this->link(static::DELETE_TASK, '&limitstart=0&limit=' . $model->getLimit($config) . $listQuery);
+        $this->deleteUrl    = $this->getDeleteUrl($listQuery);
         $this->sortLinks    = $config->enablesort ? $this->prepareSortLinks($sort, $filterQuery) : [];
         $this->filterBottom = in_array($config->enablefilter, [2, 3]) ? $printFilter() : '';
         $this->footer       = $this->prepareFooter($status);
@@ -164,12 +169,23 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         }
 
         if ($total > $limit) {
-            $links = (new \uddeIMmosPageNav($total, $start, $limit))->writePagesLinks(
-                'index.php?option=com_uddeim&task=' . static::PAGE . '&Itemid=' . $this->itemId . $listQuery
-            );
-            $this->pagination = \uddeIMarrowReplace($links, $this->config->templatedir);
-            $this->showAllUrl = $this->link(static::PAGE, '&limitstart=0&limit=' . $total . $listQuery);
+            $this->preparePagination($total, $start, $limit, $listQuery);
         }
+    }
+
+    protected function preparePagination(int $total, int $start, int $limit, string $listQuery): void
+    {
+        $links = (new \uddeIMmosPageNav($total, $start, $limit))->writePagesLinks(
+            'index.php?option=com_uddeim&task=' . static::PAGE . '&Itemid=' . $this->itemId . $listQuery
+        );
+        $this->pagination = \uddeIMarrowReplace($links, $this->config->templatedir);
+        $this->showAllUrl = $this->link(static::PAGE, '&limitstart=0&limit=' . $total . $listQuery);
+    }
+
+    /** Address that moves the checked messages to the trash can. */
+    protected function getDeleteUrl(string $listQuery): string
+    {
+        return $this->link(static::DELETE_TASK, '&limitstart=0&limit=' . $this->getModel()->getLimit($this->config) . $listQuery);
     }
 
     protected function prepareFooter(string $status): string

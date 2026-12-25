@@ -525,22 +525,16 @@ class DisplayController extends BaseController
         } elseif ($task === 'outbox') {
             \uddeIMemit('onOutbox', ['userid' => $userId]);
             $this->showMessageList('Outbox', $userId, $itemId, $config);
-        } elseif (in_array($task, ['postbox', 'postboxuser'], true)) {
-            [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
-            $state = \uddeIMgetMailboxListState($this->input, $config);
-            $args = [
-                $itemId, $limit, $limitStart, \uddeIMinputString($this->input->post, 'cryptpass'), $config,
-                $state['filter_user'], $state['filter_unread'], $state['filter_flagged'], $state['sort_mode'],
-            ];
-
-            if ($task === 'postboxuser') {
-                if ($config->enablepostbox) {
-                    $recipient = (int) $this->input->getInt('recip');
-                    \uddeIMshowPostboxUser($userId, $recipient, ...$args);
-                }
-            } elseif ($config->enablepostbox) {
+        } elseif ($task === 'postbox') {
+            if ($config->enablepostbox) {
                 \uddeIMemit('onPostbox', ['userid' => $userId]);
-                \uddeIMshowPostbox($userId, ...$args);
+                $this->runInboxTasks($userId, $itemId, $config);
+                $this->showMessageList('Postbox', $userId, $itemId, $config);
+            }
+        } elseif ($task === 'postboxuser') {
+            if ($config->enablepostbox) {
+                $partner = (int) $this->input->getInt('recip');
+                $this->showMessageList('Conversation', $userId, $itemId, $config, ['conversation.partner' => $partner]);
             }
         } else {
             \uddeIMemit('onHelp', ['userid' => $userId]);
@@ -551,7 +545,7 @@ class DisplayController extends BaseController
         }
     }
 
-    /** What uddeIM does when a user opens the inbox: clean up, and no reminder for this user. */
+    /** What uddeIM does when a user opens the inbox or the conversations: clean up, and no reminder for this user. */
     private function runInboxTasks(int $userId, int $itemId, $config): void
     {
         $isAdmin = \uddeIMisAdmin($config->usergid) || \uddeIMisAdmin2($config->usergid, $config);
@@ -567,8 +561,8 @@ class DisplayController extends BaseController
         \uddeIMupdateEMNreminder($userId, \uddetime($config->timezone));
     }
 
-    /** One page of the inbox, outbox, archive or trash can. */
-    private function showMessageList(string $name, int $userId, int $itemId, $config): void
+    /** One page of the inbox, outbox, archive, trash can, the conversations or one conversation. */
+    private function showMessageList(string $name, int $userId, int $itemId, $config, array $state = []): void
     {
         [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
         $list = \uddeIMgetMailboxListState($this->input, $config);
@@ -581,6 +575,9 @@ class DisplayController extends BaseController
         $model->setState('list.sort', $list['sort_mode']);
         $model->setState('list.start', $limitStart);
         $model->setState('list.limit', $limit);
+        foreach ($state as $key => $value) {
+            $model->setState($key, $value);
+        }
 
         $view = $this->getView($name, 'Html', 'Site');
         $view->setModel($model, true);

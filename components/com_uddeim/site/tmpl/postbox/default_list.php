@@ -1,0 +1,61 @@
+<?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+// The list of conversations.
+// Values and what they contain: components/com_uddeim/src/View/MessageListHtmlView.php
+// and, for one conversation, prepareItem() in components/com_uddeim/src/View/Postbox/HtmlView.php.
+// All values are ready for output, do not escape them again.
+// Keep the name of the form and of the checkboxes, the delete action needs them.
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\HTML\HTMLHelper;
+
+/** @var \Uddeim\Component\Uddeim\Site\View\Postbox\HtmlView $this */
+
+// No white space between the links in one cell: some uddeIM styles hide the line breaks between them.
+$image = fn (string $file, string $label): string
+    => '<img src="' . $this->icon($file) . '" alt="' . $label . '" title="' . $label . '" border="0" />';
+
+$actionLink = fn (array $action): string => '<a href="' . $action['url'] . '">' . ($this->config->actionicons
+    ? '<img src="' . $this->icon($action['icon']) . '" alt="' . $action['label'] . '" title="' . $action['label'] . '" />'
+    : $action['label']) . '</a>';
+
+$sortLink = fn (string $column): string => !isset($this->sortLinks[$column]) ? '' : '&nbsp;<a href="'
+    . $this->sortLinks[$column]['url'] . '">' . $image($this->sortLinks[$column]['icon'], $this->sortLinks[$column]['label']) . '</a>';
+
+$userCell = fn (object $item): string
+    => ($item->picture ? '<a href="' . $item->url . '">' . $item->picture . '</a><br />' : '')
+    . '<a href="' . $item->url . '">' . $item->user . '</a>'
+    . ($item->onlineStatus ? '&nbsp;' . $item->onlineStatus : '');
+?>
+<form method="post" name="messages" action="<?php echo $this->formAction; ?>">
+<?php echo HTMLHelper::_('form.token'); ?>
+<div id="uddeim-overview">
+<table cellpadding="7" width="100%">
+    <tr>
+        <th style="text-align:center;" class="sectiontableheader"><input type="checkbox" name="arcmes[]" value="" onclick="wiglwogl(this);" title="<?php echo _UDDEIM_CHECKALL; ?>" /></th>
+        <th class="sectiontableheader">&nbsp;</th>
+        <th class="sectiontableheader"><?php echo _UDDEIM_FROM . $sortLink('user'); ?></th>
+        <th class="sectiontableheader"><?php echo _UDDEIM_MESSAGES; ?></th>
+        <th class="sectiontableheader"><?php echo _UDDEIM_DATE . $sortLink('date'); ?></th>
+        <th class="sectiontableheader">&nbsp;</th>
+    </tr>
+    <?php foreach ($this->items as $i => $item) : ?>
+        <tr class="sectiontableentry<?php echo $i % 2 + 1; ?>">
+            <td style="width:32px; text-align:center; vertical-align:middle"><input type="checkbox" name="arcmes[]" value="<?php echo $item->id; ?>" /></td>
+            <td style="width:32px; text-align:center; vertical-align:middle"><?php echo $item->readStatus . $item->flagStatus; ?></td>
+            <td <?php echo $item->userStyle; ?>><?php echo $userCell($item); ?></td>
+            <td><?php echo $item->count; ?></td>
+            <td><?php echo $item->date; ?></td>
+            <td <?php echo $this->config->actionicons ? 'style="width:32px; text-align:center; vertical-align:middle"' : 'class="pathway"'; ?>><?php echo implode('<br />', array_map($actionLink, $item->actions)); ?></td>
+        </tr>
+    <?php endforeach; ?>
+    <?php if ($this->config->bottomlineicons) : ?>
+        <tr>
+            <th style="text-align:center;" class="sectiontablefooter"><a href="#" onclick="inboxDelete('<?php echo $this->deleteUrl; ?>'); return false;"><img src="<?php echo $this->icon('trash.gif'); ?>" alt="<?php echo _UDDEIM_TRASHCHECKED; ?>" title="<?php echo _UDDEIM_TRASHCHECKED; ?>" /></a></th>
+            <?php echo str_repeat('<th class="sectiontablefooter">&nbsp;</th>', 5); ?>
+        </tr>
+    <?php endif; ?>
+</table>
+</div>
+</form>
