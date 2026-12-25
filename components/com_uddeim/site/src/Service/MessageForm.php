@@ -1,0 +1,273 @@
+<?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+
+namespace Uddeim\Component\Uddeim\Site\Service;
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Factory;
+use Joomla\CMS\Layout\LayoutHelper;
+
+/**
+ * The form to write a message, an answer or a system message. The page to write a message and the page
+ * with one message both show it. Its HTML is in layouts/compose, a Joomla template can override it in
+ * html/layouts/com_uddeim/compose.
+ */
+class MessageForm
+{
+    private const EMPTY_TEXT = 4;
+    private const BAD_WORD = 21;
+
+    /** Errors in the name of the recipient or in the attachments, these mark the field of the recipient. */
+    private const RECIPIENT_ERRORS = [2, 3, 5, 6, 9, 10, 11, 17, 18, 19, 20, 22];
+
+    /** @var string name(s) of the recipient, for an answer the user id (empty for a public user) */
+    public $recipient = '';
+
+    /** @var string */
+    public $text = '';
+
+    /** @var int message this one answers */
+    public $messageId = 0;
+
+    /** @var bool an answer has a fixed recipient */
+    public $isReply = false;
+
+    /** @var bool */
+    public $isSystem = false;
+
+    /** @var int reason why the form is shown again, see getErrorText(). 0 for a new form, 1 to show the list of all users */
+    public $error = 0;
+
+    /** @var string name that caused the error, when there are more recipients */
+    public $rejectedRecipient = '';
+
+    /** @var string page to show after sending */
+    public $returnUrl = '';
+
+    private $config;
+    private $userId;
+    private $itemId;
+
+    public function __construct(object $config, int $userId, int $itemId)
+    {
+        $this->config = $config;
+        $this->userId = $userId;
+        $this->itemId = $itemId;
+    }
+
+    public function render(): string
+    {
+        // no base path: that would come before the template override
+        return LayoutHelper::render('compose.form', $this->prepare(), null, ['component' => 'com_uddeim', 'client' => 0]);
+    }
+
+    private function prepare(): array
+    {
+        $config = $this->config;
+        $days   = \uddeIMgetWaitingDays($this->userId, $config->usergid, $config);
+
+        if ($days > 0) {
+            return ['wait' => _UDDEIM_WAITDAYS1 . ($days >= 1
+                ? sprintf('%0.1f', $days) . _UDDEIM_WAITDAYS2
+                : sprintf('%0.1f', $days * 24) . _UDDEIM_WAITDAYS2H)];
+        }
+
+        // The scripts are loaded in the order of the fields.
+        return [
+            'wait'       => '',
+            'action'     => \uddeIMsefRelToAbs(
+                'index.php?option=com_uddeim&task=' . ($this->isSystem ? 'savesysgm' : 'save') . '&Itemid=' . $this->itemId
+            ),
+            'isSystem'   => $this->isSystem,
+            'isReply'    => $this->isReply,
+            'moderated'  => !$this->isSystem && \uddeIMgetEMNmoderated($this->userId),
+            'returnUrl'  => !$this->error && $this->returnUrl ? base64_encode($this->returnUrl) : '',
+            'error'      => $this->getErrorText(),
+            'messageId'  => (int) $this->messageId,
+            'groups'     => $this->isSystem ? $this->getGroups() : [],
+            'groupList'  => (bool) $config->showgroups,
+            'codeHelp'   => $config->allowbb < 2,
+            'recipient'  => $this->isSystem || $this->isReply ? null : $this->prepareRecipient(),
+            'replyTo'    => $this->isReply ? $this->escape($this->recipient) : '',
+            'replyName'  => $this->isReply && $this->error && $this->recipient
+                ? $this->escape(\uddeIMgetRecipientNameFromID((int) $this->recipient, $config)) : '',
+            'toolbar'    => $this->renderToolbar(),
+            // the text can contain entities already
+            'text'       => $this->escape($this->text, false),
+            'textError'  => $this->error === self::EMPTY_TEXT ? $this->escape(_UDDEIM_PM_EMPTYMESSAGE) : '',
+            'textMarked' => in_array($this->error, [self::EMPTY_TEXT, self::BAD_WORD], true),
+            'rows'       => (int) $config->rows,
+            'cols'       => (int) $config->cols,
+            'width'      => (int) $config->width,
+            'maxLength'  => $config->showtextcounter ? (int) $config->maxlength : 0,
+            'upload'     => $config->enableattachment && \uddeIMisAttachmentAllowed($config->usergid, $config)
+                ? $this->capture('uddeIMshowUploadButtons', $config) : '',
+            'password'   => $this->hasPassword(),
+            'captcha'    => $this->capture('uddeIMshowCAPTCHA', $config->usergid, $config, $this->error),
+            'options'    => $this->getOptions(),
+        ];
+    }
+
+    /** Values for the field, see layouts/compose/form/recipient.php. */
+    private function prepareRecipient(): array
+    {
+        $config = $this->config;
+        $title  = _UDDEIM_TODP_TITLE;
+
+        if ($config->allowmultipleuser) {
+            $title = _UDDEIM_TODP_TITLE_CC . ($config->separator ? _UDDEIM_TODP_TITLE_CC1 : _UDDEIM_TODP_TITLE_CC0);
+        }
+
+        $showUsers = !($config->flags & 0x01) && in_array($config->modeshowallusers, [1, 2])
+            && $this->isAllowed((int) $config->restrictallusers + 1);
+        $userLink  = $showUsers && $config->modeshowallusers == 1 && !$this->error;
+
+        return [
+            'errorStyle'   => $this->error !== 7 ? ''
+                : 'font-weight: bold;' . ($config->captchatype ? ' background-color: #ff9999;' : ''),
+            'title'        => $title,
+            'value'        => $this->escape($this->recipient),
+            'marked'       => in_array($this->error, self::RECIPIENT_ERRORS, true),
+            'readonly'     => (bool) ($config->flags & 0x04),
+            'rejected'     => $this->escape($this->rejectedRecipient),
+            'autocomplete' => $config->useautocomplete ? $this->capture('uddeIMdoAutocomplete', $config, $this->userId) : '',
+            'userLink'     => $userLink,
+            'users'        => $showUsers && !$userLink
+                ? $this->capture('uddeIMdoShowAllUsers', $this->userId, $config->usergid, $config, 1) : '',
+            'contacts'     => !($config->flags & 0x02) && ($config->showconnex || $this->isAllowed((int) $config->enablelists))
+                ? $this->capture('uddeIMdoShowConnections', $this->userId, $config->usergid, $config) : '',
+        ];
+    }
+
+    /** The values of the settings: 1 = all users, 2 = special users and administrators, 3 = administrators. */
+    private function isAllowed(int $level): bool
+    {
+        $config = $this->config;
+        $groups = $config->usergid;
+
+        return $level === 1
+            || ($level === 2 && (\uddeIMisSpecial($groups) || \uddeIMisSpecial2($groups, $config)))
+            || ($level === 3 && (\uddeIMisAdmin($groups) || \uddeIMisAdmin2($groups, $config)));
+    }
+
+    /** Groups that can get a system message: value and label. */
+    private function getGroups(): array
+    {
+        $groups = [
+            'sysgm_toall'        => _UDDEIM_SEND_TOALL,
+            'sysgm_toallspecial' => _UDDEIM_SEND_TOALLSPECIAL,
+            'sysgm_toalladmins'  => _UDDEIM_SEND_TOALLADMINS,
+            'sysgm_toalllogged'  => _UDDEIM_SEND_TOALLLOGGED,
+        ];
+
+        if ($this->config->showgroups) {
+            foreach (\uddeIMselectAROgroups() as $group) {
+                $groups[$group->id] = $this->escape($group->name, false);
+            }
+        }
+
+        return $groups;
+    }
+
+    private function getErrorText(): string
+    {
+        return match ($this->error) {
+            2 => _UDDEIM_NOTTOYOURSELF,
+            3 => _UDDEIM_NOSUCHUSER,
+            5 => _UDDEIM_ENTERNAME,
+            6 => _UDDEIM_TOOMANYRECIPIENTS,
+            7 => _UDDEIM_WRONGCAPTCHA,
+            9 => _UDDEIM_ONEUSERBLOCKS,
+            10 => _UDDEIM_GROUPBLOCKED,
+            11 => _UDDEIM_NOSUCHLIST,
+            14 => _UDDEIM_YOUHAVETOWAIT,
+            17 => _UDDEIM_USERBANNED,
+            18 => _UDDEIM_FILEUPLOAD_FAILED,
+            19 => _UDDEIM_FILESIZE_EXCEEDED,
+            20 => _UDDEIM_FILETYPE_NOTALLOWED,
+            self::BAD_WORD => _UDDEIM_BADWORD,
+            22 => _UDDEIM_AMBIGUOUSNAME,
+            default => '',
+        };
+    }
+
+    /** Buttons for BB code, smileys and emoji. */
+    private function renderToolbar(): string
+    {
+        $config = $this->config;
+        $path   = \uddeIMgetPath('live_site') . '/components/com_uddeim/js/';
+        $html   = '';
+
+        if (($config->showtextcounter && $config->maxlength) || $this->hasPassword()) {
+            \uddeIMaddScript($path . 'uddeimtools.js');
+        }
+        if ($config->allowbb || $config->allowsmile) {
+            \uddeIMaddScript($path . 'bbsmile.js');
+            $html = $this->capture(static function () use ($config) {
+                $extra = \uddeIMdoSmileysEx($config);
+                \uddeIMdoBB($config);
+                \uddeIMdoSmileys($config, $extra);
+            });
+        }
+        if ((int) ($config->allowemoji ?? 0) === 1) {
+            require_once \uddeIMgetPath('user') . '/emoji-picker.php';
+            $html .= $this->capture(['UddeimEmojiPicker', 'render'], $config);
+        }
+
+        return $html;
+    }
+
+    private function hasPassword(): bool
+    {
+        return in_array($this->config->cryptmode, [2, 4]);
+    }
+
+    /** Names of the options the user can choose, and if they are checked. */
+    private function getOptions(): array
+    {
+        $config  = $this->config;
+        $options = [];
+
+        if ($config->trashoriginal && $this->isReply) {
+            // after an error the box keeps the choice of the user
+            $options['tobedeleted'] = !$this->error
+                || Factory::getApplication()->getInput()->post->getInt('tobedeleted');
+        }
+        if ($config->trashoriginalsent && !$this->isSystem) {
+            $options['tobedeletedsent'] = false;
+        }
+        if ($config->allowcopytome && !$this->isSystem) {
+            $options['copytome'] = false;
+        }
+        if ($config->addccline && $config->allowmultipleuser && !$this->isSystem) {
+            $options['addccinfo'] = true;
+        }
+        if ($config->allowemailnotify && $config->emailwithmessage == 2 && $this->isAllowed(3)) {
+            $options['forceembedded'] = false;
+        }
+        if ($config->allowemailnotify && $this->isSystem) {
+            $options['sysgm_nonotify'] = false;
+        }
+
+        return $options;
+    }
+
+    private function escape($value, bool $doubleEncode = true): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES, $this->config->charset, $doubleEncode);
+    }
+
+    private function capture(callable $function, ...$arguments): string
+    {
+        ob_start();
+
+        try {
+            $function(...$arguments);
+        } finally {
+            $output = ob_get_clean();
+        }
+
+        return $output;
+    }
+}

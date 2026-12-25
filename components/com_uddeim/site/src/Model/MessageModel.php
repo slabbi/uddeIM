@@ -40,14 +40,6 @@ class MessageModel extends BaseDatabaseModel
         );
     }
 
-    /** Number of stored messages that count for the message limit. */
-    public function getStored($config): int
-    {
-        $userId = $this->getState('user.id');
-
-        return $config->allowarchive ? \uddeIMgetInboxArchiveCount($userId) : \uddeIMgetInboxCount($userId);
-    }
-
     public function markAsRead(): void
     {
         \uddeIMupdateToread($this->getState('user.id'), (int) $this->getState('message.id'), 1);

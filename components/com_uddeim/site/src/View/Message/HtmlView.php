@@ -5,6 +5,7 @@ namespace Uddeim\Component\Uddeim\Site\View\Message;
 
 defined('_JEXEC') or die;
 
+use Uddeim\Component\Uddeim\Site\Service\MessageForm;
 use Uddeim\Component\Uddeim\Site\View\MailboxHtmlView;
 
 /** One received or sent message with the form to answer it, or only the form to forward it. */
@@ -57,17 +58,21 @@ class HtmlView extends MailboxHtmlView
 
         $canForward = $this->forward && $config->allowforwards;
         $canReply   = !$sent && $this->canReply($row);
-        $status     = 'none';
+        $limit      = $canForward || $canReply ? $this->describeFullMailbox() : '';
 
-        if ($config->inboxlimit && ($canForward || $canReply) && $this->isLimitReached($model->getStored($config))) {
-            $status = $this->describeStored($model->getStored($config));
-            $this->limitWarning = $status . ' ' . _UDDEIM_INBOX_LIMIT_4;
+        if ($limit) {
+            $this->limitWarning = $limit . ' ' . _UDDEIM_INBOX_LIMIT_4;
         } else {
             if ($canForward || $canReply) {
-                $this->form = $this->capture(
-                    'uddeIMdrawWriteform', $this->userId, $config->usergid, $this->itemId, \uddeIMgetReturnUrl('com_uddeim'),
-                    $canForward ? '' : $row->fromid, $quote, $canForward ? 0 : $row->id, $canForward ? 0 : 1, 0, 0, $config
-                );
+                $form = new MessageForm($config, $this->userId, $this->itemId);
+                $form->returnUrl = \uddeIMgetReturnUrl('com_uddeim');
+                $form->text = $quote;
+                if (!$canForward) {
+                    $form->recipient = $row->fromid;
+                    $form->messageId = $row->id;
+                    $form->isReply = true;
+                }
+                $this->form = $form->render();
             } elseif (!$sent) {
                 $this->noReply = $row->archived ? _UDDEIM_CANTREPLYARCHIVE : _UDDEIM_CANTREPLY;
             }
@@ -76,7 +81,7 @@ class HtmlView extends MailboxHtmlView
             }
         }
 
-        $this->footer = $this->prepareFooter($status);
+        $this->footer = $this->prepareFooter($limit ?: 'none');
 
         parent::display($tpl);
     }
@@ -246,20 +251,5 @@ class HtmlView extends MailboxHtmlView
 
         // Not a copy of a message of the user.
         return $row->fromid != $this->userId || $row->fromid != $row->toid;
-    }
-
-    private function isLimitReached(int $stored): bool
-    {
-        $config = $this->config;
-
-        return $stored > $config->maxarchive
-            && !\uddeIMisAdmin($config->usergid) && !\uddeIMisAdmin2($config->usergid, $config);
-    }
-
-    private function describeStored(int $stored): string
-    {
-        return _UDDEIM_INBOX_LIMIT_1 . ' ' . $stored . ' '
-            . ($stored == 1 ? _UDDEIM_INBOX_LIMIT_2_SINGULAR : _UDDEIM_INBOX_LIMIT_2) . ' '
-            . ($this->config->allowarchive ? _UDDEIM_ARC_UNIVERSE_BOTH : _UDDEIM_ARC_UNIVERSE_INBOX);
     }
 }
