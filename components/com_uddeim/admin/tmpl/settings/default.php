@@ -39,6 +39,10 @@ $wa->useScript('showon')->useScript('com_uddeim.admin-settings');
     <div class="alert alert-warning" role="status"><?php echo $e(Text::sprintf('COM_UDDEIM_CONFIG_EMAIL_STOPPED', Text::_('COM_UDDEIM_SETTING_EMAILTRAFFICENABLED_LABEL'), Text::_('COM_UDDEIM_SETTING_TAB_EMAIL'))); ?></div>
 <?php endif; ?>
 
+<?php if ($this->config->pubfrontend && !$this->config->usecaptcha) : ?>
+    <div class="alert alert-warning" role="status"><?php echo $e(Text::sprintf('COM_UDDEIM_CONFIG_PUBLIC_NOCAPTCHA', Text::_('COM_UDDEIM_SETTING_USECAPTCHA_LABEL'), Text::_('COM_UDDEIM_SETTING_TAB_SYSTEM'))); ?></div>
+<?php endif; ?>
+
 <?php if ($this->config->enableattachment && trim((string) $this->config->attachmentgroups) === '') : ?>
     <div class="alert alert-warning" role="status"><?php echo $e(Text::sprintf('COM_UDDEIM_CONFIG_ATTACHMENT_NOGROUPS', Text::_('COM_UDDEIM_SETTING_ATTACHMENTGROUPS_LABEL'))); ?></div>
 <?php endif; ?>

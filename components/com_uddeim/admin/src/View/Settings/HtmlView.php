@@ -61,7 +61,7 @@ class HtmlView extends LegacyHtmlView
         $storedFields = array_merge(array_keys(\ConfigContextPolicy::choices()), \ConfigContextPolicy::LIFECYCLE_FIELDS, [
             'ReadMessagesLifespan', 'UnreadMessagesLifespan', 'SentMessagesLifespan',
             'TrashLifespan', 'waitdays', 'firstwordsinbox', 'longwaitingdays', 'maxlength',
-            'maxarchive', 'perpage', 'maxrecipients', 'maxonlists', 'timedelay',
+            'maxarchive', 'perpage', 'maxrecipients', 'maxonlists', 'timedelay', 'pubtimedelay', 'pubmaxperhour',
             'rows', 'cols', 'width', 'maxsizeattachment', 'inboxlimit', 'maxattachments',
             'sysm_username', 'groupsadmin', 'groupsspecial',
             'restrictcon', 'restrictrem', 'checkbanned', 'unblockCBconnections', 'rsslimit',
