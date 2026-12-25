@@ -188,11 +188,6 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         return $this->link(static::DELETE_TASK, '&limitstart=0&limit=' . $this->getModel()->getLimit($this->config) . $listQuery);
     }
 
-    protected function prepareFooter(string $status): string
-    {
-        return \uddeIMcontentBottomborder($this->userId, $this->itemId, 'standard', $status, $this->config);
-    }
-
     /** A click on the active column reverses the order, the other column starts with its default order. */
     private function prepareSortLinks(int $sort, string $filterQuery): array
     {
@@ -216,12 +211,6 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         return $links;
     }
 
-    /** An encrypted message asks for its password before it is shown. */
-    protected function isEncrypted(object $row): bool
-    {
-        return in_array($row->cryptmode, [2, 4]);
-    }
-
     protected function countAttachments(object $row): int
     {
         return $this->config->showlistattachment ? (int) \uddeIMgetAttachmentCount($row->id) : 0;
@@ -239,7 +228,7 @@ abstract class MessageListHtmlView extends MailboxHtmlView
             $name = \uddeIMshowThumbOrLink($userId, $name, $this->config);
         }
         if ($this->config->showonline) {
-            $name .= '&nbsp;' . $GLOBALS[\uddeIMisOnline($userId) ? 'uddeicons_onlinepic' : 'uddeicons_offlinepic'];
+            $name .= $this->describeOnline($userId);
         }
 
         return (string) $name;

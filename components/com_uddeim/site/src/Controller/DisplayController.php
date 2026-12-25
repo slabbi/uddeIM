@@ -467,36 +467,19 @@ class DisplayController extends BaseController
                 $userId, $itemId, \uddeIMinputString($this->input->post, 'arcmes'), $limit, $limitStart,
                 \uddeIMinputString($this->input->post, 'cryptpass'), $config
             );
-        } elseif (in_array($task, ['show', 'showpass', 'forward', 'forwardpass'], true)) {
-            require_once \uddeIMgetPath('user') . '/inbox.php';
-            $messageId = (int) $this->input->getInt('messageid');
-
-            if ($task === 'showpass') {
-                \uddeIMshowPass($userId, $itemId, $messageId, $config);
-            } elseif ($task === 'forwardpass') {
-                \uddeIMforwardPass($userId, $itemId, $messageId, $config);
-            } else {
-                $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
-                \uddeIMshowMessage($userId, $itemId, $messageId, $task === 'forward', $cryptpass, $config);
-            }
-        } elseif (in_array($task, ['showout', 'showoutpass', 'forwardoutbox', 'forwardoutboxpass', 'recall', 'recallpass'], true)) {
+        } elseif (in_array($task, ['showpass', 'forwardpass', 'showoutpass', 'forwardoutboxpass', 'recallpass'], true)) {
+            $view = $this->createMailboxView('Password', $userId, $itemId, $config);
+            $view->messageId = (int) $this->input->getInt('messageid');
+            $view->task = substr($task, 0, -strlen('pass'));
+            $view->display();
+        } elseif (in_array($task, ['show', 'forward', 'showout', 'forwardoutbox'], true)) {
+            $this->showMessage($userId, $itemId, $config, $task);
+        } elseif ($task === 'recall') {
             require_once \uddeIMgetPath('user') . '/outbox.php';
-            $messageId = (int) $this->input->getInt('messageid');
-
-            if ($task === 'showoutpass') {
-                \uddeIMshowOutPass($userId, $itemId, $messageId, $config);
-            } elseif ($task === 'forwardoutboxpass') {
-                \uddeIMforwardOutPass($userId, $itemId, $messageId, $config);
-            } elseif ($task === 'recallpass') {
-                \uddeIMrecallPass($userId, $itemId, $messageId, $config);
-            } else {
-                $cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
-                if ($task === 'recall') {
-                    \uddeIMrecallMessage($userId, $itemId, $messageId, $cryptpass, $config);
-                } else {
-                    \uddeIMshowOutmessage($userId, $itemId, $messageId, $task === 'forwardoutbox', $cryptpass, $config);
-                }
-            }
+            \uddeIMrecallMessage(
+                $userId, $itemId, (int) $this->input->getInt('messageid'),
+                \uddeIMinputString($this->input->post, 'cryptpass'), $config
+            );
         } elseif ($task === 'save' || $task === 'savesysgm') {
             $this->sendMessage($userId, $itemId, $config, $task);
         } elseif ($task === 'ajaxGetNewMessages') {
@@ -579,13 +562,49 @@ class DisplayController extends BaseController
             $model->setState($key, $value);
         }
 
-        $view = $this->getView($name, 'Html', 'Site');
+        $view = $this->createMailboxView($name, $userId, $itemId, $config);
         $view->setModel($model, true);
+        $view->cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
+        $view->display();
+    }
+
+    /** One received or sent message, or the form to forward it. */
+    private function showMessage(int $userId, int $itemId, $config, string $task): void
+    {
+        $forward = in_array($task, ['forward', 'forwardoutbox'], true);
+        $sent = in_array($task, ['showout', 'forwardoutbox'], true);
+
+        $model = $this->getModel('Message', 'Site', ['ignore_request' => true]);
+        $model->setState('user.id', $userId);
+        $model->setState('message.id', (int) $this->input->getInt('messageid'));
+        $model->setState('message.sent', $sent);
+
+        if (!$model->getItem($config)) {
+            echo _UDDEIM_MESSAGENOACCESS;
+
+            return;
+        }
+
+        $view = $this->createMailboxView('Message', $userId, $itemId, $config);
+        $view->setModel($model, true);
+        $view->cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
+        $view->forward = $forward;
+        $view->display();
+
+        // A message counts as read once its text is shown, so not when it is forwarded or the password is wrong.
+        if (!$sent && !$forward && $view->decrypted) {
+            $model->markAsRead();
+        }
+    }
+
+    private function createMailboxView(string $name, int $userId, int $itemId, $config)
+    {
+        $view = $this->getView($name, 'Html', 'Site');
         $view->config = $config;
         $view->userId = $userId;
         $view->itemId = $itemId;
-        $view->cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
-        $view->display();
+
+        return $view;
     }
 
     /**

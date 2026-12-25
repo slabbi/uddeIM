@@ -53,4 +53,62 @@ abstract class MailboxHtmlView extends BaseHtmlView
 
         return $output;
     }
+
+    protected function prepareFooter(string $status): string
+    {
+        return \uddeIMcontentBottomborder($this->userId, $this->itemId, 'standard', $status, $this->config);
+    }
+
+    /** An encrypted message asks for its password before it is shown. */
+    protected function isEncrypted(object $row): bool
+    {
+        return in_array($row->cryptmode, [2, 4]);
+    }
+
+    /** The text of a message, escaped for output, with smileys and BB code when these are switched on. */
+    protected function formatText(string $text, bool $withCode): string
+    {
+        $config = $this->config;
+        $text   = nl2br(htmlspecialchars(stripslashes($text), ENT_QUOTES, $config->charset));
+        $text   = str_replace('&amp;#', '&#', $text);
+
+        if ($withCode) {
+            $text = \uddeIMbbcode_replace($text, $config);
+        }
+        if ($config->allowsmile) {
+            $text = \uddeIMsmile_replace($text, $config);
+        }
+
+        return (string) $text;
+    }
+
+    /** A system message shows its own sender, that can be the user. */
+    protected function isFromUser(object $row): bool
+    {
+        return !$row->systemflag || $row->systemmessage == $row->fromname;
+    }
+
+    /** "Message from", or "Message" for a copy, because its sender is "to" with the name of the recipient. */
+    protected function labelSender(object $row): string
+    {
+        if ($row->toid != $row->fromid) {
+            return _UDDEIM_MESSAGEFROM;
+        }
+
+        $isCopy = strncasecmp((string) $row->systemmessage, _UDDEIM_TO_SMALL . ' ', strlen(_UDDEIM_TO_SMALL) + 1) === 0;
+
+        return ($isCopy ? _UDDEIM_MESSAGE : _UDDEIM_MESSAGEFROM) . ' ';
+    }
+
+    /** E-mail address of a public user. */
+    protected function linkEmail(object $row, string $query = ''): string
+    {
+        return $row->publicemail
+            ? ' &lt;<a href="mailto:' . $row->publicemail . $query . '">' . $row->publicemail . '</a>&gt;' : '';
+    }
+
+    protected function describeOnline($userId): string
+    {
+        return '&nbsp;' . $GLOBALS[\uddeIMisOnline($userId) ? 'uddeicons_onlinepic' : 'uddeicons_offlinepic'];
+    }
 }
