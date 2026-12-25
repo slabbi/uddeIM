@@ -9,6 +9,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
+use Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
@@ -70,17 +71,35 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
             $messageExists = !($row->trashoutbox === null && $row->trashinbox === null);
             $status        = isset(Reports::STATUSES[(int) $row->status]) ? (int) $row->status : Reports::STATUS_NEW;
             $files         = $messageExists ? $this->attachments[(int) $row->mid] ?? [] : [];
+            $automatic     = $row->reason === Reports::AUTOMATIC;
+            // Nobody reported this message, so the setting for held messages applies.
+            $hidden        = $automatic && !$this->config->showheldtext;
+            $held          = $messageExists && (int) $row->delayed !== 0;
             $recipients    = $this->copies[(int) $row->mid]['recipients'] ?? 0;
             ?>
             <tr>
                 <td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, (int) $row->id); ?></td>
                 <td>
                     <span class="badge <?php echo $statusClass[$status]; ?>"><?php echo $e(Text::_('COM_UDDEIM_REPORTS_STATUS_' . Reports::STATUSES[$status])); ?></span>
+                    <?php if ($held) : ?>
+                        <br><span class="small text-body-secondary"><?php echo $e(Text::_('COM_UDDEIM_REPORTS_HELD')); ?></span>
+                    <?php endif; ?>
                     <?php if ($row->changed) : ?>
                         <br><span class="small text-body-secondary"><?php echo $e($row->changedname); ?><br><?php echo $e($date($row->changed)); ?></span>
                     <?php endif; ?>
                 </td>
-                <td><?php echo (string) $row->reason !== '' ? $e(Reports::reasonText($row->reason)) : '-'; ?></td>
+                <td>
+                    <?php if ($automatic) : ?>
+                        <?php echo $e(Text::_('COM_UDDEIM_REPORTS_AUTOMATIC')); ?>
+                        <?php foreach (MessageFilter::SIGNALS as $signal => $key) : ?>
+                            <?php if ((int) $row->signals & $signal) : ?>
+                                <br><span class="small text-body-secondary"><?php echo $e(Text::_('COM_UDDEIM_REPORTS_SIGNAL_' . $key)); ?></span>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    <?php else : ?>
+                        <?php echo (string) $row->reason !== '' ? $e(Reports::reasonText($row->reason)) : '-'; ?>
+                    <?php endif; ?>
+                </td>
                 <td>
                     <?php if ((int) $row->fromid === 0) : ?>
                         <span class="badge bg-secondary"><?php echo $e(Text::_('COM_UDDEIM_MCP_PUBLIC')); ?></span>
@@ -99,14 +118,14 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
                 <td>
                     <details>
                         <summary><?php echo $e(Text::_('COM_UDDEIM_REPORTS_SHOWHIDE')); ?></summary>
-                        <div class="mt-2"><?php echo $text($row->message); ?></div>
+                        <div class="mt-2"><?php echo $hidden ? '<em>' . $e(Text::_('COM_UDDEIM_MCP_TEXT_HIDDEN')) . '</em>' : $text($row->message); ?></div>
                     </details>
                     <?php foreach ($files as $file) : ?>
                         <div class="small text-break mt-1">
                             <span class="icon-paperclip" aria-hidden="true"></span>
                             <?php if (Attachments::isDangerousType($file->filename)) : ?>
                                 <?php echo $e($file->filename); ?> <span class="badge bg-danger"><?php echo $e(Text::_('COM_UDDEIM_REPORTS_FILE_BLOCKED')); ?></span>
-                            <?php elseif (Reports::isReadable($row->cryptmode)) : ?>
+                            <?php elseif (Reports::isReadable($row->cryptmode) && !$hidden) : ?>
                                 <a href="<?php echo Route::_('index.php?option=com_uddeim&task=reports.download&id=' . (int) $file->id . '&' . Session::getFormToken() . '=1'); ?>" onclick="return confirm(<?php echo $e(json_encode(Text::_('COM_UDDEIM_REPORTS_FILE_CONFIRM'))); ?>);"><?php echo $e($file->filename); ?></a>
                             <?php else : ?>
                                 <?php echo $e($file->filename); ?>
@@ -121,17 +140,23 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
                             <?php echo Text::_('JTOOLBAR_CHANGE_STATUS'); ?><span class="visually-hidden">: ID <?php echo (int) $row->id; ?></span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
+                            <?php if ($held) : ?>
+                                <?php echo $rowAction($i, 'deliver', '', Text::_('COM_UDDEIM_REPORTS_DELIVER')); ?>
+                                <li><hr class="dropdown-divider"></li>
+                            <?php endif; ?>
                             <?php if ($status !== Reports::STATUS_ACTIVE) : ?>
                                 <?php echo $rowAction($i, 'start', '', Text::_('COM_UDDEIM_REPORTS_START')); ?>
                             <?php endif; ?>
-                            <?php if ($status !== Reports::STATUS_HANDLED) : ?>
+                            <?php if ($status !== Reports::STATUS_HANDLED && !$held) : ?>
                                 <?php echo $rowAction($i, 'handle', '', Text::_('COM_UDDEIM_REPORTS_HANDLE')); ?>
                             <?php endif; ?>
                             <?php if ($status !== Reports::STATUS_NEW) : ?>
                                 <?php echo $rowAction($i, 'reopen', '', Text::_('COM_UDDEIM_REPORTS_REOPEN')); ?>
                             <?php endif; ?>
                             <li><hr class="dropdown-divider"></li>
-                            <?php echo $rowAction($i, 'removeReport', Text::_('COM_UDDEIM_REPORTS_NOTEREMOVE'), Text::_('COM_UDDEIM_TOOLBAR_REMOVEREPORT')); ?>
+                            <?php if (!$held) : ?>
+                                <?php echo $rowAction($i, 'removeReport', Text::_('COM_UDDEIM_REPORTS_NOTEREMOVE'), Text::_('COM_UDDEIM_TOOLBAR_REMOVEREPORT')); ?>
+                            <?php endif; ?>
                             <?php if ($messageExists) : ?>
                                 <?php echo $rowAction($i, 'deleteMessage', Text::_('COM_UDDEIM_REPORTS_NOTEDEL'), $recipients > 1 ? Text::_('COM_UDDEIM_REPORTS_THIS_COPY') : Text::_('COM_UDDEIM_TOOLBAR_REMOVESPAM'), 'text-danger'); ?>
                                 <?php if ($recipients > 1) : ?>

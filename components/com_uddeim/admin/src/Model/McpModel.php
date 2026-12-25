@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
+use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 
 /**
  * Message Control Center: messages held for moderation (#__uddeim.delayed <> 0),
@@ -150,6 +151,7 @@ class McpModel extends ListModel
             }
 
             $count++;
+            Reports::removeAutomatic([$id]);
             $this->emitApproved($id);
             $this->notify($id, $config);
 
@@ -181,8 +183,10 @@ class McpModel extends ListModel
             ->whereIn($db->quoteName('id'), array_map('intval', $ids))
             ->where($db->quoteName('delayed') . ' <> 0');
         $db->setQuery($query)->execute();
+        $count = (int) $db->getAffectedRows();
+        Reports::removeAutomatic($ids);
 
-        return (int) $db->getAffectedRows();
+        return $count;
     }
 
     /** Tell the Joomla plugins that the recipient can see the message now. */

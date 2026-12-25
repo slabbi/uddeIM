@@ -84,6 +84,7 @@ CREATE TABLE IF NOT EXISTS `#__uddeim_spam` (
    `status` tinyint unsigned NOT NULL default 0,
    `changed` int unsigned NOT NULL default 0,
    `changedby` int unsigned NOT NULL default 0,
+   `signals` tinyint unsigned NOT NULL default 0,
    PRIMARY KEY  (`id`),
    KEY `mid` (`mid`),
    KEY `fromid` (`fromid`),

@@ -192,6 +192,7 @@ class MessageForm
             20 => _UDDEIM_FILETYPE_NOTALLOWED,
             self::BAD_WORD => _UDDEIM_BADWORD,
             22 => _UDDEIM_AMBIGUOUSNAME,
+            23 => _UDDEIM_HELDPASSWORD,
             default => '',
         };
     }

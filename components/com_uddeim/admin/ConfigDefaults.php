@@ -34,7 +34,7 @@ class UddeimConfigDefaults extends stdClass {
    * Migration values are fixed independently of future factory defaults.
    * Only historical import/update paths use this list, never normal reads.
    */
-  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0, 'enablesearch' => 1, 'attachmentfolder' => '', 'attachmentuploader' => 1, 'pubtimedelay' => 30, 'pubmaxperhour' => 10, 'reportreasons' => 'SPAM; INAPPROPRIATE; THREAT; OTHER', 'reportlifespan' => 30, 'showheldtext' => 1];
+  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0, 'enablesearch' => 1, 'attachmentfolder' => '', 'attachmentuploader' => 1, 'pubtimedelay' => 30, 'pubmaxperhour' => 10, 'reportreasons' => 'SPAM; INAPPROPRIATE; THREAT; OTHER', 'reportlifespan' => 30, 'showheldtext' => 1, 'badwordshold' => 0, 'badwordswhole' => 0, 'holdlinks' => 0, 'holdsame' => 0, 'holdreports' => 0];
   /** Importable legacy formats, each with the settings it does not have yet.
    * uddeIM 5.3 to 5.5 wrote format 2.8, uddeIM 5.6.x wrote format 2.9.
    */
@@ -282,6 +282,16 @@ class UddeimConfigDefaults extends stdClass {
   var $reportreasons = 'SPAM; INAPPROPRIATE; THREAT; OTHER';
   // days that a handled report is kept, 0 = no limit
   var $reportlifespan = 30;
+  // a message with a word of the badwords list: 0 = refuse, 1 = hold for approval
+  var $badwordshold = 0;
+  // 1 = only find whole words of the badwords list
+  var $badwordswhole = 0;
+  // hold a message with more links, 0 = no limit
+  var $holdlinks = 0;
+  // hold the same text for more users in one hour, 0 = no limit
+  var $holdsame = 0;
+  // hold the messages of a sender who is reported by this number of users, 0 = never
+  var $holdreports = 0;
   var $checkbanned = 0;
   var $enableattachment = 0;
   var $maxsizeattachment = 16384;

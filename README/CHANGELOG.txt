@@ -292,6 +292,13 @@ New and improved - reported messages:
      always be read.
 97.) Administrators cannot download programs, scripts and web pages from
      a reported message. Other files are checked again.
+98.) uddeIM can hold suspicious messages until an administrator delivers
+     or deletes them: messages with an unwanted word, with many links,
+     with the same text to many users, or from a sender who was reported
+     by several users. All of this is off by default, on the tab
+     Messages. The check runs on your own site, no text is sent to
+     another service.
+99.) Badwords filter: new setting to find only whole words.
 
 
 Changes in 5.6.3:

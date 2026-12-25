@@ -310,6 +310,17 @@ Somebody with access to the database can read messages that are stored without a
 
 A report holds a copy of the message. Handled reports are deleted after 30 days, see **Deletion > Handled reports kept for**. Reports that are not handled stay until you handle or remove them.
 
+### Can uddeIM hold suspicious messages?
+
+Yes. A suspicious message is not delivered yet. It waits on the page Reported messages, where you see why it was held, and you deliver or delete it. uddeIM never deletes a message by itself. The sender sees that the message waits for approval. All checks are off by default, on the tab **Messages**:
+
+- **Hold messages with unwanted words**: words of the badwords filter. When this is off, such a message is refused.
+- **Hold messages with many links**: more links than the number you enter.
+- **Hold the same text to many users**: the same text to more users than the number you enter, within one hour.
+- **Hold messages of a reported sender**: when the number of different users you enter have reported this sender. It ends when you mark the reports as handled.
+
+Good numbers to start with are 3 links, 10 users with the same text and 3 reports. Messages of administrators are never held. A message with a password cannot be read by an administrator, so uddeIM asks the sender to send it without a password. The checks run on your own site, no text is sent to another service.
+
 ### What else helps against spam?
 
 - a captcha, on the tab System

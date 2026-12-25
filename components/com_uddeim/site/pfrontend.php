@@ -34,6 +34,7 @@ use Joomla\CMS\Mail\MailHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\Utilities\IpHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\GuestLimit;
+use Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter;
 use Uddeim\Component\Uddeim\Site\Service\GuestForm;
 
 function uddeIMcheckPluginPF() {
@@ -111,7 +112,7 @@ function uddeIMcheckPublicMessage(GuestForm $form, $to_id, $showallusers, $confi
 
 	if (!$form->text) {
 		$form->error = 4;
-	} elseif ($filtered !== $form->text) {
+	} elseif ($filtered !== $form->text && !$config->badwordshold) {
 		$form->text = $filtered;
 		$form->error = 21;
 	} elseif (!uddeIMgetEMNpublic($to_id)) {
@@ -172,6 +173,7 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 	$savedatum  = uddetime($config->timezone);
 	$savetoid   = $to_id;
 	$savefromid = 0;			// This is '0' in public frontend
+	$signals    = MessageFilter::check($pmessage, 0, [(int) $savetoid], $config);		// a suspicious message waits for approval
 
 	$config = uddeIMstorageConfig($config, $pmessage, (string) uddeIMgetNameFromID($savetoid, $config));
 	$savemessage=uddeIMstripTags($pmessage);
@@ -199,7 +201,7 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 	$fromemail=addslashes($fromemail);
 
 	$delayed = 0;
-	if ($config->modpubusers)
+	if ($config->modpubusers || $signals)
 		$delayed = 1;
 	
 	// we have all we need, now save it
@@ -222,6 +224,8 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 		die("SQL error when attempting to save a message" . $database->stderr(true));
 	}
 	$insID = $database->insertid();
+	if ($signals)
+		MessageFilter::report((int) $insID, $signals, $config);
 	uddeIMemitAfterSave($insID, $savefromid, $savetoid, 0, $delayed);
 
 	// When public users are moderated, delay the message
@@ -278,6 +282,8 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 				die("SQL error when attempting to save a message" . $database->stderr(true));
 			}
 			$insIDforward = $database->insertid();
+			if ($signals)
+				MessageFilter::report((int) $insIDforward, $signals, $config);
 		}
 	}
 

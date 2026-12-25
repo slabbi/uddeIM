@@ -307,7 +307,7 @@ class com_uddeimInstallerScript extends \stdClass
     private function addReportColumns(): void {
         $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
         $present = $db->getTableColumns('#__uddeim_spam');
-        foreach (['reason' => "varchar(100) NOT NULL DEFAULT ''", 'status' => 'tinyint unsigned NOT NULL DEFAULT 0', 'changed' => 'int unsigned NOT NULL DEFAULT 0', 'changedby' => 'int unsigned NOT NULL DEFAULT 0'] as $name => $type) {
+        foreach (['reason' => "varchar(100) NOT NULL DEFAULT ''", 'status' => 'tinyint unsigned NOT NULL DEFAULT 0', 'changed' => 'int unsigned NOT NULL DEFAULT 0', 'changedby' => 'int unsigned NOT NULL DEFAULT 0', 'signals' => 'tinyint unsigned NOT NULL DEFAULT 0'] as $name => $type) {
             if (!isset($present[$name])) {
                 $db->setQuery('ALTER TABLE ' . $db->quoteName('#__uddeim_spam') . ' ADD COLUMN ' . $db->quoteName($name) . ' ' . $type)->execute();
             }
@@ -496,6 +496,11 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->reportspam = 1;
 	$config->reportreasons = 'SPAM; INAPPROPRIATE; THREAT; OTHER';
 	$config->reportlifespan = 30;
+	$config->badwordshold = 0;
+	$config->badwordswhole = 0;
+	$config->holdlinks = 0;
+	$config->holdsame = 0;
+	$config->holdreports = 0;
 	$config->checkbanned = 0;
 	$config->enableattachment = 0;
 	$config->maxsizeattachment = 16384;

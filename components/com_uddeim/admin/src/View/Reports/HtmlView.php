@@ -75,6 +75,7 @@ class HtmlView extends LegacyHtmlView
             ->buttonClass('btn btn-action')
             ->listCheck(true)
             ->getChildToolbar();
+        $actions->standardButton('deliver', 'COM_UDDEIM_REPORTS_DELIVER', 'reports.deliver')->icon('icon-envelope')->listCheck(true);
         $actions->standardButton('start', 'COM_UDDEIM_REPORTS_START', 'reports.start')->icon('icon-clock')->listCheck(true);
         $actions->standardButton('handle', 'COM_UDDEIM_REPORTS_HANDLE', 'reports.handle')->icon('icon-check')->listCheck(true);
         $actions->standardButton('reopen', 'COM_UDDEIM_REPORTS_REOPEN', 'reports.reopen')->icon('icon-undo')->listCheck(true);

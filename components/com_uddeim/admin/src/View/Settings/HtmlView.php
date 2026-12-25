@@ -62,6 +62,7 @@ class HtmlView extends LegacyHtmlView
             'ReadMessagesLifespan', 'UnreadMessagesLifespan', 'SentMessagesLifespan',
             'TrashLifespan', 'waitdays', 'firstwordsinbox', 'longwaitingdays', 'maxlength',
             'maxarchive', 'perpage', 'maxrecipients', 'maxonlists', 'timedelay', 'pubtimedelay', 'pubmaxperhour', 'reportlifespan',
+            'holdlinks', 'holdsame', 'holdreports',
             'rows', 'cols', 'width', 'maxsizeattachment', 'inboxlimit', 'maxattachments',
             'sysm_username', 'groupsadmin', 'groupsspecial',
             'restrictcon', 'restrictrem', 'checkbanned', 'unblockCBconnections', 'rsslimit',

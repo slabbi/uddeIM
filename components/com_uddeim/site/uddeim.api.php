@@ -297,7 +297,7 @@ class uddeIMAPI {
 		elseif ($this->config->timedelay>0 && $lastsent && uddeIMisReggedOnly(uddeIMgetGID($fromid))
 			&& uddetime($this->config->timezone) - $lastsent <= $this->config->timedelay)
 			$reason = 'toosoon';
-		elseif (uddeIMreplaceBadwords($message, $this->config) !== $message)
+		elseif (!$this->config->badwordshold && uddeIMreplaceBadwords($message, $this->config) !== $message)
 			$reason = 'badword';
 		elseif ($replyid && !$this->canReply($fromid, $toid, $replyid))
 			$reason = 'reply';
@@ -307,8 +307,9 @@ class uddeIMAPI {
 		$config = $this->storageConfig($message, $toid);
 		$savemessage = uddeIMprepareMessage($message, $config, !$config->allowbb, (int)$config->maxlength);
 		// 1 = held, the autoresponder answers after the approval
-		$held = uddeIMgetEMNmoderated($fromid) ? 1 : 0;
-		return $this->storeMessage($config, $fromid, $toid, $savemessage, 1, 1, $held, $replyid, true);
+		$signals = \Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter::check($message, $fromid, [$toid], $this->config);
+		$held = uddeIMgetEMNmoderated($fromid) || $signals ? 1 : 0;
+		return $this->storeMessage($config, $fromid, $toid, $savemessage, 1, 1, $held, $replyid, true, $signals);
 	}
 
 	private function canReply(int $fromid, int $toid, int $replyid): bool {
@@ -437,13 +438,15 @@ class uddeIMAPI {
 	}
 
 	// $delayed: 0 = deliver, 1 = hold, 2 = hold without an automatic reply. $asuser: follow all rules for messages of users.
-	private function storeMessage($config, $fromid, $toid, $savemessage, $sendnotification, $updatelastsent, $delayed, $replyid=0, $asuser=false) {
+	private function storeMessage($config, $fromid, $toid, $savemessage, $sendnotification, $updatelastsent, $delayed, $replyid=0, $asuser=false, $signals=0) {
 		$item_id = (int) uddeIMgetItemid($config);		// https://github.com/slabbi/uddeIM/issues/134
 		$date  = uddetime($config->timezone);
 		$cryptmode = $config->cryptmode;
 		$insID = uddeIMsaveRAWmessage($fromid, $toid, $replyid, $savemessage, $date, $config, $cryptmode, "", $storedCryptmode);
 		if ($delayed)
 			uddeIMupdateDelayed($fromid, $insID, $delayed);
+		if ($signals)
+			\Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter::report((int)$insID, $signals, $config);
 		uddeIMemitAfterSave($insID, $fromid, $toid, $replyid, $delayed);
 
 		if ($updatelastsent) {
@@ -488,6 +491,8 @@ class uddeIMAPI {
 						$insIDforward = uddeIMsaveRAWmessage($fromid, $autoforwardid, 0, $savemessagecopy, $date, $config, $config->cryptmode, "");
 						if ($delayed)
 							uddeIMupdateDelayed($fromid, $insIDforward, 2);
+						if ($signals)
+							\Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter::report((int)$insIDforward, $signals, $config);
 					}
 				}
 			}

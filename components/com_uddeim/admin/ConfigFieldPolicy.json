@@ -225,6 +225,20 @@
   "badwords": {
     "kind": "text"
   },
+  "badwordshold": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "badwordswhole": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
   "blockalert": {
     "kind": "choice",
     "values": [
@@ -427,6 +441,21 @@
   },
   "hideusers": {
     "kind": "idlist"
+  },
+  "holdlinks": {
+    "kind": "integer",
+    "min": 0,
+    "max": 1000
+  },
+  "holdreports": {
+    "kind": "integer",
+    "min": 0,
+    "max": 1000
+  },
+  "holdsame": {
+    "kind": "integer",
+    "min": 0,
+    "max": 10000
   },
   "inboxlimit": {
     "kind": "choice",

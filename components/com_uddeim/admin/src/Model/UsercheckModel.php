@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
+use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 
 /**
  * Report about one user: numbers, settings and blocks, and restoring messages
@@ -82,7 +83,7 @@ class UsercheckModel extends BaseDatabaseModel
             'blocked'  => $this->getBlocks('blocker', 'blocked', $userId),
             'blockers' => $this->getBlocks('blocked', 'blocker', $userId),
             'lists'    => $this->getContactLists($userId),
-            'reported' => $this->count('#__uddeim_spam', 'fromid', $userId),
+            'reported' => $this->count('#__uddeim_spam', 'fromid', $userId, "`reason` <> '" . Reports::AUTOMATIC . "'"),
             'trash'    => $this->getTrashDays($userId, $config),
         ];
         $report['limit']    = $this->getLimit($report['messages'], $report['account'], $config);
@@ -387,7 +388,7 @@ class UsercheckModel extends BaseDatabaseModel
         ]);
     }
 
-    private function count(string $table, string $column, int $userId): int
+    private function count(string $table, string $column, int $userId, string $condition = ''): int
     {
         $db    = $this->getDatabase();
         $query = $db->getQuery(true)
@@ -395,6 +396,10 @@ class UsercheckModel extends BaseDatabaseModel
             ->from($db->quoteName($table))
             ->where($db->quoteName($column) . ' = :userid')
             ->bind(':userid', $userId, ParameterType::INTEGER);
+
+        if ($condition !== '') {
+            $query->where($condition);
+        }
 
         return (int) $db->setQuery($query)->loadResult();
     }

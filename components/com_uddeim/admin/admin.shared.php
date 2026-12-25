@@ -434,6 +434,9 @@ function uddeIMcheckConfig($pathtouser, $pathtoadmin, &$config) {
 	if ((int)$config->pubtimedelay<0)		 		{ $config->pubtimedelay = 0; }
 	if ((int)$config->pubtimedelay>3600)		 	{ $config->pubtimedelay = 3600; }
 	if ((int)$config->pubmaxperhour<0)		 		{ $config->pubmaxperhour = 0; }
+	if ((int)$config->holdlinks<0)		 			{ $config->holdlinks = 0; }
+	if ((int)$config->holdreports<0)		 		{ $config->holdreports = 0; }
+	if ((int)$config->holdsame<0)		 			{ $config->holdsame = 0; }
 	if ((int)$config->reportlifespan<0)		 		{ $config->reportlifespan = 0; }
 	if ((int)$config->reportlifespan>60000)		 	{ $config->reportlifespan = 60000; }
 

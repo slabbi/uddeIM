@@ -45,7 +45,7 @@ class ReportsController extends BaseController
         $this->checkAccess();
 
         $legacy = LegacyBootstrap::load();
-        $file   = $this->getModel('Reports', 'Administrator', ['ignore_request' => true])->getAttachment($this->input->getInt('id'));
+        $file   = $this->getModel('Reports', 'Administrator', ['ignore_request' => true])->getAttachment($this->input->getInt('id'), $legacy['config']);
 
         if (!$file) {
             throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
@@ -59,6 +59,19 @@ class ReportsController extends BaseController
 
         require_once $legacy['pathtouser'] . '/attachment.php';
         Attachments::send($file, uddeIMext2mime(pathinfo($file->filename, PATHINFO_EXTENSION)));
+    }
+
+    /** Deliver the selected messages that uddeIM holds. */
+    public function deliver(): void
+    {
+        $ids = $this->selectedReports();
+
+        if ($ids) {
+            $legacy = LegacyBootstrap::load();
+            $held   = $this->getModel('Reports', 'Administrator', ['ignore_request' => true])->heldMessages($ids);
+            $count  = $this->getModel('Mcp', 'Administrator', ['ignore_request' => true])->deliver($held, $legacy['config']);
+            $this->setMessage(Text::sprintf('COM_UDDEIM_MCP_N_DELIVERED', $count), $count ? 'message' : 'warning');
+        }
     }
 
     /** Remove the selected reports; the messages stay. */
