@@ -1,7 +1,8 @@
 <?php
 // uddeIM - GNU/GPLv3, see LICENSES folder.
 // The inbox: the list of messages.
-// Values and what they contain: components/com_uddeim/src/View/Inbox/HtmlView.php.
+// Values and what they contain: components/com_uddeim/src/View/MessageListHtmlView.php
+// and, for one message, prepareItem() in components/com_uddeim/src/View/Inbox/HtmlView.php.
 // All values are ready for output, do not escape them again.
 // Keep the name of the form and of the checkboxes, the delete action needs them.
 
@@ -29,7 +30,7 @@ $sortLink = fn (string $column): string => !isset($this->sortLinks[$column]) ? '
     <tr>
         <th style="text-align:center;" class="sectiontableheader"><input type="checkbox" name="arcmes[]" value="" onclick="wiglwogl(this);" title="<?php echo _UDDEIM_CHECKALL; ?>" /></th>
         <th class="sectiontableheader">&nbsp;</th>
-        <th class="sectiontableheader"><?php echo _UDDEIM_FROM_IN . $sortLink('sender'); ?></th>
+        <th class="sectiontableheader"><?php echo _UDDEIM_FROM_IN . $sortLink('user'); ?></th>
         <th class="sectiontableheader"><?php echo _UDDEIM_MESSAGE; ?></th>
         <th class="sectiontableheader"><?php echo _UDDEIM_DATE . $sortLink('date'); ?></th>
         <th class="sectiontableheader">&nbsp;</th>
@@ -38,7 +39,7 @@ $sortLink = fn (string $column): string => !isset($this->sortLinks[$column]) ? '
         <tr class="sectiontableentry<?php echo $i % 2 + 1; ?>">
             <td style="width:32px; text-align:center; vertical-align:middle"><input type="checkbox" name="arcmes[]" value="<?php echo $item->id; ?>" /></td>
             <td style="width:32px; text-align:center; vertical-align:middle"><?php echo $item->readStatus . ($item->attachments ? '<br />' . $image('attachment.gif', _UDDEIM_ATTACHMENT) : '') . $item->flagStatus; ?></td>
-            <td <?php echo $item->senderStyle; ?>><?php echo $item->sender; ?></td>
+            <td <?php echo $item->userStyle; ?>><?php echo $item->user; ?></td>
             <td><a href="<?php echo $item->url; ?>"><?php echo $item->text; ?></a></td>
             <td><?php echo $item->date; ?></td>
             <td <?php echo $this->config->actionicons ? 'style="width:32px; text-align:center; vertical-align:middle"' : 'class="pathway"'; ?>><?php echo implode('<br />', array_map($actionLink, $item->actions)); ?></td>

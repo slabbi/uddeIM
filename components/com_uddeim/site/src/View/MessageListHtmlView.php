@@ -1,0 +1,248 @@
+<?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+
+namespace Uddeim\Component\Uddeim\Site\View;
+
+defined('_JEXEC') or die;
+
+/**
+ * Shared base for the pages with a list of messages: inbox, outbox, archive and trash can.
+ * The public properties are the values for the templates.
+ */
+abstract class MessageListHtmlView extends MailboxHtmlView
+{
+    /** Task of the page. */
+    protected const PAGE = '';
+
+    /** Tasks of the form around the list and of moving the checked messages to the trash can. */
+    protected const FORM_TASK = '';
+    protected const DELETE_TASK = '';
+
+    /** @var string password for encrypted messages */
+    public $cryptpass = '';
+
+    /** @var object[] messages on this page, see prepareItem() of the page for the values */
+    public $items = [];
+
+    /** @var string HTML of the filter above the list */
+    public $filterTop = '';
+
+    /** @var string HTML of the filter below the list */
+    public $filterBottom = '';
+
+    /** @var string HTML of the search bar */
+    public $searchBar = '';
+
+    /** @var string HTML shown instead of the list when there are no messages */
+    public $emptyMessage = '';
+
+    /** @var string address the list is sent to */
+    public $formAction = '';
+
+    /** @var string address that moves the checked messages to the trash can */
+    public $deleteUrl = '';
+
+    /** @var array<string, array{url: string, label: string, icon: string}> sort links for "user" and "date", empty when sorting is off */
+    public $sortLinks = [];
+
+    /** @var string HTML of the page numbers, empty for one page */
+    public $pagination = '';
+
+    /** @var string address that shows all messages on one page */
+    public $showAllUrl = '';
+
+    /** @var string[] lines of text below the list */
+    public $notes = [];
+
+    /** @var string warning that there are too many messages */
+    public $limitWarning = '';
+
+    /**
+     * Values of one message for the template.
+     *
+     * @param string $pageQuery part of an address: the page of the list
+     * @param string $listQuery part of an address: filter and sorting
+     */
+    abstract protected function prepareItem(object $row, string $pageQuery, string $listQuery): object;
+
+    public function display($tpl = null)
+    {
+        /** @var \Uddeim\Component\Uddeim\Site\Model\MessageListModel $model */
+        $model  = $this->getModel();
+        $config = $this->config;
+        $page   = static::PAGE;
+        $state  = $model->getState();
+        $total  = $model->getTotal($config);
+        $sort   = (int) $state->get('list.sort');
+        $filter = [$state->get('filter.user'), $state->get('filter.unread'), $state->get('filter.flagged')];
+
+        $filterQuery = \uddeIMmailboxListQuery(array_combine(['filter_user', 'filter_unread', 'filter_flagged'], $filter));
+        $listQuery   = $filterQuery . \uddeIMmailboxListQuery(['sort_mode' => $sort]);
+
+        $status = $this->describeStorage();
+        $rows   = $model->getItems($config);
+
+        $this->menu = $this->capture('uddeIMprintMenu', $this->userId, $page, $this->itemId, $config);
+
+        $printFilter = fn () => $this->capture(
+            'uddeIMprintFilter', $this->userId, $page, $total, $this->itemId, $config, ...[...$filter, $sort]
+        );
+        $this->filterTop = in_array($config->enablefilter, [1, 3]) ? $printFilter() : '';
+
+        $search = $model->getSearch($config);
+        $this->searchBar = $this->capture('uddeIMprintSearch', $search, $page, $this->itemId, $total, $listQuery, [$page]);
+
+        if (!$rows) {
+            $this->emptyMessage = $this->capture(
+                'uddeIMshowNoMessage', $page, $filter[0] || $search?->isActive(), $filter[1], $filter[2]
+            );
+            $this->footer = $this->prepareFooter('none');
+            parent::display($tpl);
+
+            return;
+        }
+
+        \uddeIMaddScript(\uddeIMgetPath('live_site') . '/components/com_uddeim/js/uddeimtools.js');
+
+        $this->prepareList($rows, $listQuery);
+
+        $this->formAction   = $this->link(static::FORM_TASK);
+        $this->deleteUrl    = $this->link(static::DELETE_TASK, '&limitstart=0&limit=' . $model->getLimit($config) . $listQuery);
+        $this->sortLinks    = $config->enablesort ? $this->prepareSortLinks($sort, $filterQuery) : [];
+        $this->filterBottom = in_array($config->enablefilter, [2, 3]) ? $printFilter() : '';
+        $this->footer       = $this->prepareFooter($status);
+
+        parent::display($tpl);
+    }
+
+    /** Text at the bottom about the number of stored messages, "none" for no text. */
+    protected function describeStorage(): string
+    {
+        return 'none';
+    }
+
+    /** Sets the limit warning and returns the text about the number of stored messages. */
+    protected function describeLimit(int $stored, string $boxes, string $warning): string
+    {
+        $config = $this->config;
+        $text = _UDDEIM_INBOX_LIMIT_1 . ' ' . $stored . ' '
+            . ($stored == 1 ? _UDDEIM_INBOX_LIMIT_2_SINGULAR : _UDDEIM_INBOX_LIMIT_2) . ' ' . $boxes;
+
+        if (!\uddeIMisAdmin($config->usergid) && !\uddeIMisAdmin2($config->usergid, $config)) {
+            $text .= ' ' . _UDDEIM_SHOWINBOXLIMIT_2 . ' ' . $config->maxarchive . ').';
+            $this->limitWarning = $stored > $config->maxarchive ? $text . ' ' . $warning : '';
+        }
+
+        return $text;
+    }
+
+    /** The page with only a text, for example when the user may not use this box. */
+    protected function displayText(string $text, $tpl = null): void
+    {
+        $this->menu         = $this->capture('uddeIMprintMenu', $this->userId, static::PAGE, $this->itemId, $this->config);
+        $this->emptyMessage = '<div id="uddeim-overview"><p><b>' . $text . '</b></p></div>';
+        $this->footer       = $this->prepareFooter('none');
+        $this->render($tpl);
+    }
+
+    /** Show the template with the values that are set. */
+    protected function render($tpl = null): void
+    {
+        parent::display($tpl);
+    }
+
+    /** The messages of this page and the page numbers. */
+    protected function prepareList(array $rows, string $listQuery = ''): void
+    {
+        $model = $this->getModel();
+        $total = $model->getTotal($this->config);
+        $limit = $model->getLimit($this->config);
+        $start = $model->getStart($this->config);
+
+        foreach ($rows as $row) {
+            $this->items[] = $this->prepareItem($row, '&limit=' . $limit . '&limitstart=' . $start, $listQuery);
+        }
+
+        if ($total > $limit) {
+            $links = (new \uddeIMmosPageNav($total, $start, $limit))->writePagesLinks(
+                'index.php?option=com_uddeim&task=' . static::PAGE . '&Itemid=' . $this->itemId . $listQuery
+            );
+            $this->pagination = \uddeIMarrowReplace($links, $this->config->templatedir);
+            $this->showAllUrl = $this->link(static::PAGE, '&limitstart=0&limit=' . $total . $listQuery);
+        }
+    }
+
+    protected function prepareFooter(string $status): string
+    {
+        return \uddeIMcontentBottomborder($this->userId, $this->itemId, 'standard', $status, $this->config);
+    }
+
+    /** A click on the active column reverses the order, the other column starts with its default order. */
+    private function prepareSortLinks(int $sort, string $filterQuery): array
+    {
+        $links = [];
+
+        foreach (['date' => 0, 'user' => 2] as $column => $descending) {
+            [$mode, $icon, $label] = match ($sort) {
+                $descending     => [$descending + 1, 'icon_down.gif', _UDDEIM_UP],
+                $descending + 1 => [$descending, 'icon_up.gif', _UDDEIM_DOWN],
+                default         => [$descending, 'icon_updown.gif', _UDDEIM_UPDOWN],
+            };
+            $links[$column] = [
+                'url'   => \uddeIMsefRelToAbs(
+                    'index.php?option=com_uddeim&task=' . static::PAGE . '&sort_mode=' . $mode . '&Itemid=' . $this->itemId . $filterQuery
+                ),
+                'label' => $label,
+                'icon'  => $icon,
+            ];
+        }
+
+        return $links;
+    }
+
+    /** An encrypted message asks for its password before it is shown. */
+    protected function isEncrypted(object $row): bool
+    {
+        return in_array($row->cryptmode, [2, 4]);
+    }
+
+    protected function countAttachments(object $row): int
+    {
+        return $this->config->showlistattachment ? (int) \uddeIMgetAttachmentCount($row->id) : 0;
+    }
+
+    protected function formatDate($timestamp): string
+    {
+        return (string) \uddeDate($timestamp, $this->config, \uddeIMgetUserTZ());
+    }
+
+    /** Name of a user, with a link, a picture and the online status when these are switched on. */
+    protected function linkUser($userId, string $name): string
+    {
+        if ($this->config->showcblink) {
+            $name = \uddeIMshowThumbOrLink($userId, $name, $this->config);
+        }
+        if ($this->config->showonline) {
+            $name .= '&nbsp;' . $GLOBALS[\uddeIMisOnline($userId) ? 'uddeicons_onlinepic' : 'uddeicons_offlinepic'];
+        }
+
+        return (string) $name;
+    }
+
+    /** The first words of a message, escaped for output. */
+    protected function firstWords(object $row): string
+    {
+        $config = $this->config;
+        $text   = \uddeIMgetMessage($row->message, $this->cryptpass, $row->cryptmode, $row->crypthash, $config->cryptkey);
+
+        if ($row->systemflag || $config->allowbb) {
+            $text = \uddeIMbbcode_strip($text);
+        }
+
+        $text = \uddeIMteaser(stripslashes($text ?? ''), $config->firstwordsinbox, $config->quotedivider, $config->languagecharset);
+
+        return str_replace(
+            ['&amp;#', '&amp;&lt;/br&gt;'], ['&#', ' '], htmlspecialchars($text, ENT_QUOTES, $config->charset)
+        );
+    }
+}
