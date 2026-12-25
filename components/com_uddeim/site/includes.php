@@ -1336,48 +1336,13 @@ function uddeIMdoSmileysEx($config) {
 }
 
 function uddeIMdoBB($config) {
-	// Most of the following/referenced javascript code is taken from phpBB
-	// (C) 2001 The phpBB Group, for original code go to phpbb.com
-	// Changed by Benjamin Zweifel for integration with uddeIM
-
-	//$pathtosite  = uddeIMgetPath('live_site');
-    $imgpath = uddeIMgetPath('live_site').'/components/com_uddeim/templates/images/';
-
 	if ($config->allowbb) {
-		$uc = ($config->showtextcounter && $config->maxlength) ? "textCount(document.sendeform.pmessage,document.sendeform.characterstyped,".$config->maxlength.");" : "";
-	?>
-		<div id='uddeim-bbemobox'>
-			<table border="0" cellspacing="4" cellpadding="0">
-				<tr>
-					<td><img alt="bold" src="<?php echo $imgpath; ?>format_bold.gif" style="cursor: pointer;" name="addbbcode0" onclick="bbstyle(0); <?php echo $uc; ?> return false;" title="<?php echo _UDDEIM_TOOLTIP_BOLD; ?>" /></td>
-					<td><img alt="italic" src="<?php echo $imgpath; ?>format_italic.gif" style="cursor: pointer;" name="addbbcode2" onclick="bbstyle(2); <?php echo $uc; ?> return false;"  title="<?php echo _UDDEIM_TOOLTIP_ITALIC; ?>" /></td>
-					<td><img alt="underline" src="<?php echo $imgpath; ?>format_underline.gif" style="cursor: pointer;" name="addbbcode4" onclick="bbstyle(4); <?php echo $uc; ?> return false;"  title="<?php echo _UDDEIM_TOOLTIP_UNDERLINE; ?>" /></td>
-					<td>&nbsp;</td>
-					<td><img alt="red" src="<?php echo $imgpath; ?>format_red.gif" style="cursor: pointer;"  name="addbbcode6" onclick="bbstyle(6); <?php echo $uc; ?> return false;"  title="<?php echo _UDDEIM_TOOLTIP_COLORRED; ?>" /></td>
-					<td><img alt="green" src="<?php echo $imgpath; ?>format_green.gif" style="cursor: pointer;"  name="addbbcode8" onclick="bbstyle(8); <?php echo $uc; ?> return false;"  title="<?php echo _UDDEIM_TOOLTIP_COLORGREEN; ?>" /></td>
-					<td><img alt="blue" src="<?php echo $imgpath; ?>format_blue.gif" style="cursor: pointer;"  name="addbbcode10" onclick="bbstyle(10); <?php echo $uc; ?> return false;"  title="<?php echo _UDDEIM_TOOLTIP_COLORBLUE; ?>" /></td>
-					<td>&nbsp;</td>
-					<td><img alt="very small" src="<?php echo $imgpath; ?>format_size1.gif" style="cursor: pointer;"  name="addbbcode12" onclick="bbstyle(12); <?php echo $uc; ?> return false;"  title="<?php echo _UDDEIM_TOOLTIP_FONTSIZE1; ?>" /></td>
-					<td><img alt="small" src="<?php echo $imgpath; ?>format_size2.gif" style="cursor: pointer;"  name="addbbcode14" onclick="bbstyle(14); <?php echo $uc; ?> return false;" title="<?php echo _UDDEIM_TOOLTIP_FONTSIZE2; ?>" /></td>
-					<td><img alt="large" src="<?php echo $imgpath; ?>format_size4.gif" style="cursor: pointer;"  name="addbbcode16" onclick="bbstyle(16); <?php echo $uc; ?> return false;" title="<?php echo _UDDEIM_TOOLTIP_FONTSIZE4; ?>" /></td>
-					<td><img alt="very large" src="<?php echo $imgpath; ?>format_size5.gif" style="cursor: pointer;"  name="addbbcode18" onclick="bbstyle(18); <?php echo $uc; ?> return false;" title="<?php echo _UDDEIM_TOOLTIP_FONTSIZE5; ?>" /></td>
-		<?php
-	}
-	if ($config->allowbb>1) {
-	?>
-					<td>&nbsp;</td>
-					<td><img alt="image" src="<?php echo $imgpath; ?>format_image.gif" style="cursor: pointer;"  name="addbbcode24" onclick="bbstyle(24); <?php echo $uc; ?> return false;" title="<?php echo _UDDEIM_TOOLTIP_IMAGE; ?>" /></td>
-					<td><img alt="web link" src="<?php echo $imgpath; ?>format_link.gif" style="cursor: pointer;"  name="addbbcode26" onclick="bbstyle(26); <?php echo $uc; ?> return false;" title="<?php echo _UDDEIM_TOOLTIP_URL; ?>" /></td>
-	<?php
-	}
-	if ($config->allowbb) {
-	?>
-					<td>&nbsp;</td>
-					<td><img alt="close tags" src="<?php echo $imgpath; ?>format_closeall.gif" style="cursor: pointer;"  onclick="bbstyle(-1); <?php echo $uc; ?> return false;" title="<?php echo _UDDEIM_TOOLTIP_CLOSEALLTAGS; ?>" /></td>
-				</tr>
-			</table>
-		</div>
-	<?php
+		Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('com_uddeim.formatting')->useStyle('com_uddeim.formatting');
+		echo LayoutHelper::render('compose.formatting', [
+			'links'     => $config->allowbb > 1,
+			'maxLength' => max(0, (int) $config->maxlength),
+			'theme'     => (string) $config->templatedir,
+		], null, ['component' => 'com_uddeim', 'client' => 0]);
 	}
 }
 

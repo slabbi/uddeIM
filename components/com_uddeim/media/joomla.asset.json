@@ -57,6 +57,22 @@
       "version": "auto"
     },
     {
+      "name": "com_uddeim.formatting",
+      "type": "script",
+      "uri": "com_uddeim/formatting.js",
+      "dependencies": [],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "com_uddeim.formatting",
+      "type": "style",
+      "uri": "com_uddeim/formatting.css",
+      "version": "auto"
+    },
+    {
       "name": "com_uddeim.attachments",
       "type": "script",
       "uri": "com_uddeim/attachments.js",

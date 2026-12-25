@@ -486,7 +486,6 @@ li.menu-inbox img[src$="postbox.gif"] {
   width: auto;
 }
 
-#uddeim #uddeim-bbemobox,
 #uddeim #uddeim-smileybox {
   background: #2e333b;
   border-bottom: 1px solid #45464a;
@@ -808,7 +807,7 @@ li.menu-inbox img[src$="postbox.gif"] {
     width: auto;
   }
   
-  #uddeim #uddeim-bbemobox, #uddeim #uddeim-smileybox {
+  #uddeim #uddeim-smileybox {
     background: none;
     border: 0;
     padding: 5px 0;
