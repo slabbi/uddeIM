@@ -333,6 +333,10 @@ Good numbers to start with are 3 links, 10 users with the same text and 3 report
 
 The captcha also applies to the Quick Message form of the Community Builder plugin. The badwords filter applies to visitors too. Their pause and their maximum per hour are on the tab Public.
 
+### A visitor sees "it looks like an automatic message". Why?
+
+The form was sent within five seconds, or a hidden field that only robots use was filled in. The text stays in the form. After a few seconds the visitor can send it again. This check is always on and needs no other service.
+
 ## Deleting messages and maintenance
 
 ### When does uddeIM delete messages?
@@ -404,7 +408,7 @@ Yes. Your changes are then part of your Joomla template, and an update of uddeIM
 | Write a message or a system message | `compose`, `systemmessage` |
 | Settings and help | `settings`, `help` |
 | Contact lists | `userlists`, `userlist` |
-| Pages for guests | `guestcompose`, `guestsent` |
+| Pages for guests | `guestcompose`, `guestsent`; keep the hidden fields of the form |
 
 **Parts that several pages share.** These are under **Layouts > com_uddeim** on the same tab. `navigation` has the menu, the filter and the bar below each page. Your copy is in `/templates/<your template>/html/layouts/com_uddeim`.
 

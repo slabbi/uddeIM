@@ -13,6 +13,7 @@ use Joomla\CMS\HTML\HTMLHelper;
  *
  * $form contains:
  * string   action        Address the form is sent to
+ * string   startCode     Time when the guest opened the form, signed
  * string   returnUrl     Page the guest came from, can be empty
  * string   name, email   Name and e-mail address of the guest
  * bool     nameMarked, emailMarked, marked, textMarked
@@ -40,6 +41,7 @@ $count = 'if (!event.isComposing) { textCount(document.sendeform.pmessage,docume
     <form name="sendeform" method="post" action="<?php echo $form->action; ?>">
         <?php echo HTMLHelper::_('form.token'); ?>
         <input type="hidden" name="sendeform_showallusers" value="" />
+        <input type="hidden" name="started" value="<?php echo $form->startCode; ?>" />
         <?php if ($form->returnUrl) : ?>
             <input type="hidden" name="return" value="<?php echo $form->returnUrl; ?>" />
         <?php endif; ?>
@@ -86,7 +88,7 @@ $count = 'if (!event.isComposing) { textCount(document.sendeform.pmessage,docume
 
         <?php echo $form->captcha; ?>
         <div class="uddeim-sendbutton"><input type="submit" name="reply" class="button" value="<?php echo _UDDEIM_SUBMIT; ?>" />&nbsp;</div>
-        <?php // Only spam robots fill this hidden field, their message is not sent. ?>
-        <span id="city" style="visibility:hidden;"><input type="text" name="city" value="" /></span>
+        <?php // Only spam robots fill this hidden field. Its name is not one that browsers fill in, such as "city". ?>
+        <span style="visibility:hidden;" aria-hidden="true"><input type="text" name="subject" value="" tabindex="-1" autocomplete="off" /></span>
     </form>
 </div>
