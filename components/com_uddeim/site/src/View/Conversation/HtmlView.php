@@ -220,17 +220,10 @@ class HtmlView extends MessageListHtmlView
     {
         $config = $this->config;
         $text   = \uddeIMgetMessage($row->message, $this->cryptpass, $row->cryptmode, $row->crypthash, $config->cryptkey);
-        $text   = nl2br(htmlspecialchars(stripslashes($text ?? ''), ENT_QUOTES, $config->charset));
-        $text   = str_replace('&amp;#', '&#', $text);
 
-        if ($row->systemflag || $config->allowbb) {
-            $text = \uddeIMbbcode_replace($text, $config);
-        }
-        if ($config->allowsmile) {
-            $text = \uddeIMsmile_replace($text, $config);
-        }
-
-        return (string) \uddeIMreplyquoteMarkup($text, $config->quotedivider);
+        return (string) \uddeIMreplyquoteMarkup(
+            $this->formatText((string) $text, $row->systemflag || $config->allowbb), $config->quotedivider
+        );
     }
 
     private function describeSender(object $row): string
@@ -239,8 +232,7 @@ class HtmlView extends MessageListHtmlView
         $name   = (string) ($row->systemflag
             ? $row->systemmessage
             : \uddeIMevaluateUsername($row->fromname, $row->fromid, $row->publicname));
-        // A system message shows its own sender, that can be the user.
-        $isUser = $row->fromname && (!$row->systemflag || $row->systemmessage == $row->fromname);
+        $isUser = $row->fromname && $this->isFromUser($row);
         $label  = '';
 
         if ($config->postboxavatars) {
@@ -248,12 +240,7 @@ class HtmlView extends MessageListHtmlView
                 $name = \uddeIMgetPicOnly($row->fromid, $config, false);
             }
         } else {
-            $label = _UDDEIM_MESSAGEFROM;
-            if ($row->toid == $row->fromid) {
-                // The sender of a copy is "to" with the name of the recipient.
-                $isCopy = strncasecmp((string) $row->systemmessage, _UDDEIM_TO_SMALL . ' ', strlen(_UDDEIM_TO_SMALL) + 1) === 0;
-                $label  = ($isCopy ? _UDDEIM_MESSAGE : _UDDEIM_MESSAGEFROM) . ' ';
-            }
+            $label = $this->labelSender($row);
             if ($config->showcblink && $row->fromname) {
                 $name = \uddeIMgetLinkOnly($row->fromid, $name, $config);
             }
@@ -263,7 +250,7 @@ class HtmlView extends MessageListHtmlView
             $name .= $this->linkEmail($row);
         }
         if ($config->showonline && $isUser) {
-            $name .= '&nbsp;' . $GLOBALS[\uddeIMisOnline($row->fromid) ? 'uddeicons_onlinepic' : 'uddeicons_offlinepic'];
+            $name .= $this->describeOnline($row->fromid);
         }
 
         return $label . $name;
@@ -290,12 +277,5 @@ class HtmlView extends MessageListHtmlView
 
         // The user who looks at this page is online.
         return $name . ($config->showonline ? '&nbsp;' . $GLOBALS['uddeicons_onlinepic'] : '');
-    }
-
-    /** E-mail address of a public user. */
-    private function linkEmail(object $row): string
-    {
-        return $row->publicemail
-            ? ' &lt;<a href="mailto:' . $row->publicemail . '">' . $row->publicemail . '</a>&gt;' : '';
     }
 }
