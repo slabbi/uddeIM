@@ -68,7 +68,7 @@ class QuickmessageController extends BaseController
             return [false, $this->explain($reason, $userId, $config)];
         }
 
-        return [true, _UDDEIM_MESSAGE_SENT . (\uddeIMgetEMNmoderated($userId) ? '. ' . _UDDEIM_MCP_MODERATED : '')];
+        return [true, _UDDEIM_MESSAGE_SENT . ($id && \uddeIMgetDelayed($id) ? '. ' . _UDDEIM_HELDFORAPPROVAL : '')];
     }
 
     /** The text for a reason of sendUserMessage(). */

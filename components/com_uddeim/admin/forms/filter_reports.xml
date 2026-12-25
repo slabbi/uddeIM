@@ -31,6 +31,7 @@
 			<option value="INAPPROPRIATE">COM_UDDEIM_REPORT_REASON_INAPPROPRIATE</option>
 			<option value="THREAT">COM_UDDEIM_REPORT_REASON_THREAT</option>
 			<option value="OTHER">COM_UDDEIM_REPORT_REASON_OTHER</option>
+			<option value="*">COM_UDDEIM_REPORTS_AUTOMATIC</option>
 		</field>
 		<field
 			name="username"

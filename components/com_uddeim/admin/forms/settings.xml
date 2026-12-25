@@ -51,6 +51,17 @@
     <field name="config_reportspam" label="COM_UDDEIM_SETTING_REPORTSPAM_LABEL" description="COM_UDDEIM_SETTING_REPORTSPAM_DESC" type="list" class="form-select" />
     <field name="config_reportreasons" label="COM_UDDEIM_SETTING_REPORTREASONS_LABEL" description="COM_UDDEIM_SETTING_REPORTREASONS_DESC" type="text" class="form-control validate-uddeim-text" />
     <field name="config_badwords" label="COM_UDDEIM_SETTING_BADWORDS_LABEL" description="COM_UDDEIM_SETTING_BADWORDS_DESC" type="text" class="form-control validate-uddeim-text" />
+    <field name="config_badwordswhole" label="COM_UDDEIM_SETTING_BADWORDSWHOLE_LABEL" description="COM_UDDEIM_SETTING_BADWORDSWHOLE_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_badwordshold" label="COM_UDDEIM_SETTING_BADWORDSHOLD_LABEL" description="COM_UDDEIM_SETTING_BADWORDSHOLD_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_holdlinks" label="COM_UDDEIM_SETTING_HOLDLINKS_LABEL" description="COM_UDDEIM_SETTING_HOLDLINKS_DESC" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_holdsame" label="COM_UDDEIM_SETTING_HOLDSAME_LABEL" description="COM_UDDEIM_SETTING_HOLDSAME_DESC" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_holdreports" label="COM_UDDEIM_SETTING_HOLDREPORTS_LABEL" description="COM_UDDEIM_SETTING_HOLDREPORTS_DESC" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
     <field name="config_allowmultiplerecipients" label="COM_UDDEIM_SETTING_ALLOWMULTIPLERECIPIENTS_LABEL" description="COM_UDDEIM_SETTING_ALLOWMULTIPLERECIPIENTS_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option><option value="1">JYES</option>
     </field>

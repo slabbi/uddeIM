@@ -22,6 +22,9 @@ final class Reports
     /** Length of the column for the reason. */
     private const MAX_REASON = 100;
 
+    /** Reason of a message that uddeIM holds itself, see MessageFilter. */
+    public const AUTOMATIC = '*';
+
     public const STATUS_NEW     = 0;
     public const STATUS_ACTIVE  = 1;
     public const STATUS_HANDLED = 2;
@@ -36,13 +39,14 @@ final class Reports
     private const MAX_STORED = 65000;
 
     /**
-     * Store a report of the recipient.
+     * Store a report of the recipient, or of uddeIM itself.
      *
      * @param  object  $message  Row of #__uddeim
-     * @param  string  $reason   One of reasons()
+     * @param  string  $reason   One of reasons(), or AUTOMATIC
      * @param  object  $config   uddeIM configuration
+     * @param  int     $signals  For AUTOMATIC: the signals of MessageFilter
      */
-    public static function add(object $message, string $reason, object $config): void
+    public static function add(object $message, string $reason, object $config, int $signals = 0): void
     {
         $row = (object) [
             'mid'      => (int) $message->id,
@@ -50,8 +54,9 @@ final class Reports
             'reported' => (int) uddetime($config->timezone),
             'fromid'   => (int) $message->fromid,
             'toid'     => (int) $message->toid,
-            'message'  => self::copyText($message, $config),
+            'message'  => $reason === self::AUTOMATIC && !$config->showheldtext ? uddeIMencodeReport('', $message->cryptmode) : self::copyText($message, $config),
             'reason'   => uddeIMcolumnText($reason, '#__uddeim_spam', 'reason'),
+            'signals'  => $signals,
         ];
         self::db()->insertObject('#__uddeim_spam', $row);
     }
@@ -73,7 +78,7 @@ final class Reports
                 $reason = strtoupper($reason);
             }
 
-            if ($reason !== '') {
+            if ($reason !== '' && $reason !== self::AUTOMATIC) {
                 $reasons[] = $reason;
             }
         }
@@ -97,6 +102,25 @@ final class Reports
     public static function isReadable($cryptmode): bool
     {
         return !\in_array((int) $cryptmode, [2, 4], true);
+    }
+
+    /**
+     * A held message is delivered or deleted: its automatic report is not needed any more.
+     *
+     * @param  int[]  $messageIds
+     */
+    public static function removeAutomatic(array $messageIds): void
+    {
+        if (!$messageIds) {
+            return;
+        }
+
+        $db    = self::db();
+        $query = $db->getQuery(true)
+            ->delete($db->quoteName('#__uddeim_spam'))
+            ->where($db->quoteName('reason') . ' = ' . $db->quote(self::AUTOMATIC))
+            ->whereIn($db->quoteName('mid'), array_map('intval', $messageIds));
+        $db->setQuery($query)->execute();
     }
 
     /** Count an e-mail about a report of this user. False when the user reached the maximum of this hour. */

@@ -89,7 +89,7 @@ function uddeIMsaveRAWmessage($fromid, $toid, $replyid, $message, $date, $config
 
 function uddeIMgetSpamStatus($messageid) {
 	$database = uddeIMgetDatabase();
-	$sql = "SELECT count(id) FROM `#__uddeim_spam` WHERE mid=".(int)$messageid;
+	$sql = "SELECT count(id) FROM `#__uddeim_spam` WHERE reason<>'*' AND mid=".(int)$messageid;		// * = held by uddeIM, not reported
 	$database->setQuery($sql);
 	$value = (int)$database->loadResult();
 	return $value;
@@ -97,7 +97,7 @@ function uddeIMgetSpamStatus($messageid) {
 
 function uddeIMdeleteReport($myself, $messageid) {
 	$database = uddeIMgetDatabase();
-	$sql = "DELETE FROM `#__uddeim_spam` WHERE toid=".(int)$myself." AND mid=".(int)$messageid;
+	$sql = "DELETE FROM `#__uddeim_spam` WHERE reason<>'*' AND toid=".(int)$myself." AND mid=".(int)$messageid;
 	$database->setQuery($sql);
 	try {
 		$database->execute();

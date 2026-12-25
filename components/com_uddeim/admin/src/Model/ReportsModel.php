@@ -55,7 +55,7 @@ class ReportsModel extends ListModel
                 ->select('DISTINCT ' . $db->quoteName('reason'))
                 ->from($db->quoteName('#__uddeim_spam'))
                 ->where($db->quoteName('reason') . ' <> ' . $db->quote(''))
-                ->whereNotIn($db->quoteName('reason'), Reports::REASONS, ParameterType::STRING)
+                ->whereNotIn($db->quoteName('reason'), [...Reports::REASONS, Reports::AUTOMATIC], ParameterType::STRING)
                 ->order($db->quoteName('reason'));
             $field = $form->getField('reason', 'filter');
 
@@ -72,9 +72,9 @@ class ReportsModel extends ListModel
         $db    = $this->getDatabase();
         $query = $db->getQuery(true);
 
-        $query->select($db->quoteName(['a.id', 'a.mid', 'a.datum', 'a.reported', 'a.fromid', 'a.toid', 'a.message', 'a.reason', 'a.status', 'a.changed']))
-            ->select($db->quoteName(['b.totrashoutbox', 'b.totrash', 'b.publicname', 'b.publicemail', 'b.cryptmode'],
-                ['trashoutbox', 'trashinbox', 'publicname', 'publicemail', 'cryptmode']))
+        $query->select($db->quoteName(['a.id', 'a.mid', 'a.datum', 'a.reported', 'a.fromid', 'a.toid', 'a.message', 'a.reason', 'a.signals', 'a.status', 'a.changed']))
+            ->select($db->quoteName(['b.totrashoutbox', 'b.totrash', 'b.publicname', 'b.publicemail', 'b.cryptmode', 'b.delayed'],
+                ['trashoutbox', 'trashinbox', 'publicname', 'publicemail', 'cryptmode', 'delayed']))
             ->select($db->quoteName(['ufrom.name', 'ufrom.username', 'uto.name', 'uto.username', 'uadmin.name'],
                 ['fromname', 'fromusername', 'toname', 'tousername', 'changedname']))
             ->from($db->quoteName('#__uddeim_spam', 'a'))
@@ -163,6 +163,30 @@ class ReportsModel extends ListModel
     }
 
     /**
+     * The held messages among these reports.
+     *
+     * @param  int[]  $ids  Report ids
+     *
+     * @return int[]  Message ids
+     */
+    public function heldMessages(array $ids): array
+    {
+        if (!$ids) {
+            return [];
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select('DISTINCT ' . $db->quoteName('b.id'))
+            ->from($db->quoteName('#__uddeim_spam', 'a'))
+            ->join('INNER', $db->quoteName('#__uddeim', 'b'), $db->quoteName('a.mid') . ' = ' . $db->quoteName('b.id'))
+            ->whereIn($db->quoteName('a.id'), array_map('intval', $ids))
+            ->where($db->quoteName('b.delayed') . ' <> 0');
+
+        return array_map('intval', $db->setQuery($query)->loadColumn());
+    }
+
+    /**
      * Change the status of reports.
      *
      * @param  int[]   $ids     Report ids
@@ -225,10 +249,15 @@ class ReportsModel extends ListModel
     }
 
     /** An attachment that the administrator may open: its message is reported and has no password. Otherwise null. */
-    public function getAttachment(int $id): ?object
+    public function getAttachment(int $id, object $config): ?object
     {
         $db       = $this->getDatabase();
         $reported = $db->getQuery(true)->select($db->quoteName('mid'))->from($db->quoteName('#__uddeim_spam'));
+
+        if (!$config->showheldtext) {
+            $reported->where($db->quoteName('reason') . ' <> ' . $db->quote(Reports::AUTOMATIC));
+        }
+
         $query    = $db->getQuery(true)
             ->select($db->quoteName(['a.filename', 'a.tempname', 'b.cryptmode']))
             ->from($db->quoteName('#__uddeim_attachments', 'a'))

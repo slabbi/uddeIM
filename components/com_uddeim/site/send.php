@@ -5,6 +5,8 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
+use Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter;
+use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\MessageForm;
 
 // *****************************************************************************************
@@ -201,9 +203,16 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 
 	// BADWORDFILTER
 	$filtered = uddeIMreplaceBadwords($pmessage, $config);
-	if ($filtered !== $pmessage) {
+	if ($filtered !== $pmessage && !$config->badwordshold) {
 		$to_name = $to_name_bak;
 		return uddeIMgetFormAgain($myself, $item_id, $to_name, $filtered, 21, $config);
+	}
+
+	// A suspicious message waits for approval. An administrator cannot read it when it has a password.
+	$recipients = array_map(static fn ($name) => (int) uddeIMgetIDfromName(trim($name), $config, true), $anames);
+	$signals = MessageFilter::check($pmessage, (int) $myself, $recipients, $config);
+	if ($signals && $cryptpass && !Reports::isReadable($config->cryptmode)) {
+		return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 23, $config);
 	}
 
 	// UDDEIMFILE
@@ -311,9 +320,12 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		uddeIMupdateEMNlastsent($myself, uddetime($config->timezone));
 
 		// When the account is moderated, delay the message
-		$ismoderated = uddeIMgetEMNmoderated($myself);
+		$ismoderated = uddeIMgetEMNmoderated($myself) || $signals;
 		if ($ismoderated) { // && uddeIMisReggedOnly($my_gid)) {
 			uddeIMupdateDelayed($myself, $insID, 1);
+		}
+		if ($signals) {
+			MessageFilter::report((int) $insID, $signals, $config);
 		}
 
 		// Check if E-Mail notification or popups are enabled by default, if so create a record for the receiver.
@@ -362,8 +374,11 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 						$insIDforward = uddeIMsaveRAWmessage($savefromid, $autoforwardid, 0, $savemessagecopy, $savedatum, $config, $config->cryptmode, $cryptpass);
 
 						// When the account is moderated, delay also the forwarded message
-						if (uddeIMgetEMNmoderated($myself) ) { // && uddeIMisReggedOnly($my_gid)) {
+						if ($ismoderated) { // && uddeIMisReggedOnly($my_gid)) {
 							uddeIMupdateDelayed($myself, $insIDforward, 2);	// 2 = held copy
+						}
+						if ($signals) {
+							MessageFilter::report((int) $insIDforward, $signals, $config);
 						}
 
 						// UDDEIMFILE
@@ -520,6 +535,9 @@ return;
         $mosmsg=_UDDEIM_MESSAGEINFO_ERROR.", 'error'";
 	} else {
 		$mosmsg=_UDDEIM_MESSAGE_SENT.(!$emailallowed ? _UDDEIM_MESSAGE_NOINFOMAIL : '');
+	}
+	if ($signals) {
+		$mosmsg = _UDDEIM_HELDFORAPPROVAL;
 	}
 	if ($tobedeleted) {
 		$mosmsg.=_UDDEIM_MOVEDTOTRASH;

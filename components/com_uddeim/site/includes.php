@@ -1068,9 +1068,9 @@ function uddeIMreplaceBadwords(string $text, $config): string {
 	foreach (explode(';', (string) $config->badwords) as $word) {
 		$word = trim($word);
 		if ($word !== '')		// an empty entry (e.g. a trailing semicolon) would match every message
-			$patterns[] = '/'.preg_quote($word, '/').'/i';
+			$patterns[] = $config->badwordswhole ? '/(?<![\p{L}\p{N}])'.preg_quote($word, '/').'(?![\p{L}\p{N}])/iu' : '/'.preg_quote($word, '/').'/i';
 	}
-	return $patterns ? (string) preg_replace($patterns, '***', $text) : $text;
+	return $patterns ? (string) (preg_replace($patterns, '***', $text) ?? $text) : $text;
 }
 
 function uddeIMRemoveXSS($val) {
