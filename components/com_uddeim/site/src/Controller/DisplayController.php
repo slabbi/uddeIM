@@ -523,7 +523,7 @@ class DisplayController extends BaseController
             }
         } else {
             \uddeIMemit('onHelp', ['userid' => $userId]);
-            \uddeIMshowHelp($userId, $itemId, $versionstring, $config);
+            $this->createMailboxView('Help', $userId, $itemId, $config)->display();
         }
         if ($renderedFrontend) {
             \uddeIMendFrontendOutput($versionstring);
@@ -837,7 +837,7 @@ class DisplayController extends BaseController
         $versionstring = $context['versionstring'];
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
         \uddeIMemit('onSettings', ['userid' => $userId]);
-        \uddeIMshowSettings($userId, $itemId, $config);
+        $this->createMailboxView('Settings', $userId, $itemId, $config)->display();
         if ($renderedFrontend) {
             \uddeIMendFrontendOutput($versionstring);
         }
@@ -858,6 +858,7 @@ class DisplayController extends BaseController
         $this->renderUserLists($this->input->getInt('listid', 0));
     }
 
+    /** The contact lists (null) or the form for one list (0 = a new list). */
     private function renderUserLists(?int $listId): void
     {
         $context = $this->loadLegacyContext();
@@ -886,11 +887,14 @@ class DisplayController extends BaseController
         [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
         $versionstring = $context['versionstring'];
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
-        if ($listId === null) {
-            \uddeIMshowLists($userId, $itemId, $limit, $limitStart, $config);
-        } else {
-            \uddeIMcreateLists($userId, $itemId, $listId, $limit, $limitStart, $config);
-        }
+        $model = $this->getModel('UserLists', 'Site', ['ignore_request' => true]);
+        $model->setState('user.id', $userId);
+        $model->setState('list.id', (int) $listId);
+        $model->setState('list.start', $limitStart);
+        $model->setState('list.limit', $limit);
+        $view = $this->createMailboxView($listId === null ? 'UserLists' : 'UserList', $userId, $itemId, $config);
+        $view->setModel($model, true);
+        $view->display();
         if ($renderedFrontend) {
             \uddeIMendFrontendOutput($versionstring);
         }

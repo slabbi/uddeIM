@@ -64,7 +64,7 @@ abstract class MailboxHtmlView extends BaseHtmlView
     {
         $config = $this->config;
 
-        if (!$config->inboxlimit || \uddeIMisAdmin($config->usergid) || \uddeIMisAdmin2($config->usergid, $config)) {
+        if (!$config->inboxlimit || $this->isAdministrator()) {
             return '';
         }
 
@@ -73,6 +73,56 @@ abstract class MailboxHtmlView extends BaseHtmlView
         return $stored <= $config->maxarchive ? '' : _UDDEIM_INBOX_LIMIT_1 . ' ' . $stored . ' '
             . ($stored == 1 ? _UDDEIM_INBOX_LIMIT_2_SINGULAR : _UDDEIM_INBOX_LIMIT_2) . ' '
             . ($config->allowarchive ? _UDDEIM_ARC_UNIVERSE_BOTH : _UDDEIM_ARC_UNIVERSE_INBOX);
+    }
+
+    protected function isAdministrator(): bool
+    {
+        return \uddeIMisAdmin($this->config->usergid) || \uddeIMisAdmin2($this->config->usergid, $this->config);
+    }
+
+    /** Editors, publishers, administrators and the groups in the setting for special users. */
+    protected function isSpecialUser(): bool
+    {
+        return \uddeIMisSpecial($this->config->usergid) || \uddeIMisSpecial2($this->config->usergid, $this->config);
+    }
+
+    /** The user can use a setting for all users (1), administrators (2) or special users (3). */
+    protected function isOpen($setting): bool
+    {
+        return match ((int) $setting) {
+            1       => true,
+            2       => $this->isAdministrator(),
+            3       => $this->isSpecialUser(),
+            default => false,
+        };
+    }
+
+    /** The setting for contact lists: 1 = all users, 2 = special users, 3 = administrators. */
+    protected function canUseLists(): bool
+    {
+        return match ((int) $this->config->enablelists) {
+            1       => true,
+            2       => $this->isSpecialUser(),
+            3       => $this->isAdministrator(),
+            default => false,
+        };
+    }
+
+    /** Guests can write to this user, when the user allows it in the options. */
+    protected function canReceivePublic(): bool
+    {
+        return $this->config->pubfrontend && !\uddeIMisRecipientBlockedPublic($this->userId, $this->config);
+    }
+
+    /** The user has options for pop-ups or messages from guests. */
+    protected function hasOptions(): bool
+    {
+        return $this->config->allowpopup || $this->canReceivePublic();
+    }
+
+    protected function escapeText($text): string
+    {
+        return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
     }
 
     /** An encrypted message asks for its password before it is shown. */

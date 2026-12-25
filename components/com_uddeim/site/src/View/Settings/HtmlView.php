@@ -1,0 +1,110 @@
+<?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+
+namespace Uddeim\Component\Uddeim\Site\View\Settings;
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Factory;
+use Uddeim\Component\Uddeim\Site\View\MailboxHtmlView;
+
+/** The settings of the user. A part is null when the user cannot use it, its template is not shown then. */
+class HtmlView extends MailboxHtmlView
+{
+    /** @var object|null blocked users: users (name: HTML, url: address to unblock) and alert (blocked users are told so) */
+    public $blocked;
+
+    /** @var object|null e-mail notifications: mode (0 never, 1 always, 2 when offline) and notOnReply */
+    public $notification;
+
+    /** @var object|null automatic answer: active and text */
+    public $responder;
+
+    /** @var object|null forwarding: active and users (HTML of the list to choose the user) */
+    public $forward;
+
+    /** @var object|null other options: popup, showPopup, public and showPublic. A hidden option keeps its value. */
+    public $options;
+
+    /** @var string address of the RSS feed, empty when it is not available */
+    public $feedUrl = '';
+
+    public function display($tpl = null)
+    {
+        $config     = $this->config;
+        $this->menu = $this->capture('uddeIMprintMenu', $this->userId, 'settings', $this->itemId, $config);
+
+        if ($config->blocksystem) {
+            $this->blocked = $this->prepareBlocked();
+        }
+        if ($this->isOpen($config->allowemailnotify)) {
+            $status = (int) \uddeIMgetEMNstatus($this->userId);
+            $this->notification = (object) [
+                'mode'       => $status >= 10 ? $status / 10 : $status,
+                'notOnReply' => $status >= 10,
+            ];
+        }
+        if ($this->isOpen($config->autoresponder)) {
+            $this->responder = $this->prepareResponder();
+        }
+        if ($this->isOpen($config->autoforward)) {
+            $active = \uddeIMgetEMNautoforward($this->userId);
+            $this->forward = (object) [
+                'active' => $active == 1,
+                'users'  => $this->capture(
+                    'uddeIMdoShowAllUsers', $this->userId, $config->usergid, $config, 2, $active,
+                    \uddeIMgetEMNautoforwardid($this->userId)
+                ),
+            ];
+        }
+        if ($this->hasOptions()) {
+            $this->options = (object) [
+                'popup'      => (int) \uddeIMgetEMNpopup($this->userId),
+                'showPopup'  => (bool) $config->allowpopup,
+                'public'     => (int) \uddeIMgetEMNpublic($this->userId),
+                'showPublic' => $this->canReceivePublic(),
+            ];
+        }
+        if ($this->isOpen($config->enablerss)) {
+            $user = Factory::getApplication()->getIdentity();
+            $this->feedUrl = \uddeIMgetPath('live_site')
+                . '/index.php?option=com_uddeim&amp;task=rss&amp;no_html=1&amp;format=raw&amp;user=' . rawurlencode($user->username)
+                . '&amp;pass=' . \uddeIMrssToken($user->password);
+        }
+
+        $this->footer = \uddeIMcontentBottomborder($this->userId, $this->itemId, 'settings', 'none', $config);
+
+        parent::display($tpl);
+    }
+
+    private function prepareBlocked(): object
+    {
+        $users = [];
+
+        foreach (\uddeIMselectBlockerBlockedList($this->userId, $this->config) as $row) {
+            $name    = $this->escapeText($row->displayname);
+            $users[] = (object) [
+                'name' => $name === ''
+                    ? _UDDEADM_NONEORUNKNOWN : \uddeIMgetLinkOnly($row->blocked, '<b>' . $name . '</b>', $this->config),
+                'url'  => $this->link('unblockuser', '&recip=' . $row->blocked),
+            ];
+        }
+
+        return (object) ['users' => $users, 'alert' => (bool) $this->config->blockalert];
+    }
+
+    private function prepareResponder(): object
+    {
+        $config = $this->config;
+        $text   = \uddeIMgetEMNautorespondertext($this->userId) ?: _UDDEIM_AUTORESPONDER_DEFAULT;
+
+        if ($config->maxlength > 0) {
+            $text = \uddeIM_utf8_substr($config->languagecharset, $text, 0, $config->maxlength);
+        }
+
+        return (object) [
+            'active' => \uddeIMgetEMNautoresponder($this->userId) == 1,
+            'text'   => htmlspecialchars($text, ENT_QUOTES, $config->charset),
+        ];
+    }
+}
