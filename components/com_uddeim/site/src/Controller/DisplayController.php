@@ -810,9 +810,7 @@ class DisplayController extends BaseController
             \uddeIMstartPublicOutput($config, $versionstring);
         }
 
-        // Visitors never see the field "city". A filled field comes from a spam robot,
-        // which gets the normal page after sending.
-        if (\uddeIMinputString($post, 'city') || $task === 'publicsent') {
+        if ($task === 'publicsent') {
             $this->createMailboxView('GuestSent', 0, $itemId, $config)->display();
         } else {
             $form = new GuestForm($config, $itemId);
@@ -870,6 +868,7 @@ class DisplayController extends BaseController
         $form->senderName = $getText('from_name');
         $form->senderEmail = $getText('from_email');
         $form->recipient = $getText('to_name');
+        $form->checkRobot($getText('subject'), $getText('started'));
         \uddeIMpublicSaveMessage(
             $form, (int) $post->getInt('to_id'), \uddeIMinputString($post, 'sendeform_showallusers', ''), $itemId, $config
         );

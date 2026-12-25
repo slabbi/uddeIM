@@ -119,6 +119,9 @@ function uddeIMcheckPublicMessage(GuestForm $form, $to_id, $showallusers, $confi
 		// this check must be done after group blocking, because the admin can block a certain group
 		// and the user cannot longer decide if he allows the public frontend or not
 		$form->error = 8;
+	} elseif ($form->isRobot()) {
+		// a person who is refused by mistake gets the form back and can send it a few seconds later
+		$form->error = GuestForm::ROBOT;
 	} elseif ($error = $limit->check()) {
 		$form->error = $error;
 	} elseif ($config->usecaptcha>=1 && !uddeIMisPublicCaptchaCorrect($config)) {

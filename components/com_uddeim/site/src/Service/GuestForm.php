@@ -5,6 +5,8 @@ namespace Uddeim\Component\Uddeim\Site\Service;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
+
 /**
  * The form for guests, visitors who are not logged in. Its HTML is in tmpl/guestcompose.
  */
@@ -14,6 +16,10 @@ class GuestForm extends MessageForm
     private const BAD_NAME = 12;
     private const BAD_EMAIL = 13;
     private const MAXIMUM = 23;
+    public const ROBOT = 24;
+
+    /** Nobody writes a message in less time, a robot does. */
+    private const MIN_SECONDS = 5;
 
     /** @var string name of the guest */
     public $senderName = '';
@@ -21,9 +27,42 @@ class GuestForm extends MessageForm
     /** @var string e-mail address of the guest */
     public $senderEmail = '';
 
+    /** @var int when the guest opened the form. It stays the same when the form is shown again after an error */
+    private $startTime;
+
+    /** @var bool */
+    private $isRobot = false;
+
     public function __construct(object $config, int $itemId)
     {
         parent::__construct($config, 0, $itemId);
+        $this->startTime = time();
+    }
+
+    /**
+     * Look for signs that a robot filled in the form: text in the hidden field, or a form that was sent too soon.
+     */
+    public function checkRobot(string $hiddenField, string $startCode): void
+    {
+        $startTime = (int) $startCode;
+        $known     = hash_equals($this->getStartCode($startTime), $startCode);
+
+        if ($known) {
+            $this->startTime = $startTime;
+        }
+
+        $this->isRobot = $hiddenField !== '' || !$known || time() - $startTime < self::MIN_SECONDS;
+    }
+
+    public function isRobot(): bool
+    {
+        return $this->isRobot;
+    }
+
+    /** The time with a signature, so that a robot cannot make one. In the form and not in the session, because Joomla can cache the page. */
+    private function getStartCode(int $time): string
+    {
+        return $time . '-' . hash_hmac('sha256', 'uddeim-guestform:' . $time, (string) Factory::getApplication()->get('secret'));
     }
 
     /** The values for the template, ready for output. They are explained in tmpl/guestcompose/default_form.php. */
@@ -38,6 +77,7 @@ class GuestForm extends MessageForm
         // The scripts are loaded in the order of the fields.
         return (object) [
             'action'       => \uddeIMsefRelToAbs('index.php?option=com_uddeim&task=publicsave&Itemid=' . $this->itemId),
+            'startCode'    => $this->getStartCode($this->startTime),
             'returnUrl'    => !$this->error && $this->returnUrl ? base64_encode($this->returnUrl) : '',
             'name'         => $this->escape($this->senderName),
             'nameMarked'   => $this->error === self::BAD_NAME,
@@ -72,6 +112,7 @@ class GuestForm extends MessageForm
             self::BAD_NAME => _UDDEIM_ERRORINFROMNAME,
             self::BAD_EMAIL => _UDDEIM_ERRORINEMAIL,
             self::MAXIMUM => _UDDEIM_MAXIMUMREACHED,
+            self::ROBOT => _UDDEIM_ROBOTSUSPECTED,
             default => parent::getErrorText(),
         };
     }

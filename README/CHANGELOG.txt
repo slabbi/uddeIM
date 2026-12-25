@@ -300,6 +300,12 @@ New and improved - reported messages:
      another service.
 99.) Badwords filter: new setting to find only whole words.
 
+New and improved - robots in the form for guests:
+100.) A message of a guest that is sent within five seconds, or with
+     text in a hidden field, is not sent directly. The guest gets the
+     form back with the text and can send it again a few seconds later.
+     The hidden field has a new name, so that browsers do not fill it in.
+
 
 Changes in 5.6.3:
 =================
