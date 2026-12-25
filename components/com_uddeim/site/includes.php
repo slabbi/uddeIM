@@ -26,6 +26,7 @@ use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Utilities\IpHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
+use Uddeim\Component\Uddeim\Site\Service\Fault;
 use Uddeim\Component\Uddeim\Site\Service\MessageSearch;
 
 function uddeIMloadAttachments($config): bool {
@@ -243,8 +244,9 @@ function uddeIMsendmail($fromname, $frommail, $toname, $tomail, $subject, $messa
 	if ($config->mailsystem==1) {			// mosMail
 		try {
 			$ret = uddeIMmosMail($frommail, $fromname, $tomail, $subject, $message, false, NULL, NULL, NULL, $replyto, NULL);
-		} catch (\Exception $e) {
+		} catch (\Throwable $e) {
 			// Notification failure must not abort a successfully stored internal message.
+			Fault::log($e, 'e-mail');
 			$ret = false;
 		}
 	} else {								//php mail
@@ -253,7 +255,16 @@ function uddeIMsendmail($fromname, $frommail, $toname, $tomail, $subject, $messa
         if ($config->mailsystem ==4)  //force \r\n
             $header = str_replace("\n","\r\n",$header);
 
-		$ret = mail($tomail,$subject,$message,$header);
+		// The visitor must not see a warning of PHP. The reason of a failure goes to the log.
+		error_clear_last();
+		$e = null;
+		try {
+			$ret = @mail($tomail,$subject,$message,$header);
+		} catch (\Throwable $e) {
+			$ret = false;
+		}
+		if (!$ret)
+			Fault::log($e ?? new \RuntimeException(error_get_last()['message'] ?? 'PHP could not send the e-mail'), 'e-mail');
         }
 	return $ret.' - (1 =sent, 0 =error)&emsp;to:&emsp;'.$tomail.'<br><b>subject:</b>&emsp;'.$subject.'<br>full text:&emsp;'.$message.'<br><b>Header:</b>&emsp;'.$header;  //debug line;
 }
@@ -314,7 +325,7 @@ function uddeIMautorespond($savetoid, $savefromid, $savedatum, $config) {
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to save a message. " . get_class($e));
+		throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
 	}
 }
 
@@ -485,7 +496,7 @@ function uddeIMblockUserUdde($myself, $item_id, $recip, $ret, $config) {
 
 	if (!$config->blocksystem) {
 		$mosmsg = _UDDEIM_BLOCKSDISABLED;
-		uddeJSEFredirect("index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id.$addlink, $mosmsg);
+		uddeJSEFredirect("index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id.$addlink, $mosmsg, '', 'warning');
 	}
 
 	// is this user already blocked?
@@ -496,7 +507,7 @@ function uddeIMblockUserUdde($myself, $item_id, $recip, $ret, $config) {
 	$recip_gid = uddeIMgetGID($recip);
 	if (uddeIMisAdmin($recip_gid) || uddeIMisAdmin2($recip_gid, $config)) {	
 		$mosmsg = _UDDEIM_CANTBLOCKADMINS;
-		uddeJSEFredirect("index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id.$addlink, $mosmsg);
+		uddeJSEFredirect("index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id.$addlink, $mosmsg, '', 'warning');
 	}
 
 	uddeIMinsertBlockerBlocked($myself, $recip);
@@ -513,7 +524,7 @@ function uddeIMunblockUserUdde($myself, $item_id, $recip, $ret, $config) {
 
 	if (!$config->blocksystem) {
 		$mosmsg = _UDDEIM_BLOCKSDISABLED;
-		uddeJSEFredirect("index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id.$addlink, $mosmsg);
+		uddeJSEFredirect("index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id.$addlink, $mosmsg, '', 'warning');
 	}
 	uddeIMpurgeBlockerBlocked($myself, $recip);
 	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
@@ -628,14 +639,14 @@ function uddeIMmarkFlagged($myself, $messageid, $limit, $limitstart, $item_id, $
 function uddeIMreportSpam($myself, $item_id, $messageid, $recip, $ret, $limit, $limitstart, $config, $reason = '') {
 	// the link is hidden when reporting is switched off, but an old address can still be opened
 	if (!$config->reportspam) {
-		echo _UDDEIM_VIOLATION;
+		uddeIMshowNotice(_UDDEIM_VIOLATION);
 		return;
 	}
 
 	// read message $messageid
 	$displaymessages = uddeIMselectInboxMessage($myself, $messageid, $config);
 	if (count($displaymessages)<1) {
-		echo _UDDEIM_MESSAGENOACCESS;
+		uddeIMshowNoMessageAccess((int) $item_id);
 		return;
 	}
 	if (!uddeIMgetSpamStatus($messageid)) {
@@ -822,16 +833,15 @@ function uddeIMpruneMessages($myself, $item_id, $my_gid, $task, $config) {
 	$my_gid = $config->usergid;
 	if ($config->adminignitiononly>0) {
 		if (!uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
-			echo _UDDEIM_VIOLATION;
+			uddeIMshowNotice(_UDDEIM_VIOLATION);
 			return;
-//			_osRedirect(uddeIMsefRelToAbs("index.php?option=com_uddeim"), _UDDEIM_VIOLATION);
 		}
 	}
 	uddeIMdoPrune($config);
 	uddeIMreminderDispatch($item_id, $config);		// process forgetmenot emails
 
 	if ($task=="prune") {
-		$mosmsg="uddeIM Prune";
+		$mosmsg=_UDDEIM_PRUNED;
 		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
 	}
 }
@@ -840,14 +850,14 @@ function uddeIMpruneFiles($myself, $item_id, $my_gid, $task, $config) {
 	$my_gid = $config->usergid;
 	if ($config->fileadminignitiononly>0) {
 		if (!uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
-			echo _UDDEIM_VIOLATION;
+			uddeIMshowNotice(_UDDEIM_VIOLATION);
 			return;
 		}
 	}
 	uddeIMdoFilePrune($config);
 
 	if ($task=="fileprune") {
-		$mosmsg="uddeIM File prune";
+		$mosmsg=_UDDEIM_PRUNED;
 		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
 	}
 }
@@ -989,14 +999,13 @@ function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_t
 	$replytoname = "";
 
     $mailphp=uddeIMsendmail($config->emn_sendername,$config->emn_sendermail,$var_toname,$var_tomail,$subject,$var_body,$replyto,$replytoname,"", $config);
-    $lasterror = '<br>[last_error]<br>'.error_get_last()['message'].' in '.error_get_last()['file'].' line '.error_get_last()['line'].'<br>';
 
     if(substr($mailphp,0,1) == '1'){  //sent is ok
        	// set the remindersent status of this user to true
 		if(!uddeIMexistsEMN($var_toid))
 			uddeIMinsertEMNdefaults($var_toid, $config);
 		uddeIMupdateEMNreminder($var_toid, uddetime($config->timezone));
-        return $mailphp.$lasterror;
+        return $mailphp;
 	}
     else {
         return $mailphp; // Propagate failure status to the message sender UI.
@@ -1170,7 +1179,7 @@ function uddeIMdoAutocomplete($config,$myself) {
        const start = <?php echo $config->autocompletestart; ?>;
        const instr = <?php echo ($myself ? $config->searchinstring : $config->pubsearchinstring); ?>;
        const sep   = '<?php echo $sep; ?>';
-       const seperror = '<?php echo _UDDEADM_SEPERROR.$sep.($config->separator ? _UDDEADM_SEP1 : _UDDEADM_SEP); ?>';
+       const seperror = <?php echo json_encode(_UDDEADM_SEPERROR.$sep.($config->separator ? _UDDEADM_SEP1 : _UDDEADM_SEP), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?>;
        autocomplete(document.getElementById("input_to_name"), <?php echo $userJSlist;?>, seperror, sep, start, instr);
     </script>
 
@@ -1615,7 +1624,7 @@ function uddeIMshowCAPTCHA($my_gid, $config, $dwf_errorcode = 0) {
 function uddeIMprintCaptcha($config, $dwf_errorcode = 0) {
 	// CAPTCHA
 	if ($config->captchatype==0) {			
-		$errorstyle= $dwf_errorcode==7 ? 'style="border: 2px solid red;height:30px;" ' : 'style="height:30px;"';  //background-color: #ff0000;
+		$errorstyle= $dwf_errorcode==7 ? 'style="border: 2px solid #c52827;height:30px;" ' : 'style="height:30px;"';
 		$captchaUrl = json_encode(Uri::root(true) . '/index.php?option=com_uddeim&task=captcha.image&format=raw', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 		
 		echo "<div class='uddeim-captcha'>";
@@ -1719,7 +1728,7 @@ $spamCheckNumber1 = $random > 1 ? formatNumbersSpellout($spamCheckNumber1) : (st
 $random = random_int(1, 3);
 $spamCheckNumber2 = $random > 1 ? formatNumbersSpellout($spamCheckNumber2) : (string)$spamCheckNumber2;
 
-$inputstyle = $errorcode == 7 ? 'style="font-weight:bold;text-indent:.5em;border:2px solid red;"' : 'style="font-weight:bold;text-indent:.5em;"';
+$inputstyle = $errorcode == 7 ? 'style="font-weight:bold;text-indent:.5em;border:2px solid #c52827;"' : 'style="font-weight:bold;text-indent:.5em;"';
 $spamCheckField = '<input type="text" name="' . $name . '" id="' . $id . '" size="auto" '.$inputstyle.' class="inputbox validate-numeric required" value="" required="required" placeholder="' . $spamCheckNumber1 . ' + ' . $spamCheckNumber2 . '"/>';
 
 return $spamCheckField.$hiddenFieldOutput;
@@ -1742,11 +1751,7 @@ function createRandomString(): string {
     }
 
 function CheckCaptcha($result = null,$timeLockSeconds = 5): bool {
-        if (!performChecks($result,$timeLockSeconds)) {
-            Factory::getApplication()->enqueueMessage(_UDDEIM_WRONGCAPTCHA, 'error');
-            return false;
-        }
-        return true;
+        return performChecks($result,$timeLockSeconds);        // the form shows the text
     }
 function performChecks($result,$timeLockSeconds): bool {
 

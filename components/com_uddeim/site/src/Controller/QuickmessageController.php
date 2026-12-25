@@ -5,7 +5,6 @@ namespace Uddeim\Component\Uddeim\Site\Controller;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Session\Session;
@@ -46,7 +45,7 @@ class QuickmessageController extends BaseController
         }
 
         if (!Session::checkToken()) {
-            return [false, Text::_('JINVALID_TOKEN')];
+            return [false, _UDDEIM_QUICK_EXPIRED];
         }
 
         // The short form has no CAPTCHA, so it is not for users who have to solve one.

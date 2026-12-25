@@ -24,6 +24,7 @@ use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Client\ClientHelper;
 use Joomla\CMS\Client\FtpClient;
 use Joomla\CMS\Router\Route;
@@ -157,6 +158,7 @@ function uddeIMstartFrontendOutput(\Joomla\Input\Input $input, $config, $version
         var _unread ='"._UDDEIM_STATUS_UNREAD."'
         var _flagged ='"._UDDEIM_STATUS_FLAGGED."'
         var _unflagged ='"._UDDEIM_STATUS_UNFLAGGED."'
+        var _notsaved =".json_encode(_UDDEIM_CHANGE_NOTSAVED, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE)."
         </script>\n";
 
     uddeIMaddFrontendStyles($config);
@@ -197,10 +199,31 @@ function uddeIMtokenTasks() {
     );
 }
 
+/**
+ * A short text instead of a page, for example when a message does not exist.
+ *
+ * @param string $url      internal address for the link below the text, empty for no link
+ * @param string $message  message the user was sending, so that the text is not lost
+ */
+function uddeIMshowNotice(string $text, string $type = 'warning', string $url = '', string $link = '', string $message = ''): void {
+    echo LayoutHelper::render('notice', [
+        'text' => $text, 'type' => $type, 'url' => $url !== '' ? Route::_($url) : '', 'link' => $link, 'message' => $message,
+    ], null, ['component' => 'com_uddeim', 'client' => 0]);
+}
+
+/** The notice for a message that does not exist, or belongs to another user. */
+function uddeIMshowNoMessageAccess(int $itemId): void {
+    uddeIMshowNotice(_UDDEIM_MESSAGENOACCESS, 'warning', 'index.php?option=com_uddeim&task=inbox&Itemid='.$itemId, _UDDEIM_INBOX);
+}
+
+function uddeIMhasFormToken(): bool {
+    return Session::checkToken('post') || Session::checkToken('get');
+}
+
 function uddeIMrequireFormToken(int $itemId): void {
-    if (!Session::checkToken('post') && !Session::checkToken('get')) {
+    if (!uddeIMhasFormToken()) {
         $app = Factory::getApplication();
-        $app->enqueueMessage(Text::_('JINVALID_TOKEN'), 'warning');
+        $app->enqueueMessage(_UDDEIM_EXPIRED, 'warning');
         $app->redirect(Route::_('index.php?option=com_uddeim&task=inbox&Itemid=' . $itemId, false));
     }
 }
@@ -395,14 +418,14 @@ function uddeIMgetPostedReturnUrl() {
     return ($url !== '' && Uri::isInternal($url)) ? $url : '';
 }
 
-function uddeIMmosRedirect( $url, $msg='' ) {
+function uddeIMmosRedirect( $url, $msg='', $type='message' ) {
     $app = Factory::getApplication();
     if ($msg)
-    $app->enqueueMessage($msg);
+    $app->enqueueMessage($msg, $type);
     $app->redirect(Route::_($url, false));
 }
 
-function uddeJSEFredirect($url, $msg='', $avoid='') {			// REMOVE FROM includes.php
+function uddeJSEFredirect($url, $msg='', $avoid='', $type='message') {			// REMOVE FROM includes.php
     $redirecturl = $url;
     if ($redirecturl=="HTTP_REFERER") {
         $redirecturl = uddeIMgetReturnUrl($avoid);
@@ -412,7 +435,7 @@ function uddeJSEFredirect($url, $msg='', $avoid='') {			// REMOVE FROM includes.
     $redirecturl = Route::_($redirecturl, false);
     $app = Factory::getApplication();
     if ($msg)
-    $app->enqueueMessage($msg);
+    $app->enqueueMessage($msg, $type);
     $app->redirect( $redirecturl );
 
 }

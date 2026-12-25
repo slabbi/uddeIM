@@ -227,9 +227,9 @@ Fixed - user settings:
      longer covers the Delete button in three templates.
 
 New and improved - attachments:
-80.) Downloads go through Joomla. A user who may not see a file gets
-     "403 Forbidden", and a file that no longer exists gives "404 Not
-     Found". Uploads also pass Joomla's own check for unsafe files.
+80.) Downloads go through Joomla. A user who may not see a file, or
+     opens a file that no longer exists, goes to the inbox and sees why.
+     Uploads also pass Joomla's own check for unsafe files.
 81.) The list of attachments and the upload field are layout files, so a
      site template can change them with a normal Joomla template override.
      The search bar above the messages can be overridden in the same way.
@@ -305,6 +305,29 @@ New and improved - robots in the form for guests:
      text in a hidden field, is not sent directly. The guest gets the
      form back with the text and can send it again a few seconds later.
      The hidden field has a new name, so that browsers do not fill it in.
+
+New and improved - messages on the pages for visitors and members:
+101.) After an unexpected fault, visitors and members see a short text
+     instead of an error page. A message they were sending is shown, so
+     the text is not lost. The technical details are in the log file
+     "uddeim.errors.php" of Joomla, and on the page itself only for a
+     Super User. With "Debug System" on, Joomla shows its own error page.
+102.) A fault in uddeIM no longer makes the pages with its modules, its
+     Content Link plugin, or its Kunena and Community Builder plugins
+     unusable.
+103.) Friendlier texts that say what to do, in all four languages. When
+     something did not work, the text no longer looks like a success.
+     Technical additions are gone. A site that changed these texts with
+     language overrides keeps its own texts.
+104.) When the page was open for too long, a guest or member gets the
+     form back with the text and can send it again.
+105.) Visitors who are not logged in get a button to log in, and then
+     return to the page they asked for.
+106.) A failed e-mail with an answer to a guest is reported. The values
+     "debug" that old versions had for the mail system no longer show
+     anything on the page.
+107.) The Community Builder plugin shows its messages in the page
+     instead of in a pop-up window of the browser.
 
 
 Changes in 5.6.3:

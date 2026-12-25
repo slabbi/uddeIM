@@ -6,6 +6,7 @@ namespace Uddeim\Component\Uddeim\Site\Dispatcher;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Dispatcher\ComponentDispatcher;
+use Uddeim\Component\Uddeim\Site\Service\Fault;
 
 /**
  * Site dispatcher for uddeIM.
@@ -16,6 +17,30 @@ use Joomla\CMS\Dispatcher\ComponentDispatcher;
 class Dispatcher extends ComponentDispatcher
 {
     public function dispatch()
+    {
+        $level = ob_get_level();
+
+        try {
+            $this->route();
+        } catch (\Throwable $e) {
+            // The debug mode of Joomla shows everything.
+            if (JDEBUG) {
+                throw $e;
+            }
+
+            // Leave out the part of the page that was ready already.
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+            if ($level) {
+                ob_clean();
+            }
+
+            Fault::show($e);
+        }
+    }
+
+    private function route(): void
     {
         $authenticated = (int) ($this->app->getIdentity()->id ?? 0) !== 0;
         $mailboxAction = $this->input->getString('task', '');

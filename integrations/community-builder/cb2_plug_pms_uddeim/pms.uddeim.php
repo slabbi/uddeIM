@@ -51,7 +51,12 @@ class getuddeimTab extends cbPMSHandler {
 			parent::__construct();
 		if (!$this->_checkPMSinstalled())
 			return;
-		$this->config = new uddeimconfigclass();
+		try {
+			$this->config = new uddeimconfigclass();
+		} catch (\Throwable $e) {
+			$this->_logFault($e);
+			return;
+		}
 		$this->absolute_path = uddeIMgetPath('absolute_path');
 		$this->mosConfig_lang = uddeIMgetLang();
 		$this->mosConfig_sitename = uddeIMgetSitename();
@@ -63,6 +68,11 @@ class getuddeimTab extends cbPMSHandler {
 	}
 	function _setStatusMenuSBstats($sbConfig, $user, &$params, $sbUserDetails) {
 	}
+	/** Also false when the settings could not be read. */
+	function _checkPMSavailable() {
+		return $this->_checkPMSinstalled() && $this->config;
+	}
+
 	function _checkPMSinstalled() {
 		if (!file_exists(JPATH_SITE.'/components/com_uddeim/uddeim.php')) {
 			$this->_setErrorMSG('uddeIM is not installed.');
@@ -161,7 +171,17 @@ class getuddeimTab extends cbPMSHandler {
 	* @return boolean : true for OK, or false if ErrorMSG generated. Special error: _UE_PMS_TYPE_UNSUPPORTED : if anonym fromid>=0 sysgenerated unsupported
 	*/
 	function sendUserPMS($toid, $fromid, $subject, $message, $systemGenerated=false, $fromName = null, $fromEmail = null) {
-		if (!$this->_checkPMSinstalled()) {
+		try {
+			return $this->_sendUserPMS($toid, $fromid, $subject, $message, $systemGenerated, $fromName, $fromEmail);
+		} catch (\Throwable $e) {
+			$this->_logFault($e);
+			$this->_setErrorMSG($this->config ? _UDDEIM_ERROR_GENERAL : 'uddeIM is not available.');
+			return false;
+		}
+	}
+
+	function _sendUserPMS($toid, $fromid, $subject, $message, $systemGenerated, $fromName, $fromEmail) {
+		if (!$this->_checkPMSavailable()) {
 			return false;
 		}
 
@@ -205,7 +225,7 @@ class getuddeimTab extends cbPMSHandler {
 	*/
 	function getPMSlink($toid, $fromid, $subject, $message, $kind) {
 
-		if (!$this->_checkPMSinstalled()) {
+		if (!$this->_checkPMSavailable()) {
 			return false;
 		}
 
@@ -266,7 +286,7 @@ class getuddeimTab extends cbPMSHandler {
 	* @return mixed array of string {"subject" => boolean ,"body" => boolean} or false if ErrorMSG generated
 	*/
 	function getPMScapabilites() {
-		if (!$this->_checkPMSinstalled()) {
+		if (!$this->_checkPMSavailable()) {
 			return false;
 		}
 		
@@ -279,10 +299,23 @@ class getuddeimTab extends cbPMSHandler {
 	* @return	mixed number of messages unread by user $userid or false if ErrorMSG generated
 	*/
 	function getPMSunreadCount($userid) {
-		if (!$this->_checkPMSinstalled()) {
+		if (!$this->_checkPMSavailable()) {
 			return false;
 		}
-		return uddeIMgetInboxCount( $userid, 0, 1 );
+		try {
+			return uddeIMgetInboxCount( $userid, 0, 1 );
+		} catch (\Throwable $e) {
+			$this->_logFault($e);
+			return 0;
+		}
+	}
+
+	/** A fault in uddeIM must not replace the whole profile by an error page. The reason is in the log of Joomla. */
+	function _logFault(\Throwable $e) {
+		if (JDEBUG)
+			throw $e;
+		if (class_exists(\Uddeim\Component\Uddeim\Site\Service\Fault::class))
+			\Uddeim\Component\Uddeim\Site\Service\Fault::log($e, 'cb_pms');
 	}
 
 	/**
@@ -293,6 +326,24 @@ class getuddeimTab extends cbPMSHandler {
 	* @returns mixed : either string HTML for tab content, or false if ErrorMSG generated
 	*/
 	function getDisplayTab($tab,$user,$ui) {
+		$level = ob_get_level();
+		try {
+			return $this->_displayTab($tab, $user, $ui);
+		} catch (\Throwable $e) {
+			while (ob_get_level() > $level)
+				ob_end_clean();
+			$this->_logFault($e);
+			// The user was sending a message, so show the text again.
+			$message = \Joomla\CMS\Factory::getApplication()->getInput()->post->get($this->_getPagingParamName("newmsg"), '', 'raw');
+			if (!is_string($message) || $message === '')
+				return null;
+			ob_start();
+			uddeIMshowNotice(_UDDEIM_ERROR_GENERAL, 'warning', '', '', $message);
+			return ob_get_clean();
+		}
+	}
+
+	function _displayTab($tab,$user,$ui) {
 		global $_CB_OneTwoRowsStyleToggle;
 
 		$myself = $this->myuserid;
@@ -311,7 +362,7 @@ class getuddeimTab extends cbPMSHandler {
 
 		$capabilities = $this->getPMScapabilites();
 
-		if (!$this->_checkPMSinstalled() || ($capabilities === false)) {
+		if (!$this->_checkPMSavailable() || ($capabilities === false)) {
 			return false;
 		}
 
@@ -345,20 +396,19 @@ class getuddeimTab extends cbPMSHandler {
 					if ((count($parts)==3) && ($parts[0]=='cbpms1') && (strlen($parts[2])==32) && ($parts[1]==md5($parts[2].$user->id.$user->lastvisitDate.$usermy->password.$usermy->lastvisitDate))) {
 						if (!$newsub && $capabilities["subject"]) $newsub = _UDDEIM_PM_PROFILEMSG;
 						if (!uddeIMcheckCAPTCHA($groups, $this->config)) {
-							if ($this->config->captchatype != 1)	// the numeric CAPTCHA already shows a message
-								$return .= $this->_alert(_UDDEIM_WRONGCAPTCHA);
+							$return .= $this->_notice(_UDDEIM_WRONGCAPTCHA);
 						} elseif ($this->sendUserPMS($recip, $sender, $newsub, $newmsg, false)) {
-							$return .= $this->_alert(_UDDEIM_PM_SENTSUCCESS);
+							$return .= $this->_notice(_UDDEIM_PM_SENTSUCCESS, 'success');
 							$newsub = null;
 							$newmsg = null;
 						} else {
-							$return .= $this->_alert($this->getErrorMSG());
+							$return .= $this->_notice($this->getErrorMSG());
 						}
 					} else {
-						$return .= $this->_alert(_UDDEIM_PM_SESSIONTIMEOUT." "._UDDEIM_PM_NOTSENT." "._UDDEIM_PM_TRYAGAIN);
+						$return .= $this->_notice(_UDDEIM_EXPIRED_MESSAGE);
 					}
 				} else {
-					$return .= $this->_alert(_UDDEIM_PM_EMPTYMESSAGE." "._UDDEIM_PM_NOTSENT);
+					$return .= $this->_notice(_UDDEIM_PM_EMPTYMESSAGE);
 				}
 			}
 		}
@@ -404,15 +454,15 @@ class getuddeimTab extends cbPMSHandler {
 	//****************************************************************************
 	// UddeIM specific private methods:
 	
-	function _alert($text) {
-		return "\n<script>alert(".json_encode($text, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_UNESCAPED_UNICODE).")</script>";
+	function _notice($text, $type = 'warning') {
+		return "\n<div class=\"alert alert-".$type."\" role=\"".($type == 'warning' ? 'alert' : 'status')."\">".$text."</div>";
 	}
 
 	// nants delete user code (not yet activated)
 	function userDeleted($user, $success) {
 		global $_CB_database;
 
-		if (!$this->_checkPMSinstalled()) {
+		if (!$this->_checkPMSavailable()) {
 			return false;
 		}
 
@@ -423,17 +473,17 @@ class getuddeimTab extends cbPMSHandler {
 		print "Deleting pms data for user ".$user->id;
 		$_CB_database->setQuery( $query_pms_delete );
 		if (!$_CB_database->query()) {
-			$this->_setErrorMSG("SQL error " . $query_pms_delete . $_CB_database->stderr(true));
+			$this->_setErrorMSG('The messages of the user could not be deleted.');
 			return false;			
 		}
 		$_CB_database->setQuery( $query_pms_delete_extra1 );
 		if (!$_CB_database->query()) {
-			$this->_setErrorMSG("SQL error " . $query_pms_delete_extra1 . $_CB_database->stderr(true));
+			$this->_setErrorMSG('The messages of the user could not be deleted.');
 			return false;			
 		}			
 		$_CB_database->setQuery( $query_pms_delete_extra2 );
 		if (!$_CB_database->query()) {
-			$this->_setErrorMSG("SQL error " . $query_pms_delete_extra2 . $_CB_database->stderr(true));
+			$this->_setErrorMSG('The messages of the user could not be deleted.');
 			return false;			
 		}			
 		return true;

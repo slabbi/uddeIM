@@ -24,7 +24,6 @@ use Joomla\CMS\HTML\HTMLHelper;
  * bool     userLink      Show a link to the list of users
  * string[] users         Names for the list of users
  * string   error         Text of the error, can be empty
- * string   errorStyle    Style of the text of the error, can be empty
  * string   toolbar       HTML of the buttons for BB code, smileys and emoji
  * string   text
  * int      rows, cols
@@ -33,8 +32,8 @@ use Joomla\CMS\HTML\HTMLHelper;
  * string   captcha       HTML of the CAPTCHA
  */
 $form  = $this->form;
-$mark  = static fn (bool $marked): string => $marked ? ' style="background-color: #ff0000;"' : '';
-$style = ($form->width ? 'width: ' . $form->width . 'px; ' : '') . ($form->textMarked ? 'background-color: #ff0000; ' : '');
+$mark  = static fn (bool $marked): string => $marked ? ' style="border: 2px solid #c52827;" aria-invalid="true"' : '';
+$style = ($form->width ? 'width: ' . $form->width . 'px; ' : '') . ($form->textMarked ? 'border: 2px solid #c52827; ' : '');
 $count = 'if (!event.isComposing) { textCount(document.sendeform.pmessage,document.sendeform.characterstyped,' . $form->maxLength . '); }';
 ?>
 <div id="uddeim-writeform">
@@ -70,7 +69,7 @@ $count = 'if (!event.isComposing) { textCount(document.sendeform.pmessage,docume
                         </select><?php endif; ?></td>
             </tr>
             <?php if ($form->error) : ?>
-                <tr><td colspan="2"><?php echo $form->errorStyle ? '<span style="' . $form->errorStyle . '">' . $form->error . '</span>' : $form->error; ?></td></tr>
+                <tr><td colspan="2"><div class="alert alert-warning" role="alert"><?php echo $form->error; ?></div></td></tr>
             <?php endif; ?>
         </table>
         <br />

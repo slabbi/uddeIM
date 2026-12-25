@@ -11,6 +11,7 @@
 	<description>MOD_UDDEIM_STATISTICS_XML_DESCRIPTION</description>
 	<files>
 		<filename module="mod_uddeim_statistics">mod_uddeim_statistics.php</filename>
+		<filename>content.php</filename>
 		<filename>mod_uddeim_statistics.xml</filename>
 		<folder>language</folder>
 	</files>

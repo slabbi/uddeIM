@@ -217,7 +217,7 @@ async function uddeIMchangeReadStatus(link) {
         icon.src = icon.src.replace(/(?:nonew|new)_im\.gif$/, read ? 'nonew_im.gif' : 'new_im.gif');
         icon.alt = icon.title = read ? _read : _unread;
     } catch (error) {
-        alert('Could not save the read status. Refresh the page and try again.');
+        alert(_notsaved);
     } finally {
         link.removeAttribute('aria-busy');
     }
@@ -243,6 +243,6 @@ async function uddeIMflgSwitch(task, messageId) {
         icon.src = icon.src.replace(/star(?:on|off)/, flagged ? 'staron' : 'staroff');
         icon.alt = icon.title = flagged ? _flagged : _unflagged;
     } catch (error) {
-        alert('Could not save the flag. Refresh the page and try again.');
+        alert(_notsaved);
     }
 }

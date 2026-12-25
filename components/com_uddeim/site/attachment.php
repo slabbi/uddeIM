@@ -24,6 +24,7 @@ use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
+use Uddeim\Component\Uddeim\Site\Service\Fault;
 
 function uddeIMcheckPluginA() {
 	return 7;
@@ -156,7 +157,7 @@ function uddeIMhandleAttachments(&$uploadfile_temppathname, &$uploadfile_origina
 				$uploaddir  = Attachments::folder();
 				if (!is_dir($uploaddir) || !is_file($uploaddir.'/index.html')) {
 					if (!uddeIMcreateAttachmentFolder($uploaddir, $config))
-						echo "<b><span style='color: red;'>"._UDDEADM_FOLDERCREATE_ERROR.(Attachments::isStandardFolder() ? Attachments::FOLDER : '')."</span></b>";
+						Fault::log(new \RuntimeException('Could not create the folder for attachments '.$uploaddir), 'attachments');
 				}
 				$id = bin2hex(random_bytes(16));
 				if (!$config->unprotectdownloads) {
@@ -261,11 +262,11 @@ function uddeIMshowAttachments($box, $item_id, $messageid, $config) {
 	));
 }
 
-// Sends an attachment the user may download; otherwise Joomla shows an error page.
+// Sends an attachment the user may download; otherwise the user goes to the mailbox and sees why.
 function uddeIMdownloadAttachments($box, $userid, $item_id, $messageid, $fileid, $config) {
 	$row = Attachments::forDownload((string)$box, (int)$userid, (int)$messageid, (int)$fileid);
-	if (!$row)
-		throw new \RuntimeException(trim(preg_replace('/\s+/', ' ', strip_tags(str_replace(array('<br />', '<li>'), ' ', _UDDEIM_MESSAGENOACCESS)))), 403);
+	if (!$row || !Attachments::exists((string) $row->tempname))
+		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".(int)$item_id, $row ? _UDDEIM_ATT_FILENOTEXISTS : _UDDEIM_VIOLATION, '', 'warning');
 	Attachments::send($row, uddeIMext2mime(pathinfo($row->filename, PATHINFO_EXTENSION)));
 }
 

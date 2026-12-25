@@ -410,7 +410,7 @@ Yes. Your changes are then part of your Joomla template, and an update of uddeIM
 | Contact lists | `userlists`, `userlist` |
 | Pages for guests | `guestcompose`, `guestsent`; keep the hidden fields of the form |
 
-**Parts that several pages share.** These are under **Layouts > com_uddeim** on the same tab. `navigation` has the menu, the filter and the bar below each page. Your copy is in `/templates/<your template>/html/layouts/com_uddeim`.
+**Parts that several pages share.** These are under **Layouts > com_uddeim** on the same tab. `navigation` has the menu, the filter and the bar below each page. `notice` is the text that a visitor sees instead of a page, for example when a message is not available. Your copy is in `/templates/<your template>/html/layouts/com_uddeim`.
 
 **Colours and other styles.** Add your rules to `user.css` of your Joomla template. To replace the whole style, make the file `/media/templates/site/<your template>/css/com_uddeim/uddeim.css`. To start with an included style, make this the first line:
 
@@ -457,7 +457,13 @@ Two private message plugins are active in Community Builder. Keep only one of th
 
 ## Problems
 
-### "This message cannot be displayed"
+### "Something went wrong". Where do I find the cause?
+
+Visitors and members only see this short text. If you are logged in on the site as a Super User, you see the technical details below it. They are also in the file `uddeim.errors.php` in the log folder of Joomla, normally `/administrator/logs`. This file also tells you why an e-mail could not be sent, or why a uddeIM module is missing from the page.
+
+With **System > Global Configuration > Debug System** turned on, Joomla shows its own error page instead, to all visitors. Turn it off again after your test.
+
+### "This message is not available"
 
 The message was deleted or belongs to another user. Check that you are logged in with the right account. If it happens with every message, turn off extensions that change addresses (SEF), clear the Joomla cache and try again.
 

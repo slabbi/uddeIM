@@ -655,7 +655,7 @@ class uddeIMAPI {
 			try {
 				$database->execute();
 			} catch(Exception $e) {
-				throw new Exception("SQL error when attempting to save a message. " . get_class($e));
+				throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
 			}
 			$insID = $database->insertid();
 			uddeIMemitAfterSave($insID, $fromid, $toid, 0, false, true);

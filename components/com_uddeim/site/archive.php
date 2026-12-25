@@ -23,7 +23,7 @@ function uddeIMunarchiveMessage($myself, $messageid, $limit, $limitstart, $item_
 	$exists = uddeIMexistsMessageToUser($myself, $messageid);
 	if (!$exists) {
 		$mosmsg = _UDDEIM_CANTUNARCHIVE;
-		uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id."&limit=".$limit."&limitstart=".$limitstart.$listQuery, $mosmsg);
+		uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id."&limit=".$limit."&limitstart=".$limitstart.$listQuery, $mosmsg, '', 'warning');
 		return;
 	}
 	uddeIMupdateArchivedToid($myself, $messageid, 0);
@@ -38,13 +38,13 @@ function uddeIMarchiveMessage ($myself, $item_id, $messageid, $cryptpass, $confi
 
 	if (!$config->allowarchive) {
 		$mosmsg=_UDDEIM_ARCHIVENOTENABLED;
-		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "archive");
+		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "archive", 'warning');
 	}
 	
 	$exists = uddeIMexistsMessageToUser($myself, $messageid);
 	if(!$exists) {
-		$mosmsg=_UDDEIM_ARCHIVE_ERROR." (ERR: no message found)"; // debug
-		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "archive");
+		$mosmsg=_UDDEIM_ARCHIVE_ERROR;
+		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "archive", 'warning');
 	}
 	
 	// is the message already saved in archive? 
@@ -60,7 +60,7 @@ function uddeIMarchiveMessage ($myself, $item_id, $messageid, $cryptpass, $confi
 //		echo "<p>"._UDDEIM_ARC_SAVED_3."</p>\n";
 		$mosmsg = _UDDEIM_ARCHIVEFULL;
 //		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "archive");
-		uddeJSEFredirect("index.php?option=com_uddeim&task=show&Itemid=".$item_id."&messageid=".$messageid, $mosmsg);
+		uddeJSEFredirect("index.php?option=com_uddeim&task=show&Itemid=".$item_id."&messageid=".$messageid, $mosmsg, '', 'warning');
 	}
 
 	uddeIMupdateArchivedToid($myself, $messageid, 1);
@@ -74,12 +74,12 @@ function uddeIMarchiveTrash($myself, $item_id, $arcmes, $limit, $limitstart, $co
 	// mass trash
 	if (!$config->allowarchive) {
 		$mosmsg=_UDDEIM_ARCHIVENOTENABLED;
-		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "archive");
+		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "archive", 'warning');
 	}
 	
 	$n = is_array($arcmes) ? count($arcmes) : 0;
 	if(!$n) {
-		echo _UDDEIM_NOMSGSELECTED."<br /><a href='javascript:history.go(-1)'>"._UDDEIM_BACK."</a>";
+		uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id."&limit=".$limit."&limitstart=".$limitstart.$listQuery, _UDDEIM_NOMSGSELECTED, '', 'warning');
 		return;
 	}
 	for($i = 0; $i <= ($n-1); $i++) {
@@ -98,17 +98,17 @@ function uddeIMarchiveDownload($myself, $item_id, $arcmes, $limit, $limitstart, 
 	// if e-mail traffic stopped, don't send.
 	if (!$config->emailtrafficenabled) {
 		$mosmsg = _UDDEIM_STOPPEDEMAIL;
-		uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id, $mosmsg);
+		uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id, $mosmsg, '', 'warning');
 	}
 	
 	if (!$config->allowarchive || !$config->enabledownload) {
 		$mosmsg = _UDDEIM_ARCHIVENOTENABLED;
-		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "archive");
+		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "archive", 'warning');
 	}
 
 	$n = is_array($arcmes) ? count($arcmes) : 0;
 	if(!$n) {
-		echo _UDDEIM_NOMSGSELECTED."<br /><a href='javascript:history.go(-1)'>"._UDDEIM_BACK."</a>";
+		uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id."&limit=".$limit."&limitstart=".$limitstart, _UDDEIM_NOMSGSELECTED, '', 'warning');
 		return;
 	}
 
@@ -167,7 +167,7 @@ function uddeIMarchiveDownload($myself, $item_id, $arcmes, $limit, $limitstart, 
 
 	if (!$var_tomail) {
 		$mosmsg = _UDDEIM_EXPORT_COULDNOTSEND;
-		uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id, $mosmsg);
+		uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id, $mosmsg, '', 'warning');
 	}
 	if (!$var_toname)
 		$var_toname = "Anonymous";
@@ -180,9 +180,7 @@ function uddeIMarchiveDownload($myself, $item_id, $arcmes, $limit, $limitstart, 
 	//return message always gives a result, so always export would be true
 	$mailResult = uddeIMsendmail($var_fromname, $var_frommail, $var_toname, $var_tomail, $subject, $exportstring, $var_frommail, "", "", $config);
     if (strncmp($mailResult, '1 - ', 4) === 0) {
-		$mosmsg = _UDDEIM_EXPORT_MAILED;
-	} else {
-		$mosmsg = _UDDEIM_EXPORT_COULDNOTSEND;
+		uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id, _UDDEIM_EXPORT_MAILED);
 	}
-	uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id, $mosmsg);
+	uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id, _UDDEIM_EXPORT_COULDNOTSEND, '', 'warning');
 }

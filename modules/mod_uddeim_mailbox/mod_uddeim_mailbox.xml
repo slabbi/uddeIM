@@ -11,6 +11,7 @@
 	<description>MOD_UDDEIM_MAILBOX_XML_DESCRIPTION</description>
 	<files>
 		<filename module="mod_uddeim_mailbox">mod_uddeim_mailbox.php</filename>
+		<filename>content.php</filename>
 		<filename>mod_uddeim_mailbox.xml</filename>
 		<folder>language</folder>
 	</files>

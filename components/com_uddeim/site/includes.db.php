@@ -75,7 +75,7 @@ function uddeIMsaveRAWmessage($fromid, $toid, $replyid, $message, $date, $config
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to save a message. " . get_class($e));
+		throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
 	}
 	$insID = $database->insertid();
 	$storedCryptmode = $themode;
@@ -102,7 +102,7 @@ function uddeIMdeleteReport($myself, $messageid) {
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to recall a report. " . get_class($e));
+		throw new Exception("SQL error when attempting to recall a report. " . get_class($e), 0, $e);
 	}
 }
 
@@ -365,7 +365,7 @@ function uddeIMinsertBlockerBlocked($blocker, $blocked) {
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to save a message. " . get_class($e));
+		throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
 	}
 }
 
@@ -384,7 +384,7 @@ function uddeIMpurgeBlockerBlocked($blocker, $blocked) {
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to delete a blocking. " . get_class($e));
+		throw new Exception("SQL error when attempting to delete a blocking. " . get_class($e), 0, $e);
 	}
 }
 
@@ -501,7 +501,7 @@ function uddeIMpurgeUserlist($myself, $listid, $withglobal=0) {
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to delete a list. " . get_class($e));
+		throw new Exception("SQL error when attempting to delete a list. " . get_class($e), 0, $e);
 	}
 }
 
@@ -517,7 +517,7 @@ function uddeIMupdateUserlist($myself, $listid, $listname, $listdesc, $listids, 
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to update a list. " . get_class($e));
+		throw new Exception("SQL error when attempting to update a list. " . get_class($e), 0, $e);
 	}
 }
 
@@ -530,7 +530,7 @@ function uddeIMinsertUserlist($myself, $listname, $listdesc, $listids, $lglobal)
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to save a list. " . get_class($e));
+		throw new Exception("SQL error when attempting to save a list. " . get_class($e), 0, $e);
 	}
 }
 
@@ -877,7 +877,7 @@ function uddeIMupdateFlagged($myself, $messageid, $value) {
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to mark a message. " . get_class($e));
+		throw new Exception("SQL error when attempting to mark a message. " . get_class($e), 0, $e);
 	}
 }
 
@@ -888,7 +888,7 @@ function uddeIMupdateDelayed($myself, $messageid, $value) {
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to mark a message. " . get_class($e));
+		throw new Exception("SQL error when attempting to mark a message. " . get_class($e), 0, $e);
 	}
 }
 
@@ -908,7 +908,7 @@ function uddeIMupdateToread($myself, $messageid, $value) {
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to trash a message. " . get_class($e));
+		throw new Exception("SQL error when attempting to trash a message. " . get_class($e), 0, $e);
 	}
 }
 
@@ -919,7 +919,7 @@ function uddeIMupdateArchived($messageid, $value) {
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to archive a message. " . get_class($e));
+		throw new Exception("SQL error when attempting to archive a message. " . get_class($e), 0, $e);
 	}
 }
 
@@ -930,7 +930,7 @@ function uddeIMupdateArchivedToid($myself, $messageid, $value) {
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to archive a message. " . get_class($e));
+		throw new Exception("SQL error when attempting to archive a message. " . get_class($e), 0, $e);
 	}
 }
 
@@ -957,7 +957,7 @@ function uddeIMpurgeMessageFromUser($fromid, $messageid) {
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to delete a message. " . get_class($e));
+		throw new Exception("SQL error when attempting to delete a message. " . get_class($e), 0, $e);
 	}
 }
 
@@ -968,7 +968,7 @@ function uddeIMdeleteMessageFromInbox($myself, $messageid, $deletetime) {
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to delete a message. " . get_class($e));
+		throw new Exception("SQL error when attempting to delete a message. " . get_class($e), 0, $e);
 	}
 }
 
@@ -979,7 +979,7 @@ function uddeIMdeleteMessageFromArchive($myself, $messageid, $deletetime) {
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to delete a message. " . get_class($e));
+		throw new Exception("SQL error when attempting to delete a message. " . get_class($e), 0, $e);
 	}
 }
 
@@ -990,7 +990,7 @@ function uddeIMdeleteMessageFromOutbox($myself, $messageid, $deletetime) {
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to delete a message. " . get_class($e));
+		throw new Exception("SQL error when attempting to delete a message. " . get_class($e), 0, $e);
 	}
 }
 
@@ -1007,7 +1007,7 @@ function uddeIMrestoreMessageToInboxOutboxArchive($myself, $messageid) {
 		try {
 			$database->execute();
 		} catch(Exception $e) {
-			throw new Exception("SQL error when attempting to restore a message. " . get_class($e));
+			throw new Exception("SQL error when attempting to restore a message. " . get_class($e), 0, $e);
 		}
 	} else {
 		// Check if the message was send by me (so it was in the Outbox)
@@ -1016,7 +1016,7 @@ function uddeIMrestoreMessageToInboxOutboxArchive($myself, $messageid) {
 		try {
 			$database->execute();
 		} catch(Exception $e) {
-			throw new Exception("SQL error when attempting to restore a message. " . get_class($e));
+			throw new Exception("SQL error when attempting to restore a message. " . get_class($e), 0, $e);
 		}
 	}
 }

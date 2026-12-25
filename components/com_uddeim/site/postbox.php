@@ -135,7 +135,7 @@ function uddeIMgetPostboxUserCount($myself, $userid, $filter_user=0, $filter_unr
 function uddeIMdeletePostbox($myself, $arcmes, $limit, $limitstart, $item_id, $config) {
 
 	if (!is_array($arcmes) || empty($arcmes)) {
-	    echo _UDDEIM_NOMSGSELECTED."<br /><a href='javascript:history.go(-1)'>"._UDDEIM_BACK."</a>";
+	    uddeJSEFredirect("index.php?option=com_uddeim&task=postbox&Itemid=".$item_id."&limit=".$limit."&limitstart=".$limitstart, _UDDEIM_NOMSGSELECTED, '', 'warning');
 		return;
 	}
     $n = count($arcmes);
@@ -183,7 +183,7 @@ function uddeIMdeleteMessagePostbox($myself, $messageid, $userid, $box, $limit, 
 function uddeIMdeleteMessagePostboxMultiple($myself, $userid, $arcmes, $limit, $limitstart, $item_id, $config) {
 
 	if (!is_array($arcmes) || empty($arcmes)) {
-		echo _UDDEIM_NOMSGSELECTED."<br /><a href='javascript:history.go(-1)'>"._UDDEIM_BACK."</a>";
+		uddeJSEFredirect("index.php?option=com_uddeim&task=postboxuser&Itemid=".$item_id."&recip=".$userid."&limit=".$limit."&limitstart=".$limitstart, _UDDEIM_NOMSGSELECTED, '', 'warning');
 		return;
 	}
     $n = count($arcmes);

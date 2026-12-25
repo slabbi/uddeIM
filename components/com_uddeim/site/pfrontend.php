@@ -223,9 +223,7 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 		$sql="INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox) VALUES (".(int)$delayed.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$savetoid.", ".$database->quote($savemessage).", ".$savedatum.",1,".$savedatum.")";
 	}
 	$database->setQuery($sql);
-	if (!$database->execute()) {
-		die("SQL error when attempting to save a message" . $database->stderr(true));
-	}
+	$database->execute();
 	$insID = $database->insertid();
 	if ($signals)
 		MessageFilter::report((int) $insID, $signals, $config);
@@ -281,9 +279,7 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum) VALUES (".(int)$delayedcopy.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", ".$database->quote($savemessagecopy).", ".$savedatum.")";
 			}
 			$database->setQuery($sql);
-			if (!$database->execute()) {
-				die("SQL error when attempting to save a message" . $database->stderr(true));
-			}
+			$database->execute();
 			$insIDforward = $database->insertid();
 			if ($signals)
 				MessageFilter::report((int) $insIDforward, $signals, $config);

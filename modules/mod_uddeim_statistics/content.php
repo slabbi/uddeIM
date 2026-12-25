@@ -1,0 +1,131 @@
+<?php
+// ********************************************************************************************
+// @title         udde Instant Messages (uddeIM)
+// @description   Instant Messages System for Joomla 5
+// @author        Stephan Slabihoud
+// @copyright     © 2007-2024 Stephan Slabihoud, © 2024 v5 joomod.de
+// @license       GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
+//                This program is free software: you may redistribute it and/or modify under the
+//                terms of the GNU General Public License as published by the Free Software Foundation,
+//                either version 3 of the License, or (at your option) any later version.
+//
+//                uddeIM is distributed in the hope to be useful but comes with absolutely NO WARRENTY.
+//                You should have received a copy of the GNU General Public License along with this program.
+//                Use at your own risk. For details, see the license at http://www.gnu.org/licenses/gpl.txt
+//                Other licenses may be found in LICENSES folder.
+//                Redistributing this file is only allowed when keeping the header unchanged.
+// ********************************************************************************************
+
+defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
+
+use Joomla\CMS\Component\ComponentHelper;
+
+// Show nothing when uddeIM is not installed or is disabled
+if (!ComponentHelper::isEnabled('com_uddeim')) {
+	return;
+}
+
+require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
+
+$uddpathtoadmin = uddeIMgetPath('admin');
+$uddpathtouser  = uddeIMgetPath('user');
+$uddpathtosite  = uddeIMgetPath('live_site');
+$udddatabase 	= uddeIMgetDatabase();
+
+require_once($uddpathtoadmin.'/config.class.php');
+$uddconfig = new uddeimconfigclass();
+
+require_once($uddpathtoadmin.'/admin.shared.php');
+uddeIMloadLanguage($uddpathtoadmin, $uddconfig);
+
+$uddshowall		= $params->get( 'uddshowall', 1 );
+$uddshow7		= $params->get( 'uddshow7', 1 );
+$uddshow30		= $params->get( 'uddshow30', 1 );
+$uddshow365		= $params->get( 'uddshow365', 1 );
+
+if (file_exists($uddpathtouser.'/templates/'.$uddconfig->templatedir.'/css/uddemodule.css')) {
+	$css = $uddpathtosite."/components/com_uddeim/templates/".$uddconfig->templatedir."/css/uddemodule.css"; 
+	uddeIMaddCSS($css);
+} elseif(file_exists($uddpathtouser.'/templates/default/css/uddemodule.css')) {
+	$css = $uddpathtosite."/components/com_uddeim/templates/default/css/uddemodule.css"; 
+	uddeIMaddCSS($css);
+}
+
+$timezone = new \DateTimeZone(uddeIMgetOffset());
+$uddrightnow = time() + $timezone->getOffset(new \DateTime) + (int)$uddconfig->timezone * 3600;
+
+$uddout = "<div id='uddeim-module'>";
+
+$uddsql="SELECT max(id) FROM `#__uddeim`";
+$udddatabase->setQuery($uddsql);
+$uddresult=(int)$udddatabase->loadResult();
+$max = $uddresult;
+if ( $uddshowall ) {
+	$uddout .= "<p class='uddeim-module-body'>";
+	$uddout .= $uddresult._UDDEMODULE_ALLDAYS;
+	$uddout .= "</p>";
+}
+
+if ( $uddshow7 ) {
+	$uddtimeframe=$uddrightnow-(86400*7);
+
+	$uddsql="SELECT min(datum) FROM `#__uddeim` WHERE datum>=".(int)$uddtimeframe;
+	$udddatabase->setQuery($uddsql);
+	$uddresult=(int)$udddatabase->loadResult();
+	
+	if (!$uddresult) {
+		$uddresult = 0;
+	} else {
+		$uddsql="SELECT id FROM `#__uddeim` WHERE datum=".(int)$uddresult." LIMIT 1";
+		$udddatabase->setQuery($uddsql);
+		$uddresult=(int)$udddatabase->loadResult();
+		$uddresult = $max - $uddresult + 1;
+	}
+	$uddout .= "<p class='uddeim-module-body'>";
+	$uddout .= $uddresult._UDDEMODULE_7DAYS;
+	$uddout .= "</p>";
+}
+
+if ( $uddshow30 ) {
+	$uddtimeframe=$uddrightnow-(86400*30);
+
+	$uddsql="SELECT min(datum) FROM `#__uddeim` WHERE datum>=".(int)$uddtimeframe;
+	$udddatabase->setQuery($uddsql);
+	$uddresult=(int)$udddatabase->loadResult();
+	
+	if (!$uddresult) {
+		$uddresult = 0;
+	} else {
+		$uddsql="SELECT id FROM `#__uddeim` WHERE datum=".(int)$uddresult." LIMIT 1";
+		$udddatabase->setQuery($uddsql);
+		$uddresult=(int)$udddatabase->loadResult();
+		$uddresult = $max - $uddresult + 1;
+	}
+	$uddout .= "<p class='uddeim-module-body'>";
+	$uddout .= $uddresult._UDDEMODULE_30DAYS;
+	$uddout .= "</p>";
+}
+
+if ( $uddshow365 ) {
+	$uddtimeframe=$uddrightnow-(86400*365);
+
+	$uddsql="SELECT min(datum) FROM `#__uddeim` WHERE datum>=".(int)$uddtimeframe;
+	$udddatabase->setQuery($uddsql);
+	$uddresult=(int)$udddatabase->loadResult();
+	
+	if (!$uddresult) {
+		$uddresult = 0;
+	} else {
+		$uddsql="SELECT id FROM `#__uddeim` WHERE datum=".(int)$uddresult." LIMIT 1";
+		$udddatabase->setQuery($uddsql);
+		$uddresult=(int)$udddatabase->loadResult();
+		$uddresult = $max - $uddresult + 1;
+	}
+	$uddout .= "<p class='uddeim-module-body'>";
+	$uddout .= $uddresult._UDDEMODULE_365DAYS;
+	$uddout .= "</p>";
+}
+
+$uddout .= "</div>";
+
+echo $uddout;

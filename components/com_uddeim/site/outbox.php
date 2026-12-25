@@ -39,7 +39,7 @@ function uddeIMdeleteMessageOutbox($myself, $messageid, $limit, $limitstart, $it
 function uddeIMdeleteOutbox($myself, $item_id, $arcmes, $limit, $limitstart, $config, $listQuery = '') {
 
 	if (!is_array($arcmes) || empty($arcmes)) {
-		echo _UDDEIM_NOMSGSELECTED."<br /><a href='javascript:history.go(-1)'>"._UDDEIM_BACK."</a>";
+		uddeJSEFredirect("index.php?option=com_uddeim&task=outbox&Itemid=".$item_id."&limit=".$limit."&limitstart=".$limitstart.$listQuery, _UDDEIM_NOMSGSELECTED, '', 'warning');
 		return;
 	}
     $n = count($arcmes);
@@ -60,7 +60,7 @@ function uddeIMrecallMessage($myself, $item_id, $messageid, $cryptpass, $config)
 	//if(count($displaymessages)<1) {
 	if(empty($displaymessages)) {
 		$mosmsg = _UDDEIM_COULDNOTRECALL;
-		uddeJSEFredirect("index.php?option=com_uddeim&task=outbox&Itemid=".$item_id, $mosmsg);
+		uddeJSEFredirect("index.php?option=com_uddeim&task=outbox&Itemid=".$item_id, $mosmsg, '', 'warning');
 		return;
 	}
 
@@ -71,14 +71,14 @@ function uddeIMrecallMessage($myself, $item_id, $messageid, $cryptpass, $config)
 		// recalling a message to a public user makes no sense since it has been sent anyway
 		if ( uddeIMisPublicUser($themessage->toname,$themessage->toid) ) {
 			$mosmsg = _UDDEIM_COULDNOTRECALLPUBLIC;
-			uddeJSEFredirect("index.php?option=com_uddeim&task=outbox&Itemid=".$item_id, $mosmsg);
+			uddeJSEFredirect("index.php?option=com_uddeim&task=outbox&Itemid=".$item_id, $mosmsg, '', 'warning');
 			return;
 		}
 
 		// CRYPT
 		$recalled_message = uddeIMgetMessage($themessage->message, $cryptpass, $themessage->cryptmode, $themessage->crypthash, $config->cryptkey, $decryptSuccess);
 		if (!$decryptSuccess) {
-			uddeJSEFredirect("index.php?option=com_uddeim&task=outbox&Itemid=".$item_id, _UDDEIM_COULDNOTRECALL);
+			uddeJSEFredirect("index.php?option=com_uddeim&task=outbox&Itemid=".$item_id, _UDDEIM_COULDNOTRECALL, '', 'warning');
 			return;
 		}
 		$recalled_message = stripslashes($recalled_message ?? '');

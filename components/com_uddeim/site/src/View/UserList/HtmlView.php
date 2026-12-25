@@ -60,7 +60,7 @@ class HtmlView extends MailboxHtmlView
         $this->formAction = $this->link('savelists', '&listid=' . (int) $model->getState('list.id'));
 
         if (count($ids) > $this->maxMembers) {
-            $this->limitWarning = _UDDEIM_LISTSLIMIT_3 . $this->maxMembers . '!' . _UDDEIM_LISTSLIMIT_NOSAVE;
+            $this->limitWarning = _UDDEIM_LISTSLIMIT_3 . $this->maxMembers . '.' . _UDDEIM_LISTSLIMIT_NOSAVE;
         } elseif (count($ids) === $this->maxMembers) {
             $this->limitWarning = $limit;
         }

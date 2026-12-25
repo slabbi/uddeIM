@@ -12,6 +12,7 @@ use Kunena\Forum\Libraries\Factory\KunenaFactory;
 use Kunena\Forum\Libraries\Icons\KunenaIcons;
 use Kunena\Forum\Libraries\Integration\KunenaPrivate;
 use Kunena\Forum\Libraries\User\KunenaUserHelper;
+use Uddeim\Component\Uddeim\Site\Service\Fault;
 
 /**
  * The links to uddeIM in the forum. Kunena calls these methods from its pages.
@@ -25,7 +26,7 @@ class PrivateMessages extends KunenaPrivate
 
     public function getUnreadCount(int $userid): int
     {
-        return (int) $this->api->getInboxUnreadMessages($userid);
+        return (int) $this->ask(fn () => $this->api->getInboxUnreadMessages($userid), 0);
     }
 
     public function getInboxURL()
@@ -69,9 +70,23 @@ class PrivateMessages extends KunenaPrivate
     /** Kunena puts this text in the tag of the link. */
     protected function getOnClick(int $userid): string
     {
-        $attributes = $this->display === 'link' ? '' : $this->api->getQuickMessageAttributes($userid, $this->display);
+        $attributes = $this->display === 'link' ? '' : $this->ask(fn () => $this->api->getQuickMessageAttributes($userid, $this->display), '');
 
         // The form comes below the whole post or profile, not in the narrow column with the link.
         return $attributes === '' ? '' : $attributes . ' data-uddeim-quick-place=".message, .row"';
+    }
+
+    /** The answer of uddeIM. After a fault the forum goes on with the default, the reason is in the log of Joomla. */
+    private function ask(callable $question, int|string $default): int|string
+    {
+        try {
+            return $question();
+        } catch (\Throwable $e) {
+            if (class_exists(Fault::class)) {
+                Fault::log($e, 'plg_kunena_uddeim_kunena');
+            }
+
+            return $default;
+        }
     }
 }

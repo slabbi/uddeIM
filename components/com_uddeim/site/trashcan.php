@@ -27,14 +27,14 @@ function uddeIMrestoreMessage($myself, $messageid, $limit, $limitstart, $item_id
 		// ok trashcan enabled
 	} else {
 		$mosmsg=_UDDEADM_NOTRASHACCESS_NOT;
-		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "trashcan");
+		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "trashcan", 'warning');
 	}
 
 	// to do: show error message when trying to restore message that has been purged or is no longer available
 	$exists = uddeIMexistsMessage($messageid);
 	if (!$exists) {
 		$mosmsg = _UDDEIM_CANTRESTORE;
-		uddeJSEFredirect("index.php?option=com_uddeim&task=trashcan&Itemid=".$item_id."&limit=".$limit."&limitstart=".$limitstart, $mosmsg);
+		uddeJSEFredirect("index.php?option=com_uddeim&task=trashcan&Itemid=".$item_id."&limit=".$limit."&limitstart=".$limitstart, $mosmsg, '', 'warning');
 		return;
 	}
 
@@ -49,7 +49,7 @@ function uddeIMrestoreMessage($myself, $messageid, $limit, $limitstart, $item_id
 //		echo "<p>"._UDDEIM_ARC_SAVED_1.$total._UDDEIM_ARC_SAVED_2."</p>\n";
 //		echo "<p>"._UDDEIM_ARC_SAVED_3."</p>\n";
 		$mosmsg = _UDDEIM_LIMITREACHED;
-		uddeJSEFredirect("index.php?option=com_uddeim&task=trashcan&Itemid=".$item_id."&limit=".$limit."&limitstart=".$limitstart, $mosmsg);
+		uddeJSEFredirect("index.php?option=com_uddeim&task=trashcan&Itemid=".$item_id."&limit=".$limit."&limitstart=".$limitstart, $mosmsg, '', 'warning');
 	}
 
 	// WAS: check if the deleted message was in the archive,  but the archive in not longer enabled, so deny access to the message
