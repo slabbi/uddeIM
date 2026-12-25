@@ -214,8 +214,9 @@ function uddeIMresolveMailboxItemid(\Joomla\Input\Input $input, $config): int {
 }
 
 function uddeIMgetMailboxPageLimits(\Joomla\Input\Input $input, $config): array {
-    $limit = $input->getInt('limit') ?: $config->perpage ?: 10;
-    $limitStart = $input->getInt('limitstart', 0) ?: $input->getInt('start', 0);
+    // A negative number in the address is not a page.
+    $limit = max(0, $input->getInt('limit')) ?: $config->perpage ?: 10;
+    $limitStart = max(0, $input->getInt('limitstart', 0) ?: $input->getInt('start', 0));
 
     return [$limit, $limitStart];
 }

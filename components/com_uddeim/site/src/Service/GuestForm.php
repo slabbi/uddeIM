@@ -32,6 +32,8 @@ class GuestForm extends MessageForm
         $showUsers = !($config->flags & 0x01) && in_array($config->pubmodeshowallusers, [1, 2]);
         $userLink  = $showUsers && $config->pubmodeshowallusers == 1 && !$this->error;
 
+        $this->keepSession();
+
         // The scripts are loaded in the order of the fields.
         return (object) [
             'action'       => \uddeIMsefRelToAbs('index.php?option=com_uddeim&task=publicsave&Itemid=' . $this->itemId),
@@ -53,7 +55,7 @@ class GuestForm extends MessageForm
             'toolbar'      => $this->renderToolbar(),
             // the text can contain entities already
             'text'         => $this->escape($this->text, false),
-            'textMarked'   => $this->error === self::EMPTY_TEXT,
+            'textMarked'   => in_array($this->error, [self::EMPTY_TEXT, self::BAD_WORD], true),
             'rows'         => (int) $config->rows,
             'cols'         => (int) $config->cols,
             'width'        => (int) $config->width,

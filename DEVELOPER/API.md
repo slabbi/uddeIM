@@ -254,11 +254,13 @@ sendNewSysMessage($fromid, $recipients, $message, $systemmsg = 0, $validfor = 0,
 
 ### Attachments
 
-Put the file in `/images/uddeimfiles` first, under a name that nobody can guess. Then connect it to the message:
+The administrator can move the folder for attachments, so ask uddeIM where it is. Put the file there first, under a name that nobody can guess. Then connect it to the message:
 
 ```php
+use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
+
 $name = 'file_' . bin2hex(random_bytes(16)) . '.pdf';
-copy($source, JPATH_SITE . '/images/uddeimfiles/' . $name);
+copy($source, Attachments::path($name));
 
 $id = $uddeim->sendNewMessage(62, 97, 'Here is the document.');
 $uddeim->appendAttachment($id, $name, 'document.pdf', bin2hex(random_bytes(16)));

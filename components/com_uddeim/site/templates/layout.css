@@ -11,7 +11,9 @@
 #uddeim input {
 	max-width: 100%;
 }
-#uddeim .uddeim-set-block {
+#uddeim .uddeim-set-block,
+#uddeim .uddeim-messagebody,
+#uddeim .uddeim-messagebody2 {
 	overflow-wrap: anywhere;
 }
 
@@ -76,6 +78,10 @@
 	#uddeim #uddeim-writeform input,
 	#uddeim #uddeim-writeform textarea {
 		min-width: 0;
+	}
+
+	#uddeim .uddeim-messagebody2header .uddeim-messageactionlink-spam {
+		white-space: normal;
 	}
 
 	/* The recipient field leaves room for the link next to it. */

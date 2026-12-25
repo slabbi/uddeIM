@@ -105,8 +105,13 @@ function uddeIMcheckPublicMessage(GuestForm $form, $to_id, $showallusers, $confi
 		return 0;
 	}
 
+	$filtered = uddeIMreplaceBadwords((string) $form->text, $config);
+
 	if (!$form->text) {
 		$form->error = 4;
+	} elseif ($filtered !== $form->text) {
+		$form->text = $filtered;
+		$form->error = 21;
 	} elseif (!uddeIMgetEMNpublic($to_id)) {
 		// this check must be done after group blocking, because the admin can block a certain group
 		// and the user cannot longer decide if he allows the public frontend or not
