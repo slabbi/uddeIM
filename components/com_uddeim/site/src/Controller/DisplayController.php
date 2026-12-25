@@ -547,9 +547,8 @@ class DisplayController extends BaseController
                     \uddeIMshowPostbox($userId, ...$args);
                 }
             } elseif ($task === 'inbox') {
-                require_once \uddeIMgetPath('user') . '/inbox.php';
                 \uddeIMemit('onInbox', ['userid' => $userId]);
-                \uddeIMshowInbox($userId, ...$args);
+                $this->showInbox($userId, ...$args);
             } else {
                 require_once \uddeIMgetPath('user') . '/outbox.php';
                 \uddeIMemit('onOutbox', ['userid' => $userId]);
@@ -562,6 +561,42 @@ class DisplayController extends BaseController
         if ($renderedFrontend) {
             \uddeIMendFrontendOutput($versionstring);
         }
+    }
+
+    /** The inbox, with the tasks that uddeIM does when a user opens it. */
+    private function showInbox(
+        int $userId, int $itemId, int $limit, int $limitStart, $cryptpass, $config,
+        int $filterUser, int $filterUnread, int $filterFlagged, int $sortMode
+    ): void {
+        $isAdmin = \uddeIMisAdmin($config->usergid) || \uddeIMisAdmin2($config->usergid, $config);
+
+        // 0 = every user starts the clean-up, 1 = only administrators
+        if ($config->adminignitiononly == 0 || ($config->adminignitiononly == 1 && $isAdmin)) {
+            \uddeIMpruneMessages($userId, $itemId, $config->usergid, 'inbox', $config);
+        }
+        if ($config->fileadminignitiononly == 0 || ($config->fileadminignitiononly == 1 && $isAdmin)) {
+            \uddeIMpruneFiles($userId, $itemId, $config->usergid, 'inbox', $config);
+        }
+
+        // Who opens the inbox does not need a reminder.
+        \uddeIMupdateEMNreminder($userId, \uddetime($config->timezone));
+
+        $model = $this->getModel('Inbox', 'Site', ['ignore_request' => true]);
+        $model->setState('user.id', $userId);
+        $model->setState('filter.user', $filterUser);
+        $model->setState('filter.unread', $filterUnread);
+        $model->setState('filter.flagged', $filterFlagged);
+        $model->setState('list.sort', $sortMode);
+        $model->setState('list.start', $limitStart);
+        $model->setState('list.limit', $limit);
+
+        $view = $this->getView('Inbox', 'Html', 'Site');
+        $view->setModel($model, true);
+        $view->config = $config;
+        $view->userId = $userId;
+        $view->itemId = $itemId;
+        $view->cryptpass = $cryptpass;
+        $view->display();
     }
 
     /**
