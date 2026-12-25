@@ -260,7 +260,13 @@ Yes:
 2. Set the access of the uddeIM menu item to Public.
 3. Each user decides on the uddeIM settings page to receive messages from visitors. **Public > Public frontend default** sets this for users without settings of their own.
 
-Also turn on the captcha (**System > Captcha spam protection**), and consider **Public > Moderate public users**.
+Also turn on the captcha (**System > Captcha spam protection**), and consider **Public > Moderate public users**. The settings page warns when the captcha is off for visitors.
+
+### How many messages can a visitor send?
+
+By default one message per 30 seconds and at most 10 per hour. Change this with **Public > Pause between messages** and **Public > Maximum messages per hour**; 0 means no limit.
+
+uddeIM recognises visitors by their IP address, so visitors who share an internet connection also share the limit. If your site is behind a proxy such as Cloudflare, turn on **Behind Load Balancer** in the Global Configuration of Joomla. Otherwise all visitors can seem to have the same address.
 
 ### Can visitors send attachments?
 
@@ -285,13 +291,14 @@ With the link "Report message" (**Messages > Report message link**). You find th
 ### What else helps against spam?
 
 - a captcha, on the tab System
-- a pause between two messages: **System > Timedelay**
+- a pause between two messages: **System > Timedelay**, and for visitors **Public > Pause between messages**
+- a maximum for visitors: **Public > Maximum messages per hour**
 - a waiting period for new accounts: **System > Days to wait**
 - a maximum number of recipients: **Messages > Max. recipients**
 
 - a list of words that are not allowed: **Messages > Badwords filter**
 
-The captcha also applies to the Quick Message form of the Community Builder plugin. For visitors, the captcha and the badwords filter apply, but not the pause between two messages.
+The captcha also applies to the Quick Message form of the Community Builder plugin. The badwords filter applies to visitors too. Their pause and their maximum per hour are on the tab Public.
 
 ## Deleting messages and maintenance
 
@@ -337,6 +344,10 @@ They were probably stored with another key. Enter that key at **Messages > Add a
 ### Does uddeIM contact other servers?
 
 Only if you turn on functions that need it. With **Integration > gravatar enabled**, browsers load pictures from gravatar.com. With the choice reCaptcha, visitors contact Google.
+
+### Does uddeIM store IP addresses?
+
+No. For the limits for visitors, uddeIM stores a code that is made from the IP address with the secret key of the site. The address cannot be read from it. Codes older than one hour are deleted at the next message of a visitor or the next clean-up.
 
 ## Appearance and language
 

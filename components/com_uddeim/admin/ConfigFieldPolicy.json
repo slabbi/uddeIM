@@ -585,6 +585,10 @@
     "kind": "idlist",
     "requires": "pfrontend"
   },
+  "pubmaxperhour": {
+    "kind": "integer",
+    "min": 0
+  },
   "pubmodeshowallusers": {
     "kind": "choice",
     "values": [
@@ -617,6 +621,11 @@
       "1"
     ],
     "requires": "pfrontend"
+  },
+  "pubtimedelay": {
+    "kind": "integer",
+    "min": 0,
+    "max": 3600
   },
   "pubuseautocomplete": {
     "kind": "choice",

@@ -13,6 +13,7 @@ class GuestForm extends MessageForm
     private const NO_GUESTS = 8;
     private const BAD_NAME = 12;
     private const BAD_EMAIL = 13;
+    private const MAXIMUM = 23;
 
     /** @var string name of the guest */
     public $senderName = '';
@@ -70,6 +71,7 @@ class GuestForm extends MessageForm
             self::NO_GUESTS => _UDDEIM_NOPUBLICMSG,
             self::BAD_NAME => _UDDEIM_ERRORINFROMNAME,
             self::BAD_EMAIL => _UDDEIM_ERRORINEMAIL,
+            self::MAXIMUM => _UDDEIM_MAXIMUMREACHED,
             default => parent::getErrorText(),
         };
     }

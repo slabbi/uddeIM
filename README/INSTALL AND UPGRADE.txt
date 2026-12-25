@@ -144,8 +144,9 @@ Updating Joomla 5 to Joomla 6
 -----------------------------
 Upgrade uddeIM to this version first, then update Joomla. The update from
 Joomla 5.4.12 to 6.2.2 was tested with uddeIM installed; messages and
-settings were kept. It was not tested together with Kunena or Community
-Builder.
+settings were kept. The update was also tested together with Community
+Builder 2.12.0 and Kunena 7.1. Kunena 8 needs Joomla 6.2.2 and PHP 8.4.1
+or later: update Joomla first, then Kunena.
 
 
 What changes with this version

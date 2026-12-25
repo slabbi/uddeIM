@@ -162,7 +162,7 @@ class SettingsModel extends FormModel
             'ReadMessagesLifespan' => $days, 'UnreadMessagesLifespan' => $days,
             'SentMessagesLifespan' => $days, 'TrashLifespan' => $days,
             'timezone' => Text::_('COM_UDDEIM_SETTING_UNIT_HOURS'), 'pubhideusers' => 'ID',
-            'timedelay' => Text::_('COM_UDDEIM_SETTING_UNIT_SECONDS'), 'useitemid' => 'ID uddeIM', 'maxsizeattachment' => 'bytes',
+            'timedelay' => Text::_('COM_UDDEIM_SETTING_UNIT_SECONDS'), 'pubtimedelay' => Text::_('COM_UDDEIM_SETTING_UNIT_SECONDS'), 'useitemid' => 'ID uddeIM', 'maxsizeattachment' => 'bytes',
         ];
     }
 }

@@ -33,6 +33,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Mail\MailHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\Utilities\IpHelper;
+use Uddeim\Component\Uddeim\Administrator\Helper\GuestLimit;
 use Uddeim\Component\Uddeim\Site\Service\GuestForm;
 
 function uddeIMcheckPluginPF() {
@@ -106,6 +107,7 @@ function uddeIMcheckPublicMessage(GuestForm $form, $to_id, $showallusers, $confi
 	}
 
 	$filtered = uddeIMreplaceBadwords((string) $form->text, $config);
+	$limit = new GuestLimit($config);
 
 	if (!$form->text) {
 		$form->error = 4;
@@ -116,9 +118,13 @@ function uddeIMcheckPublicMessage(GuestForm $form, $to_id, $showallusers, $confi
 		// this check must be done after group blocking, because the admin can block a certain group
 		// and the user cannot longer decide if he allows the public frontend or not
 		$form->error = 8;
+	} elseif ($error = $limit->check()) {
+		$form->error = $error;
 	} elseif ($config->usecaptcha>=1 && !uddeIMisPublicCaptchaCorrect($config)) {
 		// first check for all other errors and then the CAPTCHA
 		$form->error = 7;
+	} else {
+		$form->error = $limit->add();
 	}
 
 	return $form->error ? 0 : $to_id;

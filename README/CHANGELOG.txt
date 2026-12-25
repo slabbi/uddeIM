@@ -263,6 +263,16 @@ Fixed - messages and lists:
      phone. A user who writes for a long time stays logged in. Missing
      icons in the templates newdark and default_ex_pink.
 
+New and improved - messages of guests:
+91.) New settings on the tab Public: a pause between two messages of a
+     guest (30 seconds) and a maximum per hour (10). Existing sites get
+     these limits too, 0 switches them off. uddeIM recognises a guest by
+     the IP address, but only stores a code made from it, for one hour.
+     Is the site behind a proxy? Then turn on "Behind Load Balancer" in
+     the Global Configuration of Joomla.
+92.) The settings page warns when guests can send messages while the
+     captcha is off.
+
 
 Changes in 5.6.3:
 =================

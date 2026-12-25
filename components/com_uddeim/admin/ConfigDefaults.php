@@ -34,7 +34,7 @@ class UddeimConfigDefaults extends stdClass {
    * Migration values are fixed independently of future factory defaults.
    * Only historical import/update paths use this list, never normal reads.
    */
-  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0, 'enablesearch' => 1, 'attachmentfolder' => '', 'attachmentuploader' => 1];
+  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0, 'enablesearch' => 1, 'attachmentfolder' => '', 'attachmentuploader' => 1, 'pubtimedelay' => 30, 'pubmaxperhour' => 10];
   /** Importable legacy formats, each with the settings it does not have yet.
    * uddeIM 5.3 to 5.5 wrote format 2.8, uddeIM 5.6.x wrote format 2.9.
    */
@@ -249,6 +249,9 @@ class UddeimConfigDefaults extends stdClass {
   var $pubrealnames = 0;
   var $pubreplies = 0;
   var $pubemail = 0;
+  // limits for guests, 0 = no limit: seconds between two messages, and messages per hour
+  var $pubtimedelay = 30;
+  var $pubmaxperhour = 10;
   var $trashrestriction = 0;
   var $replytruncate = 0;
   var $allowflagged = 0;

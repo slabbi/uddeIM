@@ -415,6 +415,7 @@ Links and images need "Allow BB code tags" on "yes".
 | `#__uddeim_userlists` | Contact lists |
 | `#__uddeim_spam` | Reported messages |
 | `#__uddeim_attachments` | Attachments; `mid` is the ID of the message |
+| `#__uddeim_guests` | Messages that guests sent in the last hour, for the limits. `sender` is a code made from the IP address, not the address itself |
 | `#__uddeim_config`, `#__uddeim_config_backups` | Settings of the component and copies of older settings |
 
 One record in `#__uddeim` is the message for both the sender and the recipient. Do not delete a record if one of them can still see it.
