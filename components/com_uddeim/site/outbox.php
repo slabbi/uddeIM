@@ -18,6 +18,8 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
+use Uddeim\Component\Uddeim\Site\Service\MessageForm;
+
 // *****************************************************************************************
 
 function uddeIMdeleteMessageOutbox($myself, $messageid, $limit, $limitstart, $item_id, $ret, $config, $listQuery = '') {
@@ -52,14 +54,8 @@ function uddeIMdeleteOutbox($myself, $item_id, $arcmes, $limit, $limitstart, $co
 
 // *****************************************************************************************
 
+/** Deletes a sent message that is not read yet, and returns the form with its text and recipient. */
 function uddeIMrecallMessage($myself, $item_id, $messageid, $cryptpass, $config) {
-	// this function has three parts
-	// first, read the message
-	// second, delete the message from the db (complete erase)
-	// third, display values for editing
-
-	$my_gid = $config->usergid;
-
 	$displaymessages = uddeIMselectOutboxMessageIfUnread($myself, $messageid, $config);
 	//if(count($displaymessages)<1) {
 	if(empty($displaymessages)) {
@@ -89,13 +85,10 @@ function uddeIMrecallMessage($myself, $item_id, $messageid, $cryptpass, $config)
 		$recipname 		  = uddeIMgetRecipientNameFromID($themessage->toid, $config);
 	}
 
-	// write the uddeim menu
-	uddeIMprintMenu($myself, 'new', $item_id, $config);
-	echo "<div id='uddeim-m'>\n";
-	// delete it from db (after writing the form since I need the message for a query inside of uddeIMdrawWriteform)
 	uddeIMpurgeMessageFromUser($myself, $messageid);
 
-	echo "<div id='uddeim-toplines'><p>"._UDDEIM_RECALLEDMESSAGE_INFO."</p></div>\n";
-	uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $recipname, $recalled_message, 0, 0, 0, 0, $config);	// allow to select a recipient
-	echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
+	$form = new MessageForm($config, $myself, $item_id);
+	$form->recipient = $recipname;
+	$form->text = $recalled_message;
+	return $form;
 }

@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
+use Uddeim\Component\Uddeim\Site\Service\MessageForm;
 use Uddeim\Component\Uddeim\Site\Service\MessageSearch;
 
 class DisplayController extends BaseController
@@ -476,10 +477,11 @@ class DisplayController extends BaseController
             $this->showMessage($userId, $itemId, $config, $task);
         } elseif ($task === 'recall') {
             require_once \uddeIMgetPath('user') . '/outbox.php';
-            \uddeIMrecallMessage(
+            $form = \uddeIMrecallMessage(
                 $userId, $itemId, (int) $this->input->getInt('messageid'),
                 \uddeIMinputString($this->input->post, 'cryptpass'), $config
             );
+            $this->showMessageForm($form, $userId, $itemId, $config, ['notice' => _UDDEIM_RECALLEDMESSAGE_INFO]);
         } elseif ($task === 'save' || $task === 'savesysgm') {
             $this->sendMessage($userId, $itemId, $config, $task);
         } elseif ($task === 'ajaxGetNewMessages') {
@@ -653,21 +655,33 @@ class DisplayController extends BaseController
         $messageId = (int) $this->input->getInt('messageid');
 
         if ($task === 'savesysgm') {
-            \uddeIMsaveSysgm(
+            $result = \uddeIMsaveSysgm(
                 $userId, $toName, $toId, $message, $toBeDeleted, $toBeDeletedSent, $forceEmbedded, $itemId, $messageId,
                 \uddeIMinputString($post, 'sysgm_sys'), \uddeIMinputString($post, 'sysgm_nonotify'),
                 \uddeIMinputString($post, 'sysgm_universe'), $post->getInt('sysgm_validfor'),
                 \uddeIMinputString($post, 'sysgm_really'), $cryptpass, $config
             );
 
+            if ($result instanceof MessageForm) {
+                $this->showMessageForm($result, $userId, $itemId, $config);
+            } elseif ($result) {
+                $view = $this->createMailboxView('SystemMessage', $userId, $itemId, $config);
+                $view->data = $result;
+                $view->display();
+            }
+
             return;
         }
 
-        \uddeIMsaveMessage(
+        $form = \uddeIMsaveMessage(
             $userId, $toName, $toId, $message, $toBeDeleted, $toBeDeletedSent, $forceEmbedded, $itemId, $messageId,
             (int) $post->getInt('copytome', 0), $config->addccline ? (int) $post->getInt('addccinfo', 0) : 0,
             \uddeIMinputString($post, 'sendeform_showallusers', ''), $cryptpass, \uddeIMgetPostedReturnUrl(), $config
         );
+
+        if ($form) {
+            $this->showMessageForm($form, $userId, $itemId, $config);
+        }
     }
 
     private function renderWriteForm(int $userId, int $itemId, $config, string $task): void
@@ -679,7 +693,8 @@ class DisplayController extends BaseController
         }
 
         if ($task === 'sysgm') {
-            \uddeIMnewSysgm($userId, $itemId, $post->getInt('to_id'), $message, $config);
+            \uddeIMrequireSystemMessageRight($itemId, $config);
+            $this->showMessageForm(\uddeIMgetSystemForm($userId, $itemId, $message, 0, $config), $userId, $itemId, $config);
 
             return;
         }
@@ -688,11 +703,37 @@ class DisplayController extends BaseController
             \uddeIMemit('onCompose', ['userid' => $userId]);
         }
 
-        \uddeIMnewMessage(
-            $userId, $itemId, $post->getInt('to_id'), $this->input->getInt('recip'),
-            \uddeIMinputString($this->input, 'runame'), $message,
-            $task === 'reply' ? $this->input->getInt('messageid') : 0, 0, $config
-        );
+        $form = new MessageForm($config, $userId, $itemId);
+        $form->recipient = $this->getRecipientName($config);
+        $form->text = $message;
+        $form->messageId = $task === 'reply' ? (int) $this->input->getInt('messageid') : 0;
+        $form->returnUrl = \uddeIMgetReturnUrl('com_pms');
+        $this->showMessageForm($form, $userId, $itemId, $config, ['isNew' => true]);
+    }
+
+    /** Name of the recipient in the address of the page: a user id (recip) or a user name (runame). */
+    private function getRecipientName($config): string
+    {
+        $userId = $this->input->getInt('recip');
+        $userName = (string) \uddeIMinputString($this->input, 'runame');
+
+        if ($userId) {
+            return (string) \uddeIMgetRecipientNameFromID($userId, $config);
+        }
+
+        return $userName
+            ? (string) (\uddeIMgetRecipientNameFromID(\uddeIMgetIDfromUsername($userName), $config) ?: $userName) : '';
+    }
+
+    /** The page with the form to write a message. $values are other properties of the view. */
+    private function showMessageForm(MessageForm $form, int $userId, int $itemId, $config, array $values = []): void
+    {
+        $view = $this->createMailboxView('Compose', $userId, $itemId, $config);
+        $view->messageForm = $form;
+        foreach ($values as $name => $value) {
+            $view->$name = $value;
+        }
+        $view->display();
     }
 
     /**

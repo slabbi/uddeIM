@@ -1,14 +1,43 @@
 <?php
 // uddeIM - GNU/GPLv3, see LICENSES folder.
-// Sending a message and a system message from the frontend form (moved unchanged from uddeim.php).
+// Sending a message and a system message from the frontend form.
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
+use Uddeim\Component\Uddeim\Site\Service\MessageForm;
 
 // *****************************************************************************************
 
+/** The form with the text of the user, to show it again after an error. For $error see MessageForm::getErrorText(). */
+function uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, $error, $config, $rejectedRecipient = ''): MessageForm {
+	// A reply has a fixed recipient (to_id) and no name. Show the reply form again, so that it stays linked to the message.
+	$post    = Factory::getApplication()->getInput()->post;
+	$replyto = $post->getInt('to_id');
+	$replyid = $post->getInt('messageid');
+	if ($replyto && $replyid && !uddeIMinputString($post, 'to_name'))
+		return uddeIMgetReplyForm($myself, $item_id, $replyto, $replyid, $pmessage, $error, $config);
+
+	$form = new MessageForm($config, $myself, $item_id);
+	$form->recipient = stripslashes($to_name);
+	$form->text = $pmessage;
+	$form->error = $error;
+	$form->rejectedRecipient = stripslashes($rejectedRecipient);
+	return $form;
+}
+
+/** The same for an answer. $to_id is empty when the recipient is a public user. */
+function uddeIMgetReplyForm($myself, $item_id, $to_id, $messageid, $pmessage, $error, $config): MessageForm {
+	$form = new MessageForm($config, $myself, $item_id);
+	$form->recipient = $to_id;
+	$form->messageId = $messageid;
+	$form->isReply = true;
+	$form->text = $pmessage;
+	$form->error = $error;
+	return $form;
+}
+
+/** Sends the message and shows another page, or returns the form when something is wrong. */
 function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $addccinfo, $sendeform_showallusers, $cryptpass, $backto, $config) {
 	$database = uddeIMgetDatabase();
 
@@ -16,8 +45,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 
 	// a new member has to wait: the form shows how long
 	if (uddeIMgetWaitingDays($myself, $config->usergid, $config)>0) {
-		uddeIMmenuWriteform($myself, $config->usergid, $item_id, $to_name, $pmessage, 0, $config);
-		return;
+		return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 0, $config);
 	}
 
 	// I could have modified this function to process mails to public users but instead of adding
@@ -25,8 +53,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	// Everything we need is available here, so we can use this for the new function.
 	// When we have the public frontend enabled and the user saves a REPLY (=$messageid exists) and the receiver is a public user then do it...
 	if ($config->pubfrontend && $messageid && !$to_id) {
-		uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $cryptpass, $backto, $config);
-		return;
+		return uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $cryptpass, $backto, $config);
 	}
 
 	$my_gid = $config->usergid;
@@ -46,15 +73,11 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	
 	// link to drop down box with names of connected users, value is 2 since it is shown the first time (so selecting the link does not show an error message because of an empty recipient field)
 	if(!$to_id && !$to_name && $sendeform_showallusers!=2) {
-		// write the uddeim menu
-		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 5, $config);
-		return;
+		return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 5, $config);
 	}
 
 	if($sendeform_showallusers) {	// =2, click on button / =1, keep on showing
-		// write the uddeim menu
-		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 1, $config);
-		return;
+		return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 1, $config);
 	}
 
 	$lastsent = uddeIMgetEMNlastsent($myself);
@@ -69,9 +92,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		}
 	}
 	if($flooding) {
-		// write the uddeim menu
-		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 14, $config);
-		return;
+		return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 14, $config);
 	}
 	
 	if( ($config->enablelists==1) ||
@@ -80,9 +101,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		// when userlists are not enabled, then "#listname" is treated as "normal" username
 		$ok = uddeIMreplaceListsWithNames($to_name, $myself, $config);
 		if (!$ok) {
-			// write the uddeim menu
-			uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 11, $config);
-			return;
+			return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 11, $config);
 		}
 		// the list is ok, so we work with the expanded names from now
 		$to_name_bak = $to_name;					// save all expanded names, we do not want to work with lists because this minimizes db queries
@@ -119,9 +138,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	// expand always, so the next condition may be fulfilled
 	if( ( $config->allowmultiplerecipients && count($anames)>$config->maxrecipients && $config->maxrecipients>0) ||
 		(!$config->allowmultiplerecipients && count($anames)>1)	) { // too many recipients
-		// write the uddeim menu
-		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 6, $config);
-		return;
+		return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 6, $config);
 	}
 
 	// FIRST ROUND: Check all names that were typed in (lists have been replaced by the corresponding names)
@@ -138,18 +155,15 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 			$to_id = uddeIMgetIDfromName($to_name, $config, true, $ambiguous);		// add "AND block=0"
 
 			if ($ambiguous) { // several users match, never guess the recipient
-				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 22, $config, $to_name);
-				return;
+				return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 22, $config, $to_name);
 			}
 
 			if(!$to_id) { // no user with this username found
 				// display to form again so that the user can correct his/her fault
 				// the wrong name is displayed in brackets (add brackets only once)
-				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 3, $config, $to_name);
-				return;
+				return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 3, $config, $to_name);
 			} elseif ($to_id==$myself) { // don't send to yourself
-				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 2, $config, $to_name);
-				return;
+				return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 2, $config, $to_name);
 			}
 		}
 
@@ -157,8 +171,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		if (uddeIMisAllNotAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {	// I am not an admin, so check if the recipient has been banned
 			$is_banned = uddeIMisBanned($to_id, $config);
 			if ($is_banned) {
-				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 17, $config, $to_name);
-				return;
+				return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 17, $config, $to_name);
 			}
 		}
 
@@ -167,8 +180,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		// well, should be changed in a way that the user can change his input again
 		if ($isblocked && $config->blocksystem) { // must not send message to to_id
 			if ($config->blockalert) { // sending user shall be informed that (s)he's been blocked
-				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 9, $config, $to_name);
-				return;
+				return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 9, $config, $to_name);
 			}
 		}
 
@@ -176,8 +188,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		 if (uddeIMisReggedOnly($my_gid) && !uddeIMisAdmin($my_gid)) {	// I am a registered user, so check if I am allowed to send to this group
 			$is_group_blocked = uddeIMisRecipientBlockedReg($myself, $to_id, $config);
 			if ($is_group_blocked) {
-				uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name_bak, $pmessage, 10, $config, $to_name);
-				return;
+				return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 10, $config, $to_name);
 			}
 		}
 	}
@@ -185,16 +196,14 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	if(!$pmessage) {
 		// write the uddeim menu
 		$to_name = $to_name_bak;
-		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 4, $config);
-		return;
+		return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 4, $config);
 	}
 
 	// BADWORDFILTER
 	$filtered = uddeIMreplaceBadwords($pmessage, $config);
 	if ($filtered !== $pmessage) {
 		$to_name = $to_name_bak;
-		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $filtered, 21, $config);
-		return;
+		return uddeIMgetFormAgain($myself, $item_id, $to_name, $filtered, 21, $config);
 	}
 
 	// UDDEIMFILE
@@ -217,16 +226,13 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 			$to_name = $to_name_bak;
 			foreach ($uploadfile_error as $key => $value) {
 				if ($value==-1) {	// upload failed
-					uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 18, $config);
-					return;
+					return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 18, $config);
 				}
 				if ($value==-2) {	// file size exceeded
-					uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 19, $config);
-					return;
+					return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 19, $config);
 				}
 				if ($value==-3) {	// file type not allowed
-					uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 20, $config);
-					return;
+					return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 20, $config);
 				}
 			}
 			$uploadfile_temppathname = array();		// should never been reached when an error occurs but neverthless destroy old arrays
@@ -250,8 +256,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		if ($uploadfile_temppathname)
 			uddeIMunlinkTempfiles($uploadfile_temppathname, $config);
 		$to_name = $to_name_bak;
-		uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, 7, $config);
-		return;
+		return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 7, $config);
 	}
 
 	// stay like this when every recipient blocks the sender
@@ -564,12 +569,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		}
 	}
 	if($flooding) {
-		// write the uddeim menu
-		uddeIMprintMenu($myself, 'new', $item_id, $config);
-		echo "<div id='uddeim-m'>\n";
-		uddeIMdrawWriteform($myself, $my_gid, $item_id, "", "", $pmessage, $messageid, 1, 14, 0, $config);	// reply!!!
-		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
-		return;
+		return uddeIMgetReplyForm($myself, $item_id, '', $messageid, $pmessage, 14, $config);
 	}
 	
 	// select the message I write a reply to
@@ -589,21 +589,12 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		$var_toname = _UDDEIM_PUBLICUSER;
 	
 	if(!$pmessage) {
-		// write the uddeim menu
-		uddeIMprintMenu($myself, 'new', $item_id, $config);
-		echo "<div id='uddeim-m'>\n";
-		uddeIMdrawWriteform($myself, $my_gid, $item_id, "", "", $pmessage, $messageid, 1, 4, 0, $config);	// reply!!!
-		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
-		return;
+		return uddeIMgetReplyForm($myself, $item_id, '', $messageid, $pmessage, 4, $config);
 	}
 
 	// CAPTCHA (first check for all other errors and then the CAPTCHA)
 	if (!uddeIMcheckCAPTCHA($my_gid, $config)) {
-		uddeIMprintMenu($myself, 'new', $item_id, $config);
-		echo "<div id='uddeim-m'>\n";
-		uddeIMdrawWriteform($myself, $my_gid, $item_id, "", "", $pmessage, $messageid, 1, 7, 0, $config);	// reply!!!
-		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
-		return;
+		return uddeIMgetReplyForm($myself, $item_id, '', $messageid, $pmessage, 7, $config);
 	}
 
 	$savedatum  = uddetime($config->timezone);
@@ -797,18 +788,33 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 // *****************************************************************************************
 
 // BUGBUG: $tobedeleted and $tobedeletedsent, $to_id, $to_name not used here
+/** The form for a system message, empty or after an error. */
+function uddeIMgetSystemForm($myself, $item_id, $pmessage, $error, $config): MessageForm {
+	$form = new MessageForm($config, $myself, $item_id);
+	$form->isSystem = true;
+	$form->text = $pmessage;
+	$form->error = $error;
+	return $form;
+}
+
+/** Users without the right to send system messages go to the inbox. */
+function uddeIMrequireSystemMessageRight($item_id, $config) {
+	if (!uddeIMcanSendSystemMessage($config))
+		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, _UDDEIM_NOTALLOWED_SYSM_GM);
+}
+
+/**
+ * Sends the system message when it is confirmed ($sysgm_really). Returns the form when something is wrong,
+ * and otherwise the values for the page that asks to confirm: recipients (HTML), sender, group, system (users
+ * cannot answer), quiet (no notification), embedded (e-mail with the text), hours (valid for), text, password, files.
+ */
 function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $sysgm_sys, $sysgm_nonotify, $sysgm_universe, $sysgm_validfor, $sysgm_really, $cryptpass, $config) {
 	$database = uddeIMgetDatabase();
 
 	$to_name = stripslashes($to_name ?? '');
 
 	$my_gid = $config->usergid;
-	if ($config->allowsysgm==0 || 
-	   ($config->allowsysgm==1 && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) ||
-	   ($config->allowsysgm==2 && !uddeIMisManager($my_gid)) ) {
-		$mosmsg=_UDDEIM_NOTALLOWED_SYSM_GM;
-		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
-	}
+	uddeIMrequireSystemMessageRight($item_id, $config);
 
 	// what is username of sender?
 	$sendername = uddeIMgetNameFromID($myself, $config);
@@ -820,20 +826,8 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 
 		// CAPTCHA (first check for all other errors and then the CAPTCHA)
 		if (!uddeIMcheckCAPTCHA($my_gid, $config)) {
-			uddeIMprintMenu($myself, 'new', $item_id, $config);
-			echo "<div id='uddeim-m'>\n";
-			$to_name=stripslashes($to_name);
-			uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, 7, 1, $config);
-			echo "</div>\n<div id='uddeim-bottomborder'></div>\n";
-			return;
+			return uddeIMgetSystemForm($myself, $item_id, $pmessage, 7, $config);
 		}
-
-		uddeIMprintMenu($myself, 'new', $item_id, $config);
-		echo "<div id='uddeim-m'>\n";
-
-		echo "<div id='uddeim-toplines'><p>"._UDDEIM_SYSGM_PLEASECONFIRM."</p></div>\n";
-		echo "<div id='uddeim-message'><table cellpadding='7' cellspacing='1' width='100%'>\n";
-		$usql="";	// send to unblocked users only
 
 		getAdditonalGroups($add_special, $add_admin, $config);
 
@@ -900,27 +894,12 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 						unlink($value);
 				}
 				foreach ($uploadfile_error as $key => $value) {
-					if ($value==-1) {	// upload failed
-						uddeIMprintMenu($myself, 'new', $item_id, $config);
-						echo "<div id='uddeim-m'>\n";
-						$to_name=stripslashes($to_name);
-						uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, 18, 1, $config);
-						return;
-					}
-					if ($value==-2) {	// file size exceeded
-						uddeIMprintMenu($myself, 'new', $item_id, $config);
-						echo "<div id='uddeim-m'>\n";
-						$to_name=stripslashes($to_name);
-						uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, 19, 1, $config);
-						return;
-					}
-					if ($value==-3) {	// file type not allowed
-						uddeIMprintMenu($myself, 'new', $item_id, $config);
-						echo "<div id='uddeim-m'>\n";
-						$to_name=stripslashes($to_name);
-						uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, 20, 1, $config);
-						return;
-					}
+					if ($value==-1)	// upload failed
+						return uddeIMgetSystemForm($myself, $item_id, $pmessage, 18, $config);
+					if ($value==-2)	// file size exceeded
+						return uddeIMgetSystemForm($myself, $item_id, $pmessage, 19, $config);
+					if ($value==-3)	// file type not allowed
+						return uddeIMgetSystemForm($myself, $item_id, $pmessage, 20, $config);
 				}
 				$uploadfile_temppathname = array();		// should never been reached when an error occurs but neverthless destroy old arrays
 				$uploadfile_original = array();
@@ -935,78 +914,18 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 		// The uploaded file is stored in "$uploadfile_tempname" (with path) ad the original name in "$uploadfile_original" (without path) and an Id for the file.
 		// When we reach this line we can store these fileames in the DB.
 
-		$udde_infoheader = $universe."<br />";
-		$udde_infoheader .= _UDDEIM_SYSGM_WILLSENDAS_1.$sendername._UDDEIM_SYSGM_WILLSENDAS_2."<br />";
-		if($sysgm_sys) {
-			$udde_infoheader .= _UDDEIM_SYSGM_WILLDISABLEREPLY."<br />";
-		}
-		if($forceembedded && !$sysgm_nonotify) {
-			$udde_infoheader .= _UDDEIM_SYSGM_FORCEEMBEDDED."<br />";
-		}
-		if($sysgm_nonotify) {
-			$udde_infoheader .= _UDDEIM_SYSGM_NONOTIFY."<br />";
-		}
-		if($sysgm_validfor>0) {
-			$now=uddetime($config->timezone);
-			$validuntil_timestamp=$now+($sysgm_validfor*3600);
-			$validuntil=date("Y-m-d H:i", $validuntil_timestamp);
-			$udde_infoheader .= _UDDEIM_SYSGM_WILLEXPIRE." ".$validuntil."<br />";
-		}
-
-		echo "\t<tr class='sectiontableentry1'>\n\t\t<td>".$udde_infoheader."</td></tr>\n";
-
-		// strip any HTML from message but don't add slashes yet
-		$dmessage=uddeIMstripTags($pmessage);
-		$hmessage=htmlspecialchars($dmessage, ENT_QUOTES, $config->charset);
-
-		$containslink=stristr($dmessage, "[url");
-		// parse bb code if it is a sysgm
-		$dmessage=uddeIMbbcode_replace($dmessage, $config);
-		$dmessage=uddeIMsmile_replace($dmessage, $config);
-
-		echo "\t<tr class='sectiontableentry2'>\n\t\t\n\t\t<td>".nl2br($dmessage)."</td></tr>\n"; // to do
-		echo "</table></div>\n";
-
-		echo "<div id='uddeim-writeform'>\n";
-		echo "<form method='post' action='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=savesysgm&Itemid=".$item_id)."'><input type='hidden' name='sysgm_sys' value='".$sysgm_sys."' />\n";
-		echo HTMLHelper::_('form.token');
-		echo "<span style='display: none'>\n";
-
-		if ($sysgm_universe=="sysgm_toall") {
-			echo "<input type='hidden' name='sysgm_universe' value='sysgm_toall' />\n";
-		} elseif ($sysgm_universe=="sysgm_toallspecial") {
-			echo "<input type='hidden' name='sysgm_universe' value='sysgm_toallspecial' />\n";
-		} elseif ($sysgm_universe=="sysgm_toalladmins") {
-			echo "<input type='hidden' name='sysgm_universe' value='sysgm_toalladmins' />\n";
-		} elseif ($sysgm_universe=="sysgm_toalllogged") {
-			echo "<input type='hidden' name='sysgm_universe' value='sysgm_toalllogged' />\n";
-		} elseif ($config->showgroups) { 
-			echo "<input type='hidden' name='sysgm_universe' value='".$sysgm_universe."' />\n";
-		} 
-		echo "<input type='hidden' name='sysgm_validfor' value='".(int)$sysgm_validfor."' />\n";
-		echo "<textarea style='visibility: hidden;' name='pmessage' class='inputbox' rows='1' cols='60'>".$hmessage."</textarea>\n";
-		echo "<input type='hidden' name='sysgm_really' value='1' />\n";
-		echo "<input type='hidden' name='forceembedded' value='".(int)$forceembedded."' />\n";
-		echo "<input type='hidden' name='sysgm_nonotify' value='".(int)$sysgm_nonotify."' />\n";
-		echo "<span id='divpass' style='visibility:hidden;'><input type='hidden' name='cryptpass' value='".htmlspecialchars((string)$cryptpass, ENT_QUOTES, $config->charset)."' /></span>\n";
-
-		if( $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config)) {
-			foreach ($uploadfile_id as $key => $value) {
-				echo "<input type='hidden' name='uploadfile_id[". (int)$key ."]' value='". htmlspecialchars($value, ENT_QUOTES, $config->charset) ."' />\n";
-			}
-		}
-
-		echo "</span>\n";
-		echo "<input type='submit' name='reply' class='button' value='"._UDDEIM_SUBMIT."' />\n";
-		echo "<input type='button' class='button' value='".htmlspecialchars(_UDDEIM_DONTSEND, ENT_QUOTES, $config->charset)."' onclick='history.go(-1); return false;' />";
-		echo "</form>";
-		echo "</div>";
-
-		if ($containslink) {
-			echo "<div id='uddeim-bottomlines'><p>"._UDDEIM_SYSGM_CHECKLINK."</p>\n</div>\n";
-		}
-
-		echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
+		return array(
+			'recipients' => $universe,
+			'sender'     => $sendername,
+			'group'      => $sysgm_universe,
+			'system'     => $sysgm_sys,
+			'quiet'      => $sysgm_nonotify,
+			'embedded'   => $forceembedded,
+			'hours'      => $sysgm_validfor,
+			'text'       => $pmessage,
+			'password'   => $cryptpass,
+			'files'      => $uploadfile_id,
+		);
 
 	} else { // sysgm_really is set to true, send is confirmed. Now send it.
 

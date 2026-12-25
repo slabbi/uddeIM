@@ -59,6 +59,22 @@ abstract class MailboxHtmlView extends BaseHtmlView
         return \uddeIMcontentBottomborder($this->userId, $this->itemId, 'standard', $status, $this->config);
     }
 
+    /** Text that the user has too many messages to write one, empty when that is not so. */
+    protected function describeFullMailbox(): string
+    {
+        $config = $this->config;
+
+        if (!$config->inboxlimit || \uddeIMisAdmin($config->usergid) || \uddeIMisAdmin2($config->usergid, $config)) {
+            return '';
+        }
+
+        $stored = $config->allowarchive ? \uddeIMgetInboxArchiveCount($this->userId) : \uddeIMgetInboxCount($this->userId);
+
+        return $stored <= $config->maxarchive ? '' : _UDDEIM_INBOX_LIMIT_1 . ' ' . $stored . ' '
+            . ($stored == 1 ? _UDDEIM_INBOX_LIMIT_2_SINGULAR : _UDDEIM_INBOX_LIMIT_2) . ' '
+            . ($config->allowarchive ? _UDDEIM_ARC_UNIVERSE_BOTH : _UDDEIM_ARC_UNIVERSE_INBOX);
+    }
+
     /** An encrypted message asks for its password before it is shown. */
     protected function isEncrypted(object $row): bool
     {
