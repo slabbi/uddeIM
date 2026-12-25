@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Uri\Uri;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\GuestForm;
 use Uddeim\Component\Uddeim\Site\Service\MessageForm;
@@ -63,6 +64,29 @@ class DisplayController extends BaseController
         $this->downloadAttachment('downloadOutbox');
     }
 
+    /** Why this visitor cannot open the mailbox. Who is not logged in, can do that first and then comes back here. */
+    private function showAccessError(string $text): void
+    {
+        if ($this->isRawRequest()) {
+            echo $text;
+
+            return;
+        }
+
+        if ($this->app->getIdentity()?->id) {
+            \uddeIMshowNotice($text);
+
+            return;
+        }
+
+        $return = $this->input->getMethod() === 'GET'
+            ? Uri::getInstance()->toString() : Route::_('index.php?option=com_uddeim', false, Route::TLS_IGNORE, true);
+        \uddeIMshowNotice(
+            $text, 'info', 'index.php?option=com_users&view=login&return=' . urlencode(base64_encode($return)), Text::_('JLOGIN'),
+            \uddeIMinputMessage($this->input->post, 'pmessage')
+        );
+    }
+
     /** Requests without the uddeIM page around the answer. */
     private function isRawRequest(): bool
     {
@@ -82,12 +106,12 @@ class DisplayController extends BaseController
         $attachmentsEnabled = \uddeIMloadAttachments($config);
         $accessError = \uddeIMcheckMailboxAccess($context['userid'], $config);
 
-        if ($accessError !== null) {
-            throw new \RuntimeException(trim(strip_tags($accessError)), 403);
-        }
-
-        if (!$attachmentsEnabled || !$config->enableattachment) {
-            throw new \RuntimeException($this->app->getLanguage()->_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+        // A download has no page of its own, the mailbox shows what is wrong.
+        if ($accessError !== null || !$attachmentsEnabled || !$config->enableattachment) {
+            \uddeJSEFredirect(
+                'index.php?option=com_uddeim&task=inbox&Itemid=' . $this->input->getInt('Itemid'),
+                $accessError === null ? _UDDEIM_VIOLATION : '', '', 'warning'
+            );
         }
 
         \uddeIMdownloadAttachments(
@@ -406,7 +430,7 @@ class DisplayController extends BaseController
         $accessError = \uddeIMcheckMailboxAccess($userId, $config);
 
         if ($accessError !== null) {
-            echo $accessError;
+            $this->showAccessError($accessError);
 
             return;
         }
@@ -420,7 +444,9 @@ class DisplayController extends BaseController
         $itemId = \uddeIMresolveMailboxItemid($this->input, $config);
         // The default mailbox has no task of its own, so look at the requested one.
         $requested = $task === '' ? \uddeIMinputString($this->input, 'task', '') : $task;
-        if (in_array($requested, \uddeIMtokenTasks(), true)) {
+        // The page was open for too long. A message is not lost, the form shows it again.
+        $expired = $requested === 'save' && !\uddeIMhasFormToken();
+        if (!$expired && in_array($requested, \uddeIMtokenTasks(), true)) {
             \uddeIMrequireFormToken($itemId);
         }
 
@@ -438,7 +464,12 @@ class DisplayController extends BaseController
         }
 
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
-        if (in_array($task, ['muldelete', 'outboxmuldelete', 'archivetrash'], true)) {
+        if ($expired) {
+            $this->showMessageForm(\uddeIMgetFormAgain(
+                $userId, $itemId, (string) \uddeIMinputString($this->input->post, 'to_name', ''),
+                \uddeIMinputMessage($this->input->post, 'pmessage'), MessageForm::EXPIRED, $config
+            ), $userId, $itemId, $config);
+        } elseif (in_array($task, ['muldelete', 'outboxmuldelete', 'archivetrash'], true)) {
             $this->trashSelectedMessages($userId, $itemId, $config, $task);
         } elseif (in_array($task, ['postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser'], true)) {
             if ($config->enablepostbox) {
@@ -591,7 +622,7 @@ class DisplayController extends BaseController
         $model->setState('message.sent', $sent);
 
         if (!$model->getItem($config)) {
-            echo _UDDEIM_MESSAGENOACCESS;
+            \uddeIMshowNoMessageAccess($itemId);
 
             return;
         }
@@ -615,7 +646,7 @@ class DisplayController extends BaseController
             ? \uddeIMselectInboxMessage($userId, (int) $this->input->getInt('messageid'), $config) : [];
 
         if (!$messages) {
-            echo _UDDEIM_MESSAGENOACCESS;
+            \uddeIMshowNoMessageAccess($itemId);
 
             return;
         }
@@ -788,7 +819,7 @@ class DisplayController extends BaseController
 
         // The unread counter never shows the public form.
         if (!$plugin || !$config->pubfrontend || $task === 'ajaxGetNewMessages') {
-            echo \uddeIMcheckMailboxAccess($context['userid'], $config);
+            $this->showAccessError(\uddeIMcheckMailboxAccess($context['userid'], $config));
 
             return;
         }
@@ -858,17 +889,20 @@ class DisplayController extends BaseController
     /** Send the message and go to the next page. Returns only after a fault, then the form is shown again. */
     private function sendGuestMessage(GuestForm $form, int $itemId, $config): void
     {
-        if (!$this->checkToken('post', false)) {
-            $this->app->enqueueMessage(Text::_('JINVALID_TOKEN'), 'warning');
-            $this->app->redirect(Route::_('index.php?option=com_uddeim&task=publicnew&Itemid=' . $itemId, false));
-        }
-
         $post = $this->input->post;
         $getText = static fn (string $name): string => is_string($text = \uddeIMinputString($post, $name)) ? $text : '';
         $form->senderName = $getText('from_name');
         $form->senderEmail = $getText('from_email');
         $form->recipient = $getText('to_name');
         $form->checkRobot($getText('subject'), $getText('started'));
+
+        // The page was open for too long. The form shows the message again.
+        if (!$this->checkToken('post', false)) {
+            $form->error = GuestForm::EXPIRED;
+
+            return;
+        }
+
         \uddeIMpublicSaveMessage(
             $form, (int) $post->getInt('to_id'), \uddeIMinputString($post, 'sendeform_showallusers', ''), $itemId, $config
         );
@@ -882,7 +916,7 @@ class DisplayController extends BaseController
         $accessError = \uddeIMcheckMailboxAccess($userId, $config);
 
         if ($accessError !== null) {
-            echo $accessError;
+            $this->showAccessError($accessError);
 
             return;
         }
@@ -926,7 +960,7 @@ class DisplayController extends BaseController
         $accessError = \uddeIMcheckMailboxAccess($userId, $config);
 
         if ($accessError !== null) {
-            echo $accessError;
+            $this->showAccessError($accessError);
 
             return;
         }
@@ -967,7 +1001,7 @@ class DisplayController extends BaseController
         $accessError = \uddeIMcheckMailboxAccess($userId, $config);
 
         if ($accessError !== null) {
-            echo $accessError;
+            $this->showAccessError($accessError);
 
             return;
         }

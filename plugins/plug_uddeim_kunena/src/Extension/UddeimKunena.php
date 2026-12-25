@@ -10,6 +10,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\EventInterface;
 use Joomla\Event\Priority;
 use Joomla\Event\SubscriberInterface;
+use Uddeim\Component\Uddeim\Site\Service\Fault;
 use Uddeim\Plugin\Kunena\UddeimKunena\Helper\PrivateMessages;
 
 /**
@@ -28,7 +29,16 @@ final class UddeimKunena extends CMSPlugin implements SubscriberInterface
 
     public function usePrivateMessages(EventInterface $event): void
     {
-        $api = $this->getApi();
+        // Without uddeIM, the forum still works.
+        try {
+            $api = $this->getApi();
+        } catch (\Throwable $e) {
+            $api = null;
+
+            if (class_exists(Fault::class)) {
+                Fault::log($e, 'plg_kunena_uddeim_kunena');
+            }
+        }
 
         if (!$api) {
             return;

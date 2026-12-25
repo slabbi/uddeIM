@@ -16,6 +16,7 @@
 		<filename>mod_uddeim_simple_notifier.xml</filename>
 		<!-- The "module" attribute signifies that this is the main controller file -->
 		<filename module="mod_uddeim_simple_notifier">mod_uddeim_simple_notifier.php</filename>
+		<filename>content.php</filename>
         <filename>index.html</filename>
         <filename>helper.php</filename>
 		<filename>script.php</filename>

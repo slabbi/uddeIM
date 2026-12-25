@@ -48,7 +48,8 @@ function user_delete_ext($userid, $pmsUserDeleteOption) {
 		try {
 			$database->execute();
 		} catch(Exception $e) {
-			$this->_setErrorMSG("SQL error " . $query_pms_delete1 . $e->getMessage());
+			\Uddeim\Component\Uddeim\Site\Service\Fault::log($e, 'cb_extra');
+			$this->_setErrorMSG('The messages of the user could not be deleted.');
 			return false;
 		}
 	}
@@ -58,7 +59,8 @@ function user_delete_ext($userid, $pmsUserDeleteOption) {
 		try {
 			$database->execute();
 		} catch(Exception $e) {
-			$this->_setErrorMSG("SQL error " . $query_pms_delete2 . $e->getMessage());
+			\Uddeim\Component\Uddeim\Site\Service\Fault::log($e, 'cb_extra');
+			$this->_setErrorMSG('The messages of the user could not be deleted.');
 			return false;
 		}
 	}
@@ -68,21 +70,24 @@ function user_delete_ext($userid, $pmsUserDeleteOption) {
 		try {
 			$database->execute();
 		} catch(Exception $e) {
-			$this->_setErrorMSG("SQL error " . $query_pms_delete_extra1 . $e->getMessage());
+			\Uddeim\Component\Uddeim\Site\Service\Fault::log($e, 'cb_extra');
+			$this->_setErrorMSG('The messages of the user could not be deleted.');
 			return false;
 		}
 		$database->setQuery( $query_pms_delete_extra2 );
 		try {
 			$database->execute();
 		} catch(Exception $e) {
-			$this->_setErrorMSG("SQL error " . $query_pms_delete_extra2 . $e->getMessage());
+			\Uddeim\Component\Uddeim\Site\Service\Fault::log($e, 'cb_extra');
+			$this->_setErrorMSG('The messages of the user could not be deleted.');
 			return false;
 		}
 		$database->setQuery( $query_pms_delete_extra3 );
 		try {
 			$database->execute();
 		} catch(Exception $e) {
-			$this->_setErrorMSG("SQL error " . $query_pms_delete_extra3 . $e->getMessage());
+			\Uddeim\Component\Uddeim\Site\Service\Fault::log($e, 'cb_extra');
+			$this->_setErrorMSG('The messages of the user could not be deleted.');
 			return false;			
 		}
 	}

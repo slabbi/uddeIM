@@ -42,7 +42,12 @@ class getuddeimLinkTab extends cbTabHandler {
 		$this->cbTabHandler();
 		if (!$this->_checkPMSinstalled())
 			return;
-		$this->config = new uddeimconfigclass();
+		try {
+			$this->config = new uddeimconfigclass();
+		} catch (\Throwable $e) {
+			$this->_logFault($e);
+			return;
+		}
 		$this->absolute_path = uddeIMgetPath('absolute_path');
 		$this->mosConfig_lang = uddeIMgetLang();
 		$this->mosConfig_sitename = uddeIMgetSitename();
@@ -53,6 +58,11 @@ class getuddeimLinkTab extends cbTabHandler {
 		uddeIMloadLanguage(uddeIMgetPath('admin'), $this->config);
 	}
 
+	/** Also false when the settings could not be read. */
+	function _checkPMSavailable() {
+		return $this->_checkPMSinstalled() && $this->config;
+	}
+
 	function _checkPMSinstalled() {
 		if (!file_exists(JPATH_SITE.'/components/com_uddeim/uddeim.php')) {
 			$this->_setErrorMSG('uddeIM is not installed.');
@@ -61,10 +71,30 @@ class getuddeimLinkTab extends cbTabHandler {
 		return true;
 	}
 	
+	/** A fault in uddeIM must not replace the whole profile by an error page. The reason is in the log of Joomla. */
+	function _logFault(\Throwable $e) {
+		if (JDEBUG)
+			throw $e;
+		if (class_exists(\Uddeim\Component\Uddeim\Site\Service\Fault::class))
+			\Uddeim\Component\Uddeim\Site\Service\Fault::log($e, 'cb_profilelink');
+	}
+
 	function getDisplayTab($tab,$user,$ui) {
+		$level = ob_get_level();
+		try {
+			return $this->_displayTab($tab, $user, $ui);
+		} catch (\Throwable $e) {
+			while (ob_get_level() > $level)
+				ob_end_clean();
+			$this->_logFault($e);
+			return null;
+		}
+	}
+
+	function _displayTab($tab,$user,$ui) {
 		global $_CB_database;
 
-		if (!$this->_checkPMSinstalled())
+		if (!$this->_checkPMSavailable())
 			return null;
 
 		$myself = $this->myuserid;

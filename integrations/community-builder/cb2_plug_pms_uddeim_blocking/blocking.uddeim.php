@@ -48,14 +48,41 @@ class getUddeIMblockingTab extends cbTabHandler {
 			include_once( $this->pathtouser."/includes.db.php" );
 		if (file_exists( $this->pathtouser."/getpiclink.php" ))
 			include_once( $this->pathtouser."/getpiclink.php" );
-		$this->config = new uddeimconfigclass();
+		try {
+			$this->config = new uddeimconfigclass();
+		} catch (\Throwable $e) {
+			$this->_logFault($e);
+			return;
+		}
 
 		$this->mosConfig_lang = uddeIMgetLang();
 		$this->myuserid = uddeIMgetUserID();
 		$this->mygroupid = uddeIMgetGroupID();
 	}
 
+	/** A fault in uddeIM must not replace the whole profile by an error page. The reason is in the log of Joomla. */
+	function _logFault(\Throwable $e) {
+		if (JDEBUG)
+			throw $e;
+		if (class_exists(\Uddeim\Component\Uddeim\Site\Service\Fault::class))
+			\Uddeim\Component\Uddeim\Site\Service\Fault::log($e, 'cb_blocking');
+	}
+
 	function getDisplayTab($tab,$user,$ui) {
+		$level = ob_get_level();
+		try {
+			return $this->_displayTab($tab, $user, $ui);
+		} catch (\Throwable $e) {
+			while (ob_get_level() > $level)
+				ob_end_clean();
+			$this->_logFault($e);
+			if (uddeIMmosGetParam($_GET, 'action', '') && defined('_UDDEIM_CHANGE_NOTSAVED'))
+				return '<div class="alert alert-warning" role="alert">'._UDDEIM_CHANGE_NOTSAVED.'</div>';
+			return null;
+		}
+	}
+
+	function _displayTab($tab,$user,$ui) {
 		global $_CB_database;
 
 		if (!$this->config)		// uddeIM is not installed
@@ -88,7 +115,7 @@ class getUddeIMblockingTab extends cbTabHandler {
 					$sql = "DELETE FROM `#__uddeim_blocks` WHERE blocked=".$blocked." AND blocker=".$blocker;
 					$_CB_database->setQuery( $sql );
 					if (!$_CB_database->query())
-						die("SQL error" . $_CB_database->stderr(true));
+						return '<div class="alert alert-warning" role="alert">'._UDDEIM_CHANGE_NOTSAVED.'</div>';
 					$ret = '<fieldset><legend>'._UDDEIM_CBPLUG_BLOCKINGCFG.'</legend>';
 					$ret .= _UDDEIM_CBPLUG_NOWUNBLOCKED;
 					$ret .= "<br /><br /><a href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab")."'>"._UDDEIM_CBPLUG_CONT."</a>";
@@ -103,7 +130,7 @@ class getUddeIMblockingTab extends cbTabHandler {
 						$sql = "INSERT INTO `#__uddeim_blocks` (blocker, blocked) VALUES (".$blocker.", ".$blocked.")";
 						$_CB_database->setQuery( $sql );
 						if (!$_CB_database->query())
-							die("SQL error" . $_CB_database->stderr(true));
+							return '<div class="alert alert-warning" role="alert">'._UDDEIM_CHANGE_NOTSAVED.'</div>';
 					}
 					$ret = '<fieldset><legend>'._UDDEIM_CBPLUG_BLOCKINGCFG.'</legend>';
 					$ret .= _UDDEIM_CBPLUG_NOWBLOCKED;

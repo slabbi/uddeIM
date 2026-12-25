@@ -17,8 +17,10 @@ function uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, $error, $con
 	$post    = Factory::getApplication()->getInput()->post;
 	$replyto = $post->getInt('to_id');
 	$replyid = $post->getInt('messageid');
-	if ($replyto && $replyid && !uddeIMinputString($post, 'to_name'))
-		return uddeIMgetReplyForm($myself, $item_id, $replyto, $replyid, $pmessage, $error, $config);
+	// An answer to a guest has no recipient at all, uddeIMsaveMessage() uses the same rule.
+	$toguest = $error === MessageForm::EXPIRED && $config->pubfrontend && !$replyto;
+	if (($replyto || $toguest) && $replyid && !uddeIMinputString($post, 'to_name'))
+		return uddeIMgetReplyForm($myself, $item_id, $replyto ?: '', $replyid, $pmessage, $error, $config);
 
 	$form = new MessageForm($config, $myself, $item_id);
 	$form->recipient = stripslashes($to_name);
@@ -69,7 +71,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		}
 		if($total>$config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
 			$mosmsg=_UDDEIM_MSGLIMITREACHED;
-			uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+			uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg, '', 'warning');
 		}
 	}
 	
@@ -257,7 +259,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 
 	if(!$to_id) {					// this should never be reached
 		$mosmsg = _UDDEIM_NOID;
-		uddeJSEFredirect("index.php?option=com_uddeim&task=new&Itemid=".$item_id, $mosmsg);
+		uddeJSEFredirect("index.php?option=com_uddeim&task=new&Itemid=".$item_id, $mosmsg, '', 'warning');
 	}
 
 	// CAPTCHA (first check for all other errors and then the CAPTCHA)
@@ -281,7 +283,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		}
 		if (!$to_id) {	// that should never happen, but you never know...
 			$mosmsg=_UDDEIM_NOID;
-			uddeJSEFredirect("index.php?option=com_uddeim&task=new&Itemid=".$item_id, $mosmsg);
+			uddeJSEFredirect("index.php?option=com_uddeim&task=new&Itemid=".$item_id, $mosmsg, '', 'warning');
 		}
 
 		// now check blocking
@@ -447,7 +449,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 			try {
 				$database->execute();
 			} catch(Exception $e) {
-				throw new Exception("SQL error when attempting to save a message. " . get_class($e));
+				throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
 			}
 			
 			// UDDEIMFILE
@@ -516,15 +518,6 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		uddeIMdeleteMessageFromInbox($myself, $messageid, $deletetime);
 	}
 
-//Debug   $config->mailsystem==2 = debug  $config->mailsystem==3 = debug on sent
-if ( $notify && ($config->mailsystem ==3 || ($config->mailsystem ==2 && !intval($notify))) ){   //debug only if email used (see 'good' value delete &&!intval($notify))
-echo '<span class="alert alert-secondary">Message <b>has been sent</b> and Email shown below - only the <b>return</b> (to Inbox) <b>is skipped</b></span><br><br>';
-echo  '<u>basics:</u>&emsp;allowed='.$emailallowed.' | ID='.$insID.' | item='.$item_id.' | crypt='.$config->cryptmode.' | von:'.$savefromid.' | to:'.$savetoid.' | text='.$email.' | type='.$type.'<br>';
-echo '<u>maildata:</u><br>'.$notify.'<br><u>Config settings:</u><br>';
-var_dump($config);
-return;
-}
-
 	if($messageid) {
 		$mosmsg = _UDDEIM_MESSAGE_REPLIEDTO;
         if(intval($notify))
@@ -532,7 +525,7 @@ return;
     } elseif (intval($notify)) {
         $mosmsg=_UDDEIM_MESSAGEINFO_SENT.uddeIMgetNameFromID($savetoid, $config);
     } elseif ($emailallowed && $notify && !intval($notify) && !$tobedeleted) {
-        $mosmsg=_UDDEIM_MESSAGEINFO_ERROR.", 'error'";
+        $mosmsg=_UDDEIM_MESSAGEINFO_ERROR;
 	} else {
 		$mosmsg=_UDDEIM_MESSAGE_SENT.(!$emailallowed ? _UDDEIM_MESSAGE_NOINFOMAIL : '');
 	}
@@ -571,7 +564,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		}
 		if($total>$config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
 			$mosmsg=_UDDEIM_MSGLIMITREACHED;
-			uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+			uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg, '', 'warning');
 		}
 	}
 
@@ -596,7 +589,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 	// $sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.toid=b.id WHERE a.toid=".(int)$myself." AND a.id=".(int)$messageid;
 	$displaymessages = 	uddeIMselectInboxMessage($myself, $messageid, $config);
 	if (count($displaymessages)<1) {
-		echo _UDDEIM_MESSAGENOACCESS;
+		uddeIMshowNoMessageAccess((int) $item_id);
 		return;
 	}
 	foreach($displaymessages as $displaymessage) {
@@ -666,7 +659,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 	try {
 		$database->execute();
 	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to save a message. " . get_class($e));
+		throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
 	}
 	$insID = $database->insertid();
 	uddeIMemitAfterSave($insID, $myself, $savetoid, $replyid);
@@ -728,13 +721,14 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		try {
 			$database->execute();
 		} catch(Exception $e) {
-			throw new Exception("SQL error when attempting to save a message. " . get_class($e));
+			throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
 		}
 	}
 
 	// send notification (message) to public user
 	// check if we have an email address
 	//	uddeIMdispatchEMN(msgid, $myself, 0, $savemessage, 0, $config);
+	$notify = 0;
 	// if e-mail traffic stopped, don't send.
 	if($config->emailtrafficenabled && $var_tomail) {
 
@@ -757,13 +751,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 
 		$replyto = $var_tomail;
 		$replytoname = "";
-        $notify = 0;
-        try {
-		  $notify = uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config);
-            //Factory::getApplication()->enqueueMessage('Mail send');
-        } catch(Exception $e) {
-				throw new Exception("Error sending email notification");
-			}
+		$notify = uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config);
 
 		//if(uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config)) {
 		//  	// maybe a code here that the email cound not have been sent
@@ -783,24 +771,18 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		uddeIMdeleteMessageFromInbox($myself, $messageid, $deletetime);
 	}
 
-    if($messageid) {
-		$mosmsg=_UDDEIM_MESSAGE_REPLIEDTO;
-    } elseif ($notify) {
-        $mosmsg=_UDDEIM_MESSAGEINFO_SENT.uddeIMgetNameFromID($savetoid, $config);
-    } elseif ($config->allowemailnotify && !$notify && !$tobedeleted) {
-        $mosmsg=_UDDEIM_MESSAGEINFO_ERROR.',error';
-	} else {
-		$mosmsg=_UDDEIM_MESSAGE_SENT;
-	}
+	// A guest only gets the answer by e-mail.
+	$mailed = (bool) intval($notify);
+	$mosmsg = $mailed ? _UDDEIM_MESSAGE_REPLIEDTO : _UDDEIM_REPLY_NOTMAILED;
 
-	if ($tobedeleted) {
+	if ($mailed && $tobedeleted) {
 		$mosmsg.=_UDDEIM_MOVEDTOTRASH;
 	}
 
 	if($backto) {
-		uddeIMmosRedirect($backto, $mosmsg);
+		uddeIMmosRedirect($backto, $mosmsg, $mailed ? 'message' : 'warning');
 	}
-	uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+	uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg, '', $mailed ? 'message' : 'warning');
 }
 
 // *****************************************************************************************
@@ -818,7 +800,7 @@ function uddeIMgetSystemForm($myself, $item_id, $pmessage, $error, $config): Mes
 /** Users without the right to send system messages go to the inbox. */
 function uddeIMrequireSystemMessageRight($item_id, $config) {
 	if (!uddeIMcanSendSystemMessage($config))
-		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, _UDDEIM_NOTALLOWED_SYSM_GM);
+		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, _UDDEIM_NOTALLOWED_SYSM_GM, '', 'warning');
 }
 
 /**
@@ -881,8 +863,8 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 
 
 		if (!$universe) {
-			$mosmsg=_UDDEIM_UNEXPECTEDERROR_QUIT." No recipients selected";
-			uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+			$mosmsg=_UDDEIM_SYSGM_ERRORNORECIPS;
+			uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg, '', 'warning');
 		}
 
 		if ($usql) {
@@ -1020,7 +1002,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 			// when there are temporary files, remove them and the markers
 			uddeIMpreSaveAttachmentsRemove($config, $uploadfile_id);
 			$mosmsg = _UDDEIM_SYSGM_ERRORNORECIPS;
-			uddeJSEFredirect("index.php?option=com_uddeim&task=sysgm&Itemid=".$item_id, $mosmsg);
+			uddeJSEFredirect("index.php?option=com_uddeim&task=sysgm&Itemid=".$item_id, $mosmsg, '', 'warning');
 		}
 		// we have all we need, now save it
 
@@ -1076,7 +1058,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 			try {
 				$database->execute();
 			} catch(Exception $e) {
-				throw new Exception("SQL error when attempting to save a message. " . get_class($e));
+				throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
 			}
 			$insID = $database->insertid();
 

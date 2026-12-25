@@ -1,47 +1,29 @@
 <?php
-/**
-@title mod_uddeim_simple_notifier
-@description file mod_uddeim_simple_notifier.php
-update 2024-03-28
-@version mod version 5.0
-@copyright 2010 - 2014 Michal Prochaczek
-@license GNU/GPL2
-@link http://michal.prochaczek.pl
-@author michal (at ) prochaczek ( dot) pl
-*/
+// uddeIM - GNU/GPLv3, see LICENSES folder.
 
-// no direct access
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Factory;
-use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Helper\ModuleHelper;
-use Joomla\CMS\Router\Route;
+use Uddeim\Component\Uddeim\Site\Service\Fault;
 
-// Show nothing when uddeIM is not installed or is disabled
-if (!ComponentHelper::isEnabled('com_uddeim')) {
-	return;
+// A fault in this module must not replace the whole page by an error page. The reason is in the log of Joomla.
+ob_start();
+
+try {
+	require __DIR__ . '/content.php';
+	$output = ob_get_clean();
+
+	// Without text, Joomla also leaves out the title of the module.
+	if (trim($output) !== '') {
+		echo $output;
+	}
+} catch (\Throwable $e) {
+	ob_end_clean();
+
+	if (JDEBUG) {
+		throw $e;
+	}
+
+	if (class_exists(Fault::class)) {
+		Fault::log($e, 'mod_uddeim_simple_notifier');
+	}
 }
-
-// Include the syndicate functions only once
-require_once( dirname(__FILE__) . '/helper.php' );
-
-// get a parameter from the module's configuration
-$DisplayNo = $params->get('displaynumber', '1');
-$DisplayZero = $params->get('displayzero', '0');
-$IconImg = $params->get('icon', 'default.png');
-$moduleclass_sfx = htmlspecialchars($params->get('moduleclass_sfx',''));
-
-// get the no of messages to display from the helper but only for logged users
-$user = Factory::getApplication()->getIdentity();
-$id = $user->get('id');
-if ($id) $nomessages = ModUddeimSimpleNotifierHelper::getNoMessages($id);
-	else $nomessages = -1;
-
-// link to the messages, using the menu item of uddeIM when there is one
-$menuItem = Factory::getApplication()->getMenu()->getItems('component', 'com_uddeim', true);
-$link = Route::_('index.php?option=com_uddeim&task=inbox' . ($menuItem ? '&Itemid=' . $menuItem->id : ''));
-
-// include the template for display
-require ModuleHelper::getLayoutPath('mod_uddeim_simple_notifier', $params->get('layout', 'default'));
-

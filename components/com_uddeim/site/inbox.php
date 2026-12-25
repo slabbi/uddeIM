@@ -38,7 +38,7 @@ function uddeIMdeleteMessageInbox($myself, $messageid, $limit, $limitstart, $ite
 function uddeIMdeleteInbox($myself, $item_id, $arcmes, $limit, $limitstart, $config, $listQuery = '') {
 
 	if (!is_array($arcmes) || empty($arcmes)) {
-        echo _UDDEIM_NOMSGSELECTED."<br /><a href='javascript:history.go(-1)'>"._UDDEIM_BACK."</a>";
+        uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id."&limit=".$limit."&limitstart=".$limitstart.$listQuery, _UDDEIM_NOMSGSELECTED, '', 'warning');
 		return;
 	}
     $n = count($arcmes);

@@ -19,6 +19,7 @@ class MessageForm
     protected const EMPTY_TEXT = 4;
     protected const WRONG_CAPTCHA = 7;
     protected const BAD_WORD = 21;
+    public const EXPIRED = 25;
 
     /** Errors in the name of the recipient or in the attachments, these mark the field of the recipient. */
     protected const RECIPIENT_ERRORS = [2, 3, 5, 6, 9, 10, 11, 17, 18, 19, 20, 22];
@@ -128,8 +129,6 @@ class MessageForm
         $userLink  = $showUsers && $config->modeshowallusers == 1 && !$this->error;
 
         return [
-            'errorStyle'   => $this->error !== self::WRONG_CAPTCHA ? ''
-                : 'font-weight: bold;' . ($config->captchatype ? ' background-color: #ff9999;' : ''),
             'title'        => $title,
             'value'        => $this->escape($this->recipient),
             'marked'       => in_array($this->error, self::RECIPIENT_ERRORS, true),
@@ -193,6 +192,7 @@ class MessageForm
             self::BAD_WORD => _UDDEIM_BADWORD,
             22 => _UDDEIM_AMBIGUOUSNAME,
             23 => _UDDEIM_HELDPASSWORD,
+            self::EXPIRED => _UDDEIM_EXPIRED_MESSAGE,
             default => '',
         };
     }

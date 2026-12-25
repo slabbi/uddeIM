@@ -11,6 +11,7 @@
 	<description>MOD_UDDEIM_XML_DESCRIPTION</description>
 	<files>
       <filename module="mod_uddeim">mod_uddeim.php</filename>
+      <filename>content.php</filename>
       <filename>functions.php</filename>
       <filename>mod_uddeim.xml</filename>
       <filename>mod_uddeim/mail.gif</filename>

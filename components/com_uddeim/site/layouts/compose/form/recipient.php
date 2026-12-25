@@ -13,7 +13,6 @@ defined('_JEXEC') or die;
  * @var bool   $readonly     The user cannot change the recipient
  * @var string $rejected     Name that caused the error
  * @var string $error        Text of the error
- * @var string $errorStyle   Style of the text of the error, can be empty
  * @var int    $messageId
  * @var string $autocomplete HTML of the suggestions while typing
  * @var bool   $userLink     Show a link to the list of all users
@@ -22,7 +21,7 @@ defined('_JEXEC') or die;
  */
 extract($displayData);
 
-$style = $marked ? ' style="background-color: #ff0000;"' : '';
+$style = $marked ? ' style="border: 2px solid #c52827;" aria-invalid="true"' : '';
 $retry = $rejected !== ''
     ? ' data-uddeim-rejected-recipient="' . $rejected . '" data-uddeim-original-recipients="' . $value . '"' : '';
 ?>
@@ -42,7 +41,7 @@ $retry = $rejected !== ''
         </td>
     </tr>
     <?php if ($error) : ?>
-        <tr><td colspan="2"><?php echo $errorStyle ? '<span style="' . $errorStyle . '">' . $error . '</span>' : $error; ?></td></tr>
+        <tr><td colspan="2"><div class="alert alert-warning" role="alert"><?php echo $error; ?></div></td></tr>
     <?php endif; ?>
     <?php echo $contacts; ?>
 </table>

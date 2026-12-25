@@ -41,10 +41,10 @@ use Joomla\CMS\HTML\HTMLHelper;
 extract($displayData);
 
 if ($wait) : ?>
-<div id="uddeim-bottomlines"><span class="uddeim-warning"><?php echo $wait; ?></span></div>
+<div id="uddeim-bottomlines"><div class="alert alert-info"><?php echo $wait; ?></div></div>
 <?php return; endif;
 
-$style = ($width ? 'width: ' . $width . 'px; ' : '') . ($textMarked ? 'background-color: #ff0000; ' : '');
+$style = ($width ? 'width: ' . $width . 'px; ' : '') . ($textMarked ? 'border: 2px solid #c52827; ' : '');
 $count = 'if (!event.isComposing) { textCount(document.sendeform.pmessage,document.sendeform.characterstyped,' . $maxLength . '); }';
 $check = static fn(string $name): string => '<input type="checkbox" value="1" ' . ($options[$name] ? 'checked="checked" ' : '') . 'name="' . $name . '" />';
 ?>
@@ -71,7 +71,7 @@ $check = static fn(string $name): string => '<input type="checkbox" value="1" ' 
                         <tr><td colspan="2"><?php echo _UDDEIM_TODP; ?> <?php echo $replyName; ?></td></tr>
                     <?php endif; ?>
                     <?php if ($error) : ?>
-                        <tr><td colspan="2"><b><?php echo $error; ?></b></td></tr>
+                        <tr><td colspan="2"><div class="alert alert-warning" role="alert"><?php echo $error; ?></div></td></tr>
                     <?php endif; ?>
                 </table>
                 <br />
@@ -86,7 +86,7 @@ $check = static fn(string $name): string => '<input type="checkbox" value="1" ' 
         <?php echo $toolbar; ?>
         <span><?php echo $isReply ? _UDDEIM_REPLY : _UDDEIM_MESSAGE; ?></span><br />
         <?php if ($textError) : ?>
-            <div id="uddeim-empty-message-error" class="alert alert-danger" role="alert"><?php echo $textError; ?></div>
+            <div id="uddeim-empty-message-error" class="alert alert-warning" role="alert"><?php echo $textError; ?></div>
         <?php endif; ?>
         <textarea name="pmessage" class="inputbox" rows="<?php echo $rows; ?>" cols="<?php echo $cols; ?>"
             <?php echo $textError ? 'aria-invalid="true" aria-describedby="uddeim-empty-message-error"' : ''; ?>

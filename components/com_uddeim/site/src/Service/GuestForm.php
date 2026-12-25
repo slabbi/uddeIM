@@ -91,8 +91,6 @@ class GuestForm extends MessageForm
             'users'        => $showUsers && !$userLink
                 ? array_map(fn ($name) => $this->escape($name), \uddeIMgetPublicUserNames($config)) : [],
             'error'        => $this->getErrorText(),
-            'errorStyle'   => $this->error !== self::WRONG_CAPTCHA ? ''
-                : 'font-weight: bold;' . ($config->captchatype ? ' background-color: #ff0000;' : ''),
             'toolbar'      => $this->renderToolbar(),
             // the text can contain entities already
             'text'         => $this->escape($this->text, false),
@@ -113,6 +111,7 @@ class GuestForm extends MessageForm
             self::BAD_EMAIL => _UDDEIM_ERRORINEMAIL,
             self::MAXIMUM => _UDDEIM_MAXIMUMREACHED,
             self::ROBOT => _UDDEIM_ROBOTSUSPECTED,
+            self::EMPTY_TEXT => _UDDEIM_PM_EMPTYMESSAGE,
             default => parent::getErrorText(),
         };
     }

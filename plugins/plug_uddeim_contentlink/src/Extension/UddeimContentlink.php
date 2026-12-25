@@ -17,6 +17,7 @@ use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
+use Uddeim\Component\Uddeim\Site\Service\Fault;
 
 /**
  * Replaces codes in the content by a link to write a message to a user:
@@ -49,25 +50,37 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
             return;
         }
 
+        try {
+            $item->text = $this->replaceText($item->text);
+        } catch (\Throwable $e) {
+            // The visitor can still read the article, with the text of the links.
+            $item->text = preg_replace(self::CODE, '$5', $item->text) ?? $item->text;
+
+            if (class_exists(Fault::class)) {
+                Fault::log($e, 'plg_content_uddeim_contentlink');
+            }
+        }
+    }
+
+    private function replaceText(string $text): string
+    {
         $api    = $this->getApi();
         $userId = (int) $this->getApplication()->getIdentity()?->id;        // no user on the command line
 
         // Guests only see the links if they can write messages.
         if ($api && !$userId && !$api->getConfiguration()->pubfrontend) {
-            $item->text = preg_replace(self::CODE, '', $item->text) ?? $item->text;
-
-            return;
+            return preg_replace(self::CODE, '', $text) ?? $text;
         }
 
-        $item->text = preg_replace_callback(
+        return preg_replace_callback(
             self::CODE,
             fn (array $code): string => $this->createLink(
                 $code[1] ?: $code[3],
                 $code[1] ? $code[2] : trim(html_entity_decode($code[4], ENT_QUOTES, 'UTF-8')),
                 trim($code[5] ?? '')
             ),
-            $item->text
-        ) ?? $item->text;
+            $text
+        ) ?? $text;
     }
 
     /**
