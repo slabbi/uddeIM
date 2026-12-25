@@ -1,7 +1,7 @@
 <?php
 // uddeIM - GNU/GPLv3, see LICENSES folder.
 
-namespace Uddeim\Component\Uddeim\Administrator\View\Spamcontrol;
+namespace Uddeim\Component\Uddeim\Administrator\View\Reports;
 
 defined('_JEXEC') or die;
 
@@ -10,14 +10,17 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
-/** Spam control: messages reported by users. */
+/** Messages reported by users. */
 class HtmlView extends LegacyHtmlView
 {
     /** @var array */
     public $items = [];
 
-    /** @var array  Copies per message id, see SpamcontrolModel::findCopies() */
+    /** @var array  Copies per message id, see ReportsModel::findCopies() */
     public $copies = [];
+
+    /** @var array  Attachments per message id */
+    public $attachments = [];
 
     /** @var \Joomla\CMS\Pagination\Pagination */
     public $pagination;
@@ -37,6 +40,7 @@ class HtmlView extends LegacyHtmlView
 
         $this->items         = $model->getItems() ?: [];
         $this->copies        = $model->findCopies(array_column($this->items, 'mid'), $legacy['config']);
+        $this->attachments   = $model->getAttachments(array_column($this->items, 'mid'));
         $this->pagination    = $model->getPagination();
         $this->state         = $model->getState();
         $this->filterForm    = $model->getFilterForm();
@@ -52,7 +56,7 @@ class HtmlView extends LegacyHtmlView
 
     protected function pageTitle(): string
     {
-        return Text::_('COM_UDDEIM_DASHBOARD_SPAMCONTROL');
+        return Text::_('COM_UDDEIM_DASHBOARD_REPORTS');
     }
 
     protected function pageIcon(): string
@@ -60,12 +64,25 @@ class HtmlView extends LegacyHtmlView
         return 'flag';
     }
 
-    /** Same buttons as the former legacy toolbar of this page. */
     protected function addToolbar(): void
     {
         ToolbarHelper::title(Text::_('COM_UDDEIM_ADM_UDDEIM') . ': ' . $this->pageTitle(), $this->pageIcon());
-        ToolbarHelper::deleteList('COM_UDDEIM_SPAMCONTROL_REMOVE_CONFIRM', 'spamcontrol.removeReport', Text::_('COM_UDDEIM_TOOLBAR_REMOVEREPORT'));
-        ToolbarHelper::deleteList('COM_UDDEIM_SPAMCONTROL_DELETE_CONFIRM', 'spamcontrol.deleteMessage', Text::_('COM_UDDEIM_TOOLBAR_REMOVESPAM'));
+
+        $actions = $this->getDocument()->getToolbar()->dropdownButton('status-group')
+            ->text('JTOOLBAR_CHANGE_STATUS')
+            ->toggleSplit(false)
+            ->icon('icon-ellipsis-h')
+            ->buttonClass('btn btn-action')
+            ->listCheck(true)
+            ->getChildToolbar();
+        $actions->standardButton('start', 'COM_UDDEIM_REPORTS_START', 'reports.start')->icon('icon-clock')->listCheck(true);
+        $actions->standardButton('handle', 'COM_UDDEIM_REPORTS_HANDLE', 'reports.handle')->icon('icon-check')->listCheck(true);
+        $actions->standardButton('reopen', 'COM_UDDEIM_REPORTS_REOPEN', 'reports.reopen')->icon('icon-undo')->listCheck(true);
+        $actions->confirmButton('remove', 'COM_UDDEIM_TOOLBAR_REMOVEREPORT', 'reports.removeReport')
+            ->message('COM_UDDEIM_REPORTS_REMOVE_CONFIRM')->icon('icon-times')->listCheck(true);
+        $actions->confirmButton('delete', 'COM_UDDEIM_TOOLBAR_REMOVESPAM', 'reports.deleteMessage')
+            ->message('COM_UDDEIM_REPORTS_DELETE_CONFIRM')->icon('icon-trash')->listCheck(true);
+
         ToolbarHelper::link(ReturnUrl::back(), 'JTOOLBAR_BACK', 'arrow-left');
     }
 }

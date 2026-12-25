@@ -34,7 +34,7 @@ class UddeimConfigDefaults extends stdClass {
    * Migration values are fixed independently of future factory defaults.
    * Only historical import/update paths use this list, never normal reads.
    */
-  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0, 'enablesearch' => 1, 'attachmentfolder' => '', 'attachmentuploader' => 1, 'pubtimedelay' => 30, 'pubmaxperhour' => 10];
+  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0, 'enablesearch' => 1, 'attachmentfolder' => '', 'attachmentuploader' => 1, 'pubtimedelay' => 30, 'pubmaxperhour' => 10, 'reportreasons' => 'SPAM; INAPPROPRIATE; THREAT; OTHER', 'reportlifespan' => 30, 'showheldtext' => 1];
   /** Importable legacy formats, each with the settings it does not have yet.
    * uddeIM 5.3 to 5.5 wrote format 2.8, uddeIM 5.6.x wrote format 2.9.
    */
@@ -278,6 +278,10 @@ class UddeimConfigDefaults extends stdClass {
   var $restrictallusers = 0;
   var $trashoriginalsent = 0;
   var $reportspam = 0;
+  // what a user can choose, see Reports::reasons()
+  var $reportreasons = 'SPAM; INAPPROPRIATE; THREAT; OTHER';
+  // days that a handled report is kept, 0 = no limit
+  var $reportlifespan = 30;
   var $checkbanned = 0;
   var $enableattachment = 0;
   var $maxsizeattachment = 16384;
@@ -296,6 +300,8 @@ class UddeimConfigDefaults extends stdClass {
   var $gravatar = 0;
   var $addccline = 0;
   var $modnewusers = 0;
+  // 1 = administrators can read messages that wait for approval
+  var $showheldtext = 1;
   var $modpubusers = 0;
   var $restrictcon = 0;
   var $restrictrem = 0;

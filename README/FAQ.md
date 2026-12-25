@@ -39,7 +39,7 @@ Yes. Create a menu item of the uddeIM component, also if you only use the module
 
 ### Do I still need the premium plugins?
 
-No. Public frontend, RSS, attachments, postbox, spam control and message control are part of the component. Do not copy old premium files over it.
+No. Public frontend, RSS, attachments, postbox, reported messages and message control are part of the component. Do not copy old premium files over it.
 
 ### What is the postbox?
 
@@ -286,7 +286,29 @@ Turn on moderation for new users (**System > Moderate new users**), for visitors
 
 ### How do users report a message?
 
-With the link "Report message" (**Messages > Report message link**). You find the reports in Components > uddeIM > Spam control.
+With the link "Report message" (**Messages > Report message link**). The user chooses a reason: spam, inappropriate, threat or something else. You find the reports in Components > uddeIM > Reported messages, with the text and the attachments of the message. The sender does not see that a message was reported.
+
+![The page Reported messages with a new report, a report in progress and a handled report](../docs/screenshots/faq-reported-messages.png)
+
+With the menu "Actions" you mark a report as in progress or handled, remove the report, or delete the message, also for all recipients. A message with a password cannot be read by administrators, so its text is not shown.
+
+Administrators can get an e-mail about a report. It never contains the text of the message, and one user can cause at most five of these e-mails per hour.
+
+Attachments are always downloaded, never opened in the browser. Programs, scripts and web pages are blocked, and other files are checked again before the download. This is not a virus scan.
+
+### Can I change the reasons for a report?
+
+Yes, with **Messages > Reasons to report a message**. Separate the reasons with a semicolon. `SPAM`, `INAPPROPRIATE`, `THREAT` and `OTHER` are translated into the language of the user. Remove the ones you do not need and add your own, for example `SPAM; THREAT; Fake profile`. Your own reasons are shown exactly as you type them, in every language.
+
+### Can administrators read all messages?
+
+Not in uddeIM. In the administrator they see the text of two kinds of messages: messages that a user reported, and messages that wait for approval. Turn off **System > Administrators can read held messages** to hide the text of the second kind.
+
+Somebody with access to the database can read messages that are stored without a password.
+
+### How long are reports kept?
+
+A report holds a copy of the message. Handled reports are deleted after 30 days, see **Deletion > Handled reports kept for**. Reports that are not handled stay until you handle or remove them.
 
 ### What else helps against spam?
 

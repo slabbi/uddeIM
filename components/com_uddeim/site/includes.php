@@ -19,11 +19,13 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Utilities\IpHelper;
+use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\MessageSearch;
 
 function uddeIMloadAttachments($config): bool {
@@ -623,14 +625,12 @@ function uddeIMmarkFlagged($myself, $messageid, $limit, $limitstart, $item_id, $
 	uddeJSEFredirect($redirecturl);
 }
 
-function uddeIMreportSpam($myself, $item_id, $messageid, $recip, $ret, $limit, $limitstart, $config) {
+function uddeIMreportSpam($myself, $item_id, $messageid, $recip, $ret, $limit, $limitstart, $config, $reason = '') {
 	// the link is hidden when reporting is switched off, but an old address can still be opened
 	if (!$config->reportspam) {
 		echo _UDDEIM_VIOLATION;
 		return;
 	}
-
-	$db = uddeIMgetDatabase();
 
 	// read message $messageid
 	$displaymessages = uddeIMselectInboxMessage($myself, $messageid, $config);
@@ -639,31 +639,10 @@ function uddeIMreportSpam($myself, $item_id, $messageid, $recip, $ret, $limit, $
 		return;
 	}
 	if (!uddeIMgetSpamStatus($messageid)) {
-
-		// and append to `#__uddeim_spam`
-		foreach($displaymessages as $displaymessage) {
-			if ($displaymessage->cryptmode==2 || $displaymessage->cryptmode==4)
-				$cm = "Cannot display - Message is encrypted.";
-			else
-				$cm = uddeIMgetMessage($displaymessage->message, "", $displaymessage->cryptmode, $displaymessage->crypthash, $config->cryptkey);
-			$dm = nl2br(htmlspecialchars(stripslashes($cm), ENT_QUOTES, $config->charset));
-			$dm = str_replace("&amp;#", "&#", $dm);
-			$dm = str_replace("&amp;&lt;/br&gt;", "</br>", $dm);
-
-			$dm = uddeIMencodeReport($dm, $displaymessage->cryptmode);
-
-			$sql  = "INSERT INTO `#__uddeim_spam` (mid, datum, reported, fromid, toid, message) VALUES (".
-					(int)$displaymessage->id.", ".
-					(int)$displaymessage->datum.", ".
-					(int)uddetime($config->timezone).", ".
-					(int)$displaymessage->fromid.", ".
-					(int)$displaymessage->toid.", ".
-					$db->Quote($dm).")";
-			$db->setQuery($sql);
-			if (!$db->execute())
-				die("SQL error when attempting to save a report" . $db->stderr(true));
-		}
-		uddeIMnotifySpam($myself, $item_id, $displaymessage->fromid, $displaymessage->toid, $config, $displaymessage->publicname);
+		$displaymessage = $displaymessages[0];
+		Reports::add($displaymessage, (string)$reason, $config);
+		uddeIMnotifySpam($myself, $item_id, $displaymessage->fromid, $displaymessage->toid, $config, $displaymessage->publicname, (string)$reason);
+		Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_REPORT_SENT'));
 	}
 
 	$addlink = "";
@@ -684,6 +663,7 @@ function uddeIMreportSpam($myself, $item_id, $messageid, $recip, $ret, $limit, $
 
 function uddeIMunreportSpam($myself, $item_id, $messageid, $recip, $ret, $limit, $limitstart, $config) {
 	uddeIMdeleteReport($myself, $messageid);
+	Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_REPORT_RECALLED'));
 
 	$addlink = "";
 	if ($recip)
@@ -703,7 +683,7 @@ function uddeIMunreportSpam($myself, $item_id, $messageid, $recip, $ret, $limit,
 
 
 
-function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config, $publicname = '') {
+function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config, $publicname = '', $reason = 0) {
 	$db = uddeIMgetDatabase();
 	$mosConfig_sitename = uddeIMgetSitename();
 	$pathtosite  = uddeIMgetPath('live_site');
@@ -725,9 +705,12 @@ function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config, $publicnam
 	}
 	$db->setQuery($sql);
 	$receivers = $db->loadObjectList();
-	if (!count($receivers)) {
+	// no e-mail to the person who is reported
+	$receivers = array_filter($receivers, static function ($receiver) use ($fromid) { return (int)$receiver->id !== (int)$fromid; });
+	if (!count($receivers) || !Reports::countMail((int)$toid)) {
 		return;
 	}
+	$reasontext = $reason !== '' ? Reports::reasonText($reason) : '-';
 
 	foreach($receivers as $receiver) {
 		// the admin
@@ -748,6 +731,7 @@ function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config, $publicnam
 		$var_body = str_replace("%you%", $var_toname, $var_body);
 		$var_body = str_replace("%fromuser%", $sname, $var_body);
 		$var_body = str_replace("%touser%", $dname, $var_body);
+		$var_body = str_replace("%reason%", $reasontext, $var_body);
 		$var_body = str_replace("%site%", $mosConfig_sitename, $var_body);
 
 		$subject = _UDDEIM_SUBJECT_SPAMREPORT;

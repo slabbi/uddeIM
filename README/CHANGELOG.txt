@@ -145,8 +145,8 @@ Fixed - public frontend, moderation and autoresponder:
 51.) The numeric captcha no longer stops with an error. The message
      form of the Community Builder plugin asks for the captcha too.
 52.) Guests can use e-mail addresses with newer domain names.
-53.) Spam control and the e-mail about a reported message show the name
-     of a guest, and "User deleted" for a deleted account.
+53.) The page for reported messages and the e-mail about a report show
+     the name of a guest, and "User deleted" for a deleted account.
 54.) Messages can only be reported when "Report message link" is on.
      The waiting period for new members applies to every message and
      no longer depends on the time zone setting.
@@ -200,7 +200,7 @@ Fixed - administrator:
      button opens a help page of uddeIM.
      The group Administrator has access to uddeIM by default, as in
      Joomla's own components.
-69.) Spam control: administrators can delete a reported message for
+69.) Reported messages: administrators can delete a reported message for
      all recipients, from one Actions menu.
 70.) "Trash messages" in the user settings keeps unread messages unread
      and leaves messages that wait for approval in place.
@@ -272,6 +272,26 @@ New and improved - messages of guests:
      the Global Configuration of Joomla.
 92.) The settings page warns when guests can send messages while the
      captcha is off.
+
+New and improved - reported messages:
+93.) The page "Spam control" is now called "Reported messages". Users
+     choose a reason when they report a message: spam, inappropriate,
+     threat or something else. A site can change this list on the tab
+     Messages. Administrators give a report a status: new, in progress
+     or handled. The page also shows the attachments of a reported
+     message.
+94.) New setting on the tab Deletion: handled reports are deleted after
+     30 days. Existing sites get this setting too, 0 keeps all reports.
+     Reports that are not handled always stay.
+95.) A user can cause at most five e-mails about reports per hour, and an
+     administrator gets no e-mail about a report of their own message.
+     Reporting a very long message no longer stops with an error.
+96.) New setting on the tab System: "Administrators can read held
+     messages". Without it, the Message Control Center does not show the
+     text of messages that wait for approval. Reported messages can
+     always be read.
+97.) Administrators cannot download programs, scripts and web pages from
+     a reported message. Other files are checked again.
 
 
 Changes in 5.6.3:

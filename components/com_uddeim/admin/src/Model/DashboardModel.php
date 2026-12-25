@@ -6,6 +6,7 @@ namespace Uddeim\Component\Uddeim\Administrator\Model;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
+use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 
 /** Numbers and choices for the uddeIM start page. */
 class DashboardModel extends BaseDatabaseModel
@@ -22,13 +23,14 @@ class DashboardModel extends BaseDatabaseModel
         return (int) $db->setQuery($query)->loadResult();
     }
 
-    /** Reported messages. */
+    /** Reported messages that are not handled yet. */
     public function getReportedCount(): int
     {
         $db    = $this->getDatabase();
         $query = $db->getQuery(true)
             ->select('COUNT(*)')
-            ->from($db->quoteName('#__uddeim_spam'));
+            ->from($db->quoteName('#__uddeim_spam'))
+            ->where($db->quoteName('status') . ' <> ' . Reports::STATUS_HANDLED);
 
         return (int) $db->setQuery($query)->loadResult();
     }

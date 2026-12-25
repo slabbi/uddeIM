@@ -434,6 +434,8 @@ function uddeIMcheckConfig($pathtouser, $pathtoadmin, &$config) {
 	if ((int)$config->pubtimedelay<0)		 		{ $config->pubtimedelay = 0; }
 	if ((int)$config->pubtimedelay>3600)		 	{ $config->pubtimedelay = 3600; }
 	if ((int)$config->pubmaxperhour<0)		 		{ $config->pubmaxperhour = 0; }
+	if ((int)$config->reportlifespan<0)		 		{ $config->reportlifespan = 0; }
+	if ((int)$config->reportlifespan>60000)		 	{ $config->reportlifespan = 60000; }
 
 	if ((int)$config->rows<1)		 				{ $config->rows = 1; }
 	if ((int)$config->cols<10)		 				{ $config->cols = 10; }
@@ -633,6 +635,7 @@ function uddeIMdoPrune($config) {
 	$database->setQuery("DELETE FROM `#__uddeim` WHERE ".$where['expired']);
 	$database->execute();
 	\Uddeim\Component\Uddeim\Administrator\Helper\GuestLimit::deleteOld();
+	\Uddeim\Component\Uddeim\Administrator\Helper\Reports::deleteOld($config);
 }
 
 // Attachments that no longer belong to a message

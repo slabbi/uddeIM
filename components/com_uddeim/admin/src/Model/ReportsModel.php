@@ -8,12 +8,13 @@ defined('_JEXEC') or die;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
+use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 
 /**
- * Spam control: messages reported by users (#__uddeim_spam), and the two
- * actions on a report, remove the report or delete the reported message.
+ * Messages reported by users (#__uddeim_spam), and the actions on a report:
+ * change its status, remove it, or delete the reported message.
  */
-class SpamcontrolModel extends ListModel
+class ReportsModel extends ListModel
 {
     /** Copies of one message are sent at most this many seconds before or after the reported one. */
     private const COPY_WINDOW = 86400;
@@ -21,7 +22,7 @@ class SpamcontrolModel extends ListModel
     public function __construct($config = [], $factory = null)
     {
         if (empty($config['filter_fields'])) {
-            $config['filter_fields'] = ['search', 'username', 'name', 'a.id', 'a.datum', 'a.reported'];
+            $config['filter_fields'] = ['search', 'status', 'reason', 'username', 'name', 'a.id', 'a.datum', 'a.reported', 'a.status'];
         }
 
         parent::__construct($config, $factory);
@@ -35,10 +36,35 @@ class SpamcontrolModel extends ListModel
     protected function getStoreId($id = '')
     {
         $id .= ':' . $this->getState('filter.search');
+        $id .= ':' . $this->getState('filter.status');
+        $id .= ':' . $this->getState('filter.reason');
         $id .= ':' . $this->getState('filter.username');
         $id .= ':' . $this->getState('filter.name');
 
         return parent::getStoreId($id);
+    }
+
+    /** Add the site's own reasons to the filter, also those that are no longer in the settings. */
+    public function getFilterForm($data = [], $loadData = true)
+    {
+        $form = parent::getFilterForm($data, $loadData);
+
+        if ($form) {
+            $db    = $this->getDatabase();
+            $query = $db->getQuery(true)
+                ->select('DISTINCT ' . $db->quoteName('reason'))
+                ->from($db->quoteName('#__uddeim_spam'))
+                ->where($db->quoteName('reason') . ' <> ' . $db->quote(''))
+                ->whereNotIn($db->quoteName('reason'), Reports::REASONS, ParameterType::STRING)
+                ->order($db->quoteName('reason'));
+            $field = $form->getField('reason', 'filter');
+
+            foreach ($db->setQuery($query)->loadColumn() as $reason) {
+                $field->addOption(htmlspecialchars($reason, ENT_QUOTES, 'UTF-8'), ['value' => $reason]);
+            }
+        }
+
+        return $form;
     }
 
     protected function getListQuery(): QueryInterface
@@ -46,14 +72,15 @@ class SpamcontrolModel extends ListModel
         $db    = $this->getDatabase();
         $query = $db->getQuery(true);
 
-        $query->select($db->quoteName(['a.id', 'a.mid', 'a.datum', 'a.reported', 'a.fromid', 'a.toid', 'a.message']))
+        $query->select($db->quoteName(['a.id', 'a.mid', 'a.datum', 'a.reported', 'a.fromid', 'a.toid', 'a.message', 'a.reason', 'a.status', 'a.changed']))
             ->select($db->quoteName(['b.totrashoutbox', 'b.totrash', 'b.publicname', 'b.publicemail', 'b.cryptmode'],
                 ['trashoutbox', 'trashinbox', 'publicname', 'publicemail', 'cryptmode']))
-            ->select($db->quoteName(['ufrom.name', 'ufrom.username', 'uto.name', 'uto.username'],
-                ['fromname', 'fromusername', 'toname', 'tousername']))
+            ->select($db->quoteName(['ufrom.name', 'ufrom.username', 'uto.name', 'uto.username', 'uadmin.name'],
+                ['fromname', 'fromusername', 'toname', 'tousername', 'changedname']))
             ->from($db->quoteName('#__uddeim_spam', 'a'))
             ->join('LEFT', $db->quoteName('#__users', 'ufrom'), $db->quoteName('a.fromid') . ' = ' . $db->quoteName('ufrom.id'))
             ->join('LEFT', $db->quoteName('#__users', 'uto'), $db->quoteName('a.toid') . ' = ' . $db->quoteName('uto.id'))
+            ->join('LEFT', $db->quoteName('#__users', 'uadmin'), $db->quoteName('a.changedby') . ' = ' . $db->quoteName('uadmin.id'))
             ->join('LEFT', $db->quoteName('#__uddeim', 'b'), $db->quoteName('a.mid') . ' = ' . $db->quoteName('b.id'));
 
         $search = trim((string) $this->getState('filter.search'));
@@ -75,6 +102,19 @@ class SpamcontrolModel extends ListModel
             }
         }
 
+        $status = $this->getState('filter.status');
+
+        if (is_numeric($status)) {
+            $status = (int) $status;
+            $query->where($db->quoteName('a.status') . ' = :status')->bind(':status', $status, ParameterType::INTEGER);
+        }
+
+        $reason = (string) $this->getState('filter.reason');
+
+        if ($reason !== '') {
+            $query->where($db->quoteName('a.reason') . ' = :reason')->bind(':reason', $reason);
+        }
+
         // First letter of the sender's username or name, as in the original filters.
         foreach (['username', 'name'] as $column) {
             $letter = (string) $this->getState('filter.' . $column);
@@ -89,7 +129,7 @@ class SpamcontrolModel extends ListModel
         $ordering  = $this->getState('list.ordering', 'a.id');
         $direction = strtoupper((string) $this->getState('list.direction', 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
 
-        if (!\in_array($ordering, ['a.id', 'a.datum', 'a.reported'], true)) {
+        if (!\in_array($ordering, ['a.id', 'a.datum', 'a.reported', 'a.status'], true)) {
             $ordering = 'a.id';
         }
 
@@ -120,6 +160,85 @@ class SpamcontrolModel extends ListModel
             ->whereIn($db->quoteName('id'), $ids);
 
         return array_map('intval', $db->setQuery($query)->loadColumn());
+    }
+
+    /**
+     * Change the status of reports.
+     *
+     * @param  int[]   $ids     Report ids
+     * @param  int     $status  One of the statuses in Helper\Reports
+     * @param  int     $userId  The administrator who does this
+     * @param  object  $config  uddeIM configuration
+     *
+     * @return int  Number of reports that got another status
+     */
+    public function setStatus(array $ids, int $status, int $userId, object $config): int
+    {
+        if (!$ids) {
+            return 0;
+        }
+
+        $db    = $this->getDatabase();
+        $now   = (int) uddetime($config->timezone);
+        $query = $db->getQuery(true)
+            ->update($db->quoteName('#__uddeim_spam'))
+            ->set([$db->quoteName('status') . ' = :status', $db->quoteName('changed') . ' = :now', $db->quoteName('changedby') . ' = :userid'])
+            ->whereIn($db->quoteName('id'), array_map('intval', $ids))
+            ->where($db->quoteName('status') . ' <> :current')
+            ->bind(':status', $status, ParameterType::INTEGER)
+            ->bind(':now', $now, ParameterType::INTEGER)
+            ->bind(':userid', $userId, ParameterType::INTEGER)
+            ->bind(':current', $status, ParameterType::INTEGER);
+        $db->setQuery($query)->execute();
+
+        return (int) $db->getAffectedRows();
+    }
+
+    /**
+     * The attachments of reported messages.
+     *
+     * @param  int[]  $mids  Message ids
+     *
+     * @return array  Per message id the rows of #__uddeim_attachments
+     */
+    public function getAttachments(array $mids): array
+    {
+        $mids = array_values(array_unique(array_filter(array_map('intval', $mids))));
+
+        if (!$mids) {
+            return [];
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['id', 'mid', 'filename', 'size']))
+            ->from($db->quoteName('#__uddeim_attachments'))
+            ->whereIn($db->quoteName('mid'), $mids)
+            ->order($db->quoteName('id'));
+        $files = [];
+
+        foreach ($db->setQuery($query)->loadObjectList() as $file) {
+            $files[(int) $file->mid][] = $file;
+        }
+
+        return $files;
+    }
+
+    /** An attachment that the administrator may open: its message is reported and has no password. Otherwise null. */
+    public function getAttachment(int $id): ?object
+    {
+        $db       = $this->getDatabase();
+        $reported = $db->getQuery(true)->select($db->quoteName('mid'))->from($db->quoteName('#__uddeim_spam'));
+        $query    = $db->getQuery(true)
+            ->select($db->quoteName(['a.filename', 'a.tempname', 'b.cryptmode']))
+            ->from($db->quoteName('#__uddeim_attachments', 'a'))
+            ->join('INNER', $db->quoteName('#__uddeim', 'b'), $db->quoteName('a.mid') . ' = ' . $db->quoteName('b.id'))
+            ->where($db->quoteName('a.id') . ' = :id')
+            ->where($db->quoteName('a.mid') . ' IN (' . $reported . ')')
+            ->bind(':id', $id, ParameterType::INTEGER);
+        $file = $db->setQuery($query)->loadObject();
+
+        return $file && Reports::isReadable($file->cryptmode) ? $file : null;
     }
 
     /**

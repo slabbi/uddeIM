@@ -49,7 +49,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
         </thead>
         <tbody>
         <?php foreach ($this->items as $i => $row) :
-            $message = uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $config->cryptkey);
+            $message = $config->showheldtext ? uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $config->cryptkey) : '';
             ?>
             <tr>
                 <td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, (int) $row->id); ?></td>
@@ -66,10 +66,14 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
                 <td><?php echo $e($row->toname); ?> <span class="small text-body-secondary">(<?php echo $e($row->tousername); ?>)</span><?php echo $trashed($row->trashinbox, Text::_('COM_UDDEIM_ADM_MCP_TRASHED')); ?></td>
                 <td class="text-nowrap d-none d-md-table-cell"><?php echo $e(date('Y-m-d H:i:s', (int) $row->datum + (3600 * uddeIMgetUserTZ()))); ?></td>
                 <td>
-                    <details>
-                        <summary><?php echo $e(Text::_('COM_UDDEIM_ADM_MCP_SHOWHIDE')); ?></summary>
-                        <div class="mt-2"><?php echo nl2br($e(stripslashes((string) $message))); ?></div>
-                    </details>
+                    <?php if ($config->showheldtext) : ?>
+                        <details>
+                            <summary><?php echo $e(Text::_('COM_UDDEIM_ADM_MCP_SHOWHIDE')); ?></summary>
+                            <div class="mt-2"><?php echo nl2br($e(stripslashes((string) $message))); ?></div>
+                        </details>
+                    <?php else : ?>
+                        <em><?php echo $e(Text::_('COM_UDDEIM_MCP_TEXT_HIDDEN')); ?></em>
+                    <?php endif; ?>
                 </td>
                 <td class="text-nowrap">
                     <?php echo $rowAction($i, 'deliver', Text::_('COM_UDDEIM_ADM_MCP_NOTEDELIVER'), Text::_('COM_UDDEIM_ADM_MCP_DELIVER'), 'btn-success'); ?>

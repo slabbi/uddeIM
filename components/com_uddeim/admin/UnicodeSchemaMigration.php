@@ -10,9 +10,11 @@ final class UddeimUnicodeSchemaMigration
         'uddeim_blocks' => [],
         'uddeim_emn' => ['autorespondertext'=>['text',false,false]],
         'uddeim_userlists' => ['name'=>['varchar(40)',false,true], 'description'=>['text',false,false], 'userids'=>['text',false,false]],
-        'uddeim_spam' => ['message'=>['text',false,false]],
+        'uddeim_spam' => ['message'=>['text',false,false], 'reason'=>['varchar(100)',false,true]],
         'uddeim_attachments' => ['tempname'=>['text',false,false], 'filename'=>['text',false,false], 'fileid'=>['varchar(32)',false,false]],
     ];
+    // Columns that an update adds: an older table does not have them yet.
+    private const NEW_COLUMNS = ['uddeim_spam' => ['reason']];
 
     private static function target(DatabaseInterface $db, string $collation): string
     {
@@ -43,6 +45,9 @@ final class UddeimUnicodeSchemaMigration
             $meta = $db->setQuery('SELECT TABLE_TYPE, ENGINE, TABLE_COLLATION FROM information_schema.TABLES WHERE ' . $scope)->loadAssoc();
             if (!$meta || $meta['TABLE_TYPE'] !== 'BASE TABLE' || !in_array($meta['ENGINE'], ['MyISAM','InnoDB'], true)) throw new DomainException('Unsupported or missing data table: ' . $suffix);
             $cols = $db->setQuery('SELECT COLUMN_NAME, COLUMN_TYPE, CHARACTER_SET_NAME, COLLATION_NAME, IS_NULLABLE, COLUMN_DEFAULT, EXTRA, COLUMN_COMMENT, GENERATION_EXPRESSION FROM information_schema.COLUMNS WHERE ' . $scope . ' AND CHARACTER_SET_NAME IS NOT NULL ORDER BY ORDINAL_POSITION')->loadAssocList('COLUMN_NAME');
+            foreach (self::NEW_COLUMNS[$suffix] ?? [] as $name) {
+                if (!isset($cols[$name])) unset($expected[$name]);
+            }
             if (array_diff_key($cols, $expected) || array_diff_key($expected, $cols)) throw new DomainException('Unexpected text columns: ' . $suffix);
             $clauses = [];
             $default = self::target($db, $meta['TABLE_COLLATION']);

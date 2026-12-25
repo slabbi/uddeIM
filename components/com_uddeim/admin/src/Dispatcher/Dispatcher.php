@@ -18,7 +18,7 @@ use Joomla\CMS\Language\Text;
 class Dispatcher extends ComponentDispatcher
 {
     /** Administrator views that are already native MVC. */
-    private const NATIVE_VIEWS = ['settings', 'import', 'maintenance', 'about', 'usersettings', 'usercheck', 'emn', 'mcp', 'spamcontrol', 'statistics', 'modules', 'dashboard'];
+    private const NATIVE_VIEWS = ['settings', 'import', 'maintenance', 'about', 'usersettings', 'usercheck', 'emn', 'mcp', 'reports', 'statistics', 'modules', 'dashboard'];
 
     public function dispatch()
     {
@@ -52,7 +52,7 @@ class Dispatcher extends ComponentDispatcher
         // open the native views.
         if (\in_array($task, ['usersettings', 'mcp', 'spamcontrol', 'showstatistics'], true) && \in_array($this->input->getMethod(), ['GET', 'HEAD'], true)) {
             $this->input->set('task', '');
-            $this->input->set('view', $task === 'showstatistics' ? 'statistics' : $task);
+            $this->input->set('view', ['showstatistics' => 'statistics', 'spamcontrol' => 'reports'][$task] ?? $task);
             $task = '';
         }
 

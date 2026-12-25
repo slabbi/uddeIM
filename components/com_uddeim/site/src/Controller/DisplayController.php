@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
+use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\GuestForm;
 use Uddeim\Component\Uddeim\Site\Service\MessageForm;
 use Uddeim\Component\Uddeim\Site\Service\MessageSearch;
@@ -352,6 +353,11 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('recallpass');
     }
 
+    public function report(): void
+    {
+        $this->renderMailboxPage('report');
+    }
+
     public function inbox(): void
     {
         $this->renderMailboxPage('inbox');
@@ -474,6 +480,8 @@ class DisplayController extends BaseController
             $view->messageId = (int) $this->input->getInt('messageid');
             $view->task = substr($task, 0, -strlen('pass'));
             $view->display();
+        } elseif ($task === 'report') {
+            $this->showReportForm($userId, $itemId, $config);
         } elseif (in_array($task, ['show', 'forward', 'showout', 'forwardoutbox'], true)) {
             $this->showMessage($userId, $itemId, $config, $task);
         } elseif ($task === 'recall') {
@@ -598,6 +606,37 @@ class DisplayController extends BaseController
         if (!$sent && !$forward && $view->decrypted) {
             $model->markAsRead();
         }
+    }
+
+    /** Asks for the reason, before a message is reported. */
+    private function showReportForm(int $userId, int $itemId, $config): void
+    {
+        $messages = $config->reportspam
+            ? \uddeIMselectInboxMessage($userId, (int) $this->input->getInt('messageid'), $config) : [];
+
+        if (!$messages) {
+            echo _UDDEIM_MESSAGENOACCESS;
+
+            return;
+        }
+
+        $view = $this->createMailboxView('Report', $userId, $itemId, $config);
+        $view->message = $messages[0];
+        $view->returnQuery = $this->getReportReturnQuery();
+        $view->display();
+    }
+
+    /** The page with the reported message: in a conversation, or in the inbox. */
+    private function getReportReturnQuery(): string
+    {
+        $query = \uddeIMinputString($this->input, 'ret') === 'postboxuser' ? '&ret=postboxuser' : '';
+
+        foreach (['recip', 'limit', 'limitstart'] as $name) {
+            $value = (int) $this->input->getInt($name);
+            $query .= $value ? '&' . $name . '=' . $value : '';
+        }
+
+        return $query;
     }
 
     private function createMailboxView(string $name, int $userId, int $itemId, $config)
@@ -1011,12 +1050,25 @@ class DisplayController extends BaseController
 
     private function updateSpamReport(int $userId, int $itemId, $config, $versionstring, bool $report): void
     {
+        $reason = trim($this->input->post->getString('reason', ''));
+
+        // Without a reason, such as from an old link, ask for it first.
+        if ($report && !isset(Reports::reasons($config)[$reason])) {
+            $this->setRedirect(Route::_(
+                'index.php?option=com_uddeim&task=report&Itemid=' . $itemId . '&messageid=' . (int) $this->input->getInt('messageid')
+                    . $this->getReportReturnQuery(),
+                false
+            ));
+
+            return;
+        }
+
         [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
         $handler = $report ? 'uddeIMreportSpam' : 'uddeIMunreportSpam';
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
         $handler(
             $userId, $itemId, $this->input->getInt('messageid'), $this->input->getInt('recip'),
-            \uddeIMinputString($this->input, 'ret'), $limit, $limitStart, $config
+            \uddeIMinputString($this->input, 'ret'), $limit, $limitStart, $config, $reason
         );
         if ($renderedFrontend) {
             \uddeIMendFrontendOutput($versionstring);

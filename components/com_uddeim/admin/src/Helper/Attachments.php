@@ -21,6 +21,14 @@ use Joomla\Database\ParameterType;
 final class Attachments
 {
     /** Folder of the files, relative to the site root. */
+    /** See isDangerousType(). */
+    private const DANGEROUS_TYPES = [
+        'ade', 'apk', 'app', 'appx', 'bat', 'chm', 'cmd', 'com', 'cpl', 'deb', 'dll', 'dmg', 'docm', 'dotm', 'exe', 'gadget', 'hta', 'htm',
+        'html', 'img', 'inf', 'iso', 'jar', 'js', 'jse', 'lnk', 'mht', 'mhtml', 'mjs', 'msc', 'msi', 'msix', 'msp', 'pif', 'pkg', 'potm',
+        'ppam', 'ppsm', 'pptm', 'ps1', 'psm1', 'py', 'reg', 'rpm', 'scf', 'scr', 'sh', 'shtml', 'svg', 'svgz', 'swf', 'sys', 'url', 'vb',
+        'vbe', 'vbs', 'vhd', 'vhdx', 'wsc', 'wsf', 'wsh', 'xhtml', 'xlam', 'xll', 'xlsm', 'xltm', 'xml', 'xsl',
+    ];
+
     public const FOLDER = '/images/uddeimfiles';
 
     /** Message id of the files of a system message that is not confirmed yet. */
@@ -484,6 +492,43 @@ final class Attachments
     public static function isSafeUpload(array $file): bool
     {
         return InputFilter::isSafeFile($file);
+    }
+
+    /** Programs, scripts and web pages: an administrator cannot download these from a reported message. */
+    public static function isDangerousType(string $filename): bool
+    {
+        // Windows ignores dots and spaces at the end of a name.
+        $extension = strtolower(pathinfo(rtrim($filename, ". \t\n\r\0\x0B"), PATHINFO_EXTENSION));
+
+        return \in_array($extension, self::DANGEROUS_TYPES, true);
+    }
+
+    /**
+     * Check a stored file again before an administrator downloads it. It can be older than the checks for uploads.
+     * This is not a virus scanner.
+     *
+     * @param  object  $row  Row of #__uddeim_attachments
+     */
+    public static function isSafeForAdministrator(object $row): bool
+    {
+        $name = (string) $row->filename;
+
+        if (self::isDangerousType($name)) {
+            return false;
+        }
+
+        if (!self::exists((string) $row->tempname)) {
+            return true;    // send() tells that the file does not exist
+        }
+
+        $path = self::path((string) $row->tempname);
+
+        // The content of a picture has to be a picture.
+        if (\in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'], true) && !@getimagesize($path)) {
+            return false;
+        }
+
+        return self::isSafeUpload(['name' => $name, 'type' => '', 'tmp_name' => $path, 'error' => 0, 'size' => (int) filesize($path)]);
     }
 
     /**

@@ -73,6 +73,7 @@ class HtmlView extends LegacyHtmlView
             'unread' => $config->UnreadMessagesLifespan,
             'sent'   => $config->SentMessagesLifespan,
             'trash'  => $config->TrashLifespan,
+            'reports' => $config->reportlifespan,
         ];
         $this->pruneStart = [0 => 'USERS', 1 => 'ADMINS', 3 => 'TASK'][(int) $config->adminignitiononly] ?? 'MANUAL';
         $this->scheduledTasks = $this->getModel()->getScheduledTasks() + ['waits' => [

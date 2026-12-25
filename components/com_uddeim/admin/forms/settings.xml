@@ -49,6 +49,7 @@
       <option value="1">JYES</option>
     </field>
     <field name="config_reportspam" label="COM_UDDEIM_SETTING_REPORTSPAM_LABEL" description="COM_UDDEIM_SETTING_REPORTSPAM_DESC" type="list" class="form-select" />
+    <field name="config_reportreasons" label="COM_UDDEIM_SETTING_REPORTREASONS_LABEL" description="COM_UDDEIM_SETTING_REPORTREASONS_DESC" type="text" class="form-control validate-uddeim-text" />
     <field name="config_badwords" label="COM_UDDEIM_SETTING_BADWORDS_LABEL" description="COM_UDDEIM_SETTING_BADWORDS_DESC" type="text" class="form-control validate-uddeim-text" />
     <field name="config_allowmultiplerecipients" label="COM_UDDEIM_SETTING_ALLOWMULTIPLERECIPIENTS_LABEL" description="COM_UDDEIM_SETTING_ALLOWMULTIPLERECIPIENTS_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option><option value="1">JYES</option>
@@ -148,6 +149,7 @@
       <option value="1">JYES</option>
     </field>
     <field name="config_TrashLifespan" label="COM_UDDEIM_SETTING_TRASHLIFESPAN_LABEL" description="COM_UDDEIM_SETTING_TRASHLIFESPAN_DESC" type="number" class="form-control validate-uddeim-number" step="0.000001" required="true" />
+    <field name="config_reportlifespan" label="COM_UDDEIM_SETTING_REPORTLIFESPAN_LABEL" description="COM_UDDEIM_SETTING_REPORTLIFESPAN_DESC" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
     <field name="config_trashrestriction" label="COM_UDDEIM_SETTING_TRASHRESTRICTION_LABEL" description="COM_UDDEIM_SETTING_TRASHRESTRICTION_DESC" type="list" class="form-select" required="true" />
   </fieldset>
   <fieldset name="integration" label="COM_UDDEIM_SETTING_TAB_INTEGRATION">
@@ -322,6 +324,10 @@
     </field>
     <field name="config_fileadminignitiononly" label="COM_UDDEIM_SETTING_FILEADMINIGNITIONONLY_LABEL" description="COM_UDDEIM_SETTING_FILEADMINIGNITIONONLY_DESC" showon="config_enableattachment:1" type="list" class="form-select" />
     <field name="config_modnewusers" label="COM_UDDEIM_SETTING_MODNEWUSERS_LABEL" description="COM_UDDEIM_SETTING_MODNEWUSERS_DESC" type="list" class="form-select" />
+    <field name="config_showheldtext" label="COM_UDDEIM_SETTING_SHOWHELDTEXT_LABEL" description="COM_UDDEIM_SETTING_SHOWHELDTEXT_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
     <field name="config_enablepostbox" label="COM_UDDEIM_SETTING_ENABLEPOSTBOX_LABEL" description="COM_UDDEIM_SETTING_ENABLEPOSTBOX_DESC" type="list" class="form-select" />
     <field name="config_postboxfull" label="COM_UDDEIM_SETTING_POSTBOXFULL_LABEL" description="COM_UDDEIM_SETTING_POSTBOXFULL_DESC" showon="config_enablepostbox:1" type="list" class="form-select" required="true" />
     <field name="config_postboxavatars" label="COM_UDDEIM_SETTING_POSTBOXAVATARS_LABEL" description="COM_UDDEIM_SETTING_POSTBOXAVATARS_DESC" showon="config_enablepostbox:1" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
