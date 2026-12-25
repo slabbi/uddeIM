@@ -13,6 +13,8 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
  */
 abstract class MailboxHtmlView extends BaseHtmlView
 {
+    use NavigationTrait;
+
     /** @var object uddeIM configuration */
     public $config;
 
@@ -34,10 +36,10 @@ abstract class MailboxHtmlView extends BaseHtmlView
         return \uddeIMsefRelToAbs('index.php?option=com_uddeim&task=' . $task . '&Itemid=' . $this->itemId . $query);
     }
 
-    /** Address of an icon of the uddeIM style. */
+    /** Address of an icon, from the Joomla template or the uddeIM style. */
     protected function icon(string $file): string
     {
-        return \uddeIMgetPath('live_site') . '/components/com_uddeim/templates/' . $this->config->templatedir . '/images/' . $file;
+        return \uddeIMimageUrl($file, $this->config);
     }
 
     /** The output of a function that prints its HTML. */
@@ -52,11 +54,6 @@ abstract class MailboxHtmlView extends BaseHtmlView
         }
 
         return $output;
-    }
-
-    protected function prepareFooter(string $status): string
-    {
-        return \uddeIMcontentBottomborder($this->userId, $this->itemId, 'standard', $status, $this->config);
     }
 
     /** Text that the user has too many messages to write one, empty when that is not so. */
@@ -104,6 +101,17 @@ abstract class MailboxHtmlView extends BaseHtmlView
             1       => true,
             2       => $this->isSpecialUser(),
             3       => $this->isAdministrator(),
+            default => false,
+        };
+    }
+
+    /** The trash can setting: 0 = everybody, 1 = special users and administrators, 2 = administrators. */
+    protected function canUseTrash(): bool
+    {
+        return match ((int) $this->config->trashrestriction) {
+            0       => true,
+            1       => $this->isSpecialUser(),
+            2       => $this->isAdministrator(),
             default => false,
         };
     }

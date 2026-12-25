@@ -21,9 +21,9 @@ class HtmlView extends MailboxHtmlView
 
     public function display($tpl = null)
     {
-        $this->menu       = $this->capture('uddeIMprintMenu', $this->userId, 'password', $this->itemId, $this->config);
+        $this->menu       = $this->renderMenu('password');
         $this->formAction = $this->link($this->task, '&messageid=' . $this->messageId);
-        $this->footer     = $this->prepareFooter('none');
+        $this->footer     = $this->renderFooter();
 
         parent::display($tpl);
     }

@@ -85,11 +85,9 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         $status = $this->describeStorage();
         $rows   = $model->getItems($config);
 
-        $this->menu = $this->capture('uddeIMprintMenu', $this->userId, $page, $this->itemId, $config);
+        $this->menu = $this->renderMenu($page);
 
-        $printFilter = fn () => $this->capture(
-            'uddeIMprintFilter', $this->userId, $page, $total, $this->itemId, $config, ...[...$filter, $sort]
-        );
+        $printFilter = fn () => $this->renderFilter($page, $filter, (int) $total, $sort);
         $this->filterTop = in_array($config->enablefilter, [1, 3]) ? $printFilter() : '';
 
         $search = $model->getSearch($config);
@@ -101,7 +99,7 @@ abstract class MessageListHtmlView extends MailboxHtmlView
             $this->emptyMessage = $this->capture(
                 'uddeIMshowNoMessage', $page, $filter[0] || $search?->isActive(), $filter[1], $filter[2]
             );
-            $this->footer = $this->prepareFooter('none');
+            $this->footer = $this->renderFooter();
             parent::display($tpl);
 
             return;
@@ -115,7 +113,7 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         $this->deleteUrl    = $this->getDeleteUrl($listQuery);
         $this->sortLinks    = $config->enablesort ? $this->prepareSortLinks($sort, $filterQuery) : [];
         $this->filterBottom = in_array($config->enablefilter, [2, 3]) ? $printFilter() : '';
-        $this->footer       = $this->prepareFooter($status);
+        $this->footer       = $this->renderFooter($status);
 
         parent::display($tpl);
     }
@@ -144,9 +142,9 @@ abstract class MessageListHtmlView extends MailboxHtmlView
     /** The page with only a text, for example when the user may not use this box. */
     protected function displayText(string $text, $tpl = null): void
     {
-        $this->menu         = $this->capture('uddeIMprintMenu', $this->userId, static::PAGE, $this->itemId, $this->config);
+        $this->menu         = $this->renderMenu(static::PAGE);
         $this->emptyMessage = '<div id="uddeim-overview"><p><b>' . $text . '</b></p></div>';
-        $this->footer       = $this->prepareFooter('none');
+        $this->footer       = $this->renderFooter();
         $this->render($tpl);
     }
 
@@ -178,7 +176,7 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         $links = (new \uddeIMmosPageNav($total, $start, $limit))->writePagesLinks(
             'index.php?option=com_uddeim&task=' . static::PAGE . '&Itemid=' . $this->itemId . $listQuery
         );
-        $this->pagination = \uddeIMarrowReplace($links, $this->config->templatedir);
+        $this->pagination = \uddeIMarrowReplace($links, $this->config);
         $this->showAllUrl = $this->link(static::PAGE, '&limitstart=0&limit=' . $total . $listQuery);
     }
 

@@ -340,6 +340,36 @@ Only if you turn on functions that need it. With **Integration > gravatar enable
 
 Choose a template with **Display > uddeIM Template**. The styles are in `/components/com_uddeim/templates/<template>/css/uddeim.css`, and those of the modules in `uddemodule.css`. To make changes, copy a template to a new folder and choose the copy, because an update overwrites the included templates.
 
+Joomla template overrides give you more freedom, see the next question.
+
+### Can I use the template overrides of Joomla?
+
+Yes. Your changes are then part of your Joomla template, and an update of uddeIM does not overwrite them.
+
+**The HTML of a page.** Go to **System > Site Templates**, open your template and choose the tab **Create Overrides**. Under **com_uddeim** you choose a page. Joomla copies its files to `/templates/<your template>/html/com_uddeim/<page>`, where you can change them.
+
+| Page | Name |
+| --- | --- |
+| Lists of messages | `inbox`, `outbox`, `archive`, `trashcan` |
+| Conversations | `postbox`, `conversation` |
+| Read a message, enter its password | `message`, `password` |
+| Write a message or a system message | `compose`, `systemmessage` |
+| Settings and help | `settings`, `help` |
+| Contact lists | `userlists`, `userlist` |
+| Pages for guests | `guestcompose`, `guestsent` |
+
+**Parts that several pages share.** These are under **Layouts > com_uddeim** on the same tab. `navigation` has the menu, the filter and the bar below each page. Your copy is in `/templates/<your template>/html/layouts/com_uddeim`.
+
+**Colours and other styles.** Add your rules to `user.css` of your Joomla template. To replace the whole style, make the file `/media/templates/site/<your template>/css/com_uddeim/uddeim.css`. To start with an included style, make this the first line:
+
+```css
+@import url("../../../../../../components/com_uddeim/templates/default/css/uddeim.css");
+```
+
+**Icons.** Put your icon in `/media/templates/site/<your template>/images/com_uddeim`, with the same file name as in `/components/com_uddeim/templates/<template>/images`, for example `menu_inbox.gif`. Always replace `staron.gif` and `staroff.gif` together, and also `new_im.gif` and `nonew_im.gif`. uddeIM does not use only one of the two.
+
+Remove your copy to go back to the standard version. After an update, compare your copies with the new files: Joomla shows changed files on the tab **Updated Files** of the template. Overrides do not change the modules and the pages in the administrator.
+
 ### Which languages are there?
 
 English, German (formal), French and Dutch. uddeIM follows the language of Joomla and shows a text in English if there is no translation.

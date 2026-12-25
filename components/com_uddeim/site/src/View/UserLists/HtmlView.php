@@ -39,13 +39,13 @@ class HtmlView extends MailboxHtmlView
         $config        = $this->config;
         $this->isAdmin = $this->isAdministrator();
         $this->enabled = $config->allowmultiplerecipients && $this->canUseLists();
-        $this->menu    = $this->capture('uddeIMprintMenu', $this->userId, 'lists', $this->itemId, $config);
+        $this->menu    = $this->renderMenu('lists');
 
         if ($this->enabled) {
             $this->prepareList();
         }
 
-        $this->footer = $this->prepareFooter('none');
+        $this->footer = $this->renderFooter();
 
         parent::display($tpl);
     }
@@ -73,7 +73,7 @@ class HtmlView extends MailboxHtmlView
             $links = (new \uddeIMmosPageNav($total, $start, $limit))->writePagesLinks(
                 'index.php?option=com_uddeim&task=showlists&Itemid=' . $this->itemId
             );
-            $this->pagination = \uddeIMarrowReplace($links, $config->templatedir);
+            $this->pagination = \uddeIMarrowReplace($links, $config);
             $this->showAllUrl = $this->link('showlists', '&limitstart=0&limit=' . $total);
         }
     }

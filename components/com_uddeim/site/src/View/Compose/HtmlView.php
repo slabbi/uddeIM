@@ -32,7 +32,7 @@ class HtmlView extends MailboxHtmlView
     public function display($tpl = null)
     {
         $config     = $this->config;
-        $this->menu = $this->capture('uddeIMprintMenu', $this->userId, 'new', $this->itemId, $config);
+        $this->menu = $this->renderMenu('new');
         $limit      = $this->isNew ? $this->describeFullMailbox() : '';
 
         if ($limit) {
@@ -44,7 +44,7 @@ class HtmlView extends MailboxHtmlView
             }
         }
 
-        $this->footer = $this->prepareFooter($limit ?: 'none');
+        $this->footer = $this->renderFooter($limit ?: 'none');
 
         parent::display($tpl);
     }

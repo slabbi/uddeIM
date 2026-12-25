@@ -37,7 +37,7 @@ class HtmlView extends MailboxHtmlView
         $data   = $this->data;
         $text   = \uddeIMstripTags($data['text']);
 
-        $this->menu       = $this->capture('uddeIMprintMenu', $this->userId, 'new', $this->itemId, $config);
+        $this->menu       = $this->renderMenu('new');
         $this->details    = $this->describe();
         $this->body       = nl2br((string) \uddeIMsmile_replace(\uddeIMbbcode_replace($text, $config), $config));
         $this->hasLink    = stripos($text, '[url') !== false;
@@ -55,7 +55,7 @@ class HtmlView extends MailboxHtmlView
         foreach ($data['files'] as $key => $file) {
             $this->fields['uploadfile_id[' . (int) $key . ']'] = $this->escapeValue($file);
         }
-        $this->footer = $this->prepareFooter('none');
+        $this->footer = $this->renderFooter();
 
         parent::display($tpl);
     }

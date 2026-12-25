@@ -30,14 +30,14 @@ class HtmlView extends MessageListHtmlView
             return;
         }
 
-        $this->menu = $this->capture('uddeIMprintMenu', $this->userId, static::PAGE, $this->itemId, $config);
+        $this->menu = $this->renderMenu(static::PAGE);
         $this->prepareList($rows);
 
         if ($config->TrashLifespanNote) {
             $this->notes[] = _UDDEIM_TRASHCAN_INFO_1 . (float) $config->TrashLifespan * 24 . _UDDEIM_TRASHCAN_INFO_2;
         }
 
-        $this->footer = $this->prepareFooter('none');
+        $this->footer = $this->renderFooter();
         $this->render($tpl);
     }
 

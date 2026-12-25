@@ -43,7 +43,7 @@ class HtmlView extends MailboxHtmlView
         $ids    = $row ? array_values(array_filter(array_map('intval', explode(',', (string) $row->userids)))) : [];
         $limit  = _UDDEIM_LISTSLIMIT_1 . $config->maxonlists . ')';
 
-        $this->menu = $this->capture('uddeIMprintMenu', $this->userId, 'none', $this->itemId, $config);
+        $this->menu = $this->renderMenu('none');
         \uddeIMaddScript(\uddeIMgetPath('live_site') . '/components/com_uddeim/js/uddeimtools.js');
 
         $this->item = (object) [
@@ -65,9 +65,7 @@ class HtmlView extends MailboxHtmlView
             $this->limitWarning = $limit;
         }
 
-        $this->footer = \uddeIMcontentBottomborder(
-            $this->userId, $this->itemId, 'userlist', _UDDEIM_LISTSLIMIT_2 . ' ' . $config->maxonlists, $config
-        );
+        $this->footer = $this->renderFooter(_UDDEIM_LISTSLIMIT_2 . ' ' . $config->maxonlists, 'userlist');
 
         parent::display($tpl);
     }

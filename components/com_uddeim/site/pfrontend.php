@@ -40,22 +40,9 @@ function uddeIMcheckPluginPF() {
 }
 
 function uddeIMstartPublicOutput($config, $versionstring) {
-	$pathtouser  = uddeIMgetPath('user');
-	$pathtosite  = uddeIMgetPath('live_site');
-
 	echo "\n<!-- ".$versionstring." output below -->\n";
 
-	// load the css file
-	$css = "";
-	if(file_exists($pathtouser.'/templates/'.$config->templatedir.'/css/uddeim.css')) {
-		$css = $pathtosite."/components/com_uddeim/templates/".$config->templatedir."/css/uddeim.css";
-	} else {
-		// template css doesn't exist, now we try to load the default css file
-		if(file_exists($pathtouser.'/templates/default/css/uddeim.css'))
-			$css = $pathtosite."/components/com_uddeim/templates/default/css/uddeim.css";
-	}
-	uddeIMaddCSS($css);
-	uddeIMaddCSS($pathtosite."/components/com_uddeim/templates/layout.css");
+	uddeIMaddFrontendStyles($config);
 
 	echo "<div id='uddeim'><div id='uddeim-topborder'></div>\n";
 }
@@ -421,26 +408,4 @@ function uddeIMgetPublicUserNames($config): array {
 	$database->setQuery($sql);
 
 	return $database->loadColumn() ?: [];
-}
-
-function uddeIMprintPublicMenu($item_id, $config) {
-	$pathtosite  = uddeIMgetPath('live_site');
-
-	if($config->showtitle)
-		echo "<div class='contentheading'>".$config->showtitle."</div>";
-	echo "\n<div id='uddeim-navbar2'><ul>\n";
-
-	echo "<li>";
-	if($config->showmenuicons) {
-		echo "<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=publicnew&Itemid=".$item_id)."'><img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_new.gif' border='0' alt='"._UDDEIM_COMPOSE."' /></a>";
-	}
-	echo "<a href='".uddeIMsefRelToAbs("index.php?option=com_uddeim&task=publicnew&Itemid=".$item_id)."'>"._UDDEIM_COMPOSE."</a>";
-	echo "</li>\n";
-
-//	echo "<li class='uddeim-activemenu'>";
-//	if($config->showmenuicons)
-//		echo "<img src='".$pathtosite."/components/com_uddeim/templates/".$config->templatedir."/images/menu_new.gif' />";
-//	echo _UDDEIM_COMPOSE;
-//	echo "</li>\n";
-	echo "</ul></div>\n";
 }
