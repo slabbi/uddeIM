@@ -1,0 +1,107 @@
+/* uddeIM: buttons for BB code above the message. GPL-3.0-or-later. */
+.uddeim-format {
+  --uddeim-format-bg: #f8f9fa;
+  --uddeim-format-fg: #25282c;
+  --uddeim-format-border: #b6bdc5;
+  --uddeim-format-active: #dde3ea;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: .4rem 0;
+  color: var(--uddeim-format-fg);
+}
+.uddeim-format[data-theme="newdark"],
+[data-bs-theme="dark"] .uddeim-format {
+  --uddeim-format-bg: #25282d;
+  --uddeim-format-fg: #f1f3f5;
+  --uddeim-format-border: #777e88;
+  --uddeim-format-active: #434a54;
+}
+.uddeim-format-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .15rem;
+  padding: .2rem;
+  background: var(--uddeim-format-bg);
+  border: 1px solid var(--uddeim-format-border);
+  border-radius: .4rem;
+}
+.uddeim-format-line {
+  align-self: stretch;
+  width: 1px;
+  margin: .3rem .2rem;
+  background: var(--uddeim-format-border);
+}
+.uddeim-format .uddeim-format-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: .3rem;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: normal;
+  line-height: 1.2;
+  list-style: none;
+  cursor: pointer;
+}
+.uddeim-format summary::-webkit-details-marker { display: none; }
+.uddeim-format .uddeim-format-button:hover,
+.uddeim-format .uddeim-format-button[aria-pressed="true"],
+.uddeim-format details[open] > summary { background: var(--uddeim-format-active); }
+.uddeim-format .uddeim-format-button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.uddeim-format svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.uddeim-format .uddeim-format-bar { stroke: #d93025; stroke-width: 3; }
+.uddeim-format-menu { position: relative; margin: 0; }
+.uddeim-format-panel {
+  position: absolute;
+  z-index: 100;
+  top: calc(100% + .35rem);
+  left: 0;
+  padding: .25rem;
+  background: var(--uddeim-format-bg);
+  border: 1px solid var(--uddeim-format-border);
+  border-radius: .4rem;
+  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .2);
+}
+.uddeim-format-colours { display: grid; grid-template-columns: repeat(3, auto); }
+.uddeim-format-colours span { width: 1.3rem; height: 1.3rem; border-radius: 50%; }
+.uddeim-format-sizes { display: grid; }
+.uddeim-format .uddeim-format-sizes .uddeim-format-button {
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  min-height: 2.1rem;
+  padding: .2rem .7rem;
+  white-space: nowrap;
+}
+.uddeim-format .uddeim-format-size1 { font-size: .65rem; }
+.uddeim-format .uddeim-format-size2 { font-size: .8rem; }
+.uddeim-format .uddeim-format-size4 { font-size: 1.15rem; }
+.uddeim-format .uddeim-format-size5 { font-size: 1.5rem; }
+.uddeim-format-status { display: block; font-size: .9rem; }
+@media (max-width: 600px) {
+  .uddeim-format .uddeim-format-button { width: 2.45rem; height: 2.75rem; }
+  .uddeim-format .uddeim-format-sizes .uddeim-format-button { min-height: 2.75rem; }
+  .uddeim-format-buttons { gap: 0; }
+}
+@media (forced-colors: active) {
+  .uddeim-format-colours span { forced-color-adjust: none; }
+  .uddeim-format .uddeim-format-button[aria-pressed="true"] { outline: 2px solid; outline-offset: -2px; }
+}

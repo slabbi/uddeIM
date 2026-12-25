@@ -40,6 +40,10 @@ New and improved:
      the database in Maintenance. Optional emoji picker, off by default.
      Before this update, messages with emoji can be sent too; emoji in
      other texts, such as names and file names, are left out until then.
+     New formatting buttons above the message, with one button for the
+     colour and one for the size. They also work with the keyboard,
+     Ctrl+B, Ctrl+I and Ctrl+U, and a second click removes the formatting.
+     "Large" text now really is larger than normal text.
 12.) Dutch language support restored for Joomla 5 and 6.
 13.) English, Dutch, German and French texts corrected, and missing German
      and French texts added. All texts are in Joomla language files now,

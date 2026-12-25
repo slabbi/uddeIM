@@ -482,7 +482,6 @@ img[src*="icon_down"], img[src*="icon_up"] {
   width: auto;
 }
 
-#uddeim #uddeim-bbemobox,
 #uddeim #uddeim-smileybox {
   background: #f0f0f0;
   box-sizing: border-box;
@@ -493,7 +492,6 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim #uddeim-smileybox {
-  border-top: 0;
   margin-bottom: 20px;
 }
 
@@ -834,7 +832,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
     width: auto;
   }
   
-  #uddeim #uddeim-bbemobox, #uddeim #uddeim-smileybox {
+  #uddeim #uddeim-smileybox {
     background: none;
     border: 0;
     padding: 5px 0;

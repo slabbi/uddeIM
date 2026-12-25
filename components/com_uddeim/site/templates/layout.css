@@ -62,14 +62,12 @@
 		height: auto !important;
 	}
 
-	/* The formatting and smiley buttons continue on the next row. */
-	#uddeim #uddeim-smileybox table,
-	#uddeim #uddeim-bbemobox table {
+	/* The smiley buttons continue on the next row. */
+	#uddeim #uddeim-smileybox table {
 		width: 100%;
 		height: auto;
 	}
-	#uddeim #uddeim-smileybox tr,
-	#uddeim #uddeim-bbemobox tr {
+	#uddeim #uddeim-smileybox tr {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 4px;

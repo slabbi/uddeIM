@@ -188,6 +188,8 @@ Use **Display > Hide users from userlist** for user IDs, or **Display > Hide fro
 | font formats only | `[b]`, `[i]`, `[u]`, `[color=#336699]`, `[size=1]` to `[size=7]`, `[ul]`, `[ol]`, `[li]` |
 | yes | Also `[url]`, `[url=https://example.com]text[/url]`, `[topurl]` (opens in the same window), `[img]` and `[img size=120]` |
 
+The buttons above the message add the most used tags: select the words and click a button. Click again to remove the tags. Ctrl+B, Ctrl+I and Ctrl+U work too.
+
 If messages show the tags as text, this setting is off.
 
 ### What does "Show recipients" do?
