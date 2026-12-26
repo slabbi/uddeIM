@@ -141,7 +141,7 @@ A Joomla template can also change the pages, colours and icons of uddeIM with no
 - [Release downloads and notes](https://github.com/slabbi/uddeIM/releases)
 - [Issues and bug reports](https://github.com/slabbi/uddeIM/issues)
 
-The [FAQ of 2017 (PDF)](MANUALS/FAQ.pdf) is kept as a historical document. It describes Joomla 1.0 to 3; do not follow its instructions on Joomla 5 or 6.
+The [FAQ of 2017 (PDF)](legacy/MANUALS/FAQ.pdf) is kept as a historical document. It describes Joomla 1.0 to 3; do not follow its instructions on Joomla 5 or 6.
 
 When reporting a problem, include your Joomla, PHP and uddeIM versions, the affected extension and steps to reproduce it. Remove personal data, message contents, passwords and other secrets from screenshots and logs.
 
@@ -155,10 +155,10 @@ When reporting a problem, include your Joomla, PHP and uddeIM versions, the affe
 | `integrations/community-builder/` | Community Builder plugins |
 | `packages/` | The package that installs the component with its modules and plugins |
 | `build/` | Script that makes the release files, with instructions at the top of `build.ps1` |
-| `README/`, `MANUALS/`, `DEVELOPER/` | Documentation |
+| `README/`, `DEVELOPER/` | Documentation |
 | `docs/screenshots/` | Screenshots |
 | `LICENSES/` | Licence texts |
-| `legacy/` | Historical source, kept for reference |
+| `legacy/` | Historical source and the FAQ of 2017, kept for reference |
 
 `pkg_uddeim_<version>.zip` installs everything in one step. The separate extensions keep the suffix `_j50` in their names, for example `com_uddeim_j50.zip` for `components/com_uddeim`.
 

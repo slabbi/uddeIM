@@ -2,7 +2,7 @@
 
 [Back to the main page](../README.md) · [Installation and upgrade](INSTALL%20AND%20UPGRADE.txt) · [Changelog](CHANGELOG.txt) · [Screenshots](../docs/screenshots/README.md) · [Information for developers](../DEVELOPER/API.md)
 
-This FAQ is for uddeIM on Joomla 5 and 6. It describes the next release, which is still in development; uddeIM 5.6.3 differs in places. It replaces the FAQ of 2017 for Joomla 1.0 to 3. That version is still available as a historical document: [FAQ of 2017 (PDF)](../MANUALS/FAQ.pdf).
+This FAQ is for uddeIM on Joomla 5 and 6. It describes the next release, which is still in development; uddeIM 5.6.3 differs in places. It replaces the FAQ of 2017 for Joomla 1.0 to 3. That version is still available as a historical document: [FAQ of 2017 (PDF)](../legacy/MANUALS/FAQ.pdf).
 
 Names of settings are given as **tab > setting**. You find them in the Joomla administrator under Components > uddeIM > Settings.
 

@@ -16,6 +16,7 @@ The current source, for Joomla 5 and Joomla 6, is in `components/`, `modules/`, 
 | Other files | Contents |
 | --- | --- |
 | `premium/` | The former premium plugins for older uddeIM versions. Their features are now part of the component, so do not copy these files to a current site. |
+| `MANUALS/` | The FAQ of 2017 for Joomla 1.0 to 3, as a PDF and as the Word source. The [current FAQ](../README/FAQ.md) replaces it for Joomla 5 and 6. |
 | `EXTRAS/` | Description of the former premium plugins |
 | `3rd party/` | Extensions by other authors for old Joomla versions: AdsManager, JoomSEF, sh404SEF and the first versions of the Simple Notifier module |
 | `TRANSLATIONS/` | A French language package for Joomla 2.5 and the tools that converted language files to UTF-8. Do not install the package on a current site: it replaces the current French file with an old one. |
