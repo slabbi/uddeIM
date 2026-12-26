@@ -451,7 +451,7 @@ See [Community Builder integration](../README.md#community-builder-integration) 
 
 ### Kunena shows no link to send a private message. Why?
 
-Install the package `plug_uddeim_kunena_j50.zip` and enable the plugin "uddeIM Kunena". It replaces the plugin "Kunena - UddeIM Integration", which came with Kunena up to version 7.1 and is no longer developed by the Kunena team. There is no link for guests, for yourself, and for disabled or deleted accounts.
+Enable the plugin "uddeIM Kunena". It is part of the installation package of uddeIM. It replaces the plugin "Kunena - UddeIM Integration", which came with Kunena up to version 7.1 and is no longer developed by the Kunena team. There is no link for guests, for yourself, and for disabled or deleted accounts.
 
 ### Community Builder shows two links, or messages arrive twice. Why?
 

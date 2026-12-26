@@ -23,7 +23,10 @@ Please note before upgrading:
      mailed links to such actions lead to the inbox.
  5.) The badwords filter compares plain text. Regular expressions in
      the list no longer work.
- 6.) Update the modules and plugins together with the component.
+ 6.) The new package pkg_uddeim installs and updates the component with
+     its modules and plugins in one step, also through Joomla's updater.
+     Modules and plugins that are new on a site stay off. Update the
+     Community Builder plugins separately.
  7.) Repair in Maintenance no longer deletes messages from the mailboxes
      of other users, unless you select this.
  8.) Community Builder plugin: the options "Unescape '\n'" and "Double
@@ -172,7 +175,7 @@ Fixed - Community Builder:
      empty number of messages no longer causes an error.
      Messages sent through Community Builder follow the same rules as
      in uddeIM, such as blocked users, the waiting period and badwords.
-     The Community Builder plugin now needs uddeIM 5.7. E-mails with
+     The Community Builder plugin now needs uddeIM 6.0. E-mails with
      the text of a message no longer contain BB codes.
      When uddeIM is uninstalled, its Community Builder plugins and
      modules no longer make the site and the administrator unusable.

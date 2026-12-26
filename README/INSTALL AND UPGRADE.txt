@@ -19,16 +19,22 @@ REQUIREMENTS
 
 NEW INSTALLATION
 ----------------
-1. If the name of the download contains "unzip1st", extract it first.
-   Joomla cannot install that archive itself.
+1. Download the package pkg_uddeim_<version>.zip. Do not extract it.
 2. In the Joomla administrator open System > Install > Extensions and
-   install com_uddeim_j50.zip.
+   install the package. It contains the component with its modules and
+   plugins.
 3. Open Components > uddeIM and review the settings.
    E-mail notifications are stopped after a new installation, so that you
    can test first. Turn off the e-mail stop when you are ready.
 4. Create a menu item for uddeIM. Set its access level to Registered,
    unless you want to use the public frontend.
-5. Install the modules and plugins you need (see "README packages.txt").
+5. Publish the modules and enable the plugins you need (see "README
+   packages.txt"). They are off after a new installation.
+
+The plugins for Community Builder are not in the package. They are in the
+download with "unzip1st" in its name, together with a separate ZIP file
+for every extension. Extract that download first, Joomla cannot install
+it itself.
 
 The former premium plugins (public frontend, RSS, attachments, postbox,
 Report Center and Message Center) are part of the component. Do not
@@ -72,9 +78,8 @@ on:
 KUNENA
 ------
 The Kunena forum works together with uddeIM:
-- private message links in the forum: install the package
-  plug_uddeim_kunena_j50 and enable the plugin "uddeIM Kunena". Update
-  uddeIM itself first.
+- private message links in the forum: enable the plugin "uddeIM Kunena".
+  It is part of the package.
 - the older plugin "Kunena - UddeIM Integration" came with Kunena up to
   version 7.1. The Kunena team no longer develops it. After you have enabled
   "uddeIM Kunena" you can disable the older plugin. If both are enabled,
@@ -90,10 +95,13 @@ UPGRADE
 1. Back up the website files and the database, and check that you can
    restore them. Try the upgrade on a copy of the site first.
 2. Keep a copy of your own templates and of changed uddeIM files.
-3. Install the new com_uddeim_j50.zip over the existing version.
-   Do not uninstall uddeIM first.
-4. Update the uddeIM modules and plugins you use as well, with the ZIP
-   files from the same download. They are not updated with the component.
+3. Open System > Update > Extensions and update uddeIM, or install the
+   package pkg_uddeim_<version>.zip over the existing version. This also
+   updates the modules and plugins. Do not uninstall uddeIM first.
+   Modules and plugins you did not have are added, but stay off.
+4. If you use the Community Builder plugins, update them with the ZIP files
+   from the "unzip1st" download and the plugin installer of Community
+   Builder.
 5. Check the settings, read an old message and send a new one. If a page
    does not work as expected, refresh it without the browser cache first.
 
@@ -165,19 +173,19 @@ What changes with this version
   and the "Report message" link turned on. An upgrade keeps your settings.
 - "Repair" in Maintenance leaves messages in the mailboxes of other users,
   unless you select that they are deleted as well.
-- A new optional plugin, plug_uddeim_user_j50.zip, removes the uddeIM data
-  of a user when the Joomla account is deleted. It works only after you
-  install and enable it. If you use Community Builder, keep the option
+- The package contains a new optional plugin, "User - uddeIM". It removes
+  the uddeIM data of a user when the Joomla account is deleted. It works
+  only after you enable it. If you use Community Builder, keep the option
   "Auto Delete" of its private message plugin off: it also deletes
   messages in the mailboxes of other users.
-- A new optional plugin, plug_uddeim_task_j50.zip, lets Joomla's scheduled
-  tasks do the clean-up of uddeIM. Install and enable it, then make the
-  tasks in Maintenance. To stop the clean-up when the inbox is opened,
-  choose "by a Joomla scheduled task" in "Deletions invoked" and "File
-  deletions invoked". Joomla runs due tasks when someone visits the site;
-  for a fixed time use a web cron or a cron job. A cron job that runs
-  "php cli/joomla.php scheduler:run" needs --live-site=https://your.site
-  or the setting $live_site, otherwise no reminder e-mails are sent.
+- The new optional plugin "Task - uddeIM" lets Joomla's scheduled tasks do
+  the clean-up of uddeIM. Enable it, then make the tasks in Maintenance. To
+  stop the clean-up when the inbox is opened, choose "by a Joomla scheduled
+  task" in "Deletions invoked" and "File deletions invoked". Joomla runs due
+  tasks when someone visits the site; for a fixed time use a web cron or a
+  cron job. A cron job that runs "php cli/joomla.php scheduler:run" needs
+  --live-site=https://your.site or the setting $live_site, otherwise no
+  reminder e-mails are sent.
 - Attachments of earlier versions keep working. Maintenance can move them
   to a folder outside the website. Uploads are checked with Joomla's check
   for unsafe files, so a few files that were accepted before are refused.
@@ -249,12 +257,16 @@ https://github.com/slabbi/uddeIM/issues
 
 UNINSTALL AND REINSTALL
 -----------------------
+To remove uddeIM, uninstall "uddeIM Package" in System > Manage >
+Extensions. This also removes its modules and plugins.
+
 Uninstalling removes the component but keeps the tables with messages and
 settings. A later installation uses them again.
 
-Update the uddeIM modules and the Community Builder plugins of uddeIM first,
-or disable them. With older versions of these, the site and the
-administrator pages stop working as soon as uddeIM is removed.
+Update the Community Builder plugins of uddeIM first, or disable them. With
+older versions of these, the site and the administrator pages stop working
+as soon as uddeIM is removed. This also applies to older uddeIM modules
+if you remove only the component.
 
 If you uninstalled 5.6.3 or older, its configuration file is gone. The new
 version then uses the copy of the settings in the database, which may be

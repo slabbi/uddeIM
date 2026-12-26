@@ -36,8 +36,8 @@ The `j50` name identifies the package family, not a Joomla 5-only restriction. C
 ## Installation
 
 1. Download the appropriate distribution from [GitHub Releases](https://github.com/slabbi/uddeIM/releases).
-2. If the download is marked unzip-first, extract the outer archive and locate `com_uddeim_j50.zip` for this component generation.
-3. Install the component using Joomla's administrator extension installer.
+2. From the next release on, install `pkg_uddeim_<version>.zip` with Joomla's administrator extension installer. It contains the component with its modules and plugins.
+3. For uddeIM 5.6.3, extract the outer archive (unzip-first) and install `com_uddeim_j50.zip`.
 4. Open uddeIM in the Joomla administrator interface and review its settings.
 5. Create a menu item for uddeIM, normally with access restricted to registered users.
 6. Test sending and receiving messages using two ordinary registered accounts.
@@ -46,13 +46,13 @@ The `main` branch contains the next version, which is still in development. Its 
 
 The former premium plugins (public frontend, RSS, attachments, postbox, report centre and message control centre) are part of the component since uddeIM 5.2. Do not copy the files from the historical `legacy/premium` folder over a current installation: they are older versions of files in the component.
 
-Install and configure optional extensions separately as needed. Public frontend messaging is a separate configuration choice; do not enable public access unintentionally.
+The modules and plugins in the package are off after a new installation. Publish or enable the ones you need. Public frontend messaging is a separate configuration choice; do not enable public access unintentionally.
 
 ## Updates
 
 Back up your website and database before updating. Review the release notes and test the update on a staging site where possible. Update the existing component rather than uninstalling it as a routine upgrade step.
 
-The component declares a Joomla update site. The archive offered for 5.6.3 is marked unzip-first and cannot be installed by Joomla itself, so download and install updates manually. Verify your configuration, message history and enabled integrations afterwards.
+The component declares a Joomla update site. The archive offered for 5.6.3 is marked unzip-first and cannot be installed by Joomla itself. From the next release on, update uddeIM with its modules and plugins in **System > Update > Extensions**. The Community Builder plugins are updated separately. Verify your configuration, message history and enabled integrations afterwards.
 
 **Updating to uddeIM 5.6.x resets the settings to their defaults.** The previous settings are saved as `administrator/components/com_uddeim/config.class_bak.php`. Note your settings before updating, in particular your own message key: messages stored with it cannot be read without it.
 
@@ -70,7 +70,7 @@ See [Installation and upgrade](https://github.com/slabbi/uddeIM/blob/main/README
 
 ## Optional Joomla extensions
 
-Optional extensions are available for the j50 package family. Check the contents of your release download, install only what you need, and verify compatibility with your Joomla version.
+These modules and plugins are part of `pkg_uddeim_<version>.zip`. They are also available as separate files in the unzip-first download.
 
 | Extension | Purpose |
 | --- | --- |
@@ -105,7 +105,7 @@ Install Community Builder plugins using Community Builder's plugin installer. Co
 
 ## Kunena integration
 
-uddeIM works together with the [Kunena](https://www.kunena.org) forum. Install the plugin `plug_uddeim_kunena_j50.zip` with the Joomla extension installer and enable "uddeIM Kunena". Update uddeIM itself first.
+uddeIM works together with the [Kunena](https://www.kunena.org) forum. Enable the plugin "uddeIM Kunena". It is part of the package `pkg_uddeim_<version>.zip`, and also available as `plug_uddeim_kunena_j50.zip`.
 
 | Function | Where to set it |
 | --- | --- |
@@ -153,13 +153,14 @@ When reporting a problem, include your Joomla, PHP and uddeIM versions, the affe
 | `modules/` | Joomla modules |
 | `plugins/` | Joomla plugins |
 | `integrations/community-builder/` | Community Builder plugins |
-| `build/` | Scripts that make the release package |
+| `packages/` | The package that installs the component with its modules and plugins |
+| `build/` | Script that makes the release files, with instructions at the top of `build.ps1` |
 | `README/`, `MANUALS/`, `DEVELOPER/` | Documentation |
 | `docs/screenshots/` | Screenshots |
 | `LICENSES/` | Licence texts |
 | `legacy/` | Historical source, kept for reference |
 
-The release files keep the suffix `_j50` in their names, for example `com_uddeim_j50.zip` for `components/com_uddeim`.
+`pkg_uddeim_<version>.zip` installs everything in one step. The separate extensions keep the suffix `_j50` in their names, for example `com_uddeim_j50.zip` for `components/com_uddeim`.
 
 ## Historical source
 

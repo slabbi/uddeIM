@@ -2,12 +2,14 @@
 JOOMLA 5 AND 6: PLEASE READ "INSTALL AND UPGRADE.txt" FIRST
 ==================================================================
 
-Install the component with the Joomla extension installer and 
-create a link in the menu for registered users (set the access 
-level to "Public" when you plan to enable uddeIM's public 
-frontend feature) to this component.
+Install pkg_uddeim_<version>.zip with the Joomla extension installer.
+It contains the component, the four modules and the plugins
+contentlink, kunena, hooks, user and task. Then create a link in the
+menu for registered users (set the access level to "Public" when you
+plan to enable uddeIM's public frontend feature) to this component.
 
-Use the packages with the suffix "_j50" for Joomla 5 and 6:
+The "unzip1st" download contains every extension as a separate
+package. Use the packages with the suffix "_j50" for Joomla 5 and 6:
 
 com_uddeim_j50                    the main component
 mod_uddeim_j50                    notifier module

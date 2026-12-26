@@ -7,7 +7,7 @@
 	<license>GNU/GPL version 3</license>
 	<authorEmail>ssl@gmx.de</authorEmail>
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
-	<version>5.7</version>
+	<version>6.0.0-dev1</version>
 	<description>PLG_KUNENA_UDDEIM_KUNENA_DESC</description>
 	<namespace path="src">Uddeim\Plugin\Kunena\UddeimKunena</namespace>
 	<files>
