@@ -74,8 +74,8 @@ These modules and plugins are part of `pkg_uddeim_<version>.zip`. They are also 
 
 | Extension | Purpose |
 | --- | --- |
-| `mod_uddeim_j50.zip` | Message notifications |
-| `mod_uddeim_simple_notifier_j50.zip` | Notification icon and optional new-message count |
+| `mod_uddeim_j50.zip` | New messages, as a list, a counter or an icon, with optional notifications |
+| `mod_uddeim_simple_notifier_j50.zip` | Legacy: icon with the number of new messages, use the layout "icon" of `mod_uddeim` |
 | `mod_uddeim_mailbox_j50.zip` | Mailbox navigation and message counters |
 | `mod_uddeim_statistics_j50.zip` | Aggregate messaging statistics |
 | `plug_uddeim_contentlink_j50.zip` | Links in content to write a message to a user, without leaving the page |

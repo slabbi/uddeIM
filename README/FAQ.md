@@ -107,18 +107,26 @@ The feed shows unread messages. Add `&showall=1` to the address for all messages
 
 1. Turn on **Integration > Popup notification**.
 2. Install and publish the module `mod_uddeim`.
-3. In the module, set "Enable popup" to "Enable popups".
+3. In the module, set **Notification > Notify of new messages** to Yes.
 4. The user must have turned on pop-ups. **Integration > Popup notification by default** sets this for users without settings of their own.
 
-The pop-up does not appear on the pages of uddeIM itself.
+A new message is announced once. The browser remembers this, so the pop-up does not come back on every page. It does not appear on the pages of uddeIM itself. With **Not in these extensions** in the module, you can also switch it off for other extensions, such as a shop.
+
+With **Automatic refresh**, the module also looks for new messages while the page stays open. It stops when the page is not visible, and when the user has not used the page for as long as a session lasts in the global configuration of Joomla.
+
+### How do I show only an icon with the number of new messages?
+
+Select the layout "icon" on the tab **Advanced** of the module `mod_uddeim`. It fits in the menu bar of most templates. The older module Simple Notifier keeps working, but it is no longer developed.
+
+A Joomla template can change both layouts with a normal override in `html/mod_uddeim`.
 
 ### Can I show the pop-up without the module?
 
-The module must be published, but it can be invisible: set "No output" to Yes in the module and hide the module title. If the template still shows an empty box, try another module style or module class.
+The module must be published, but it can be invisible: set "Only notifications" to Yes in the module.
 
 ### Why is there no sound?
 
-Many browsers block sound until the visitor has clicked somewhere on the page. The sound does not play for the notification type "DHTML boxes".
+Many browsers block sound until the visitor has clicked somewhere on the page.
 
 ### Can I publish a module twice?
 

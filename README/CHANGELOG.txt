@@ -183,7 +183,17 @@ Fixed - Community Builder:
 Fixed - modules, plugins, RSS and API:
 62.) Simple Notifier: links use the uddeIM menu item, and messages that
      wait for approval are not counted.
-63.) Notifier module: names, number of lines and refreshing the counter.
+     The module is now legacy: the Notifier module has a layout "icon".
+63.) Notifier module rebuilt with the current structure of Joomla
+     modules. Templates can override its layouts, and the existing
+     settings keep working. The popup is replaced by a notification in a
+     corner of the page. It announces a new message once, and only to
+     users who want it. It can be switched off for selected extensions.
+     The automatic refresh also works without the notification, updates
+     the list of messages, and stops while nobody uses the page. The
+     newest messages come first. Works with a Content Security Policy.
+     Settings for the speed of the old popup were removed.
+     Names, number of lines and refreshing the counter were fixed.
      It no longer counts messages that wait for approval, and it finds a
      menu item with its own access level. The notifier and statistics
      modules can be on a page more than once.

@@ -21,7 +21,7 @@ class ModulesModel extends BaseDatabaseModel
     private const MODULES = [
         'mod_uddeim'                 => 'uddeIM Notifier',
         'mod_uddeim_mailbox'         => 'uddeIM Mailbox',
-        'mod_uddeim_simple_notifier' => 'uddeIM Simple Notifier',
+        'mod_uddeim_simple_notifier' => 'uddeIM Simple Notifier (legacy)',
         'mod_uddeim_statistics'      => 'uddeIM Statistics',
     ];
 

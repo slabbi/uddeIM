@@ -1,0 +1,122 @@
+/* uddeIM - GNU/GPLv3, see LICENSES folder. */
+
+.uddeim-notifier p {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.uddeim-notifier .uddeim-notifier-notice {
+	white-space: normal;
+}
+
+.uddeim-notifier-envelope {
+	width: 1.25em;
+	height: 1.25em;
+	vertical-align: -.25em;
+}
+
+.uddeim-notifier-icon {
+	display: inline-block;
+}
+
+.uddeim-notifier-icon a {
+	position: relative;
+	display: inline-block;
+	padding: .5rem;
+	color: inherit;
+	line-height: 1;
+}
+
+.uddeim-notifier-icon .uddeim-notifier-envelope {
+	width: 1.5em;
+	height: 1.5em;
+}
+
+.uddeim-notifier-number {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 55%;
+	min-width: 1.5em;
+	padding: .25em .4em;
+	border-radius: 1em;
+	background: #b3261e;
+	color: #fff;
+	font-size: .75rem;
+	font-weight: 700;
+	line-height: 1;
+	text-align: center;
+}
+
+.uddeim-toast-region {
+	position: fixed;
+	z-index: 1090;
+	width: min(22rem, calc(100vw - 2rem));
+}
+
+.uddeim-toast-bottom-end,
+.uddeim-toast-bottom-start {
+	inset-block-end: 1rem;
+}
+
+.uddeim-toast-top-end,
+.uddeim-toast-top-start {
+	inset-block-start: 1rem;
+}
+
+.uddeim-toast-bottom-end,
+.uddeim-toast-top-end {
+	inset-inline-end: 1rem;
+}
+
+.uddeim-toast-bottom-start,
+.uddeim-toast-top-start {
+	inset-inline-start: 1rem;
+}
+
+.uddeim-toast {
+	position: relative;
+	padding: 1rem 3rem 1rem 1rem;
+	border: 1px solid rgba(128, 128, 128, .4);
+	border-inline-start: .3rem solid #2a69b8;
+	border-radius: .4rem;
+	background: var(--bs-body-bg, var(--body-bg, #fff));
+	box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .25);
+	color: var(--bs-body-color, var(--body-color, #212529));
+	animation: uddeim-toast-in .25s ease-out;
+}
+
+.uddeim-toast-title {
+	display: block;
+}
+
+.uddeim-toast-text {
+	margin: .25rem 0 .5rem;
+	overflow-wrap: anywhere;
+}
+
+.uddeim-toast-close {
+	position: absolute;
+	inset-block-start: .4rem;
+	inset-inline-end: .4rem;
+	width: 2.25rem;
+	height: 2.25rem;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-size: 1.5rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+@keyframes uddeim-toast-in {
+	from {
+		opacity: 0;
+		transform: translateY(.75rem);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.uddeim-toast {
+		animation: none;
+	}
+}
