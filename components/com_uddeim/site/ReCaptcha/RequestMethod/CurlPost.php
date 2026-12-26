@@ -83,6 +83,8 @@ class CurlPost implements RequestMethod
 
         $options = array(
             CURLOPT_POST => true,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 15,
             CURLOPT_POSTFIELDS => $params->toQueryString(),
             CURLOPT_HTTPHEADER => array(
                 'Content-Type: application/x-www-form-urlencoded'
