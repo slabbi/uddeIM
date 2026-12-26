@@ -127,6 +127,9 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	$seenRecipientIDs = array();
 	foreach ($anames as $nameCandidate) {
 		$nameCandidateTrimmed = trim($nameCandidate);
+		// Keep the empty name only for replies with a fixed recipient ID.
+		if ($nameCandidateTrimmed === '' && !($to_name === '' && $to_id))
+			continue;
 		if ($nameCandidateTrimmed !== '') {
 			$foundRecipientID = uddeIMgetIDfromName($nameCandidateTrimmed, $config, true);
 			if ($foundRecipientID) {
@@ -138,6 +141,9 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		$uniqueNames[] = $nameCandidate;
 	}
 	$anames = $uniqueNames;
+
+	if (!$anames)
+		return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 5, $config);
 
 	// expand always, so the next condition may be fulfilled
 	if( ( $config->allowmultiplerecipients && count($anames)>$config->maxrecipients && $config->maxrecipients>0) ||
