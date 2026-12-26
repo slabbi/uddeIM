@@ -217,7 +217,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	}
 
 	// A suspicious message waits for approval. An administrator cannot read it when it has a password.
-	$recipients = array_map(static fn ($name) => (int) uddeIMgetIDfromName(trim($name), $config, true), $anames);
+	$recipients = array_map(static fn ($name) => trim($name) === '' ? (int) $to_id : (int) uddeIMgetIDfromName(trim($name), $config, true), $anames);
 	$signals = MessageFilter::check($pmessage, (int) $myself, $recipients, $config);
 	if ($signals && $cryptpass && !Reports::isReadable($config->cryptmode)) {
 		return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 23, $config);
