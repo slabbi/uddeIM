@@ -92,11 +92,22 @@ class SocketPost implements RequestMethod
         $request .= "Connection: close\r\n\r\n";
         $request .= $content . "\r\n\r\n";
 
-        $this->socket->fwrite($request);
+        if ($this->socket->fwrite($request) !== strlen($request)) {
+            $this->socket->fclose();
+            return '{"success": false, "error-codes": ["'.ReCaptcha::E_CONNECTION_FAILED.'"]}';
+        }
         $response = '';
 
         while (!$this->socket->feof()) {
-            $response .= $this->socket->fgets(4096);
+            $chunk = $this->socket->fgets(4096);
+            if ($chunk === false) {
+                if ($this->socket->feof()) {
+                    break;
+                }
+                $this->socket->fclose();
+                return '{"success": false, "error-codes": ["'.ReCaptcha::E_CONNECTION_FAILED.'"]}';
+            }
+            $response .= $chunk;
         }
 
         $this->socket->fclose();
