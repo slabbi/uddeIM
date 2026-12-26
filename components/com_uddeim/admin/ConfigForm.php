@@ -57,6 +57,14 @@ final class UddeimConfigForm
                 if (!$field || $field->type !== 'Uddeimcryptkey') {
                     throw new \DomainException('Expected message key field');
                 }
+            } elseif ($key === 'maxattachments') {
+                // Keep a stored limit outside the offered choices until the administrator changes it.
+                $xml = $form->getFieldXml($name);
+                $choices = array_map(static fn ($option): string => (string) $option['value'], iterator_to_array($xml->option, false));
+                if (!in_array((string) $value, $choices, true)) {
+                    $option = $xml->addChild('option', 'COM_UDDEIM_CONFIG_STORED_CHOICE');
+                    $option->addAttribute('value', (string) $value);
+                }
             } elseif (in_array(($rule['kind'] ?? null), ['integer', 'decimal'], true)) {
                 foreach (['min', 'max'] as $bound) {
                     if (isset($rule[$bound])) $attributes[$bound] = $rule[$bound];
