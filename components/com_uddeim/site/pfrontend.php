@@ -156,6 +156,9 @@ function uddeIMisPublicCaptchaCorrect($config): bool {
 		require_once(uddeIMgetPath('user')."/autoload.php");
 		$recaptcha = new \ReCaptcha\ReCaptcha($config->recaptchaprv);
 		return $recaptcha->verify($response, IpHelper::getIp())->isSuccess();
+	} else {
+		// Reject unsupported CAPTCHA types.
+		return false;
 	}
 
 	return true;
