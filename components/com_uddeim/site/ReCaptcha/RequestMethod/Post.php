@@ -80,7 +80,7 @@ class Post implements RequestMethod
             ),
         );
         $context = stream_context_create($options);
-        $response = file_get_contents($this->siteVerifyUrl, false, $context);
+        $response = @file_get_contents($this->siteVerifyUrl, false, $context);
 
         if ($response !== false) {
             return $response;
