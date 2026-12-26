@@ -13,7 +13,8 @@ package. Use the packages with the suffix "_j50" for Joomla 5 and 6:
 
 com_uddeim_j50                    the main component
 mod_uddeim_j50                    notifier module
-mod_uddeim_simple_notifier_j50    icon with optional message count
+mod_uddeim_simple_notifier_j50    legacy, icon with message count; use
+                                  the layout "icon" of mod_uddeim
 mod_uddeim_mailbox_j50            mailbox module
 mod_uddeim_statistics_j50         statistics module
 plug_uddeim_contentlink_j50       link to the compose form in content
@@ -61,8 +62,8 @@ com_uddeim        uddeIM - the main component
 mod_uddeim                                               (MODULE)
 ------------------------------------------------------------------
 A message notifier module. Install this module with the module
-installer. The module provides popup notifications introduced
-with uddeIM 0.8.
+installer. The module shows new messages, with an optional
+notification in a corner of the page and automatic refresh.
 
 
 mod_uddeim_mailbox                                       (MODULE)

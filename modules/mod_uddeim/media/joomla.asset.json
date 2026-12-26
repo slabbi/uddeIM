@@ -1,0 +1,27 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "mod_uddeim",
+  "version": "6.0.0",
+  "description": "Script and style of the uddeIM Notifier module",
+  "license": "GPL-3.0-or-later",
+  "assets": [
+    {
+      "name": "mod_uddeim.notifier",
+      "type": "script",
+      "uri": "mod_uddeim/notifier.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "mod_uddeim.notifier",
+      "type": "style",
+      "uri": "mod_uddeim/notifier.css",
+      "version": "auto"
+    }
+  ]
+}

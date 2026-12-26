@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<extension type="module" version="1.6.0" client="site" method="upgrade">
+<extension type="module" client="site" method="upgrade">
 	<name>MOD_UDDEIM_NAME</name>
-	<creationDate>2024-10-01</creationDate>
+	<creationDate>2026-12-25</creationDate>
 	<author>Stephan Slabihoud</author>
 	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt.</copyright>
 	<license>GNU/GPL version 2</license>
@@ -9,74 +9,77 @@
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
 	<version>6.0.0-dev1</version>
 	<description>MOD_UDDEIM_XML_DESCRIPTION</description>
+	<namespace path="src">Uddeim\Module\Uddeim</namespace>
+	<scriptfile>script.php</scriptfile>
 	<files>
-      <filename module="mod_uddeim">mod_uddeim.php</filename>
-      <filename>content.php</filename>
-      <filename>functions.php</filename>
-      <filename>mod_uddeim.xml</filename>
-      <filename>mod_uddeim/mail.gif</filename>
-      <filename>mod_uddeim/users.gif</filename>
-      <filename>mod_uddeim/close.gif</filename>
-      <filename>mod_uddeim/domLib.js</filename>
-      <filename>mod_uddeim/domTT.js</filename>
-      <filename>mod_uddeim/domTT_drag.js</filename>
-      <filename>mod_uddeim/popup.css</filename>
-      <filename>mod_uddeim/popupex.css</filename>
-      <filename>mod_uddeim/alert.mp3</filename>
-      <filename>mod_uddeim/alert.ogg</filename>
+		<folder module="mod_uddeim">services</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
 		<folder>language</folder>
 	</files>
+	<media destination="mod_uddeim" folder="media">
+		<filename>joomla.asset.json</filename>
+		<folder>css</folder>
+		<folder>js</folder>
+		<folder>sounds</folder>
+	</media>
 	<languages>
 		<language tag="en-GB">language/en-GB/en-GB.mod_uddeim.ini</language>
 		<language tag="nl-NL">language/nl-NL/nl-NL.mod_uddeim.ini</language>
+		<language tag="de-DE">language/de-DE/de-DE.mod_uddeim.ini</language>
+		<language tag="fr-FR">language/fr-FR/fr-FR.mod_uddeim.ini</language>
 	</languages>
 	<config>
 		<fields name="params">
 			<fieldset name="basic">
-				<field name="uddhidenotifier" type="radio" default="0" label="MOD_UDDEIM_UDDHIDENOTIFIER_LABEL" description="MOD_UDDEIM_UDDHIDENOTIFIER_DESC">
-					<option value="1">JYES</option>
-					<option value="0">JNO</option>
-				</field>
-				<field name="uddshowmsg" type="list" default="1" label="MOD_UDDEIM_UDDSHOWMSG_LABEL" description="MOD_UDDEIM_UDDSHOWMSG_DESC">
+				<field name="uddshowmsg" type="list" default="1" validate="options" label="MOD_UDDEIM_UDDSHOWMSG_LABEL" description="MOD_UDDEIM_UDDSHOWMSG_DESC">
+					<option value="0">MOD_UDDEIM_OPTION_SHOW_NEW_MSG_COUNTER</option>
 					<option value="2">MOD_UDDEIM_OPTION_SHOW_NAMES_ONLY</option>
 					<option value="1">MOD_UDDEIM_OPTION_SHOW_NAMES_AND_TEASER</option>
 					<option value="3">JNO</option>
-					<option value="0">MOD_UDDEIM_OPTION_SHOW_NEW_MSG_COUNTER</option>
 				</field>
-				<field name="uddmanylines" type="text" default="5" label="MOD_UDDEIM_UDDMANYLINES_LABEL" description="MOD_UDDEIM_UDDMANYLINES_DESC" />
-				<field name="uddmaxchars" type="text" default="50" label="MOD_UDDEIM_UDDMAXCHARS_LABEL" description="MOD_UDDEIM_UDDMAXCHARS_DESC" />
-				<field name="uddeenablepopup" type="list" default="0" label="MOD_UDDEIM_UDDEENABLEPOPUP_LABEL" description="MOD_UDDEIM_UDDEENABLEPOPUP_DESC">
-					<option value="0">MOD_UDDEIM_OPTION_DISABLE_POPUPS</option>
-					<option value="1">MOD_UDDEIM_OPTION_ENABLE_POPUPS</option>
+				<field name="uddmanylines" type="number" default="5" min="0" max="100" filter="integer" showon="uddshowmsg:1,2" label="MOD_UDDEIM_UDDMANYLINES_LABEL" description="MOD_UDDEIM_UDDMANYLINES_DESC" />
+				<field name="uddmaxchars" type="number" default="50" min="10" max="500" filter="integer" showon="uddshowmsg:1,2" label="MOD_UDDEIM_UDDMAXCHARS_LABEL" description="MOD_UDDEIM_UDDMAXCHARS_DESC" />
+				<field name="uddhidenotifier" type="radio" layout="joomla.form.field.radio.switcher" default="0" label="MOD_UDDEIM_UDDHIDENOTIFIER_LABEL" description="MOD_UDDEIM_UDDHIDENOTIFIER_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
 				</field>
-				<field name="uddeenableajax" type="list" default="0" label="MOD_UDDEIM_UDDEENABLEAJAX_LABEL" description="MOD_UDDEIM_UDDEENABLEAJAX_DESC">
-					<option value="0">MOD_UDDEIM_OPTION_DO_NOT_USE_AJAX</option>
-					<option value="1">MOD_UDDEIM_OPTION_USE_AJAX</option>
+				<field name="uddeenableajax" type="radio" layout="joomla.form.field.radio.switcher" default="0" label="MOD_UDDEIM_UDDEENABLEAJAX_LABEL" description="MOD_UDDEIM_UDDEENABLEAJAX_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
 				</field>
-				<field name="uddeajaxtime" type="text" default="5" label="MOD_UDDEIM_UDDEAJAXTIME_LABEL" description="MOD_UDDEIM_UDDEAJAXTIME_DESC" />
-				<field name="uddeDHTMLpopup" type="list" default="2" label="MOD_UDDEIM_UDDEDHTMLPOPUP_LABEL" description="MOD_UDDEIM_UDDEDHTMLPOPUP_DESC">
-					<option value="0">MOD_UDDEIM_OPTION_NOT_AVAILABLE</option>
-					<option value="1">MOD_UDDEIM_OPTION_DHTML_BOXES</option>
-					<option value="2">MOD_UDDEIM_OPTION_DHTML_FLOATING_BOX</option>
+				<field name="uddeajaxtime" type="number" default="60" min="5" max="3600" filter="integer" showon="uddeenableajax:1" label="MOD_UDDEIM_UDDEAJAXTIME_LABEL" description="MOD_UDDEIM_UDDEAJAXTIME_DESC" />
+			</fieldset>
+			<fieldset name="notification" addfieldprefix="Uddeim\Module\Uddeim\Site\Field" label="MOD_UDDEIM_FIELDSET_NOTIFICATION">
+				<field name="uddeenablepopup" type="radio" layout="joomla.form.field.radio.switcher" default="0" label="MOD_UDDEIM_UDDEENABLEPOPUP_LABEL" description="MOD_UDDEIM_UDDEENABLEPOPUP_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
 				</field>
-				<field name="uddnametype" type="list" default="0" label="MOD_UDDEIM_UDDNAMETYPE_LABEL" description="MOD_UDDEIM_UDDNAMETYPE_DESC">
+				<field name="excluded" type="sitecomponents" multiple="true" layout="joomla.form.field.list-fancy-select" showon="uddeenablepopup:1" label="MOD_UDDEIM_EXCLUDED_LABEL" description="MOD_UDDEIM_EXCLUDED_DESC" />
+				<field name="uddeDHTMLpopup" type="radio" layout="joomla.form.field.radio.switcher" default="2" showon="uddeenablepopup:1" label="MOD_UDDEIM_UDDEDHTMLPOPUP_LABEL" description="MOD_UDDEIM_UDDEDHTMLPOPUP_DESC">
+					<option value="0">JNO</option>
+					<option value="2">JYES</option>
+				</field>
+				<field name="position" type="list" default="bottom-end" validate="options" showon="uddeenablepopup:1[AND]uddeDHTMLpopup:2" label="MOD_UDDEIM_POSITION_LABEL">
+					<option value="bottom-end">MOD_UDDEIM_POSITION_BOTTOM_END</option>
+					<option value="bottom-start">MOD_UDDEIM_POSITION_BOTTOM_START</option>
+					<option value="top-end">MOD_UDDEIM_POSITION_TOP_END</option>
+					<option value="top-start">MOD_UDDEIM_POSITION_TOP_START</option>
+				</field>
+				<field name="uddtimeout" type="number" default="10000" min="0" max="600000" step="500" filter="integer" showon="uddeenablepopup:1[AND]uddeDHTMLpopup:2" label="MOD_UDDEIM_UDDTIMEOUT_LABEL" description="MOD_UDDEIM_UDDTIMEOUT_DESC" />
+				<field name="uddnametype" type="list" default="0" validate="options" showon="uddeenablepopup:1[AND]uddeDHTMLpopup:2" label="MOD_UDDEIM_UDDNAMETYPE_LABEL" description="MOD_UDDEIM_UDDNAMETYPE_DESC">
 					<option value="0">MOD_UDDEIM_OPTION_REALNAME</option>
 					<option value="1">MOD_UDDEIM_OPTION_USERNAME</option>
 					<option value="2">MOD_UDDEIM_OPTION_FIRSTNAME_CB_ONLY</option>
 				</field>
-				<field name="uddeSound" type="list" default="0" label="MOD_UDDEIM_UDDESOUND_LABEL" description="MOD_UDDEIM_UDDESOUND_DESC">
-					<option value="0">MOD_UDDEIM_OPTION_NONE</option>
-					<option value="1">DOM</option>
-					<option value="2">HTML5</option>
+				<field name="uddeSound" type="radio" layout="joomla.form.field.radio.switcher" default="0" showon="uddeenablepopup:1" label="MOD_UDDEIM_UDDESOUND_LABEL" description="MOD_UDDEIM_UDDESOUND_DESC">
+					<option value="0">JNO</option>
+					<option value="2">JYES</option>
 				</field>
-				<field name="@spacer" type="spacer" default="MOD_UDDEIM_FLOATING_ONLY" label="" description="" />
-				<field name="uddrightpos" type="text" default="10" label="MOD_UDDEIM_UDDRIGHTPOS_LABEL" description="MOD_UDDEIM_UDDRIGHTPOS_DESC" />
-				<field name="uddtimeout" type="text" default="10000" label="MOD_UDDEIM_UDDTIMEOUT_LABEL" description="MOD_UDDEIM_UDDTIMEOUT_DESC" />
-				<field name="uddrightspeed" type="text" default="20" label="MOD_UDDEIM_UDDRIGHTSPEED_LABEL" description="MOD_UDDEIM_UDDRIGHTSPEED_DESC" />
-				<field name="uddleftspeed" type="text" default="10" label="MOD_UDDEIM_UDDLEFTSPEED_LABEL" description="MOD_UDDEIM_UDDLEFTSPEED_DESC" />
 			</fieldset>
 			<fieldset name="advanced">
-				<field name="moduleclass_sfx" type="text" default="" label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL" description="COM_MODULES_FIELD_MODULECLASS_SFX_DESC" />
+				<field name="layout" type="modulelayout" default="_:default" label="JFIELD_ALT_LAYOUT_LABEL" description="MOD_UDDEIM_LAYOUT_DESC" class="form-select" validate="moduleLayout" />
+				<field name="moduleclass_sfx" type="textarea" rows="3" default="" validate="CssIdentifier" label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL" description="COM_MODULES_FIELD_MODULECLASS_SFX_DESC" />
 			</fieldset>
 		</fields>
 	</config>

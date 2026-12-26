@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <extension type="module" version="5.0" client="site" method="upgrade" >
-        <name>uddeIM Simple Notifier</name> 
+        <name>uddeIM Simple Notifier (legacy)</name> 
         <author>Michał Prochaczek</author> 
         <creationDate>2014-12-28</creationDate> 
         <copyright>All rights reserved by Michał Prochaczek 2010 - 2014</copyright> 
