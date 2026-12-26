@@ -524,6 +524,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		uddeIMdeleteMessageFromInbox($myself, $messageid, $deletetime);
 	}
 
+	$messageType = 'message';
 	if($messageid) {
 		$mosmsg = _UDDEIM_MESSAGE_REPLIEDTO;
         if(intval($notify))
@@ -532,6 +533,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
         $mosmsg=_UDDEIM_MESSAGEINFO_SENT.uddeIMgetNameFromID($savetoid, $config);
     } elseif ($emailallowed && $notify && !intval($notify) && !$tobedeleted) {
         $mosmsg=_UDDEIM_MESSAGEINFO_ERROR;
+        $messageType = 'warning';
 	} else {
 		$mosmsg=_UDDEIM_MESSAGE_SENT.(!$emailallowed ? _UDDEIM_MESSAGE_NOINFOMAIL : '');
 	}
@@ -544,9 +546,9 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
   
 
 	if($backto) {
-		uddeIMmosRedirect($backto, $mosmsg);
+		uddeIMmosRedirect($backto, $mosmsg, $messageType);
 	}
-	uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
+	uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg, '', $messageType);
 }
 
 
