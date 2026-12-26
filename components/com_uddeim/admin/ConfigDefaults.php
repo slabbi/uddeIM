@@ -143,7 +143,7 @@ class UddeimConfigDefaults extends stdClass {
   var $version = self::CONFIG_VERSION;
   var $cryptkey = 'uddeIMOpensslKey';
   // JSON list of earlier keys, only used to read existing messages.
-  #[UddeimPreference(type: 'string', introduced: '5.7.0', editable: false)]
+  #[UddeimPreference(type: 'string', introduced: '6.0.0', editable: false)]
   var $oldcryptkeys = '';
   var $datumsformat = 'j M, H:i';
   var $ldatumsformat = 'j F Y, H:i';
@@ -210,7 +210,7 @@ class UddeimConfigDefaults extends stdClass {
   var $allowpopup = 0;
   var $allowbb = 1;
   var $allowsmile = 1;
-  #[UddeimPreference(type: 'boolean', introduced: '5.7.0')]
+  #[UddeimPreference(type: 'boolean', introduced: '6.0.0')]
   var $allowemoji = 0;
   var $animated = 0;
   var $animatedex = 0;

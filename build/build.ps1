@@ -1,0 +1,218 @@
+<#
+Builds the uddeIM release files from the committed source files.
+
+    powershell -ExecutionPolicy Bypass -File build\build.ps1
+    powershell -ExecutionPolicy Bypass -File build\build.ps1 -SetVersion 6.0.0
+
+-SetVersion writes the version number into all manifests and stops. Check and
+commit that change, then run the script again without -SetVersion.
+
+Result, in build\output:
+    pkg_uddeim_<version>.zip              one installation package, also used by the Joomla updater
+    uddeIM_<version>_j50_unzip1st.zip     all separate extensions and the documentation
+    uddeim_update.xml                     update data for this release, with checksum
+
+Publish the GitHub release (tag v<version>) with both ZIP files first. Only then
+replace uddeim_update.xml in the main directory: installed sites read that file
+directly from the main branch.
+#>
+param(
+    [string]$SetVersion = '',
+    [string]$OutputDir = ''
+)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+if (-not $OutputDir) { $OutputDir = Join-Path $PSScriptRoot 'output' }
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+# Extensions in the installation package: source directory, manifest, name of the ZIP
+$packageParts = @(
+    @('components/com_uddeim',                 'uddeim.xml',                     'com_uddeim'),
+    @('modules/mod_uddeim',                    'mod_uddeim.xml',                 'mod_uddeim'),
+    @('modules/mod_uddeim_mailbox',            'mod_uddeim_mailbox.xml',         'mod_uddeim_mailbox'),
+    @('modules/mod_uddeim_simple_notifier',    'mod_uddeim_simple_notifier.xml', 'mod_uddeim_simple_notifier'),
+    @('modules/mod_uddeim_statistics',         'mod_uddeim_statistics.xml',      'mod_uddeim_statistics'),
+    @('plugins/plug_uddeim_contentlink',       'uddeim_contentlink.xml',         'plug_uddeim_contentlink'),
+    @('plugins/plug_uddeim_kunena',            'uddeim_kunena.xml',              'plug_uddeim_kunena'),
+    @('plugins/plug_uddeim_hooks',             'uddeim_hooks.xml',               'plug_uddeim_hooks'),
+    @('plugins/plug_uddeim_user',              'uddeim.xml',                     'plug_uddeim_user'),
+    @('plugins/plug_uddeim_task',              'uddeim.xml',                     'plug_uddeim_task')
+)
+
+# Extensions that are only available as separate downloads
+$separateParts = @(
+    @('integrations/community-builder/cb2_plug_pms_uddeim',             'cb2_plug_pms_uddeim'),
+    @('integrations/community-builder/cb2_plug_pms_uddeim_blocking',    'cb2_plug_pms_uddeim_blocking'),
+    @('integrations/community-builder/cb2_plug_pms_uddeim_inbox',       'cb2_plug_pms_uddeim_inbox'),
+    @('integrations/community-builder/cb2_plug_pms_uddeim_profilelink', 'cb2_plug_pms_uddeim_profilelink')
+)
+$documentation = @('DEVELOPER', 'LICENSES', 'README')
+
+$packageManifest = 'packages/pkg_uddeim/pkg_uddeim.xml'
+$versionFile     = 'components/com_uddeim/admin/admin.shared.php'
+$versionPattern  = '(?m)^(\$checkversion\s*=\s*")([^"]*)(")'
+$xmlPattern      = '(<version>)([^<]*)(</version>)'
+# Reads and writes every byte unchanged
+$bytes = [Text.Encoding]::GetEncoding(28591)
+
+function Find-Git {
+    $command = Get-Command git -ErrorAction SilentlyContinue
+    if ($command) { return $command.Source }
+    if ($env:LOCALAPPDATA) {
+        $found = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'GitHubDesktop\app-*\resources\app\git\cmd\git.exe') -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime | Select-Object -Last 1
+        if ($found) { return $found.FullName }
+    }
+    throw 'Git was not found. Install Git or GitHub Desktop.'
+}
+
+function Get-VersionFiles {
+    foreach ($part in $packageParts) { , @(($part[0] + '/' + $part[1]), $xmlPattern) }
+    , @($packageManifest, $xmlPattern)
+    , @($versionFile, $versionPattern)
+}
+
+function Read-Version($file, $pattern) {
+    $match = [regex]::Match([IO.File]::ReadAllText((Join-Path $root $file), $bytes), $pattern)
+    if (-not $match.Success) { throw "No version number found in $file" }
+    return $match.Groups[2].Value
+}
+
+# Adds one file to a ZIP. Forward slashes and a fixed date give the same ZIP for the same source.
+function Add-Entry($zip, [string]$name, [byte[]]$content, $date) {
+    $entry = $zip.CreateEntry($name, [IO.Compression.CompressionLevel]::Optimal)
+    $entry.LastWriteTime = $date
+    $stream = $entry.Open()
+    try { $stream.Write($content, 0, $content.Length) } finally { $stream.Dispose() }
+}
+
+function New-Zip([string]$path, $entries, $date) {
+    if (Test-Path $path) { Remove-Item $path }
+    $zip = [IO.Compression.ZipFile]::Open($path, [IO.Compression.ZipArchiveMode]::Create)
+    try { foreach ($entry in $entries) { Add-Entry $zip $entry[0] $entry[1] $date } } finally { $zip.Dispose() }
+}
+
+# Makes a ZIP of one directory from the last commit, without local changes or line ending conversion
+function New-SourceZip([string]$directory, [string]$path) {
+    & $git -C (Join-Path $root $directory) -c core.autocrlf=false -c core.eol=lf archive --format=zip -o $path HEAD
+    if ($LASTEXITCODE -ne 0) { throw "git archive failed for $directory" }
+}
+
+if ($SetVersion) {
+    if ($SetVersion -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "Not a valid version number: $SetVersion" }
+    foreach ($item in Get-VersionFiles) {
+        $old  = Read-Version $item[0] $item[1]
+        $path = Join-Path $root $item[0]
+        $text = [IO.File]::ReadAllText($path, $bytes)
+        $text = ([regex]$item[1]).Replace($text, ('${1}' + $SetVersion + '${3}'), 1)
+        [IO.File]::WriteAllText($path, $text, $bytes)
+        Write-Host ('{0,-14} -> {1}  {2}' -f $old, $SetVersion, $item[0])
+    }
+    Write-Host 'Version numbers changed. Check and commit them, then build without -SetVersion.'
+    exit 0
+}
+
+$git = Find-Git
+$changes = & $git -C $root status --porcelain
+if ($LASTEXITCODE -ne 0) { throw 'git status failed' }
+if ($changes) { throw "There are uncommitted changes. Commit them first:`n$($changes -join "`n")" }
+
+$version = Read-Version $packageManifest $xmlPattern
+$wrong = @(Get-VersionFiles | ForEach-Object {
+    $found = Read-Version $_[0] $_[1]
+    if ($found -ne $version) { "  $found  $($_[0])" }
+})
+if ($wrong) { throw "These files do not have version $version. Use -SetVersion first:`n$($wrong -join "`n")" }
+
+$seconds = [long](& $git -C $root log -1 --format=%ct)
+$date    = [DateTimeOffset]::FromUnixTimeSeconds($seconds)
+$env:TZ  = 'UTC'
+
+if (-not (Test-Path $OutputDir)) { New-Item -ItemType Directory $OutputDir | Out-Null }
+$OutputDir = (Resolve-Path $OutputDir).Path
+$temp = Join-Path ([IO.Path]::GetTempPath()) ('uddeim-build-' + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory $temp | Out-Null
+
+try {
+    $packageEntries = @()
+    $archiveEntries = @()
+    $archiveName    = "uddeIM_${version}_j50_unzip1st"
+
+    foreach ($name in @('pkg_uddeim.xml', 'script.php')) {
+        $packageEntries += , @($name, [IO.File]::ReadAllBytes((Join-Path $root "packages/pkg_uddeim/$name")))
+    }
+    foreach ($part in $packageParts) {
+        $path = Join-Path $temp ($part[2] + '.zip')
+        New-SourceZip $part[0] $path
+        $content = [IO.File]::ReadAllBytes($path)
+        $packageEntries += , @(('packages/' + $part[2] + '.zip'), $content)
+        $archiveEntries += , @(($archiveName + '/' + $part[2] + '_j50.zip'), $content)
+    }
+    foreach ($part in $separateParts) {
+        $path = Join-Path $temp ($part[1] + '.zip')
+        New-SourceZip $part[0] $path
+        $archiveEntries += , @(($archiveName + '/' + $part[1] + '_j50.zip'), [IO.File]::ReadAllBytes($path))
+    }
+    foreach ($directory in $documentation) {
+        $path = Join-Path $temp ($directory + '.zip')
+        New-SourceZip $directory $path
+        $source = [IO.Compression.ZipFile]::OpenRead($path)
+        try {
+            foreach ($entry in $source.Entries) {
+                if ($entry.FullName.EndsWith('/')) { continue }
+                $memory = New-Object IO.MemoryStream
+                $stream = $entry.Open()
+                try { $stream.CopyTo($memory) } finally { $stream.Dispose() }
+                $archiveEntries += , @("$archiveName/$directory/$($entry.FullName)", $memory.ToArray())
+            }
+        } finally { $source.Dispose() }
+    }
+
+    $packageName = "pkg_uddeim_$version.zip"
+    $packagePath = Join-Path $OutputDir $packageName
+    New-Zip $packagePath $packageEntries $date
+    New-Zip (Join-Path $OutputDir ($archiveName + '.zip')) $archiveEntries $date
+
+    # The update is offered for com_uddeim, because every installed version already reads this file.
+    $hash  = (Get-FileHash $packagePath -Algorithm SHA256).Hash.ToLowerInvariant()
+    $major = $version -replace '^(\d+\.\d+).*$', '$1'
+    $tag   = 'stable'
+    if ($version -match '-(alpha|beta|rc|dev)') { $tag = $Matches[1].ToLowerInvariant() }
+    $repository = 'https://github.com/slabbi/uddeIM'
+    $lines = @(
+        '<?xml version="1.0" encoding="utf-8"?>',
+        '<updates>',
+        '    <update>',
+        "        <name>uddeIM $version</name>",
+        "        <description>uddeIM $major PMS</description>",
+        '        <element>com_uddeim</element>',
+        '        <type>component</type>',
+        "        <version>$version</version>",
+        "        <infourl title=`"uddeIM $version`">$repository/releases/tag/v$version</infourl>",
+        '        <downloads>',
+        "            <downloadurl type=`"full`" format=`"zip`">$repository/releases/download/v$version/$packageName</downloadurl>",
+        '        </downloads>',
+        "        <sha256>$hash</sha256>",
+        '        <tags>',
+        "            <tag>$tag</tag>",
+        '        </tags>',
+        '        <maintainer>Stephan Slabihoud, v5 joomod.de</maintainer>',
+        "        <maintainerurl>$repository</maintainerurl>",
+        '        <targetplatform name="joomla" version="5.*|6.*" />',
+        '        <php_minimum>8.1</php_minimum>',
+        '    </update>',
+        '</updates>'
+    )
+    [IO.File]::WriteAllText((Join-Path $OutputDir 'uddeim_update.xml'), (($lines -join "`n") + "`n"), $bytes)
+
+    Write-Host "Built uddeIM $version from commit $(& $git -C $root rev-parse --short HEAD)"
+    Write-Host "  $packageName"
+    Write-Host "  $archiveName.zip"
+    Write-Host '  uddeim_update.xml'
+    Write-Host "SHA-256 of the package: $hash"
+    Write-Host "Files are in $OutputDir"
+} finally {
+    Remove-Item $temp -Recurse -Force
+}

@@ -90,7 +90,7 @@ class getuddeimTab extends cbPMSHandler {
 		if ($this->api === null)
 			$this->api = new uddeIMAPI();
 		if ($this->api->version() < 7) {
-			$this->_setErrorMSG('This plugin needs uddeIM 5.7 or newer.');
+			$this->_setErrorMSG('This plugin needs uddeIM 6.0 or newer.');
 			return null;
 		}
 		return $this->api;

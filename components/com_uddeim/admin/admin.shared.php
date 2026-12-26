@@ -29,7 +29,7 @@ if (!class_exists('UddeimConfigDefaults', false)) {
 
 // some global variables
 global $versionstring, $checkversion, $configversion;
-$checkversion	= "5.7.0-dev5";							// version as above for check for update - this is the version we have
+$checkversion	= "6.0.0-dev1";							// version as above for check for update - this is the version we have
 $versionstring	= "uddeIM " . $checkversion;						// version string for about boxes
 $configversion	= UddeimConfigDefaults::CONFIG_VERSION;	// database-backed configuration version
 

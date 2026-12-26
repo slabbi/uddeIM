@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+	<name>uddeIM Package</name>
+	<packagename>uddeim</packagename>
+	<version>6.0.0-dev1</version>
+	<creationDate>December 2026</creationDate>
+	<author>Stephan Slabihoud, Benjamin Zweifel, joomod.de</author>
+	<license>GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html</license>
+	<url>https://github.com/slabbi/uddeIM</url>
+	<description>uddeIM private messages: the component with its modules and plugins</description>
+	<scriptfile>script.php</scriptfile>
+	<files folder="packages">
+		<file type="component" id="com_uddeim">com_uddeim.zip</file>
+		<file type="module" id="mod_uddeim" client="site">mod_uddeim.zip</file>
+		<file type="module" id="mod_uddeim_mailbox" client="site">mod_uddeim_mailbox.zip</file>
+		<file type="module" id="mod_uddeim_simple_notifier" client="site">mod_uddeim_simple_notifier.zip</file>
+		<file type="module" id="mod_uddeim_statistics" client="site">mod_uddeim_statistics.zip</file>
+		<file type="plugin" id="uddeim_contentlink" group="content">plug_uddeim_contentlink.zip</file>
+		<file type="plugin" id="uddeim_kunena" group="kunena">plug_uddeim_kunena.zip</file>
+		<file type="plugin" id="uddeim_hooks" group="system">plug_uddeim_hooks.zip</file>
+		<file type="plugin" id="uddeim" group="user">plug_uddeim_user.zip</file>
+		<file type="plugin" id="uddeim" group="task">plug_uddeim_task.zip</file>
+	</files>
+</extension>
