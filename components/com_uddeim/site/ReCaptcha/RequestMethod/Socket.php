@@ -66,6 +66,14 @@ class Socket
     }
 
     /**
+     * Set the stream I/O timeout in seconds.
+     */
+    public function setTimeout($seconds)
+    {
+        return stream_set_timeout($this->handle, $seconds);
+    }
+
+    /**
      * fwrite
      *
      * @see http://php.net/fwrite
