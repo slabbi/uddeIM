@@ -107,6 +107,10 @@ class SocketPost implements RequestMethod
 
         $parts = preg_split("#\n\s*\n#Uis", $response);
 
+        if (!isset($parts[1])) {
+            return '{"success": false, "error-codes": ["'.ReCaptcha::E_BAD_RESPONSE.'"]}';
+        }
+
         return $parts[1];
     }
 }
