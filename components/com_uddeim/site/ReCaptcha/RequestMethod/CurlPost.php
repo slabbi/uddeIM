@@ -94,7 +94,10 @@ class CurlPost implements RequestMethod
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_SSL_VERIFYPEER => true
         );
-        $this->curl->setoptArray($handle, $options);
+        if (!$this->curl->setoptArray($handle, $options)) {
+            $this->curl->close($handle);
+            return '{"success": false, "error-codes": ["'.ReCaptcha::E_CONNECTION_FAILED.'"]}';
+        }
 
         $response = $this->curl->exec($handle);
         $this->curl->close($handle);
