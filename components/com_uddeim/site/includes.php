@@ -212,6 +212,9 @@ function uddeIMcheckCAPTCHA($my_gid, $config) {
 			} else {
 				return false;		// no answer counts as a wrong answer
 			}
+		} else {
+			// Reject unsupported CAPTCHA types.
+			return false;
 		}
 	}
 	return true;
