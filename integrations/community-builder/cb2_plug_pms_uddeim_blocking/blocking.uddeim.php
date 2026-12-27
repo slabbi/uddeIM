@@ -123,7 +123,9 @@ class getUddeIMblockingTab extends cbTabHandler {
 					return $ret;
 				}
 			} elseif ($action == "add") {
-				if ($blocked && $blocker && $blocker==$this->myuserid) {
+				if ($blocked && $blocker && $blocker==$this->myuserid && $blocked!=$blocker) {
+					if ($this->_isAdmin($blocked))
+						return '<div class="alert alert-warning" role="alert">'._UDDEIM_CANTBLOCKADMINS.'</div>';
 					$_CB_database->setQuery("SELECT count(id) FROM `#__uddeim_blocks` WHERE blocker=".$blocker." AND blocked=".$blocked);
 					$exists = (int)$_CB_database->loadResult();
 					if (!$exists) {
@@ -151,6 +153,8 @@ class getUddeIMblockingTab extends cbTabHandler {
 						$ret .= _UDDEIM_CBPLUG_BLOCKED."<br /><br /><a href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$this->myuserid."&blocked=".$user->id."&action=delete".$token)."'>"._UDDEIM_CBPLUG_DOUNBLOCK."</a>";
 						$ret .= '</fieldset>';
 						return $ret;
+					} elseif ($this->_isAdmin($user->id)) {
+						return null;
 					} else {
 						// $ret = '<form action="index.php?option=com_comprofiler&task=userProfile&user='.$user->id.'&tab=getUddeIMblockingTab&action=none" method="post">';
 						$ret = '<fieldset><legend>'._UDDEIM_CBPLUG_BLOCKINGCFG.'</legend>';
@@ -185,6 +189,12 @@ class getUddeIMblockingTab extends cbTabHandler {
 			}
 		}
 		return null;
+	}
+
+	/** Administrators cannot be blocked, as in the component. */
+	function _isAdmin($userid) {
+		$gid = uddeIMgetGID((int)$userid);
+		return uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $this->config);
 	}
 
 	function _getLanguageFile() {
