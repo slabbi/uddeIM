@@ -99,7 +99,7 @@ Four optional Community Builder plugins are available in the j50 package family:
 | `cb2_plug_pms_uddeim_blocking_j50.zip` | Blocking profile tab |
 | `cb2_plug_pms_uddeim_profilelink_j50.zip` | Profile link to the compose page |
 
-Install Community Builder plugins using Community Builder's plugin installer. Configure and publish the relevant tabs where required. Check the specific plugin's requirements and behaviour before enabling it; in particular, do not assume profile-based message submission enforces the same options as the main compose form.
+Install Community Builder plugins using Community Builder's plugin installer. Configure and publish the relevant tabs where required. Check the specific plugin's requirements before enabling it. Messages sent from a profile follow the same rules as the main message form, such as blocked users, the waiting period, the badwords filter and the captcha.
 
 [Screenshots with Community Builder](docs/screenshots/community-builder.md)
 
