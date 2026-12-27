@@ -3,7 +3,7 @@
 Screenshots: [uddeIM](README.md) · [Community Builder](community-builder.md) · **Kunena**  
 [Back to the main page](../../README.md)
 
-The pictures show the development version with Kunena 7.1.2 and the plugin "uddeIM Kunena" on Joomla 6, with invented names and messages. Select a picture to see it in full size. See [Kunena integration](../../README.md#kunena-integration) for the settings.
+The pictures show the development version on Joomla 6, with invented names and messages. The first pictures use Kunena 7.1.2 and the plugin "uddeIM Kunena". The part [uddeIM inside the forum](#uddeim-inside-the-forum) uses Kunena 8.0.0-RC1. Select a picture to see it in full size. See [Kunena integration](../../README.md#kunena-integration) for the settings.
 
 ---
 
@@ -36,3 +36,21 @@ The number of new messages, with a link to the inbox.
 Kunena avatars in the uddeIM inbox.
 
 <a href="kunena-avatars.png"><img src="kunena-avatars.png" alt="The uddeIM inbox with the Kunena avatar of each sender" width="700"></a>
+
+---
+
+## uddeIM inside the forum
+
+With the plugin "uddeIM Modern for Kunena" (in development), the pages of uddeIM are part of the forum. These pictures show Kunena 8.0.0-RC1. See [the settings of the plugin](../../integrations/kunena7/README.md#settings).
+
+The inbox has the menu of the forum, with the number of unread messages:
+
+<a href="kunena8-inbox.png"><img src="kunena8-inbox.png" alt="The uddeIM inbox and an open message inside a Kunena 8 forum, with an Inbox item in the forum menu" width="700"></a>
+
+The button "Private message" below a post opens a short form:
+
+<a href="kunena8-topic.png"><img src="kunena8-topic.png" alt="A Kunena 8 topic with the button Private message below the post and the short form for a message to the author" width="700"></a>
+
+On a phone, the list and the message each have their own page:
+
+<a href="kunena8-phone.png"><img src="kunena8-phone.png" alt="The inbox and a message inside a Kunena 8 forum on a phone" width="500"></a>

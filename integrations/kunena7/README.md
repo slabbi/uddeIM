@@ -7,6 +7,8 @@ A system plugin that makes uddeIM a part of the Kunena forum. It is in developme
 - **The button "Private message" below each post** of another user. It opens a short form below the post. Without JavaScript, it opens the full form with the recipient filled in.
 - **Forum panel** (optional): a collapsible panel with the newest messages above each forum page.
 
+[Screenshots with Kunena 8](../../docs/screenshots/kunena.md#uddeim-inside-the-forum)
+
 It uses no iframe and no window, and does not change files of Joomla or Kunena.
 
 The short form belongs to the plugin [uddeIM Kunena](../../README.md#kunena-integration), which also adds the private message links to the profiles. Enable both plugins.
@@ -17,7 +19,7 @@ The short form belongs to the plugin [uddeIM Kunena](../../README.md#kunena-inte
 | --- | --- |
 | Joomla | 5.4.12 or later, or 6.x |
 | PHP | 8.1 or later. Kunena 7.1 needs PHP 8.3, Kunena 8 needs PHP 8.4 |
-| Kunena | 6.4, 7.1 or 8.0. Tested with 6.4.18, 7.1.2 and 8.0.0-BETA1 |
+| Kunena | 6.4, 7.1 or 8.0. Tested with 6.4.18, 7.1.2 and 8.0.0-RC1 |
 | uddeIM | A version with `getInboxSummary()` in the API |
 
 ## Settings
