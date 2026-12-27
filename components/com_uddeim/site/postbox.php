@@ -43,6 +43,7 @@ function uddeIMselectPostbox($myself, $limitstart, $limit, $config, $filter_user
 		$sort .= " ASC";		// 1= ASC
 	else
 		$sort .= " DESC";		// 0 = DESC
+	$sort .= ", id DESC";
 
 	$sql = "SELECT COUNT(DISTINCT messageid) AS cnt, MIN(toread) AS toread, MAX(readid) AS readid, MAX(flagged) AS flagged, MAX(flagid) AS flagid, MAX(datum) AS datum, id, displayname FROM (
 			(SELECT a.toid AS id, a.id AS messageid, 1 AS toread, 0 AS readid, 0 AS flagged, 0 AS flagid, a.datum AS datum, b.".($config->realnames ? "name" : "username")." AS displayname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.toid=b.id WHERE a.fromid=".(int)$myself." AND a.totrashoutbox=0 )
@@ -92,7 +93,7 @@ function uddeIMselectPostboxUser($myself, $userid, $limitstart, $limit, $config,
 			FROM (#__uddeim AS a FORCE INDEX(PRIMARY) LEFT JOIN `#__users` AS ufrom ON a.fromid = ufrom.id) 
 								 LEFT JOIN `#__users` AS uto   ON a.toid   = uto.id
 			WHERE ".$where."
-			ORDER BY datum DESC LIMIT ".(int)$limitstart.", ".(int)$limit;
+			ORDER BY datum DESC, a.id DESC LIMIT ".(int)$limitstart.", ".(int)$limit;
 	$database->setQuery($sql);
 	$value = $database->loadObjectList();
 	if (!$value)
