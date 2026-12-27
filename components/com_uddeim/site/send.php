@@ -279,6 +279,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	// stay like this when every recipient blocks the sender
 	$emailallowed = false;
 	$notify = '';
+	$mailfailed = false;
 	$messagesaved = false;
 	foreach ($anames as $value) {
 
@@ -506,6 +507,8 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
                 ($config->allowemailnotify==2 && (uddeIMisAdmin($rec_gid) || uddeIMisAdmin2($rec_gid, $config))))
 
         $notify = uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $savefromid, $savetoid, $email, $type, $config);
+        if ($notify && !intval($notify))
+            $mailfailed = true;
         }
 
 		if ($tobedeletedsent) {
@@ -525,15 +528,15 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	}
 
 	$messageType = 'message';
-	if($messageid) {
+	if ($mailfailed) {
+		$mosmsg = _UDDEIM_MESSAGEINFO_ERROR;
+		$messageType = 'warning';
+	} elseif($messageid) {
 		$mosmsg = _UDDEIM_MESSAGE_REPLIEDTO;
         if(intval($notify))
         $mosmsg .= _UDDEIM_MESSAGE_REPLY_INFO;
     } elseif (intval($notify)) {
         $mosmsg=_UDDEIM_MESSAGEINFO_SENT.uddeIMgetNameFromID($savetoid, $config);
-    } elseif ($emailallowed && $notify && !intval($notify) && !$tobedeleted) {
-        $mosmsg=_UDDEIM_MESSAGEINFO_ERROR;
-        $messageType = 'warning';
 	} else {
 		$mosmsg=_UDDEIM_MESSAGE_SENT.(!$emailallowed ? _UDDEIM_MESSAGE_NOINFOMAIL : '');
 	}
