@@ -87,7 +87,7 @@ class MessageForm
         return [
             'wait'       => '',
             'action'     => \uddeIMsefRelToAbs(
-                'index.php?option=com_uddeim&task=' . ($this->isSystem ? 'savesysgm' : 'save') . '&Itemid=' . $this->itemId
+                'index.php?option=com_uddeim&task=' . ($this->isSystem ? 'savesysgm' : 'save') . $this->getFlagsParam() . '&Itemid=' . $this->itemId
             ),
             'isSystem'   => $this->isSystem,
             'isReply'    => $this->isReply,
@@ -120,6 +120,12 @@ class MessageForm
             'captcha'    => $this->capture('uddeIMshowCAPTCHA', $config->usergid, $config, $this->error),
             'options'    => $this->getOptions(),
         ];
+    }
+
+    /** After an error the form must look the same as before: without the lists, or with a fixed recipient. */
+    protected function getFlagsParam(): string
+    {
+        return $this->config->flags ? '&nouserlist=' . (int) $this->config->flags : '';
     }
 
     /** Values for the field, see layouts/compose/form/recipient.php. */

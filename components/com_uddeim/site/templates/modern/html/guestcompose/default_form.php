@@ -73,7 +73,7 @@ $users = array_map(static fn (string $name): string => html_entity_decode($name,
             <?php else : ?>
                 <label for="input_to_name"><?php echo $caption(_UDDEIM_TODP); ?></label>
             <?php endif; ?>
-            <?php if ($form->userLink) : ?>
+            <?php if ($form->userLink && !$form->readonly) : ?>
                 <a href="#" onclick="document.sendeform.sendeform_showallusers.value='2'; document.sendeform.submit(); return false;"><?php echo _UDDEIM_SHOWUSERS; ?></a>
             <?php elseif ($users && !$form->readonly) : ?>
                 <button type="button" id="uim-guestusers" aria-controls="uim-users" aria-expanded="<?php echo $form->usersOpen ? 'true' : 'false'; ?>" data-uim-hide="<?php echo Text::_('COM_UDDEIM_MODERN_HIDE_USERS'); ?>"><?php echo _UDDEIM_SHOWUSERS; ?></button>
