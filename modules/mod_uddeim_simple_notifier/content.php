@@ -42,6 +42,9 @@ if ($id) $nomessages = ModUddeimSimpleNotifierHelper::getNoMessages($id);
 $menuItem = Factory::getApplication()->getMenu()->getItems('component', 'com_uddeim', true);
 $link = Route::_('index.php?option=com_uddeim&task=inbox' . ($menuItem ? '&Itemid=' . $menuItem->id : ''));
 
+// the settings of uddeIM, for the layouts that follow the uddeIM style
+$config = Factory::getApplication()->bootComponent('com_uddeim')->getApi()->getConfiguration();
+
 // include the template for display
 require ModuleHelper::getLayoutPath('mod_uddeim_simple_notifier', $params->get('layout', 'default'));
 

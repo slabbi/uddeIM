@@ -30,7 +30,7 @@ final class Dispatcher extends AbstractModuleDispatcher
     }
 
     /**
-     * inboxUrl and unread. The API decides who may see them: no guests, and no blocked, locked or banned users.
+     * inboxUrl, unread and config (the settings of uddeIM). The API decides who may see them: no guests, and no blocked, locked or banned users.
      */
     private function getInbox(): ?array
     {
@@ -50,7 +50,7 @@ final class Dispatcher extends AbstractModuleDispatcher
             }
             $summary = $api->getInboxSummary(1);
 
-            return $summary ? ['inboxUrl' => $summary['inboxUrl'], 'unread' => $summary['unread']] : null;
+            return $summary ? ['inboxUrl' => $summary['inboxUrl'], 'unread' => $summary['unread'], 'config' => $api->getConfiguration()] : null;
         } catch (\Throwable $error) {
             // The page must keep working without the module. The reason is in the log of uddeIM.
             if (class_exists(Fault::class)) {

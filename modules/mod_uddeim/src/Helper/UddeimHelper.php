@@ -82,19 +82,18 @@ class UddeimHelper
         return $messages;
     }
 
+    /** The settings of uddeIM. */
+    public function getConfiguration(): object
+    {
+        return $this->getApi()->getConfiguration();
+    }
+
     /** The style of the module, and the module style that belongs to the selected style of uddeIM. */
     public function addStyle(): void
     {
         $this->getAssets()->useStyle('mod_uddeim.notifier');
 
-        foreach ([$this->getApi()->getConfiguration()->templatedir, 'default'] as $style) {
-            $file = '/components/com_uddeim/templates/' . $style . '/css/uddemodule.css';
-
-            if ($style && is_file(JPATH_SITE . $file)) {
-                \uddeIMaddCSS(\uddeIMgetPath('live_site') . $file);
-                break;
-            }
-        }
+        \uddeIMaddModuleStyle($this->getConfiguration());
     }
 
     /** The notification and the automatic refresh. The page needs a script only if one of them is on. */
@@ -120,6 +119,12 @@ class UddeimHelper
         $sounds    = Uri::root(true) . '/media/mod_uddeim/sounds/alert.';
 
         $this->getAssets()->useStyle('mod_uddeim.notifier')->useScript('mod_uddeim.notifier');
+
+        // The notification also has the look of a uddeIM style with its own HTML when the module itself is hidden.
+        if (\uddeIMstyleHtmlPath($this->getConfiguration()) !== '') {
+            \uddeIMaddModuleStyle($this->getConfiguration());
+        }
+
         $app->getDocument()->addScriptOptions('mod_uddeim', [
             'user'    => $this->getUserId(),
             'idle'    => max(1, (int) $app->get('lifetime', 15)) * 60,

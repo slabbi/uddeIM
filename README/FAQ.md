@@ -407,6 +407,8 @@ The template **modern** has a layout like a mail app: the list and the message a
 
 A uddeIM template can also have its own HTML, as `modern` does. Put the pages in `/components/com_uddeim/templates/<template>/html/<page>` and shared parts in `/components/com_uddeim/templates/<template>/html/layouts`. For everything that is not there, uddeIM uses the normal files.
 
+The modules follow the uddeIM template as well. With `modern` they have their own HTML, in `html/layouts/module`. To give the modules and the pages your own colour, add this to the CSS of your Joomla template: `:root { --uddeim-accent: #0b6e4f; }`.
+
 Joomla template overrides give you more freedom, see the next question.
 
 ### Can I use the template overrides of Joomla?

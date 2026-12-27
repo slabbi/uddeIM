@@ -144,6 +144,40 @@ function uddeIMrenderLayout(string $name, array $data, $config): string {
     return $layout->render($data);
 }
 
+/** The stylesheet for the modules: of the uddeIM style, or else the one of "default". */
+function uddeIMaddModuleStyle($config): void {
+    foreach ([$config->templatedir, 'default'] as $style) {
+        $file = '/templates/'.$style.'/css/uddemodule.css';
+        if ($style && is_file(uddeIMgetPath('user').$file)) {
+            uddeIMaddCSS(uddeIMgetPath('live_site').'/components/com_uddeim'.$file);
+            return;
+        }
+    }
+}
+
+/**
+ * The HTML of a module in a uddeIM style with its own layout for it (templates/<style>/html/layouts/module), with the
+ * stylesheet. null when the style has none: the module then shows its normal HTML. Empty when there is nothing to show.
+ */
+function uddeIMrenderModule(string $name, array $data, $config): ?string {
+    $folder = uddeIMstyleHtmlPath($config);
+
+    if ($folder === '' || !is_file($folder.'/layouts/module/'.$name.'.php')) {
+        return null;
+    }
+
+    uddeIMaddModuleStyle($config);
+
+    return trim(uddeIMrenderLayout('module.'.$name, $data + ['config' => $config], $config));
+}
+
+/** The part of uddeIM that this page shows, for example "inbox". Empty on other pages. The menu sets it. */
+function uddeIMcurrentSection(?string $section = null): string {
+    static $current = '';
+
+    return $current = $section ?? $current;
+}
+
 function uddeIMaddFrontendStyles($config): void {
     uddeIMaddCSS(uddeIMstylesheetUrl($config));
     // Layout rules that every style and site template needs

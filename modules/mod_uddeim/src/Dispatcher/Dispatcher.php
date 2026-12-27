@@ -77,6 +77,7 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
             $used                = true;
         }
 
+        $data['config']      = $helper->getConfiguration();
         $data['envelope']    = self::ENVELOPE;
         $data['state']       = $state;
         $data['show']        = (int) $params->get('uddshowmsg', 1);
