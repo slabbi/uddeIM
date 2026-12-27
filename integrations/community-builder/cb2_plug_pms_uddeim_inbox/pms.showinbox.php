@@ -18,8 +18,6 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
-use Joomla\CMS\Factory;
-
 class getInboxTab extends cbTabHandler {
 	
 	var $uddeicons_readpic = "";
@@ -80,6 +78,8 @@ class getInboxTab extends cbTabHandler {
 	}
 
 	function _getLanguageFile() {
+		require_once( $this->pathtouser."/includes.php");
+		require_once( $this->pathtouser."/includes.db.php");
 		require_once( $this->pathtouser."/crypt.class.php");
 		uddeIMloadLanguage($this->pathtoadmin, $this->config);
 		$this->uddeicons_readpic    = "<img alt='"._UDDEIM_STATUS_READ   ."' title='"._UDDEIM_STATUS_READ   ."' src='".$this->pathtosite."/components/com_uddeim/templates/".$this->config->templatedir."/images/nonew_im.gif' border='0'>";
@@ -116,42 +116,9 @@ class getInboxTab extends cbTabHandler {
 		if ($myself != $user->id)
 			return null;
 
-        $lang  = Factory::getLanguage();
-        $input = Factory::getApplication()->getInput();
-
-
-        if ($this->config->overwriteitemid && (int)$this->config->useitemid)
-			$item_id = $this->config->useitemid;
-        else {
-		                              //assuming MIN(id) is the first published main menu item for uddeim
-        $sql="SELECT COUNT(id) as ids, MIN(id) as menuid FROM `#__menu` WHERE link LIKE '%com_uddeim&view%' AND published=1 AND access".($this->mygroupid==1 ? "=" : "<=").$this->mygroupid;
-        if (uddeIMcheckJversion()>=2) {          // J1.6
-			$sql.=" AND language IN (" . $_CB_database->Quote($lang->get('tag')) . ",'*')";
-		}
-		//$sql.=" LIMIT 1";  //no limit needed as count in select returns only 1 row
-		$_CB_database->setQuery($sql);
-        $result = $_CB_database->loadAssoc();
-
-		if ($result['ids'] == 0) {
-			$item_id = $input->getInt('Itemid');
-		} else {
-			$item_id = (int)$result['menuid'];
-		}
-        }
-
-		if (!$item_id) {
-			// when no published link has been found, try to find an unpublished one
-			$sql="SELECT count(id) as ids, MIN(id) as menuid FROM `#__menu` WHERE link LIKE '%com_uddeim&view%' AND published=0 AND access".($this->mygroupid==1 ? "=" : "<=").$this->mygroupid;
-			if (uddeIMcheckJversion()>=2) {		// J1.6
-				$sql.=" AND language IN (" . $_CB_database->Quote($lang->get('tag')) . ",'*')";
-			}
-			$_CB_database->setQuery($sql);
-            $result = $_CB_database->loadAssoc();
-
-			$item_id = $result['ids'] ? (int)$result['menuid'] : 0;
-		}
-
 		$this->_getLanguageFile();
+
+		$item_id = (int)uddeIMgetItemid($this->config);
 
 		$params = $this->params;
 		$return="";
@@ -182,7 +149,7 @@ class getInboxTab extends cbTabHandler {
             $pagingParams["entries_limitstart"] = 0;
         }
 
-		$sql = "SELECT a.*, b.".($this->config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=0 AND a.`delayed`=0 ORDER BY datum DESC LIMIT ".($pagingParams["entries_limitstart"]?$pagingParams["entries_limitstart"]:"0").",".$entriesNumber;
+		$sql = "SELECT a.*, b.".($this->config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=0 AND a.`delayed`=0 ORDER BY datum DESC, a.id DESC LIMIT ".($pagingParams["entries_limitstart"]?$pagingParams["entries_limitstart"]:"0").",".$entriesNumber;
 		$_CB_database->setQuery($sql);
 		$items=$_CB_database->loadObjectList();
 
@@ -235,13 +202,14 @@ class getInboxTab extends cbTabHandler {
 					require_once ($this->absolute_path."/components/com_uddeim/bbparser.php");
 					$cm = uddeIMbbcode_strip($cm);
 				}
+				$cm = uddeIMteaser($cm, $this->config->firstwordsinbox, $this->config->quotedivider, $this->config->languagecharset);
 				$cm = htmlspecialchars($cm, ENT_QUOTES, $this->config->charset);
 				$cm = str_replace("&amp;#", "&#", $cm); 
 
 				$i = ($i==1) ? 2 : 1;
                 $return .= "<tr class=\"sectiontableentry$i\"><td>".$readcell."</td>"
 						. "<td>".htmlspecialchars($fromname, ENT_QUOTES, $this->config->charset)."</td>"
-                		. "<td><a href=\"".$pms_show."\">".uddeIM_utf8_substr($this->config->languagecharset, $cm, 0, $this->config->firstwordsinbox)."...</a></td>";
+                		. "<td><a href=\"".$pms_show."\">".$cm."</a></td>";
                 $return .= "</tr>\n";
 			}
             $return .= "</table></div>";
