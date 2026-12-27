@@ -127,7 +127,7 @@ Tested with Kunena 6.4.18 on Joomla 5, with Kunena 7.1.2 and 7.1.3 on Joomla 5 a
 
 ## Templates
 
-uddeIM supports message interface templates. The core component includes a templates directory. Historical distributions also documented additional template packs; check availability and compatibility before using them. Back up custom templates before upgrading.
+uddeIM supports message interface templates. The core component includes a templates directory. Its template `modern` has a layout like a mail app, with the list next to the message, avatars and a layout for phones. Select it with **Display > uddeIM Template**, or see the [screenshots](docs/screenshots/README.md#the-template-modern) first. Historical distributions also documented additional template packs; check availability and compatibility before using them. Back up custom templates before upgrading.
 
 A Joomla template can also change the pages, colours and icons of uddeIM with normal template overrides. An update of uddeIM does not overwrite these. See [Can I use the template overrides of Joomla?](README/FAQ.md#can-i-use-the-template-overrides-of-joomla)
 

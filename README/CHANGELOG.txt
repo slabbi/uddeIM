@@ -39,6 +39,9 @@ New and improved:
 10.) All frontend pages and actions converted to Joomla's MVC structure.
      A Joomla template can change every page, the menu, the colours and
      the icons with normal template overrides, see FAQ.md.
+     New uddeIM template "modern", with a layout like a mail app: the
+     list next to the message, avatars or initials, and a layout for
+     phones. A uddeIM template can have its own HTML now.
 11.) Emoji can be stored in messages. Existing installations can update
      the database in Maintenance. Optional emoji picker, off by default.
      Before this update, messages with emoji can be sent too; emoji in
