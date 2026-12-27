@@ -77,7 +77,7 @@ class GuestForm extends MessageForm
 
         // The scripts are loaded in the order of the fields.
         return (object) [
-            'action'       => \uddeIMsefRelToAbs('index.php?option=com_uddeim&task=publicsave&Itemid=' . $this->itemId),
+            'action'       => \uddeIMsefRelToAbs('index.php?option=com_uddeim&task=publicsave' . $this->getFlagsParam() . '&Itemid=' . $this->itemId),
             'startCode'    => $this->getStartCode($this->startTime),
             'returnUrl'    => !$this->error && $this->returnUrl ? base64_encode($this->returnUrl) : '',
             'name'         => $this->escape($this->senderName),
