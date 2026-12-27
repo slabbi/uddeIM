@@ -97,6 +97,7 @@ class MessageForm
             'messageId'  => (int) $this->messageId,
             'groups'     => $this->isSystem ? $this->getGroups() : [],
             'groupList'  => (bool) $config->showgroups,
+            'system'     => $this->isSystem ? $this->getSystemChoices() : [],
             'codeHelp'   => $config->allowbb < 2,
             'recipient'  => $this->isSystem || $this->isReply ? null : $this->prepareRecipient(),
             'replyTo'    => $this->isReply ? $this->escape($this->recipient) : '',
@@ -178,6 +179,22 @@ class MessageForm
         }
 
         return $groups;
+    }
+
+    /** Choices for a system message: group, asSystem and hours (escaped). After an error the form keeps the choices of the user. */
+    private function getSystemChoices(): array
+    {
+        if (!$this->error) {
+            return ['group' => $this->config->showgroups ? 'sysgm_toall' : 'sysgm_toalladmins', 'asSystem' => true, 'hours' => ''];
+        }
+
+        $post = Factory::getApplication()->getInput()->post;
+
+        return [
+            'group'    => (string) \uddeIMinputString($post, 'sysgm_universe'),
+            'asSystem' => (bool) $post->getInt('sysgm_sys'),
+            'hours'    => $this->escape($post->getInt('sysgm_validfor') ?: ''),
+        ];
     }
 
     protected function getErrorText(): string

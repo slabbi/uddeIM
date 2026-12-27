@@ -446,7 +446,7 @@ class DisplayController extends BaseController
         // The default mailbox has no task of its own, so look at the requested one.
         $requested = $task === '' ? \uddeIMinputString($this->input, 'task', '') : $task;
         // The page was open for too long. A message is not lost, the form shows it again.
-        $expired = $requested === 'save' && !\uddeIMhasFormToken();
+        $expired = in_array($requested, ['save', 'savesysgm'], true) && !\uddeIMhasFormToken();
         if (!$expired && in_array($requested, \uddeIMtokenTasks(), true)) {
             \uddeIMrequireFormToken($itemId);
         }
@@ -465,7 +465,12 @@ class DisplayController extends BaseController
         }
 
         $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
-        if ($expired) {
+        if ($expired && $requested === 'savesysgm') {
+            \uddeIMrequireSystemMessageRight($itemId, $config);
+            $this->showMessageForm(\uddeIMgetSystemForm(
+                $userId, $itemId, \uddeIMinputMessage($this->input->post, 'pmessage'), MessageForm::EXPIRED, $config
+            ), $userId, $itemId, $config);
+        } elseif ($expired) {
             $this->showMessageForm(\uddeIMgetFormAgain(
                 $userId, $itemId, (string) \uddeIMinputString($this->input->post, 'to_name', ''),
                 \uddeIMinputMessage($this->input->post, 'pmessage'), MessageForm::EXPIRED, $config
