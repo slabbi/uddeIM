@@ -307,6 +307,11 @@ try {
     $message = $uddeim->getMessages($bram)[0];
     $check('as the site', [$message->type, $message->fromname, $message->text], ['system', 'System', "It's"]);
     $check('no reply to a system message', $send($uddeim, $bram, $anna, 'Answer', $message->id), 'reply');
+    $named = $api();
+    $named->config->sysm_username = 'Sport &amp; Games';        // as the settings page stores it
+    uddeIMcheckConfig($named->pathtouser, $named->pathtoadmin, $named->config);
+    $named->sendNewSysMessage(0, 'one', 'Hello', 1, 0, 0, 0, $bram);
+    $check('name of the site in plain text', $named->getMessages($bram)[0]->fromname, 'Sport & Games');
     $check('message to a group', [$uddeim->sendNewSysMessage($anna, (string) $group, 'Group'), $uddeim->getMessages($member)[0]->fromname], [0, "API's anna"]);
     $check('only to that group', count($uddeim->getMessages($carla)), 0);
     $check('no recipients', $uddeim->sendNewSysMessage($anna, 'nobody', 'Hello', 1), 1);
