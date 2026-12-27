@@ -15,6 +15,10 @@ function uddeIMsaveLists($myself, $item_id, $listid, $listname, $listdesc, $list
 	if (!uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
 		$listglobal = 0;
 	}
+	// The list can be deleted while the form was open.
+	if ($listid && !uddeIMselectUserlistsListFromID($myself, $listid, uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config))) {
+		uddeJSEFredirect("index.php?option=com_uddeim&task=showlists&Itemid=".$item_id, _UDDEIM_NOSUCHLIST, '', 'warning');
+	}
 
 	$listname=stripslashes(strip_tags($listname ?? ''));
 	$listname=str_replace(" ", "", $listname);
