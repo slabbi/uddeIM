@@ -22,8 +22,8 @@ $onChoice = fn (int $mode): string => $mode
 <form name="emnform" method="post" action="<?php echo $this->link('saveemn'); ?>">
     <?php echo HTMLHelper::_('form.token'); ?>
     <?php foreach ($modes as $mode => $label) : ?>
-        <input type="radio"<?php echo $this->notification->mode === $mode ? ' checked="checked"' : ''; ?> name="emailradio" value="<?php echo $mode; ?>" onclick="<?php echo $onChoice($mode); ?>" /><?php echo $label; ?><br />
+        <label><input type="radio"<?php echo $this->notification->mode === $mode ? ' checked="checked"' : ''; ?> name="emailradio" value="<?php echo $mode; ?>" onclick="<?php echo $onChoice($mode); ?>" /><?php echo $label; ?></label><br />
     <?php endforeach; ?>
-    <input type="checkbox"<?php echo $this->notification->notOnReply ? ' checked="checked"' : ''; ?> value="1" name="emailreplycheck"<?php echo $this->notification->mode ? '' : ' disabled="disabled"'; ?> /><?php echo _UDDEIM_EMN_NOTONREPLY; ?><br />
+    <label><input type="checkbox"<?php echo $this->notification->notOnReply ? ' checked="checked"' : ''; ?> value="1" name="emailreplycheck"<?php echo $this->notification->mode ? '' : ' disabled="disabled"'; ?> /><?php echo _UDDEIM_EMN_NOTONREPLY; ?></label><br />
     <input type="submit" name="reply" class="button" value="<?php echo _UDDEIM_SAVECHANGE; ?>" />
 </form>

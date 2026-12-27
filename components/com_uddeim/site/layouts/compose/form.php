@@ -89,13 +89,13 @@ $check = static fn(string $name): string => '<input type="checkbox" value="1" ' 
         <?php if ($textError) : ?>
             <div id="uddeim-empty-message-error" class="alert alert-warning" role="alert"><?php echo $textError; ?></div>
         <?php endif; ?>
-        <textarea name="pmessage" class="inputbox" rows="<?php echo $rows; ?>" cols="<?php echo $cols; ?>"
+        <textarea name="pmessage" class="inputbox" aria-label="<?php echo $isReply ? _UDDEIM_REPLY : _UDDEIM_MESSAGE; ?>" rows="<?php echo $rows; ?>" cols="<?php echo $cols; ?>"
             <?php echo $textError ? 'aria-invalid="true" aria-describedby="uddeim-empty-message-error"' : ''; ?>
             <?php echo $style ? 'style="' . $style . '"' : ''; ?>
             <?php echo $maxLength ? 'oninput="' . $count . '" onkeyup="' . $count . '"' : ''; ?>><?php echo $text; ?></textarea>
         <?php if ($maxLength) : ?>
             <div class="uddeim-textcounter">
-                <input style="background-color: lightgray;" readonly="readonly" type="text" name="characterstyped" size="4" maxlength="4" value="<?php echo $maxLength; ?>" /> <?php echo _UDDEIM_CHARSLEFT; ?>
+                <input style="background-color: lightgray;" readonly="readonly" type="text" name="characterstyped" size="4" maxlength="4" value="<?php echo $maxLength; ?>" aria-label="<?php echo _UDDEIM_CHARSLEFT; ?>" /> <?php echo _UDDEIM_CHARSLEFT; ?>
             </div>
         <?php endif; ?>
 
@@ -112,16 +112,16 @@ $check = static fn(string $name): string => '<input type="checkbox" value="1" ' 
             <?php // no white space between the options, it would show ?>
             <div class="uddeim-sendoption"><?php
                 if (isset($options['tobedeleted'])) :
-                    ?><?php echo $check('tobedeleted') . _UDDEIM_TRASHORIGINAL; ?>&nbsp;<?php
+                    ?><label><?php echo $check('tobedeleted') . _UDDEIM_TRASHORIGINAL; ?></label>&nbsp;<?php
                 endif;
                 if (isset($options['tobedeletedsent'])) :
-                    ?><?php echo $check('tobedeletedsent') . _UDDEIM_TRASHORIGINALSENT; ?>&nbsp;<?php
+                    ?><label><?php echo $check('tobedeletedsent') . _UDDEIM_TRASHORIGINALSENT; ?></label>&nbsp;<?php
                 endif;
                 if (isset($options['copytome'])) :
                     ?><label><?php echo $check('copytome'); ?>&nbsp;<?php echo _UDDEIM_SENDCOPYTOME; ?></label>&nbsp;<?php
                 endif;
                 if (isset($options['addccinfo'])) :
-                    ?><span title="<?php echo _UDDEIM_ADDCCINFO_TITLE; ?>"><?php echo $check('addccinfo') . _UDDEIM_ADDCCINFO; ?></span><?php
+                    ?><label title="<?php echo _UDDEIM_ADDCCINFO_TITLE; ?>"><?php echo $check('addccinfo') . _UDDEIM_ADDCCINFO; ?></label><?php
                 endif;
                 if (isset($options['forceembedded'])) :
                     ?><span title="<?php echo _UDDEIM_ADDEMAIL_TITLE; ?>"><?php echo $check('forceembedded') . _UDDEIM_ADDEMAIL_SELECT; ?></span><?php

@@ -73,7 +73,7 @@ $wa->useScript('showon')->useScript('com_uddeim.admin-settings');
             <p class="mb-2"><?php echo $e(Text::_($unicodeText)); ?></p>
         <?php endforeach; ?>
         <p class="small mb-2"><?php echo $e(Text::sprintf('COM_UDDEIM_UNICODE_TABLES', $this->unicodeCount)); ?></p>
-        <a class="btn btn-primary" href="<?php echo Route::_($this->pageUrl('maintenance&layout=check')); ?>"><?php echo $e(Text::_('COM_UDDEIM_UNICODE_CONVERT')); ?></a>
+        <a class="btn btn-primary text-white text-decoration-none" href="<?php echo Route::_($this->pageUrl('maintenance&layout=check')); ?>"><?php echo $e(Text::_('COM_UDDEIM_UNICODE_CONVERT')); ?></a>
     </div>
 <?php elseif ($this->unicodeCount === null) : ?>
     <div class="alert alert-warning" role="status"><?php echo $e(Text::_('COM_UDDEIM_UNICODE_REVIEW')); ?></div>

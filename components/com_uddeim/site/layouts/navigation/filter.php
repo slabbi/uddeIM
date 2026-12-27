@@ -30,14 +30,14 @@ extract($displayData);
                     <?php echo HTMLHelper::_('form.token'); ?>
                     <input type="hidden" name="sort_mode" value="<?php echo $sort; ?>" />
                     <span title="<?php echo $title; ?>"><?php echo _UDDEIM_FILTER; ?></span>
-                    <select name="filter_user">
+                    <select name="filter_user" aria-label="<?php echo $title; ?>">
                         <?php foreach ($users as $id => $name) : ?>
                             <option value="<?php echo $id; ?>"<?php echo $id === $user ? ' selected="selected"' : ''; ?>><?php echo $name; ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <input type="checkbox" name="filter_unread"<?php echo $unread ? ' checked="checked"' : ''; ?> /> <?php echo _UDDEIM_FILTER_UNREAD; ?>
+                    <label><input type="checkbox" name="filter_unread"<?php echo $unread ? ' checked="checked"' : ''; ?> /> <?php echo _UDDEIM_FILTER_UNREAD; ?></label>
                     <?php if ($showFlagged) : ?>
-                        <input type="checkbox" name="filter_flagged"<?php echo $flagged ? ' checked="checked"' : ''; ?> /> <?php echo _UDDEIM_FILTER_FLAGGED; ?>
+                        <label><input type="checkbox" name="filter_flagged"<?php echo $flagged ? ' checked="checked"' : ''; ?> /> <?php echo _UDDEIM_FILTER_FLAGGED; ?></label>
                     <?php endif; ?>
                     <input type="submit" class="button" value="<?php echo _UDDEIM_FILTER_SUBMIT; ?>" />
                 </form>

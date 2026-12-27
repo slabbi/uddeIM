@@ -28,11 +28,11 @@ $cell  = 'padding:4px; border-bottom:none; ';
 <div id="uddeim-overview">
 <table cellpadding="7" width="100%">
     <tr>
-        <th style="border:none; text-align:center;" class="sectiontableheader"><input type="checkbox" name="arcmes[]" value="" onclick="wiglwogl(this);" title="<?php echo _UDDEIM_CHECKALL; ?>" /></th>
+        <th style="border:none; text-align:center;" class="sectiontableheader"><input type="checkbox" name="arcmes[]" value="" onclick="wiglwogl(this);" title="<?php echo _UDDEIM_CHECKALL; ?>" aria-label="<?php echo _UDDEIM_CHECKALL; ?>" /></th>
         <th style="border:none;" class="sectiontableheader">&nbsp;</th>
         <th style="border:none;" class="sectiontableheader"><?php echo _UDDEIM_FROM; ?>&ensp;<span class="badge"><?php echo $this->partnerName; ?></span></th>
         <th style="border:none;" class="sectiontableheader"><?php echo _UDDEIM_DATE; ?></th>
-        <th style="border:none;" class="sectiontableheader">&nbsp;</th>
+        <th style="border:none;" class="sectiontableheader"><span class="visually-hidden"><?php echo \Joomla\CMS\Language\Text::_('COM_UDDEIM_MODERN_ACTIONS'); ?></span></th>
     </tr>
     <?php foreach ($this->items as $i => $item) : ?>
         <?php
@@ -42,7 +42,7 @@ $cell  = 'padding:4px; border-bottom:none; ';
         $closeLink = 'javascript:uddeIMtoggleread("' . $number . '",true);';
         ?>
         <tr class="uddeim-messagebody2header" id="m<?php echo $item->id; ?>">
-            <td style="<?php echo $cell; ?>border-right:none; width:32px; text-align:center; vertical-align:top"><input type="checkbox" name="arcmes[]" value="<?php echo $item->id; ?>" /></td>
+            <td style="<?php echo $cell; ?>border-right:none; width:32px; text-align:center; vertical-align:top"><input type="checkbox" name="arcmes[]" value="<?php echo $item->id; ?>" aria-label="<?php echo _UDDEIM_SELECT . ': ' . $item->name . ', ' . $item->date; ?>" /></td>
             <td style="<?php echo $cell; ?>border-right:none; width:32px; text-align:center; vertical-align:top"><?php echo $item->readStatus . ($item->attachments ? '<br />' . $image('attachment.gif', _UDDEIM_ATTACHMENT) : '') . $item->flagStatus; ?></td>
             <td style="<?php echo $cell; ?>border-right:none; vertical-align:top"><?php echo $item->user; ?></td>
             <td style="<?php echo $cell; ?>border-right:none; vertical-align:top"><?php echo $item->date; ?><?php if ($item->reported) : ?><br /><div class="uddeim-messagefrom-spam badge bg-success"><?php echo _UDDEIM_SPAMCONTROL_MARKED; ?></div><?php endif; ?><?php if ($item->reportUrl) : ?><a class="uddeim-messageactionlink-spam<?php echo $item->reported ? ' unreport' : ''; ?>" href="<?php echo $item->reportUrl; ?>"><?php echo $item->reported ? _UDDEIM_SPAMCONTROL_UNREPORT : _UDDEIM_SPAMCONTROL_REPORT; ?></a>&nbsp;<?php endif; ?></td>

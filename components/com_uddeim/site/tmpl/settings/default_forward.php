@@ -15,7 +15,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 <p><?php echo _UDDEIM_AUTOFORWARD_EXP; ?></p>
 <form name="emnfwdform" method="post" action="<?php echo $this->link('saveforwardemn'); ?>">
     <?php echo HTMLHelper::_('form.token'); ?>
-    <input type="checkbox"<?php echo $this->forward->active ? ' checked="checked"' : ''; ?> value="1" name="autoforwardcheck" onclick="document.emnfwdform.autoforwardid.disabled = !this.checked;" /><?php echo _UDDEIM_EMN_AUTOFORWARD; ?><br />
+    <label><input type="checkbox"<?php echo $this->forward->active ? ' checked="checked"' : ''; ?> value="1" name="autoforwardcheck" onclick="document.emnfwdform.autoforwardid.disabled = !this.checked;" /><?php echo _UDDEIM_EMN_AUTOFORWARD; ?></label><br />
     <?php echo $this->forward->users; ?><br />
     <input type="submit" name="reply" class="button" value="<?php echo _UDDEIM_SAVECHANGE; ?>" />
 </form>

@@ -21,18 +21,18 @@ $actionLink = fn (array $action): string => '<a href="' . $action['url'] . '">' 
 <div id="uddeim-overview">
 <table cellpadding="7" width="100%">
     <tr>
-        <th style="text-align:center;" class="sectiontableheader"><input type="checkbox" name="arcmes[]" value="" onclick="wiglwogl(this);" title="<?php echo _UDDEIM_CHECKALL; ?>" /></th>
+        <th style="text-align:center;" class="sectiontableheader"><input type="checkbox" name="arcmes[]" value="" onclick="wiglwogl(this);" title="<?php echo _UDDEIM_CHECKALL; ?>" aria-label="<?php echo _UDDEIM_CHECKALL; ?>" /></th>
         <th class="sectiontableheader"><?php echo _UDDEIM_LISTSNAME; ?></th>
         <th class="sectiontableheader"><?php echo _UDDEIM_LISTSDESC; ?></th>
         <th style="text-align:center;" class="sectiontableheader"><?php echo _UDDEIM_LISTGLOBAL_ENTRIES; ?></th>
         <?php if ($this->isAdmin) : ?>
             <th style="text-align:center;" class="sectiontableheader"><?php echo _UDDEIM_LISTGLOBAL_TYPE; ?></th>
         <?php endif; ?>
-        <th class="sectiontableheader">&nbsp;</th>
+        <th class="sectiontableheader"><span class="visually-hidden"><?php echo \Joomla\CMS\Language\Text::_('COM_UDDEIM_MODERN_ACTIONS'); ?></span></th>
     </tr>
     <?php foreach ($this->items as $i => $item) : ?>
         <tr class="sectiontableentry<?php echo $i % 2 + 1; ?>">
-            <td style="width:32px; text-align:center; vertical-align:middle"><input type="checkbox" name="arcmes[]" value="<?php echo $item->id; ?>" /></td>
+            <td style="width:32px; text-align:center; vertical-align:middle"><input type="checkbox" name="arcmes[]" value="<?php echo $item->id; ?>" aria-label="<?php echo _UDDEIM_SELECT . ': ' . $item->name; ?>" /></td>
             <td style="vertical-align:middle"><a href="<?php echo $item->url; ?>"><?php echo $item->name; ?></a></td>
             <td style="vertical-align:middle"><?php echo $item->description; ?><?php if ($item->creator !== '') : ?><br /><br /><?php echo _UDDEIM_LISTGLOBAL_CREATOR . ' ' . $item->creator; ?><?php endif; ?></td>
             <td style="text-align:center; vertical-align:middle"><?php echo $item->members; ?></td>

@@ -570,6 +570,9 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	}
   
 
+	// An earlier search would hide the new message in the next list.
+	Factory::getApplication()->setUserState('com_uddeim.search', '');
+
 	if($backto) {
 		uddeIMmosRedirect($backto, $mosmsg, $messageType);
 	}
