@@ -33,6 +33,12 @@ div.uddeim-quick {
   overflow-wrap: anywhere;
 }
 
+.uddeim-quick-note {
+  margin: 0 0 1rem;
+  font-size: .925rem;
+  overflow-wrap: anywhere;
+}
+
 .uddeim-quick label {
   display: block;
   margin-bottom: .25rem;

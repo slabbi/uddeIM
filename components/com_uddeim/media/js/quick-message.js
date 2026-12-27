@@ -48,7 +48,9 @@
   /** The form itself. It does not know where it is shown. */
   const createForm = (link, options, close) => {
     const form = create('form', 'uddeim-quick-form');
-    const title = create('h2', 'uddeim-quick-title', options.title.replace('%s', () => link.dataset.uddeimQuickName));
+    const withName = (sentence) => sentence.replace('%s', () => link.dataset.uddeimQuickName);
+    const title = create('h2', 'uddeim-quick-title', withName(options.title));
+    const note = create('p', 'uddeim-quick-note', withName(options.note));
     const label = create('label', '', options.message);
     const text = create('textarea', 'form-control');
     const emoji = create('div', 'uddeim-quick-emoji');
@@ -60,7 +62,9 @@
 
     count += 1;
     title.id = `uddeim-quick-title-${count}`;
+    note.id = `uddeim-quick-note-${count}`;
     text.id = `uddeim-quick-text-${count}`;
+    text.setAttribute('aria-describedby', note.id);
     label.htmlFor = text.id;
     text.name = 'pmessage';
     text.rows = 6;
@@ -108,7 +112,7 @@
 
         if (result.success) {
           forms.delete(link);
-          [label, text, emoji, send, full].forEach((element) => element.remove());
+          [note, label, text, emoji, send, full].forEach((element) => element.remove());
           show('sent', result.message);
           cancel.focus();
         } else {
@@ -122,7 +126,7 @@
     });
 
     buttons.append(send, full, cancel);
-    form.append(title, label, text, emoji, status, buttons);
+    form.append(title, note, label, text, emoji, status, buttons);
     addEmojiPicker(emoji, options);
 
     return { form, title, text };

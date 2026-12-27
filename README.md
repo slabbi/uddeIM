@@ -83,6 +83,8 @@ These modules and plugins are part of `pkg_uddeim_<version>.zip`. They are also 
 | `plug_uddeim_hooks_j50.zip` | Legacy: only for older extensions that use the hooks of uddeIM |
 | `plug_uddeim_user_j50.zip` | Removes the uddeIM data of a user when the Joomla account is deleted |
 | `plug_uddeim_task_j50.zip` | Joomla scheduled tasks that clean up messages and attachments and send the reminder e-mails |
+| `plg_system_uddeimmodern_j50.zip` | In development: the pages of uddeIM inside the Kunena forum |
+| `mod_uddeimmodern_j50.zip` | In development: a link to the inbox with the number of unread messages |
 
 uddeIM has its own message search. The former package `pkg_uddeim_search_j50.zip` and plugin `plug_uddeim_searchbot_j50.zip` are no longer needed; see [Installation and upgrade](https://github.com/slabbi/uddeIM/blob/main/README/INSTALL%20AND%20UPGRADE.txt) for removing them.
 
@@ -122,6 +124,8 @@ The plugin shows no link for a disabled or deleted account.
 **Kunena and Community Builder together:** the plugin "Kunena - Community Builder Integration" can stay enabled. The private message links in the forum then still go to uddeIM.
 
 Tested with Kunena 6.4.18 on Joomla 5, with Kunena 7.1.2 and 7.1.3 on Joomla 5 and 6, and with Kunena 8.0 RC1 on Joomla 6. Kunena 8 needs Joomla 6.2.2 or later.
+
+**uddeIM inside the forum (in development):** the system plugin [`plg_system_uddeimmodern`](integrations/kunena7/README.md) shows the pages of uddeIM inside the forum, with an Inbox item in the forum menu and a message button below each post. The module [`mod_uddeimmodern`](integrations/kunena7-module/README.md) shows a link to the inbox with the number of unread messages, also outside the forum. Both are part of the package and need the uddeIM template `modern`.
 
 [Screenshots with Kunena](docs/screenshots/kunena.md)
 

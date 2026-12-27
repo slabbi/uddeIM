@@ -20,5 +20,7 @@
 		<file type="plugin" id="uddeim_hooks" group="system">plug_uddeim_hooks.zip</file>
 		<file type="plugin" id="uddeim" group="user">plug_uddeim_user.zip</file>
 		<file type="plugin" id="uddeim" group="task">plug_uddeim_task.zip</file>
+		<file type="plugin" id="uddeimmodern" group="system">plg_system_uddeimmodern.zip</file>
+		<file type="module" id="mod_uddeimmodern" client="site">mod_uddeimmodern.zip</file>
 	</files>
 </extension>

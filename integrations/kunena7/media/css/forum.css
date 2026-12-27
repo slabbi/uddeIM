@@ -1,0 +1,58 @@
+/* uddeIM in the Kunena forum. Colors come from the active template (Bootstrap variables), so light and dark both work. */
+
+/* ---- Inbox item in the menu of the forum ---- */
+.udde-forum-count{display:inline-block;min-width:1.5em;padding:.1em .45em;margin-inline-start:.35rem;border-radius:1em;font-size:.8em;font-weight:600;line-height:1.4;text-align:center;color:var(--bs-body-bg,Canvas);background:var(--bs-body-color,CanvasText)}
+#kunena .udde-forum-menu .nav-link{white-space:nowrap}
+
+/* ---- Frame ---- */
+.udde-forum{--udde-surface:var(--agora-surface,var(--bs-body-bg,Canvas));--udde-line:var(--bs-border-color,#dee2e6);margin-block:1rem;padding:1.25rem;border:1px solid var(--udde-line);border-radius:var(--bs-border-radius,.375rem);background:var(--udde-surface);color:var(--bs-body-color,CanvasText);box-shadow:var(--bs-box-shadow-sm,0 .125rem .25rem rgba(0,0,0,.075))}
+
+/* The style "modern" of uddeIM takes the colour of this frame. */
+.udde-forum #uddeim{--uim-paper:var(--udde-surface)}
+/* The forum has its own rules for headings, links, pictures and form fields. Inside the frame, those of the style "modern" count. */
+#kunena .udde-forum #uddeim :is(a,button,summary,select,input:is([type="checkbox"],[type="radio"])):focus-visible{outline:2px solid var(--uim-link)!important;outline-offset:2px}
+#kunena .udde-forum #uddeim .uim-title{font-size:1.5rem}
+#kunena .udde-forum #uddeim h3{font-size:1.3rem}
+#kunena .udde-forum #uddeim a{color:var(--uim-link)}
+#kunena .udde-forum #uddeim :is(.uim-btn,.uim-link,.uim-preview,.page-link){color:var(--uim-ink)}
+#kunena .udde-forum #uddeim :is(.uim-more>div a,.uim-tabs a){color:var(--uim-ink)}
+#kunena .udde-forum #uddeim :is(.uim-iconbtn,.uim-chip,.uim-star a,.uim-status a,.uim-tabs a:not(:hover,.uim-active)){color:var(--uim-muted)}
+#kunena .udde-forum #uddeim .uim-chip[aria-pressed="true"]{color:var(--uim-link)}
+#kunena .udde-forum #uddeim :is(.uim-primary,.btn-primary,input.button){color:#fff}
+#kunena .udde-forum #uddeim .uim-danger.uim-danger,#kunena .udde-forum #uddeim .uim-more>div .uim-danger{color:var(--uim-danger)}
+#kunena .udde-forum #uddeim .uim-star a:has(img[src*="staron"]){color:var(--uim-star)}
+#kunena .udde-forum #uddeim :is(.uim-btn,.uim-iconbtn,.uim-link,.uim-chip,.uim-tabs a,.uim-more a,.page-link):hover{text-decoration:none}
+#kunena .udde-forum #uddeim :is(.uim-star,.uim-status a) img{display:none}
+#kunena .udde-forum #uddeim .uim-avatar img{display:block;max-width:none;height:100%}
+#kunena .udde-forum #uddeim .page-link{border:0;background:none}
+#kunena .udde-forum #uddeim .active>.page-link{background:var(--uim-chosen)}
+#kunena .udde-forum #uddeim :is(.form-control,input,select,textarea){box-shadow:none}
+#kunena .udde-forum #uddeim :is(.uim-search input[type="text"],.uim-editor textarea,.uddeim-textcounter input){min-height:0;border:0;background:none;color:inherit}
+#kunena .udde-forum #uddeim .uim-search input[type="text"]{padding:0 .5rem 0 0;color:var(--uim-ink)}
+#kunena .udde-forum #uddeim .uim-editor textarea{min-height:8rem;padding:.9rem 1rem;color:var(--uim-ink)}
+#kunena .udde-forum #uddeim .uddeim-textcounter input{width:5ch;padding:0}
+#kunena .udde-forum #uddeim .uim-filter select{width:auto}
+@media(max-width:36rem){.udde-forum{padding:.75rem;margin-inline:0}}
+
+/* ---- Panel on forum pages (display mode "panel") ---- */
+.udde-forum-panel{margin-block:1rem;padding:.25rem 1rem;border:1px solid var(--bs-border-color,GrayText);border-radius:var(--bs-border-radius,.375rem);color:var(--bs-body-color,CanvasText);background:var(--bs-body-bg,Canvas)}
+.udde-forum-panel summary{min-height:44px;padding:.5rem 0;font-weight:600;cursor:pointer}
+.udde-forum-panel-count{margin-inline-start:.5rem;font-size:.85em;font-weight:400}
+.udde-forum-panel-grid{display:grid;grid-template-columns:minmax(7rem,1fr) minmax(0,3fr) minmax(0,3fr);gap:1rem;padding-bottom:.75rem}
+.udde-forum-panel nav{display:flex;flex-direction:column}
+#kunena .udde-forum-panel a[href]{display:inline-flex;align-items:center;min-height:36px;color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+#kunena .udde-forum-panel a:focus-visible,#kunena .udde-forum-panel summary:focus-visible{outline:2px solid currentColor!important;outline-offset:2px}
+.udde-forum-panel ul{list-style:none;margin:0;padding:0}
+.udde-forum-panel li{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.4rem 0;border-bottom:1px solid var(--bs-border-color,GrayText)}
+.udde-forum-panel time{margin-inline-start:auto;font-size:.85em}
+.udde-forum-unread{font-weight:700}
+.udde-forum-panel aside{min-width:0;padding-inline-start:1rem;border-inline-start:1px solid var(--bs-border-color,GrayText)}
+.udde-forum-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.udde-forum-avatar{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--bs-secondary-bg,rgba(127,127,127,.18))}
+#kunena .udde-forum-panel img.udde-forum-avatar{height:36px;padding:0;border:0}
+@media(max-width:800px){
+.udde-forum-panel-grid{grid-template-columns:minmax(0,1fr)}
+.udde-forum-panel nav{flex-flow:row wrap;column-gap:1rem}
+#kunena .udde-forum-panel a[href]{min-height:44px}
+.udde-forum-panel aside{padding:0;border:0}
+}
