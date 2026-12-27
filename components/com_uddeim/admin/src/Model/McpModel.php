@@ -246,6 +246,11 @@ class McpModel extends ListModel
         $toid   = (int) $row->toid;
         $fromid = (int) $row->fromid;
 
+        // The account can be deleted or blocked while the message was held.
+        if (!uddeIMgetUserExists($toid) || uddeIMgetUserBlock($toid)) {
+            return;
+        }
+
         // The stored mode can differ from the configured one, so use the mode of the message itself.
         $text  = (string) uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $config->cryptkey);
         $email = stripslashes($text);
