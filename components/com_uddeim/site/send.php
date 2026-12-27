@@ -780,7 +780,8 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		$var_body = str_replace("%you%", $var_toname, $var_body);
 		$var_body = str_replace("%site%", $mosConfig_sitename, $var_body);
 		$var_body = str_replace("%user%", $var_fromname, $var_body);
-		$var_body = str_replace("%pmessage%", $config->cryptmode>=1 ? stripslashes($savemessage) : stripslashes(stripslashes($savemessage)), $var_body);
+		$var_message = $config->cryptmode>=1 ? stripslashes($savemessage) : stripslashes(stripslashes($savemessage));
+		$var_body = str_replace("%pmessage%", uddeIMgetPlainMailText($var_message), $var_body);
 
 		$subject = _UDDEIM_EMN_SUBJECT;
 		$subject = str_replace("%livesite%", $pathtosite, $subject);
