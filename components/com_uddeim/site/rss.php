@@ -116,7 +116,7 @@ function uddeIMrssFeedPlugin($versionstring, $userid, $config) {
 			$cm = str_replace("&</br>", " ", $cm ?? '');
 
 			$title = uddeIMrssText($fromname.": ".mb_substr($cm, 0, 30, 'UTF-8'));
-			$pubdate = date("r",$row->datum);
+			$pubdate = date("r",$row->datum-(int)($config->timezone*3600));
 			$desc = uddeIMrssText(mb_substr($cm, 0, 500, 'UTF-8'));
 			uddeIMrssOutputItem(0, "", $title, $desc, $pms_show, $pubdate);
 		}
