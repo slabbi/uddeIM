@@ -125,7 +125,7 @@ The plugin shows no link for a disabled or deleted account.
 
 Tested with Kunena 6.4.18 on Joomla 5, with Kunena 7.1.2 and 7.1.3 on Joomla 5 and 6, and with Kunena 8.0 RC1 on Joomla 6. Kunena 8 needs Joomla 6.2.2 or later.
 
-**uddeIM inside the forum (in development):** the system plugin [`plg_system_uddeimmodern`](integrations/kunena7/README.md) shows the pages of uddeIM inside the forum, with an Inbox item in the forum menu and a message button below each post. The module [`mod_uddeimmodern`](integrations/kunena7-module/README.md) shows a link to the inbox with the number of unread messages, also outside the forum. Both are part of the package and need the uddeIM template `modern`.
+**uddeIM inside the forum (in development):** the system plugin [`plg_system_uddeimmodern`](integrations/kunena7/README.md) shows the pages of uddeIM inside the forum, with an Inbox item in the forum menu and a message button below each post. The module [`mod_uddeimmodern`](integrations/kunena7-module/README.md) shows a link to the inbox with the number of unread messages, also outside the forum. Both are part of the package and work with every uddeIM template: in the forum, uddeIM always uses its template `modern`.
 
 [Screenshots with Kunena](docs/screenshots/kunena.md)
 

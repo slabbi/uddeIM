@@ -9,6 +9,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Event\Event;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\GuestForm;
 use Uddeim\Component\Uddeim\Site\Service\MessageForm;
@@ -1216,6 +1217,15 @@ class DisplayController extends BaseController
         }
     }
 
+    /** The uddeIM template for this page. A plugin can choose another one than the setting. */
+    private function getStyle(string $style): string
+    {
+        $event = $this->app->getDispatcher()->dispatch('onUddeimGetStyle', new Event('onUddeimGetStyle', ['style' => $style]));
+        $chosen = (string) $event->getArgument('style');
+
+        return preg_match('/\A[A-Za-z0-9_-]+\z/', $chosen) && is_dir(JPATH_SITE . '/components/com_uddeim/templates/' . $chosen) ? $chosen : $style;
+    }
+
     private function loadLegacyContext(): array
     {
         global $versionstring;
@@ -1246,6 +1256,7 @@ class DisplayController extends BaseController
         \uddeIMcheckConfig($userPath, $adminPath, $config);
         \uddeIMloadLanguage($adminPath, $config);
         $config->flags = 0;
+        $config->templatedir = $this->getStyle((string) $config->templatedir);
 
         return [
             'config' => $config,

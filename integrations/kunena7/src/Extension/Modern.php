@@ -29,16 +29,40 @@ final class Modern extends CMSPlugin implements SubscriberInterface
     /** The item for the menu of the forum. */
     private string $menuItem = '';
 
+    /** Whether this page of uddeIM gets the frame of the forum. */
+    private bool $inForum = false;
+
     /** The panel above a page of the forum (display mode "panel"). */
     private string $panel = '';
 
     public static function getSubscribedEvents(): array
     {
         return [
+            'onUddeimGetStyle'   => 'chooseStyle',
             'onAfterDispatch'    => 'preparePage',
             'onAfterRender'      => 'insertHtml',
             'onKunenaGetButtons' => 'addMessageButton',
         ];
+    }
+
+    /**
+     * In the forum, uddeIM always uses its template "modern", which takes over the look of the forum.
+     * The template in the settings stays in use for the pages of uddeIM outside the forum.
+     */
+    public function chooseStyle(EventInterface $event): void
+    {
+        $app = $this->getApplication();
+
+        try {
+            $this->inForum = $app->isClient('site') && $this->params->get('forum_pages', 1) && $this->canShowInbox($app)
+                && ($api = $this->getApi()) && $api->getInboxSummary(1) && ForumPage::isOpen($app);
+            if ($this->inForum) {
+                $event->setArgument('style', 'modern');
+            }
+        } catch (\Throwable $error) {
+            $this->inForum = false;
+            $this->log($error);
+        }
     }
 
     public function preparePage(): void
@@ -71,7 +95,7 @@ final class Modern extends CMSPlugin implements SubscriberInterface
 
         try {
             $api = $this->getApi();
-            if ($api && $this->isModern($api)) {
+            if ($api) {
                 // The template of Kunena shows a fixed list of buttons, so this one comes with the button "thank you".
                 $buttons->set('thankyou', $buttons->get('thankyou') . MessageButton::render($api, (int) $message->userid));
             }
@@ -102,22 +126,18 @@ final class Modern extends CMSPlugin implements SubscriberInterface
     private function prepareSitePage(CMSApplicationInterface $app): void
     {
         $option = $app->getInput()->getCmd('option');
-        $user   = $app->getIdentity();
-
-        if (!in_array($option, ['com_kunena', 'com_uddeim'], true) || !$user || $user->guest || $user->block
-            || $app->getDocument()->getType() !== 'html' || !in_array($app->getInput()->getCmd('tmpl', 'index'), ['', 'index'], true)
-            || !ComponentHelper::isEnabled('com_kunena') || PluginHelper::isEnabled('system', 'cache')) {
+        if (!($option === 'com_kunena' || ($option === 'com_uddeim' && $this->inForum)) || !$this->canShowInbox($app)) {
             return;
         }
 
         $api = $this->getApi();
-        if (!$api || !$this->isModern($api) || !($summary = $api->getInboxSummary(10))) {
+        if (!$api || !($summary = $api->getInboxSummary(10))) {
             return;
         }
 
         $page = new ForumPage($app, $api, $summary);
         if ($option === 'com_uddeim') {
-            if (!$this->params->get('forum_pages', 1) || !$page->wrapMailbox()) {
+            if (!$page->wrapMailbox()) {
                 return;
             }
         } elseif ($this->params->get('display_mode', 'menu') === 'panel') {
@@ -125,11 +145,30 @@ final class Modern extends CMSPlugin implements SubscriberInterface
         }
 
         $this->menuItem = $page->renderMenuItem($option === 'com_uddeim');
-        $app->getDocument()->getWebAssetManager()->registerAndUseStyle(
-            'plg_system_uddeimmodern.forum', 'plg_system_uddeimmodern/forum.css', ['version' => 'auto']
-        );
+        $assets = $app->getDocument()->getWebAssetManager();
+        $assets->registerAndUseStyle('plg_system_uddeimmodern.forum', 'plg_system_uddeimmodern/forum.css', ['version' => 'auto']);
+        if ($option === 'com_uddeim') {
+            // The icons on the buttons. Cassiopeia loads this file itself, many other templates do not.
+            $icons = 'system/joomla-fontawesome.min.css';
+            $known = $assets->assetExists('style', 'fontawesome') ? $assets->getAsset('style', 'fontawesome')->getUri(false) : '';
+            if ($known === $icons) {
+                $assets->useStyle('fontawesome');
+            } else {
+                $assets->registerAndUseStyle('plg_system_uddeimmodern.icons', $icons);
+            }
+        }
         // The page shows messages of one user.
         $app->setHeader('Cache-Control', 'private, no-store, max-age=0', true);
+    }
+
+    /** A normal page for a logged-in user, on a site with a forum. */
+    private function canShowInbox(CMSApplicationInterface $app): bool
+    {
+        $user = $app->getIdentity();
+
+        return $user && !$user->guest && !$user->block
+            && $app->getDocument()->getType() === 'html' && in_array($app->getInput()->getCmd('tmpl', 'index'), ['', 'index'], true)
+            && ComponentHelper::isEnabled('com_kunena') && !PluginHelper::isEnabled('system', 'cache');
     }
 
     /** Without these settings the plugin shows little or nothing. The administrator sees which one is missing, and where it is. */
@@ -150,13 +189,8 @@ final class Modern extends CMSPlugin implements SubscriberInterface
         }
         if (!$api = $this->getApi()) {
             $missing[] = Text::_('PLG_SYSTEM_UDDEIMMODERN_NEEDS_UDDEIM');
-        } else {
-            if (!$this->isModern($api)) {
-                $missing[] = Text::_('PLG_SYSTEM_UDDEIMMODERN_NEEDS_TEMPLATE');
-            }
-            if (!$api->getConfiguration()->apiread) {
-                $missing[] = Text::_('PLG_SYSTEM_UDDEIMMODERN_NEEDS_READING');
-            }
+        } elseif (!$api->getConfiguration()->apiread) {
+            $missing[] = Text::_('PLG_SYSTEM_UDDEIMMODERN_NEEDS_READING');
         }
         if (PluginHelper::isEnabled('system', 'cache')) {
             $missing[] = Text::_('PLG_SYSTEM_UDDEIMMODERN_NEEDS_NO_CACHE');
@@ -178,11 +212,6 @@ final class Modern extends CMSPlugin implements SubscriberInterface
         require_once $file;
 
         return method_exists(\uddeIMAPI::class, 'getInboxSummary') ? new \uddeIMAPI() : null;
-    }
-
-    private function isModern(\uddeIMAPI $api): bool
-    {
-        return ($api->getConfiguration()->templatedir ?? '') === 'modern';
     }
 
     private function log(\Throwable $error): void

@@ -448,6 +448,14 @@ public function notify(\Joomla\Event\Event $event): void
 }
 ```
 
+### onUddeimGetStyle
+
+uddeIM sends this event for each page of the frontend, before it makes the page. A plugin can choose another uddeIM template for this page. The setting does not change.
+
+| Argument | Meaning |
+| --- | --- |
+| `style` | Name of a folder in `components/com_uddeim/templates`. uddeIM ignores a name that does not exist. |
+
 ### Other events
 
 | Event | When | Arguments |
