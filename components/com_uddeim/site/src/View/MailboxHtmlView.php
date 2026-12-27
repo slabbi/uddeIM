@@ -30,6 +30,37 @@ abstract class MailboxHtmlView extends BaseHtmlView
     /** @var string HTML of the links and the number of messages at the bottom of the page */
     public $footer = '';
 
+    /** @var \Closure|null makes the view of a list, see getList() */
+    public $listFactory;
+
+    /**
+     * Shows the page. A uddeIM style can have its own templates, in templates/<style>/html/<page>. An override in the
+     * Joomla template comes before these, the templates in tmpl/<page> are used for all other pages.
+     */
+    public function display($tpl = null)
+    {
+        $folder = \uddeIMstyleHtmlPath($this->config);
+
+        if ($folder !== '') {
+            array_splice($this->_path['template'], -1, 0, [$folder . '/' . strtolower($this->getName()) . '/']);
+        }
+
+        parent::display($tpl);
+    }
+
+    /**
+     * The first page of a list, for a style that shows the list beside a message. Nothing is read before this is called.
+     *
+     * @param string $page inbox, outbox, archive or postbox
+     */
+    public function getList(string $page): ?MessageListHtmlView
+    {
+        $view = $this->listFactory ? ($this->listFactory)($page) : null;
+        $view?->prepareContent();
+
+        return $view;
+    }
+
     /** Address of a page or action of uddeIM, ready for use in an attribute. */
     protected function link(string $task, string $query = ''): string
     {
@@ -133,6 +164,15 @@ abstract class MailboxHtmlView extends BaseHtmlView
         return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
     }
 
+    /**
+     * The name of a user, a guest or the system, escaped for output. The name of the system is stored with HTML entities,
+     * so entities are not escaped again.
+     */
+    protected function escapeName($name): string
+    {
+        return htmlspecialchars((string) $name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+    }
+
     /** An encrypted message asks for its password before it is shown. */
     protected function isEncrypted(object $row): bool
     {
@@ -177,8 +217,9 @@ abstract class MailboxHtmlView extends BaseHtmlView
     /** E-mail address of a public user. */
     protected function linkEmail(object $row, string $query = ''): string
     {
-        return $row->publicemail
-            ? ' &lt;<a href="mailto:' . $row->publicemail . $query . '">' . $row->publicemail . '</a>&gt;' : '';
+        $address = $this->escapeName($row->publicemail);
+
+        return $address !== '' ? ' &lt;<a href="mailto:' . $address . $query . '">' . $address . '</a>&gt;' : '';
     }
 
     protected function describeOnline($userId): string

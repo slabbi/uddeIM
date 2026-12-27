@@ -1,0 +1,48 @@
+<?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+// Style "modern": the title, the button for a new message and the tabs above every page.
+// The values are described in layouts/navigation/menu.php. They are ready for output, do not escape them again.
+
+defined('_JEXEC') or die;
+
+/**
+ * @var array    $displayData
+ * @var string   $title
+ * @var object[] $items       Also has "active": the page belongs to this item
+ * @var string   $settingsUrl Address of the settings, empty when the menu has this link or without settings
+ * @var string   $helpUrl     Address of the help page, can be empty
+ */
+extract($displayData);
+
+$tabs    = array_filter($items, fn (object $item): bool => !in_array($item->class, ['menu-new', 'menu-settings']));
+$buttons = array_column($items, null, 'class');
+$compose = $buttons['menu-new'] ?? null;
+
+if (isset($buttons['menu-settings'])) {
+    $settingsUrl = $buttons['menu-settings']->url;
+}
+
+// Only the number of unread messages. "(2/14)" is unread/all, one number is the number of all messages.
+$unread = fn (object $item): int => preg_match('~^\((\d+)/~', $item->count, $match) ? (int) $match[1] : 0;
+?>
+<div class="uim-head">
+    <h2 class="uim-title"><?php echo $title ?: _UDDEIM_MESSAGES; ?></h2>
+    <?php if ($helpUrl) : ?>
+        <a class="uim-iconbtn" href="<?php echo $helpUrl; ?>" title="<?php echo _UDDEIM_HELP; ?>" aria-label="<?php echo _UDDEIM_HELP; ?>"><span class="uim-i uim-i-help"></span></a>
+    <?php endif; ?>
+    <?php if ($settingsUrl) : ?>
+        <a class="uim-iconbtn" href="<?php echo $settingsUrl; ?>" title="<?php echo _UDDEIM_SETTINGS; ?>" aria-label="<?php echo _UDDEIM_SETTINGS; ?>"><span class="uim-i uim-i-settings"></span></a>
+    <?php endif; ?>
+    <?php if ($compose && $compose->url) : ?>
+        <a class="uim-btn uim-primary" href="<?php echo $compose->url; ?>"><span class="uim-i uim-i-pen"></span><?php echo $compose->label; ?></a>
+    <?php endif; ?>
+</div>
+<?php if ($tabs) : ?>
+    <nav class="uim-tabs" aria-label="<?php echo _UDDEIM_MESSAGES; ?>"><ul>
+        <?php foreach ($tabs as $item) : ?>
+            <li class="<?php echo $item->class; ?>">
+                <a <?php echo $item->url ? 'href="' . $item->url . '"' : 'aria-current="page"'; ?><?php echo $item->active ? ' class="uim-active"' : ''; ?>><?php echo $item->label; ?><?php if ($unread($item)) : ?> <span class="uim-count" title="<?php echo _UDDEIM_STATUS_UNREAD; ?>"><?php echo $unread($item); ?></span><?php endif; ?></a>
+            </li>
+        <?php endforeach; ?>
+    </ul></nav>
+<?php endif; ?>

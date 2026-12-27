@@ -8,7 +8,6 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Layout\LayoutHelper;
 
 /**
  * The form to write a message, an answer or a system message. The page to write a message and the page
@@ -70,8 +69,7 @@ class MessageForm
     {
         $this->keepSession();
 
-        // no base path: that would come before the template override
-        return LayoutHelper::render('compose.form', $this->prepare(), null, ['component' => 'com_uddeim', 'client' => 0]);
+        return \uddeIMrenderLayout('compose.form', $this->prepare(), $this->config);
     }
 
     private function prepare(): array

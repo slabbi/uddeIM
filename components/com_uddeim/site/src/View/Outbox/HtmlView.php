@@ -26,7 +26,8 @@ class HtmlView extends MessageListHtmlView
     }
 
     /**
-     * id, unread, delayed (waits for approval), encrypted, attachments (number), url, text (first words), date,
+     * id, userId (of the recipient, 0 for a guest), name (of the recipient, escaped), unread, delayed (waits for
+     * approval), encrypted, attachments (number), url, text (first words), date,
      * user (HTML, the recipient), userStyle (attribute), readStatus (HTML),
      * actions (forward, recall, delete: url, label, icon). An icon is a file name, $this->icon() gives its address.
      */
@@ -34,7 +35,7 @@ class HtmlView extends MessageListHtmlView
     {
         $encrypted = $this->isEncrypted($row);
         $message   = '&messageid=' . $row->id;
-        $name      = (string) \uddeIMevaluateUsername($row->toname, $row->toid, $row->publicname);
+        $name      = $this->escapeName(\uddeIMevaluateUsername($row->toname, $row->toid, $row->publicname));
 
         $actions = [];
         if ($this->config->allowforwards) {
@@ -60,6 +61,8 @@ class HtmlView extends MessageListHtmlView
 
         return (object) [
             'id'          => (int) $row->id,
+            'userId'      => $row->toname ? (int) $row->toid : 0,
+            'name'        => $name,
             'unread'      => !$row->toread,
             'delayed'     => (bool) $row->delayed,
             'encrypted'   => $encrypted,

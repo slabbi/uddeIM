@@ -777,7 +777,7 @@ function uddeIMgetSearch($myself, $config): ?MessageSearch {
 }
 
 /** Search bar above a message list. $link holds the other parameters of the list, $boxes the boxes it shows. */
-function uddeIMprintSearch(?MessageSearch $search, $task, $item_id, $count, $link, array $boxes, ?int $partner = null) {
+function uddeIMprintSearch(?MessageSearch $search, $task, $item_id, $count, $link, array $boxes, ?int $partner, $config) {
 	if (!$search || (!$count && !$search->isActive()))
 		return;
 
@@ -786,13 +786,13 @@ function uddeIMprintSearch(?MessageSearch $search, $task, $item_id, $count, $lin
 		'#uddeim-search { margin: 0.5em 0; } #uddeim-search form { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0 0 0.5em; }'
 		.' #uddeim-search .input-group { width: auto; flex: 0 1 22em; }');
 
-	echo LayoutHelper::render('search.bar', [
+	echo uddeIMrenderLayout('search.bar', [
 		'search' => $search,
 		'action' => uddeIMsefRelToAbs("index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id.$link),
 		'count'  => (int)$count,
 		'result' => $task == 'postbox' ? 'COM_UDDEIM_SEARCH_N_CONVERSATIONS' : 'COM_UDDEIM_SEARCH_N_RESULTS',
 		'locked' => $search->isActive() ? $search->countLocked($boxes, $partner) : 0,
-	], null, ['component' => 'com_uddeim', 'client' => 0]);
+	], $config);
 }
 
 function uddeIMshowNoMessage($type, $filter_user, $filter_unread, $filter_flagged) {

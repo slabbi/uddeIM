@@ -5,23 +5,28 @@ namespace Uddeim\Component\Uddeim\Site\View;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Layout\LayoutHelper;
-
 /**
  * The parts that every page of the mailbox shares: the menu and the bottom bar, and the filter of the lists.
  * Their HTML is in layouts/navigation, a Joomla template can override it in html/layouts/com_uddeim/navigation.
  */
 trait NavigationTrait
 {
-    /** The title and the menu. $page is the name of the current page. */
-    protected function renderMenu(string $page): string
+    /**
+     * The title and the menu.
+     *
+     * @param string $page    name of the current page
+     * @param string $section page in the menu that the current page belongs to, for a page that is not in the menu itself
+     */
+    protected function renderMenu(string $page, string $section = ''): string
     {
         $config = $this->config;
 
         return $this->renderLayout('menu', [
             'title'    => (string) $config->showtitle,
-            'items'    => $config->showmenuicons == 3 ? [] : $this->getMenuItems($page),
+            'items'    => $config->showmenuicons == 3 ? [] : $this->getMenuItems($page, $section ?: $page),
             'showText' => in_array($config->showmenuicons, [0, 1]),
+            'settingsUrl' => $this->getSettingsUrl($page),
+            'helpUrl'     => $this->getHelpUrl($page),
         ]);
     }
 
@@ -48,11 +53,10 @@ trait NavigationTrait
     {
         $config   = $this->config;
         $isShown  = $config->showinboxlimit || $page === 'userlist';
-        $settings = $config->showsettingslink == 2 && $page !== 'settings' && $this->hasSettings();
 
         return $this->renderLayout('footer', [
-            'settingsUrl' => $settings ? $this->link('settings') : '',
-            'helpUrl'     => $config->showhelp && $page !== 'help' ? $this->link('help') : '',
+            'settingsUrl' => $this->getSettingsUrl($page),
+            'helpUrl'     => $this->getHelpUrl($page),
             'status'      => $isShown && $status !== 'none' ? $status : '',
         ]);
     }
@@ -98,7 +102,7 @@ trait NavigationTrait
     }
 
     /** The pages this user can open. The current page is always there. */
-    private function getMenuItems(string $page): array
+    private function getMenuItems(string $page, string $section): array
     {
         $config   = $this->config;
         $settings = $config->showsettingslink == 1 && ($page === 'settings' || $this->hasSettings());
@@ -119,9 +123,11 @@ trait NavigationTrait
 
         foreach ($pages as $name => [$task, $label, $icon, $isAvailable]) {
             if ($isAvailable) {
-                $items[] = $this->createMenuItem(
+                $item = $this->createMenuItem(
                     'menu-' . $icon, $label, $name === $page ? '' : $this->link($task), 'menu_' . $icon . '.gif', $this->countMessages($name)
                 );
+                $item->active = $name === $section;
+                $items[] = $item;
             }
         }
         if (\uddeIMcheckKU() && in_array($config->showmenulink, [15, 16])) {
@@ -141,6 +147,7 @@ trait NavigationTrait
             'url'   => $url,
             'icon'  => in_array($this->config->showmenuicons, [1, 2]) ? $this->icon($icon) : '',
             'count' => $count,
+            'active' => false,
         ];
     }
 
@@ -166,6 +173,17 @@ trait NavigationTrait
         return $counts ? '(' . implode('/', $counts) . ')' : '';
     }
 
+    /** Address of the settings for the bottom bar, empty when the link is in the menu or switched off. */
+    private function getSettingsUrl(string $page): string
+    {
+        return $this->config->showsettingslink == 2 && $page !== 'settings' && $this->hasSettings() ? $this->link('settings') : '';
+    }
+
+    private function getHelpUrl(string $page): string
+    {
+        return $this->config->showhelp && $page !== 'help' ? $this->link('help') : '';
+    }
+
     /** The user has something to choose on the page with settings. */
     private function hasSettings(): bool
     {
@@ -178,7 +196,6 @@ trait NavigationTrait
 
     private function renderLayout(string $name, array $values): string
     {
-        // no base path: that would come before the template override
-        return LayoutHelper::render('navigation.' . $name, $values, null, ['component' => 'com_uddeim', 'client' => 0]);
+        return \uddeIMrenderLayout('navigation.' . $name, $values, $this->config);
     }
 }

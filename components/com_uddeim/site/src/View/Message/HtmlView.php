@@ -35,6 +35,9 @@ class HtmlView extends MailboxHtmlView
     /** @var string warning that there are too many messages, shown instead of the form */
     public $limitWarning = '';
 
+    /** @var string box the message is in: inbox, outbox or archive */
+    public $box = 'inbox';
+
     public function display($tpl = null)
     {
         /** @var \Uddeim\Component\Uddeim\Site\Model\MessageModel $model */
@@ -50,7 +53,8 @@ class HtmlView extends MailboxHtmlView
             $text, $row, $sent ? '' : $name, $sent ? $name : '', $this->forward, $sent ? 'outbox' : 'inbox', $config
         ) : '';
 
-        $this->menu = $this->renderMenu('message');
+        $this->box  = $sent ? 'outbox' : ($row->archived ? 'archive' : 'inbox');
+        $this->menu = $this->renderMenu('message', $config->enablepostbox && $this->box !== 'archive' ? 'postbox' : $this->box);
 
         if (!$this->forward) {
             $this->item = $this->prepareItem($row, $sent, $name, $text, $quote);
@@ -87,7 +91,8 @@ class HtmlView extends MailboxHtmlView
     }
 
     /**
-     * id, sent, encrypted, reported (as spam), user (HTML, "Message from ..." or "Message to ..."), picture (HTML, can be
+     * id, userId (of the other user, 0 for a guest or the system), name (escaped), sent, encrypted, reported (as
+     * spam), user (HTML, "Message from ..." or "Message to ..."), picture (HTML, can be
      * empty), date, body and files (HTML, whole message and attachments), actions (forward, archive, delete, block, spam,
      * recall: url, label, class), original (the message this one answers: url, empty when it is deleted; null when
      * this is no answer) and replies (answers to this message: url, copy).
@@ -100,6 +105,7 @@ class HtmlView extends MailboxHtmlView
         $isUser   = $sent || $this->isFromUser($row);
         $reported = !$sent && $config->reportspam && \uddeIMgetSpamStatus($row->id);
 
+        $name = $this->escapeName($name);
         // The program for e-mail starts with the same text as the form.
         $user = $hasName && $isUser && $config->showcblink ? \uddeIMgetLinkOnly($otherId, $name, $config) : $name;
         if (!$hasName && !$otherId) {
@@ -113,6 +119,8 @@ class HtmlView extends MailboxHtmlView
 
         return (object) [
             'id'        => (int) $row->id,
+            'userId'    => $hasName && $isUser ? (int) $otherId : 0,
+            'name'      => $name,
             'sent'      => $sent,
             'encrypted' => $this->isEncrypted($row),
             'reported'  => $reported,

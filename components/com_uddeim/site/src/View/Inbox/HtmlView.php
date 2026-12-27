@@ -25,7 +25,8 @@ class HtmlView extends MessageListHtmlView
     }
 
     /**
-     * id, unread, flagged, encrypted, attachments (number), url, text (first words), date,
+     * id, userId (of the sender, 0 for a guest or the system), name (of the sender, escaped), unread, flagged,
+     * encrypted, attachments (number), url, text (first words), date,
      * user (HTML, the sender), userStyle (attribute), readStatus and flagStatus (HTML),
      * actions (forward, archive, delete: url, label, icon). An icon is a file name, $this->icon() gives its address.
      */
@@ -35,6 +36,11 @@ class HtmlView extends MessageListHtmlView
         $encrypted = $this->isEncrypted($row);
         $message   = '&messageid=' . $row->id;
         $flag      = $row->flagged ? 'unflag' : 'flag';
+
+        // A system message shows its own sender. Only when that is the user, it links to the user.
+        $name   = \uddeIMevaluateUsername($row->fromname, $row->fromid, $row->publicname);
+        $isUser = $row->fromid && $row->fromname && (!$row->systemflag || $row->systemmessage == $name);
+        $sender = $this->escapeName($row->systemflag ? $row->systemmessage : $name);
 
         $actions = [];
         if ($config->allowforwards) {
@@ -59,6 +65,8 @@ class HtmlView extends MessageListHtmlView
 
         return (object) [
             'id'          => (int) $row->id,
+            'userId'      => $isUser ? (int) $row->fromid : 0,
+            'name'        => $sender,
             'unread'      => !$row->toread,
             'flagged'     => (bool) $row->flagged,
             'encrypted'   => $encrypted,
@@ -66,23 +74,12 @@ class HtmlView extends MessageListHtmlView
             'url'         => $this->link($encrypted ? 'showpass' : 'show', $message),
             'text'        => $this->firstWords($row),
             'date'        => $this->formatDate($row->datum),
-            'user'        => $this->describeSender($row),
+            'user'        => $isUser ? $this->linkUser($row->fromid, $sender) : $sender,
             'userStyle'   => \uddeIMgetStyleForThumb($config),
             'readStatus'  => \uddeIMreadStatusLink((int) $row->id, (bool) $row->toread, $this->itemId),
             'flagStatus'  => !$config->allowflagged ? '' : "<a href='javascript:uddeIMflgSwitch(\"" . $flag . '","' . $row->id
                 . "\");'>" . $GLOBALS[$row->flagged ? 'uddeicons_flagged' : 'uddeicons_unflagged'] . '</a><br />',
             'actions'     => $actions,
         ];
-    }
-
-    private function describeSender(object $row): string
-    {
-        $name = \uddeIMevaluateUsername($row->fromname, $row->fromid, $row->publicname);
-
-        // A system message shows its own sender. Only when that is the user, it links to the user.
-        $isUser = !$row->systemflag || $row->systemmessage == $name;
-        $sender = (string) ($row->systemflag ? $row->systemmessage : $name);
-
-        return $row->fromid && $row->fromname && $isUser ? $this->linkUser($row->fromid, $sender) : $sender;
     }
 }

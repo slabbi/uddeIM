@@ -31,8 +31,9 @@ class HtmlView extends MessageListHtmlView
     }
 
     /**
-     * One conversation: id (of the other user, 0 for public users), unread, flagged, count (messages), url, date,
-     * user (name), picture (HTML, can be empty), userStyle (attribute), onlineStatus, readStatus and flagStatus (HTML),
+     * One conversation: id (of the other user, 0 for public users), userId (the same, 0 for deleted users too), name
+     * (the same as user), unread, flagged, count (messages), url, date,
+     * user (name, escaped), picture (HTML, can be empty), userStyle (attribute), onlineStatus, readStatus and flagStatus (HTML),
      * actions (delete: url, label, icon). An icon is a file name, $this->icon() gives its address.
      */
     protected function prepareItem(object $row, string $pageQuery, string $listQuery): object
@@ -40,18 +41,21 @@ class HtmlView extends MessageListHtmlView
         $config  = $this->config;
         $partner = '&recip=' . $row->id;
         $isUser  = $row->id && $row->displayname;
+        $name    = $this->escapeName(\uddeIMevaluateUsername($row->displayname, $row->id, null));
         // Opens the conversation at one message.
         $linkTo = fn ($messageId, string $icon): string
             => '<a href="' . $this->link('postboxuser', $partner . '&ret=postboxuser#m' . $messageId) . '">' . $GLOBALS[$icon] . '</a>';
 
         return (object) [
             'id'           => (int) $row->id,
+            'userId'       => $isUser ? (int) $row->id : 0,
+            'name'         => $name,
             'unread'       => !$row->toread,
             'flagged'      => (bool) $row->flagged,
             'count'        => (int) $row->cnt,
             'url'          => $this->link('postboxuser', $partner),
             'date'         => $this->formatDate($row->datum),
-            'user'         => (string) \uddeIMevaluateUsername($row->displayname, $row->id, null),
+            'user'         => $name,
             'picture'      => $isUser && $config->showcblink ? (string) \uddeIMgetPicOnly($row->id, $config, true) : '',
             'userStyle'    => \uddeIMgetStyleForThumb($config),
             'onlineStatus' => $isUser && $config->showonline

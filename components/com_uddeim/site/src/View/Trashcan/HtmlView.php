@@ -56,7 +56,8 @@ class HtmlView extends MessageListHtmlView
     }
 
     /**
-     * id, unread, sent (true = sent by this user, false = received), attachments (number), text (first words),
+     * id, userId (of the other user, 0 for a guest or the system), name (of the other user, escaped), unread, sent
+     * (true = sent by this user, false = received), attachments (number), text (first words),
      * date (of deleting), user (HTML, the other user with an arrow for the direction), userStyle (attribute),
      * readStatus (HTML), actions (restore: url, label, icon). An icon is a file name, $this->icon() gives its address.
      */
@@ -74,10 +75,13 @@ class HtmlView extends MessageListHtmlView
             $name   = $row->systemmessage;
         }
 
+        $name = $this->escapeName($name);
         $user = ($sent ? '&gt;' : '&lt;') . ' ' . $name;
 
         return (object) [
             'id'          => (int) $row->id,
+            'userId'      => $isUser && ($sent ? $row->toname : $row->fromname) ? (int) $userId : 0,
+            'name'        => $name,
             'unread'      => !$row->toread,
             'sent'        => $sent,
             'attachments' => $this->countAttachments($row),

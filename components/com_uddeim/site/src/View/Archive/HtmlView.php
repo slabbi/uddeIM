@@ -44,7 +44,8 @@ class HtmlView extends MessageListHtmlView
     }
 
     /**
-     * id, unread, flagged, encrypted, attachments (number), url, text (first words), date,
+     * id, userId (of the sender, 0 for a guest or the system), name (of the sender, escaped), unread, flagged,
+     * encrypted, attachments (number), url, text (first words), date,
      * user (HTML, the sender), userStyle (attribute), readStatus and flagStatus (HTML),
      * actions (forward, unarchive, delete: url, label, icon). An icon is a file name, $this->icon() gives its address.
      */
@@ -53,7 +54,7 @@ class HtmlView extends MessageListHtmlView
         $config    = $this->config;
         $encrypted = $this->isEncrypted($row);
         $message   = '&messageid=' . $row->id;
-        $sender    = (string) ($row->systemflag
+        $sender    = $this->escapeName($row->systemflag
             ? $row->systemmessage
             : \uddeIMevaluateUsername($row->fromname, $row->fromid, $row->publicname));
 
@@ -78,6 +79,8 @@ class HtmlView extends MessageListHtmlView
 
         return (object) [
             'id'          => (int) $row->id,
+            'userId'      => $row->fromname && $this->isFromUser($row) ? (int) $row->fromid : 0,
+            'name'        => $sender,
             'unread'      => !$row->toread,
             'flagged'     => (bool) $row->flagged,
             'encrypted'   => $encrypted,
