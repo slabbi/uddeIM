@@ -134,6 +134,10 @@ function uddeIMsaveAutoforwardEMN($myself, $item_id, $autoforwardid, $autoforwar
 	$valueautoforward = 0;
 	if ($autoforwardcheck)
 		$valueautoforward=1;
+	// The same rule as for administrators: only to an existing, unblocked other user.
+	$autoforwardid = (int) $autoforwardid;
+	if ($valueautoforward && ($autoforwardid <= 0 || $autoforwardid == $myself || !uddeIMgetUserExists($autoforwardid) || uddeIMgetUserBlock($autoforwardid)))
+		uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id, _UDDEIM_NOSUCHUSER, '', 'warning');
 	if (!uddeIMexistsEMN($myself))
 		uddeIMinsertEMNdefaults($myself, $config);
 
