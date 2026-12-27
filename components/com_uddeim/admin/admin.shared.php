@@ -448,6 +448,8 @@ function uddeIMcheckConfig($pathtouser, $pathtoadmin, &$config) {
 	if ((int)$config->maxsizeattachment<0)		 	{ $config->maxsizeattachment = 0; }
 	if ((int)$config->maxattachments<0)			 	{ $config->maxattachments = 0; }
 
+	// The settings page stores this name as HTML. E-mails, new messages and the API need plain text.
+	$config->sysm_username = html_entity_decode((string) $config->sysm_username, ENT_QUOTES, 'UTF-8');
 	if(!$config->sysm_username) 					{ $config->sysm_username=$mosConfig_sitename; }
 
 	$plugin_attachment = 0;

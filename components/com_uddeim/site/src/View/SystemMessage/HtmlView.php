@@ -63,7 +63,7 @@ class HtmlView extends MailboxHtmlView
     private function describe(): array
     {
         $data    = $this->data;
-        $details = [$data['recipients'], _UDDEIM_SYSGM_WILLSENDAS_1 . $data['sender'] . _UDDEIM_SYSGM_WILLSENDAS_2];
+        $details = [$data['recipients'], _UDDEIM_SYSGM_WILLSENDAS_1 . htmlspecialchars((string) $data['sender'], ENT_QUOTES, 'UTF-8', false) . _UDDEIM_SYSGM_WILLSENDAS_2];
 
         if ($data['system']) {
             $details[] = _UDDEIM_SYSGM_WILLDISABLEREPLY;
