@@ -52,6 +52,8 @@ The API does not check who is logged in. Use the ID of the current user where th
 | `sendNewMessage()` | Your extension writes in the name of a user | Only checks that the recipient exists |
 | `sendNewSysMessage()` | Your site informs one user, a group or everybody | None |
 
+The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>`, so make new lines of them first.
+
 ### Methods
 
 | Method | Result | Since |
@@ -65,7 +67,7 @@ The API does not check who is logged in. Use the ID of the current user where th
 | `canReadMessages($userid)` | `true` if the settings let you read the messages of this user | 7 |
 | `getMessage($userid, $messageid)` | One message, or `null` | 7 |
 | `getMessages($userid, $box, $limit, $start, $unread)` | List of messages | 7 |
-| `getInboxSummary($limit = 10)` | Inbox of the logged-in user: `unread`, `inboxUrl` and `items` (sender, time, status and address, without the text), or `null`. Escape the values before you show them | 7 |
+| `getInboxSummary($limit = 10)` | Newest messages of the logged-in user without their text, or `null`, see [Inbox summary](#inbox-summary) | 7 |
 | `getConversation($userid, $partnerid, $limit, $start)` | List of the messages between two users | 7 |
 | `getMessageHtml($message)` | Text of a message as safe HTML | 7 |
 | `markAsRead($userid, $messageid, $read = true)` | `true` if the message was marked as read or unread | 7 |
@@ -171,7 +173,7 @@ if (!$id && $reason === 'toosoon') {
 | `badword` | The text contains a word of the badwords list |
 | `reply` | The message to answer is not between these users, or it cannot be answered |
 
-A message that waits for approval is announced when it is approved, also if `$sendnotification` was `0`.
+A message that waits for approval is announced when it is approved, also if `$sendnotification` was `0`. The administrator finds it in the Message Control Center. If a filter held it, such as the badwords list, it is also on the page "Reported messages".
 
 The result says that the message is stored, not that an e-mail was sent. If the e-mail fails, you still get the ID.
 
@@ -199,7 +201,22 @@ foreach ($recipients as $toid) {
 
 All other rules still apply to every recipient. The API does not limit the number of recipients, so do that in your extension.
 
-`canSendMessage()` checks the reasons up to `group`. Only tell a user about `blocked` if `$uddeim->getConfiguration()->blockalert` is on.
+`canSendMessage()` checks the reasons up to `group`.
+
+#### When the recipient blocks the sender
+
+Only tell a user about `blocked` if the setting "Blocked user information" (`blockalert`) is on. If it is off, uddeIM shows the form and the text "Message sent", although nothing is sent. An error message, or a button that is missing for one user only, would give the block away. To do the same as uddeIM:
+
+```php
+$hideBlock = !$uddeim->getConfiguration()->blockalert;
+
+// Show the button?
+$show = $uddeim->canSendMessage($user->id, $toid, $reason) || ($reason === 'blocked' && $hideBlock);
+
+// After sending: which text does the user see?
+$id = $uddeim->sendUserMessage($user->id, $toid, $text, 0, $reason);
+$sent = $id || ($reason === 'blocked' && $hideBlock);
+```
 
 ### Reading messages
 
@@ -249,6 +266,26 @@ foreach ($uddeim->getMessages($user->id, 'inbox', 5, 0, true) as $message) {
 
 Reading a message with the API does not mark it as read. Use `markAsRead()` for that.
 
+#### Inbox summary
+
+`getInboxSummary()` is for a small list with links, for example in a module. `$limit` is 1 to 50. The result is `null` for guests, for users who cannot use uddeIM, and if reading is not allowed. Otherwise it is an array:
+
+| Key | Meaning |
+| --- | --- |
+| `unread` | Number of unread messages in the inbox |
+| `inboxUrl` | Address of the inbox |
+| `items` | List of messages, newest first. Each one is an array with `id`, `sender_id` (0 for a visitor, a system message or a general message), `sender`, `timestamp` (Unix time), `unread` (`true` or `false`) and `url` |
+
+The names and addresses are not escaped:
+
+```php
+$summary = $uddeim->getInboxSummary(5);
+
+foreach ($summary['items'] ?? [] as $item) {
+    echo '<a href="' . htmlspecialchars($item['url']) . '">' . htmlspecialchars($item['sender']) . '</a>';
+}
+```
+
 ### sendNewMessage
 
 ```php
@@ -276,14 +313,20 @@ sendNewSysMessage($fromid, $recipients, $message, $systemmsg = 0, $validfor = 0,
 
 | Parameter | Meaning |
 | --- | --- |
-| `$fromid` | User ID of the sender |
+| `$fromid` | User ID of the sender. Can be 0 if `$systemmsg` is `1` |
 | `$recipients` | `'all'`, `'online'`, `'special'`, `'admins'`, `'one'` or the ID of a user group |
 | `$message` | Text, may contain BB code |
 | `$systemmsg` | `1` = system message: uddeIM shows the name from "System messages username" and replies are not possible |
 | `$validfor` | Number of hours before the message expires, `0` = does not expire |
 | `$sendnotification` | `1` = send e-mail notifications |
 | `$forceembedded` | `1` = put the message in the e-mail, whatever the settings say |
-| `$onerecipient` | User ID, only used with `'one'` |
+| `$onerecipient` | User ID, only used with `'one'` (both since version 6 of the API) |
+
+For example, your site tells one user that an event has moved, with an e-mail notification:
+
+```php
+$uddeim->sendNewSysMessage(0, 'one', 'The event has moved to Friday.', systemmsg: 1, sendnotification: 1, onerecipient: 97);
+```
 
 ### Attachments
 
@@ -354,7 +397,7 @@ if (!$id) {
 }
 ```
 
-Use your own language strings for these texts. The last text does not tell the sender that the recipient blocks them.
+Use your own language strings for these texts. The last text does not name the block, but the sender can still guess it. See [When the recipient blocks the sender](#when-the-recipient-blocks-the-sender).
 
 ### Show a conversation
 
