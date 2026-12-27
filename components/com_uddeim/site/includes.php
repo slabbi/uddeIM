@@ -509,7 +509,7 @@ function uddeIMblockUserUdde($myself, $item_id, $recip, $ret, $config) {
 	// is this user already blocked?
 	$isblocked = uddeIMcheckBlockerBlocked($myself, $recip);
 	if ($isblocked)
-		uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
+		uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=blocked");
 
 	$recip_gid = uddeIMgetGID($recip);
 	if (uddeIMisAdmin($recip_gid) || uddeIMisAdmin2($recip_gid, $config)) {	
@@ -518,7 +518,7 @@ function uddeIMblockUserUdde($myself, $item_id, $recip, $ret, $config) {
 	}
 
 	uddeIMinsertBlockerBlocked($myself, $recip);
-	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
+	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=blocked");
 }
 
 function uddeIMunblockUserUdde($myself, $item_id, $recip, $ret, $config) {
