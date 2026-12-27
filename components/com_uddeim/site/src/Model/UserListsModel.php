@@ -81,7 +81,18 @@ class UserListsModel extends BaseDatabaseModel
             );
         }
 
-        return $this->selectUsers($ids ? 'id NOT IN (' . $ids . ')' : '', $config);
+        $conditions = $ids ? ['id NOT IN (' . $ids . ')'] : [];
+
+        // Leave out the same users as in the form for a new message.
+        if ($config->hideusers && !$this->withShared($config)) {
+            $conditions[] = 'id NOT IN (' . \uddeIMquoteSmart($config->hideusers) . ')';
+        }
+        if ($config->blockgroups && \uddeIMisReggedOnly($config->usergid)) {
+            $conditions[] = 'id NOT IN (SELECT x.user_id FROM #__user_usergroup_map AS x WHERE x.group_id IN ('
+                . \uddeIMquoteSmart($config->blockgroups) . '))';
+        }
+
+        return $this->selectUsers(implode(' AND ', $conditions), $config);
     }
 
     private function selectUsers(string $condition, $config): array
