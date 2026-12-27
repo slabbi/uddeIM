@@ -10,11 +10,10 @@ Joomla 5.4 or 6, PHP 8.1 or later, and a version of uddeIM with `getInboxSummary
 
 ## Settings
 
-1. uddeIM settings: choose the template `modern`.
-2. uddeIM settings: set "Other extensions may read messages" to "Only of the logged in user".
-3. Publish the module in a position of your template, and choose its pages.
+1. uddeIM settings: set "Other extensions may read messages" to "Only of the logged in user".
+2. Publish the module in a position of your template, and choose its pages.
 
-Without the first two settings the module shows nothing, and no title either. The same goes for guests, blocked users, and users who are locked or banned in uddeIM.
+It works with every uddeIM template. Without the first setting the module shows nothing, and no title either. The same goes for guests, blocked users, and users who are locked or banned in uddeIM.
 
 When several of these modules are published on one page, only the first one is shown.
 

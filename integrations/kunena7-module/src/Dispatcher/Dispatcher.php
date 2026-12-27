@@ -45,7 +45,7 @@ final class Dispatcher extends AbstractModuleDispatcher
         try {
             require_once $file;
             $api = new \uddeIMAPI();
-            if (($api->getConfiguration()->templatedir ?? '') !== 'modern' || !method_exists($api, 'getInboxSummary')) {
+            if (!method_exists($api, 'getInboxSummary')) {
                 return null;
             }
             $summary = $api->getInboxSummary(1);

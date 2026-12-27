@@ -25,9 +25,10 @@ The short form belongs to the plugin [uddeIM Kunena](../../README.md#kunena-inte
 The plugin is part of `pkg_uddeim_<version>.zip`, and is disabled after the installation. It shows nothing until all of these are set:
 
 1. Enable the plugin "System - uddeIM Modern for Kunena".
-2. uddeIM settings: choose the template `modern`.
-3. uddeIM settings: set "Other extensions may read messages" to "Only of the logged in user".
-4. Disable the plugin "System - Page Cache". With it enabled, the inbox is not shown, so that a page of one user can never reach another.
+2. uddeIM settings: set "Other extensions may read messages" to "Only of the logged in user".
+3. Disable the plugin "System - Page Cache". With it enabled, the inbox is not shown, so that a page of one user can never reach another.
+
+The template in the uddeIM settings does not matter: in the forum, uddeIM always uses its template `modern`, and elsewhere on the site it keeps the template from the settings. A stylesheet or layout for uddeIM in the Joomla template also applies in the forum.
 
 While something is missing, a warning in the Joomla administration names it, with a link to the settings of uddeIM.
 

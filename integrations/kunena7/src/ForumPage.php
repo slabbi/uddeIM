@@ -31,6 +31,17 @@ final class ForumPage
     {
     }
 
+    /** Whether the forum has a menu item for this user and is not closed. */
+    public static function isOpen(CMSApplicationInterface $app): bool
+    {
+        // Loads the constants of Kunena, which its classes need outside the forum.
+        $app->bootComponent('com_kunena');
+
+        return class_exists(KunenaForum::class) && KunenaForum::installed()
+            && (!KunenaConfig::getInstance()->boardOffline || KunenaUserHelper::getMyself()->isAdmin())
+            && self::findForumItem($app->getMenu()) !== null;
+    }
+
     /**
      * Puts the page of uddeIM in the frame of the forum: its menu, breadcrumb, module positions and footer.
      *
@@ -38,9 +49,7 @@ final class ForumPage
      */
     public function wrapMailbox(): bool
     {
-        // Loads the constants of Kunena, which its classes need outside the forum.
-        $this->app->bootComponent('com_kunena');
-        if (!class_exists(KunenaForum::class) || !KunenaForum::installed()) {
+        if (!self::isOpen($this->app)) {
             return false;
         }
 
@@ -51,23 +60,15 @@ final class ForumPage
             KunenaFactory::loadLanguage($file);
         }
 
-        $me = KunenaUserHelper::getMyself();
-        if (KunenaConfig::getInstance()->boardOffline && !$me->isAdmin()) {
-            return false;
-        }
-
         // The forum menu, its links and its breadcrumb follow the active menu item, so for a moment that is the forum.
         $menu  = $this->app->getMenu();
         $old   = $menu->getActive();
         $forum = self::findForumItem($menu);
-        if (!$forum) {
-            return false;
-        }
         $menu->setActive($forum->id);
         KunenaRoute::initialize();
 
         try {
-            $page = $this->renderFrame($me);
+            $page = $this->renderFrame(KunenaUserHelper::getMyself());
         } finally {
             $menu->setActive($old ? $old->id : $menu->getDefault()->id);
         }
