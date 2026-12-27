@@ -388,7 +388,7 @@ function uddeIMpublicDispatchEMN($var_msgid, $item_id, $var_fromname, $var_toid,
 	$replyto = $var_tomail;
 	$replytoname = "";
 
-	if(uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config)) {
+	if(intval(uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config))) {
 		// set the remindersent status of this user to true
 		if(!uddeIMexistsEMN($var_toid))
 			uddeIMinsertEMNdefaults($var_toid, $config);
