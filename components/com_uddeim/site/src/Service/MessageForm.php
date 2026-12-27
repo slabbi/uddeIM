@@ -109,7 +109,8 @@ class MessageForm
             'cols'       => (int) $config->cols,
             'width'      => (int) $config->width,
             'maxLength'  => $config->showtextcounter ? (int) $config->maxlength : 0,
-            'upload'     => $config->enableattachment && \uddeIMisAttachmentAllowed($config->usergid, $config)
+            // the answer to a guest is sent by e-mail, without attachments
+            'upload'     => $config->enableattachment && !($this->isReply && !(int) $this->recipient) && \uddeIMisAttachmentAllowed($config->usergid, $config)
                 ? $this->capture('uddeIMshowUploadButtons', $config) : '',
             'password'   => $this->hasPassword(),
             'captcha'    => $this->capture('uddeIMshowCAPTCHA', $config->usergid, $config, $this->error),
