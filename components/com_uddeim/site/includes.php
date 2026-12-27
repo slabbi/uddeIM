@@ -870,7 +870,7 @@ function uddeIMpruneFiles($myself, $item_id, $my_gid, $task, $config) {
 function uddeIMreminderDispatch($item_id, $config) {
 	$database = uddeIMgetDatabase();
 	// send reminder if forgetmenot is activated
-	if ($config->longwaitingemail && $config->longwaitingdays>0) {
+	if ($config->emailtrafficenabled && $config->longwaitingemail && $config->longwaitingdays>0) {
 		if(!$config->forgetmenotstart) {
 			$config->forgetmenotstart=0;
 		}
@@ -908,7 +908,14 @@ function uddeIMreminderDispatch($item_id, $config) {
 //			if ($next_remindersent < $rightnow) { // send only if no reminder has already been sent
 				// =1 means: send forgetmenot message, fromid=0 uses sysmessage as sender name
 				$var_message="";
-				uddeIMdispatchEMN($castaway->mid, $item_id, $castaway->cryptmode, 0, $castaway->toid, $var_message, 1, $config);
+				$mailed = uddeIMdispatchEMN($castaway->mid, $item_id, $castaway->cryptmode, 0, $castaway->toid, $var_message, 1, $config);
+				// Try a failed address again after a day. Without this, the same users would come first
+				// every time, and the others would never get a reminder.
+				if (!intval($mailed)) {
+					if (!uddeIMexistsEMN($castaway->toid))
+						uddeIMinsertEMNdefaults($castaway->toid, $config);
+					uddeIMupdateEMNreminder($castaway->toid, $rightnow - $next + 86400);
+				}
 				$loopcounter++;
 //			}
 			// new: never send more than 25 forgetmenot e-mails in one script call to avoid too many mails to be sent out at once
