@@ -1529,6 +1529,7 @@ function uddeIMreplaceListsWithNames(&$thelist, $myself, $config) {
 					$lids = trim($this_list->userids);
 					$ltype = $this_list->global;
 					$luser = $this_list->userid;
+					break;	// the own list comes first
 				}
 				// remove lists if required (1: global list => do not remove; 2: restricted list => remove if not on list or creator)
 				if ($ltype==2) {
