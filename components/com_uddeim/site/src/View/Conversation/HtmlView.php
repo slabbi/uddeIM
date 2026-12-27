@@ -245,7 +245,7 @@ class HtmlView extends MessageListHtmlView
             }
         } else {
             $label = $this->labelSender($row);
-            if ($config->showcblink && $row->fromname) {
+            if ($config->showcblink && $isUser) {
                 $name = \uddeIMgetLinkOnly($row->fromid, $name, $config);
             }
         }

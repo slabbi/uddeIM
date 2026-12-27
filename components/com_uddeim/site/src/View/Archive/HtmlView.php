@@ -88,7 +88,7 @@ class HtmlView extends MessageListHtmlView
             'url'         => $this->link($encrypted ? 'showpass' : 'show', $message),
             'text'        => $this->firstWords($row),
             'date'        => $this->formatDate($row->datum),
-            'user'        => $row->fromid && $row->fromname ? $this->linkUser($row->fromid, $sender) : $sender,
+            'user'        => $row->fromid && $row->fromname && $this->isFromUser($row) ? $this->linkUser($row->fromid, $sender) : $sender,
             'userStyle'   => \uddeIMgetStyleForThumb($config),
             'readStatus'  => $GLOBALS[$row->toread ? 'uddeicons_readpic' : 'uddeicons_unreadpic'],
             'flagStatus'  => !$config->allowflagged ? '' : '<a href="'
