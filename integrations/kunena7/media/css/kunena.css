@@ -8,7 +8,7 @@
 .udde-forum{--uddeim-accent:var(--agora-accent,var(--cassiopeia-color-primary,var(--bs-primary,#1f5fbf)));--udde-radius:var(--bs-border-radius,.375rem);--udde-shadow:var(--agora-shadow,var(--bs-box-shadow-sm,0 .125rem .25rem rgba(0,0,0,.075)));padding:0;border:0;background:none;box-shadow:none}
 
 /* ---- Corners like the forum ---- */
-.udde-forum #uddeim :is(.uim-btn,.uim-iconbtn,.uim-chip,input.button,.btn,.uim-search form,.uim-bulk,.uim-editor,.uim-balloon,.uim-readonly,.form-control,input[type="text"],input[type="email"],input[type="password"],select,textarea,#uddeim-writeform input:not([type="checkbox"],[type="radio"]),.uddeim-attachmentitem,.uim-more>div,.uim-more>div a,.page-link,.autocomplete-items,.autocomplete-items div){border-radius:var(--udde-radius)}
+.udde-forum #uddeim :is(.uim-btn,.uim-iconbtn,.uim-chip,input.button,.btn,.uim-search form,.uim-bulk,.uim-editor,.uim-balloon,.uim-box,.uim-hint,.uim-fixed,.uim-members,.uim-users,.uim-sure,.uim-readonly,.form-control,input[type="text"],input[type="email"],input[type="password"],select,textarea,#uddeim-writeform input:not([type="checkbox"],[type="radio"]),.uddeim-attachmentitem,.uim-more>div,.uim-more>div a,.page-link,.autocomplete-items,.autocomplete-items div){border-radius:var(--udde-radius)}
 
 /* ---- One card with the title and the mailboxes, which look like the menu of the forum. Everything has the background of
    a card, so it can also be read when the site is light and only the forum is dark. ---- */
@@ -28,6 +28,7 @@
 .udde-forum #uddeim .uim-list{padding:0}
 
 /* The list: rows with a line between them, like the topics of the forum. */
+.udde-forum #uddeim :is(.uim-list>.uim-listtitle,.uim-listhead){margin:0;padding:.75rem}
 .udde-forum #uddeim .uim-search{margin:0;padding:.75rem}
 .udde-forum #uddeim :is(.uim-choices,.uim-bulk){margin:0 .75rem .25rem}
 .udde-forum #uddeim .uim-rows{gap:0}
