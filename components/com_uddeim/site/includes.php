@@ -1520,13 +1520,7 @@ function uddeIMreplaceListsWithNames(&$thelist, $myself, $config) {
 	$database = uddeIMgetDatabase();
 
 	$ok = 1;
-	if ($config->separator==1)
-		$objs = explode(";", $thelist);
-	else
-		$objs = explode(",", $thelist);
-
-	if ($objs==FALSE)
-		return 0;	// error
+	$objs = uddeIMsplitRecipientNames($thelist, $config);
 
 	foreach ($objs as $key => $obj) {
 		$obj = trim($obj);                 //remove any leading whitespace

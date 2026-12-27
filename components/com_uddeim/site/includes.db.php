@@ -264,6 +264,36 @@ function uddeIMgetIDfromNamePublic($name, $config, $unblockedonly=false, &$ambig
 	return uddeIMfindRecipientID($name, $config->pubrealnames, $unblockedonly, $ambiguous);
 }
 
+// Split the text of the recipient field into names.
+// A name can contain the separator itself ("Smith, Bob"), so keep parts together that form the name of a user.
+function uddeIMsplitRecipientNames($text, $config) {
+	$separator = $config->separator==1 ? ";" : ",";
+	$parts = explode($separator, (string)$text);
+	if (count($parts)<2)
+		return $parts;
+
+	// the highest number of separators in the name of a user, usually 0
+	$database = uddeIMgetDatabase();
+	$count = "CHAR_LENGTH(%1\$s)-CHAR_LENGTH(REPLACE(%1\$s, ".$database->quote($separator).", ''))";
+	$count = $config->realnames ? sprintf($count, "name")."+".sprintf($count, "username") : sprintf($count, "username");
+	$database->setQuery("SELECT MAX(".$count.") FROM `#__users` WHERE block=0");
+	$max = (int)$database->loadResult();
+
+	$names = array();
+	while ($parts) {
+		$length = 1;
+		for ($i = min($max + 1, count($parts)); $i > 1; $i--) {	// the longest name first
+			$ambiguous = false;
+			if (uddeIMgetIDfromName(trim(implode($separator, array_slice($parts, 0, $i))), $config, true, $ambiguous) || $ambiguous) {
+				$length = $i;
+				break;
+			}
+		}
+		$names[] = implode($separator, array_splice($parts, 0, $length));
+	}
+	return $names;
+}
+
 function uddeIMgetUserBlock($id) {
 	$database = uddeIMgetDatabase();
 	$sql="SELECT block FROM `#__users` WHERE id=".(int)$id;
