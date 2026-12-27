@@ -1152,8 +1152,8 @@ function uddeIMcompleteUserName($myself, $config){
 				if ($config->pubblockgroups)
 					$hide2 = uddeIMpublicGroupExclusion($config->pubblockgroups);
 
-                $query = sprintf( 'SELECT a.%1$s AS displayname FROM `#__users` AS a, `#__uddeim_emn` AS b
-                                   WHERE a.id=b.userid AND b.public=1 AND a.block=0'.$hide.$hide2.' ORDER BY a.%1$s'   // no limit to get full list
+                $query = sprintf( 'SELECT a.%1$s AS displayname FROM `#__users` AS a LEFT JOIN `#__uddeim_emn` AS b ON a.id=b.userid
+                                   WHERE COALESCE(b.public, '.(int)$config->pubfrontenddefault.')=1 AND a.block=0'.$hide.$hide2.' ORDER BY a.%1$s'   // no limit to get full list
 								   , $db->quoteName( $config->pubrealnames ? 'name' : 'username' ) // ok
 									//, $db->Quote( ($config->pubsearchinstring ? '%' : '').$input.'%' )   AND a.%1$s LIKE %2$s  no mor used
 								);
