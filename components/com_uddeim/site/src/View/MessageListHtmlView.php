@@ -70,6 +70,20 @@ abstract class MessageListHtmlView extends MailboxHtmlView
 
     public function display($tpl = null)
     {
+        $this->menu = $this->renderMenu(static::PAGE);
+        $status = $this->prepareContent();
+        $this->footer = $this->renderFooter($status);
+
+        parent::display($tpl);
+    }
+
+    /**
+     * The values of the list with its filter and search bar, without the menu and the bottom bar.
+     *
+     * @return string text for the bottom bar
+     */
+    public function prepareContent(): string
+    {
         /** @var \Uddeim\Component\Uddeim\Site\Model\MessageListModel $model */
         $model  = $this->getModel();
         $config = $this->config;
@@ -85,24 +99,20 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         $status = $this->describeStorage();
         $rows   = $model->getItems($config);
 
-        $this->menu = $this->renderMenu($page);
-
         $printFilter = fn () => $this->renderFilter($page, $filter, (int) $total, $sort);
         $this->filterTop = in_array($config->enablefilter, [1, 3]) ? $printFilter() : '';
 
         $search = $model->getSearch($config);
         $this->searchBar = $this->capture(
-            'uddeIMprintSearch', $search, $page, $this->itemId, $total, $listQuery, static::SEARCH_BOXES ?: [$page]
+            'uddeIMprintSearch', $search, $page, $this->itemId, $total, $listQuery, static::SEARCH_BOXES ?: [$page], null, $config
         );
 
         if (!$rows) {
             $this->emptyMessage = $this->capture(
                 'uddeIMshowNoMessage', $page, $filter[0] || $search?->isActive(), $filter[1], $filter[2]
             );
-            $this->footer = $this->renderFooter();
-            parent::display($tpl);
 
-            return;
+            return 'none';
         }
 
         \uddeIMaddScript(\uddeIMgetPath('live_site') . '/components/com_uddeim/js/uddeimtools.js');
@@ -113,9 +123,8 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         $this->deleteUrl    = $this->getDeleteUrl($listQuery);
         $this->sortLinks    = $config->enablesort ? $this->prepareSortLinks($sort, $filterQuery) : [];
         $this->filterBottom = in_array($config->enablefilter, [2, 3]) ? $printFilter() : '';
-        $this->footer       = $this->renderFooter($status);
 
-        parent::display($tpl);
+        return $status;
     }
 
     /** Text at the bottom about the number of stored messages, "none" for no text. */

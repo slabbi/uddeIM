@@ -24,6 +24,7 @@ use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Client\ClientHelper;
 use Joomla\CMS\Client\FtpClient;
@@ -116,6 +117,31 @@ function uddeIMstylesheetUrl($config): string {
     }
 
     return '';
+}
+
+/** Folder with the templates and layouts of the uddeIM style itself, empty when it has none. */
+function uddeIMstyleHtmlPath($config): string {
+    $folder = uddeIMgetPath('user').'/templates/'.($config->templatedir ?: 'default').'/html';
+    return is_dir($folder) ? $folder : '';
+}
+
+/**
+ * The HTML of a layout. The first one that exists is used: the override in the Joomla template, the layout of the
+ * uddeIM style (templates/<style>/html/layouts) or the normal one (layouts).
+ */
+function uddeIMrenderLayout(string $name, array $data, $config): string {
+    // no base path: that would come before the template override
+    $layout = new FileLayout($name, null, ['component' => 'com_uddeim', 'client' => 0]);
+    $folder = uddeIMstyleHtmlPath($config);
+
+    if ($folder !== '') {
+        $paths = $layout->getIncludePaths();
+        $position = array_search(JPATH_SITE.'/components/com_uddeim/layouts', $paths, true);
+        array_splice($paths, $position === false ? count($paths) : $position, 0, [$folder.'/layouts']);
+        $layout->setIncludePaths($paths);
+    }
+
+    return $layout->render($data);
 }
 
 function uddeIMaddFrontendStyles($config): void {

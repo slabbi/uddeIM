@@ -536,7 +536,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
         if(intval($notify))
         $mosmsg .= _UDDEIM_MESSAGE_REPLY_INFO;
     } elseif (intval($notify)) {
-        $mosmsg=_UDDEIM_MESSAGEINFO_SENT.uddeIMgetNameFromID($savetoid, $config);
+        $mosmsg=_UDDEIM_MESSAGEINFO_SENT.htmlspecialchars((string)uddeIMgetNameFromID($savetoid, $config), ENT_QUOTES, 'UTF-8', false);
 	} else {
 		$mosmsg=_UDDEIM_MESSAGE_SENT.(!$emailallowed ? _UDDEIM_MESSAGE_NOINFOMAIL : '');
 	}

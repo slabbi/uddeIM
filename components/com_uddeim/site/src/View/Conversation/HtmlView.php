@@ -42,9 +42,9 @@ class HtmlView extends MessageListHtmlView
         $status = $this->describeStorage();
         $rows   = $model->getItems($config);
 
-        $this->menu = $this->renderMenu('inbox');
+        $this->menu = $this->renderMenu('inbox', 'postbox');
         $this->searchBar = $this->capture(
-            'uddeIMprintSearch', $search, static::PAGE, $this->itemId, $total, $partner, ['inbox', 'outbox'], $this->partnerId
+            'uddeIMprintSearch', $search, static::PAGE, $this->itemId, $total, $partner, ['inbox', 'outbox'], $this->partnerId, $config
         );
 
         if (!$rows) {
@@ -61,7 +61,7 @@ class HtmlView extends MessageListHtmlView
 
         // The same name as in the list of conversations, also for public users.
         $name = $rows[0]->toid == $this->userId ? $rows[0]->fromname : $rows[0]->toname;
-        $this->partnerName = (string) \uddeIMevaluateUsername($name, $this->partnerId, null);
+        $this->partnerName = $this->escapeName(\uddeIMevaluateUsername($name, $this->partnerId, null));
 
         if (
             $config->blocksystem && $this->partnerId && $this->partnerId != $this->userId
@@ -102,7 +102,8 @@ class HtmlView extends MessageListHtmlView
     }
 
     /**
-     * One message: id, incoming (sent by the other user), unread, flagged, encrypted, reported (as spam),
+     * One message: id, userId (of the sender, 0 for a guest or the system), name (of the sender, escaped), incoming
+     * (sent by the other user), unread, flagged, encrypted, reported (as spam),
      * expanded (starts with the whole message open), attachments (number), text (first words), body and
      * files (HTML, whole message and attachments), date, user (HTML, "Message from ..." or a picture),
      * readStatus and flagStatus (HTML), passwordUrl (page that asks for the password, empty when not encrypted),
@@ -123,6 +124,9 @@ class HtmlView extends MessageListHtmlView
 
         $item = (object) [
             'id'          => (int) $row->id,
+            'userId'      => $row->fromname && $this->isFromUser($row) ? (int) $row->fromid : 0,
+            'name'        => $this->escapeName($row->systemflag
+                ? $row->systemmessage : \uddeIMevaluateUsername($row->fromname, $row->fromid, $row->publicname)),
             'incoming'    => $incoming,
             'unread'      => !$row->toread,
             'flagged'     => (bool) $row->flagged,
@@ -229,7 +233,7 @@ class HtmlView extends MessageListHtmlView
     private function describeSender(object $row): string
     {
         $config = $this->config;
-        $name   = (string) ($row->systemflag
+        $name   = $this->escapeName($row->systemflag
             ? $row->systemmessage
             : \uddeIMevaluateUsername($row->fromname, $row->fromid, $row->publicname));
         $isUser = $row->fromname && $this->isFromUser($row);
@@ -264,7 +268,7 @@ class HtmlView extends MessageListHtmlView
         if ($config->postboxavatars) {
             $name = \uddeIMgetPicOnly($row->fromid, $config, false);
         } else {
-            $name = \uddeIMevaluateUsername($row->toname, $row->toid, $row->publicname);
+            $name = $this->escapeName(\uddeIMevaluateUsername($row->toname, $row->toid, $row->publicname));
             if ($config->showcblink && $row->toname) {
                 $name = \uddeIMgetLinkOnly($row->toid, $name, $config);
             }

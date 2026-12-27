@@ -592,14 +592,21 @@ class DisplayController extends BaseController
         [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
         $list = \uddeIMgetMailboxListState($this->input, $config);
 
+        $this->createListView($name, $userId, $itemId, $config, $state + [
+            'filter.user'    => $list['filter_user'],
+            'filter.unread'  => $list['filter_unread'],
+            'filter.flagged' => $list['filter_flagged'],
+            'list.sort'      => $list['sort_mode'],
+            'list.start'     => $limitStart,
+            'list.limit'     => $limit,
+        ])->display();
+    }
+
+    /** The view of a list of messages, with its model. */
+    private function createListView(string $name, int $userId, int $itemId, $config, array $state)
+    {
         $model = $this->getModel($name, 'Site', ['ignore_request' => true]);
         $model->setState('user.id', $userId);
-        $model->setState('filter.user', $list['filter_user']);
-        $model->setState('filter.unread', $list['filter_unread']);
-        $model->setState('filter.flagged', $list['filter_flagged']);
-        $model->setState('list.sort', $list['sort_mode']);
-        $model->setState('list.start', $limitStart);
-        $model->setState('list.limit', $limit);
         foreach ($state as $key => $value) {
             $model->setState($key, $value);
         }
@@ -607,7 +614,8 @@ class DisplayController extends BaseController
         $view = $this->createMailboxView($name, $userId, $itemId, $config);
         $view->setModel($model, true);
         $view->cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
-        $view->display();
+
+        return $view;
     }
 
     /** One received or sent message, or the form to forward it. */
@@ -676,6 +684,10 @@ class DisplayController extends BaseController
         $view->config = $config;
         $view->userId = $userId;
         $view->itemId = $itemId;
+        $view->listFactory = fn (string $page) => $this->createListView(ucfirst($page), $userId, $itemId, $config, [
+            'filter.user' => 0, 'filter.unread' => 0, 'filter.flagged' => 0,
+            'list.sort' => 0, 'list.start' => 0, 'list.limit' => (int) $config->perpage,
+        ]);
 
         return $view;
     }
