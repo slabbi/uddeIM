@@ -115,7 +115,7 @@ function uddeIMcheckPublicMessage(GuestForm $form, $to_id, $showallusers, $confi
 	} elseif ($filtered !== $form->text && !$config->badwordshold) {
 		$form->text = $filtered;
 		$form->error = 21;
-	} elseif (!uddeIMgetEMNpublic($to_id)) {
+	} elseif (!(uddeIMexistsEMN($to_id) ? uddeIMgetEMNpublic($to_id) : $config->pubfrontenddefault)) {
 		// this check must be done after group blocking, because the admin can block a certain group
 		// and the user cannot longer decide if he allows the public frontend or not
 		$form->error = 8;
@@ -147,7 +147,7 @@ function uddeIMisPublicCaptchaCorrect($config): bool {
 		// a code can be used once
 		$session->set('security_code', null);
 	} elseif ($config->captchatype==1) {
-		return (bool) CheckCaptcha($input->get('eccl', '', 'RAW'), $config->timedelay);
+		return (bool) CheckCaptcha($input->get('eccl', '', 'RAW'), 0);
 	} elseif ($config->captchatype==2) {
 		$response = $input->post->getString('g-recaptcha-response', '');
 		if ($response === '') {		// no answer counts as a wrong answer
@@ -269,17 +269,17 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 			if ($config->cryptmode==1 || $config->cryptmode==2 || $config->cryptmode==4) {		// do not allow individual encryption
 				$themode = 1;
 				$cm = uddeIMencrypt($savemessagecopy,$config->cryptkey,CRYPT_MODE_BASE64);
-				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, cryptmode, crypthash) VALUES (".(int)$delayedcopy.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",1,'".md5($config->cryptkey)."')";
+				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$delayedcopy.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",1,".$savedatum.",1,'".md5($config->cryptkey)."')";
 			} elseif ($config->cryptmode==5) {
 				$themode = 5;
 				$cm = uddeIMsiteKeyEncrypt($savemessagecopy);
-				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, cryptmode, crypthash) VALUES (".(int)$delayedcopy.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",5,'".uddeIMsiteKeyId()."')";
+				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$delayedcopy.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",1,".$savedatum.",5,'".uddeIMsiteKeyId()."')";
 			} elseif ($config->cryptmode==3) {
 				$themode = 3;
 				$cm = uddeIMencrypt($savemessagecopy,"",CRYPT_MODE_STOREBASE64);
-				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, cryptmode) VALUES (".(int)$delayedcopy.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",3)";
+				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode) VALUES (".(int)$delayedcopy.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",1,".$savedatum.",3)";
 			} else {
-				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum) VALUES (".(int)$delayedcopy.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", ".$database->quote($savemessagecopy).", ".$savedatum.")";
+				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox) VALUES (".(int)$delayedcopy.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", ".$database->quote($savemessagecopy).", ".$savedatum.",1,".$savedatum.")";
 			}
 			$database->setQuery($sql);
 			$database->execute();
@@ -422,7 +422,7 @@ function uddeIMgetPublicUserNames($config): array {
 			break;
 	}
 
-	$sql="SELECT a.".($config->pubrealnames ? "name" : "username")." AS displayname FROM `#__users` AS a, `#__uddeim_emn` AS b WHERE a.id=b.userid AND b.public=1 AND a.block=0 ".$hide.$hide2."ORDER BY a.".($config->pubrealnames ? "name" : "username");
+	$sql="SELECT a.".($config->pubrealnames ? "name" : "username")." AS displayname FROM `#__users` AS a LEFT JOIN `#__uddeim_emn` AS b ON a.id=b.userid WHERE COALESCE(b.public, ".(int)$config->pubfrontenddefault.")=1 AND a.block=0 ".$hide.$hide2."ORDER BY a.".($config->pubrealnames ? "name" : "username");
 
 	$database->setQuery($sql);
 

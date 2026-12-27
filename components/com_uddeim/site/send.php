@@ -188,6 +188,11 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 			}
 		}
 
+		// a reply has only an id: the account can be deleted or blocked after the original message
+		if (!$to_name && (!uddeIMgetUserExists($to_id) || uddeIMgetUserBlock($to_id))) {
+			return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 3, $config, $to_name);
+		}
+
 		// now check banning
 		if (uddeIMisAllNotAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {	// I am not an admin, so check if the recipient has been banned
 			$is_banned = uddeIMisBanned($to_id, $config);
@@ -230,7 +235,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	// A suspicious message waits for approval. An administrator cannot read it when it has a password.
 	$recipients = array_map(static fn ($name) => trim($name) === '' ? (int) $to_id : (int) uddeIMgetIDfromName(trim($name), $config, true), $anames);
 	$signals = MessageFilter::check($pmessage, (int) $myself, $recipients, $config);
-	if ($signals && $cryptpass && !Reports::isReadable($config->cryptmode)) {
+	if ($signals && (string) $cryptpass !== '' && !Reports::isReadable($config->cryptmode)) {
 		return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 23, $config);
 	}
 
@@ -261,6 +266,12 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 				}
 				if ($value==-3) {	// file type not allowed
 					return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 20, $config);
+				}
+				if ($value==-4) {	// empty file
+					return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 26, $config);
+				}
+				if ($value==-5) {	// too many files
+					return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 27, $config);
 				}
 			}
 			$uploadfile_temppathname = array();		// should never been reached when an error occurs but neverthless destroy old arrays
@@ -440,7 +451,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 			} elseif ($config->cryptmode==2) {
 				$themode=2;
 				$thepass=$cryptpass;
-				if (!$thepass) {	// no password entered, then fallback to obfuscating
+				if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 					$themode=1;
 					$thepass=$config->cryptkey;
 				}
@@ -453,7 +464,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 				$themode=4;
 				$thepass=$cryptpass;
 				$cipher = CRYPT_MODE_OSSL_AES_256;
-				if (!$thepass) {	// no password entered, then fallback to obfuscating
+				if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 					$themode=1;
 					$thepass=$config->cryptkey;
 					$cipher = CRYPT_MODE_BASE64;
@@ -660,7 +671,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 	} elseif ($config->cryptmode==2) {
 		$themode=2;
 		$thepass=$cryptpass;
-		if (!$thepass) {	// no password entered, then fallback to obfuscating
+		if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 			$themode=1;
 			$thepass=$config->cryptkey;
 		}
@@ -673,7 +684,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		$themode=4;
 		$thepass=$cryptpass;
 		$cipher = CRYPT_MODE_OSSL_AES_256;
-		if (!$thepass) {	// no password entered, then fallback to obfuscating
+		if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 			$themode=1;
 			$thepass=$config->cryptkey;
 			$cipher = CRYPT_MODE_BASE64;
@@ -722,7 +733,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		} elseif ($config->cryptmode==2) {
 			$themode=2;
 			$thepass=$cryptpass;
-			if (!$thepass) {	// no password entered, then fallback to obfuscating
+			if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 				$themode=1;
 				$thepass=$config->cryptkey;
 			}
@@ -735,7 +746,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 			$themode=4;
 			$thepass=$cryptpass;
 			$cipher = CRYPT_MODE_OSSL_AES_256;
-			if (!$thepass) {	// no password entered, then fallback to obfuscating
+			if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 				$themode=1;
 				$thepass=$config->cryptkey;
 				$cipher = CRYPT_MODE_BASE64;
@@ -850,6 +861,9 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 	if ($sysgm_sys)
 		$sendername=$config->sysm_username;
 
+	if (trim((string) $pmessage) === '')
+		return uddeIMgetSystemForm($myself, $item_id, $pmessage, 4, $config);
+
 	if (!$sysgm_really) {
 		// send not confirmed. ask for confirmation
 
@@ -929,6 +943,10 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 						return uddeIMgetSystemForm($myself, $item_id, $pmessage, 19, $config);
 					if ($value==-3)	// file type not allowed
 						return uddeIMgetSystemForm($myself, $item_id, $pmessage, 20, $config);
+					if ($value==-4)	// empty file
+						return uddeIMgetSystemForm($myself, $item_id, $pmessage, 26, $config);
+					if ($value==-5)	// too many files
+						return uddeIMgetSystemForm($myself, $item_id, $pmessage, 27, $config);
 				}
 				$uploadfile_temppathname = array();		// should never been reached when an error occurs but neverthless destroy old arrays
 				$uploadfile_original = array();
@@ -1059,7 +1077,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 			} elseif ($config->cryptmode==2) {
 				$themode = 2;
 				$thepass=$cryptpass;
-				if (!$thepass) {	// no password entered, then fallback to obfuscating
+				if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 					$themode = 1;
 					$thepass=$config->cryptkey;
 				}
@@ -1073,7 +1091,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 				$themode = 4;
 				$thepass=$cryptpass;
 				$cipher = CRYPT_MODE_OSSL_AES_256;
-				if (!$thepass) {	// no password entered, then fallback to obfuscating
+				if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 					$themode = 1;
 					$thepass=$config->cryptkey;
 					$cipher = CRYPT_MODE_BASE64;

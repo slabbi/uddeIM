@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 
 /**
  * The form to write a message, an answer or a system message. The page to write a message and the page
@@ -37,6 +38,9 @@ class MessageForm
 
     /** @var bool show the name of the recipient of an answer, also without an error */
     public $showRecipient = false;
+
+    /** @var bool the text comes from a message that was recalled */
+    public $isRecalled = false;
 
     /** @var bool */
     public $isSystem = false;
@@ -107,9 +111,11 @@ class MessageForm
             'cols'       => (int) $config->cols,
             'width'      => (int) $config->width,
             'maxLength'  => $config->showtextcounter ? (int) $config->maxlength : 0,
-            'upload'     => $config->enableattachment && \uddeIMisAttachmentAllowed($config->usergid, $config)
+            // the answer to a guest is sent by e-mail, without attachments
+            'upload'     => $config->enableattachment && !($this->isReply && !(int) $this->recipient) && \uddeIMisAttachmentAllowed($config->usergid, $config)
                 ? $this->capture('uddeIMshowUploadButtons', $config) : '',
             'password'   => $this->hasPassword(),
+            'passwordNote' => $this->needsPasswordAgain() ? $this->escape(Text::_('COM_UDDEIM_PASSWORDAGAIN')) : '',
             'captcha'    => $this->capture('uddeIMshowCAPTCHA', $config->usergid, $config, $this->error),
             'options'    => $this->getOptions(),
         ];
@@ -190,6 +196,8 @@ class MessageForm
             18 => _UDDEIM_FILEUPLOAD_FAILED,
             19 => _UDDEIM_FILESIZE_EXCEEDED,
             20 => _UDDEIM_FILETYPE_NOTALLOWED,
+            26 => Text::_('COM_UDDEIM_ATTACHMENT_EMPTY'),
+            27 => Text::sprintf('COM_UDDEIM_ATTACHMENT_TOO_MANY', (int) $this->config->maxattachments),
             self::BAD_WORD => _UDDEIM_BADWORD,
             22 => _UDDEIM_AMBIGUOUSNAME,
             23 => _UDDEIM_HELDPASSWORD,
@@ -228,6 +236,17 @@ class MessageForm
         }
 
         return $html;
+    }
+
+    /**
+     * The password of the user is not sent back to the browser. Without a warning the message would be sent without one,
+     * when the form is shown again after an error or for a recalled message.
+     */
+    private function needsPasswordAgain(): bool
+    {
+        $password = \uddeIMinputString(Factory::getApplication()->getInput()->post, 'cryptpass');
+
+        return $this->hasPassword() && ($this->error || $this->isRecalled) && (string) $password !== '';
     }
 
     protected function hasPassword(): bool

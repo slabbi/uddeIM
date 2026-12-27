@@ -80,6 +80,10 @@ function uddeIMrecallMessage($myself, $item_id, $messageid, $cryptpass, $config)
 		// CRYPT
 		$recalled_message = uddeIMgetMessage($themessage->message, $cryptpass, $themessage->cryptmode, $themessage->crypthash, $config->cryptkey, $decryptSuccess);
 		if (!$decryptSuccess) {
+			if (in_array((int) $themessage->cryptmode, [2, 4], true)) {	// nothing is lost, the user can try again
+				uddeJSEFredirect("index.php?option=com_uddeim&task=recallpass&Itemid=".$item_id."&messageid=".(int) $messageid, _UDDEIM_WRONGPASS, '', 'warning');
+				return;
+			}
 			uddeJSEFredirect("index.php?option=com_uddeim&task=outbox&Itemid=".$item_id, _UDDEIM_COULDNOTRECALL, '', 'warning');
 			return;
 		}
@@ -97,6 +101,7 @@ function uddeIMrecallMessage($myself, $item_id, $messageid, $cryptpass, $config)
 	$form = new MessageForm($config, $myself, $item_id);
 	$form->recipient = $recipname;
 	$form->text = $recalled_message;
+	$form->isRecalled = true;
 
 	// An answer stays an answer to the same message, also when that message is in the trash can.
 	$original = $recalled->replyid ? uddeIMselectInboxMessage($myself, $recalled->replyid, $config) : array();

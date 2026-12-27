@@ -577,6 +577,11 @@ function uddeIMdoShowAllUsers($myself, $my_gid, $config, $mode, $enabled=1, $def
 
 	} elseif ($mode==2) {				// AUTOFORWARDING BOX
 		$allnames="<select size=\"1\" class=\"inputbox\" name=\"autoforwardid\"".($enabled==1 ? "" : " disabled=\"disabled\"").">";
+		// The stored user is not in the list: show that, and do not select the first user of the list instead.
+		if ($defaultvalue && !in_array((int) $defaultvalue, array_map('intval', array_column($rows, 'id')), true)) {
+			$known = uddeIMgetUserExists($defaultvalue) && !uddeIMgetUserBlock($defaultvalue);
+			$allnames.="<option value=\"".($known ? (int) $defaultvalue : 0)."\" selected=\"selected\">".($known ? htmlspecialchars((string) uddeIMgetRecipientNameFromID($defaultvalue, $config), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '')."</option>";
+		}
 		foreach ($rows as $row) {
 			$allnames.="<option value=\"".$row->id."\"".($defaultvalue==$row->id ? " selected=\"selected\"" : "").">".htmlspecialchars($row->displayname, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')."</option>";
 		}

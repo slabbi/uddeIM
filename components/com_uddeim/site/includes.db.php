@@ -41,7 +41,7 @@ function uddeIMsaveRAWmessage($fromid, $toid, $replyid, $message, $date, $config
 	} elseif ($cryptmode==2) {
 		$themode = 2;
 		$thepass=$pass;
-		if (!$thepass) {	// no password entered, then fallback to obfuscating
+		if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 			$themode = 1;
 			$thepass=$config->cryptkey;
 		}
@@ -57,7 +57,7 @@ function uddeIMsaveRAWmessage($fromid, $toid, $replyid, $message, $date, $config
 		$themode = 4;
 		$thepass=$pass;
 		$cipher = CRYPT_MODE_OSSL_AES_256;
-		if (!$thepass) {	// no password entered, then fallback to obfuscating
+		if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 			$themode = 1;
 			$thepass=$config->cryptkey;
 			$cipher = CRYPT_MODE_BASE64;

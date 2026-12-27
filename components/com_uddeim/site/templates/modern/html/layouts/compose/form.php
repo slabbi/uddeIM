@@ -77,7 +77,10 @@ $labels = [
         </div>
         <?php echo $upload; ?>
         <?php if ($password) : ?>
-            <details class="uim-password">
+            <?php if (!empty($passwordNote)) : ?>
+                <div class="alert alert-warning" role="alert"><?php echo $passwordNote; ?></div>
+            <?php endif; ?>
+            <details class="uim-password"<?php echo empty($passwordNote) ? '' : ' open'; ?>>
                 <summary><span class="uim-i uim-i-lock"></span><?php echo _UDDEIM_PASSWORDBOX; ?></summary>
                 <label><input type="password" autocomplete="new-password" name="cryptpass" value=""> <?php echo _UDDEIM_ENCRYPTIONTEXT; ?></label>
             </details>
