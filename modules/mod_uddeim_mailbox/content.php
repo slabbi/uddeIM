@@ -152,7 +152,12 @@ if ($usepostbox){
 	$uddout .= "</p>";
 }
 
-if ( $uddshowtrashcan ) {
+// trashrestriction: 0 = every user, 1 = special users, 2 = administrators
+$uddtrashallowed = $uddconfig->trashrestriction==0 ||
+	($uddconfig->trashrestriction==1 && (uddeIMisSpecial($uddmy_gid) || uddeIMisSpecial2($uddmy_gid, $uddconfig))) ||
+	($uddconfig->trashrestriction==2 && (uddeIMisAdmin($uddmy_gid) || uddeIMisAdmin2($uddmy_gid, $uddconfig)));
+
+if ( $uddshowtrashcan && $uddtrashallowed ) {
 	$uddrightnow=uddetime((int)$uddconfig->timezone);
 	$uddoffset=((float)$uddconfig->TrashLifespan) * 86400;
 	$uddtimeframe=$uddrightnow-$uddoffset;
