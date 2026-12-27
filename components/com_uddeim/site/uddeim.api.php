@@ -103,7 +103,11 @@ class uddeIMAPI {
 	function getLinkToMessage($messageid, $sef=0) {
 		$database = uddeIMgetDatabase();
 		$database->setQuery("SELECT cryptmode FROM `#__uddeim` WHERE id=".(int)$messageid);
-		$task = in_array((int)$database->loadResult(), [2, 4], true) ? "showpass" : "show";
+		return $this->messageLink($messageid, (int)$database->loadResult(), $sef);
+	}
+
+	private function messageLink($messageid, int $cryptmode, $sef) {
+		$task = in_array($cryptmode, [2, 4], true) ? "showpass" : "show";
 		$Itemid = uddeIMgetItemid($this->config);
 		return $this->siteLink("index.php?option=com_uddeim&task=".$task."&messageid=".(int)$messageid.($Itemid ? "&Itemid=".$Itemid : ""), $sef);
 	}
@@ -142,6 +146,7 @@ class uddeIMAPI {
 					'emoji'     => $emoji ? \Joomla\CMS\Router\Route::_('index.php?option=com_uddeim&task=quickmessage.emoji&format=raw', false) : '',
 					'maxlength' => (int)$this->config->maxlength,
 					'title'     => _UDDEIM_QUICK_TITLE,
+					'note'      => _UDDEIM_QUICK_NOTE,
 					'message'   => _UDDEIM_MESSAGE,
 					'send'      => _UDDEIM_SUBMIT,
 					'full'      => _UDDEIM_QUICK_FULLFORM,
@@ -336,6 +341,43 @@ class uddeIMAPI {
 			case 2:		return true;
 			default:	return false;
 		}
+	}
+
+	// Metadata of the current user's inbox; null means access denied.
+	// Names are plain text and URLs are not HTML escaped.
+	function getInboxSummary($limit=10): ?array {
+		$user = \Joomla\CMS\Factory::getApplication()->getIdentity();
+		$userid = (int)($user?->id ?? 0);
+		if (!$userid || $user->guest || $user->block || !$this->canReadMessages($userid))
+			return null;
+		if (uddeIMgetUserBlock($userid) || uddeIMgetEMNlocked($userid)
+			|| (uddeIMisReggedOnly(uddeIMgetGID($userid)) && uddeIMisBanned($userid, $this->config)))
+			return null;
+		$database = uddeIMgetDatabase();
+		$name = $this->config->realnames ? 'name' : 'username';
+		$query = $database->getQuery(true)
+			->select('a.id, a.fromid, a.datum, a.toread, a.cryptmode, a.systemflag, a.systemmessage, a.publicname')
+			->select('f.' . $name . ' AS fromname')
+			->from($database->quoteName('#__uddeim', 'a'))
+			->leftJoin($database->quoteName('#__users', 'f') . ' ON a.fromid=f.id')
+			->where('a.toid = :recipient')
+			->bind(':recipient', $userid, \Joomla\Database\ParameterType::INTEGER)
+			->where('a.totrash=0 AND a.archived=0 AND a.delayed=0')
+			->order('a.datum DESC, a.id DESC');
+		$database->setQuery($query, 0, max(1, min(50, (int)$limit)));
+		$items = [];
+		foreach ($database->loadObjectList() as $row) {
+			$items[] = [
+				'id' => (int)$row->id,
+				'sender_id' => ((int)$row->systemflag === 0 && $row->fromname !== null) ? (int)$row->fromid : 0,
+				'sender' => (string)($row->systemflag==1 ? $row->systemmessage : uddeIMevaluateUsername($row->fromname, $row->fromid, $row->publicname)),
+				'timestamp' => (int)$row->datum - (int)((float)$this->config->timezone * 3600),
+				'unread' => !(bool)$row->toread,
+				'url' => $this->messageLink((int)$row->id, (int)$row->cryptmode, 2),
+			];
+		}
+		return ['unread' => (int)$this->getInboxUnreadMessages($userid),
+			'inboxUrl' => $this->getLinkToBox('inbox', 2), 'items' => $items];
 	}
 
 	// One message, or null when this user has no such message.

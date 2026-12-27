@@ -167,6 +167,7 @@ try {
         'getMessages' => 'userid,box?,limit?,start?,unread?',
         'getConversation' => 'userid,partnerid,limit?,start?',
         'getMessageHtml' => 'message',
+        'getInboxSummary' => 'limit?',
         'markAsRead' => 'userid,messageid,read?',
         'getItemid' => '',
         'getLinkToBox' => 'box,sef?',
@@ -359,6 +360,27 @@ try {
     $sql("UPDATE #__uddeim SET cryptmode = 2, crypthash = 'x' WHERE id = $four");
     $check('message with a password has no text', $uddeim->getMessage($bram, $four)?->text, null);
     $check('and links to the password page', str_contains($uddeim->getLinkToMessage($four), 'task=showpass'), true);
+
+    // ------------------------------------------------------------ Summary of the inbox
+    $forget();
+    $one = $uddeim->sendUserMessage($anna, $bram, 'One');
+    $two = $uddeim->sendUserMessage($carla, $bram, 'Two');
+    $three = $uddeim->sendUserMessage($anna, $bram, 'Three');
+    $sql("UPDATE #__uddeim SET toread = 1 WHERE id = $three");
+    $sql("UPDATE #__uddeim SET cryptmode = 2 WHERE id = $two");
+    $check('no summary when nobody is logged in', $uddeim->getInboxSummary(), null);
+    $login($bram);
+    $summary = $uddeim->getInboxSummary();
+    $check('summary, newest first', [$summary['unread'], array_column($summary['items'], 'id'), array_column($summary['items'], 'unread')], [2, [$three, $two, $one], [false, true, true]]);
+    $check('summary: sender', [$summary['items'][0]['sender_id'], $summary['items'][0]['sender']], [$anna, "API's anna"]);
+    $check('summary: Unix time', abs($summary['items'][0]['timestamp'] - time()) < 60, true);
+    $check('summary: addresses', [str_contains($summary['items'][1]['url'], 'task=showpass'), str_contains($summary['inboxUrl'], 'task=inbox')], [true, true]);
+    $check('summary: limit', count($uddeim->getInboxSummary(1)['items']), 1);
+    $check('no summary when reading is off', $api(['apiread' => 0])->getInboxSummary(), null);
+    $sql("UPDATE #__uddeim_emn SET locked = 1 WHERE userid = $bram");
+    $check('no summary for a locked user', $uddeim->getInboxSummary(), null);
+    $sql("UPDATE #__uddeim_emn SET locked = 0 WHERE userid = $bram");
+    $login(0);
 
     // ------------------------------------------------------------ Safe HTML
     $html = static fn (string $text, int $bb): string => $api(['allowbb' => $bb])->getMessageHtml((object) ['text' => $text, 'type' => 'message']);

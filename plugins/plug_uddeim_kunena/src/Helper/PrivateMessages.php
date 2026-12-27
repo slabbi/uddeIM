@@ -73,7 +73,7 @@ class PrivateMessages extends KunenaPrivate
         $attributes = $this->display === 'link' ? '' : $this->ask(fn () => $this->api->getQuickMessageAttributes($userid, $this->display), '');
 
         // The form comes below the whole post or profile, not in the narrow column with the link.
-        return $attributes === '' ? '' : $attributes . ' data-uddeim-quick-place=".message, .row"';
+        return $attributes === '' ? '' : $attributes . ' data-uddeim-quick-place=".message, .agora-profile-summary, .row"';
     }
 
     /** The answer of uddeIM. After a fault the forum goes on with the default, the reason is in the log of Joomla. */

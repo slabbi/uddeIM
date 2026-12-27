@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="module" client="site" method="upgrade">
+	<name>MOD_UDDEIMMODERN</name>
+	<version>6.0.0-dev1</version>
+	<creationDate>2026-12-27</creationDate>
+	<author>Jaap Koelman / KoelmanLabs</author>
+	<license>GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html</license>
+	<description>MOD_UDDEIMMODERN_DESC</description>
+	<namespace path="src">Uddeim\Module\ModernInbox</namespace>
+	<files>
+		<folder module="mod_uddeimmodern">services</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
+		<folder>language</folder>
+	</files>
+	<config>
+		<fields name="params">
+			<fieldset name="advanced">
+				<field name="layout" type="modulelayout" label="JFIELD_ALT_LAYOUT_LABEL" class="form-select" validate="moduleLayout" />
+				<field name="moduleclass_sfx" type="textarea" label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL" rows="3" validate="CssIdentifier" />
+				<field name="cache" type="hidden" default="0" />
+			</fieldset>
+		</fields>
+	</config>
+</extension>

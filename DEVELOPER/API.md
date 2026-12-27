@@ -65,6 +65,7 @@ The API does not check who is logged in. Use the ID of the current user where th
 | `canReadMessages($userid)` | `true` if the settings let you read the messages of this user | 7 |
 | `getMessage($userid, $messageid)` | One message, or `null` | 7 |
 | `getMessages($userid, $box, $limit, $start, $unread)` | List of messages | 7 |
+| `getInboxSummary($limit = 10)` | Inbox of the logged-in user: `unread`, `inboxUrl` and `items` (sender, time, status and address, without the text), or `null`. Escape the values before you show them | 7 |
 | `getConversation($userid, $partnerid, $limit, $start)` | List of the messages between two users | 7 |
 | `getMessageHtml($message)` | Text of a message as safe HTML | 7 |
 | `markAsRead($userid, $messageid, $read = true)` | `true` if the message was marked as read or unread | 7 |

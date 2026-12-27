@@ -23,6 +23,7 @@ class ModulesModel extends BaseDatabaseModel
         'mod_uddeim_mailbox'         => 'uddeIM Mailbox',
         'mod_uddeim_simple_notifier' => 'uddeIM Simple Notifier (legacy)',
         'mod_uddeim_statistics'      => 'uddeIM Statistics',
+        'mod_uddeimmodern'           => 'uddeIM Modern Inbox',
     ];
 
     /** Plugins that belong to uddeIM: group/element. */
@@ -33,6 +34,7 @@ class ModulesModel extends BaseDatabaseModel
         'user/uddeim'                => 'User - uddeIM',
         'kunena/uddeim_kunena'       => 'uddeIM Kunena',
         'task/uddeim'                => 'Task - uddeIM',
+        'system/uddeimmodern'        => 'uddeIM Modern for Kunena',
     ];
 
     /** Community Builder plugins that belong to uddeIM. Community Builder keeps them in its own table. */
