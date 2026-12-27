@@ -1467,11 +1467,13 @@ function uddeIMdoShowConnections($myself, $my_gid, $config) {
 		else
 			$mycons = "";
 
+		// a fixed recipient is shown as text beside the hidden field
+		$show = "const display = document.querySelector('[data-uddeim-recipient-display]'); if (display) display.textContent = document.sendeform.to_name.value; ";
 		if ($config->connex_listbox) {
 			if ($config->connexallowmultipleuser)
-				$mycons.="<select size=\"1\" class=\"inputbox\" onchange=\"document.sendeform.to_name.value=(document.sendeform.to_name.value.length>0 &amp;&amp; this.options[this.selectedIndex].value.length>0) ? document.sendeform.to_name.value+'".$sep."'+this.options[this.selectedIndex].value : this.options[this.selectedIndex].value; return false;\" name=\"connexlistbox\" aria-label=\"".($somanyfriends>0 ? _UDDEIM_CONNECTIONS : _UDDEIM_LISTS)."\">";
+				$mycons.="<select size=\"1\" class=\"inputbox\" onchange=\"document.sendeform.to_name.value=(document.sendeform.to_name.value.length>0 &amp;&amp; this.options[this.selectedIndex].value.length>0) ? document.sendeform.to_name.value+'".$sep."'+this.options[this.selectedIndex].value : this.options[this.selectedIndex].value; ".$show."return false;\" name=\"connexlistbox\" aria-label=\"".($somanyfriends>0 ? _UDDEIM_CONNECTIONS : _UDDEIM_LISTS)."\">";
 			else
-				$mycons.="<select size=\"1\" class=\"inputbox\" onchange=\"document.sendeform.to_name.value=this.options[this.selectedIndex].value; return false;\" name=\"connexlistbox\" aria-label=\"".($somanyfriends>0 ? _UDDEIM_CONNECTIONS : _UDDEIM_LISTS)."\">";
+				$mycons.="<select size=\"1\" class=\"inputbox\" onchange=\"document.sendeform.to_name.value=this.options[this.selectedIndex].value; ".$show."return false;\" name=\"connexlistbox\" aria-label=\"".($somanyfriends>0 ? _UDDEIM_CONNECTIONS : _UDDEIM_LISTS)."\">";
 			$mycons.="<option value=''>&nbsp;</option>";
 
 			if ($somanyfriends>0)
@@ -1487,27 +1489,27 @@ function uddeIMdoShowConnections($myself, $my_gid, $config) {
 		} else {
 			if ($config->connexallowmultipleuser) {
 				$mycons.="<ul>";
-				$mycons.="<li><a href=\"#\" onclick=\"document.sendeform.to_name.value=''; return false;\">"._UDDEIM_CLEAR."</a></li>&nbsp; ";
+				$mycons.="<li><a href=\"#\" onclick=\"document.sendeform.to_name.value=''; ".$show."return false;\">"._UDDEIM_CLEAR."</a></li>&nbsp; ";
 				if ($somanyfriends>0)
 					foreach ($rows as $row) {
 						$displayname = htmlspecialchars($row->displayname, ENT_QUOTES | ENT_SUBSTITUTE, $config->charset);
 						$jsname = htmlspecialchars(uddeIMjsString($row->displayname), ENT_QUOTES | ENT_SUBSTITUTE, $config->charset);
-						$mycons.="<li><a href=\"#\" onclick=\"document.sendeform.to_name.value=(document.sendeform.to_name.value.length>0) ? document.sendeform.to_name.value+'".$sep."'+".$jsname." : ".$jsname."; return false;\">".$displayname."</a></li>&nbsp; ";
+						$mycons.="<li><a href=\"#\" onclick=\"document.sendeform.to_name.value=(document.sendeform.to_name.value.length>0) ? document.sendeform.to_name.value+'".$sep."'+".$jsname." : ".$jsname."; ".$show."return false;\">".$displayname."</a></li>&nbsp; ";
 					}
 				if ($somanylists>0)
 					foreach ($my_lists as $row)
-						$mycons.="<li><a href=\"#\" onclick=\"document.sendeform.to_name.value=(document.sendeform.to_name.value.length>0) ? document.sendeform.to_name.value+'".$sep."'+'#".$row->name."' : '#".$row->name."'; return false;\">#".$row->name."</a></li>&nbsp; ";
+						$mycons.="<li><a href=\"#\" onclick=\"document.sendeform.to_name.value=(document.sendeform.to_name.value.length>0) ? document.sendeform.to_name.value+'".$sep."'+'#".$row->name."' : '#".$row->name."'; ".$show."return false;\">#".$row->name."</a></li>&nbsp; ";
 				$mycons.="</ul>";
 			} else {
 				if ($somanyfriends>0)
 					foreach ($rows as $row) {
 						$displayname = htmlspecialchars($row->displayname, ENT_QUOTES | ENT_SUBSTITUTE, $config->charset);
 						$jsname = htmlspecialchars(uddeIMjsString($row->displayname), ENT_QUOTES | ENT_SUBSTITUTE, $config->charset);
-						$mycons.="<a href=\"#\" onclick=\"document.sendeform.to_name.value=".$jsname."; return false;\">".$displayname."</a>&nbsp; ";
+						$mycons.="<a href=\"#\" onclick=\"document.sendeform.to_name.value=".$jsname."; ".$show."return false;\">".$displayname."</a>&nbsp; ";
 					}
 				if ($somanylists>0)
 					foreach ($my_lists as $row)
-						$mycons.="<a href=\"#\" onclick=\"document.sendeform.to_name.value='#".$row->name."'; return false;\">#".$row->name."</a>&nbsp; ";
+						$mycons.="<a href=\"#\" onclick=\"document.sendeform.to_name.value='#".$row->name."'; ".$show."return false;\">#".$row->name."</a>&nbsp; ";
 			}
 		}
 

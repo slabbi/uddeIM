@@ -59,13 +59,13 @@ $count = 'if (!event.isComposing) { textCount(document.sendeform.pmessage,docume
             <tr>
                 <td valign="top">
                     <?php echo _UDDEIM_TODP; ?><br />
-                    <?php if ($form->readonly) : ?><span<?php echo $mark($form->marked); ?>><?php echo $form->recipient; ?></span><?php endif; ?><input type="<?php echo $form->readonly ? 'hidden' : 'text'; ?>"<?php echo $mark($form->marked); ?> name="to_name" id="input_to_name" aria-label="<?php echo _UDDEIM_TODP_TITLE; ?>" value="<?php echo $form->recipient; ?>" />&nbsp;<?php echo $form->autocomplete; ?></td>
+                    <?php if ($form->readonly) : ?><span data-uddeim-recipient-display<?php echo $mark($form->marked); ?>><?php echo $form->recipient; ?></span><?php endif; ?><input type="<?php echo $form->readonly ? 'hidden' : 'text'; ?>"<?php echo $mark($form->marked); ?> name="to_name" id="input_to_name" aria-label="<?php echo _UDDEIM_TODP_TITLE; ?>" value="<?php echo $form->recipient; ?>" />&nbsp;<?php echo $form->autocomplete; ?></td>
                 <td valign="top" align="right"><?php // no white space beside the list, it changes the width of the columns on a phone ?>
                     <?php if ($form->userLink) : ?>
                         <br /><a href="#" onclick="document.sendeform.sendeform_showallusers.value='2'; document.sendeform.submit(); return false;"><?php echo _UDDEIM_SHOWUSERS; ?></a>
                     <?php endif; ?>
                     <?php if ($form->users) : ?>
-                        <?php echo _UDDEIM_USERLIST; ?><br /><select size="1" class="inputbox" name="userlist" aria-label="<?php echo _UDDEIM_USERLIST; ?>" onchange="document.sendeform.to_name.value=document.sendeform.userlist.value; return false;">
+                        <?php echo _UDDEIM_USERLIST; ?><br /><select size="1" class="inputbox" name="userlist" aria-label="<?php echo _UDDEIM_USERLIST; ?>" onchange="document.sendeform.to_name.value=document.sendeform.userlist.value; const display = document.querySelector('[data-uddeim-recipient-display]'); if (display) display.textContent = this.value; return false;">
                             <option value="">&nbsp;</option>
                             <?php foreach ($form->users as $name) : ?>
                                 <option value="<?php echo $name; ?>"><?php echo $name; ?></option>
