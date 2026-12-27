@@ -570,10 +570,10 @@ One record in `#__uddeim` is the message for both the sender and the recipient. 
 
 ## Test the API
 
-`components/com_uddeim/tests/ApiTest.php` checks the API against this page: the parameters of the methods, the rules, reading, links and attachments. Run it after a change to the API, on a site that is only for testing:
+`tests/ApiTest.php` checks the API against this page: the parameters of the methods, the rules, reading, links and attachments. Run it after a change to the API, on a site that is only for testing:
 
 ```
-php components/com_uddeim/tests/ApiTest.php /path/to/joomla
+php tests/ApiTest.php /path/to/joomla
 ```
 
-The site needs uddeIM, and `$live_site` in `configuration.php` has to be on localhost. The test makes its own users and removes them at the end. It sends no e-mail and does not change your settings. The installation package does not put it on a site.
+The site needs uddeIM, and `$live_site` in `configuration.php` has to be on localhost. The test makes its own users and removes them at the end. It sends no e-mail and does not change your settings. It is not part of the installation package.
