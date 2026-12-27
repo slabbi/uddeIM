@@ -995,6 +995,14 @@ class DisplayController extends BaseController
         $model->setState('list.limit', $limit);
         $view = $this->createMailboxView($listId === null ? 'UserLists' : 'UserList', $userId, $itemId, $config);
         $view->setModel($model, true);
+        if ($listId !== null) {
+            $view->listsFactory = function () use ($model, $userId, $itemId, $config) {
+                $lists = $this->createMailboxView('UserLists', $userId, $itemId, $config);
+                $lists->setModel($model, true);
+
+                return $lists;
+            };
+        }
         $view->display();
         if ($renderedFrontend) {
             \uddeIMendFrontendOutput($versionstring);

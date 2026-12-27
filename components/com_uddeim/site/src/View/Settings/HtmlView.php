@@ -11,7 +11,7 @@ use Uddeim\Component\Uddeim\Site\View\MailboxHtmlView;
 /** The settings of the user. A part is null when the user cannot use it, its template is not shown then. */
 class HtmlView extends MailboxHtmlView
 {
-    /** @var object|null blocked users: users (name: HTML, url: address to unblock) and alert (blocked users are told so) */
+    /** @var object|null blocked users: users (id, name: HTML, displayName: escaped text, url: address to unblock) and alert (blocked users are told so) */
     public $blocked;
 
     /** @var object|null e-mail notifications: mode (0 never, 1 always, 2 when offline) and notOnReply */
@@ -29,10 +29,14 @@ class HtmlView extends MailboxHtmlView
     /** @var string address of the RSS feed, empty when it is not available */
     public $feedUrl = '';
 
+    /** @var string part to show, for a style that shows one part at a time: name of a value above (feed for feedUrl), can be empty */
+    public $part = '';
+
     public function display($tpl = null)
     {
         $config     = $this->config;
         $this->menu = $this->renderMenu('settings');
+        $this->part = Factory::getApplication()->getInput()->getCmd('part', '');
 
         if ($config->blocksystem) {
             $this->blocked = $this->prepareBlocked();
@@ -84,6 +88,8 @@ class HtmlView extends MailboxHtmlView
         foreach (\uddeIMselectBlockerBlockedList($this->userId, $this->config) as $row) {
             $name    = $this->escapeText($row->displayname);
             $users[] = (object) [
+                'id'   => (int) $row->blocked,
+                'displayName' => $name === '' ? _UDDEADM_NONEORUNKNOWN : $name,
                 'name' => $name === ''
                     ? _UDDEADM_NONEORUNKNOWN : \uddeIMgetLinkOnly($row->blocked, '<b>' . $name . '</b>', $this->config),
                 'url'  => $this->link('unblockuser', '&recip=' . $row->blocked),

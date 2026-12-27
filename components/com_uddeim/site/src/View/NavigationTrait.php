@@ -27,6 +27,7 @@ trait NavigationTrait
             'showText' => in_array($config->showmenuicons, [0, 1]),
             'settingsUrl' => $this->getSettingsUrl($page),
             'helpUrl'     => $this->getHelpUrl($page),
+            'page'        => $page,
         ]);
     }
 

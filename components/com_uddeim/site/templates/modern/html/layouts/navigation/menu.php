@@ -11,8 +11,12 @@ defined('_JEXEC') or die;
  * @var object[] $items       Also has "active": the page belongs to this item
  * @var string   $settingsUrl Address of the settings, empty when the menu has this link or without settings
  * @var string   $helpUrl     Address of the help page, can be empty
+ * @var string   $page        Name of the current page
  */
 extract($displayData);
+
+// Shows the tab of the current page on a phone, and has the small helpers of the settings and the contact lists.
+uddeIMaddScript(uddeIMgetPath('live_site') . '/components/com_uddeim/templates/modern/js/uddeimmodern.js');
 
 $tabs    = array_filter($items, fn (object $item): bool => !in_array($item->class, ['menu-new', 'menu-settings']));
 $buttons = array_column($items, null, 'class');
@@ -27,12 +31,13 @@ $unread = fn (object $item): int => preg_match('~^\((\d+)/~', $item->count, $mat
 ?>
 <div class="uim-head">
     <h2 class="uim-title"><?php echo $title ?: _UDDEIM_MESSAGES; ?></h2>
-    <?php if ($helpUrl) : ?>
-        <a class="uim-iconbtn" href="<?php echo $helpUrl; ?>" title="<?php echo _UDDEIM_HELP; ?>" aria-label="<?php echo _UDDEIM_HELP; ?>"><span class="uim-i uim-i-help"></span></a>
-    <?php endif; ?>
-    <?php if ($settingsUrl) : ?>
-        <a class="uim-iconbtn" href="<?php echo $settingsUrl; ?>" title="<?php echo _UDDEIM_SETTINGS; ?>" aria-label="<?php echo _UDDEIM_SETTINGS; ?>"><span class="uim-i uim-i-settings"></span></a>
-    <?php endif; ?>
+    <?php foreach (['help' => [$helpUrl, _UDDEIM_HELP], 'settings' => [$settingsUrl, _UDDEIM_SETTINGS]] as $name => [$url, $label]) : ?>
+        <?php if ($page === $name) : ?>
+            <span class="uim-iconbtn uim-active" role="img" title="<?php echo $label; ?>" aria-label="<?php echo $label; ?>"><span class="uim-i uim-i-<?php echo $name; ?>"></span></span>
+        <?php elseif ($url) : ?>
+            <a class="uim-iconbtn" href="<?php echo $url; ?>" title="<?php echo $label; ?>" aria-label="<?php echo $label; ?>"><span class="uim-i uim-i-<?php echo $name; ?>"></span></a>
+        <?php endif; ?>
+    <?php endforeach; ?>
     <?php if ($compose && $compose->url) : ?>
         <a class="uim-btn uim-primary" href="<?php echo $compose->url; ?>"><span class="uim-i uim-i-pen"></span><?php echo $compose->label; ?></a>
     <?php endif; ?>
