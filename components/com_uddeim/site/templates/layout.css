@@ -13,7 +13,9 @@
 }
 #uddeim .uddeim-set-block,
 #uddeim .uddeim-messagebody,
-#uddeim .uddeim-messagebody2 {
+#uddeim .uddeim-messagebody2,
+#uddeim #uddeim-overview td a,
+#uddeim #uddeim-overview td.uddeim-teaser {
 	overflow-wrap: anywhere;
 }
 

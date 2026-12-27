@@ -26,7 +26,7 @@ $restoreLink = fn (array $action): string => '<a href="' . $action['url'] . '">'
         <tr class="sectiontableentry<?php echo $i % 2 + 1; ?>">
             <td style="width:32px; text-align:center; vertical-align:middle"><?php echo $item->readStatus; ?><?php if ($item->attachments) : ?><br /><img src="<?php echo $this->icon('attachment.gif'); ?>" alt="<?php echo _UDDEIM_ATTACHMENT; ?>" title="<?php echo _UDDEIM_ATTACHMENT; ?>" border="0" /><?php endif; ?></td>
             <td <?php echo $item->userStyle; ?>><?php echo $item->user; ?></td>
-            <td><?php echo $item->text; ?></td>
+            <td class="uddeim-teaser"><?php echo $item->text; ?></td>
             <td><?php echo $item->date; ?></td>
             <td <?php echo $this->config->actionicons ? 'style="width:32px; text-align:center; vertical-align:middle"' : 'class="pathway"'; ?>><?php echo $restoreLink($item->actions['restore']); ?></td>
         </tr>
