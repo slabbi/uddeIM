@@ -35,6 +35,7 @@ use Joomla\CMS\HTML\HTMLHelper;
  * @var int        $maxLength  Maximum length for the text counter, 0 for no counter
  * @var string     $upload     HTML of the field for attachments
  * @var bool       $password   The user can encrypt the message with a password
+ * @var string     $passwordNote Warning that the password has to be entered again, can be empty
  * @var string     $captcha    HTML of the CAPTCHA
  * @var array      $options    Options below the text (name => checked)
  */
@@ -100,7 +101,10 @@ $check = static fn(string $name): string => '<input type="checkbox" value="1" ' 
 
         <?php echo $upload; ?>
         <?php if ($password) : ?>
-            <div class="alert bg-light uddeim-password"><a href="javascript:uddeidswap('divpass');"><?php echo _UDDEIM_PASSWORDBOX; ?></a><span id="divpass" style="visibility:hidden;">: <input type="password" autocomplete="new-password" name="cryptpass" value="" /><?php echo _UDDEIM_ENCRYPTIONTEXT; ?></span></div>
+            <?php if (!empty($passwordNote)) : ?>
+                <div class="alert alert-warning" role="alert"><?php echo $passwordNote; ?></div>
+            <?php endif; ?>
+            <div class="alert bg-light uddeim-password"><a href="javascript:uddeidswap('divpass');"><?php echo _UDDEIM_PASSWORDBOX; ?></a><span id="divpass" style="visibility:<?php echo empty($passwordNote) ? 'hidden' : 'visible'; ?>;">: <input type="password" autocomplete="new-password" name="cryptpass" value="" /><?php echo _UDDEIM_ENCRYPTIONTEXT; ?></span></div>
         <?php endif; ?>
         <?php echo $captcha; ?>
 

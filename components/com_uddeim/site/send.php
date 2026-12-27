@@ -235,7 +235,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	// A suspicious message waits for approval. An administrator cannot read it when it has a password.
 	$recipients = array_map(static fn ($name) => trim($name) === '' ? (int) $to_id : (int) uddeIMgetIDfromName(trim($name), $config, true), $anames);
 	$signals = MessageFilter::check($pmessage, (int) $myself, $recipients, $config);
-	if ($signals && $cryptpass && !Reports::isReadable($config->cryptmode)) {
+	if ($signals && (string) $cryptpass !== '' && !Reports::isReadable($config->cryptmode)) {
 		return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 23, $config);
 	}
 
@@ -451,7 +451,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 			} elseif ($config->cryptmode==2) {
 				$themode=2;
 				$thepass=$cryptpass;
-				if (!$thepass) {	// no password entered, then fallback to obfuscating
+				if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 					$themode=1;
 					$thepass=$config->cryptkey;
 				}
@@ -464,7 +464,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 				$themode=4;
 				$thepass=$cryptpass;
 				$cipher = CRYPT_MODE_OSSL_AES_256;
-				if (!$thepass) {	// no password entered, then fallback to obfuscating
+				if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 					$themode=1;
 					$thepass=$config->cryptkey;
 					$cipher = CRYPT_MODE_BASE64;
@@ -671,7 +671,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 	} elseif ($config->cryptmode==2) {
 		$themode=2;
 		$thepass=$cryptpass;
-		if (!$thepass) {	// no password entered, then fallback to obfuscating
+		if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 			$themode=1;
 			$thepass=$config->cryptkey;
 		}
@@ -684,7 +684,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		$themode=4;
 		$thepass=$cryptpass;
 		$cipher = CRYPT_MODE_OSSL_AES_256;
-		if (!$thepass) {	// no password entered, then fallback to obfuscating
+		if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 			$themode=1;
 			$thepass=$config->cryptkey;
 			$cipher = CRYPT_MODE_BASE64;
@@ -733,7 +733,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		} elseif ($config->cryptmode==2) {
 			$themode=2;
 			$thepass=$cryptpass;
-			if (!$thepass) {	// no password entered, then fallback to obfuscating
+			if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 				$themode=1;
 				$thepass=$config->cryptkey;
 			}
@@ -746,7 +746,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 			$themode=4;
 			$thepass=$cryptpass;
 			$cipher = CRYPT_MODE_OSSL_AES_256;
-			if (!$thepass) {	// no password entered, then fallback to obfuscating
+			if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 				$themode=1;
 				$thepass=$config->cryptkey;
 				$cipher = CRYPT_MODE_BASE64;
@@ -1077,7 +1077,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 			} elseif ($config->cryptmode==2) {
 				$themode = 2;
 				$thepass=$cryptpass;
-				if (!$thepass) {	// no password entered, then fallback to obfuscating
+				if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 					$themode = 1;
 					$thepass=$config->cryptkey;
 				}
@@ -1091,7 +1091,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 				$themode = 4;
 				$thepass=$cryptpass;
 				$cipher = CRYPT_MODE_OSSL_AES_256;
-				if (!$thepass) {	// no password entered, then fallback to obfuscating
+				if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
 					$themode = 1;
 					$thepass=$config->cryptkey;
 					$cipher = CRYPT_MODE_BASE64;

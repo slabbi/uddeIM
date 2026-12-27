@@ -97,6 +97,7 @@ function uddeIMrecallMessage($myself, $item_id, $messageid, $cryptpass, $config)
 	$form = new MessageForm($config, $myself, $item_id);
 	$form->recipient = $recipname;
 	$form->text = $recalled_message;
+	$form->isRecalled = true;
 
 	// An answer stays an answer to the same message, also when that message is in the trash can.
 	$original = $recalled->replyid ? uddeIMselectInboxMessage($myself, $recalled->replyid, $config) : array();
