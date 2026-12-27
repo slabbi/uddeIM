@@ -216,7 +216,10 @@ class UddeimHelper
     private function getPlainText(object $row, object $config): string
     {
         $text = \uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $config->cryptkey);
-        $text = explode($config->quotedivider ?: "\0", stripslashes((string) $text), 2)[0];
+        $parts = explode($config->quotedivider ?: "\0", stripslashes((string) $text), 2);
+
+        // An answer written below the quote: show that text instead of nothing.
+        $text = trim($parts[0]) === '' && isset($parts[1]) ? str_replace($config->quotedivider, '', $parts[1]) : $parts[0];
 
         if ($row->systemmessage || $config->allowbb) {
             $text = \uddeIMbbcode_strip($text);
