@@ -177,6 +177,11 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 			}
 		}
 
+		// a reply has only an id: the account can be deleted or blocked after the original message
+		if (!$to_name && (!uddeIMgetUserExists($to_id) || uddeIMgetUserBlock($to_id))) {
+			return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 3, $config, $to_name);
+		}
+
 		// now check banning
 		if (uddeIMisAllNotAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {	// I am not an admin, so check if the recipient has been banned
 			$is_banned = uddeIMisBanned($to_id, $config);
