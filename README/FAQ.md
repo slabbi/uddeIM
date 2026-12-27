@@ -401,13 +401,19 @@ No. For the limits for visitors, uddeIM stores a code that is made from the IP a
 
 Choose a template with **Display > uddeIM Template**. The styles are in `/components/com_uddeim/templates/<template>/css/uddeim.css`, and those of the modules in `uddemodule.css`. To make changes, copy a template to a new folder and choose the copy, because an update overwrites the included templates.
 
+The template **modern** has a layout like a mail app: the list and the message are next to each other, and on a phone each has its own page. It shows the avatars that you choose with **Integration > Show thumbnails**, and coloured initials for users without one. The colours follow the Joomla template. It becomes dark when the Joomla template uses the dark mode of Bootstrap.
+
+![The template modern with the list of messages next to the open message](../docs/screenshots/modern-message.png)
+
+A uddeIM template can also have its own HTML, as `modern` does. Put the pages in `/components/com_uddeim/templates/<template>/html/<page>` and shared parts in `/components/com_uddeim/templates/<template>/html/layouts`. For everything that is not there, uddeIM uses the normal files.
+
 Joomla template overrides give you more freedom, see the next question.
 
 ### Can I use the template overrides of Joomla?
 
 Yes. Your changes are then part of your Joomla template, and an update of uddeIM does not overwrite them.
 
-**The HTML of a page.** Go to **System > Site Templates**, open your template and choose the tab **Create Overrides**. Under **com_uddeim** you choose a page. Joomla copies its files to `/templates/<your template>/html/com_uddeim/<page>`, where you can change them.
+**The HTML of a page.** Go to **System > Site Templates**, open your template and choose the tab **Create Overrides**. Under **com_uddeim** you choose a page. Joomla copies its files to `/templates/<your template>/html/com_uddeim/<page>`, where you can change them. An override also replaces the HTML of the uddeIM template that you use. Joomla copies the normal files, so for the template `modern` copy the files from `/components/com_uddeim/templates/modern/html/<page>` to that folder instead. The shared parts of `modern` are in `/components/com_uddeim/templates/modern/html/layouts`.
 
 | Page | Name |
 | --- | --- |
