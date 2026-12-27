@@ -279,7 +279,10 @@ class uddeIMAPI {
 	// 'toosoon'   the pause between two messages is not over
 	// 'badword'   the text contains a word of the badwords list
 	// 'reply'     the message to answer is not between these users or does not allow an answer
-	function sendUserMessage($fromid, $toid, $message, $replyid=0, &$reason=null) {
+	// $sendnotification: 0 = no e-mail notification for this message
+	// $checkdelay:       0 = do not check the pause between two messages. Only for the second and later recipients
+	//                    of one message: the form also checks the pause once, however many recipients there are.
+	function sendUserMessage($fromid, $toid, $message, $replyid=0, &$reason=null, $sendnotification=1, $checkdelay=1) {
 		$fromid = (int)$fromid;
 		$toid = (int)$toid;
 		$replyid = (int)$replyid;
@@ -294,7 +297,7 @@ class uddeIMAPI {
 		$lastsent = uddeIMgetEMNlastsent($fromid);
 		if ($message === '')
 			$reason = 'empty';
-		elseif ($this->config->timedelay>0 && $lastsent && uddeIMisReggedOnly(uddeIMgetGID($fromid))
+		elseif ($checkdelay && $this->config->timedelay>0 && $lastsent && uddeIMisReggedOnly(uddeIMgetGID($fromid))
 			&& uddetime($this->config->timezone) - $lastsent <= $this->config->timedelay)
 			$reason = 'toosoon';
 		elseif (!$this->config->badwordshold && uddeIMreplaceBadwords($message, $this->config) !== $message)
@@ -309,7 +312,7 @@ class uddeIMAPI {
 		// 1 = held, the autoresponder answers after the approval
 		$signals = \Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter::check($message, $fromid, [$toid], $this->config);
 		$held = uddeIMgetEMNmoderated($fromid) || $signals ? 1 : 0;
-		return $this->storeMessage($config, $fromid, $toid, $savemessage, 1, 1, $held, $replyid, true, $signals);
+		return $this->storeMessage($config, $fromid, $toid, $savemessage, $sendnotification ? 1 : 0, 1, $held, $replyid, true, $signals);
 	}
 
 	private function canReply(int $fromid, int $toid, int $replyid): bool {
@@ -455,7 +458,7 @@ class uddeIMAPI {
 			uddeIMupdateEMNlastsent($fromid, $date);
 		}
 
-		if ($sendnotification) {
+		if ($sendnotification || $asuser) {
 			// Check if E-Mail notification or popups are enabled by default, if so create a record for the receiver.
 			// Note: Not necessary for "copy to myself" sind the record for the current user has been set at the very beginning...
 			if ($config->notifydefault>0 || $config->popupdefault>0 || $config->pubfrontenddefault>0 || $config->autoresponder>0 || $config->autoforward>0) {
