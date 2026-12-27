@@ -239,6 +239,7 @@ class MessageForm
     {
         $config  = $this->config;
         $options = [];
+        $post    = Factory::getApplication()->getInput()->post;
 
         if ($config->trashoriginal && $this->isReply) {
             // after an error the box keeps the choice of the user
@@ -246,19 +247,19 @@ class MessageForm
                 || Factory::getApplication()->getInput()->post->getInt('tobedeleted');
         }
         if ($config->trashoriginalsent && !$this->isSystem) {
-            $options['tobedeletedsent'] = false;
+            $options['tobedeletedsent'] = $this->error && $post->getInt('tobedeletedsent');
         }
         if ($config->allowcopytome && !$this->isSystem) {
-            $options['copytome'] = false;
+            $options['copytome'] = $this->error && $post->getInt('copytome');
         }
         if ($config->addccline && $config->allowmultipleuser && !$this->isSystem) {
-            $options['addccinfo'] = true;
+            $options['addccinfo'] = !$this->error || $post->getInt('addccinfo');
         }
         if ($config->allowemailnotify && $config->emailwithmessage == 2 && $this->isAllowed(3)) {
-            $options['forceembedded'] = false;
+            $options['forceembedded'] = $this->error && $post->getInt('forceembedded');
         }
         if ($config->allowemailnotify && $this->isSystem) {
-            $options['sysgm_nonotify'] = false;
+            $options['sysgm_nonotify'] = $this->error && $post->getInt('sysgm_nonotify');
         }
 
         return $options;
