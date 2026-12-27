@@ -344,6 +344,8 @@ function uddeIMinputMessage(\Joomla\Input\Input $input, string $name, string $de
     if (!is_string($value)) {
         return $default;
     }
+    // A browser sends a line break as two characters. The text counter counts one.
+    $value  = str_replace(["\r\n", "\r"], "\n", $value);
     $filter = InputFilter::getInstance();
     $value  = uddeIMkeepLessThan($value, static fn(string $text): string => (string) $filter->clean($text, 'STRING'));
     return trim(uddeIMstripTags($value));
