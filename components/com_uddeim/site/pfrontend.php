@@ -115,7 +115,7 @@ function uddeIMcheckPublicMessage(GuestForm $form, $to_id, $showallusers, $confi
 	} elseif ($filtered !== $form->text && !$config->badwordshold) {
 		$form->text = $filtered;
 		$form->error = 21;
-	} elseif (!uddeIMgetEMNpublic($to_id)) {
+	} elseif (!(uddeIMexistsEMN($to_id) ? uddeIMgetEMNpublic($to_id) : $config->pubfrontenddefault)) {
 		// this check must be done after group blocking, because the admin can block a certain group
 		// and the user cannot longer decide if he allows the public frontend or not
 		$form->error = 8;
@@ -422,7 +422,7 @@ function uddeIMgetPublicUserNames($config): array {
 			break;
 	}
 
-	$sql="SELECT a.".($config->pubrealnames ? "name" : "username")." AS displayname FROM `#__users` AS a, `#__uddeim_emn` AS b WHERE a.id=b.userid AND b.public=1 AND a.block=0 ".$hide.$hide2."ORDER BY a.".($config->pubrealnames ? "name" : "username");
+	$sql="SELECT a.".($config->pubrealnames ? "name" : "username")." AS displayname FROM `#__users` AS a LEFT JOIN `#__uddeim_emn` AS b ON a.id=b.userid WHERE COALESCE(b.public, ".(int)$config->pubfrontenddefault.")=1 AND a.block=0 ".$hide.$hide2."ORDER BY a.".($config->pubrealnames ? "name" : "username");
 
 	$database->setQuery($sql);
 
