@@ -314,6 +314,9 @@ function uddeIMmosGetParam( &$arr, $name, $def=null, $mask=0 ) {
  */
 function uddeIMinputString(\Joomla\Input\Input $input, string $name, $default = null) {
     $value = $input->getString($name, $default);
+    // only the selected messages or lists are an array; an address such as &runame[]=x is not a text
+    if (is_array($value) && $name !== 'arcmes')
+        return $default;
     return is_string($value) ? trim($value) : $value;
 }
 
