@@ -317,6 +317,7 @@
 #uddeim .uim-mine { align-self: flex-end; }
 #uddeim .uim-mine .uim-balloon { background: var(--uim-chosen); }
 #uddeim .uim-bubble:target .uim-balloon { outline: 2px solid var(--uim-link); }
+#uddeim .uim-sender { font-size: .85rem; font-weight: 600; overflow-wrap: anywhere; }
 #uddeim .uim-preview { color: var(--uim-ink); }
 #uddeim .uim-bubble:has([data-read="0"]) .uim-preview { font-weight: 650; }
 #uddeim .uddeim-messagebody2 { padding: 0; border: 0; background: none; }

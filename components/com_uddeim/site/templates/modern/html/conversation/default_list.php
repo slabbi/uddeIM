@@ -38,6 +38,10 @@ $answer = $latest->incoming ? $latest->open : $latest->compose;
             <li id="m<?php echo $item->id; ?>" class="uim-bubble<?php echo $item->incoming ? '' : ' uim-mine'; ?>">
                 <input type="checkbox" class="uim-check" name="arcmes[]" value="<?php echo $item->id; ?>" autocomplete="off" aria-label="<?php echo _UDDEIM_SELECT . ': ' . $item->date; ?>">
                 <div class="uim-balloon">
+                    <?php // All guests share one conversation, and a system message has its own sender. ?>
+                    <?php if ($item->incoming && (!$this->partnerId || $item->name !== $this->partnerName)) : ?>
+                        <div class="uim-sender"><?php echo $item->userId ? $item->name : $item->user; ?></div>
+                    <?php endif; ?>
                     <div id="uddeimdivlayerpreview_<?php echo $number; ?>" style="display:<?php echo $item->expanded ? 'none' : 'inline'; ?>;">
                         <a class="uim-preview" href='<?php echo $openLink; ?>'><?php echo $item->text; ?></a>
                     </div>

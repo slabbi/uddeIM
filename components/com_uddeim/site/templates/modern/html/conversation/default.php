@@ -18,10 +18,11 @@ $list = $this->getList('postbox');
             <?php echo $this->searchBar; ?>
             <div class="uim-empty"><span class="uim-i uim-i-inbox"></span><?php echo $this->emptyMessage; ?></div>
         <?php else : ?>
-            <?php $partner = (object) ['userId' => (int) $this->partnerId, 'name' => $this->partnerName]; ?>
+            <?php // a deleted user has no profile
+            $partner = (object) ['userId' => $this->partnerId && uddeIMgetNameFromID($this->partnerId, $this->config) ? (int) $this->partnerId : 0, 'name' => $this->partnerName]; ?>
             <div class="uim-from">
                 <?php echo uddeIMrenderLayout('mailbox.avatar', ['item' => $partner, 'config' => $this->config], $this->config); ?>
-                <h3><?php echo $this->config->showcblink && $this->partnerId ? uddeIMgetLinkOnly($this->partnerId, $this->partnerName, $this->config) : $this->partnerName; ?></h3>
+                <h3><?php echo $this->config->showcblink && $partner->userId ? uddeIMgetLinkOnly($this->partnerId, $this->partnerName, $this->config) : $this->partnerName; ?></h3>
                 <?php if ($this->blockUrl) : ?>
                     <a class="uim-iconbtn" href="<?php echo $this->blockUrl; ?>" title="<?php echo _UDDEIM_BLOCKNOW; ?>" aria-label="<?php echo _UDDEIM_BLOCKNOW; ?>"><span class="uim-i uim-i-block"></span></a>
                 <?php endif; ?>
