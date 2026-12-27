@@ -64,7 +64,6 @@ class CaptchaImage
         $textBox = imageftbbox($fontSize, 0, $this->fontPath, $code);
 
         if ($textBox === false) {
-            imagedestroy($image);
             throw new \RuntimeException('Could not measure the CAPTCHA text.');
         }
 
@@ -72,14 +71,12 @@ class CaptchaImage
         $y = (int) (($height - $textBox[5]) / 2);
 
         if (imagefttext($image, $fontSize, 0, $x, $y, $textColor, $this->fontPath, $code) === false) {
-            imagedestroy($image);
             throw new \RuntimeException('Could not render the CAPTCHA text.');
         }
 
         ob_start();
         $imageCreated = imagejpeg($image);
         $imageData = ob_get_clean();
-        imagedestroy($image);
 
         if (!$imageCreated || !is_string($imageData)) {
             throw new \RuntimeException('Could not encode the CAPTCHA image.');
