@@ -181,6 +181,20 @@ function uddeIMhandleAttachments(&$uploadfile_temppathname, &$uploadfile_origina
 					$uploadfile_id[$key] = $id;
 				}
 
+			} elseif ( $tmp_name && $size <= 0 ) {
+
+				if (file_exists($tmp_name))
+					unlink($tmp_name);
+				$uploadfile_error[$key] = -4;		// empty file
+				$noerror = false;
+
+			} elseif ( $tmp_name ) {
+
+				if (file_exists($tmp_name))
+					unlink($tmp_name);
+				$uploadfile_error[$key] = -5;		// too many files
+				$noerror = false;
+
 			} else {
 				// Nothing was uploaded, thats ok for us so we do not need an errorcode here or any variables
 			}

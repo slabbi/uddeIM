@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 
 /**
@@ -193,6 +194,8 @@ class MessageForm
             18 => _UDDEIM_FILEUPLOAD_FAILED,
             19 => _UDDEIM_FILESIZE_EXCEEDED,
             20 => _UDDEIM_FILETYPE_NOTALLOWED,
+            26 => Text::_('COM_UDDEIM_ATTACHMENT_EMPTY'),
+            27 => Text::sprintf('COM_UDDEIM_ATTACHMENT_TOO_MANY', (int) $this->config->maxattachments),
             self::BAD_WORD => _UDDEIM_BADWORD,
             22 => _UDDEIM_AMBIGUOUSNAME,
             23 => _UDDEIM_HELDPASSWORD,
