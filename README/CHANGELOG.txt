@@ -45,6 +45,8 @@ New and improved:
      The settings, the help and the contact lists have this layout too.
      Users are added to a contact list by typing a name, and deleting a
      list asks for a confirmation.
+     The form for guests shows an error below the field it is about, and
+     the list of users opens below the name of the recipient.
 11.) Emoji can be stored in messages. Existing installations can update
      the database in Maintenance. Optional emoji picker, off by default.
      Before this update, messages with emoji can be sent too; emoji in

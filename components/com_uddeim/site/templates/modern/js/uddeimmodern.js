@@ -56,6 +56,106 @@ document.addEventListener('DOMContentLoaded', () => {
 		startContactList(form, JSON.parse(source.textContent));
 	}
 
+	const captcha = root.querySelector('[data-uim-captcha]');
+
+	if (captcha) {
+		const showCode = () => fetch(captcha.dataset.uimCaptcha)
+			.then((response) => response.text())
+			.then((code) => { captcha.src = 'data:image/jpeg;base64,' + code; })
+			.catch((error) => console.error(error));
+
+		document.getElementById('uim-newcaptcha').addEventListener('click', showCode);
+		showCode();
+	}
+
+	const names = document.getElementById('uim-guestnames');
+
+	if (names) {
+		startGuestUsers(JSON.parse(names.textContent));
+	}
+
+	/** The form for guests: choose the recipient from the list of users. */
+	function startGuestUsers(users) {
+		const STEP = 100;
+		const input = document.getElementById('input_to_name');
+		const toggle = document.getElementById('uim-guestusers');
+		const box = document.getElementById('uim-users');
+		const nobody = document.getElementById('uim-nousers');
+		const showText = toggle.textContent;
+		let isOpen = toggle.getAttribute('aria-expanded') === 'true';
+		let found = [];
+
+		toggle.addEventListener('click', () => {
+			isOpen = !isOpen;
+			// Show everybody, also when a name is filled in.
+			show('');
+		});
+		input.addEventListener('input', () => show(input.value));
+		box.addEventListener('click', (event) => {
+			const button = event.target.closest('button');
+
+			if (button) {
+				input.value = found[Number(button.dataset.index)][1];
+				isOpen = false;
+				show('');
+				input.focus();
+			}
+		});
+		box.addEventListener('scroll', () => {
+			if (box.scrollTop + box.clientHeight > box.scrollHeight - 200) {
+				showRows();
+			}
+		});
+
+		function show(typed) {
+			const text = typed.trim().toLocaleLowerCase();
+
+			found = isOpen
+				? users.map((name, i) => [i, name]).filter((user) => user[1].toLocaleLowerCase().includes(text)) : [];
+			box.replaceChildren();
+			box.hidden = !found.length;
+			nobody.hidden = !isOpen || found.length > 0;
+			toggle.setAttribute('aria-expanded', String(isOpen));
+			toggle.textContent = isOpen ? toggle.dataset.uimHide : showText;
+			showRows();
+		}
+
+		/** The next part of the names: a site can have many users. */
+		function showRows() {
+			const start = box.children.length;
+
+			box.append(...found.slice(start, start + STEP).map((user, i) => {
+				const row = document.createElement('li');
+				const button = document.createElement('button');
+
+				button.type = 'button';
+				button.dataset.index = start + i;
+				button.append(avatar(user), user[1]);
+				row.append(button);
+
+				return row;
+			}));
+		}
+
+		show('');
+		if (isOpen) {
+			input.focus();
+		}
+	}
+
+	/** The initials, the same as in layouts/mailbox/avatar.php. */
+	function avatar(user) {
+		const words = user[1].split(/[\s._-]+/u).filter(Boolean);
+		const circle = document.createElement('span');
+		const first = (word) => Array.from(word ?? '?')[0];
+
+		circle.className = 'uim-avatar uim-colour' + (user[0] % 5);
+		circle.setAttribute('aria-hidden', 'true');
+		circle.textContent = (first(words[0]) + (words.length > 1 ? first(words[words.length - 1]) : '')).toLocaleUpperCase();
+
+		return circle;
+	}
+
 	/** The form for a contact list: users are added by typing a name, or from the list of all users. */
 	function startContactList(listForm, data) {
 		const STEP = 100;
@@ -221,19 +321,6 @@ document.addEventListener('DOMContentLoaded', () => {
 			hidden.value = members.map((user) => user[0]).join(',');
 			count.textContent = data.count.replace('%1$s', members.length).replace('%2$s', data.max);
 			input.disabled = showAll.disabled = members.length >= data.max;
-		}
-
-		/** The initials, the same as in layouts/mailbox/avatar.php. */
-		function avatar(user) {
-			const words = user[1].split(/[\s._-]+/u).filter(Boolean);
-			const circle = document.createElement('span');
-			const first = (word) => Array.from(word ?? '?')[0];
-
-			circle.className = 'uim-avatar uim-colour' + (user[0] % 5);
-			circle.setAttribute('aria-hidden', 'true');
-			circle.textContent = (first(words[0]) + (words.length > 1 ? first(words[words.length - 1]) : '')).toLocaleUpperCase();
-
-			return circle;
 		}
 
 		showMembers();

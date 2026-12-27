@@ -18,11 +18,15 @@ use Joomla\CMS\HTML\HTMLHelper;
  * string   name, email   Name and e-mail address of the guest
  * bool     nameMarked, emailMarked, marked, textMarked
  *                        Mark the field for the name, e-mail address, recipient or text because of an error
+ * bool     captchaMarked The answer to the CAPTCHA was wrong
+ * bool     emailRequired The guest must fill in an e-mail address
+ * bool     canReceiveReply  Users can answer guests by e-mail
  * string   recipient     Name of the recipient
  * bool     readonly      The guest cannot change the recipient
  * string   autocomplete  HTML of the suggestions while typing
  * bool     userLink      Show a link to the list of users
  * string[] users         Names for the list of users
+ * bool     usersOpen     The guest asked for the list of users
  * string   error         Text of the error, can be empty
  * string   toolbar       HTML of the buttons for BB code, smileys and emoji
  * string   text

@@ -2,7 +2,7 @@
  * uddeIM style "modern"
  * License: GNU/GPLv3, see LICENSES folder. The images come from the style "modernlook" by joomod.de.
  *
- * The HTML is in templates/modern/html. The pages for a report, a password and guests use the normal HTML.
+ * The HTML is in templates/modern/html. The pages for a report and a password use the normal HTML.
  *
  * Colours: the style follows the Joomla template. Set your own colour in the CSS of the Joomla template:
  *     #uddeim { --uddeim-accent: #0b6e4f; }
@@ -104,6 +104,7 @@
 #uddeim .uim-i-next { --uim-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E"); }
 #uddeim .uim-i-plus { --uim-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); }
 #uddeim .uim-i-check { --uim-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+#uddeim .uim-i-refresh { --uim-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19.5 8A8 8 0 0 0 5 8.5M4.5 16A8 8 0 0 0 19 15.5M20 4v4.5h-4.5M4 20v-4.5h4.5'/%3E%3C/svg%3E"); }
 #uddeim .uim-i-info { --uim-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 11v5M12 8h.01'/%3E%3C/svg%3E"); }
 #uddeim .uim-i-copy { --uim-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8.5' y='8.5' width='11' height='11' rx='2'/%3E%3Cpath d='M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2'/%3E%3C/svg%3E"); }
 #uddeim .uim-i-send { --uim-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 3.5 10 14M20.5 3.5 14 20.5 10 14 3.5 10z'/%3E%3C/svg%3E"); }
@@ -475,6 +476,42 @@
 #uddeim .uim-more > .uim-sure p { flex-basis: 100%; }
 #uddeim .uim-more > .uim-sure a { display: inline-flex; }
 
+/* ---------- Form for guests ---------- */
+
+#uddeim:has(.uim-guest) { max-width: 46rem; margin-inline: auto; }
+#uddeim .uim-guest { margin: 0; padding-bottom: 1rem; border-bottom: 1px solid var(--uim-line); }
+#uddeim .uim-guest + #uddeim-m { padding: 1.5rem 0; }
+#uddeim .uim-guest + #uddeim-m #uddeim-writeform { margin: 0; }
+#uddeim .uim-guest + #uddeim-m .uim-caption { align-items: end; gap: .75rem; margin: 1.25rem 0 .35rem; }
+#uddeim .uim-guest + #uddeim-m .alert { margin: 1rem 0 0; }
+#uddeim .uim-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; }
+#uddeim .uim-two .uim-note { margin: .35rem 0 0; }
+#uddeim .uim-two .uim-caption .uim-note { margin: 0; }
+#uddeim .uim-caption button { margin: -.6rem 0; padding: .6rem 0; border: 0; background: none; color: var(--uim-link); font: inherit; font-weight: 400; cursor: pointer; }
+#uddeim .uim-caption button:hover { text-decoration: underline; }
+#uddeim .uim-error { display: flex; gap: .5rem; margin: .5rem 0 0; color: var(--uim-danger); font-size: .94rem; font-weight: 550; }
+#uddeim .uim-error > .uim-i { margin-top: .1rem; }
+#uddeim .uim-guest + #uddeim-m .uim-marked:is(:focus-visible, :focus-within) { outline: 1px solid var(--uim-danger); outline-offset: 0; }
+#uddeim .uim-fixed { display: inline-flex; align-items: center; gap: .65rem; max-width: 100%; min-height: 2.9rem; padding: .3rem 1.1rem .3rem .4rem; border-radius: .75rem; background: var(--uim-chosen); font-weight: 600; overflow-wrap: anywhere; }
+#uddeim .uim-fixed .uim-avatar { width: 2.25rem; height: 2.25rem; background: var(--uim-accent); font-size: .85rem; }
+#uddeim .uim-users li:has(> button) { padding: 0; }
+#uddeim .uim-users li > button { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3rem; padding: 0 .6rem; border: 0; border-radius: .5rem; background: none; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+#uddeim .uim-users li > button:focus-visible { outline-offset: -2px; }
+#uddeim .uim-editor ~ .uddeim-textcounter { display: block; margin: .5rem 0 0; color: var(--uim-muted); font-size: .85rem; text-align: right; }
+#uddeim .uim-captcha { display: flex; align-items: center; gap: .75rem; }
+#uddeim .uim-captcha img { flex: none; width: auto; height: 2.9rem; border-radius: .625rem; }
+#uddeim #uddeim-writeform .uim-captcha input { flex: 0 1 11rem; min-width: 0; }
+#uddeim .uim-guest + #uddeim-m .uddeim-captcha { display: block !important; margin: 1.25rem 0 0; padding: 0; border: 0; background: none; color: inherit; }
+#uddeim .uim-guest + #uddeim-m .uim-caption + .uddeim-captcha { margin: 0; }
+#uddeim .uim-guest + #uddeim-m .uddeim-captcha input { max-width: 14rem; }
+#uddeim .uim-send { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--uim-line); }
+#uddeim .uim-send .uim-btn { min-height: 3rem; padding: 0 1.75rem; }
+#uddeim .uim-trap { position: absolute; visibility: hidden; }
+#uddeim .uim-sent { display: grid; justify-items: center; gap: 1.25rem; padding: 3rem 1rem; text-align: center; }
+#uddeim .uim-sent h3 { font-size: 1.5rem; }
+#uddeim .uim-done { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: color-mix(in srgb, var(--uim-good) 14%, var(--uim-paper)); color: var(--uim-good); }
+#uddeim .uim-done .uim-i { width: 2.25rem; height: 2.25rem; }
+
 /* ---------- Empty, pages, bottom ---------- */
 
 #uddeim .uim-empty { display: grid; justify-items: center; gap: .6rem; padding: 4rem 1rem; color: var(--uim-muted); text-align: center; }
@@ -493,7 +530,7 @@
 #uddeim #uddeim-bottomborder { padding-top: .75rem; border-top: 1px solid var(--uim-line); color: var(--uim-muted); font-size: .85rem; }
 #uddeim #uddeim-bottomborder:empty { display: none; }
 
-/* ---------- Pages with the normal HTML: report, password and guests ---------- */
+/* ---------- Pages with the normal HTML: report and password ---------- */
 
 #uddeim #uddeim-m:not(.uim-panes) { max-width: 46rem; padding: 1.25rem 0; }
 #uddeim .contentheading { margin-bottom: .75rem; font-size: 1.8rem; font-weight: 650; }
@@ -540,4 +577,9 @@
 	#uddeim .uim-bar .uim-btn .uim-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 	#uddeim .uim-bubble { max-width: 94%; }
 	#uddeim .uddeim-messagebody { font-size: 1rem; }
+}
+
+@container uddeim (max-width: 34rem) {
+	#uddeim .uim-two { grid-template-columns: minmax(0, 1fr); }
+	#uddeim .uim-send .uim-btn { width: 100%; }
 }

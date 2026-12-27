@@ -12,6 +12,7 @@ use Joomla\CMS\Factory;
  */
 class GuestForm extends MessageForm
 {
+    private const SHOW_USERS = 1;
     private const NO_GUESTS = 8;
     private const BAD_NAME = 12;
     private const BAD_EMAIL = 13;
@@ -83,6 +84,8 @@ class GuestForm extends MessageForm
             'nameMarked'   => $this->error === self::BAD_NAME,
             'email'        => $this->escape($this->senderEmail),
             'emailMarked'  => $this->error === self::BAD_EMAIL,
+            'emailRequired' => (bool) $config->pubemail,
+            'canReceiveReply' => (bool) $config->pubreplies,
             'recipient'    => $this->escape($this->recipient),
             'marked'       => $this->error === self::NO_GUESTS || in_array($this->error, self::RECIPIENT_ERRORS, true),
             'readonly'     => (bool) ($config->flags & 0x04),
@@ -90,6 +93,7 @@ class GuestForm extends MessageForm
             'userLink'     => $userLink,
             'users'        => $showUsers && !$userLink
                 ? array_map(fn ($name) => $this->escape($name), \uddeIMgetPublicUserNames($config)) : [],
+            'usersOpen'    => $this->error === self::SHOW_USERS,
             'error'        => $this->getErrorText(),
             'toolbar'      => $this->renderToolbar(),
             // the text can contain entities already
@@ -100,6 +104,7 @@ class GuestForm extends MessageForm
             'width'        => (int) $config->width,
             'maxLength'    => $config->showtextcounter ? (int) $config->maxlength : 0,
             'captcha'      => $config->usecaptcha >= 1 ? $this->capture('uddeIMprintCaptcha', $config, $this->error) : '',
+            'captchaMarked' => $this->error === self::WRONG_CAPTCHA,
         ];
     }
 
