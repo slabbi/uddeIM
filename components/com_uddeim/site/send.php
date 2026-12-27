@@ -126,10 +126,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	if (!$to_name && $to_id)
 		$to_name_bak = uddeIMgetRecipientNameFromID($to_id, $config);
 
-	if ($config->separator==1)
-		$anames = explode(";", $to_name);
-	else
-		$anames = explode(",", $to_name);
+	$anames = uddeIMsplitRecipientNames($to_name, $config);
 
 	// Deduplicate by the resolved Joomla user ID, not by a display-name string.
 	// A list recipient may also have been entered explicitly as a second name.
