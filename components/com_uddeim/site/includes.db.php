@@ -575,7 +575,7 @@ function uddeIMgetEMNautorespondertext($myself) {
 	$sql="SELECT autorespondertext FROM `#__uddeim_emn` WHERE userid=".(int)$myself;
 	$database->setQuery($sql);
 	$value = $database->loadResult();
-	$value = stripslashes($value);
+	$value = (string)$value;
 	return $value;
 }
 
