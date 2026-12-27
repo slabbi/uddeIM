@@ -1670,7 +1670,7 @@ function uddeIMreplySuggestion($decryptedmessage, $displaymessage, $fromname, $t
 
 	if ($config->maxlength) {
 		if (uddeIM_utf8_strlen($config->languagecharset, $replytomessage)+3>=$config->maxlength) {
-			$mlength = $config->maxlength * 2 / 3;
+			$mlength = (int) ($config->maxlength * 2 / 3);
 			$replytomessage = uddeIM_utf8_substr($config->languagecharset, $replytomessage,0,$mlength)."...";
 		}
 	}
