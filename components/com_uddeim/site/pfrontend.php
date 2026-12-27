@@ -147,7 +147,7 @@ function uddeIMisPublicCaptchaCorrect($config): bool {
 		// a code can be used once
 		$session->set('security_code', null);
 	} elseif ($config->captchatype==1) {
-		return (bool) CheckCaptcha($input->get('eccl', '', 'RAW'), $config->timedelay);
+		return (bool) CheckCaptcha($input->get('eccl', '', 'RAW'), 0);
 	} elseif ($config->captchatype==2) {
 		$response = $input->post->getString('g-recaptcha-response', '');
 		if ($response === '') {		// no answer counts as a wrong answer

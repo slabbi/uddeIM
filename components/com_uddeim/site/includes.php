@@ -196,7 +196,7 @@ function uddeIMcheckCAPTCHA($my_gid, $config) {
                                       //$_POST["recaptcha_response_field"]);		
 			//if (!$resp->is_valid)
 			$capinput = Factory::getApplication()->getInput()->get('eccl', '', 'RAW');
-            			if (!CheckCaptcha($capinput,$config->timedelay))
+            			if (!CheckCaptcha($capinput, 0))	// the pause between messages is checked apart from this
                 		return false;
 		} 
 		elseif ($config->captchatype==2) {
