@@ -110,7 +110,7 @@ function uddeIMaddToSelection( frmName, srcListName, tgtListName, maxOnList ) {
 			tgtList.options[tgtList.length] = opt;
 			srcList.options[i] = null;
 		}
-		else if (tgtList.length>=maxOnList) {
+		else if (tgtList.length>=maxOnList && srcList.options[i].selected) {
             alert(form.getAttribute("data-uddeim-list-limit-message") || "maximum of " + maxOnList + " list entries reached");
             break;
             }
