@@ -21,6 +21,7 @@ use Joomla\CMS\HTML\HTMLHelper;
  * @var int        $messageId  Message this one answers
  * @var array      $groups     Groups for a system message (value => name)
  * @var bool       $groupList  Show the groups as a list
+ * @var array      $system     Choices for a system message: group, asSystem and hours
  * @var bool       $codeHelp   Explain the BB code of a system message
  * @var array|null $recipient  Field for the recipient, only for a new message, see form/recipient.php
  * @var string     $replyTo    User id of the recipient of an answer
