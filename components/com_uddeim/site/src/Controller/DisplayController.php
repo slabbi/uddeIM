@@ -640,11 +640,6 @@ class DisplayController extends BaseController
         $view->cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
         $view->forward = $forward;
         $view->display();
-
-        // A message counts as read once its text is shown, so not when it is forwarded or the password is wrong.
-        if (!$sent && !$forward && $view->decrypted) {
-            $model->markAsRead();
-        }
     }
 
     /** Asks for the reason, before a message is reported. */

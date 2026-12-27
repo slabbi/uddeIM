@@ -53,6 +53,12 @@ class HtmlView extends MailboxHtmlView
             $text, $row, $sent ? '' : $name, $sent ? $name : '', $this->forward, $sent ? 'outbox' : 'inbox', $config
         ) : '';
 
+        // A message counts as read once its text is shown, so not when it is forwarded or the password is wrong.
+        // Do this before the menu counts the unread messages.
+        if (!$sent && !$this->forward && $this->decrypted) {
+            $model->markAsRead();
+        }
+
         $this->box  = $sent ? 'outbox' : ($row->archived ? 'archive' : 'inbox');
         $this->menu = $this->renderMenu('message', $config->enablepostbox && $this->box !== 'archive' ? 'postbox' : $this->box);
 
