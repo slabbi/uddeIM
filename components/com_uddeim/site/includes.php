@@ -111,7 +111,7 @@ function uddeIMsaveEMN($myself, $item_id, $emailradio, $emailreplycheck, $config
 			uddeIMinsertEMNdefaults($myself, $config);
 		uddeIMupdateEMNstatus($myself, $emn_setstatus);
 	}
-	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
+	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=notification", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
 }
 
 function uddeIMsaveAutoresponderEMN($myself, $item_id, $autorespondertext, $autorespondercheck, $config) {
@@ -126,7 +126,7 @@ function uddeIMsaveAutoresponderEMN($myself, $item_id, $autorespondertext, $auto
 	uddeIMupdateEMNautoresponder($myself, $valueautoresponder);
 	if ($valueautoresponder)
 		uddeIMupdateEMNautorespondertext($myself, $autorespondertext);
-	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
+	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=responder", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
 }
 
 function uddeIMsaveAutoforwardEMN($myself, $item_id, $autoforwardid, $autoforwardcheck, $config) {
@@ -137,14 +137,14 @@ function uddeIMsaveAutoforwardEMN($myself, $item_id, $autoforwardid, $autoforwar
 	// The same rule as for administrators: only to an existing, unblocked other user.
 	$autoforwardid = (int) $autoforwardid;
 	if ($valueautoforward && ($autoforwardid <= 0 || $autoforwardid == $myself || !uddeIMgetUserExists($autoforwardid) || uddeIMgetUserBlock($autoforwardid)))
-		uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id, _UDDEIM_NOSUCHUSER, '', 'warning');
+		uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=forward", _UDDEIM_NOSUCHUSER, '', 'warning');
 	if (!uddeIMexistsEMN($myself))
 		uddeIMinsertEMNdefaults($myself, $config);
 
 	uddeIMupdateEMNautoforward($myself, $valueautoforward);
 	if ($valueautoforward)
 		uddeIMupdateEMNautoforwardid($myself, $autoforwardid);
-	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
+	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=forward", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
 }
 
 function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $config) {
@@ -161,7 +161,7 @@ function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $confi
 	uddeIMupdateEMNpopup($myself, $valuepopup);
 	uddeIMupdateEMNpublic($myself, $valuepublic);
 
-	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
+	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=options", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
 }
 
 // Does a user of this group have to solve a CAPTCHA for a new message?
@@ -534,7 +534,7 @@ function uddeIMunblockUserUdde($myself, $item_id, $recip, $ret, $config) {
 		uddeJSEFredirect("index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id.$addlink, $mosmsg, '', 'warning');
 	}
 	uddeIMpurgeBlockerBlocked($myself, $recip);
-	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id);
+	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=blocked");
 }
 
 function uddeIMreadStatusLink(int $messageId, bool $read, int $itemId): string {

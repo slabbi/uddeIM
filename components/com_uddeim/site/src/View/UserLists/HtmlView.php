@@ -36,18 +36,22 @@ class HtmlView extends MailboxHtmlView
 
     public function display($tpl = null)
     {
-        $config        = $this->config;
+        $this->menu = $this->renderMenu('lists');
+        $this->prepareContent();
+        $this->footer = $this->renderFooter();
+
+        parent::display($tpl);
+    }
+
+    /** The lists without the page around them, also for a style that shows them beside the form for one list. */
+    public function prepareContent(): void
+    {
         $this->isAdmin = $this->isAdministrator();
-        $this->enabled = $config->allowmultiplerecipients && $this->canUseLists();
-        $this->menu    = $this->renderMenu('lists');
+        $this->enabled = $this->config->allowmultiplerecipients && $this->canUseLists();
 
         if ($this->enabled) {
             $this->prepareList();
         }
-
-        $this->footer = $this->renderFooter();
-
-        parent::display($tpl);
     }
 
     private function prepareList(): void
