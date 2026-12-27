@@ -346,6 +346,19 @@ New and improved - messages on the pages for visitors and members:
 107.) The Community Builder plugin shows its messages in the page
      instead of in a pop-up window of the browser.
 
+New and improved - corrections after the new Notifier module:
+108.) An unsupported captcha type is refused.
+109.) reCAPTCHA: no more deprecation messages with PHP 8.4 and 8.5, time
+     limits for the connection, and correct handling of failed or
+     incomplete answers.
+110.) Empty entries in the list of recipients are ignored.
+111.) The check for repeated messages also counts the recipient of a
+     reply.
+112.) A stored attachment limit that is not one of the choices is kept
+     when the settings are saved.
+113.) A warning is shown when the e-mail notification of a message
+     could not be sent.
+
 
 Changes in 5.6.3:
 =================

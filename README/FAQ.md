@@ -338,7 +338,6 @@ Good numbers to start with are 3 links, 10 users with the same text and 3 report
 - a maximum for visitors: **Public > Maximum messages per hour**
 - a waiting period for new accounts: **System > Days to wait**
 - a maximum number of recipients: **Messages > Max. recipients**
-
 - a list of words that are not allowed: **Messages > Badwords filter**
 
 The captcha also applies to the Quick Message form of the Community Builder plugin. The badwords filter applies to visitors too. Their pause and their maximum per hour are on the tab Public.
@@ -479,7 +478,7 @@ The message was deleted or belongs to another user. Check that you are logged in
 
 ### A page looks wrong after an update
 
-Refresh the page without the browser cache (Ctrl+F5). Then update the uddeIM modules and plugins too: they are not updated with the component.
+Refresh the page without the browser cache (Ctrl+F5). The package updates the modules and plugins too. Update the Community Builder plugins separately.
 
 ### The captcha shows no picture
 
