@@ -31,6 +31,7 @@
 #kunena .udde-forum #uddeim .uim-search input[type="text"]{padding:0 .5rem 0 0;color:var(--uim-ink)}
 #kunena .udde-forum #uddeim .uim-editor textarea{min-height:8rem;padding:.9rem 1rem;color:var(--uim-ink)}
 #kunena .udde-forum #uddeim .uddeim-textcounter input{width:5ch;padding:0}
+#kunena .udde-forum #uddeim select{width:100%}
 #kunena .udde-forum #uddeim .uim-filter select{width:auto}
 @media(max-width:36rem){.udde-forum{padding:.75rem;margin-inline:0}}
 
