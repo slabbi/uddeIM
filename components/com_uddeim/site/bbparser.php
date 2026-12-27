@@ -20,6 +20,29 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
+// The address of a link or an image for use in an HTML attribute, or null when it cannot be used.
+// The text is escaped already, so <, > and " can only come from a tag that was replaced before.
+function uddeIMbbcode_address($address) {
+	$address = trim($address);
+	if ($address === '' || strpbrk($address, '<>"') !== false)
+		return null;
+	// Look at the address as the browser does, with entities such as &#58; decoded. Unknown types become a web address.
+	if (!preg_match('~^(?:https?://|ftp://|file://|mailto:|index\.php)~i', html_entity_decode($address, ENT_QUOTES | ENT_HTML5, 'UTF-8')))
+		$address = 'http://'.$address;
+	// Without brackets, no other BB code can be replaced inside the attribute.
+	return str_replace(['[', ']'], ['%5B', '%5D'], $address);
+}
+
+function uddeIMbbcode_link($match, $attributes) {
+	$address = uddeIMbbcode_address($match[1]);
+	return $address === null ? $match[0] : '<a href="'.$address.'"'.$attributes.'>'.($match[2] ?? $match[1]).'</a>';
+}
+
+function uddeIMbbcode_image($address, $attributes, $original) {
+	$address = uddeIMbbcode_address($address);
+	return $address === null ? $original : '<img src="'.$address.'" border="0"'.$attributes.' />';
+}
+
 function uddeIMbbcode_replace($string, $config) {
     if (strlen($string ?? '')) {
 
@@ -46,7 +69,7 @@ function uddeIMbbcode_replace($string, $config) {
 		$string = preg_replace("/\[size=([1-7])\](.+?)\[\/size\]/si","<font size=\\1\">\\2</font>",$string);
 
 		// color
-		$string = preg_replace("%\[color=#(.{1,6}?)\](.*?)\[/color\]%si","<span style=\"color: #\\1\">\\2</span>",$string);
+		$string = preg_replace("%\[color=#([0-9a-z]{1,6})\](.*?)\[/color\]%si","<span style=\"color: #\\1\">\\2</span>",$string);
 	
 		// more font formatters opened than closed
 //		do {
@@ -135,15 +158,16 @@ function uddeIMbbcode_replace($string, $config) {
 		// $string = preg_replace("/\[url=(.*?)comprofiler(.*?)\](.*?)\[\/url\]/si","<a href=\"\\1comprofiler\\2\" target=\"_top\">\\3</a>",$string);
 	
 		// now the rest of the links to blank
-        $string = preg_replace("/\[url\](.*?)\[\/url\]/si", "<a href=\"\\1\" target=\"_blank\">\\1</a>", $string);
-        $string = preg_replace("/\[url=(.*?)\](.*?)\[\/url\]/si", "<a href=\"\\1\" target=\"_blank\">\\2</a>", $string);
-        $string = preg_replace("/\[topurl\](.*?)\[\/topurl\]/si", "<a href=\"\\1\">\\1</a>", $string);
-        $string = preg_replace("/\[topurl=(.*?)\](.*?)\[\/topurl\]/si", "<a href=\"\\1\">\\2</a>", $string);
+        $blank = static fn($match) => uddeIMbbcode_link($match, ' target="_blank"');
+        $top = static fn($match) => uddeIMbbcode_link($match, '');
+        $string = preg_replace_callback("/\[url\](.*?)\[\/url\]/si", $blank, $string);
+        $string = preg_replace_callback("/\[url=(.*?)\](.*?)\[\/url\]/si", $blank, $string);
+        $string = preg_replace_callback("/\[topurl\](.*?)\[\/topurl\]/si", $top, $string);
+        $string = preg_replace_callback("/\[topurl=(.*?)\](.*?)\[\/topurl\]/si", $top, $string);
 	
 		// img replacement
-        $string = preg_replace("/\[img size=([0-9][0-9][0-9])\](.*?)\[\/img\]/si", "<img src=\"$2\" border=\"0\" width=\"$1\" />", $string);
-        $string = preg_replace("/\[img size=([0-9][0-9])\](.*?)\[\/img\]/si", "<img src=\"$2\" border=\"0\" width=\"$1\" />", $string);
-        $string = preg_replace("/\[img\](.*?)\[\/img\]/si", "<img src=\"$1\" border=\"0\" />", $string);
+        $string = preg_replace_callback("/\[img size=([0-9][0-9][0-9]?)\](.*?)\[\/img\]/si", static fn($match) => uddeIMbbcode_image($match[2], ' width="'.$match[1].'"', $match[0]), $string);
+        $string = preg_replace_callback("/\[img\](.*?)\[\/img\]/si", static fn($match) => uddeIMbbcode_image($match[1], '', $match[0]), $string);
         $string = preg_replace("/<img(.*?)javascript(.*?)>/si", '<span style=\'text-decoration: line-through\'>javascript link</span>', $string);
 
 	}
