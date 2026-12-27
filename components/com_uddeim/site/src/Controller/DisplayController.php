@@ -992,10 +992,13 @@ class DisplayController extends BaseController
         $itemId = \uddeIMresolveMailboxItemid($this->input, $config);
         [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
         $versionstring = $context['versionstring'];
-        $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
         $model = $this->getModel('UserLists', 'Site', ['ignore_request' => true]);
         $model->setState('user.id', $userId);
         $model->setState('list.id', (int) $listId);
+        if ($listId && !$model->getItem($config)) {
+            \uddeJSEFredirect('index.php?option=com_uddeim&task=showlists&Itemid=' . $itemId, _UDDEIM_NOSUCHLIST, '', 'warning');
+        }
+        $renderedFrontend = \uddeIMstartFrontendOutput($this->input, $config, $versionstring);
         $model->setState('list.start', $limitStart);
         $model->setState('list.limit', $limit);
         $view = $this->createMailboxView($listId === null ? 'UserLists' : 'UserList', $userId, $itemId, $config);
