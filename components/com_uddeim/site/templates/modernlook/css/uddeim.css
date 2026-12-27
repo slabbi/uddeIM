@@ -225,7 +225,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim #uddeim-overview table td:nth-child(6) {
-  /*width: 70px !important;*
+  /*width: 70px !important;*/
 }
 
 #uddeim #uddeim-overview table td:nth-child(3) {
@@ -644,7 +644,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
     display: block;
     position: relative;
     overflow: hidden;
-    height: 80px;
+    height: 102px;
     padding-bottom: 22px;
     width: 100%;
   }
@@ -665,6 +665,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
   #uddeim #uddeim-overview table td:nth-child(2) {
     left: 10px;
     bottom: 5px;
+    width: auto !important;
   }
 
   #uddeim #uddeim-overview table td:nth-child(3) {
@@ -693,6 +694,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
   #uddeim #uddeim-overview table td:nth-child(6) {
     bottom: 5px;
     left: 60px;
+    width: auto !important;
   }
 
   #uddeim #uddeim-overview table th.sectiontablefooter {
@@ -703,6 +705,31 @@ img[src*="icon_down"], img[src*="icon_up"] {
     border-radius: 2px;
     width: 24px;
   }
+  /* Conversation: one row with the sender and the date, one row with the text */
+  #uddeim #uddeim-overview table tr.uddeim-messagebody2header,
+  #uddeim #uddeim-overview table tr.uddeim-messagebody2body {
+    display: flex;
+    height: auto;
+    padding-bottom: 0;
+  }
+
+  #uddeim #uddeim-overview table tr.uddeim-messagebody2header td:nth-child(n),
+  #uddeim #uddeim-overview table tr.uddeim-messagebody2body td:nth-child(n) {
+    border: 0;
+    height: auto !important;
+    padding: 5px !important;
+    position: static;
+    width: auto !important;
+  }
+
+  #uddeim #uddeim-overview table tr.uddeim-messagebody2header td:nth-child(3),
+  #uddeim #uddeim-overview table tr.uddeim-messagebody2body td:nth-child(1) {
+    flex: 1;
+    min-width: 0;
+    text-align: left !important;
+    text-indent: 0;
+  }
+
   
   /* Write form */
   #uddeim #input_to_name {
