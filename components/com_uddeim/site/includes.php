@@ -1125,7 +1125,7 @@ function uddeIMcompleteUserName($myself, $config){
 
 				$hide2 = "";
 				if ($config->blockgroups && uddeIMisReggedOnly($my_gid))
-					$hide2 = " AND g.id NOT IN (".uddeIMquoteSmart($config->blockgroups).")";
+					$hide2 = " AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMquoteSmart($config->blockgroups)."))";
 
 				$query = sprintf( 'SELECT DISTINCT u.id,%1$s AS displayname FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
 								INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
