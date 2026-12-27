@@ -7,11 +7,11 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Event\PageCache\IsExcludedEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
-use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\Event\EventInterface;
 use Joomla\Event\SubscriberInterface;
@@ -38,10 +38,12 @@ final class Modern extends CMSPlugin implements SubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            'onUddeimGetStyle'   => 'chooseStyle',
-            'onAfterDispatch'    => 'preparePage',
-            'onAfterRender'      => 'insertHtml',
-            'onKunenaGetButtons' => 'addMessageButton',
+            'onUddeimGetStyle'      => 'chooseStyle',
+            'onAfterDispatch'       => 'preparePage',
+            'onAfterRender'         => 'insertHtml',
+            'onKunenaGetButtons'    => 'addMessageButton',
+            // Joomla itself never stores or shows a cached page for a logged-in user.
+            'onPageCacheIsExcluded' => 'keepOutOfPageCache',
         ];
     }
 
@@ -101,6 +103,14 @@ final class Modern extends CMSPlugin implements SubscriberInterface
             }
         } catch (\Throwable $error) {
             $this->log($error);
+        }
+    }
+
+    /** A page with the inbox of a user is never stored for others. */
+    public function keepOutOfPageCache(IsExcludedEvent $event): void
+    {
+        if ($this->menuItem !== '' || $this->inForum) {
+            $event->addResult(true);
         }
     }
 
@@ -168,7 +178,7 @@ final class Modern extends CMSPlugin implements SubscriberInterface
 
         return $user && !$user->guest && !$user->block
             && $app->getDocument()->getType() === 'html' && in_array($app->getInput()->getCmd('tmpl', 'index'), ['', 'index'], true)
-            && ComponentHelper::isEnabled('com_kunena') && !PluginHelper::isEnabled('system', 'cache');
+            && ComponentHelper::isEnabled('com_kunena');
     }
 
     /** Without these settings the plugin shows little or nothing. The administrator sees which one is missing, and where it is. */
@@ -191,9 +201,6 @@ final class Modern extends CMSPlugin implements SubscriberInterface
             $missing[] = Text::_('PLG_SYSTEM_UDDEIMMODERN_NEEDS_UDDEIM');
         } elseif (!$api->getConfiguration()->apiread) {
             $missing[] = Text::_('PLG_SYSTEM_UDDEIMMODERN_NEEDS_READING');
-        }
-        if (PluginHelper::isEnabled('system', 'cache')) {
-            $missing[] = Text::_('PLG_SYSTEM_UDDEIMMODERN_NEEDS_NO_CACHE');
         }
 
         if ($missing) {
