@@ -368,7 +368,7 @@ function uddeIMpublicDispatchEMN($var_msgid, $item_id, $var_fromname, $var_toid,
 			$var_body = str_replace("%site%", $mosConfig_sitename, $var_body);
 			$var_body = str_replace("%msglink%", $msglink, $var_body);
 			$var_body = str_replace("%user%", $var_fromname, $var_body);
-			$var_body = str_replace("%pmessage%", $var_message, $var_body);
+			$var_body = str_replace("%pmessage%", uddeIMgetPlainMailText((string) $var_message), $var_body);
 		} else {
 			$var_body = _UDDEIM_EMN_BODY_NOMESSAGE;
 			$var_body = str_replace("%livesite%", $pathtosite, $var_body);

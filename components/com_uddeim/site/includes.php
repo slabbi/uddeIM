@@ -357,7 +357,7 @@ function uddeIMautorespondPublic($savetoid, $mailname, $mailaddress, $config) {
 	$var_body = str_replace("%user%", $var_fromname, $var_body);
 	$var_body = str_replace("%site%", $mosConfig_sitename, $var_body);
 	$var_body = str_replace("%you%", $mailname, $var_body);
-	$var_body = str_replace("%pmessage%", $autorespondertext, $var_body);
+	$var_body = str_replace("%pmessage%", uddeIMgetPlainMailText($autorespondertext), $var_body);
 
 	$subject = _UDDEIM_EMN_SUBJECT;
 	$subject = str_replace("%livesite%", $pathtosite, $subject);
@@ -930,6 +930,13 @@ function uddeIMreminderDispatch($item_id, $config) {
 	}
 }
 
+/** The text of a message for an e-mail, which is plain text: without BB codes, a link keeps its address. */
+function uddeIMgetPlainMailText(string $text): string {
+	require_once(uddeIMgetPath('user').'/bbparser.php');
+	$text = preg_replace('/\[(top|)url=([^\]]*)\](.*?)\[\/\1url\]/si', '$3 ($2)', $text);
+	return (string) uddeIMbbcode_strip($text);
+}
+
 // $emn_option = 1 : forgotmenot message
 // $emn_option = 2 : force include message text into message
 function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_toid, $var_message, $emn_option, $config, $publicname = "") {
@@ -982,10 +989,7 @@ function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_t
 		// The text of a message with a password is only shown after entering the password, so never in an e-mail.
 		$haspassword = $cryptmode==2 || $cryptmode==4;
 		if (!$haspassword && ($config->emailwithmessage==1 || $emn_option==2)) {
-			// the e-mail is plain text
-			require_once(uddeIMgetPath('user').'/bbparser.php');
-			$var_message = preg_replace('/\[(top|)url=([^\]]*)\](.*?)\[\/\1url\]/si', '$3 ($2)', $var_message);
-			$var_message = uddeIMbbcode_strip($var_message);
+			$var_message = uddeIMgetPlainMailText($var_message);
 			$var_body = _UDDEIM_EMN_BODY_WITHMESSAGE;
 			$var_body = str_replace("%livesite%", $pathtosite, $var_body);
 			$var_body = str_replace("%you%", $var_toname, $var_body);
