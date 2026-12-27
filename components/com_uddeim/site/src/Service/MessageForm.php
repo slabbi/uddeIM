@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 
 /**
@@ -38,6 +39,9 @@ class MessageForm
 
     /** @var bool show the name of the recipient of an answer, also without an error */
     public $showRecipient = false;
+
+    /** @var bool the text comes from a message that was recalled */
+    public $isRecalled = false;
 
     /** @var bool */
     public $isSystem = false;
@@ -112,6 +116,7 @@ class MessageForm
             'upload'     => $config->enableattachment && \uddeIMisAttachmentAllowed($config->usergid, $config)
                 ? $this->capture('uddeIMshowUploadButtons', $config) : '',
             'password'   => $this->hasPassword(),
+            'passwordNote' => $this->needsPasswordAgain() ? $this->escape(Text::_('COM_UDDEIM_PASSWORDAGAIN')) : '',
             'captcha'    => $this->capture('uddeIMshowCAPTCHA', $config->usergid, $config, $this->error),
             'options'    => $this->getOptions(),
         ];
@@ -230,6 +235,17 @@ class MessageForm
         }
 
         return $html;
+    }
+
+    /**
+     * The password of the user is not sent back to the browser. Without a warning the message would be sent without one,
+     * when the form is shown again after an error or for a recalled message.
+     */
+    private function needsPasswordAgain(): bool
+    {
+        $password = \uddeIMinputString(Factory::getApplication()->getInput()->post, 'cryptpass');
+
+        return $this->hasPassword() && ($this->error || $this->isRecalled) && (string) $password !== '';
     }
 
     protected function hasPassword(): bool
