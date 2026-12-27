@@ -20,7 +20,7 @@ $restoreLink = fn (array $action): string => '<a href="' . $action['url'] . '">'
         <th class="sectiontableheader"><?php echo _UDDEIM_FROM; ?> / <?php echo _UDDEIM_TO; ?></th>
         <th class="sectiontableheader"><?php echo _UDDEIM_MESSAGE; ?></th>
         <th class="sectiontableheader"><?php echo _UDDEIM_DELETED; ?></th>
-        <th class="sectiontableheader">&nbsp;</th>
+        <th class="sectiontableheader"><span class="visually-hidden"><?php echo \Joomla\CMS\Language\Text::_('COM_UDDEIM_MODERN_ACTIONS'); ?></span></th>
     </tr>
     <?php foreach ($this->items as $i => $item) : ?>
         <tr class="sectiontableentry<?php echo $i % 2 + 1; ?>">

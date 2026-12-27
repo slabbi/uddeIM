@@ -1040,6 +1040,10 @@ function uddeIMreplyquoteMarkup($string, $quotedivider) {
 
 function uddeIMteaser($ofwhat, $howlong, $quotedivider, $utf8) {
 	$msgparts=explode($quotedivider, $ofwhat, 2);
+	// An answer written below the quote: show that text instead of nothing.
+	if (trim($msgparts[0]) === '' && isset($msgparts[1])) {
+		$msgparts[0] = trim(str_replace($quotedivider, '', $msgparts[1]));
+	}
 	$words=explode(" ", $msgparts[0]);
 	$howmanywords=count($words);
 	$x=0;
@@ -1461,9 +1465,9 @@ function uddeIMdoShowConnections($myself, $my_gid, $config) {
 
 		if ($config->connex_listbox) {
 			if ($config->connexallowmultipleuser)
-				$mycons.="<select size=\"1\" class=\"inputbox\" onchange=\"document.sendeform.to_name.value=(document.sendeform.to_name.value.length>0 &amp;&amp; this.options[this.selectedIndex].value.length>0) ? document.sendeform.to_name.value+'".$sep."'+this.options[this.selectedIndex].value : this.options[this.selectedIndex].value; return false;\" name=\"connexlistbox\">";
+				$mycons.="<select size=\"1\" class=\"inputbox\" onchange=\"document.sendeform.to_name.value=(document.sendeform.to_name.value.length>0 &amp;&amp; this.options[this.selectedIndex].value.length>0) ? document.sendeform.to_name.value+'".$sep."'+this.options[this.selectedIndex].value : this.options[this.selectedIndex].value; return false;\" name=\"connexlistbox\" aria-label=\"".($somanyfriends>0 ? _UDDEIM_CONNECTIONS : _UDDEIM_LISTS)."\">";
 			else
-				$mycons.="<select size=\"1\" class=\"inputbox\" onchange=\"document.sendeform.to_name.value=this.options[this.selectedIndex].value; return false;\" name=\"connexlistbox\">";
+				$mycons.="<select size=\"1\" class=\"inputbox\" onchange=\"document.sendeform.to_name.value=this.options[this.selectedIndex].value; return false;\" name=\"connexlistbox\" aria-label=\"".($somanyfriends>0 ? _UDDEIM_CONNECTIONS : _UDDEIM_LISTS)."\">";
 			$mycons.="<option value=''>&nbsp;</option>";
 
 			if ($somanyfriends>0)

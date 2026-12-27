@@ -47,21 +47,21 @@ $count = 'if (!event.isComposing) { textCount(document.sendeform.pmessage,docume
 
         <table width="100%" cellspacing="0" cellpadding="0">
             <tr>
-                <td colspan="2" valign="top"><?php echo _UDDEIM_YOURNAME; ?><br /><input type="text"<?php echo $mark($form->nameMarked); ?> name="from_name" value="<?php echo $form->name; ?>" /></td>
+                <td colspan="2" valign="top"><?php echo _UDDEIM_YOURNAME; ?><br /><input type="text"<?php echo $mark($form->nameMarked); ?> name="from_name" aria-label="<?php echo _UDDEIM_YOURNAME; ?>" value="<?php echo $form->name; ?>" /></td>
             </tr>
             <tr>
-                <td colspan="2" valign="top"><?php echo _UDDEIM_YOUREMAIL; ?><br /><input type="text"<?php echo $mark($form->emailMarked); ?> name="from_email" value="<?php echo $form->email; ?>" /></td>
+                <td colspan="2" valign="top"><?php echo _UDDEIM_YOUREMAIL; ?><br /><input type="text"<?php echo $mark($form->emailMarked); ?> name="from_email" aria-label="<?php echo _UDDEIM_YOUREMAIL; ?>" value="<?php echo $form->email; ?>" /></td>
             </tr>
             <tr>
                 <td valign="top">
                     <?php echo _UDDEIM_TODP; ?><br />
-                    <?php if ($form->readonly) : ?><span<?php echo $mark($form->marked); ?>><?php echo $form->recipient; ?></span><?php endif; ?><input type="<?php echo $form->readonly ? 'hidden' : 'text'; ?>"<?php echo $mark($form->marked); ?> name="to_name" id="input_to_name" value="<?php echo $form->recipient; ?>" />&nbsp;<?php echo $form->autocomplete; ?></td>
+                    <?php if ($form->readonly) : ?><span<?php echo $mark($form->marked); ?>><?php echo $form->recipient; ?></span><?php endif; ?><input type="<?php echo $form->readonly ? 'hidden' : 'text'; ?>"<?php echo $mark($form->marked); ?> name="to_name" id="input_to_name" aria-label="<?php echo _UDDEIM_TODP_TITLE; ?>" value="<?php echo $form->recipient; ?>" />&nbsp;<?php echo $form->autocomplete; ?></td>
                 <td valign="top" align="right"><?php // no white space beside the list, it changes the width of the columns on a phone ?>
                     <?php if ($form->userLink) : ?>
                         <br /><a href="#" onclick="document.sendeform.sendeform_showallusers.value='2'; document.sendeform.submit(); return false;"><?php echo _UDDEIM_SHOWUSERS; ?></a>
                     <?php endif; ?>
                     <?php if ($form->users) : ?>
-                        <?php echo _UDDEIM_USERLIST; ?><br /><select size="1" class="inputbox" name="userlist" onchange="document.sendeform.to_name.value=document.sendeform.userlist.value; return false;">
+                        <?php echo _UDDEIM_USERLIST; ?><br /><select size="1" class="inputbox" name="userlist" aria-label="<?php echo _UDDEIM_USERLIST; ?>" onchange="document.sendeform.to_name.value=document.sendeform.userlist.value; return false;">
                             <option value="">&nbsp;</option>
                             <?php foreach ($form->users as $name) : ?>
                                 <option value="<?php echo $name; ?>"><?php echo $name; ?></option>
@@ -76,12 +76,12 @@ $count = 'if (!event.isComposing) { textCount(document.sendeform.pmessage,docume
 
         <?php echo $form->toolbar; ?>
         <span><?php echo _UDDEIM_MESSAGE; ?></span><br />
-        <textarea name="pmessage" class="inputbox" rows="<?php echo $form->rows; ?>" cols="<?php echo $form->cols; ?>"
+        <textarea name="pmessage" class="inputbox" aria-label="<?php echo _UDDEIM_MESSAGE; ?>" rows="<?php echo $form->rows; ?>" cols="<?php echo $form->cols; ?>"
             <?php echo $style ? 'style="' . $style . '"' : ''; ?>
             <?php echo $form->maxLength ? 'oninput="' . $count . '" onkeyup="' . $count . '"' : ''; ?>><?php echo $form->text; ?></textarea>
         <?php if ($form->maxLength) : ?>
             <div class="uddeim-textcounter">
-                <input style="background-color: lightgray;" readonly="readonly" type="text" name="characterstyped" size="4" maxlength="4" value="<?php echo $form->maxLength; ?>" /> <?php echo _UDDEIM_CHARSLEFT; ?>
+                <input style="background-color: lightgray;" readonly="readonly" type="text" name="characterstyped" size="4" maxlength="4" value="<?php echo $form->maxLength; ?>" aria-label="<?php echo _UDDEIM_CHARSLEFT; ?>" /> <?php echo _UDDEIM_CHARSLEFT; ?>
             </div>
         <?php endif; ?>
 

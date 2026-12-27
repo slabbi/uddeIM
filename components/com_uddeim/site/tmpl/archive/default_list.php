@@ -28,16 +28,16 @@ $sortLink = fn (string $column): string => !isset($this->sortLinks[$column]) ? '
 <div id="uddeim-overview">
 <table cellpadding="7" width="100%">
     <tr>
-        <th style="text-align:center;" class="sectiontableheader"><input type="checkbox" name="arcmes[]" value="" onclick="wiglwogl(this);" title="<?php echo _UDDEIM_CHECKALL; ?>" /></th>
+        <th style="text-align:center;" class="sectiontableheader"><input type="checkbox" name="arcmes[]" value="" onclick="wiglwogl(this);" title="<?php echo _UDDEIM_CHECKALL; ?>" aria-label="<?php echo _UDDEIM_CHECKALL; ?>" /></th>
         <th class="sectiontableheader">&nbsp;</th>
         <th class="sectiontableheader"><?php echo _UDDEIM_FROM . $sortLink('user'); ?></th>
         <th class="sectiontableheader"><?php echo _UDDEIM_MESSAGE; ?></th>
         <th class="sectiontableheader"><?php echo _UDDEIM_DATE . $sortLink('date'); ?></th>
-        <th class="sectiontableheader">&nbsp;</th>
+        <th class="sectiontableheader"><span class="visually-hidden"><?php echo \Joomla\CMS\Language\Text::_('COM_UDDEIM_MODERN_ACTIONS'); ?></span></th>
     </tr>
     <?php foreach ($this->items as $i => $item) : ?>
         <tr class="sectiontableentry<?php echo $i % 2 + 1; ?>">
-            <td style="width:32px; text-align:center; vertical-align:middle"><input type="checkbox" name="arcmes[]" value="<?php echo $item->id; ?>" /></td>
+            <td style="width:32px; text-align:center; vertical-align:middle"><input type="checkbox" name="arcmes[]" value="<?php echo $item->id; ?>" aria-label="<?php echo _UDDEIM_SELECT . ': ' . $item->name . ', ' . $item->date; ?>" /></td>
             <td style="width:32px; text-align:center; vertical-align:middle"><?php echo $item->readStatus . ($item->attachments ? '<br />' . $image('attachment.gif', _UDDEIM_ATTACHMENT) : '') . ($item->flagStatus ? '<br /><br />' . $item->flagStatus : ''); ?></td>
             <td <?php echo $item->userStyle; ?>><?php echo $item->user; ?></td>
             <td><a href="<?php echo $item->url; ?>"><?php echo $item->text; ?></a></td>

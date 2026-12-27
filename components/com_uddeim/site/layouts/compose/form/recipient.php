@@ -30,7 +30,7 @@ $retry = $rejected !== ''
         <td valign="top">
             <span title="<?php echo $title; ?>"><?php echo _UDDEIM_TODP; ?><br />
             <input type="hidden" name="to_id" value="" /><input type="hidden" name="messageid" value="<?php echo $messageId; ?>" />
-            <?php if ($readonly) : ?><span data-uddeim-recipient-display<?php echo $style; ?>><?php echo $value; ?></span><?php endif; ?><input type="<?php echo $readonly ? 'hidden' : 'text'; ?>" name="to_name" id="input_to_name" value="<?php echo $value; ?>"<?php echo $readonly ? '' : $style; ?><?php echo $retry; ?> />&nbsp;<?php if ($retry) : ?><span data-uddeim-rejected-name>(<?php echo $rejected; ?>)</span><?php endif; ?></span>
+            <?php if ($readonly) : ?><span data-uddeim-recipient-display<?php echo $style; ?>><?php echo $value; ?></span><?php endif; ?><input type="<?php echo $readonly ? 'hidden' : 'text'; ?>" name="to_name" id="input_to_name" aria-label="<?php echo _UDDEIM_TODP_TITLE; ?>" value="<?php echo $value; ?>"<?php echo $readonly ? '' : $style; ?><?php echo $retry; ?> />&nbsp;<?php if ($retry) : ?><span data-uddeim-rejected-name>(<?php echo $rejected; ?>)</span><?php endif; ?></span>
             <?php echo $autocomplete; ?>
         </td>
         <td valign="top" align="right">

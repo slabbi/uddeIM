@@ -15,7 +15,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 <p><?php echo _UDDEIM_AUTORESPONDER_EXP; ?></p>
 <form name="emnrespform" method="post" action="<?php echo $this->link('saveresponderemn'); ?>">
     <?php echo HTMLHelper::_('form.token'); ?>
-    <input type="checkbox"<?php echo $this->responder->active ? ' checked="checked"' : ''; ?> value="1" name="autorespondercheck" onclick="document.emnrespform.autorespondertext.disabled = !this.checked;" /><?php echo _UDDEIM_EMN_AUTORESPONDER; ?><br />
-    <textarea name="autorespondertext" class="inputbox" rows="4" cols="60"<?php echo $this->responder->active ? '' : ' disabled="disabled"'; ?>><?php echo $this->responder->text; ?></textarea><br />
+    <label><input type="checkbox"<?php echo $this->responder->active ? ' checked="checked"' : ''; ?> value="1" name="autorespondercheck" onclick="document.emnrespform.autorespondertext.disabled = !this.checked;" /><?php echo _UDDEIM_EMN_AUTORESPONDER; ?></label><br />
+    <textarea name="autorespondertext" class="inputbox" aria-label="<?php echo _UDDEIM_AUTORESPONDER; ?>" rows="4" cols="60"<?php echo $this->responder->active ? '' : ' disabled="disabled"'; ?>><?php echo $this->responder->text; ?></textarea><br />
     <input type="submit" name="reply" class="button" value="<?php echo _UDDEIM_SAVECHANGE; ?>" />
 </form>

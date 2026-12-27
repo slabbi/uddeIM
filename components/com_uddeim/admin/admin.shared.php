@@ -566,7 +566,7 @@ function uddeIMdoShowAllUsers($myself, $my_gid, $config, $mode, $enabled=1, $def
 			. "delete field.dataset.uddeimRejectedRecipient; delete field.dataset.uddeimOriginalRecipients; "
 			. "field.style.backgroundColor = ''; if (display) display.style.backgroundColor = ''; "
 			. "this.form.querySelector('[data-uddeim-rejected-name]').hidden = true; }";
-		$allnames = '<select size="1" class="inputbox" name="userlist" onchange="'.$onchange.'">';
+		$allnames = '<select size="1" class="inputbox" name="userlist" aria-label="'._UDDEIM_USERLIST.'" onchange="'.$onchange.'">';
 		$allnames.="<option value=\"\">&nbsp;</option>";
 		foreach ($rows as $row) {
 			$displayname = htmlspecialchars($row->displayname, ENT_QUOTES | ENT_SUBSTITUTE, $config->charset);
@@ -576,7 +576,7 @@ function uddeIMdoShowAllUsers($myself, $my_gid, $config, $mode, $enabled=1, $def
 		echo _UDDEIM_USERLIST."<br />";
 
 	} elseif ($mode==2) {				// AUTOFORWARDING BOX
-		$allnames="<select size=\"1\" class=\"inputbox\" name=\"autoforwardid\"".($enabled==1 ? "" : " disabled=\"disabled\"").">";
+		$allnames="<select size=\"1\" class=\"inputbox\" name=\"autoforwardid\" aria-label=\""._UDDEIM_AUTOFORWARD."\"".($enabled==1 ? "" : " disabled=\"disabled\"").">";
 		// The stored user is not in the list: show that, and do not select the first user of the list instead.
 		if ($defaultvalue && !in_array((int) $defaultvalue, array_map('intval', array_column($rows, 'id')), true)) {
 			$known = uddeIMgetUserExists($defaultvalue) && !uddeIMgetUserBlock($defaultvalue);
@@ -591,7 +591,7 @@ function uddeIMdoShowAllUsers($myself, $my_gid, $config, $mode, $enabled=1, $def
         $allnames = json_encode($rows,JSON_PARTIAL_OUTPUT_ON_ERROR);
 
 	} else {								// NOT USED
-		$allnames="<select size=\"1\" class=\"inputbox\" name=\"userlist\">";
+		$allnames="<select size=\"1\" class=\"inputbox\" name=\"userlist\" aria-label=\""._UDDEIM_USERLIST."\">";
 		$allnames.="<option value=\"0\">WRONG FUNCTION CALL</option>";
 		foreach ($rows as $row) {
 			$allnames.="<option value=\"".$row->displayname."\">".$row->displayname."</option>";
