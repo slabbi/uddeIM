@@ -28,7 +28,12 @@ The plugin is part of `pkg_uddeim_<version>.zip`, and is disabled after the inst
 2. uddeIM settings: set "Other extensions may read messages" to "Only of the logged in user".
 3. Disable the plugin "System - Page Cache". With it enabled, the inbox is not shown, so that a page of one user can never reach another.
 
-The template in the uddeIM settings does not matter: in the forum, uddeIM always uses its template `modern`, and elsewhere on the site it keeps the template from the settings. A stylesheet or layout for uddeIM in the Joomla template also applies in the forum.
+The template in the uddeIM settings does not matter in the forum; it is used elsewhere on the site. The option "Look in the forum" of this plugin has two choices:
+
+- **Kunena** (default): the messages look like the other pages of the forum, with the colours, corners and shadows of the active Kunena template.
+- **Modern**: the messages keep the look of the uddeIM template `modern`.
+
+Both use the pages of the template `modern`; the look Kunena is one stylesheet over it (`media/css/kunena.css`). A stylesheet or layout for uddeIM in the Joomla template also applies in the forum.
 
 While something is missing, a warning in the Joomla administration names it, with a link to the settings of uddeIM.
 

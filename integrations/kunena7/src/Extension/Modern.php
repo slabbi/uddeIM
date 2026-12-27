@@ -148,6 +148,9 @@ final class Modern extends CMSPlugin implements SubscriberInterface
         $assets = $app->getDocument()->getWebAssetManager();
         $assets->registerAndUseStyle('plg_system_uddeimmodern.forum', 'plg_system_uddeimmodern/forum.css', ['version' => 'auto']);
         if ($option === 'com_uddeim') {
+            if ($this->params->get('look', 'kunena') === 'kunena') {
+                $assets->registerAndUseStyle('plg_system_uddeimmodern.kunena', 'plg_system_uddeimmodern/kunena.css', ['version' => 'auto'], [], ['plg_system_uddeimmodern.forum']);
+            }
             // The icons on the buttons. Cassiopeia loads this file itself, many other templates do not.
             $icons = 'system/joomla-fontawesome.min.css';
             $known = $assets->assetExists('style', 'fontawesome') ? $assets->getAsset('style', 'fontawesome')->getUri(false) : '';
