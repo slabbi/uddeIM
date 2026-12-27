@@ -11,6 +11,17 @@ use Uddeim\Component\Uddeim\Site\Service\MessageForm;
 
 // *****************************************************************************************
 
+/**
+ * True for an answer to a message of a guest. That form has a message, but no recipient. The form for a new message in a
+ * conversation has a message as well, so a name, or a message of a member, means that it is not for a guest.
+ */
+function uddeIMisReplyToGuest($myself, $to_name, $to_id, $messageid, $config): bool {
+	if (!$config->pubfrontend || !$messageid || $to_id || trim((string) $to_name) !== '')
+		return false;
+	$messages = uddeIMselectInboxMessage($myself, $messageid, $config);
+	return !$messages || !$messages[0]->fromid;
+}
+
 /** The form with the text of the user, to show it again after an error. For $error see MessageForm::getErrorText(). */
 function uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, $error, $config, $rejectedRecipient = ''): MessageForm {
 	// A reply has a fixed recipient (to_id) and no name. Show the reply form again, so that it stays linked to the message.
@@ -18,7 +29,7 @@ function uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, $error, $con
 	$replyto = $post->getInt('to_id');
 	$replyid = $post->getInt('messageid');
 	// An answer to a guest has no recipient at all, uddeIMsaveMessage() uses the same rule.
-	$toguest = $error === MessageForm::EXPIRED && $config->pubfrontend && !$replyto;
+	$toguest = $error === MessageForm::EXPIRED && uddeIMisReplyToGuest($myself, uddeIMinputString($post, 'to_name'), $replyto, $replyid, $config);
 	if (($replyto || $toguest) && $replyid && !uddeIMinputString($post, 'to_name'))
 		return uddeIMgetReplyForm($myself, $item_id, $replyto ?: '', $replyid, $pmessage, $error, $config);
 
@@ -56,7 +67,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	// several exceptions it is better to have an own function for this purpose.
 	// Everything we need is available here, so we can use this for the new function.
 	// When we have the public frontend enabled and the user saves a REPLY (=$messageid exists) and the receiver is a public user then do it...
-	if ($config->pubfrontend && $messageid && !$to_id) {
+	if (!$sendeform_showallusers && uddeIMisReplyToGuest($myself, $to_name, $to_id, $messageid, $config)) {
 		return uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $cryptpass, $backto, $config);
 	}
 
