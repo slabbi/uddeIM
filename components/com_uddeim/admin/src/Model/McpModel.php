@@ -253,7 +253,8 @@ class McpModel extends ListModel
         if ($config->allowemailnotify == 1) {
             $notify = true;
         } elseif ($config->allowemailnotify == 2) {
-            $notify = uddeIMisAdmin(uddeIMgetGID($toid));
+            $gid    = uddeIMgetGID($toid);
+            $notify = uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $config);
         } else {
             return;
         }
