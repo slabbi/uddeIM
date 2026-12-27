@@ -80,6 +80,10 @@ function uddeIMrecallMessage($myself, $item_id, $messageid, $cryptpass, $config)
 		// CRYPT
 		$recalled_message = uddeIMgetMessage($themessage->message, $cryptpass, $themessage->cryptmode, $themessage->crypthash, $config->cryptkey, $decryptSuccess);
 		if (!$decryptSuccess) {
+			if (in_array((int) $themessage->cryptmode, [2, 4], true)) {	// nothing is lost, the user can try again
+				uddeJSEFredirect("index.php?option=com_uddeim&task=recallpass&Itemid=".$item_id."&messageid=".(int) $messageid, _UDDEIM_WRONGPASS, '', 'warning');
+				return;
+			}
 			uddeJSEFredirect("index.php?option=com_uddeim&task=outbox&Itemid=".$item_id, _UDDEIM_COULDNOTRECALL, '', 'warning');
 			return;
 		}
