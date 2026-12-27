@@ -143,7 +143,7 @@ function uddeIMgetLinkOnly($ofanid, $ofaname, $config) {	// LINK only
 
 		global $_PLUGINS;
 		if ( ( ! file_exists( JPATH_SITE . '/libraries/CBLib/CBLib/Core/CBLib.php' ) ) || ( ! file_exists( JPATH_ADMINISTRATOR . '/components/com_comprofiler/plugin.foundation.php' ) ) ) {
-			return 'CB not installed';
+			return $ofaname;	// Community Builder has been removed, show the name only
 		}
 		include_once( JPATH_ADMINISTRATOR . '/components/com_comprofiler/plugin.foundation.php' );
 
@@ -534,7 +534,7 @@ function uddeIMgetPicOnly($ofanid, $config, $noanchor=false) {		// PIC only
 
 		global $_PLUGINS;
 		if ( ( ! file_exists( JPATH_SITE . '/libraries/CBLib/CBLib/Core/CBLib.php' ) ) || ( ! file_exists( JPATH_ADMINISTRATOR . '/components/com_comprofiler/plugin.foundation.php' ) ) ) {
-			return 'CB not installed';
+			return '';	// Community Builder has been removed, there is no picture
 		}
 		include_once( JPATH_ADMINISTRATOR . '/components/com_comprofiler/plugin.foundation.php' );
  

@@ -241,7 +241,7 @@ class HtmlView extends MessageListHtmlView
 
         if ($config->postboxavatars) {
             if ($config->showcblink && $isUser) {
-                $name = \uddeIMgetPicOnly($row->fromid, $config, false);
+                $name = \uddeIMgetPicOnly($row->fromid, $config, false) ?: $name;
             }
         } else {
             $label = $this->labelSender($row);
@@ -266,7 +266,7 @@ class HtmlView extends MessageListHtmlView
         $config = $this->config;
 
         if ($config->postboxavatars) {
-            $name = \uddeIMgetPicOnly($row->fromid, $config, false);
+            $name = \uddeIMgetPicOnly($row->fromid, $config, false) ?: $this->escapeName($row->fromname);
         } else {
             $name = $this->escapeName(\uddeIMevaluateUsername($row->toname, $row->toid, $row->publicname));
             if ($config->showcblink && $row->toname) {
