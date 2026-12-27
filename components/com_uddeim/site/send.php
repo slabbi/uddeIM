@@ -782,14 +782,15 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		uddeIMdeleteMessageFromOutbox($myself, $insID, $deletetime);
 	}
 
-	// delete the original message?
-	if ($tobedeleted) {
+	// A guest only gets the answer by e-mail.
+	$mailed = (bool) intval($notify);
+
+	// delete the original message? Not when the guest got no answer, the user has to try again.
+	if ($tobedeleted && $mailed) {
 		$deletetime=uddetime($config->timezone);
 		uddeIMdeleteMessageFromInbox($myself, $messageid, $deletetime);
 	}
 
-	// A guest only gets the answer by e-mail.
-	$mailed = (bool) intval($notify);
 	$mosmsg = $mailed ? _UDDEIM_MESSAGE_REPLIEDTO : _UDDEIM_REPLY_NOTMAILED;
 
 	if ($mailed && $tobedeleted) {
