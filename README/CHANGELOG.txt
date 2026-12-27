@@ -372,7 +372,9 @@ New - uddeIM inside the Kunena forum (in development, off after the
 installation; works with every uddeIM template):
 114.) Plugin "uddeIM Modern for Kunena": the pages of uddeIM inside the
      forum, an Inbox item in the forum menu and a button "Private message"
-     below each post. Tested with Kunena 6.4, 7.1 and 8.0 RC1.
+     below each post. The messages look like the other pages of the forum,
+     or keep the look of the template "modern". Tested with Kunena 6.4,
+     7.1 and 8.0 RC1.
 115.) Module "uddeIM Modern Inbox": a link to the inbox with the number
      of unread messages, also outside the forum.
 116.) The short form for a message says that the message goes to a
