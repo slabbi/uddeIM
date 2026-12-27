@@ -39,11 +39,15 @@ function uddeIMrestoreMessage($myself, $messageid, $limit, $limitstart, $item_id
 	}
 
 	$isarchived = uddeIMgetArchivedFromTrashedMessage($myself, $messageid);
-	// With archiving enabled, only recipient-side restores can consume archive quota.
-	$checkquota = !$config->allowarchive || (uddeIMgetTotrash($myself, $messageid) && ($isarchived || $config->inboxlimit));
-	$total = uddeIMgetArchiveCount($myself);
-	if ($config->inboxlimit && $config->allowarchive) {		// inbox + archive
+	// Only a received message can take space. Without the archive it always goes to the inbox.
+	$toarchive = $isarchived && $config->allowarchive;
+	$checkquota = uddeIMgetTotrash($myself, $messageid) && ($toarchive || $config->inboxlimit);
+	if (!$config->allowarchive) {
+		$total = uddeIMgetInboxCount($myself);
+	} elseif ($config->inboxlimit) {		// inbox + archive
 		$total = uddeIMgetInboxArchiveCount($myself);
+	} else {
+		$total = uddeIMgetArchiveCount($myself);
 	}
 	if ($checkquota && $total >= $config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
 //		echo "<p>"._UDDEIM_ARC_SAVED_1.$total._UDDEIM_ARC_SAVED_2."</p>\n";
