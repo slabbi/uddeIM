@@ -128,7 +128,7 @@ The result is empty for guests, for users who have to solve a CAPTCHA, and for u
 ### sendUserMessage
 
 ```php
-sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null)
+sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null, $sendnotification = 1, $checkdelay = 1)
 ```
 
 | Parameter | Meaning |
@@ -137,6 +137,8 @@ sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null)
 | `$message` | Text, may contain BB code if the settings allow it |
 | `$replyid` | ID of the message that this one answers, or 0 |
 | `$reason` | Receives the reason if the message was refused, otherwise an empty text |
+| `$sendnotification` | `0` = no e-mail notification, for example because your extension sends its own e-mail |
+| `$checkdelay` | `0` = do not check the pause between two messages, see [Several recipients](#several-recipients) |
 
 Notifications, forwarding, the autoresponder, the maximum length, the pause between messages, the badwords list and the approval of moderated users work as in uddeIM. A message that waits for approval also gets an ID. "Copy to me", captcha and passwords are not used.
 
@@ -165,6 +167,30 @@ if (!$id && $reason === 'toosoon') {
 | `toosoon` | The pause between two messages is not over |
 | `badword` | The text contains a word of the badwords list |
 | `reply` | The message to answer is not between these users, or it cannot be answered |
+
+A message that waits for approval is announced when it is approved, also if `$sendnotification` was `0`.
+
+#### Several recipients
+
+Send one message to several users with one call for each recipient. The uddeIM form checks the pause between two messages once, however many recipients there are. Do the same: leave `$checkdelay` out for the first recipient and use `0` for the others. Otherwise the second message is refused with `toosoon`.
+
+```php
+$checkdelay = 1;
+
+foreach ($recipients as $toid) {
+    $id = $uddeim->sendUserMessage($user->id, $toid, $text, checkdelay: $checkdelay, reason: $reason);
+
+    if (!$id && $reason === 'toosoon') {
+        break; // ask the user to wait
+    }
+
+    if ($id) {
+        $checkdelay = 0;
+    }
+}
+```
+
+All other rules still apply to every recipient. The API does not limit the number of recipients, so do that in your extension.
 
 `canSendMessage()` checks the reasons up to `group`. Only tell a user about `blocked` if `$uddeim->getConfiguration()->blockalert` is on.
 
