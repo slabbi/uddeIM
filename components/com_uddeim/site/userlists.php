@@ -20,18 +20,20 @@ function uddeIMsaveLists($myself, $item_id, $listid, $listname, $listdesc, $list
 	$listname=str_replace(" ", "", $listname);
 	$listname=preg_replace("/[^[:alnum:]_\-]/","",$listname);
 	if (!$listname) { $listname = "untitled"; }
+	$listname=substr($listname, 0, 40);		// size of the column, only ASCII characters are left here
 	
 	$i=0;
 	$suffix="";
 	do {
-		$exists = uddeIMexistsUserlistName($myself, $listid, $listname.$suffix, true);
+		$uniquename = substr($listname, 0, 40 - strlen($suffix)).$suffix;
+		$exists = uddeIMexistsUserlistName($myself, $listid, $uniquename, true);
 		if ($exists) {
 			$i++;
 			$suffix="_".$i;
 		}
 	} while($exists);
 	
-	$listname=$listname.$suffix;
+	$listname=$uniquename;
 	$listdesc=strip_tags($listdesc ?? '');	// escaped when it is stored
 
 	$raw = is_string($listids) && $listids !== '' ? explode(',', $listids) : [];
