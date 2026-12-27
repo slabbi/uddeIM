@@ -18,6 +18,8 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Uddeim\Component\Uddeim\Site\Service\MessageForm;
 
 // *****************************************************************************************
@@ -84,11 +86,25 @@ function uddeIMrecallMessage($myself, $item_id, $messageid, $cryptpass, $config)
 		$recalled_message = stripslashes($recalled_message ?? '');
 		$recipname 		  = uddeIMgetRecipientNameFromID($themessage->toid, $config);
 	}
+	$recalled = $displaymessages[0];
+
+	// The files belong to the message that is deleted now.
+	if ($config->enableattachment && uddeIMgetAttachmentCount($messageid))
+		Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_RECALL_ATTACHMENTS'), 'warning');
 
 	uddeIMpurgeMessageFromUser($myself, $messageid);
 
 	$form = new MessageForm($config, $myself, $item_id);
 	$form->recipient = $recipname;
 	$form->text = $recalled_message;
+
+	// An answer stays an answer to the same message, also when that message is in the trash can.
+	$original = $recalled->replyid ? uddeIMselectInboxMessage($myself, $recalled->replyid, $config) : array();
+	if ($original && $original[0]->fromid == $recalled->toid) {
+		$form->recipient = $recalled->toid;
+		$form->messageId = (int)$recalled->replyid;
+		$form->isReply = true;
+		$form->showRecipient = true;
+	}
 	return $form;
 }

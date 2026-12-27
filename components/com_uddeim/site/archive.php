@@ -148,10 +148,12 @@ function uddeIMarchiveDownload($myself, $item_id, $arcmes, $limit, $limitstart, 
 			// $exportstring.=stripslashes($dlmsg);
 			// $exportstring.=$clrf.$clrf.$clrf.$clrf;
 			// $exportstring.=$maindivider;
-			$exportstring.=_UDDEIM_EXPORT_FORMAT;
-			$exportstring=str_replace("%user%", $fromname, $exportstring);
-			$exportstring=str_replace("%msgdate%", uddeLdate($trash->datum, $config, uddeIMgetUserTZ()), $exportstring);
-			$exportstring=str_replace("%msgbody%", $dlmsg, $exportstring);				
+			// all at once, so a code in the text of a message stays as it is
+			$exportstring.=strtr(_UDDEIM_EXPORT_FORMAT, array(
+				"%user%"    => (string)$fromname,
+				"%msgdate%" => (string)uddeLdate($trash->datum, $config, uddeIMgetUserTZ()),
+				"%msgbody%" => (string)$dlmsg,
+			));
 		
 			$htmlstring.="\n\t<tr bgcolor=#cccccc><td><strong>".$fromname."</strong></td><td align=right>".uddeLdate($trash->datum, $config, uddeIMgetUserTZ())."</td></tr><tr><td>&nbsp;</td><td>";
 			$htmlstring.=nl2br(stripslashes($dlmsg));

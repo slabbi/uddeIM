@@ -35,6 +35,9 @@ class MessageForm
     /** @var bool an answer has a fixed recipient */
     public $isReply = false;
 
+    /** @var bool show the name of the recipient of an answer, also without an error */
+    public $showRecipient = false;
+
     /** @var bool */
     public $isSystem = false;
 
@@ -93,7 +96,7 @@ class MessageForm
             'codeHelp'   => $config->allowbb < 2,
             'recipient'  => $this->isSystem || $this->isReply ? null : $this->prepareRecipient(),
             'replyTo'    => $this->isReply ? $this->escape($this->recipient) : '',
-            'replyName'  => $this->isReply && $this->error && $this->recipient
+            'replyName'  => $this->isReply && ($this->error || $this->showRecipient) && $this->recipient
                 ? $this->escape(\uddeIMgetRecipientNameFromID((int) $this->recipient, $config)) : '',
             'toolbar'    => $this->renderToolbar(),
             // the text can contain entities already

@@ -16,7 +16,7 @@ function uddeIMsaveLists($myself, $item_id, $listid, $listname, $listdesc, $list
 		$listglobal = 0;
 	}
 
-	$listname=stripslashes(strip_tags($listname));
+	$listname=stripslashes(strip_tags($listname ?? ''));
 	$listname=str_replace(" ", "", $listname);
 	$listname=preg_replace("/[^[:alnum:]_\-]/","",$listname);
 	if (!$listname) { $listname = "untitled"; }
@@ -32,7 +32,7 @@ function uddeIMsaveLists($myself, $item_id, $listid, $listname, $listdesc, $list
 	} while($exists);
 	
 	$listname=$listname.$suffix;
-	$listdesc=strip_tags($listdesc);	// escaped when it is stored
+	$listdesc=strip_tags($listdesc ?? '');	// escaped when it is stored
 
 	$raw = is_string($listids) && $listids !== '' ? explode(',', $listids) : [];
 	$ar_ids2 = [];
