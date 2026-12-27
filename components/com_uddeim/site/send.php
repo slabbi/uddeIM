@@ -875,7 +875,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 				$usql="SELECT count(*) FROM (SELECT DISTINCT u.id
 						FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-						WHERE g.id=".(int)$sysgm_universe.") AS aTable";
+						WHERE u.block=0 AND g.id=".(int)$sysgm_universe.") AS aTable";
 			}
 		}
 
