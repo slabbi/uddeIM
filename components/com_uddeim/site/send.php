@@ -839,6 +839,9 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 	if ($sysgm_sys)
 		$sendername=$config->sysm_username;
 
+	if (trim((string) $pmessage) === '')
+		return uddeIMgetSystemForm($myself, $item_id, $pmessage, 4, $config);
+
 	if (!$sysgm_really) {
 		// send not confirmed. ask for confirmation
 
