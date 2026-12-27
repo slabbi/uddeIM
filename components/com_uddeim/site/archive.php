@@ -129,6 +129,7 @@ function uddeIMarchiveDownload($myself, $item_id, $arcmes, $limit, $limitstart, 
 	
 	$exportstring.=$maindivider;
 	
+	$locked = 0;	// messages with a password: the archive does not ask for it, so their text is not in the e-mail
 	for($i = 0; $i <= ($n-1); $i++)	{
 
 		$trashs = uddeIMselectArchiveMessage($myself, $arcmes[$i], $config);
@@ -142,6 +143,8 @@ function uddeIMarchiveDownload($myself, $item_id, $arcmes, $limit, $limitstart, 
 			// $headdivider=str_repeat("=", strlen($headstring));
 			// $exportstring.="     ".$headstring.$clrf."     ".$headdivider.$clrf.$clrf;
 			$cm = uddeIMgetMessage($trash->message, $cryptpass, $trash->cryptmode, $trash->crypthash, $config->cryptkey);
+			if (in_array($trash->cryptmode, array(2, 4)))
+				$locked++;
 	
 			$dlmsg = stripslashes($cm);
 			$dlmsg = uddeIMbbcode_strip($dlmsg);
@@ -182,7 +185,7 @@ function uddeIMarchiveDownload($myself, $item_id, $arcmes, $limit, $limitstart, 
 	//return message always gives a result, so always export would be true
 	$mailResult = uddeIMsendmail($var_fromname, $var_frommail, $var_toname, $var_tomail, $subject, $exportstring, $var_frommail, "", "", $config);
     if (strncmp($mailResult, '1 - ', 4) === 0) {
-		uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id, _UDDEIM_EXPORT_MAILED);
+		uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id, _UDDEIM_EXPORT_MAILED.($locked ? '. '.\Joomla\CMS\Language\Text::plural('COM_UDDEIM_EXPORT_N_LOCKED', $locked) : ''), '', $locked ? 'warning' : 'message');
 	}
 	uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id, _UDDEIM_EXPORT_COULDNOTSEND, '', 'warning');
 }
