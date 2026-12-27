@@ -23,7 +23,6 @@ function autocomplete(inp, arr, seperror='', sep=',', start=0, instr=0) {
             var add = 0;
             /*close any already open lists of autocompleted values*/
             closeAllLists();
-            if (!val) { return false;}
             currentFocus = -1;
             /*check if the correct seperator is used */
             var notsep = (sep == ',') ? ';' : ',';
@@ -34,6 +33,9 @@ function autocomplete(inp, arr, seperror='', sep=',', start=0, instr=0) {
             var add = val.lastIndexOf(sep);
             val = val.substr(add+1);
             }
+            /*a space after the separator is not a part of the name, but keep it in the field*/
+            var space = add > 0 ? val.length - val.trimStart().length : 0;
+            val = val.substr(space);
             if (val.length >= start){
             /*create a DIV element that will contain the items (values):*/
             a = document.createElement("DIV");
@@ -67,7 +69,7 @@ function autocomplete(inp, arr, seperror='', sep=',', start=0, instr=0) {
                             b.addEventListener("click", function(e) {
                             /*insert the value for the autocomplete text field:*/
                             if (add) {
-                            inp.value =  inp.value.substr(0,add+1)+this.getElementsByTagName("input")[0].value;
+                            inp.value =  inp.value.substr(0,add+1+space)+this.getElementsByTagName("input")[0].value;
                             }
                             else {
                             inp.value = this.getElementsByTagName("input")[0].value;
@@ -107,7 +109,7 @@ function autocomplete(inp, arr, seperror='', sep=',', start=0, instr=0) {
     });
     function addActive(x) {
         /*a function to classify an item as "active":*/
-        if (!x) return false;
+        if (!x || !x.length) return false;
         /*start by removing the "active" class on all items:*/
         removeActive(x);
         if (currentFocus >= x.length) currentFocus = 0;
