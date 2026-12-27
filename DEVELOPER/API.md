@@ -5,11 +5,13 @@
 This page is for developers who want to use uddeIM from another extension on Joomla 5 or 6. It replaces the chapter "Developer information" of the FAQ of 2017.
 
 - [The API](#the-api)
+- [Examples for your extension](#examples-for-your-extension)
 - [Joomla events](#joomla-events)
 - [Hooks (legacy)](#hooks-legacy)
 - [Links to uddeIM](#links-to-uddeim)
 - [BB code tags](#bb-code-tags)
 - [Database tables](#database-tables)
+- [Test the API](#test-the-api)
 
 Use the API to send messages. Do not write to the tables of uddeIM yourself: notifications, forwarding and encryption are then skipped.
 
@@ -170,6 +172,10 @@ if (!$id && $reason === 'toosoon') {
 
 A message that waits for approval is announced when it is approved, also if `$sendnotification` was `0`.
 
+The result says that the message is stored, not that an e-mail was sent. If the e-mail fails, you still get the ID.
+
+A text that is longer than the setting `maxlength` is cut off without a reason. If your form allows longer texts, compare the length with `$uddeim->getConfiguration()->maxlength` first.
+
 #### Several recipients
 
 Send one message to several users with one call for each recipient. The uddeIM form checks the pause between two messages once, however many recipients there are. Do the same: leave `$checkdelay` out for the first recipient and use `0` for the others. Otherwise the second message is refused with `toosoon`.
@@ -293,6 +299,90 @@ $uddeim->appendAttachment($id, $name, 'document.pdf', bin2hex(random_bytes(16)))
 ```
 
 The parameters are the ID of the message, the name of the file in the folder, the name that the user sees and a unique key of 32 characters. The API does not check the type and size of the file.
+
+## Examples for your extension
+
+These examples are for a component where a user writes to another user, for example an event calendar or a marketplace.
+
+### Send a message from your own form
+
+This code also works with uddeIM 5.6.3, which has version 5 of the API. That version does not check the rules of uddeIM.
+
+```php
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Session\Session;
+
+$app    = Factory::getApplication();
+$sender = (int) $app->getIdentity()->id;
+$file   = JPATH_SITE . '/components/com_uddeim/uddeim.api.php';
+
+if (!$sender || !Session::checkToken()) {
+    throw new RuntimeException('Not allowed', 403);
+}
+
+if (!ComponentHelper::isEnabled('com_uddeim') || !is_file($file)) {
+    throw new RuntimeException('uddeIM is not available', 503);
+}
+
+require_once $file;
+$uddeim = new uddeIMAPI();
+$text   = trim($app->getInput()->post->getString('message', ''));
+
+// Find the recipient on the server, for example the owner of the item. Do not trust an ID from the browser.
+$recipient = $this->getOwnerId();
+$reason    = '';
+
+if ($uddeim->version() >= 7) {
+    $id = $uddeim->sendUserMessage($sender, $recipient, $text, 0, $reason);
+} elseif ($text === '') {
+    $id     = 0;
+    $reason = 'empty';
+} else {
+    $id = $uddeim->sendNewMessage($sender, $recipient, $text, 1, 1);
+}
+
+if (!$id) {
+    $error = match ($reason) {
+        'empty'   => 'Write a message first.',
+        'toosoon' => 'Wait a moment before you send another message.',
+        'badword' => 'Your message contains a word that is not allowed.',
+        'sender', 'locked', 'newmember', 'full' => 'You cannot send messages now.',
+        default   => 'This user cannot receive your message.',
+    };
+}
+```
+
+Use your own language strings for these texts. The last text does not tell the sender that the recipient blocks them.
+
+### Show a conversation
+
+```php
+if ($uddeim->version() >= 7 && $uddeim->canReadMessages($user->id)) {
+    foreach (array_reverse($uddeim->getConversation($user->id, $partnerId, 10)) as $message) {
+        if ($message->text === null) {
+            // Needs a password, so only uddeIM can show it.
+            echo '<p><a href="' . $uddeim->getLinkToBox('inbox', 1) . '">Read this message in uddeIM</a></p>';
+            continue;
+        }
+
+        echo '<h4>' . htmlspecialchars($message->fromname) . '</h4>';
+        echo '<div>' . $uddeim->getMessageHtml($message) . '</div>';
+
+        if ($message->toid === (int) $user->id && !$message->read) {
+            $uddeim->markAsRead($user->id, $message->id);
+        }
+    }
+} else {
+    echo '<a href="' . $uddeim->getLinkToBox('inbox', 1) . '">Open your inbox</a>';
+}
+```
+
+The administrator has to allow this, see [Reading messages](#reading-messages). Show a link to the inbox when it is not allowed, and tell the administrator about the setting on your own settings page.
+
+### Send your own e-mail
+
+Send the message with `$sendnotification = 0`. Do not send your e-mail right after that, because the message can still wait for approval. Use the event [onUddeimAfterSaveMessage](#onuddeimaftersavemessage) and stop if `held` is `true`. After the approval, uddeIM sends its own e-mail.
 
 ## Joomla events
 
@@ -476,3 +566,13 @@ One record in `#__uddeim` is the message for both the sender and the recipient. 
 | `locked` | 1 = the user cannot use uddeIM |
 | `moderated` | 1 = messages of this user wait for approval |
 | `remindersent`, `lastsent` | Date of the last visit to the inbox or reminder, and of the last message sent |
+
+## Test the API
+
+`components/com_uddeim/tests/ApiTest.php` checks the API against this page: the parameters of the methods, the rules, reading, links and attachments. Run it after a change to the API, on a site that is only for testing:
+
+```
+php components/com_uddeim/tests/ApiTest.php /path/to/joomla
+```
+
+The site needs uddeIM, and `$live_site` in `configuration.php` has to be on localhost. The test makes its own users and removes them at the end. It sends no e-mail and does not change your settings. The installation package does not put it on a site.
