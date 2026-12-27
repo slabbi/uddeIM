@@ -482,7 +482,7 @@ function uddeIMselectUserlistsListFromName($myself, $listname, $withglobal=0) {
 	$database = uddeIMgetDatabase();
 	$listname = uddeIMcolumnText($listname, '#__uddeim_userlists', 'name');
 	if ($withglobal) 		// when it is a global list check globally
-		$database->setQuery( "SELECT * FROM `#__uddeim_userlists` WHERE name=".$database->Quote($listname)." AND (global<>0 OR userid=".(int)$myself.")");
+		$database->setQuery( "SELECT * FROM `#__uddeim_userlists` WHERE name=".$database->Quote($listname)." AND (global<>0 OR userid=".(int)$myself.") ORDER BY (userid=".(int)$myself.") DESC, id");
 	else
 		$database->setQuery( "SELECT * FROM `#__uddeim_userlists` WHERE name=".$database->Quote($listname)." AND userid=".(int)$myself);
 	$value = $database->loadObjectList();
