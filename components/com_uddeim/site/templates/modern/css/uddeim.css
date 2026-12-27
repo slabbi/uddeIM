@@ -297,7 +297,8 @@
 
 /* ---------- Message ---------- */
 
-#uddeim .uim-bar { display: flex; align-items: center; gap: .4rem; margin: 0 0 1.1rem; }
+#uddeim .uim-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0 0 1.1rem; }
+#uddeim .uim-bar .uim-btn { min-width: 2.75rem; padding: 0 .6rem; }
 #uddeim .uim-more { position: relative; margin-left: auto; }
 #uddeim .uim-more summary { list-style: none; }
 #uddeim .uim-more summary::-webkit-details-marker { display: none; }
@@ -348,6 +349,11 @@
 #uddeim .uim-caption a { font-weight: 400; }
 #uddeim .uim-recipient { margin-bottom: 1.1rem; }
 #uddeim .uim-field { position: relative; }
+#uddeim .uim-recipient .alert { margin: .5rem 0 .75rem; }
+#uddeim .uim-contacts,
+#uddeim .uim-contacts :is(tbody, tr, td) { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+#uddeim .uim-contacts { margin-top: .75rem; }
+#uddeim .uim-contacts td:first-child:not(:last-child) { display: none; }
 #uddeim #input_to_name,
 #uddeim #uddeim-writeform :is(input[type="text"], input[type="email"]):not([readonly]),
 #uddeim .uim-readonly,
@@ -573,7 +579,6 @@
 	#uddeim .uim-topics .uim-open .uim-link > .uim-i { color: var(--uim-muted); }
 	#uddeim .uim-topics .uim-row .uim-check { margin: 0 .4rem 0 .25rem; }
 	#uddeim .uim-row .uim-check { margin: 1.4rem .4rem 0 .25rem; }
-	#uddeim .uim-bar .uim-btn { padding: 0 .75rem; }
 	#uddeim .uim-bar .uim-btn .uim-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 	#uddeim .uim-bubble { max-width: 94%; }
 	#uddeim .uddeim-messagebody { font-size: 1rem; }
