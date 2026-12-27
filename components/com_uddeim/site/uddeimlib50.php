@@ -700,6 +700,10 @@ if (!class_exists('uddeIMmosPageNav')) {
         function writePagesLinks($link = null) {
             if ($link !== null) {
                 $query = (new Uri($link))->getQuery(true);
+                // A list can stand beside another page, for example beside an open message.
+                if (isset($query['task'])) {
+                    $this->setAdditionalUrlParam('task', $query['task']);
+                }
                 foreach (['filter_user', 'filter_unread', 'filter_flagged', 'sort_mode'] as $key) {
                     if (isset($query[$key])) {
                         $this->setAdditionalUrlParam($key, (int) $query[$key]);
