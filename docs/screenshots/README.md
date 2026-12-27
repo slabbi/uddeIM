@@ -55,6 +55,22 @@ On a phone, the list and the message each have their own page:
 
 <a href="modern-phone.png"><img src="modern-phone.png" alt="The inbox and a message in the template modern on a phone" width="500"></a>
 
+The settings show in the list what is on or off:
+
+<a href="modern-settings.png"><img src="modern-settings.png" alt="The settings in the template modern, with the list of settings on the left and the choices for e-mail notification on the right" width="700"></a>
+
+Users are added to a contact list by typing a name:
+
+<a href="modern-contacts.png"><img src="modern-contacts.png" alt="The contact lists in the template modern, with the form for one list and a suggested name" width="700"></a>
+
+The help has a page for each topic, with the icons of the template:
+
+<a href="modern-help.png"><img src="modern-help.png" alt="The help in the template modern, with the list of topics on the left and the explanation of the inbox on the right" width="700"></a>
+
+The settings on a phone:
+
+<a href="modern-settings-phone.png"><img src="modern-settings-phone.png" alt="The list of settings and the autoresponder in the template modern on a phone" width="500"></a>
+
 ### Other templates
 
 Four of the other included templates:
