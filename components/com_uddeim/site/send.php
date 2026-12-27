@@ -251,6 +251,12 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 				if ($value==-3) {	// file type not allowed
 					return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 20, $config);
 				}
+				if ($value==-4) {	// empty file
+					return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 26, $config);
+				}
+				if ($value==-5) {	// too many files
+					return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 27, $config);
+				}
 			}
 			$uploadfile_temppathname = array();		// should never been reached when an error occurs but neverthless destroy old arrays
 			$uploadfile_original = array();
@@ -918,6 +924,10 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 						return uddeIMgetSystemForm($myself, $item_id, $pmessage, 19, $config);
 					if ($value==-3)	// file type not allowed
 						return uddeIMgetSystemForm($myself, $item_id, $pmessage, 20, $config);
+					if ($value==-4)	// empty file
+						return uddeIMgetSystemForm($myself, $item_id, $pmessage, 26, $config);
+					if ($value==-5)	// too many files
+						return uddeIMgetSystemForm($myself, $item_id, $pmessage, 27, $config);
 				}
 				$uploadfile_temppathname = array();		// should never been reached when an error occurs but neverthless destroy old arrays
 				$uploadfile_original = array();
