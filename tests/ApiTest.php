@@ -2,7 +2,7 @@
 /**
  * Behaviour test of the API (uddeim.api.php), as described in DEVELOPER/API.md.
  *
- * Usage: php components/com_uddeim/tests/ApiTest.php /path/to/joomla
+ * Usage: php tests/ApiTest.php /path/to/joomla
  *
  * This needs a Joomla site with uddeIM, only for testing: $live_site in configuration.php must be on localhost.
  * The test makes its own users and removes them and their messages at the end. It does not change the settings of

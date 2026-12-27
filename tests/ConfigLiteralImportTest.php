@@ -9,9 +9,9 @@ namespace Joomla\Database {
 
 namespace {
     define('_JEXEC', true);
-    require_once __DIR__ . '/../admin/ConfigDefaults.php';
-    require_once __DIR__ . '/../admin/DatabaseConfigReader.php';
-    require_once __DIR__ . '/../admin/ConfigLiteralImport.php';
+    require_once __DIR__ . '/../components/com_uddeim/admin/ConfigDefaults.php';
+    require_once __DIR__ . '/../components/com_uddeim/admin/DatabaseConfigReader.php';
+    require_once __DIR__ . '/../components/com_uddeim/admin/ConfigLiteralImport.php';
 
     $database = new class implements \Joomla\Database\DatabaseInterface {
     };
