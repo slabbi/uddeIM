@@ -614,6 +614,12 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		return uddeIMgetReplyForm($myself, $item_id, '', $messageid, $pmessage, 4, $config);
 	}
 
+	// BADWORDFILTER: the answer is mailed at once, so it cannot wait for approval
+	$filtered = uddeIMreplaceBadwords($pmessage, $config);
+	if ($filtered !== $pmessage) {
+		return uddeIMgetReplyForm($myself, $item_id, '', $messageid, $filtered, 21, $config);
+	}
+
 	// CAPTCHA (first check for all other errors and then the CAPTCHA)
 	if (!uddeIMcheckCAPTCHA($my_gid, $config)) {
 		return uddeIMgetReplyForm($myself, $item_id, '', $messageid, $pmessage, 7, $config);
