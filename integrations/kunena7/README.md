@@ -7,7 +7,7 @@ A system plugin that makes uddeIM a part of the Kunena forum. It is in developme
 - **The button "Private message" below each post** of another user. It opens a short form below the post. Without JavaScript, it opens the full form with the recipient filled in. In a locked topic, users do not get this button, on purpose. Administrators and the moderators of the category do, because Kunena shows them all buttons there.
 - **Forum panel** (optional): a collapsible panel with the newest messages above each forum page.
 
-[Screenshots with Kunena 8](../../docs/screenshots/kunena.md#uddeim-inside-the-forum)
+[Screenshots with Kunena 7 and 8](../../docs/screenshots/kunena.md#uddeim-inside-the-forum)
 
 It uses no iframe and no window, and does not change files of Joomla or Kunena.
 

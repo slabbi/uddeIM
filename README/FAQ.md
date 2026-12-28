@@ -482,7 +482,7 @@ This is on purpose. In a locked topic, Kunena shows a notice instead of the butt
 | uddeIM inside the forum, with an Inbox item in the forum menu | Yes | Yes | Yes |
 | Notices of the forum in the uddeIM inbox | No | Yes | Yes |
 
-Kunena 8 has a few more kinds of notices than Kunena 7.1. See [the list](../integrations/kunena7/README.md).
+Kunena 8 has a few more kinds of notices than Kunena 7.1. See [the list](../integrations/kunena7/README.md). There are [pictures of both versions](../docs/screenshots/kunena.md#uddeim-inside-the-forum).
 
 ### Can users read their messages inside the forum?
 
@@ -496,7 +496,7 @@ Notices of Kunena, for example when somebody mentions or thanks the user, or rep
 
 In the plugin "uddeIM Kunena" you can switch them off with "Forum notices in the inbox", or choose which notices users get. The e-mails of the forum do not change.
 
-Users decide for themselves too: with **Forum notices** on their settings page in uddeIM, they can switch the notices off or on. This choice is only there when the notices are on in the plugin.
+Users decide for themselves too: with **Forum notices** on their settings page in uddeIM, they can switch the notices off or on. This choice is only there when the notices are on in the plugin. See [the pictures](../docs/screenshots/kunena.md#notices-of-the-forum-on-or-off).
 
 ### Kunena 8 has its own inbox. Do I need it?
 
