@@ -102,7 +102,7 @@ class MaintenanceModel extends BaseDatabaseModel
      * What a clean-up would do now, without changing anything. A message that
      * is deleted is not counted as moved to the trash as well.
      *
-     * @return int[] read, unread, sent (moved to the trash), trash, expired, reports (deleted), files
+     * @return int[] read, notices, unread, sent (moved to the trash), trash, expired, reports (deleted), files
      */
     public function getPrunePreview(object $config): array
     {
@@ -115,6 +115,7 @@ class MaintenanceModel extends BaseDatabaseModel
         $query = $db->getQuery(true)
             ->select([
                 $count('read', $deleted),
+                $count('notices', $deleted . ' OR (' . $where['read'] . ')'),
                 $count('unread', $deleted),
                 $count('sent', $deleted),
                 $count('trash', '1 = 0'),
@@ -125,6 +126,7 @@ class MaintenanceModel extends BaseDatabaseModel
 
         return [
             'read'    => (int) $row->n_read,
+            'notices' => (int) $row->n_notices,
             'unread'  => (int) $row->n_unread,
             'sent'    => (int) $row->n_sent,
             'trash'   => (int) $row->n_trash,

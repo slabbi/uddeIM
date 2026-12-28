@@ -18,8 +18,8 @@ $nothing   = '<p><span class="icon-check text-success" aria-hidden="true"></span
 // The dialog shows what a clean-up does with the current settings, and how many messages that concerns now.
 $pruneRows = '';
 $pruneNow  = 0;
-foreach (['read' => 'TOTRASH', 'unread' => 'TOTRASH', 'sent' => 'TOTRASH', 'trash' => 'DELETED', 'expired' => 'DELETED', 'reports' => 'DELETED'] as $kind => $result) {
-    if ($kind === 'reports' && !$this->pruneDays[$kind]) {
+foreach (['read' => 'TOTRASH', 'notices' => 'TOTRASH', 'unread' => 'TOTRASH', 'sent' => 'TOTRASH', 'trash' => 'DELETED', 'expired' => 'DELETED', 'reports' => 'DELETED'] as $kind => $result) {
+    if (\in_array($kind, ['notices', 'reports'], true) && !$this->pruneDays[$kind]) {
         continue;
     }
     $period = isset($this->pruneDays[$kind])
