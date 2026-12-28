@@ -25,5 +25,9 @@ use Joomla\CMS\Language\Text;
             <?php endforeach; ?>
         </fieldset>
     <?php endif; ?>
+    <?php if ($this->forumNotices->email !== null) : ?>
+        <input type="hidden" name="forumnoticesemail" value="0" />
+        <label><input type="checkbox"<?php echo $this->forumNotices->email ? ' checked="checked"' : ''; ?> value="1" name="forumnoticesemail" /><?php echo Text::_('COM_UDDEIM_FORUM_NOTICES_EMAIL'); ?></label><br />
+    <?php endif; ?>
     <input type="submit" name="reply" class="button" value="<?php echo _UDDEIM_SAVECHANGE; ?>" />
 </form>

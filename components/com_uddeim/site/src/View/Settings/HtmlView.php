@@ -23,7 +23,7 @@ class HtmlView extends MailboxHtmlView
     /** @var object|null forwarding: active and users (HTML of the list to choose the user) */
     public $forward;
 
-    /** @var object|null notices of the forum in the inbox: active and kinds (kind => label and active, empty without a choice) */
+    /** @var object|null notices of the forum in the inbox: active, kinds (kind => label and active, empty without a choice) and email (null when Kunena does not ask) */
     public $forumNotices;
 
     /** @var object|null other options: popup, showPopup, public and showPublic. A hidden option keeps its value. */
@@ -74,6 +74,7 @@ class HtmlView extends MailboxHtmlView
             $this->forumNotices = (object) [
                 'active' => \uddeIMgetEMNforumnotices($this->userId),
                 'kinds'  => count($kinds) > 1 ? $kinds : [],
+                'email'  => \uddeIMwantsForumEmail($this->userId),
             ];
         }
         if ($this->hasOptions()) {

@@ -35,6 +35,10 @@
 					<option value="moderation">PLG_KUNENA_UDDEIM_KUNENA_NOTICE_TYPES_MODERATION</option>
 					<option value="report">PLG_KUNENA_UDDEIM_KUNENA_NOTICE_TYPES_REPORT</option>
 				</field>
+				<field name="email_default" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" showon="notices:1" label="PLG_KUNENA_UDDEIM_KUNENA_EMAIL_DEFAULT_LABEL" description="PLG_KUNENA_UDDEIM_KUNENA_EMAIL_DEFAULT_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
 				<field name="notice_days" type="number" default="30" min="0" max="3650" filter="uint" showon="notices:1" label="PLG_KUNENA_UDDEIM_KUNENA_NOTICE_DAYS_LABEL" description="PLG_KUNENA_UDDEIM_KUNENA_NOTICE_DAYS_DESC" />
 			</fieldset>
 		</fields>

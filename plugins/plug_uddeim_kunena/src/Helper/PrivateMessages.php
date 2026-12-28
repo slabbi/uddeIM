@@ -48,10 +48,13 @@ class PrivateMessages extends KunenaPrivate
      *
      * @param string $type subscription, moderation, follow, mention, thanks or report
      *
-     * @return int[] the users who get no e-mail from the forum. Kunena sends its e-mails as before.
+     * @return int[] the users who get no e-mail from the forum
      */
     public function notify(KunenaMessage $message, string $type, array $userids, int $senderId = 0): array
     {
+        $told  = [];
+        $asked = $userids;
+
         // Kunena leaves out a mentioned user who already hears about the new post. A mention says more than a reply,
         // but not to the moderators of a post that waits for approval. They hear about the mention after the approval.
         if (!($type === 'moderation' && $message->hold) && \in_array($type, ['subscription', 'moderation', 'follow'], true)) {
@@ -62,14 +65,14 @@ class PrivateMessages extends KunenaPrivate
 
         $sent = $this->ask(fn () => $this->notices->send($message, $type, $userids, $senderId), []);
 
-        if ($type !== 'report') {
-            return [];
-        }
-
         // Without e-mail, the notice is the report. Kunena then tells the user that the report was sent.
         $config = KunenaFactory::getConfig();
 
-        return $config->reportMail && $config->sendEmails && $config->email ? [] : $sent;
+        if ($type === 'report' && !($config->reportMail && $config->sendEmails && $config->email)) {
+            return $sent;
+        }
+
+        return $this->ask(fn () => $this->notices->getUsersWithoutEmail($message, $type, $asked, array_merge($told, $sent)), []);
     }
 
     /** The button next to a post. The version of Kunena has a quote too many, which breaks the attributes of the link. */
