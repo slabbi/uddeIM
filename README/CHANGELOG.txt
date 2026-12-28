@@ -386,8 +386,9 @@ New and improved - corrections after the new Notifier module:
      reply.
 112.) A stored attachment limit that is not one of the choices is kept
      when the settings are saved.
-113.) A warning is shown when the e-mail notification of a message
-     could not be sent.
+113.) The confirmation after sending a message is the same with and
+     without an e-mail notification. If that e-mail could not be sent,
+     the address and the reason are in the log "uddeim.errors.php".
 
 New - uddeIM inside the Kunena forum (in development, off after the
 installation; works with every uddeIM template):
