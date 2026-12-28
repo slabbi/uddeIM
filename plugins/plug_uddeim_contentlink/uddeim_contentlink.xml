@@ -32,6 +32,11 @@
 					<option value="title">PLG_CONTENT_UDDEIM_CONTENTLINK_AUTHORBUTTON_TITLE</option>
 					<option value="article">PLG_CONTENT_UDDEIM_CONTENTLINK_AUTHORBUTTON_ARTICLE</option>
 				</field>
+				<field name="eventbutton" type="list" default="" validate="options" label="PLG_CONTENT_UDDEIM_CONTENTLINK_EVENTBUTTON_LABEL" description="PLG_CONTENT_UDDEIM_CONTENTLINK_EVENTBUTTON_DESC">
+					<option value="">JNO</option>
+					<option value="creator">PLG_CONTENT_UDDEIM_CONTENTLINK_EVENTBUTTON_CREATOR</option>
+					<option value="contact">PLG_CONTENT_UDDEIM_CONTENTLINK_EVENTBUTTON_CONTACT</option>
+				</field>
 				<field name="editorbutton" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="PLG_CONTENT_UDDEIM_CONTENTLINK_EDITORBUTTON_LABEL" description="PLG_CONTENT_UDDEIM_CONTENTLINK_EDITORBUTTON_DESC">
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>

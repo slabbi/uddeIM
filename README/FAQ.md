@@ -163,6 +163,17 @@ There is no button when the article does not show its author or has an author al
 
 A template can replace the button with the file `html/plg_content_uddeim_contentlink/author.php`.
 
+### How do I show a button to write to the organiser of an event in JEM?
+
+Set **Button at events of JEM** in the options of the plugin `plug_uddeim_contentlink`. The button appears at the end of the page of each event, for example "Send Jane a message". You do not have to change JEM. Choose who receives the message:
+
+- **To the creator of the event**: the user who made the event.
+- **To the contact persons, otherwise to the creator**: each contact person of the event who is linked to a user in the Contacts component gets a button. If there is no such person, the message goes to the creator.
+
+The event must show this person: see the settings for the creator and the contact in JEM, for all events or for one event. A creator with an alias gets no button. Visitors who are not logged in only see the button if the public frontend is on and the recipient accepts messages from visitors.
+
+A template can replace the buttons with the file `html/plg_content_uddeim_contentlink/event.php`.
+
 ## Settings per user
 
 ### What can users set themselves?
