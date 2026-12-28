@@ -157,9 +157,7 @@ Add-ons connect uddeIM to other extensions. They are not part of `pkg_uddeim_<ve
 | `plug_uddeim_joomcck_j50.zip` | A button at each record of [JoomCCK](https://github.com/JoomCoder-com/JoomCCK) to write to its author, and the notices of JoomCCK in the uddeIM inbox |
 | `plug_uddeim_joomgallery_j50.zip` | A button at each image of [JoomGallery](https://github.com/JoomGalleryfriends/JoomGallery) to write to its owner |
 
-**JoomCCK** lets an administrator build sections such as a marketplace or a business directory. See [the page about this add-on](integrations/joomcck/README.md).
-
-**JoomGallery** is a photo gallery in which users can also add their own images. See [the page about this add-on](integrations/joomgallery/README.md).
+See [what each add-on adds, with screenshots](docs/add-ons.md).
 
 ## Templates
 
@@ -192,7 +190,7 @@ When reporting a problem, include your Joomla, PHP and uddeIM versions, the affe
 | `packages/` | The package that installs the component with its modules and plugins |
 | `build/` | Script that makes the release files, with instructions at the top of `build.ps1` |
 | `README/`, `DEVELOPER/` | Documentation |
-| `docs/screenshots/` | Screenshots |
+| `docs/` | The page about the add-ons, and screenshots |
 | `tests/` | Tests for developers, not part of the installation package |
 | `LICENSES/` | Licence texts |
 | `legacy/` | Historical source and the FAQ of 2017, kept for reference |

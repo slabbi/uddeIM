@@ -1,0 +1,58 @@
+# Add-ons for uddeIM
+
+Screenshots: [uddeIM](screenshots/README.md) · [Community Builder](screenshots/community-builder.md) · [Kunena](screenshots/kunena.md) · **Add-ons**  
+[Back to the main page](../README.md)
+
+An add-on connects uddeIM to another extension. The other extension does not have to change.
+
+| Add-on for | Button to write a message | Notices in the inbox |
+| --- | --- | --- |
+| [JoomCCK](#joomcck) | At each record, to its author | Yes |
+| [JoomGallery](#joomgallery) | At each image, to its owner | No |
+
+The pictures show the development version on Joomla 6, with invented names and messages. Select a picture to see it in full size.
+
+## Installation
+
+1. Install or update uddeIM. The add-ons need uddeIM 6.0 or later.
+2. Install the file of the add-on with the Joomla extension installer. It is in the unzip-first download, not in `pkg_uddeim_<version>.zip`.
+3. Enable the plugin of the add-on.
+
+Update an add-on separately when you update uddeIM.
+
+---
+
+## JoomCCK
+
+With [JoomCCK](https://github.com/JoomCoder-com/JoomCCK), an administrator builds sections such as a marketplace, a business directory or a job board, and users add records to them.
+
+**What the add-on adds:**
+
+- The button "Send the author a message" on the page of each record. The message starts with the title of the record, as a link.
+- Notices of JoomCCK in the uddeIM inbox, for example about a new comment, a reply or an approved record. You choose which notices users get.
+
+<a href="screenshots/joomcck.png"><img src="screenshots/joomcck.png" alt="An advertisement in JoomCCK with the button Send the author a message" width="700"></a>
+
+The author sees the message and the notices in the inbox:
+
+<a href="screenshots/joomcck-inbox.png"><img src="screenshots/joomcck-inbox.png" alt="The uddeIM inbox with a notice of JoomCCK about a comment and a message about the same advertisement" width="700"></a>
+
+File: `plug_uddeim_joomcck_j50.zip` · Plugin: "uddeIM JoomCCK" · [More about this add-on](../integrations/joomcck/README.md)
+
+---
+
+## JoomGallery
+
+[JoomGallery](https://github.com/JoomGalleryfriends/JoomGallery) is a photo gallery in which users can also add their own images.
+
+**What the add-on adds:**
+
+- The button "Send the owner a message" on the page of each image. The message starts with the title of the image, as a link. You choose the place of the button on the page.
+
+<a href="screenshots/joomgallery.png"><img src="screenshots/joomgallery.png" alt="An image in JoomGallery with the button Send the owner a message" width="500"></a>
+
+The message can be written in a window, without leaving the image:
+
+<a href="screenshots/joomgallery-form.png"><img src="screenshots/joomgallery-form.png" alt="The short form for a message to the owner, in a window above the image" width="700"></a>
+
+File: `plug_uddeim_joomgallery_j50.zip` · Plugin: "uddeIM JoomGallery" · [More about this add-on](../integrations/joomgallery/README.md)
