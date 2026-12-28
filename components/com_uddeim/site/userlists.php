@@ -22,14 +22,15 @@ function uddeIMsaveLists($myself, $item_id, $listid, $listname, $listdesc, $list
 
 	$listname=stripslashes(strip_tags($listname ?? ''));
 	$listname=str_replace(" ", "", $listname);
-	$listname=preg_replace("/[^[:alnum:]_\-]/","",$listname);
-	if (!$listname) { $listname = "untitled"; }
-	$listname=substr($listname, 0, 40);		// size of the column, only ASCII characters are left here
+	// Letters and digits of every language. The name is used without escaping in the message form, so no other characters.
+	$listname=(string)preg_replace("/[^\p{L}\p{M}\p{N}_\-]/u","",$listname);
+	if ($listname==="") { $listname = "untitled"; }
+	$listname=mb_substr($listname, 0, 40, 'UTF-8');		// size of the column
 	
 	$i=0;
 	$suffix="";
 	do {
-		$uniquename = substr($listname, 0, 40 - strlen($suffix)).$suffix;
+		$uniquename = mb_substr($listname, 0, 40 - strlen($suffix), 'UTF-8').$suffix;
 		$exists = uddeIMexistsUserlistName($myself, $listid, $uniquename, true);
 		if ($exists) {
 			$i++;

@@ -299,6 +299,8 @@ Fixed - messages and lists:
      messages that wait for approval.
 85.) Contact lists keep line breaks, quotes and backslashes in their
      description. System messages accept every character in the password.
+     Their names keep letters with accents and letters of other
+     alphabets.
 86.) The RSS feed stays valid with accents, quotes and "&", and links in
      the outbox to encrypted answers open the password page.
 87.) A reply that is shown again after an error, such as an empty text
