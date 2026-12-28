@@ -133,7 +133,7 @@ $blocks = [
     ],
     [
         'title'   => 'COM_UDDEIM_ATTFOLDER_HEAD',
-        'status'  => $att['standard'] ? 'COM_UDDEIM_ATTFOLDER_ADVICE' : '',
+        'status'  => $att['problem'] ?: ($att['standard'] ? 'COM_UDDEIM_ATTFOLDER_ADVICE' : ''),
         'text'    => $attText,
         'buttons' => [$this->confirmButton(
             'maintenance.moveAttachments',
@@ -142,7 +142,13 @@ $blocks = [
             $attBody,
             'COM_UDDEIM_ATTFOLDER_SUBMIT',
             'btn-primary'
-        )],
+        ), $att['foreign'] ? $this->confirmButton(
+            'maintenance.claimAttachments',
+            'COM_UDDEIM_ATTFOLDER_CLAIM',
+            'COM_UDDEIM_ATTFOLDER_HEAD',
+            $paragraph(Text::_('COM_UDDEIM_ATTFOLDER_CLAIM_DIALOG')),
+            'COM_UDDEIM_ATTFOLDER_CLAIM'
+        ) : ''],
     ],
     [
         'title'   => 'COM_UDDEIM_MAINTENANCE_UPDATES_HEAD',

@@ -31,6 +31,12 @@ final class Attachments
 
     public const FOLDER = '/images/uddeimfiles';
 
+    /** File in a folder outside the website that tells which site uses it, see isForeign(). */
+    private const OWNER_FILE = '.uddeim-site';
+
+    /** Files in the attachment folder that are not attachments. */
+    private const OWN_FILES = ['index.html', '.htaccess', self::OWNER_FILE];
+
     /** Message id of the files of a system message that is not confirmed yet. */
     public const PENDING = -1;
 
@@ -75,6 +81,136 @@ final class Attachments
         }
 
         return self::$configured;
+    }
+
+    /**
+     * Whether the folder outside the website belongs to another site.
+     *
+     * A copy of a site has the same path in its settings, but its messages are
+     * its own: a file that the copy no longer needs can still be in use on the
+     * original site. After a move to another server the answer is also true,
+     * until an administrator confirms the folder with claim().
+     */
+    public static function isForeign(): bool
+    {
+        $file = self::folder() . '/' . self::OWNER_FILE;
+
+        return !self::isStandardFolder() && is_file($file) && trim((string) @file_get_contents($file)) !== self::siteId();
+    }
+
+    /** Marks the folder outside the website as the folder of this site. */
+    public static function claim(): bool
+    {
+        return self::isStandardFolder() || @file_put_contents(self::folder() . '/' . self::OWNER_FILE, self::siteId() . "\n") !== false;
+    }
+
+    /** Marks the folder, unless a site already uses it. */
+    private static function claimUnused(): void
+    {
+        if (!self::isStandardFolder() && !is_file(self::folder() . '/' . self::OWNER_FILE)) {
+            self::claim();
+        }
+    }
+
+    /** The location of the website and its tables. A copy differs in at least one of these. */
+    private static function siteId(): string
+    {
+        return hash('sha256', (realpath(JPATH_ROOT) ?: JPATH_ROOT) . '|' . Factory::getApplication()->get('db') . '|' . self::db()->getPrefix());
+    }
+
+    /**
+     * Problem with the folder that an administrator has to solve.
+     *
+     * @return string  '' or a language key
+     */
+    public static function problem(): string
+    {
+        if (self::isForeign()) {
+            return 'COM_UDDEIM_ATTFOLDER_FOREIGN';
+        }
+
+        // The newest files are enough to see that the folder is wrong.
+        $names = self::storedNames(20);
+
+        if ($names && (!is_writable(self::folder()) || !self::countFiles($names, self::folder()))) {
+            return 'COM_UDDEIM_ATTFOLDER_MISSING';
+        }
+
+        return '';
+    }
+
+    /** Number of attachment files in the folder. */
+    public static function fileCount(): int
+    {
+        return \count(self::filesIn(self::folder()));
+    }
+
+    /** @return string[] Names of the attachment files in a folder */
+    private static function filesIn(string $folder): array
+    {
+        $names = [];
+
+        if (is_dir($folder)) {
+            foreach (new \FilesystemIterator($folder, \FilesystemIterator::SKIP_DOTS) as $entry) {
+                if ($entry->isFile() && !\in_array($entry->getFilename(), self::OWN_FILES, true)) {
+                    $names[] = $entry->getFilename();
+                }
+            }
+        }
+
+        return $names;
+    }
+
+    /** @return string[] Names of the stored files according to the database, the newest first */
+    private static function storedNames(int $limit = 0): array
+    {
+        $db = self::db();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('tempname'))
+            ->from($db->quoteName('#__uddeim_attachments'))
+            ->order($db->quoteName('id') . ' DESC');
+
+        return array_unique($db->setQuery($query, 0, $limit)->loadColumn() ?: []);
+    }
+
+    /** Number of these files that are in the folder. */
+    private static function countFiles(array $names, string $folder): int
+    {
+        return \count(array_filter($names, static fn ($name): bool => $name !== '' && is_file($folder . '/' . basename((string) $name))));
+    }
+
+    /**
+     * Uses a folder that already holds the files, for example after the site
+     * moved to another server. Only when none of the files is in the current
+     * folder; otherwise the files have to be moved.
+     *
+     * @return int[]|null  Number of files found and expected, null when this does not apply
+     *
+     * @throws \RuntimeException  With a language key as message
+     */
+    public static function adopt(string $target): ?array
+    {
+        $target = rtrim(trim($target), '/\\');
+
+        if (self::checkTarget($target) !== 'COM_UDDEIM_ATTFOLDER_ERROR_NOTEMPTY') {
+            return null;
+        }
+
+        $names = self::storedNames();
+        $found = self::countFiles($names, $target);
+
+        if (!$found || self::countFiles($names, self::folder())) {
+            return null;
+        }
+
+        if (!self::ensureFolder(true, $target)) {
+            throw new \RuntimeException('COM_UDDEIM_ATTFOLDER_ERROR_CREATE');
+        }
+
+        self::storeFolder($target);
+        self::claimUnused();
+
+        return [$found, \count($names)];
     }
 
     /** Forget the folder read from the settings, after it was changed. */
@@ -143,7 +279,7 @@ final class Attachments
 
         if (is_dir($target)) {
             foreach (new \FilesystemIterator($target, \FilesystemIterator::SKIP_DOTS) as $entry) {
-                if (!\in_array($entry->getFilename(), ['index.html', '.htaccess'], true)) {
+                if (!\in_array($entry->getFilename(), self::OWN_FILES, true)) {
                     return 'COM_UDDEIM_ATTFOLDER_ERROR_NOTEMPTY';
                 }
             }
@@ -156,8 +292,8 @@ final class Attachments
      * Moves all files from the current folder to $target and stores $target as
      * the new folder ('' = back to the standard folder). The files are copied
      * first; only when every copy is complete is the setting changed and are
-     * the old files removed. On a failure the copies are removed again and
-     * nothing changes.
+     * the old files removed, unless another site uses them. On a failure the
+     * copies are removed again and nothing changes.
      *
      * @return int  Number of files moved
      *
@@ -179,16 +315,8 @@ final class Attachments
             throw new \RuntimeException('COM_UDDEIM_ATTFOLDER_ERROR_CREATE');
         }
 
-        $names = [];
-
-        if (is_dir($from)) {
-            foreach (new \FilesystemIterator($from, \FilesystemIterator::SKIP_DOTS) as $entry) {
-                if ($entry->isFile() && !\in_array($entry->getFilename(), ['index.html', '.htaccess'], true)) {
-                    $names[] = $entry->getFilename();
-                }
-            }
-        }
-
+        $names = self::filesIn($from);
+        $foreign = self::isForeign();
         $copied = [];
 
         foreach ($names as $name) {
@@ -213,8 +341,14 @@ final class Attachments
             throw $e;
         }
 
-        foreach ($names as $name) {
-            @unlink($from . '/' . $name);
+        self::claim();
+
+        // The other site still needs its files.
+        if (!$foreign) {
+            foreach ($names as $name) {
+                @unlink($from . '/' . $name);
+            }
+            @unlink($from . '/' . self::OWNER_FILE);
         }
 
         return \count($names);
@@ -277,6 +411,7 @@ final class Attachments
     public static function store(int $messageId, array $paths, array $names, array $fileIds, array $sizes, int $date): void
     {
         $db = self::db();
+        self::claimUnused();
 
         foreach ($paths as $key => $path) {
             $row = (object) [
@@ -491,9 +626,13 @@ final class Attachments
         return $db->setQuery($query)->loadObjectList() ?: [];
     }
 
-    /** Deletes the files that no longer belong to any message, and their rows. */
+    /** Deletes the files that no longer belong to any message, and their rows. Not when another site uses the folder. */
     public static function pruneUnused(int $now): void
     {
+        if (self::isForeign()) {
+            return;
+        }
+
         $db = self::db();
 
         foreach (self::unused($now) as $row) {
@@ -593,10 +732,10 @@ final class Attachments
         $app->close();
     }
 
-    /** Deletes a stored file, if it exists. */
+    /** Deletes a stored file, if it exists and no other site uses the folder. */
     public static function deleteFile(string $tempname): void
     {
-        if (self::exists($tempname)) {
+        if (self::exists($tempname) && !self::isForeign()) {
             unlink(self::path($tempname));
         }
     }
