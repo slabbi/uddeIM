@@ -63,11 +63,11 @@ function uddeIMpostboxSearchCondition($myself, $search) {
 	if (!$search || !$search->isActive())
 		return "";
 
-	return " AND id IN (
-			SELECT a.toid FROM `#__uddeim` AS a WHERE a.fromid=".(int)$myself." AND a.totrashoutbox=0".$search->condition('outbox')."
+	return " AND id IN (SELECT found FROM (
+			SELECT a.toid AS found FROM `#__uddeim` AS a WHERE a.fromid=".(int)$myself." AND a.totrashoutbox=0".$search->condition('outbox')."
 			UNION
 			SELECT a.fromid FROM `#__uddeim` AS a WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=0 AND a.delayed=0".$search->condition('inbox')."
-			)";
+			) AS hits)";
 }
 
 function uddeIMpostboxUserCondition($myself, $userid, $filter_user, $filter_unread, $filter_flagged, $search=null) {
