@@ -28,6 +28,7 @@ Please note before upgrading:
      Modules and plugins that are new on a site stay off. Update the
      Community Builder plugins separately. They now have the same version
      number as uddeIM; it was 5.0.
+     An upgrade from 5.6.3 or older that was cut off can be repeated.
  7.) Repair in Maintenance no longer deletes messages from the mailboxes
      of other users, unless you select this.
  8.) Community Builder plugin: the options "Unescape '\n'" and "Double

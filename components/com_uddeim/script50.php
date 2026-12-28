@@ -212,7 +212,14 @@ class com_uddeimInstallerScript extends \stdClass
             $raw = file_get_contents($file);
             if (!is_string($raw)) return $this->refuse();
             $reader = new DatabaseConfigReader($db, new UddeimConfigDefaults());
-            $this->configValues = ConfigLiteralImport::parse($raw, $reader);
+            if ($state === 'hold_staging' && $this->isDatabaseEntryPoint($file, $source.'config.class.php')) {
+                // An earlier attempt stopped after Joomla had replaced the settings file.
+                // Use the staged settings; the review below compares them with their snapshot.
+                $staged = $db->setQuery('SELECT payload FROM #__uddeim_config_stage WHERE id=1')->loadResult();
+                $this->configValues = $reader->validate(json_decode((string) $staged, true, 512, JSON_THROW_ON_ERROR));
+            } else {
+                $this->configValues = ConfigLiteralImport::parse($raw, $reader);
+            }
             // Stage and verify the full active settings and historical backup BEFORE file copy.
             // On interruption the stages remain; do not silently select a recovery file or reset.
             $storage = $this->storage();
@@ -227,8 +234,8 @@ class com_uddeimInstallerScript extends \stdClass
             if ($state === 'legacy_shape') {
                 $storage->stage('migration', $this->configValues);
             }
-            // Retry only when the intact legacy file and complete staged rows agree.
-            // Partial stages or an already replaced config class are refused.
+            // Retry only when the complete staged rows agree with the settings above.
+            // Partial stages are refused.
             $this->stageDigest = $storage->reviewStagedMigration($this->configValues);
             $this->configMode = 'migration';
             return true;
