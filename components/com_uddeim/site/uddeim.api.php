@@ -21,7 +21,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 // v6: 	function sendNewSysMessage($fromid, $recipients, $message, $systemmsg=0, $validfor=0, $sendnotification=0, $forceembedded=0, $onerecipient=0)
 //			new parameter "$onerecipient", used when $recipients=="one" 
 // v7:	canSendMessage, sendUserMessage, canReadMessages, getMessage, getMessages, getConversation, getMessageHtml, markAsRead,
-//			getLinkToMessage, getLinkToCompose, getQuickMessageAttributes
+//			getLinkToMessage, getLinkToCompose, getQuickMessageAttributes, sendNotice
 //			sendNewMessage() returns 0 when the recipient does not exist, appendAttachment() returns true or false
 
 require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
@@ -428,7 +428,7 @@ class uddeIMAPI {
 		$html = nl2br(htmlspecialchars((string)$message->text, ENT_QUOTES, 'UTF-8'));
 		$html = str_replace("&amp;#", "&#", $html);		// as on the pages of uddeIM
 		if ($message->type != 'message' || $this->config->allowbb)
-			$html = uddeIMbbcode_replace($html, $this->config);
+			$html = uddeIMbbcode_replace($html, $this->config, $message->type == 'system' && empty($message->fromid));
 		if ($this->config->allowsmile)
 			$html = uddeIMsmile_replace($html, $this->config);
 		return $html;
@@ -607,6 +607,40 @@ class uddeIMAPI {
 	}
 
 		
+	// Puts a system message in the inbox of one user, with your own sender name, without an e-mail from uddeIM.
+	// $causedby: the user who is the reason for the notice. If the recipient blocks this user, there is no notice.
+	// $validfor: number of hours before the unread notice expires, 0 = does not expire
+	// $once: part of the text. If an unread notice from this sender has it already, there is no second one.
+	// The same text is never stored twice. Returns true if the user has the notice.
+	function sendNotice($toid, $sender, $message, $causedby=0, $validfor=0, $once='') {
+		$toid = (int)$toid;
+		if (!uddeIMgetUserExists($toid) || uddeIMgetUserBlock($toid) || $this->isInboxLimitReached($toid))
+			return false;
+		if ($causedby && $this->config->blocksystem && uddeIMcheckBlockerBlocked($toid, (int)$causedby))
+			return false;
+		if ($this->hasNotice($toid, (string)$sender, (string)$message, (string)$once))
+			return true;
+
+		$api = clone $this;
+		$api->config = clone $this->config;
+		$api->config->sysm_username = $sender;
+		return $api->sendNewSysMessage(0, 'one', $message, 1, (int)$validfor, 0, 0, $toid) === 0;
+	}
+
+	private function hasNotice(int $toid, string $sender, string $message, string $once): bool {
+		$database = uddeIMgetDatabase();
+		$name = $database->quote(uddeIMcolumnText($sender, '#__uddeim', 'systemmessage'));
+		$database->setQuery("SELECT message, cryptmode, crypthash, toread, totrash FROM `#__uddeim` WHERE toid=".$toid." AND fromid=0 AND systemflag=1 AND systemmessage=".$name." ORDER BY id DESC", 0, 200);
+
+		$message = uddeIMstripTags($message);
+		foreach ($database->loadObjectList() as $row) {
+			$text = stripslashes((string)uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $this->config->cryptkey));
+			if ($text === $message || ($once !== '' && !$row->toread && !$row->totrash && str_contains($text, $once)))
+				return true;
+		}
+		return false;
+	}
+
 	function sendNewSysMessage($fromid, $recipients, $message, $systemmsg=0, $validfor=0, $sendnotification=0, $forceembedded=0, $onerecipient=0) {
 		$database = uddeIMgetDatabase();
 		$item_id = (int) uddeIMgetItemid($this->config);		// https://github.com/slabbi/uddeIM/issues/131

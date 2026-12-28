@@ -9,6 +9,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Kunena\Forum\Libraries\Factory\KunenaFactory;
+use Kunena\Forum\Libraries\Forum\Message\KunenaMessage;
 use Kunena\Forum\Libraries\Icons\KunenaIcons;
 use Kunena\Forum\Libraries\Integration\KunenaPrivate;
 use Kunena\Forum\Libraries\User\KunenaUserHelper;
@@ -20,7 +21,7 @@ use Uddeim\Component\Uddeim\Site\Service\Fault;
 class PrivateMessages extends KunenaPrivate
 {
     /** @param string $display inline, window or link: what happens after a click on "write a message" */
-    public function __construct(private \uddeIMAPI $api, private string $display)
+    public function __construct(private \uddeIMAPI $api, private string $display, private ForumNotices $notices)
     {
     }
 
@@ -37,6 +38,27 @@ class PrivateMessages extends KunenaPrivate
     public function getInboxLink(string $text)
     {
         return '<a href="' . $this->getInboxURL() . '" rel="follow">' . ($text ?: Text::_('COM_KUNENA_PMS_INBOX')) . '</a>';
+    }
+
+    /**
+     * Kunena 8 calls this for each notice of the forum, also when its own plugin "Kunena - Inbox" is off. Older versions do not.
+     *
+     * @param string $type subscription, moderation, follow, mention, thanks or report
+     *
+     * @return int[] the users who get no e-mail from the forum. Kunena sends its e-mails as before.
+     */
+    public function notify(KunenaMessage $message, string $type, array $userids, int $senderId = 0): array
+    {
+        $sent = $this->ask(fn () => $this->notices->send($message, $type, $userids, $senderId), []);
+
+        if ($type !== 'report') {
+            return [];
+        }
+
+        // Without e-mail, the notice is the report. Kunena then tells the user that the report was sent.
+        $config = KunenaFactory::getConfig();
+
+        return $config->reportMail && $config->sendEmails && $config->email ? [] : $sent;
     }
 
     /** The button next to a post. The version of Kunena has a quote too many, which breaks the attributes of the link. */
@@ -77,7 +99,7 @@ class PrivateMessages extends KunenaPrivate
     }
 
     /** The answer of uddeIM. After a fault the forum goes on with the default, the reason is in the log of Joomla. */
-    private function ask(callable $question, int|string $default): int|string
+    private function ask(callable $question, int|string|array $default): int|string|array
     {
         try {
             return $question();

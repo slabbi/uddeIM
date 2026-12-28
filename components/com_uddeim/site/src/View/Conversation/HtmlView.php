@@ -61,7 +61,10 @@ class HtmlView extends MessageListHtmlView
 
         // The same name as in the list of conversations, also for public users.
         $name = $rows[0]->toid == $this->userId ? $rows[0]->fromname : $rows[0]->toname;
-        $this->partnerName = $this->escapeName(\uddeIMevaluateUsername($name, $this->partnerId, null));
+        $this->partnerName = $this->escapeName(
+            (!$this->partnerId ? \uddeIMgetSystemSenderName($this->userId) : null)
+            ?? \uddeIMevaluateUsername($name, $this->partnerId, null)
+        );
 
         if (
             $config->blocksystem && $this->partnerId && $this->partnerId != $this->userId
@@ -145,7 +148,7 @@ class HtmlView extends MessageListHtmlView
             'flagStatus'  => '',
             'passwordUrl' => $encrypted ? $showUrl : '',
             'reportUrl'   => '',
-            'open'        => $incoming
+            'open'        => $incoming && !$row->disablereply
                 ? ['url' => $showUrl, 'label' => _UDDEIM_DOREPLY, 'icon' => 'reply.gif']
                 : ['url' => $showUrl, 'label' => _UDDEIM_DISPLAY, 'icon' => 'page_white_magnify.gif'],
             'compose'     => [
@@ -226,7 +229,7 @@ class HtmlView extends MessageListHtmlView
         $text   = \uddeIMgetMessage($row->message, $this->cryptpass, $row->cryptmode, $row->crypthash, $config->cryptkey);
 
         return (string) \uddeIMreplyquoteMarkup(
-            $this->formatText((string) $text, $row->systemflag || $config->allowbb), $config->quotedivider
+            $this->formatText((string) $text, $row), $config->quotedivider
         );
     }
 

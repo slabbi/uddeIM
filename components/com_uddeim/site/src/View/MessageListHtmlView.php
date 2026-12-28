@@ -251,7 +251,16 @@ abstract class MessageListHtmlView extends MailboxHtmlView
             $text = \uddeIMbbcode_strip($text);
         }
 
-        $text = \uddeIMteaser(stripslashes($text ?? ''), $config->firstwordsinbox, $config->quotedivider, $config->languagecharset);
+        $text   = stripslashes($text ?? '');
+        $length = (int) $config->firstwordsinbox;
+
+        // A system message without a user comes from the site itself. Its first line says what it is about, like a subject.
+        if ((int) $row->systemflag === 1 && !$row->fromid) {
+            $text   = explode("\n", ltrim($text), 2)[0];
+            $length = max($length, 100);
+        }
+
+        $text = \uddeIMteaser($text, $length, $config->quotedivider, $config->languagecharset);
 
         return str_replace(
             ['&amp;#', '&amp;&lt;/br&gt;'], ['&#', ' '], htmlspecialchars($text, ENT_QUOTES, $config->charset)

@@ -121,7 +121,7 @@ class HtmlView extends MailboxHtmlView
             $user .= $this->describeOnline($otherId);
         }
 
-        $body = str_replace('&amp;&lt;/br&gt;', '</br>', $this->formatText($text, $row->systemflag || $config->allowbb));
+        $body = str_replace('&amp;&lt;/br&gt;', '</br>', $this->formatText($text, $row));
 
         return (object) [
             'id'        => (int) $row->id,

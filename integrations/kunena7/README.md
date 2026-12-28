@@ -46,6 +46,17 @@ While the forum is offline, or when the user may not see its menu item, the page
 
 Guests, blocked users and users who are locked or banned in uddeIM do not see the inbox. Faults are written to the uddeIM log.
 
+## Notices of the forum in the inbox (Kunena 8)
+
+Kunena 8 offers its notices to the extension for private messages. The plugin "uddeIM Kunena" puts them in the uddeIM inbox, so Kunena's own plugin "Kunena - Inbox" can stay off:
+
+- a mention, a thank you, a new post in a topic or category that the user subscribed to, and a new post of a followed member;
+- for moderators: a new or reported post.
+
+The sender is "Forum", replies are not possible and a link opens the post. Users only get notices about posts that they may read. A mention, thank you or other notice caused by a user whom the recipient blocks in uddeIM is left out. While a notice about a topic is unread, more replies in that topic do not give another one. A full inbox gets no notices.
+
+The options of the plugin "uddeIM Kunena" switch the notices on or off, choose the kinds and set after how many days unread notices are deleted. The e-mails of the forum do not change. Kunena 7 has no such notices.
+
 ## Two Forum links after a menu repair
 
 "Restore Kunena Menu" in the Kunena tools (7.1.3) makes the forum menu again with new IDs. The older "Forum" link in the main menu is not updated and points to a menu item that no longer exists. On another day a second "Forum" link is added next to it.
