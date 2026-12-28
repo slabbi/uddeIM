@@ -113,7 +113,8 @@ UPGRADE
    Modules and plugins you did not have are added, but stay off.
 4. If you use the Community Builder plugins, update them with the ZIP files
    from the "unzip1st" download and the plugin installer of Community
-   Builder.
+   Builder. uddeIM shows a warning with the names of enabled plugins that
+   are older than uddeIM.
 5. Check the settings, read an old message and send a new one. If a page
    does not work as expected, refresh it without the browser cache first.
 

@@ -264,8 +264,20 @@ class com_uddeimInstallerScript extends \stdClass
             if (UddeimUnicodeSchemaMigration::inspect($db)) {
                 Factory::getApplication()->enqueueMessage(Text::_('COM_UDDEIM_UNICODE_PENDING'), 'warning');
             }
+            $this->reportOldCommunityBuilderPlugins();
             return true;
         } catch (\Throwable $e) { return $this->refuse(); }
+    }
+
+    // The Community Builder plugins are not in the package, so they stay behind when uddeIM is updated.
+    private function reportOldCommunityBuilderPlugins(): void {
+        try {
+            // Joomla does not know the classes of a component that was installed in this request yet.
+            \JLoader::registerNamespace('Uddeim\\Component\\Uddeim\\Administrator', JPATH_ADMINISTRATOR.'/components/com_uddeim/src');
+            $warning = Factory::getApplication()->bootComponent('com_uddeim')->getMVCFactory()
+                ->createModel('Modules', 'Administrator', ['ignore_request' => true])->getCommunityBuilderWarning((string) $this->release);
+            if ($warning !== '') Factory::getApplication()->enqueueMessage($warning, 'warning');
+        } catch (\Throwable $e) { /* Not needed to install uddeIM. The settings page checks it too. */ }
     }
 
     // Until 5.6.3 the texts were in PHP files in language.utf8. Joomla removes that folder during the update,

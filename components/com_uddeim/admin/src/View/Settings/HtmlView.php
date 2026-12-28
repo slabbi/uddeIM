@@ -40,6 +40,9 @@ class HtmlView extends LegacyHtmlView
     /** @var string[] Installed premium plugins that are out of date (legacy constants) */
     public $outdatedPlugins = [];
 
+    /** @var string Warning about outdated Community Builder plugins, empty when there are none */
+    public $communityBuilderWarning = '';
+
     /** @var bool A Joomla menu item for uddeIM exists */
     public $hasMenuItem;
 
@@ -106,6 +109,13 @@ class HtmlView extends LegacyHtmlView
             if (uddeIMcheckPlugin($plugin) && !uddeIMcheckVersionPlugin($plugin)) {
                 $this->outdatedPlugins[] = Text::_($text);
             }
+        }
+
+        try {
+            $this->communityBuilderWarning = $app->bootComponent('com_uddeim')->getMVCFactory()
+                ->createModel('Modules', 'Administrator', ['ignore_request' => true])->getCommunityBuilderWarning(uddeIMgetVersionArray()['version']);
+        } catch (\Throwable $e) {
+            // Keep the settings accessible.
         }
 
         $this->hasMenuItem = (bool) uddeIMgetItemidComponent('com_uddeim', $config);
