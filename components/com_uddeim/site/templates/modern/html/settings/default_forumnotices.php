@@ -16,5 +16,15 @@ use Joomla\CMS\Language\Text;
     <div class="uim-box">
         <label class="uim-option"><span><?php echo Text::_('COM_UDDEIM_FORUM_NOTICES_SHOW'); ?></span><input type="checkbox" class="uim-switch" name="forumnoticescheck" value="1"<?php echo $this->forumNotices->active ? ' checked' : ''; ?>></label>
     </div>
+    <?php if ($this->forumNotices->kinds) : ?>
+        <fieldset class="uddeim-noticekinds">
+            <legend><?php echo Text::_('COM_UDDEIM_FORUM_NOTICES_KINDS'); ?></legend>
+            <div class="uim-box">
+                <?php foreach ($this->forumNotices->kinds as $kind => $choice) : ?>
+                    <label class="uim-option"><span><?php echo $choice->label; ?></span><input type="checkbox" class="uim-switch" name="forumnoticekinds[]" value="<?php echo $kind; ?>"<?php echo $choice->active ? ' checked' : ''; ?>></label>
+                <?php endforeach; ?>
+            </div>
+        </fieldset>
+    <?php endif; ?>
     <div class="uim-save"><button type="submit" class="uim-btn uim-primary"><?php echo _UDDEIM_SAVE; ?></button></div>
 </form>

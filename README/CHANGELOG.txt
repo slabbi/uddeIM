@@ -410,7 +410,8 @@ installation; works with every uddeIM template):
      notices of the forum, the inbox has a choice: all, private or forum.
 120.) No reminder e-mail for unread system messages, such as the notices
      of the forum.
-121.) Users can switch the notices of the forum off for themselves, on
+121.) Users can switch the notices of the forum off for themselves, or
+     choose which kinds of notices they want to get in their inbox, on
      their settings page in uddeIM.
 122.) Content Link plugin: an optional button at each article to send
      the author a message.

@@ -673,6 +673,19 @@ function uddeIMupdateEMNforumnotices($myself, $forumnotices) {
 	$database->execute();
 }
 
+/** The kinds of forum notices that this user switched off. A new kind is on. */
+function uddeIMgetEMNforumnoticesoff($myself): array {
+	$database = uddeIMgetDatabase();
+	$database->setQuery("SELECT forumnoticesoff FROM `#__uddeim_emn` WHERE userid=".(int)$myself);
+	return array_filter(explode(',', (string)$database->loadResult()));
+}
+
+function uddeIMupdateEMNforumnoticesoff($myself, array $kinds) {
+	$database = uddeIMgetDatabase();
+	$database->setQuery("UPDATE `#__uddeim_emn` SET forumnoticesoff=".$database->quote(implode(',', array_unique($kinds)))." WHERE userid=".(int)$myself);
+	$database->execute();
+}
+
 function uddeIMupdateEMNstatus($myself, $status) {
 	$database = uddeIMgetDatabase();
 	$sql="UPDATE `#__uddeim_emn` SET status=".(int)$status." WHERE userid=".(int)$myself;
