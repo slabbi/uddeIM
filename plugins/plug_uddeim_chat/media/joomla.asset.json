@@ -1,0 +1,27 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "plg_system_uddeim_chat",
+  "version": "6.0.0",
+  "description": "Script and style of the uddeIM chat window",
+  "license": "GPL-3.0-or-later",
+  "assets": [
+    {
+      "name": "plg_system_uddeim_chat.chat",
+      "type": "script",
+      "uri": "plg_system_uddeim_chat/chat.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "plg_system_uddeim_chat.chat",
+      "type": "style",
+      "uri": "plg_system_uddeim_chat/chat.css",
+      "version": "auto"
+    }
+  ]
+}

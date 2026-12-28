@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+	<name>uddeIM Chat</name>
+	<creationDate>2026-12-28</creationDate>
+	<author>Stephan Slabihoud</author>
+	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt.</copyright>
+	<license>GNU/GPL version 3</license>
+	<authorEmail>ssl@gmx.de</authorEmail>
+	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
+	<version>6.0.0-dev1</version>
+	<description>PLG_SYSTEM_UDDEIM_CHAT_DESC</description>
+	<namespace path="src">Uddeim\Plugin\System\UddeimChat</namespace>
+	<files>
+		<folder plugin="uddeim_chat">services</folder>
+		<folder>src</folder>
+		<folder>language</folder>
+	</files>
+	<media destination="plg_system_uddeim_chat" folder="media">
+		<filename>joomla.asset.json</filename>
+		<folder>css</folder>
+		<folder>js</folder>
+	</media>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field name="position" type="list" default="end" validate="options" label="PLG_SYSTEM_UDDEIM_CHAT_POSITION_LABEL">
+					<option value="end">PLG_SYSTEM_UDDEIM_CHAT_POSITION_END</option>
+					<option value="start">PLG_SYSTEM_UDDEIM_CHAT_POSITION_START</option>
+				</field>
+				<field name="openinterval" type="number" default="5" min="3" max="60" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_OPENINTERVAL_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_OPENINTERVAL_DESC" />
+				<field name="closedinterval" type="number" default="60" min="15" max="600" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_CLOSEDINTERVAL_LABEL" />
+			</fieldset>
+		</fields>
+	</config>
+</extension>

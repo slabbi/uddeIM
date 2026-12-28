@@ -1,0 +1,154 @@
+<?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+
+namespace Uddeim\Plugin\System\UddeimChat\Extension;
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Document\HtmlDocument;
+use Joomla\CMS\Event\Plugin\AjaxEvent;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Router\Route;
+use Joomla\CMS\Session\Session;
+use Joomla\Database\DatabaseAwareTrait;
+use Joomla\Event\EventInterface;
+use Joomla\Event\SubscriberInterface;
+use Uddeim\Component\Uddeim\Site\Service\Fault;
+use Uddeim\Plugin\System\UddeimChat\Helper\Conversations;
+
+/**
+ * A chat window on every page of the site, with the private messages of uddeIM.
+ */
+final class UddeimChat extends CMSPlugin implements SubscriberInterface
+{
+    use DatabaseAwareTrait;
+
+    /** Texts for the script, see chat.js. */
+    private const TEXTS = [
+        'TITLE', 'OPEN', 'OPEN_UNREAD', 'CLOSE', 'BACK', 'NEW', 'ALL', 'EMPTY', 'LOADING', 'WRITE', 'PLACEHOLDER', 'SEND', 'OLDER', 'READ', 'HELD',
+        'WAITING', 'SENDING', 'QUOTE', 'LOCKED', 'ATTACHMENTS', 'FULLFORM', 'UNREAD', 'YOU', 'ERROR', 'EXPIRED',
+    ];
+
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            'onAfterDispatch'  => 'addWindow',
+            'onAjaxUddeimChat' => 'answer',
+        ];
+    }
+
+    public function addWindow(EventInterface $event): void
+    {
+        $app   = $this->getApplication();
+        $input = $app->getInput();
+
+        // The pages of uddeIM show the same messages already.
+        if (
+            !$app->isClient('site') || !$app->getDocument() instanceof HtmlDocument
+            || $input->getCmd('option') === 'com_uddeim' || $input->getCmd('tmpl') === 'component'
+        ) {
+            return;
+        }
+
+        try {
+            $chat = $this->getConversations();
+
+            if (!$chat) {
+                return;
+            }
+
+            $document = $app->getDocument();
+            $assets   = $document->getWebAssetManager();
+            $assets->getRegistry()->addExtensionRegistryFile('plg_system_uddeim_chat');
+            $assets->useScript('plg_system_uddeim_chat.chat')->useStyle('plg_system_uddeim_chat.chat');
+            $this->loadLanguage('plg_system_uddeim_chat', \dirname(__DIR__, 2));
+
+            $texts = [];
+
+            foreach (self::TEXTS as $key) {
+                $texts[$key] = Text::_('PLG_SYSTEM_UDDEIM_CHAT_' . $key);
+            }
+
+            $document->addScriptOptions('csrf.token', Session::getFormToken());
+            $document->addScriptOptions('plg_system_uddeim_chat', [
+                'url'       => Route::_('index.php?option=com_ajax&group=system&plugin=uddeimChat&format=json', false),
+                'user'      => (int) $app->getIdentity()->id,
+                'unread'    => $chat->countUnread(),
+                'position'  => $this->params->get('position') === 'start' ? 'start' : 'end',
+                'open'      => max(3, (int) $this->params->get('openinterval', 5)),
+                'closed'    => max(15, (int) $this->params->get('closedinterval', 60)),
+                'idle'      => max(1, (int) $app->get('lifetime', 15)) * 60,
+                'maxlength' => $chat->getMaxLength(),
+                'inbox'     => $chat->getLink('inbox'),
+                'compose'   => $chat->getLink('compose'),
+                'text'      => $texts,
+            ]);
+        } catch (\Throwable $e) {
+            $this->log($e);
+        }
+    }
+
+    /**
+     * The requests of the script, by way of com_ajax. All of them need the form token, because reading a conversation
+     * marks its messages as read. The answer has "end" when the window cannot be used any more.
+     */
+    public function answer(AjaxEvent $event): void
+    {
+        $post = $this->getApplication()->getInput()->post;
+        $this->loadLanguage('plg_system_uddeim_chat', \dirname(__DIR__, 2));
+
+        try {
+            $chat = $this->getApplication()->isClient('site') && Session::checkToken() ? $this->getConversations() : null;
+
+            if (!$chat) {
+                $event->updateEventResult(['end' => true]);
+
+                return;
+            }
+
+            $partner = $post->getInt('partner');
+            $result  = match ($post->getCmd('action')) {
+                'list'  => ['conversations' => $chat->getList()],
+                'show'  => $chat->show($partner, max(0, $post->getInt('start')), $post->getBool('read')),
+                'send'  => $chat->send($partner, \uddeIMinputMessage($post, 'message')),
+                default => [],
+            };
+            $event->updateEventResult($result + ['unread' => $chat->countUnread()]);
+        } catch (\Throwable $e) {
+            $this->log($e);
+            $event->updateEventResult(['error' => Text::_('PLG_SYSTEM_UDDEIM_CHAT_ERROR')]);
+        }
+    }
+
+    /** Null if this user cannot use the window, or if uddeIM is missing or does not let other extensions read messages. */
+    private function getConversations(): ?Conversations
+    {
+        $user = $this->getApplication()->getIdentity();
+
+        if (!$user || $user->guest || !ComponentHelper::isEnabled('com_uddeim')) {
+            return null;
+        }
+
+        $component = $this->getApplication()->bootComponent('com_uddeim');
+        $api       = method_exists($component, 'getApi') ? $component->getApi() : null;
+
+        if (
+            !$api || $api->version() < 7 || !$api->canReadMessages($user->id)
+            || \uddeIMcheckMailboxAccess((int) $user->id, $api->getConfiguration()) !== null
+        ) {
+            return null;
+        }
+
+        return new Conversations($api, $this->getDatabase(), (int) $user->id);
+    }
+
+    /** After a fault the page goes on without the window, the reason is in the log of Joomla. */
+    private function log(\Throwable $e): void
+    {
+        if (class_exists(Fault::class)) {
+            Fault::log($e, 'plg_system_uddeim_chat');
+        }
+    }
+}

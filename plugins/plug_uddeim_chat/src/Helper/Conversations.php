@@ -1,0 +1,249 @@
+<?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+
+namespace Uddeim\Plugin\System\UddeimChat\Helper;
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Language\Text;
+use Joomla\Database\DatabaseInterface;
+
+/**
+ * The conversations of one user with other users. Texts, rules and sending come from the API of uddeIM.
+ * System messages and messages of visitors have no conversation, so they are only in the inbox.
+ */
+final class Conversations
+{
+    private const MAX_CONVERSATIONS = 20;
+    private const PAGE              = 20;
+    private const MAX_PAGE          = 100;
+
+    public function __construct(private \uddeIMAPI $api, private DatabaseInterface $db, private int $userId)
+    {
+    }
+
+    public function getMaxLength(): int
+    {
+        return (int) $this->api->getConfiguration()->maxlength;
+    }
+
+    public function getLink(string $box): string
+    {
+        return $this->api->getLinkToBox($box, 2);
+    }
+
+    /** Unread messages of other users. */
+    public function countUnread(): int
+    {
+        $query = 'SELECT COUNT(*) FROM ' . $this->db->quoteName('#__uddeim', 'a') . ' WHERE ' . $this->received() . ' AND a.toread = 0';
+
+        return (int) $this->db->setQuery($query)->loadResult();
+    }
+
+    /** The newest conversations. */
+    public function getList(): array
+    {
+        $table = $this->db->quoteName('#__uddeim', 'a');
+        $query = 'SELECT partner, MAX(id) AS id, SUM(unread) AS unread FROM ('
+            . 'SELECT a.fromid AS partner, a.id, CASE WHEN a.toread = 0 THEN 1 ELSE 0 END AS unread FROM ' . $table
+            . ' WHERE ' . $this->received()
+            . ' UNION ALL SELECT a.toid AS partner, a.id, 0 AS unread FROM ' . $table
+            . ' WHERE a.fromid = ' . $this->userId . ' AND a.toid > 0 AND a.toid <> ' . $this->userId
+            . ' AND a.totrashoutbox = 0 AND a.systemflag = 0'
+            . ') AS m GROUP BY partner ORDER BY id DESC';
+        $list = [];
+
+        foreach ($this->db->setQuery($query, 0, self::MAX_CONVERSATIONS)->loadObjectList() as $row) {
+            $message = $this->api->getMessage($this->userId, (int) $row->id);
+
+            if (!$message) {
+                continue;
+            }
+
+            $mine   = $message->fromid === $this->userId;
+            $list[] = [
+                'partner' => (int) $row->partner,
+                'name'    => (string) ($mine ? $message->toname : $message->fromname),
+                'mine'    => $mine,
+                'text'    => $message->text === null ? Text::_('PLG_SYSTEM_UDDEIM_CHAT_LOCKED') : $this->getTeaser($message),
+                'date'    => $message->date,
+                'unread'  => (int) $row->unread,
+            ];
+        }
+
+        return $list;
+    }
+
+    /** One conversation, the oldest message first. $read: the user sees the messages now. */
+    public function show(int $partner, int $start, bool $read): array
+    {
+        if ($partner < 1 || $partner === $this->userId) {
+            return ['messages' => [], 'more' => false, 'closed' => '', 'name' => ''];
+        }
+
+        // All unread messages are on the first page, so that none stays unread without the user knowing.
+        $limit    = $start ? self::PAGE : min(self::MAX_PAGE, max(self::PAGE, (int) $this->api->getInboxUnreadMessages($this->userId, $partner)));
+        $found    = $this->api->getConversation($this->userId, $partner, $limit, $start);
+        $messages = array_filter($found, static fn (object $message): bool => $message->type === 'message');
+        $files    = $this->countAttachments(array_column($messages, 'id'));
+        $result   = [];
+
+        foreach ($messages as $message) {
+            $mine = $message->fromid === $this->userId;
+
+            // A message with a password can only be read in uddeIM.
+            if ($read && !$mine && !$message->read && $message->text !== null && $this->api->markAsRead($this->userId, $message->id)) {
+                $message->read = true;
+            }
+
+            $result[] = $this->describe($message, $mine, $files[$message->id] ?? 0);
+        }
+
+        return [
+            'messages' => array_reverse($result),
+            'more'     => \count($found) === $limit,
+            'start'    => $start + \count($found),
+            'name'     => (string) \uddeIMgetNameFromID($partner, $this->api->getConfiguration()),
+            'closed'   => $start ? '' : $this->whyNotWrite($partner),
+            'compose'  => $this->api->getLinkToCompose($partner, 2),
+        ];
+    }
+
+    /** @return array sent, or wait (seconds before another try), or refused (text for the user) */
+    public function send(int $partner, string $message): array
+    {
+        $config = $this->api->getConfiguration();
+
+        // The window has no CAPTCHA, so it is not for users who have to solve one.
+        if (\uddeIMneedsCAPTCHA(\uddeIMgetGID($this->userId), $config)) {
+            return ['refused' => $this->explain('captcha')];
+        }
+
+        // One e-mail is enough while the recipient has not read the earlier messages.
+        $notify = $this->api->getInboxUnreadMessages($partner, $this->userId) ? 0 : 1;
+        $reason = '';
+        $id     = $this->api->sendUserMessage($this->userId, $partner, $message, $this->findReplyId($partner), $reason, $notify);
+
+        if ($reason === 'toosoon') {
+            $passed = \uddetime($config->timezone) - (int) \uddeIMgetEMNlastsent($this->userId);
+
+            return ['wait' => max(1, (int) $config->timedelay - $passed + 1)];
+        }
+
+        // Without this setting, the sender may not notice the block. The form of uddeIM does the same.
+        if (!$id && !($reason === 'blocked' && !$config->blockalert)) {
+            return ['refused' => $this->explain($reason)];
+        }
+
+        return ['sent' => true];
+    }
+
+    /** Text for the user, or an empty string if the user can try to write. */
+    private function whyNotWrite(int $partner): string
+    {
+        $config = $this->api->getConfiguration();
+
+        if (\uddeIMneedsCAPTCHA(\uddeIMgetGID($this->userId), $config)) {
+            return $this->explain('captcha');
+        }
+
+        if (
+            $this->api->canSendMessage($this->userId, $partner, $reason)
+            || ($reason === 'blocked' && !$config->blockalert)
+            || ($reason === 'group' && $this->findReplyId($partner))      // an answer can be allowed
+        ) {
+            return '';
+        }
+
+        return $this->explain($reason);
+    }
+
+    private function explain(string $reason): string
+    {
+        $key = match ($reason) {
+            'captcha'                                            => 'CAPTCHA',
+            'empty'                                              => 'EMPTYTEXT',
+            'badword'                                            => 'BADWORD',
+            'daylimit'                                           => 'DAYLIMIT',
+            'full'                                               => 'FULL',
+            'sender', 'locked', 'newmember'                      => 'NOTNOW',
+            'recipient', 'self', 'banned', 'blocked', 'group'    => 'RECIPIENT',
+            default                                              => 'ERROR',
+        };
+
+        return Text::_('PLG_SYSTEM_UDDEIM_CHAT_' . $key);
+    }
+
+    /** The newest message of the other user that can be answered, or 0. */
+    private function findReplyId(int $partner): int
+    {
+        $query = 'SELECT MAX(a.id) FROM ' . $this->db->quoteName('#__uddeim', 'a') . ' WHERE ' . $this->received()
+            . ' AND a.fromid = ' . $partner . ' AND a.disablereply = 0';
+
+        return (int) $this->db->setQuery($query)->loadResult();
+    }
+
+    private function describe(object $message, bool $mine, int $files): array
+    {
+        [$text, $quote] = $this->splitQuote($message);
+
+        return [
+            'id'     => $message->id,
+            'mine'   => $mine,
+            'date'   => $message->date,
+            'read'   => $message->read,
+            'held'   => $message->held,
+            'locked' => $message->text === null,
+            'html'   => $this->toHtml($message, $text),
+            'quote'  => $quote === '' ? '' : $this->toHtml($message, $quote),
+            'files'  => $files,
+            'url'    => $mine ? $this->getLink('outbox') : $this->api->getLinkToMessage($message->id, 2),
+        ];
+    }
+
+    /** An answer written in uddeIM can have the earlier message below it. Here the user sees that message already. */
+    private function splitQuote(object $message): array
+    {
+        $divider = (string) $this->api->getConfiguration()->quotedivider;
+        $text    = (string) $message->text;
+        $parts   = $divider === '' ? [$text] : explode($divider, $text, 2);
+
+        return trim($parts[0]) === '' || !isset($parts[1]) ? [trim($text), ''] : [trim($parts[0]), trim($parts[1])];
+    }
+
+    private function toHtml(object $message, string $text): string
+    {
+        $part       = clone $message;
+        $part->text = $text;
+
+        return $this->api->getMessageHtml($part);
+    }
+
+    private function getTeaser(object $message): string
+    {
+        $html = str_replace('<br />', ' ', $this->toHtml($message, $this->splitQuote($message)[0]));
+        $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8')) ?? '');
+
+        return mb_strlen($text) > 80 ? mb_substr($text, 0, 79) . '…' : ($text ?: '…');
+    }
+
+    /** @return array<int, int> message => number of attachments */
+    private function countAttachments(array $ids): array
+    {
+        if (!$ids) {
+            return [];
+        }
+
+        $query = 'SELECT mid, COUNT(*) AS files FROM ' . $this->db->quoteName('#__uddeim_attachments')
+            . ' WHERE mid IN (' . implode(',', array_map('intval', $ids)) . ') GROUP BY mid';
+
+        return array_map('intval', $this->db->setQuery($query)->loadAssocList('mid', 'files'));
+    }
+
+    /** Messages of other users in the inbox, the same ones as in getConversation() of the API. */
+    private function received(): string
+    {
+        return 'a.toid = ' . $this->userId . ' AND a.fromid > 0 AND a.fromid <> ' . $this->userId
+            . ' AND a.totrash = 0 AND a.archived = 0 AND a.' . $this->db->quoteName('delayed') . ' = 0 AND a.systemflag = 0' . \uddeIMnotExpired('a.');
+    }
+}
