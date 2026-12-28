@@ -399,7 +399,8 @@ installation; works with every uddeIM template):
 115.) Module "uddeIM Modern Inbox": a link to the inbox with the number
      of unread messages, also outside the forum.
 116.) The short form for a message says that the message goes to a
-     mailbox and does not appear publicly on the site.
+     mailbox and does not appear publicly on the site. From a post in
+     the Kunena forum, the message starts with a link to this post.
 117.) The plugin "System - Page Cache" of Joomla can stay on. Pages with
      an inbox are kept out of it.
 118.) A warning in the administrator when the plugin "Kunena - Inbox" of
