@@ -40,6 +40,9 @@ final class Attachments
     /** Folder chosen in the settings; null until it is read. */
     private static ?string $configured = null;
 
+    /** @var int[] Number of attachments per message, see preloadCounts() */
+    private static array $counts = [];
+
     /** Absolute path of the attachment folder. */
     public static function folder(): string
     {
@@ -306,9 +309,32 @@ final class Attachments
         return $db->setQuery($query)->loadObjectList() ?: [];
     }
 
+    /** Count the attachments of a list of messages at once. After that, count() needs no query for them. */
+    public static function preloadCounts(array $messageIds): void
+    {
+        $messageIds = array_map('intval', $messageIds);
+
+        if (!$messageIds) {
+            return;
+        }
+
+        $db = self::db();
+        $query = $db->getQuery(true)
+            ->select([$db->quoteName('mid'), 'COUNT(' . $db->quoteName('id') . ') AS ' . $db->quoteName('number')])
+            ->from($db->quoteName('#__uddeim_attachments'))
+            ->whereIn($db->quoteName('mid'), $messageIds)
+            ->group($db->quoteName('mid'));
+        $found = $db->setQuery($query)->loadAssocList('mid', 'number');
+        self::$counts = array_map('intval', $found) + array_fill_keys($messageIds, 0);
+    }
+
     /** Number of attachments of a message. */
     public static function count(int $messageId): int
     {
+        if (isset(self::$counts[$messageId])) {
+            return self::$counts[$messageId];
+        }
+
         $db = self::db();
         $query = $db->getQuery(true)
             ->select('COUNT(' . $db->quoteName('id') . ')')

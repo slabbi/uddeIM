@@ -30,6 +30,14 @@ class HtmlView extends MessageListHtmlView
         return parent::getDeleteUrl('');
     }
 
+    /** A row is a conversation, its id is the id of the other user. */
+    protected function preload(array $rows): void
+    {
+        if ($this->config->showonline) {
+            \uddeIMpreloadOnline(array_column($rows, 'id'));
+        }
+    }
+
     /**
      * One conversation: id (of the other user, 0 for public users), userId (the same, 0 for deleted users too), name
      * (the same as user), unread, flagged, count (messages), url, date,

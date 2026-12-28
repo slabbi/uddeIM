@@ -376,7 +376,27 @@ function uddeIMgetItemidComponent($component, $config) {
 // SESSION
 // ===================================================================================================================
 
+// Looks up a list of users at once. After that, uddeIMisOnline() needs no query for them.
+function uddeIMpreloadOnline(array $ids) {
+	global $uddeimonline;
+
+	$ids = array_unique(array_map('intval', $ids));
+	if (!$ids)
+		return;
+
+	$database = uddeIMgetDatabase();
+	$database->setQuery("SELECT DISTINCT userid FROM `#__session` WHERE (guest=0) AND userid IN (".implode(',', $ids).")");
+	$uddeimonline = array_fill_keys($ids, 0);
+	foreach ($database->loadColumn() as $id)
+		$uddeimonline[(int)$id] = (int)$id;
+}
+
 function uddeIMisOnline($myself) {
+	global $uddeimonline;
+
+	if (isset($uddeimonline[(int)$myself]))
+		return $uddeimonline[(int)$myself];
+
 	$database = uddeIMgetDatabase();
 	$sql="SELECT userid FROM `#__session` WHERE (guest=0) AND userid=".(int)$myself;
 	$database->setQuery($sql);
