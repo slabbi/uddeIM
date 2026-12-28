@@ -27,6 +27,22 @@ uddeIM suggests names while you type.
 
 <a href="compose.png"><img src="compose.png" alt="The compose page with a suggested recipient" width="700"></a>
 
+### Writing to the author of an article
+
+With the plugin "uddeIM Content Link", each article can have a button to write to its author.
+
+<a href="contentlink-article.png"><img src="contentlink-article.png" alt="A Joomla article with the button Send the author a message below the text" width="700"></a>
+
+### Writing to the organiser of an event
+
+The same plugin can show a button at each event of the calendar JEM, for the creator or the contact persons of the event.
+
+<a href="contentlink-jem.png"><img src="contentlink-jem.png" alt="An event in JEM with the contact person and the button Send Sophie Turner a message" width="700"></a>
+
+The message can be written in a window, without leaving the event:
+
+<a href="contentlink-jem-quick.png"><img src="contentlink-jem-quick.png" alt="The short form for a message to the contact person, in a window above the event" width="700"></a>
+
 ---
 
 ## For administrators
@@ -36,6 +52,12 @@ uddeIM suggests names while you type.
 All tasks in one place, with the number of reported messages.
 
 <a href="dashboard.png"><img src="dashboard.png" alt="The uddeIM dashboard in the Joomla administrator" width="700"></a>
+
+### Buttons at articles and events
+
+The options of the plugin "uddeIM Content Link". Both buttons are off by default.
+
+<a href="contentlink-options.png"><img src="contentlink-options.png" alt="The options of the plugin uddeIM Content Link, with a button below the article and a button at events of JEM" width="700"></a>
 
 ---
 

@@ -188,6 +188,8 @@ Set **Button to write to the author** in the options of the plugin `plug_uddeim_
 
 There is no button when the article does not show its author or has an author alias, when the author is disabled, or when the visitor is the author. To leave out the button for one article, a category or a menu item, hide the author there. Visitors who are not logged in only see the button if the public frontend is on and the author accepts messages from visitors.
 
+![A Joomla article with the button Send the author a message below the text](../docs/screenshots/contentlink-article.png)
+
 A template can replace the button with the file `html/plg_content_uddeim_contentlink/author.php`.
 
 ### How do I show a button to write to the organiser of an event in JEM?
@@ -198,6 +200,10 @@ Set **Button at events of JEM** in the options of the plugin `plug_uddeim_conten
 - **To the contact persons, otherwise to the creator**: each contact person of the event who is linked to a user in the Contacts component gets a button. If there is no such person, the message goes to the creator.
 
 The event must show this person: see the settings for the creator and the contact in JEM, for all events or for one event. A creator with an alias gets no button. Visitors who are not logged in only see the button if the public frontend is on and the recipient accepts messages from visitors.
+
+![An event in JEM with the contact person and the button Send Sophie Turner a message](../docs/screenshots/contentlink-jem.png)
+
+Tested with JEM 5.0.2 and 5.1.0 beta 9 on Joomla 5 and 6.
 
 A template can replace the buttons with the file `html/plg_content_uddeim_contentlink/event.php`.
 
