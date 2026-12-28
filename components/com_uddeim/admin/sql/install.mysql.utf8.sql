@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS `#__uddeim_emn` (
   `locked` INT(1) NOT NULL DEFAULT '0',
   `moderated` INT(1) NOT NULL DEFAULT '0',
   `forumnotices` INT(1) NOT NULL DEFAULT '1',
+  `forumnoticesoff` VARCHAR(255) NOT NULL DEFAULT '',
   PRIMARY KEY  (`id`),
   KEY `userid` (`userid`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;

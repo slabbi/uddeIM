@@ -1080,7 +1080,8 @@ class DisplayController extends BaseController
                 $userId, $itemId, $post->getInt('popupcheck', 0), $post->getInt('publiccheck', 0), $config
             ),
             'saveforumnoticesemn' => \uddeIMsaveForumNoticesEMN(
-                $userId, $itemId, $post->getInt('forumnoticescheck', 0), $config
+                $userId, $itemId, $post->getInt('forumnoticescheck', 0),
+                (array) $post->get('forumnoticekinds', [], 'array'), $config
             ),
             'blockuser' => \uddeIMblockUserUdde(
                 $userId, $itemId, $this->input->getInt('recip'), \uddeIMinputString($this->input, 'ret'), $config

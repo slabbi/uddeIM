@@ -23,7 +23,7 @@ class HtmlView extends MailboxHtmlView
     /** @var object|null forwarding: active and users (HTML of the list to choose the user) */
     public $forward;
 
-    /** @var object|null notices of the forum in the inbox: active */
+    /** @var object|null notices of the forum in the inbox: active and kinds (kind => label and active, empty without a choice) */
     public $forumNotices;
 
     /** @var object|null other options: popup, showPopup, public and showPublic. A hidden option keeps its value. */
@@ -65,7 +65,16 @@ class HtmlView extends MailboxHtmlView
             ];
         }
         if (\uddeIMhasForumNotices()) {
-            $this->forumNotices = (object) ['active' => \uddeIMgetEMNforumnotices($this->userId)];
+            $kinds = \uddeIMgetForumNoticeKinds();
+            $off   = \uddeIMgetEMNforumnoticesoff($this->userId);
+
+            foreach ($kinds as $kind => $label) {
+                $kinds[$kind] = (object) ['label' => $label, 'active' => !in_array($kind, $off, true)];
+            }
+            $this->forumNotices = (object) [
+                'active' => \uddeIMgetEMNforumnotices($this->userId),
+                'kinds'  => count($kinds) > 1 ? $kinds : [],
+            ];
         }
         if ($this->hasOptions()) {
             $this->options = (object) [

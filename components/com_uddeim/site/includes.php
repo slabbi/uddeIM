@@ -28,6 +28,8 @@ use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\IpHelper;
+use Kunena\Forum\Libraries\Access\KunenaAccess;
+use Kunena\Forum\Libraries\User\KunenaUserHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
 use Uddeim\Component\Uddeim\Site\Service\MessageSearch;
@@ -167,11 +169,20 @@ function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $confi
 	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=options", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
 }
 
-function uddeIMsaveForumNoticesEMN($myself, $item_id, $forumnotices, $config) {
+function uddeIMsaveForumNoticesEMN($myself, $item_id, $forumnotices, array $kinds, $config) {
 	if (uddeIMhasForumNotices()) {
 		if (!uddeIMexistsEMN($myself))
 			uddeIMinsertEMNdefaults($myself, $config);
-		uddeIMupdateEMNforumnotices($myself, $forumnotices ? 1 : 0);
+
+		$shown = array_keys(uddeIMgetForumNoticeKinds());
+		$isOn  = $forumnotices && (count($shown) < 2 || array_intersect($shown, $kinds));
+		// Without any kind, the notices are off. The kinds stay as they were, for when the user switches the notices on again.
+		if ($isOn && count($shown) > 1) {
+			// A kind that the page does not show, for example because the administrator switched it off, keeps its value.
+			$hidden = array_diff(uddeIMgetEMNforumnoticesoff($myself), $shown);
+			uddeIMupdateEMNforumnoticesoff($myself, array_merge($hidden, array_diff($shown, $kinds)));
+		}
+		uddeIMupdateEMNforumnotices($myself, $isOn ? 1 : 0);
 	}
 
 	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=forumnotices", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
@@ -183,9 +194,44 @@ function uddeIMhasForumNotices(): bool {
 	if (!$plugin || !(new Registry($plugin->params))->get('notices', 1) || !ComponentHelper::isEnabled('com_kunena'))
 		return false;
 
-	$manifest = JPATH_ADMINISTRATOR.'/components/com_kunena/kunena.xml';
-	$kunena   = is_file($manifest) ? simplexml_load_file($manifest) : false;
-	return $kunena && version_compare((string)$kunena->version, '7.0', '>=');
+	return version_compare(uddeIMgetKunenaVersion(), '7.0', '>=');
+}
+
+/** The installed version of Kunena, 0 without Kunena. */
+function uddeIMgetKunenaVersion(): string {
+	static $version = null;
+	if ($version === null) {
+		$manifest = JPATH_ADMINISTRATOR.'/components/com_kunena/kunena.xml';
+		$kunena   = is_file($manifest) ? simplexml_load_file($manifest) : false;
+		$version  = $kunena ? (string)$kunena->version : '0';
+	}
+	return $version;
+}
+
+/**
+ * The kinds of notices that the current user can get, with their label: those that the administrator allows in the
+ * plugin "uddeIM Kunena" and that this version of Kunena has. Some are for moderators only.
+ */
+function uddeIMgetForumNoticeKinds(): array {
+	$kinds = ['mention', 'thanks', 'subscription'];
+	$isNew = version_compare(uddeIMgetKunenaVersion(), '8.0-dev', '>=');
+
+	if ($isNew)
+		$kinds[] = 'follow';
+	// isModerator() is about the whole forum, a moderator of one category is in the status.
+	$member = class_exists(KunenaUserHelper::class) ? KunenaUserHelper::getMyself() : null;
+	if ($member && ($member->isModerator() || KunenaAccess::getInstance()->getModeratorStatus($member))) {
+		$kinds[] = 'moderation';
+		if ($isNew)
+			$kinds[] = 'report';
+	}
+
+	$plugin  = PluginHelper::getPlugin('kunena', 'uddeim_kunena');
+	$allowed = $plugin ? (array)(new Registry($plugin->params))->get('notice_types') : [];
+	$labels  = [];
+	foreach ($allowed ? array_intersect($kinds, $allowed) : $kinds as $kind)
+		$labels[$kind] = Text::_('COM_UDDEIM_FORUM_NOTICES_'.strtoupper($kind));
+	return $labels;
 }
 
 // Does a user of this group have to solve a CAPTCHA for a new message?

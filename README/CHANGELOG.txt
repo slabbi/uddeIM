@@ -408,7 +408,8 @@ installation; works with every uddeIM template):
      messages and guests. A page past the end shows the last page.
 120.) No reminder e-mail for unread system messages, such as the notices
      of the forum.
-121.) Users can switch the notices of the forum off for themselves, on
+121.) Users can switch the notices of the forum off for themselves, or
+     choose which kinds of notices they want to get in their inbox, on
      their settings page in uddeIM.
 
 
