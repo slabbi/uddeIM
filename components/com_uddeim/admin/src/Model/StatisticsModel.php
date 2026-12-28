@@ -185,6 +185,8 @@ class StatisticsModel extends ListModel
                 $db->quoteName('a.delayed') . ' = 0',
                 $db->quoteName('b.block') . ' = 0',
                 'NOT (' . $db->quoteName('a.fromid') . ' = 0 AND ' . $db->quoteName('a.systemflag') . ' = 1)',
+                // no reminder for a system message that has expired by then
+                'NOT (' . $db->quoteName('a.expires') . ' > 0 AND ' . $db->quoteName('a.expires') . ' < ' . (int) $now . ')',
                 $db->quoteName('a.datum') . ' < :since',
                 $db->quoteName('a.datum') . ' > :start',
                 'COALESCE(' . $db->quoteName('c.remindersent') . ', 0) < :due',

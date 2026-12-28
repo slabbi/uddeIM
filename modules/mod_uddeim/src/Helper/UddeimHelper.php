@@ -252,7 +252,7 @@ class UddeimHelper
     /** Unread messages of a user, without the trash and without messages that wait for approval. */
     private function getUnreadCondition(int $userId, string $alias = ''): string
     {
-        return "{$alias}toid=" . $userId . " AND {$alias}toread=0 AND {$alias}totrash=0 AND {$alias}`delayed`=0";
+        return "{$alias}toid=" . $userId . " AND {$alias}toread=0 AND {$alias}totrash=0 AND {$alias}`delayed`=0" . \uddeIMnotExpired($alias);
     }
 
     private function getAssets(): \Joomla\CMS\WebAsset\WebAssetManager

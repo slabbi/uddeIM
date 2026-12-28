@@ -604,6 +604,9 @@ class DisplayController extends BaseController
     {
         $isAdmin = \uddeIMisAdmin($config->usergid) || \uddeIMisAdmin2($config->usergid, $config);
 
+        // The sender chose when a system message expires, so it does not wait for the clean-up.
+        \uddeIMdeleteExpired($userId, $config);
+
         // 0 = every user starts the clean-up, 1 = only administrators
         if ($config->adminignitiononly == 0 || ($config->adminignitiononly == 1 && $isAdmin)) {
             \uddeIMpruneMessages($userId, $itemId, $config->usergid, 'inbox', $config);
