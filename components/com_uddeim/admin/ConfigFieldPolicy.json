@@ -502,6 +502,39 @@
     "min": 14,
     "max": 32768
   },
+  "mailback": {
+    "kind": "colour"
+  },
+  "mailcolour": {
+    "kind": "colour"
+  },
+  "mailcorners": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  "mailfont": {
+    "kind": "textchoice",
+    "values": [
+      "arial",
+      "georgia",
+      "verdana"
+    ]
+  },
+  "mailhtml": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  "maillogo": {
+    "kind": "image"
+  },
   "mailsystem": {
     "kind": "choice",
     "values": [
@@ -509,6 +542,9 @@
       "1",
       "4"
     ]
+  },
+  "mailtexts": {
+    "kind": "mailtexts"
   },
   "maxarchive": {
     "kind": "integer",

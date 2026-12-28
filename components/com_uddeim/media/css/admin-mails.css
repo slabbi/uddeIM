@@ -1,0 +1,101 @@
+/* uddeIM - page "E-mail templates" in the administrator. The colours come from the administrator template, light or dark. */
+.uim-mails {
+    --uim-line: color-mix(in srgb, var(--body-color) 18%, transparent);
+    --uim-muted: color-mix(in srgb, var(--body-color) 78%, transparent);
+    --uim-accent: var(--template-contrast, #2a69b8);
+    --uim-soft: color-mix(in srgb, var(--uim-accent) 13%, var(--main-card-bg, var(--body-bg)));
+    container-type: inline-size;
+    border: 1px solid var(--uim-line);
+    border-radius: 10px;
+    background: var(--main-card-bg, var(--body-bg));
+    color: var(--body-color);
+    overflow: hidden;
+}
+.uim-mails [hidden] { display: none !important; }
+.uim-grid { display: grid; grid-template-columns: 208px minmax(0, 1fr) 340px; min-height: 620px; }
+.uim-types { padding: 16px 10px; border-inline-end: 1px solid var(--uim-line); }
+.uim-types button { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 3px; padding: 10px; border: 0; border-radius: 8px; background: none; color: inherit; text-align: start; line-height: 1.3; }
+.uim-types button:hover { background: color-mix(in srgb, var(--body-color) 7%, transparent); }
+.uim-types [aria-current="true"] { background: var(--uim-soft); font-weight: 700; }
+.uim-types [class^="icon-"] { flex: none; margin: 0; color: var(--uim-accent); }
+.uim-dot { flex: none; width: 8px; height: 8px; margin-inline-start: auto; border-radius: 50%; background: #d07b12; }
+
+.uim-stage { min-width: 0; padding: 16px 22px 28px; background: var(--template-bg-light, #f0f4fb); }
+[data-bs-theme="dark"] .uim-stage { background: var(--body-bg); }
+.uim-bar { display: flex; align-items: center; gap: 10px; max-width: 680px; margin: 0 auto 12px; }
+.uim-bar p { flex: 1; margin: 0; line-height: 1.35; color: var(--uim-muted); font-size: .9rem; }
+.uim-switch { display: flex; padding: 3px; border-radius: 8px; background: color-mix(in srgb, var(--body-color) 11%, transparent); }
+.uim-bar .uim-switch { margin-inline-start: auto; }
+.uim-switch button { flex: 1; padding: 6px 12px; border: 0; border-radius: 6px; background: none; color: inherit; }
+.uim-switch :is([aria-pressed="true"], [aria-selected="true"]) { background: var(--main-card-bg, var(--body-bg)); box-shadow: 0 1px 3px rgb(0 0 0 / .25); font-weight: 700; }
+.uim-window { max-width: 680px; margin: 0 auto; overflow: hidden; border-radius: 10px; background: #fff; color: #1c2127; box-shadow: 0 8px 28px rgb(20 35 60 / .16); transition: max-width .2s; }
+.uim-window.uim-phone { max-width: 380px; }
+.uim-head { padding: 14px 20px; border-bottom: 1px solid #dfe3e8; font-size: 1.1rem; line-height: 1.4; overflow-wrap: anywhere; }
+.uim-window [data-uddeim-field] { cursor: pointer; border-radius: 4px; }
+.uim-window [data-uddeim-field]:hover, .uim-window .uim-on { outline: 2px solid #5b9be0; outline-offset: 3px; }
+#uim-example { display: block; width: 100%; height: 420px; border: 0; color-scheme: light; }
+#uim-plain { min-height: 260px; margin: 0; padding: 20px; color: inherit; font-size: .95rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; outline-offset: -4px !important; }
+
+.uim-panel { padding: 16px 18px 28px; border-inline-start: 1px solid var(--uim-line); }
+.uim-tabs { margin-bottom: 20px; }
+.uim-panel fieldset { min-width: 0; margin: 0 0 22px; padding: 0; border: 0; }
+.uim-panel legend, .uim-field > label, .uim-field > .uim-label { display: block; float: none; width: auto; margin: 0 0 8px; padding: 0; border: 0; font-size: .95rem; font-weight: 700; }
+.uim-panel label { margin: 0; cursor: pointer; }
+.uim-choice { display: flex; border: 1.5px solid var(--uim-line); border-radius: 9px; }
+label:hover > .uim-choice { border-color: var(--uim-accent); }
+:checked + .uim-choice { border-color: var(--uim-accent); background: var(--uim-soft); }
+:focus-visible + :is(.uim-choice, span) { outline: 3px solid var(--uim-accent); outline-offset: 2px; }
+.uim-mails button:focus-visible { outline: 3px solid var(--uim-accent); outline-offset: -2px; }
+.uim-styles { display: grid; gap: 8px; }
+.uim-styles .uim-choice { align-items: center; gap: 12px; padding: 10px 11px; }
+.uim-styles small { display: block; color: var(--uim-muted); font-size: .85rem; line-height: 1.35; }
+.uim-styles strong { font-weight: 600; }
+.uim-thumb { --uim-colour: #112855; flex: none; width: 52px; height: 43px; padding: 7px; border: 1px solid rgb(0 0 0 / .12); border-radius: 6px; background: #eef1f5; }
+.uim-thumb i { display: block; height: 4px; margin-bottom: 4px; border-radius: 2px; background: #bfc8d3; }
+.uim-thumb i:nth-child(2) { width: 75%; }
+.uim-thumb i:last-child { width: 22px; height: 8px; margin: 5px 0 0; background: var(--uim-colour); }
+.uim-thumb-own { background: var(--uim-back, #eef1f5); }
+.uim-thumb-plain { background: #fff; }
+.uim-thumb-plain i:last-child { width: 90%; height: 4px; margin: 0; background: #bfc8d3; }
+.uim-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.uim-tiles .uim-choice { flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 9px 4px; font-size: .875rem; line-height: 1.3; text-align: center; }
+.uim-tiles b { font-size: 1.5rem; font-weight: 400; line-height: 1.3; }
+.uim-corner { width: 30px; height: 24px; margin: 2px 0 6px; border: solid var(--uim-accent); border-width: 3px 0 0 3px; }
+.uim-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.uim-swatches label { position: relative; width: 34px; height: 34px; }
+.uim-swatches input + span { display: block; width: 100%; height: 100%; border: 1px solid rgb(0 0 0 / .2); border-radius: 50%; }
+.uim-swatches :checked + span { box-shadow: 0 0 0 3px var(--main-card-bg, var(--body-bg)), 0 0 0 5px var(--uim-accent); }
+.uim-other input + span { background: conic-gradient(#e2574c, #e8b33a, #4caf6b, #3d8fd1, #8a5ac0, #e2574c); }
+.uim-other input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.uim-other:focus-within { border-radius: 50%; outline: 3px solid var(--uim-accent); outline-offset: 3px; }
+.uim-note { margin: 10px 0 0; color: var(--uim-muted); font-size: .875rem; }
+[data-logo="own"] { margin-top: 12px; }
+[data-logo="own"] .control-group { display: block; margin: 0; }
+[data-logo="own"] .control-label { display: none; }
+[data-logo="own"] .field-media-preview { height: 84px; }
+
+.uim-field { margin-bottom: 16px; }
+.uim-editor { min-height: 42px; padding: 8px 11px; border: 1.5px solid var(--uim-line); border-radius: 7px; background: var(--body-bg); line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.uim-editor:focus { outline: 0; border-color: var(--uim-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--uim-accent) 25%, transparent); }
+.uim-editor.uim-long { min-height: 84px; }
+.uim-editor:empty::before { content: attr(data-placeholder); color: var(--uim-muted); }
+.uim-tag { display: inline; padding: 2px 7px; border: 0; border-radius: 5px; background: color-mix(in srgb, var(--uim-accent) 20%, var(--main-card-bg, var(--body-bg))); color: inherit; font-size: .9em; font-weight: 600; white-space: nowrap; }
+.uim-insert { margin-bottom: 8px; padding: 12px; border-radius: 9px; background: color-mix(in srgb, var(--body-color) 5%, transparent); }
+.uim-insert p { margin: 0 0 8px; color: var(--uim-muted); font-size: .875rem; }
+.uim-insert div { display: flex; flex-wrap: wrap; gap: 7px; }
+.uim-insert .uim-tag { border: 1px solid var(--uim-accent); line-height: 1.6; }
+.uim-insert .uim-tag:hover { background: color-mix(in srgb, var(--uim-accent) 32%, var(--main-card-bg, var(--body-bg))); }
+
+@container (max-width: 1040px) {
+    .uim-grid { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto 1fr; }
+    .uim-types { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; padding: 10px; border: 0; border-bottom: 1px solid var(--uim-line); }
+    .uim-types button { width: auto; margin: 0; }
+}
+@container (max-width: 700px) {
+    .uim-grid { display: block; }
+    .uim-stage { padding: 12px 12px 22px; }
+    .uim-bar p { display: none; }
+    .uim-panel { border: 0; border-top: 1px solid var(--uim-line); }
+    .uim-types button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .uim-window { transition: none; } }

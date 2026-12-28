@@ -94,6 +94,10 @@ $wa->useScript('showon')->useScript('com_uddeim.admin-settings');
             <fieldset class="options-form">
                 <legend><?php echo $title; ?></legend>
                 <?php echo $this->form->renderFieldset($fieldset); ?>
+                <?php if ($fieldset === 'email') : ?>
+                    <a class="btn btn-secondary" href="<?php echo $e(Route::_($this->pageUrl('mails'), false)); ?>"><span class="icon-envelope" aria-hidden="true"></span> <?php echo $e(Text::_('COM_UDDEIM_MAILS_OPEN')); ?></a>
+                    <p class="form-text mb-0"><?php echo $e(Text::_('COM_UDDEIM_MAILS_OPEN_DESC')); ?></p>
+                <?php endif; ?>
             </fieldset>
             <?php echo HTMLHelper::_('uitab.endTab'); ?>
         <?php endforeach; ?>

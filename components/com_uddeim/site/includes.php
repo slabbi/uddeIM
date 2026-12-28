@@ -30,6 +30,7 @@ use Joomla\Registry\Registry;
 use Joomla\Utilities\IpHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
+use Uddeim\Component\Uddeim\Site\Service\MailLayout;
 use Uddeim\Component\Uddeim\Site\Service\MessageSearch;
 
 function uddeIMloadAttachments($config): bool {
@@ -246,7 +247,8 @@ function uddeIMmb_mime_header($string, $config, $encoding='UTF-8') {
 	return $encoded;
 }
 
-function uddeIMsendmail($fromname, $frommail, $toname, $tomail, $subject, $message, $replyto, $replytoname, $addheaders, $config) {
+// $html is the same e-mail with a layout, see MailLayout. The recipient gets both, and the mail program chooses.
+function uddeIMsendmail($fromname, $frommail, $toname, $tomail, $subject, $message, $replyto, $replytoname, $addheaders, $config, $html = '') {
 	$mosConfig_sitename = uddeIMgetSitename();
 	$ret = false;
 	$temp = $fromname;				// was '"'.$fromname.'"';
@@ -257,8 +259,18 @@ function uddeIMsendmail($fromname, $frommail, $toname, $tomail, $subject, $messa
 	$header .= "Organization: ".$mosConfig_sitename."\n";
 	$header .= "User-Agent: uddeIM PMS\n";
 	$header .= "MIME-Version: 1.0\n";
-	$header .= "Content-type: text/plain; charset=UTF-8\n";
-	$header .= "Content-Transfer-Encoding: 8bit\n";
+	$body = $message;
+	if ($html !== '') {
+		$boundary = 'uddeim-'.bin2hex(random_bytes(16));
+		$header .= "Content-Type: multipart/alternative; boundary=\"".$boundary."\"\n";
+		$body = '';
+		foreach (['text/plain' => $message, 'text/html' => $html] as $type => $content)
+			$body .= "--".$boundary."\nContent-Type: ".$type."; charset=UTF-8\nContent-Transfer-Encoding: base64\n\n".chunk_split(base64_encode($content), 76, "\n")."\n";
+		$body .= "--".$boundary."--\n";
+	} else {
+		$header .= "Content-type: text/plain; charset=UTF-8\n";
+		$header .= "Content-Transfer-Encoding: 8bit\n";
+	}
 
 	if ($config->encodeheader)
 		$subject = uddeIMmb_mime_header($subject, $config);
@@ -267,7 +279,7 @@ function uddeIMsendmail($fromname, $frommail, $toname, $tomail, $subject, $messa
 
 	if ($config->mailsystem==1) {			// mosMail
 		try {
-			$ret = uddeIMmosMail($frommail, $fromname, $tomail, $subject, $message, false, NULL, NULL, NULL, $replyto, NULL);
+			$ret = uddeIMmosMail($frommail, $fromname, $tomail, $subject, $html !== '' ? $html : $message, $html !== '', NULL, NULL, NULL, $replyto, NULL, $message);
 		} catch (\Throwable $e) {
 			// Notification failure must not abort a successfully stored internal message.
 			Fault::log($e, 'e-mail');
@@ -276,14 +288,17 @@ function uddeIMsendmail($fromname, $frommail, $toname, $tomail, $subject, $messa
 	} else {								//php mail
 		if ($replyto)
 			$header .= "Reply-To: ".$replyto."\n";
-        if ($config->mailsystem ==4)  //force \r\n
+        if ($config->mailsystem ==4) { //force \r\n
             $header = str_replace("\n","\r\n",$header);
+            if ($html !== '')
+                $body = str_replace("\n","\r\n",$body);
+        }
 
 		// The visitor must not see a warning of PHP. The reason of a failure goes to the log.
 		error_clear_last();
 		$e = null;
 		try {
-			$ret = @mail($tomail,$subject,$message,$header);
+			$ret = @mail($tomail,$subject,$body,$header);
 		} catch (\Throwable $e) {
 			$ret = false;
 		}
@@ -345,7 +360,10 @@ function uddeIMautorespondPublic($savetoid, $mailname, $mailaddress, $config) {
 	$subject = str_replace("%you%", $mailname, $subject);
 	$subject = str_replace("%user%", $var_fromname, $subject);
 
-	uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $mailname, $mailaddress, $subject, $var_body, $mailaddress, "", "", $config);
+	$values = ['%you%' => $mailname, '%user%' => $var_fromname, '%site%' => $mosConfig_sitename, '%pmessage%' => uddeIMgetPlainMailText($autorespondertext)];
+	[$subject, $var_body, $html] = MailLayout::compose('guest', $values, ['userId' => $savetoid], $subject, $var_body, $config);
+
+	uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $mailname, $mailaddress, $subject, $var_body, $mailaddress, "", "", $config, $html);
 }
 
 function uddeIMisPublicUser($name, $id) {
@@ -738,7 +756,10 @@ function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config, $publicnam
 		$replyto = $var_tomail;
 		$replytoname = "";
 
-		if(uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config)) {
+		$values = ['%you%' => $var_toname, '%fromuser%' => (string)$sname, '%touser%' => (string)$dname, '%reason%' => (string)$reasontext, '%site%' => $mosConfig_sitename];
+		[$subject, $var_body, $html] = MailLayout::compose('report', $values, ['url' => $pathtosite."/administrator/index.php?option=com_uddeim&view=reports"], $subject, $var_body, $config);
+
+		if(uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config, $html)) {
 			//
 		}
 	}
@@ -988,7 +1009,9 @@ function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_t
 			$msglink = Route::link("site", "index.php?option=com_uddeim&task=show&Itemid=".$item_id."&messageid=".$var_msgid, false, Route::TLS_IGNORE, true);
 	}
 
+	$values = ['%you%' => $var_toname, '%user%' => $var_fromname, '%site%' => $mosConfig_sitename];
 	if($emn_option==1) {
+		$mailtype = 'reminder';
 		$var_body = _UDDEIM_EMN_FORGETMENOT;
 		$var_body = str_replace("%livesite%", $pathtosite, $var_body);
 		$var_body = str_replace("%you%", $var_toname, $var_body);
@@ -999,6 +1022,8 @@ function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_t
 		$haspassword = $cryptmode==2 || $cryptmode==4;
 		if (!$haspassword && ($config->emailwithmessage==1 || $emn_option==2)) {
 			$var_message = uddeIMgetPlainMailText($var_message);
+			$mailtype = 'message';
+			$values['%pmessage%'] = $var_message;
 			$var_body = _UDDEIM_EMN_BODY_WITHMESSAGE;
 			$var_body = str_replace("%livesite%", $pathtosite, $var_body);
 			$var_body = str_replace("%you%", $var_toname, $var_body);
@@ -1007,6 +1032,7 @@ function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_t
 			$var_body = str_replace("%user%", $var_fromname, $var_body);
 			$var_body = str_replace("%pmessage%", $var_message, $var_body);
 		} else {
+			$mailtype = 'notice';
 			$var_body = _UDDEIM_EMN_BODY_NOMESSAGE;
 			$var_body = str_replace("%livesite%", $pathtosite, $var_body);
 			$var_body = str_replace("%you%", $var_toname, $var_body);
@@ -1025,7 +1051,9 @@ function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_t
 	$replyto = $var_tomail;
 	$replytoname = "";
 
-    $mailphp=uddeIMsendmail($config->emn_sendername,$config->emn_sendermail,$var_toname,$var_tomail,$subject,$var_body,$replyto,$replytoname,"", $config);
+	[$subject, $var_body, $html] = MailLayout::compose($mailtype, $values, ['url' => $msglink, 'userId' => $var_fromid, 'itemId' => $item_id], $subject, $var_body, $config);
+
+    $mailphp=uddeIMsendmail($config->emn_sendername,$config->emn_sendermail,$var_toname,$var_tomail,$subject,$var_body,$replyto,$replytoname,"", $config, $html);
 
     if(substr($mailphp,0,1) == '1'){  //sent is ok
        	// set the remindersent status of this user to true

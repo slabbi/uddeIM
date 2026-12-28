@@ -58,6 +58,7 @@ class HtmlView extends BaseHtmlView
 
         $configuration = [
             $button('settings', $view('settings'), 'cog'),
+            $button('mails', $view('mails'), 'paint-brush'),
             $button('usersettings', $view('usersettings'), 'users'),
         ];
         $tools = [];

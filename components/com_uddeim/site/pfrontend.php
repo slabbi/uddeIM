@@ -36,6 +36,7 @@ use Joomla\Utilities\IpHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\GuestLimit;
 use Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter;
 use Uddeim\Component\Uddeim\Site\Service\GuestForm;
+use Uddeim\Component\Uddeim\Site\Service\MailLayout;
 
 function uddeIMcheckPluginPF() {
 	return 7;
@@ -321,7 +322,9 @@ function uddeIMpublicDispatchEMN($var_msgid, $item_id, $var_fromname, $var_toid,
 	// The mail is plain text, so the absolute URL must not be XML-escaped.
 	$msglink = Route::_("index.php?option=com_uddeim&task=show&Itemid=".(int)$item_id."&messageid=".(int)$var_msgid, false, Route::TLS_IGNORE, true);
 
+	$values = ['%you%' => $var_toname, '%user%' => $fromname, '%site%' => $mosConfig_sitename];
 	if($emn_option==1) {
+		$mailtype = 'reminder';
 		$var_body = _UDDEIM_EMN_FORGETMENOT;
 		$var_body = str_replace("%livesite%", $pathtosite, $var_body);
 		$var_body = str_replace("%you%", $var_toname, $var_body);
@@ -329,14 +332,17 @@ function uddeIMpublicDispatchEMN($var_msgid, $item_id, $var_fromname, $var_toid,
 		$var_body = str_replace("%msglink%", $msglink, $var_body);
 	} else {
 		if($config->emailwithmessage==1 || $emn_option==2) {
+			$mailtype = 'message';
+			$values['%pmessage%'] = uddeIMgetPlainMailText((string) $var_message);
 			$var_body = _UDDEIM_EMN_BODY_WITHMESSAGE;
 			$var_body = str_replace("%livesite%", $pathtosite, $var_body);
 			$var_body = str_replace("%you%", $var_toname, $var_body);
 			$var_body = str_replace("%site%", $mosConfig_sitename, $var_body);
 			$var_body = str_replace("%msglink%", $msglink, $var_body);
 			$var_body = str_replace("%user%", $var_fromname, $var_body);
-			$var_body = str_replace("%pmessage%", uddeIMgetPlainMailText((string) $var_message), $var_body);
+			$var_body = str_replace("%pmessage%", $values['%pmessage%'], $var_body);
 		} else {
+			$mailtype = 'notice';
 			$var_body = _UDDEIM_EMN_BODY_NOMESSAGE;
 			$var_body = str_replace("%livesite%", $pathtosite, $var_body);
 			$var_body = str_replace("%you%", $var_toname, $var_body);
@@ -355,7 +361,9 @@ function uddeIMpublicDispatchEMN($var_msgid, $item_id, $var_fromname, $var_toid,
 	$replyto = $var_tomail;
 	$replytoname = "";
 
-	if(intval(uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config))) {
+	[$subject, $var_body, $html] = MailLayout::compose($mailtype, $values, ['url' => $msglink, 'itemId' => $item_id], $subject, $var_body, $config);
+
+	if(intval(uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config, $html))) {
 		// set the remindersent status of this user to true
 		if(!uddeIMexistsEMN($var_toid))
 			uddeIMinsertEMNdefaults($var_toid, $config);
