@@ -128,9 +128,9 @@ if ($usepostbox) {
 if ($uddshowtrashcan && ($uddconfig->trashrestriction==0
 	|| ($uddconfig->trashrestriction==1 && $uddisspecial) || ($uddconfig->trashrestriction==2 && $uddisadmin))) {
 	$uddsince = uddetime((int)$uddconfig->timezone) - ((float)$uddconfig->TrashLifespan) * 86400;
-	$uddlinks['trashcan'] = [_UDDEIM_TRASHCAN, $uddcount("(totrashdate>=".$uddsince." AND toid=".(int)$udduserid." AND totrash=1)"
-		." OR (totrashdateoutbox>=".$uddsince." AND fromid=".(int)$udduserid." AND totrashoutbox=1 AND toid<>".(int)$udduserid
-		." AND ((systemmessage IS NULL) OR (systemmessage='')))"), $fa_trash ?? '', 'menu_trashcan.gif'];
+	$uddlinks['trashcan'] = [_UDDEIM_TRASHCAN, $uddcount("totrashdate>=".$uddsince." AND toid=".(int)$udduserid." AND totrash=1")
+		+ $uddcount("totrashdateoutbox>=".$uddsince." AND fromid=".(int)$udduserid." AND totrashoutbox=1 AND toid<>".(int)$udduserid
+		." AND ((systemmessage IS NULL) OR (systemmessage=''))"), $fa_trash ?? '', 'menu_trashcan.gif'];
 }
 
 if ($uddshowarchive && $uddconfig->allowarchive) {

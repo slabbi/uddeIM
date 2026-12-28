@@ -31,8 +31,7 @@ CREATE TABLE IF NOT EXISTS `#__uddeim` (
   KEY `toread_totrash_datum` (`toread`,`totrash`,`datum`),
   KEY `totrash_totrashdate` (`totrash`,`totrashdate`),
   KEY `archived_totrash_toid_datum` (`archived`,`totrash`,`toid`,`datum`),
-  KEY `systemflag` (`systemflag`),
-  KEY `delayed` (`delayed`)
+  KEY `delayed_datum` (`delayed`,`datum`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `#__uddeim_blocks` (
