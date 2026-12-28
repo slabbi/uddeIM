@@ -166,7 +166,6 @@ function uddeIMarchiveDownload($myself, $item_id, $arcmes, $limit, $limitstart, 
 	$htmlstring.="\n</table>\n</body>\n</html>\n";
 	
 	// we now have $exportstring and $htmlstring (text and html respecitvely) as files with all checked messages (in arcmes[])
-//	$ret = uddeIMgetNameEmailFromID($myself, $var_toname, $var_tomail, $config);
 	$var_toname = uddeIMgetNameFromID($myself, $config);
 	$var_tomail = uddeIMgetEMailFromID($myself, $config);
 

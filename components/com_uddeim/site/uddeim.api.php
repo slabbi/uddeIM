@@ -194,31 +194,7 @@ class uddeIMAPI {
 	}
 
 	function getItemid() {
-		$found = uddeIMgetItemid($this->config);
-//		$database = uddeIMgetDatabase();
-//		$gid = uddeIMgetGroupID2($this->config);
-//		if ($this->config->overwriteitemid)
-//			return (int)$this->config->useitemid;
-
-//		$sql="SELECT id FROM `#__menu` WHERE link LIKE '%com_uddeim%' AND published=1 AND access".($gid==0 ? "=" : "<=").$gid;
-//		if (uddeIMcheckJversion()>=2) {		// J1.6
-//			$lang = JFactory::getLanguage();
-//			$sql.=" AND language IN (" . $database->Quote($lang->get('tag')) . ",'*')";
-//		}
-//		$sql.=" LIMIT 1";
-//		$database->setQuery($sql);
-//		$found = (int)$database->loadResult();
-//		if (!$found) {
-//			$sql="SELECT id FROM `#__menu` WHERE link LIKE '%com_uddeim%' AND published=0 AND access".($gid==0 ? "=" : "<=").$gid;
-//			if (uddeIMcheckJversion()>=2) {		// J1.6
-//				$lang = JFactory::getLanguage();
-//				$sql.=" AND language IN (" . $database->Quote($lang->get('tag')) . ",'*')";
-//			}
-//			$sql.=" LIMIT 1";
-//			$database->setQuery($sql);
-//			$found = (int)$database->loadResult();
-//		}
-		return $found;
+		return uddeIMgetItemid($this->config);
 	}
 	
 	function getConfiguration() {
@@ -669,40 +645,24 @@ class uddeIMAPI {
 		$savemessage = uddeIMprepareMessage($message, $config);
 
 		getAdditonalGroups($add_special, $add_admin, $this->config);		// https://github.com/slabbi/uddeIM/issues/132 Issue 1
-		if (uddeIMcheckJversion()>=2) {		// J1.6
-			if ($recipients=="all") {
-				$sql="SELECT id FROM `#__users` WHERE block=0";
-			} elseif ($recipients=="one") {
-				$sql="SELECT id FROM `#__users` WHERE id=".(int)$onerecipient;	// hack to select one user only with the same ID - https://github.com/slabbi/uddeIM/issues/132 Issue 2
-			} elseif($recipients=="online") {
-				$sql="SELECT DISTINCT a.id FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
-			} elseif($recipients=="special") {
-				$sql="SELECT DISTINCT u.id FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
-							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("3,4,5,6,7,8".$add_admin.$add_special).")";
-			} elseif($recipients=="admins") {
-				$sql="SELECT DISTINCT u.id FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
-							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")";
-			} else {
-				$sql="SELECT DISTINCT u.id FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
-							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id=".(int)$recipients;
-			}
+		if ($recipients=="all") {
+			$sql="SELECT id FROM `#__users` WHERE block=0";
+		} elseif ($recipients=="one") {
+			$sql="SELECT id FROM `#__users` WHERE id=".(int)$onerecipient;	// hack to select one user only with the same ID - https://github.com/slabbi/uddeIM/issues/132 Issue 2
+		} elseif($recipients=="online") {
+			$sql="SELECT DISTINCT a.id FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
+		} elseif($recipients=="special") {
+			$sql="SELECT DISTINCT u.id FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+						WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("3,4,5,6,7,8".$add_admin.$add_special).")";
+		} elseif($recipients=="admins") {
+			$sql="SELECT DISTINCT u.id FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+						WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")";
 		} else {
-			if ($recipients=="all") {
-				$sql="SELECT id FROM `#__users` WHERE block=0";
-			} elseif ($recipients=="one") {
-				$sql="SELECT id FROM `#__users` WHERE u.id=".(int)$onerecipient;	// hack to select one user only with the same ID
-			} elseif($recipients=="online") {
-				$sql="SELECT DISTINCT a.id FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
-			} elseif($recipients=="special") {
-				$sql="SELECT id FROM `#__users` WHERE block=0 AND gid IN (19,20,21,23,24,25".$add_admin.")";
-			} elseif($recipients=="admins") {
-				$sql="SELECT id FROM `#__users` WHERE block=0 AND gid IN (24,25".$add_admin.")";
-			} else {
-				$sql="SELECT id FROM `#__users` WHERE block=0 AND gid=".(int)$recipients;
-			}
+			$sql="SELECT DISTINCT u.id FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+						WHERE u.block=0 AND g.id=".(int)$recipients;
 		}
 		$database->setQuery($sql);
 		$receivers=$database->loadObjectList();

@@ -26,6 +26,7 @@ use Joomla\CMS\Version;
 class com_uddeimInstallerScript extends \stdClass
 {
     private const OLD_LANGUAGE_FILES = ['english.php', 'dutch.php', 'french.php', 'german.php', 'germanf.php', 'new_defines_v5+.php', 'other-translations-readme.txt'];
+    private const OLD_RECAPTCHA_FILES = ['ReCaptcha', 'Response', 'RequestMethod/CurlPost', 'RequestMethod/Post', 'RequestMethod/SocketPost'];
 
     public $release;
     public $minimum_joomla_release;
@@ -237,6 +238,7 @@ class com_uddeimInstallerScript extends \stdClass
     function postflight($type, $parent) {
         if ($type === 'uninstall') return true;
         $this->removeOldLanguageFiles();
+        $this->removeOldReCaptchaFiles();
         try {
             $this->storage()->validatePublished();
             // Joomla reads the address of the Help button in the options from this parameter.
@@ -277,6 +279,14 @@ class com_uddeimInstallerScript extends \stdClass
         // english.php stays: it loads the texts for modules and plugins of older versions.
         foreach (array_diff(self::OLD_LANGUAGE_FILES, ['english.php']) as $name) {
             $file = JPATH_ADMINISTRATOR.'/components/com_uddeim/language/'.$name;
+            if (is_file($file)) unlink($file);
+        }
+    }
+
+    // Joomla does not remove files from a folder that is still in the package. uddeIM never loaded these files.
+    private function removeOldReCaptchaFiles(): void {
+        foreach (self::OLD_RECAPTCHA_FILES as $name) {
+            $file = JPATH_SITE.'/components/com_uddeim/ReCaptcha/'.$name;
             if (is_file($file)) unlink($file);
         }
     }
@@ -657,7 +667,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 		if (!uddeIMmkdir($folder)) {
 			echo "<b><span style='color: red;'>".Text::_('COM_UDDEIM_ADM_FOLDERCREATE_ERROR').$folder."</span></b>";
 		} else {
-			// uddeIMchmod($folder, "766");		// BUGBUG: Joomla send CHMOD instead of SITE CHMOD
 			$file = $folder."/index.html";
 			if (!uddeIMfileExists($file)) {
 				$cf  = "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\">\n";

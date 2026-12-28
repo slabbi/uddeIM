@@ -411,6 +411,17 @@ installation; works with every uddeIM template):
 121.) Users can switch the notices of the forum off for themselves, on
      their settings page in uddeIM.
 
+Removed - code that uddeIM no longer used:
+122.) The library of the first reCAPTCHA and five more files of reCAPTCHA
+     that were never loaded, the code for Joomla 1.5 and for writing
+     files with FTP, and these functions: uddeIMisWritable,
+     uddeIMisFtpLayer, uddeIMchmod, uddeIM_utf8_check, uddeIMgetMailFrom,
+     uddeIMgetMetaKeys, uddeIMgetDBprefix, uddeIMmosMakePassword,
+     uddeIMmosFormatDate, uddeIMgetNameFromUsername,
+     uddeIMgetNameEmailFromID, uddeIMgetFlagged, uddeIMgetToread and
+     uddeIMgetTotrashoutbox. Only an extension of somebody else that calls
+     one of them has to be changed.
+
 
 Changes in 5.6.3:
 =================

@@ -27,11 +27,12 @@ use Joomla\CMS\Helper\UserGroupsHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\Layout\LayoutHelper;
-use Joomla\CMS\Client\ClientHelper;
-use Joomla\CMS\Client\FtpClient;
 use Joomla\CMS\Mail\MailerFactoryInterface;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
+use Joomla\Filesystem\Exception\FilesystemException;
+use Joomla\Filesystem\File;
+use Joomla\Filesystem\Folder;
 
 DEFINE ('_UDDEIM_GID_GUEST',		 9);
 DEFINE ('_UDDEIM_GID_SADMIN',		 8);
@@ -582,19 +583,9 @@ function uddeIMgetSitename() {
     return $config->get('sitename');
 }
 
-function uddeIMgetMailFrom() {
-    $config = Factory::getApplication()->getConfig();
-    return $config->get('mailfrom');
-}
-
 function uddeIMgetMetaDesc() {
     $config = Factory::getApplication()->getConfig();
     return $config->get('MetaDesc');
-}
-
-function uddeIMgetMetaKeys() {
-    $config = Factory::getApplication()->getConfig();
-    return $config->get('MetaKeys');
 }
 
 function uddeIMgetLang() {
@@ -676,11 +667,6 @@ function uddeIMgetVersion() {
 function uddeIMgetDatabase() {
     $db = Factory::getContainer()->get('DatabaseDriver');
     return $db;
-}
-
-function uddeIMgetDBprefix() {
-    $config = Factory::getApplication()->getConfig();
-    return $config->get('dbprefix');
 }
 
 function uddeIMgetUserID() {
@@ -786,10 +772,6 @@ if (!class_exists('uddeIMmosPageNav')) {
     }
 }
 
-function uddeIMmosMakePassword($length=8) {
-    return Joomla\CMS\User\UserHelper::genRandomPassword($length);
-}
-
 // Access key in the RSS feed URL: sha1 of the stored password hash, without the
 // salt of the old "md5:salt" format. Modern hashes (bcrypt, argon2) have no salt
 // part and are used whole, which gives the same key as before for every user.
@@ -798,165 +780,22 @@ function uddeIMrssToken($storedhash) {
     return sha1($parts[0]);
 }
 
-function uddeIMmosFormatDate($date='now', $format=null, $offset=null) {
-    if (!$format)
-        $format = Text::_('DATE_FORMAT_LC1');
-    return HTMLHelper::_('date', $date, $format, $offset);
+/** Write a file. The path is relative to the root of the site. */
+function uddeIMwriteFile($file, $string): bool {
+    try {
+        return File::write(uddeIMgetPath('absolute_path').$file, $string);
+    } catch (FilesystemException $e) {
+        return false;
+    }
 }
 
-function uddeIMisWritable($file, $forcenoftp=false) {
-    //$options = array();
-    $ret = false;
-    $options = ClientHelper::getCredentials('ftp');
-    /*if (class_exists('Factory')) {		// Joomla 1.5?
-        $config = Factory::getConfig();
-        $options = array(
-            'enabled'	=> $config->get('ftp_enable'),
-            'host'		=> $config->get('ftp_host'),
-            'port'		=> $config->get('ftp_port'),
-            'user'		=> $config->get('ftp_user'),
-            'pass'		=> $config->get('ftp_pass'),
-            'root'		=> $config->get('ftp_root'),
-        );
-    }*/
-    if ($forcenoftp)
-        $options['enabled'] = false;
-
-    if ($options['enabled']) {
-        //jimport('joomla.client.ftp');
-        //$configdatei = $options['root'].$file;
-        //$ftp = FtpClient::getInstance($options['host'], $options['port']);
-        //if ($ftp->isConnected()) {
-        //	if ($ftp->login($options['user'], $options['pass'])) {
-        // there is no check available, so assume it is writeable
-        $ret = true;
-        //	}
-        //	$ftp->quit();
-        //}
-    } else {
-        $configdatei = uddeIMgetPath('absolute_path').$file;
-        $ret = is_writable($configdatei);
+/** Create a folder. The path is relative to the root of the site. */
+function uddeIMmkdir($folder): bool {
+    try {
+        return Folder::create(uddeIMgetPath('absolute_path').$folder);
+    } catch (FilesystemException $e) {
+        return false;
     }
-    return $ret;
-}
-
-function uddeIMwriteFile($file, $string, $forcenoftp=false) {
-    //$options = array();
-    $ret = false;
-    //J5
-    $options = ClientHelper::getCredentials('ftp');
-    /*if (class_exists('Factory')) {		// Joomla 1.5?
-        $config = Factory::getConfig();
-        $options = array(
-            'enabled'	=> $config->get('ftp_enable'),
-            'host'		=> $config->get('ftp_host'),
-            'port'		=> $config->get('ftp_port'),
-            'user'		=> $config->get('ftp_user'),
-            'pass'		=> $config->get('ftp_pass'),
-            'root'		=> $config->get('ftp_root'),
-        );
-    }*/
-    if ($forcenoftp)
-        $options['enabled'] = false;
-
-    if ($options['enabled']) {
-        $configdatei = $options['root'].$file;
-        //$configdatei = JPath::clean(str_replace( JPATH_ROOT, $options['root'], $configdatei), '/' );
-        $ftp = FtpClient::getInstance($options['host'], $options['port'], array(), $options['user'], $options['pass']);
-        //if ($ftp->isConnected()) {
-        //	if ($ftp->login($options['user'], $options['pass'])) {
-        $ret = $ftp->write($configdatei, $string);
-        //	}
-        //	$ftp->quit();
-        //}
-    } else {
-        $configdatei = uddeIMgetPath('absolute_path').$file;
-        if ($fout = fopen($configdatei, "w")) {
-            fputs($fout, $string, strlen($string));
-            fclose ($fout);
-            $ret = true;
-        }
-    }
-    return $ret;
-}
-
-function uddeIMchmod($file, $mode, $forcenoftp=false) {
-    //$options = array();
-    $ret = false;
-    $options = ClientHelper::getCredentials('ftp');
-    /*if (class_exists('Factory')) {		// Joomla 1.5?
-        $config = Factory::getConfig();
-        $options = array(
-            'enabled'	=> $config->get('ftp_enable'),
-            'host'		=> $config->get('ftp_host'),
-            'port'		=> $config->get('ftp_port'),
-            'user'		=> $config->get('ftp_user'),
-            'pass'		=> $config->get('ftp_pass'),
-            'root'		=> $config->get('ftp_root'),
-        );
-    }*/
-    if ($forcenoftp)
-        $options['enabled'] = false;
-
-    if ($options['enabled']) {
-        $configdatei = $options['root'].$file;
-        //$ftp = JClientFtp::getInstance($options['host'], $options['port']);
-        $ftp = FtpClient::getInstance($options['host'], $options['port'], array(), $options['user'], $options['pass']);
-        //if ($ftp->isConnected()) {
-        //	if ($ftp->login($options['user'], $options['pass'])) {
-        $ret = $ftp->chmod($configdatei, $mode);
-        //	}
-        //	$ftp->quit();
-        //}
-    } else {
-        $configdatei = uddeIMgetPath('absolute_path').$file;
-        $mode = intval($mode, 8);		// chmod requires octal number
-        $ret = @chmod($configdatei, $mode);
-    }
-    return $ret;
-}
-
-function uddeIMisFtpLayer() {
-    if (class_exists('Factory')) {
-        $config = Factory::getApplication()->getConfig();
-        if ($config->get('ftp_enable'))
-            return true;
-    }
-    return false;
-}
-
-function uddeIMmkdir($folder, $forcenoftp=false) {
-    //$options = array();
-    $ret = false;
-    $options = ClientHelper::getCredentials('ftp');
-    /*if (class_exists('Factory')) {		// Joomla 1.5?
-        $config = Factory::getConfig();
-        $options = array(
-            'enabled'	=> $config->get('ftp_enable'),
-            'host'		=> $config->get('ftp_host'),
-            'port'		=> $config->get('ftp_port'),
-            'user'		=> $config->get('ftp_user'),
-            'pass'		=> $config->get('ftp_pass'),
-            'root'		=> $config->get('ftp_root'),
-        );
-    }*/
-    if ($forcenoftp)
-        $options['enabled'] = false;
-
-    if ($options['enabled']) {
-        $configdatei = $options['root'].$folder;
-        $ftp = FtpClient::getInstance($options['host'], $options['port'], array(), $options['user'], $options['pass']);
-        //if ($ftp->isConnected()) {
-        //	if ($ftp->login($options['user'], $options['pass'])) {
-        $ret = $ftp->mkdir($configdatei);
-        //	}
-        //	$ftp->quit();
-        //}
-    } else {
-        $configdatei = uddeIMgetPath('absolute_path').$folder;
-        $ret = @mkdir($configdatei);
-    }
-    return $ret;
 }
 
 function uddeIMfileExists($file) {
@@ -965,23 +804,6 @@ function uddeIMfileExists($file) {
 
 function uddeIMfolderExists($file) {
     return (file_exists(uddeIMgetPath('absolute_path').$file) && is_dir(uddeIMgetPath('absolute_path').$file));
-}
-
-function uddeIM_utf8_check($Str) {
-    for ($i=0; $i<strlen($Str); $i++) {
-        if (ord($Str[$i]) < 0x80) continue; # 0bbbbbbb
-        elseif ((ord($Str[$i]) & 0xE0) == 0xC0) $n=1; # 110bbbbb
-        elseif ((ord($Str[$i]) & 0xF0) == 0xE0) $n=2; # 1110bbbb
-        elseif ((ord($Str[$i]) & 0xF8) == 0xF0) $n=3; # 11110bbb
-        elseif ((ord($Str[$i]) & 0xFC) == 0xF8) $n=4; # 111110bb
-        elseif ((ord($Str[$i]) & 0xFE) == 0xFC) $n=5; # 1111110b
-        else return false; # Does not match any model
-        for ($j=0; $j<$n; $j++) { # n bytes matching 10bbbbbb follow ?
-            if ((++$i == strlen($Str)) || ((ord($Str[$i]) & 0xC0) != 0x80))
-                return false;
-        }
-    }
-    return true;
 }
 
 function uddeIM_utf8_substr($utf8, $str, $start) {
