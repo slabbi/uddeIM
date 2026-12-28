@@ -155,8 +155,11 @@ Add-ons connect uddeIM to other extensions. They are not part of `pkg_uddeim_<ve
 | Add-on | Purpose |
 | --- | --- |
 | `plug_uddeim_joomcck_j50.zip` | A button at each record of [JoomCCK](https://github.com/JoomCoder-com/JoomCCK) to write to its author, and the notices of JoomCCK in the uddeIM inbox |
+| `plug_uddeim_joomgallery_j50.zip` | A button at each image of [JoomGallery](https://github.com/JoomGalleryfriends/JoomGallery) to write to its owner |
 
 **JoomCCK** lets an administrator build sections such as a marketplace or a business directory. See [the page about this add-on](integrations/joomcck/README.md).
+
+**JoomGallery** is a photo gallery in which users can also add their own images. See [the page about this add-on](integrations/joomgallery/README.md).
 
 ## Templates
 
