@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS `#__uddeim_emn` (
   `autoforwardid` INT(1) NOT NULL DEFAULT '0',
   `locked` INT(1) NOT NULL DEFAULT '0',
   `moderated` INT(1) NOT NULL DEFAULT '0',
+  `forumnotices` INT(1) NOT NULL DEFAULT '1',
   PRIMARY KEY  (`id`),
   KEY `userid` (`userid`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;

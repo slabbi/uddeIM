@@ -68,7 +68,7 @@ final class ForumNotices
         $sent  = [];
 
         foreach (array_unique(array_map('intval', $userIds)) as $userId) {
-            if ($userId < 1 || $userId === $causedBy || !self::mayRead($message, $userId)) {
+            if ($userId < 1 || $userId === $causedBy || !self::wantsNotices($userId) || !self::mayRead($message, $userId)) {
                 continue;
             }
 
@@ -86,6 +86,12 @@ final class ForumNotices
         }
 
         return $sent;
+    }
+
+    /** The choice of the user in the settings of uddeIM. An older uddeIM does not have it. */
+    private static function wantsNotices(int $userId): bool
+    {
+        return !\function_exists('uddeIMgetEMNforumnotices') || \uddeIMgetEMNforumnotices($userId);
     }
 
     /** Kunena keeps the rights of other users in the session of the user who writes, also after the rights change. Look again. */

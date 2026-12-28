@@ -13,6 +13,7 @@ $parts = array_keys(array_filter([
     'notification' => $this->notification,
     'responder'    => $this->responder,
     'forward'      => $this->forward,
+    'forumnotices' => $this->forumNotices,
     'options'      => $this->options,
     'feed'         => $this->feedUrl,
 ]));

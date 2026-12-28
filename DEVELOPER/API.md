@@ -644,6 +644,7 @@ One record in `#__uddeim` is the message for both the sender and the recipient. 
 | `autoforward`, `autoforwardid` | Forwarding, and to whom |
 | `locked` | 1 = the user cannot use uddeIM |
 | `moderated` | 1 = messages of this user wait for approval |
+| `forumnotices` | 1 = notices of the Kunena forum come in the inbox |
 | `remindersent`, `lastsent` | Date of the last visit to the inbox or reminder, and of the last message sent |
 
 ## Test the API
