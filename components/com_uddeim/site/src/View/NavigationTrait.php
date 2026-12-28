@@ -221,7 +221,8 @@ trait NavigationTrait
 
         return $config->pubfrontend || $config->allowpopup || $config->blocksystem
             || $this->isOpen($config->allowemailnotify) || $this->isOpen($config->autoresponder)
-            || $this->isOpen($config->autoforward) || $this->isOpen($config->enablerss);
+            || $this->isOpen($config->autoforward) || $this->isOpen($config->enablerss)
+            || \uddeIMhasForumNotices();
     }
 
     private function renderLayout(string $name, array $values): string
