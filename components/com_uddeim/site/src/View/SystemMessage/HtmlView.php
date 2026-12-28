@@ -39,7 +39,7 @@ class HtmlView extends MailboxHtmlView
 
         $this->menu       = $this->renderMenu('new');
         $this->details    = $this->describe();
-        $this->body       = nl2br((string) \uddeIMsmile_replace(\uddeIMbbcode_replace($text, $config), $config));
+        $this->body       = nl2br((string) \uddeIMsmile_replace(\uddeIMbbcode_replace($text, $config, true), $config));
         $this->hasLink    = stripos($text, '[url') !== false;
         $this->formAction = $this->link('savesysgm');
         $this->text       = $this->escapeValue($text);

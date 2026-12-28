@@ -310,6 +310,8 @@ Fixed - messages and lists:
 84.) Deleting the conversation with guests from the postbox overview
      works. The archive, the trash and the sender filter leave out
      messages that wait for approval.
+     Links in system and general messages work with every choice of
+     "Allow BB code tags", as the form says.
 85.) Contact lists keep line breaks, quotes and backslashes in their
      description. System messages accept every character in the password.
      Their names keep letters with accents and letters of other
