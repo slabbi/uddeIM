@@ -535,7 +535,7 @@ function uddeJSEFredirect($url, $msg='', $avoid='', $type='message') {			// REMO
 
 }
 
-function uddeIMmosMail($from, $fromname, $recipient, $subject, $body, $mode=0, $cc=NULL, $bcc=NULL, $attachment=NULL, $replyto=NULL, $replytoname=NULL ) {
+function uddeIMmosMail($from, $fromname, $recipient, $subject, $body, $mode=0, $cc=NULL, $bcc=NULL, $attachment=NULL, $replyto=NULL, $replytoname=NULL, $plaintext='' ) {
     $mailer = Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer();
 
     if (!empty($replyto) && !empty($replytoname))
@@ -552,6 +552,7 @@ function uddeIMmosMail($from, $fromname, $recipient, $subject, $body, $mode=0, $
     if ($mode==1) {
         $mailer->isHTML(true);
         $mailer->Encoding = 'base64';
+        $mailer->AltBody = $plaintext;
     }
     if (!empty($bcc))
         $mailer->addBCC($bcc);

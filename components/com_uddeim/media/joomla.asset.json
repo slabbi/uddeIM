@@ -37,6 +37,25 @@
       "version": "auto"
     },
     {
+      "name": "com_uddeim.admin-mails",
+      "type": "script",
+      "uri": "com_uddeim/admin-mails.js",
+      "dependencies": [
+        "core",
+        "messages"
+      ],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "com_uddeim.admin-mails",
+      "type": "style",
+      "uri": "com_uddeim/admin-mails.css",
+      "version": "auto"
+    },
+    {
       "name": "com_uddeim.admin-check",
       "type": "script",
       "uri": "com_uddeim/admin-check.js",
