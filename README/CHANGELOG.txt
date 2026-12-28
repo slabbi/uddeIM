@@ -292,6 +292,8 @@ New and improved - attachments:
      size before the message is sent.
 82.) Maintenance can move the attachments to another folder, also to a
      folder outside the website. The existing files are moved along.
+     A copy of the site does not delete files of the original site, and
+     uddeIM warns when the files are missing after moving a site.
 83.) New optional plugin "Task - uddeIM": Joomla's scheduled tasks can
      clean up messages, send the reminder e-mails and remove unused
      attachments. New choice "by a Joomla scheduled task" for "Deletions

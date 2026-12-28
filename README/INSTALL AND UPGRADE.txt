@@ -56,6 +56,13 @@ Attachments are off by default. If you turn them on:
   that folder blocks direct access on Apache. Other web servers, such as
   nginx, ignore it: block the folder in the server configuration.
 - the limits of PHP for uploads also apply, besides "Max. file size".
+- Maintenance can move the files to a folder outside the website. A copy
+  of the site then has the path of the same folder. uddeIM warns about
+  this on the copy and does not delete files there. Choose another folder
+  on the copy, in Maintenance.
+- after moving such a site to another server, open Maintenance. Choose
+  the folder where the files are now, or confirm that only this site uses
+  the folder.
 
 
 SECURE MESSAGE STORAGE

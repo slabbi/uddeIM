@@ -35,7 +35,7 @@ class HtmlView extends LegacyHtmlView
     /** @var bool Whether users can archive messages */
     public $archiveEnabled;
 
-    /** @var array Folder of the attachments: path, standard (bool), files (number) */
+    /** @var array Folder of the attachments: path, standard (bool), files (number), problem (language key), foreign (bool), example */
     public $attachmentFolder;
 
     /** @var array Scheduled tasks: plugin, pluginId, tasks */
@@ -62,14 +62,8 @@ class HtmlView extends LegacyHtmlView
         }
 
         $config = $legacy['config'];
-        $folder = Attachments::folder();
-        $files  = 0;
-        if (is_dir($folder)) {
-            foreach (new \FilesystemIterator($folder, \FilesystemIterator::SKIP_DOTS) as $entry) {
-                $files += (int) ($entry->isFile() && !\in_array($entry->getFilename(), ['index.html', '.htaccess'], true));
-            }
-        }
-        $this->attachmentFolder = ['path' => $folder, 'standard' => Attachments::isStandardFolder(), 'files' => $files,
+        $this->attachmentFolder = ['path' => Attachments::folder(), 'standard' => Attachments::isStandardFolder(),
+            'files' => Attachments::fileCount(), 'problem' => Attachments::problem(), 'foreign' => Attachments::isForeign(),
             'example' => \dirname(JPATH_ROOT) . '/uddeimfiles'];
         $this->prunePreview = $this->getModel()->getPrunePreview($config);
         $this->pruneDays = [

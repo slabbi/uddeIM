@@ -10,6 +10,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
 use Uddeim\Component\Uddeim\Administrator\Model\DashboardModel;
 
 /** uddeIM start page with grouped administrator shortcuts. */
@@ -24,11 +25,15 @@ class HtmlView extends BaseHtmlView
     /** @var bool Whether the settings wait for a scheduled task that is not there */
     public $cleanupStopped = false;
 
+    /** @var string Language key of a problem with the folder of the attachments, or '' */
+    public $folderProblem = '';
+
     public function display($tpl = null)
     {
         $this->logoUrl = Uri::root() . 'administrator/components/com_uddeim/uddeim-logo.svg';
         $this->prepareGroups();
         $this->cleanupStopped = $this->getModel()->isCleanupStopped();
+        $this->folderProblem = Attachments::problem();
 
         $document = Factory::getApplication()->getDocument();
         $document->getWebAssetManager()->registerAndUseStyle(

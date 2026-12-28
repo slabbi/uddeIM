@@ -66,6 +66,13 @@ class MaintenanceController extends BaseController
     public function filePrune(): void
     {
         $config = $this->allowed();
+
+        if (Attachments::isForeign()) {
+            $this->setMessage(Text::_('COM_UDDEIM_ATTFOLDER_FOREIGN'), 'warning');
+
+            return;
+        }
+
         uddeIMdoFilePrune($config);
         $this->setMessage(Text::_('COM_UDDEIM_ADM_FILEPRUNE_DONE'));
     }
@@ -94,10 +101,29 @@ class MaintenanceController extends BaseController
         $target = trim($this->input->post->getString('attachmentfolder', ''));
 
         try {
+            // After a move to another server the files can already be there.
+            if ($found = Attachments::adopt($target)) {
+                $this->setMessage(Text::sprintf('COM_UDDEIM_ATTFOLDER_ADOPTED', $found[0], $found[1], Attachments::folder()));
+
+                return;
+            }
+
             $moved = Attachments::move($target, !$config->unprotectdownloads);
             $this->setMessage(Text::sprintf('COM_UDDEIM_ATTFOLDER_MOVED', $moved, Attachments::folder()));
         } catch (\RuntimeException $e) {
             $this->setMessage(Text::_($e->getMessage()), 'error');
+        }
+    }
+
+    /** Confirm that no other site uses the folder of the attachments. */
+    public function claimAttachments(): void
+    {
+        $this->allowed();
+
+        if (Attachments::claim()) {
+            $this->setMessage(Text::_('COM_UDDEIM_ATTFOLDER_CLAIMED'));
+        } else {
+            $this->setMessage(Text::_('COM_UDDEIM_ATTFOLDER_MISSING'), 'error');
         }
     }
 
