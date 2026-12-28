@@ -352,7 +352,7 @@ sendNotice($toid, $sender, $message, $causedby = 0, $validfor = 0, $once = '', $
 
 A notice is a system message: replies are not possible, and uddeIM sends no e-mail.
 
-The same text from the same sender is not stored twice, also if the user has read or deleted the earlier notice. The result is then `true`, but the user sees nothing new. If something can happen more than once, add something that is different each time, such as the date.
+The same text from the same sender is not stored twice, also if the user has read or deleted the earlier notice. An unread notice that has expired does not count. The result is then `true`, but the user sees nothing new. If something can happen more than once, add something that is different each time, such as the date.
 
 BB code for links and images always works in a notice, whatever the setting "Allow BB code tags" says. Remove `[` and `]` from texts that users wrote, such as a name or a title.
 

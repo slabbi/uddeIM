@@ -21,6 +21,7 @@ In the options you can also switch each part off. Update this add-on separately 
 ## Good to know
 
 - Without a contact person, there is no button and no notice about new orders.
+- Guests do not see the button, and neither do users who may not write to the contact person because of the groups.
 - Normally, the customer gets a notice when HikaShop also sends an e-mail about the status. You can change this to each change of the status.
 - Customers without an account on the site have no inbox. They only get the e-mails of HikaShop.
 - The link in the notice about a new order opens the order in the administrator, so the contact person needs access to it.

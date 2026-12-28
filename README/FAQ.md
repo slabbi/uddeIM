@@ -123,8 +123,9 @@ uddeIM uses the texts of the language in which the website is shown to the perso
 | `COM_UDDEIM_EMN_FORGETMENOT` | Reminder about unread messages |
 | `COM_UDDEIM_EMN_BODY_PUBLICWITHMESSAGE` | Answer to a guest |
 | `COM_UDDEIM_BODY_SPAMREPORT` | Reported message, to the administrators |
+| `COM_UDDEIM_SUBJECT_SPAMREPORT` | Subject of the e-mail about a reported message |
 
-They can contain `%you%` (recipient), `%user%` (sender, not in the reminder), `%site%` (name of the site) and `%livesite%` (address of the site). The three body texts also accept `%msglink%` (link to the message; the standard texts use it), and the notification with the message accepts `%pmessage%` (the message). In an e-mail with layout the message gets its own box, and the button replaces a line with only `%msglink%`.
+They can contain `%you%` (recipient), `%user%` (sender, not in the reminder), `%site%` (name of the site) and `%livesite%` (address of the site). The three body texts also accept `%msglink%` (link to the message; the standard texts use it), and the notification with the message and the answer to a guest accept `%pmessage%` (the message). The e-mail about a reported message has `%fromuser%` (sender of the message), `%touser%` (user who reported it) and `%reason%` instead of `%user%`. In an e-mail with layout the message gets its own box, and the button replaces a line with only `%msglink%`.
 
 ### How does the RSS feed work?
 
@@ -190,7 +191,7 @@ Without a text, an envelope icon appears. Visitors who are not logged in see not
 
 Set **Button to write to the author** in the options of the plugin `plug_uddeim_contentlink`. The button appears below the title or below the article, on the page of each article. You do not have to change the articles.
 
-There is no button when the article does not show its author or has an author alias, when the author is disabled, or when the visitor is the author. To leave out the button for one article, a category or a menu item, hide the author there. Visitors who are not logged in only see the button if the public frontend is on and the author accepts messages from visitors.
+There is no button when the article does not show its author or has an author alias, when the author is disabled, when the user may not write to the author because of the groups, or when the visitor is the author. To leave out the button for one article, a category or a menu item, hide the author there. Visitors who are not logged in only see the button if the public frontend is on and the author accepts messages from visitors.
 
 ![A Joomla article with the button Send the author a message below the text](../docs/screenshots/contentlink-article.png)
 
@@ -254,7 +255,7 @@ Use **Display > Hide users from userlist** for user IDs, or **Display > Hide fro
 
 The buttons above the message add the most used tags: select the words and click a button. Click again to remove the tags. Ctrl+B, Ctrl+I and Ctrl+U work too.
 
-If messages show the tags as text, this setting is off.
+If links or images show their tags as text, the setting is on "font formats only". When the setting is off, uddeIM removes the tags from new messages; older messages then show them as text.
 
 ### What does "Show recipients" do?
 
@@ -278,7 +279,7 @@ Only administrators can create global and restricted lists. **Messages > Enable 
 
 ### How do I send a message to all users or to a group?
 
-Turn on **Messages > Allow sending system messages**. Then choose "[Create system or general message]" on the compose page. Users cannot reply to a system message; they can reply to a general message.
+Turn on **Messages > Allow sending system messages**. Then choose "[Create system or general message]" on the compose page. You can send it to all users, special users, administrators or the users who are online. To choose a user group of Joomla as well, turn on **Messages > Show Joomla groups**. Users cannot reply to a system message; they can reply to a general message.
 
 These messages do not appear in your outbox, because uddeIM stores one copy per recipient. On a large site, sending can take longer than PHP allows. In that case, send to smaller groups or raise `max_execution_time`.
 
@@ -499,7 +500,7 @@ Yes. Your changes are then part of your Joomla template, and an update of uddeIM
 | Contact lists | `userlists`, `userlist` |
 | Pages for guests | `guestcompose`, `guestsent`; keep the hidden fields of the form |
 
-**Parts that several pages share.** These are under **Layouts > com_uddeim** on the same tab. `navigation` has the menu, the filter and the bar below each page. `notice` is the text that a visitor sees instead of a page, for example when a message is not available. Your copy is in `/templates/<your template>/html/layouts/com_uddeim`.
+**Parts that several pages share.** These are under **Layouts > com_uddeim** on the same tab. `navigation` has the menu, the filter and the bar below each page. Your copy is in `/templates/<your template>/html/layouts/com_uddeim`. The text that a visitor sees instead of a page, for example when a message is not available, is not on that tab. Copy `/components/com_uddeim/layouts/notice.php` to that folder yourself.
 
 **Colours and other styles.** Add your rules to `user.css` of your Joomla template. To replace the whole style, make the file `/media/templates/site/<your template>/css/com_uddeim/uddeim.css`. To start with an included style, make this the first line:
 
@@ -515,7 +516,7 @@ Remove your copy to go back to the standard version. After an update, compare yo
 
 ### Which languages are there?
 
-English, German (formal), French and Dutch. uddeIM follows the language of Joomla and shows a text in English if there is no translation.
+English, German (formal), French and Dutch. uddeIM follows the language of Joomla and shows a text in English if there is no translation. The plugin and module for uddeIM inside the Kunena forum, and the options of a few modules, are only in English and Dutch.
 
 The texts are in normal Joomla language files. To add a language, for example Spanish, translate a copy of these files and save them as:
 
@@ -523,6 +524,9 @@ The texts are in normal Joomla language files. To add a language, for example Sp
 | --- | --- |
 | `/components/com_uddeim/language/en-GB/com_uddeim.ini` | `/language/es-ES/com_uddeim.ini` |
 | `/administrator/components/com_uddeim/language/en-GB/en-GB.com_uddeim.ini` | `/administrator/language/es-ES/com_uddeim.ini` |
+| `/administrator/components/com_uddeim/language/en-GB/en-GB.com_uddeim.sys.ini` | `/administrator/language/es-ES/com_uddeim.sys.ini` |
+
+The last file has the texts of the administrator menu.
 
 An update keeps them. A PHP language file that you added to an older version, such as `spanish.php`, is kept during the update and still works on the pages for your users. Texts that it does not have, and the administrator pages, are shown in English.
 
@@ -538,14 +542,14 @@ See [Community Builder integration](../README.md#community-builder-integration) 
 
 ### Kunena shows no link to send a private message. Why?
 
-Enable the plugin "uddeIM Kunena". It is part of the installation package of uddeIM. It replaces the plugin "Kunena - UddeIM Integration", which came with Kunena up to version 7.1 and is no longer developed by the Kunena team. There is no link for guests, for yourself, and for disabled or deleted accounts.
+Enable the plugin "uddeIM Kunena". It is part of the installation package of uddeIM. It replaces the plugin "Kunena - UddeIM Integration", which came with Kunena up to version 7.1 and is no longer developed by the Kunena team. There is no link for guests, for yourself, for disabled or deleted accounts, for users who are banned in Community Builder, and for users to whom you may not write (**Blocking > Blocked groups** and **Rules per user group**).
 
 ### Kunena tells me to download "Kunena - UddeIM Integration". Do I need it?
 
 No. After an update from Kunena 7.1 or 8.0 BETA1 to 8.0 RC1, the administrator shows this notice: "The plugin 'Kunena - UddeIM Integration' no longer comes with Kunena: it is now an add-on. Download the new version". You can ignore it. The plugin "uddeIM Kunena", which comes with uddeIM, replaces the older plugin.
 
 1. Check at **System > Plugins** that "uddeIM Kunena" is enabled.
-2. After the update to Kunena 8, you can uninstall "Kunena - UddeIM Integration" at **System > Manage Extensions**. Your messages stay.
+2. After the update to Kunena 8, you can uninstall "Kunena - UddeIM Integration" at **System > Manage > Extensions**. Your messages stay.
 
 ### Why is there no button "Private message" in a locked topic?
 
@@ -596,7 +600,7 @@ No. "System - Page Cache" only stores pages for guests, and the pages with an in
 
 ### Community Builder shows two links, or messages arrive twice. Why?
 
-Two private message plugins are active in Community Builder. Keep the one of uddeIM, and unpublish Community Builder's own plugin "Private Message System" in **Components > Community Builder > Plugins**. That plugin stores messages without the rules of uddeIM: a user can then write to somebody who blocks them, and the rules per user group do not apply.
+Two private message plugins are active in Community Builder. Keep the one of uddeIM, and unpublish Community Builder's own plugin "Private Message System" in **Components > Community Builder > Plugin Management**. That plugin stores messages without the rules of uddeIM: a user can then write to somebody who blocks them, and the rules per user group do not apply.
 
 ## Problems
 

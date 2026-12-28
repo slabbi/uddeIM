@@ -74,7 +74,8 @@ New and improved:
      New plugin "uddeIM Kunena" for private messages in the forum, with a
      short form in the page. It replaces the plugin that came with Kunena
      up to version 7.1 and that the Kunena team no longer develops.
-     Disabled and deleted accounts no longer get a message link.
+     Disabled and deleted accounts no longer get a message link, and
+     neither do users to whom the member may not write.
      With Kunena 7.1 and 8, notices of the forum come in the uddeIM inbox,
      such as a mention, a thank you or a reply in a followed topic.
 15.) New choice "Secure" in "Use encryption": new messages are stored
@@ -209,8 +210,12 @@ Fixed - Community Builder:
      in uddeIM, such as blocked users, the waiting period and badwords.
      The Community Builder plugin now needs uddeIM 6.0. E-mails with
      the text of a message no longer contain BB codes.
-     When uddeIM is uninstalled, its Community Builder plugins and
-     modules no longer make the site and the administrator unusable.
+     A message with a connection request follows these rules too. The
+     quick message stops at the maximum length. The profile shows no link
+     when the member may not write to this user, and does not give a block
+     away when "Blocked user information" is off.
+     When uddeIM is uninstalled or disabled, its Community Builder plugins
+     and modules no longer make the site and the administrator unusable.
 
 Fixed - modules, plugins, RSS and API:
 62.) Simple Notifier: links use the uddeIM menu item, and messages that
@@ -314,7 +319,7 @@ Fixed - messages and lists:
      "Allow BB code tags", as the form says.
 85.) Contact lists keep line breaks, quotes and backslashes in their
      description. System messages accept every character in the password.
-     Their names keep letters with accents and letters of other
+     Names of contact lists keep letters with accents and letters of other
      alphabets.
 86.) The RSS feed stays valid with accents, quotes and "&", and links in
      the outbox to encrypted answers open the password page.
@@ -495,9 +500,9 @@ New - add-ons, separate downloads that are not in pkg_uddeim:
 132.) Add-on for JoomCCK: a button at each record to write to its author,
      and the notices of JoomCCK in the inbox. Tested with JoomCCK 6.4.10
      on Joomla 5.4 and 6.2.
-130.) Add-on for JoomGallery: a button at each image to write to its
+133.) Add-on for JoomGallery: a button at each image to write to its
      owner. Tested with JoomGallery 4.5.0 on Joomla 5.4 and 6.2.
-131.) Add-on for HikaShop: a button at each product to ask a question,
+134.) Add-on for HikaShop: a button at each product to ask a question,
      and notices about new orders and about the status of an order.
      Tested with HikaShop Starter 6.8.6 on Joomla 5.4 and 6.2.
 

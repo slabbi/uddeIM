@@ -4,7 +4,7 @@ A system plugin that makes uddeIM a part of the Kunena forum. It is in developme
 
 - **Inbox in the forum menu**, with the number of unread messages.
 - **All pages of uddeIM inside the forum**: the mailboxes, a message, a new message and the settings, with the menu, breadcrumb, footer and colours of the active Kunena template. uddeIM itself makes these pages, so its permissions, blocking rules and form tokens stay in force.
-- **The button "Private message" below each post** of another user. It opens a short form below the post. The message starts with the title of the topic, as a link to the post; the user can switch this off in the form. Without JavaScript, it opens the full form with the recipient filled in. In a locked topic, users do not get this button, on purpose. Administrators and the moderators of the category do, because Kunena shows them all buttons there.
+- **The button "Private message" below each post** of another user, if the member may write to this user. It opens a short form below the post. The message starts with the title of the topic, as a link to the post; the user can switch this off in the form. Without JavaScript, it opens the full form with the recipient filled in. In a locked topic, users do not get this button, on purpose. Administrators and the moderators of the category do, because Kunena shows them all buttons there.
 - **Forum panel** (optional): a collapsible panel with the newest messages above each forum page.
 
 [Screenshots with Kunena 7 and 8](../../docs/screenshots/kunena.md#uddeim-inside-the-forum)
@@ -24,7 +24,7 @@ The short form belongs to the plugin [uddeIM Kunena](../../README.md#kunena-inte
 
 ## Settings
 
-The plugin is part of `pkg_uddeim_<version>.zip`, and is disabled after the installation. It shows nothing until all of these are set:
+The plugin is part of `pkg_uddeim_<version>.zip`, and is disabled after the installation. Set both of these. Without the second one, only the button "Private message" works:
 
 1. Enable the plugin "System - uddeIM Modern for Kunena".
 2. uddeIM settings: set "Other extensions may read messages" to "Only of the logged in user".
