@@ -32,8 +32,15 @@
 					<option value="all">PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_ALL</option>
 					<option value="chat">PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_CHAT</option>
 				</field>
-				<field name="openinterval" type="number" default="5" min="3" max="60" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_OPENINTERVAL_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_OPENINTERVAL_DESC" />
-				<field name="closedinterval" type="number" default="60" min="15" max="600" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_CLOSEDINTERVAL_LABEL" />
+				<field name="speed" type="list" default="normal" validate="options" label="PLG_SYSTEM_UDDEIM_CHAT_SPEED_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_SPEED_DESC">
+					<option value="saving">PLG_SYSTEM_UDDEIM_CHAT_SPEED_SAVING</option>
+					<option value="normal">PLG_SYSTEM_UDDEIM_CHAT_SPEED_NORMAL</option>
+					<option value="fast">PLG_SYSTEM_UDDEIM_CHAT_SPEED_FAST</option>
+				</field>
+				<field name="onlinelist" type="radio" default="1" layout="joomla.form.field.radio.switcher" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_ONLINELIST_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_ONLINELIST_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
 			</fieldset>
 		</fields>
 	</config>

@@ -192,6 +192,28 @@
   background: var(--uddeim-chat-back);
 }
 
+.uddeim-chat-person {
+  position: relative;
+  flex: none;
+}
+
+.uddeim-chat-online {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: .75rem;
+  height: .75rem;
+  background: #1a7f37;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+
+.uddeim-chat-found-title {
+  margin: .75rem 1rem .25rem;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
 /* The same colours as in the style "modern" of uddeIM. */
 .uddeim-chat-colour0 { background: #5b6abf; }
 .uddeim-chat-colour1 { background: #a8553a; }

@@ -21,6 +21,7 @@ use Uddeim\Component\Uddeim\Site\Service\Fault;
 use Uddeim\Component\Uddeim\Site\Service\MessageOrigin;
 use Uddeim\Plugin\System\UddeimChat\Helper\Choice;
 use Uddeim\Plugin\System\UddeimChat\Helper\Conversations;
+use Uddeim\Plugin\System\UddeimChat\Helper\Online;
 
 /**
  * A chat window on every page of the site, with the private messages of uddeIM.
@@ -33,8 +34,11 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
     private const TEXTS = [
         'TITLE', 'OPEN', 'OPEN_UNREAD', 'CLOSE', 'BACK', 'NEW', 'ALL', 'EMPTY', 'LOADING', 'WRITE', 'PLACEHOLDER', 'SEND', 'OLDER', 'READ', 'HELD',
         'WAITING', 'SENDING', 'QUOTE', 'LOCKED', 'ATTACHMENTS', 'FULLFORM', 'UNREAD', 'YOU', 'ERROR', 'EXPIRED',
-        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE', 'ABOUT', 'ABOUT_REMOVE',
+        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE', 'ABOUT', 'ABOUT_REMOVE', 'ONLINE', 'ONLINE_NOW',
     ];
+
+    /** Seconds between two checks for news, with the window open and closed. */
+    private const SPEEDS = ['saving' => [15, 180], 'normal' => [5, 60], 'fast' => [3, 30]];
 
     public static function getSubscribedEvents(): array
     {
@@ -77,6 +81,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
             $assets->useScript('plg_system_uddeim_chat.chat')->useStyle('plg_system_uddeim_chat.chat');
             $this->loadLanguage('plg_system_uddeim_chat', \dirname(__DIR__, 2));
 
+            [$open, $closed] = self::SPEEDS[$this->params->get('speed')] ?? self::SPEEDS['normal'];
             $texts = [];
 
             foreach (self::TEXTS as $key) {
@@ -89,8 +94,9 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 'user'      => (int) $app->getIdentity()->id,
                 'unread'    => $chat->countUnread(),
                 'position'  => $this->params->get('position') === 'start' ? 'start' : 'end',
-                'open'      => max(3, (int) $this->params->get('openinterval', 5)),
-                'closed'    => max(15, (int) $this->params->get('closedinterval', 60)),
+                'open'      => $open,
+                'closed'    => $closed,
+                'online'    => $this->hasOnlineList() && $chat->showsOnline(),
                 'idle'      => max(1, (int) $app->get('lifetime', 15)) * 60,
                 'maxlength' => $chat->getMaxLength(),
                 'suggest'   => $chat->hasSuggestions(),
@@ -142,6 +148,11 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         $this->getChoice()->remove((int) ($event->getArgument('user', $event->getArgument('subject', []))['id'] ?? 0));
     }
 
+    private function hasOnlineList(): bool
+    {
+        return (bool) $this->params->get('onlinelist', 1);
+    }
+
     private function getChoice(): Choice
     {
         return new Choice($this->getDatabase());
@@ -167,17 +178,25 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
 
             $partner = $post->getInt('partner', 0);
             $result  = match ($post->getCmd('action')) {
-                'list'  => $chat->getList($post->getInt('limit', 0)),
-                'show'  => $chat->show($partner, max(0, $post->getInt('start', 0)), $post->getBool('read', false)),
-                'send'  => $chat->send(
+                'list'   => $chat->getList($post->getInt('limit', 0)),
+                'show'   => $chat->show($partner, max(0, $post->getInt('start', 0)), $post->getBool('read', false)),
+                'send'   => $chat->send(
                     $partner,
                     \uddeIMinputMessage($post, 'message'),
                     $post->getString('about', ''),
                     $post->getBool('again', false) ? $post->getInt('after', 0) : null
                 ),
-                'find'  => ['people' => $chat->find($post->getString('term', ''))],
-                default => [],
+                'find'   => ['people' => $chat->find($post->getString('term', ''))],
+                'online' => ['people' => $this->hasOnlineList() ? $chat->getOnline() : []],
+                default  => [],
             };
+
+            // Most checks bring no news. Then the answer is only a few bytes.
+            if ($post->exists('known')) {
+                $mark   = md5(json_encode($result));
+                $result = $mark === $post->getCmd('known') ? ['same' => true] : $result + ['mark' => $mark];
+            }
+
             $event->updateEventResult($result + ['unread' => $chat->countUnread()]);
         } catch (\Throwable $e) {
             $this->log($e);
@@ -207,7 +226,9 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         // Older versions of uddeIM do not know where a message was written.
         $chatOnly = $this->params->get('messages') === 'chat' && class_exists(MessageOrigin::class);
 
-        return new Conversations($api, $this->getDatabase(), (int) $user->id, $chatOnly ? Conversations::ORIGIN : '');
+        $online = new Online($api->getConfiguration(), $this->getDatabase(), (int) $user->id, max(1, (int) $this->getApplication()->get('lifetime', 15)));
+
+        return new Conversations($api, $this->getDatabase(), (int) $user->id, $online, $chatOnly ? Conversations::ORIGIN : '');
     }
 
     /** After a fault the page goes on without the window, the reason is in the log of Joomla. */

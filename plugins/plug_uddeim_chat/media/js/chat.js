@@ -34,6 +34,7 @@
   let busy = false;
   let sending = false;
   let view = 0; // changes when the user opens something else, so that a late answer is ignored
+  let known = ''; // mark of the last answer in this view, so that the server does not send the same again
   let timer;
   let shown = new Map(); // id => element
   let loaded = 0; // number of messages that the server went through, for "older messages"
@@ -183,6 +184,21 @@
     return avatar;
   };
 
+  /** The picture with a dot if the user is online. */
+  const createPerson = (id, name, picture, online) => {
+    const person = element('span', 'uddeim-chat-person');
+    person.append(createAvatar(id, name, picture));
+
+    if (online) {
+      const dot = element('span', 'uddeim-chat-online');
+      dot.title = text.ONLINE;
+      dot.append(element('span', 'visually-hidden', text.ONLINE));
+      person.append(dot);
+    }
+
+    return person;
+  };
+
   const showStatus = (message, address = '') => {
     status.textContent = message;
 
@@ -266,7 +282,7 @@
       }
 
       lines.append(top, bottom);
-      open.append(createAvatar(item.partner, item.name, item.picture), lines);
+      open.append(createPerson(item.partner, item.name, item.picture, item.online), lines);
       open.addEventListener('click', () => openConversation(item.partner, item.name));
       row.append(open);
       list.append(row);
@@ -301,7 +317,7 @@
 
     const current = findCount;
 
-    if (!term) {
+    if (!term && !options.online) {
       found.replaceChildren();
 
       return;
@@ -310,12 +326,18 @@
     let people = null;
 
     try {
-      people = (await ask('find', { term }))?.people;
+      people = (await ask(term ? 'find' : 'online', { term }))?.people;
     } catch (e) {
       // See below.
     }
 
     if (current !== findCount) {
+      return;
+    }
+
+    if (!term && !people?.length) {
+      found.replaceChildren();
+
       return;
     }
 
@@ -331,12 +353,12 @@
       const row = element('li', '');
       const open = element('button', 'uddeim-chat-row');
       open.type = 'button';
-      open.append(createAvatar(person.id, person.name, person.picture), element('span', 'uddeim-chat-row-name', person.name));
+      open.append(createPerson(person.id, person.name, person.picture, person.online), element('span', 'uddeim-chat-row-name', person.name));
       open.addEventListener('click', () => openConversation(person.id, person.name));
       row.append(open);
       list.append(row);
     });
-    found.replaceChildren(list);
+    found.replaceChildren(...(term ? [] : [element('h3', 'uddeim-chat-found-title', text.ONLINE_NOW)]), list);
   };
 
   findInput.addEventListener('input', () => {
@@ -352,7 +374,7 @@
 
       const rows = found.querySelectorAll('button');
 
-      if (rows.length === 1) {
+      if (rows.length === 1 && findInput.value.trim()) {
         rows[0].click();
       }
     }
@@ -471,17 +493,24 @@
 
   const loadConversation = async () => {
     const current = view;
-    const answer = await ask('show', { partner: state.partner, start: 0, read: isSeen() ? 1 : 0 });
+    const answer = await ask('show', { partner: state.partner, start: 0, read: isSeen() ? 1 : 0, known });
 
-    if (!answer || current !== view) {
+    if (!answer || current !== view || answer.same) {
       return;
     }
+
+    known = answer.mark;
 
     if (!log.isConnected) {
       body.replaceChildren(older, log);
       older.hidden = !answer.more;
       loaded = answer.start;
-      face.replaceChildren(createAvatar(state.partner, answer.name || state.name, answer.picture));
+    }
+
+    // Only when something changes, so that the picture is not loaded at every check.
+    if (!face.hasChildNodes() || face.dataset.online !== String(answer.online)) {
+      face.dataset.online = String(answer.online);
+      face.replaceChildren(createPerson(state.partner, answer.name || state.name, answer.picture, answer.online));
     }
 
     state.name = answer.name || state.name;
@@ -661,9 +690,10 @@
       } else if (state.partner) {
         await loadConversation();
       } else {
-        const answer = await ask('list', { limit: conversationLimit });
+        const answer = await ask('list', { limit: conversationLimit, known });
 
-        if (answer && current === view) {
+        if (answer && current === view && !answer.same) {
+          known = answer.mark;
           showList(answer.conversations, answer.more);
         }
       }
@@ -681,6 +711,7 @@
 
   const render = (focus) => {
     view += 1;
+    known = '';
     shown = new Map();
     log.replaceChildren();
     log.remove();
@@ -775,6 +806,7 @@
     findInput.value = '';
     found.replaceChildren();
     render(true);
+    find();
   });
   panel.addEventListener('keydown', (event) => event.key === 'Escape' && close.click());
   older.addEventListener('click', loadOlder);

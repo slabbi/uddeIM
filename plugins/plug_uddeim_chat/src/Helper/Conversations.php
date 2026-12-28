@@ -23,7 +23,7 @@ final class Conversations
     public const ORIGIN = 'chat';
 
     /** @param string $origin Only show messages with this origin. Empty: all messages of users */
-    public function __construct(private \uddeIMAPI $api, private DatabaseInterface $db, private int $userId, private string $origin = '')
+    public function __construct(private \uddeIMAPI $api, private DatabaseInterface $db, private int $userId, private Online $online, private string $origin = '')
     {
     }
 
@@ -62,6 +62,7 @@ final class Conversations
         $rows  = \array_slice($rows, 0, $limit);
         $list  = [];
         $this->preparePictures(array_column($rows, 'partner'));
+        $online = $this->online->filter(array_column($rows, 'partner'));
 
         foreach ($rows as $row) {
             $message = $this->api->getMessage($this->userId, (int) $row->id);
@@ -79,6 +80,7 @@ final class Conversations
                 'date'    => $message->date,
                 'unread'  => (int) $row->unread,
                 'picture' => $this->getPicture((int) $row->partner),
+                'online'  => isset($online[(int) $row->partner]),
             ];
         }
 
@@ -107,17 +109,43 @@ final class Conversations
             $names = mb_strlen($term) < (int) $config->autocompletestart ? [] : \uddeIMcompleteUserName($this->userId, $config, $term);
         }
 
-        $people = [];
+        $ids = [];
 
         foreach (\array_slice($names, 0, self::MAX_PEOPLE) as $name) {
             $id = (int) \uddeIMgetIDfromName($name, $config, true);
 
             if ($id && $id !== $this->userId) {
-                $people[] = ['id' => $id, 'name' => (string) \uddeIMgetRecipientNameFromID($id, $config), 'picture' => $this->getPicture($id)];
+                $ids[] = $id;
             }
         }
 
-        return $people;
+        return $this->describePeople($ids, $this->online->filter($ids));
+    }
+
+    public function showsOnline(): bool
+    {
+        return $this->online->isShown();
+    }
+
+    /** Users who are online now and can get a message from this user. */
+    public function getOnline(): array
+    {
+        $ids = array_filter($this->online->getPeople(), fn (int $id): bool => $this->api->canShowMessageLink($this->userId, $id));
+
+        return $this->describePeople($ids, array_fill_keys($ids, true));
+    }
+
+    private function describePeople(array $ids, array $online): array
+    {
+        $config = $this->api->getConfiguration();
+        $this->preparePictures($ids);
+
+        return array_map(fn (int $id): array => [
+            'id'      => $id,
+            'name'    => (string) \uddeIMgetRecipientNameFromID($id, $config),
+            'picture' => $this->getPicture($id),
+            'online'  => isset($online[$id]),
+        ], array_values($ids));
     }
 
     /** One conversation, the oldest message first. $read: the user sees the messages now. */
@@ -151,6 +179,7 @@ final class Conversations
             'start'    => $start + \count($found),
             'name'     => (string) \uddeIMgetNameFromID($partner, $this->api->getConfiguration()),
             'picture'  => $start ? '' : $this->getPicture($partner),
+            'online'   => !$start && isset($this->online->filter([$partner])[$partner]),
             'closed'   => $start ? '' : $this->whyNotWrite($partner),
             'compose'  => $this->api->getLinkToCompose($partner, 2),
         ];
