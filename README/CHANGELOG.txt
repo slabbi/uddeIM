@@ -303,6 +303,9 @@ Fixed - messages and lists:
      original message.
 88.) The RSS address on the settings page also works for usernames with
      "+" or "#". The feed follows the same access rules as the mailbox.
+     It is RSS 2.0 now, in the language of the site, and control characters
+     in a message no longer make it invalid. Existing addresses keep
+     working. A feed reader may show older messages as new once.
 89.) The text of a message with a password is no longer sent along in the
      e-mail notification. The badwords filter also applies to messages of
      guests.
