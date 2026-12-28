@@ -14,7 +14,7 @@
         const result = document.getElementById('uddeim-result');
         const defaults = Joomla.getOptions('uddeim.settingsDefaults', {});
         const always = Joomla.getOptions('uddeim.settingsAlways');
-        const serverErrors = new Map(Object.entries(Joomla.getOptions('uddeim.validationFeedback', {})));
+        const serverErrors = new Map();
         const links = [...page.querySelectorAll('[data-uddeim-tab]')];
         const sections = [...page.querySelectorAll('[data-uddeim-section]')];
         let attempted = false;
@@ -364,6 +364,9 @@
                 setValue(setting, entry);
             }
         }
+
+        // After the values above: a change of a setting removes its error.
+        Object.entries(Joomla.getOptions('uddeim.validationFeedback', {})).forEach(([key, error]) => serverErrors.set(key, error));
         refreshErrors();
         show();
         if (!search.value) linkedGroup()?.scrollIntoView();
