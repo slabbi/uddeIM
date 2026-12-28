@@ -81,8 +81,11 @@ final class Notices
             $lines[] = \sprintf($language->_($prefix . 'PLACES'), (int) $row->places);
         }
 
-        if (!$forAttendee && trim((string) $row->comment) !== '') {
-            $lines[] = \sprintf($language->_($prefix . 'COMMENT'), self::plain((string) $row->comment));
+        // JEM stores the comment ready for HTML, uddeIM does that when it shows the message.
+        $comment = self::plain(html_entity_decode((string) $row->comment, ENT_QUOTES));
+
+        if (!$forAttendee && $comment !== '') {
+            $lines[] = \sprintf($language->_($prefix . 'COMMENT'), $comment);
         }
 
         // Someone can cancel and register again, but uddeIM does not store the same text twice.
