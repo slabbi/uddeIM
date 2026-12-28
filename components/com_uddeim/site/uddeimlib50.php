@@ -486,6 +486,11 @@ function uddeIMcolumnText($text, string $table, string $column): string {
     return uddeIMhasEmoji($text) && !uddeIMstoresEmoji($table, $column) ? (string) preg_replace('/[\x{10000}-\x{10FFFF}]/u', '', $text) : $text;
 }
 
+/** The name in the column systemmessage: not longer than the column, a name of a user can have 150 characters or more. */
+function uddeIMsystemName($text): string {
+    return mb_substr(uddeIMcolumnText($text, '#__uddeim', 'systemmessage'), 0, 60);
+}
+
 /**
  * Page to go back to after sending a message, as in Joomla core: a base64
  * "return" value, otherwise the referring page. Only addresses on this site
