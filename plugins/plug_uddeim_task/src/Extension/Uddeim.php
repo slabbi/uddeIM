@@ -59,7 +59,8 @@ final class Uddeim extends CMSPlugin implements SubscriberInterface
         if (Uri::getInstance(Uri::root())->getHost() === 'joomla.invalid') {
             $this->logTask('uddeIM reminder e-mails skipped: unknown site address, run the command with --live-site', 'warning');
         } else {
-            uddeIMreminderDispatch(uddeIMgetItemid($config), $config);
+            // This runs once a day by default, so it sends more e-mails than a visit to the inbox.
+            uddeIMreminderDispatch(uddeIMgetItemid($config), $config, 100);
         }
 
         $this->logTask('uddeIM messages cleaned up');

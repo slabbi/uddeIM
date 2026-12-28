@@ -80,6 +80,10 @@ Yes, with **E-mail > E-mail contains message**. The message then leaves your sit
 
 It can be a reminder about older unread messages (**E-mail > Forgetmenot e-mail**), or the sender recalled the message before it was read.
 
+### When does uddeIM send reminders?
+
+Turn on **E-mail > Forgetmenot e-mail** and choose the number of days. A user with an older unread message gets a reminder, and another one after the same number of days if nothing was read. The scheduled task (see [When does uddeIM delete messages?](#when-does-uddeim-delete-messages)) sends at most 100 reminders per run, and starts with the users who waited longest. On a site with many users, let this task run more often than once a day. When there is no working task, opening the inbox sends at most 25 reminders per hour.
+
 ### Why does a reply to the e-mail not reach the sender?
 
 uddeIM does not disclose the e-mail address of the sender. The reply address is the address of the recipient, so a reply comes back to the recipient. Answer in uddeIM instead.
