@@ -262,6 +262,7 @@ final class DatabaseConfigWriter
         }
         // Original administrative/special group text fields: preserve omitted and
         // unchanged historical values; validate only an explicit replacement.
+        $errors = [];
         foreach (self::GROUP_TEXT_FIELDS as $name) {
             $key = 'config_'.$name;
             if (!array_key_exists($key, $input)) continue;
@@ -273,10 +274,12 @@ final class DatabaseConfigWriter
             if ($value === '') { $next[$name] = ''; continue; }
             $selected = array_map('trim', explode(',', $value));
             if (count($selected) !== count(array_unique($selected)) || array_diff($selected, $known)) {
-                throw new DomainException('Unknown or duplicate group.');
+                $errors[$name] = 'groups';
+                continue;
             }
             $next[$name] = implode(',', $selected);
         }
+        if ($errors !== []) throw new ConfigFieldValidationException($errors);
         return $next;
     }
 
@@ -359,7 +362,7 @@ final class DatabaseConfigWriter
 /** Review prototype: map trusted rule codes to Joomla translation keys. */
 final class UddeimValidationMessages
 {
-    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','idlist','colour','image','mailtexts','cryptmode','recaptcha','keyfile_lost','keyfile_write','oldkey_unused','daymaximum'];
+    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','idlist','colour','image','mailtexts','cryptmode','recaptcha','keyfile_lost','keyfile_write','oldkey_unused','daymaximum','groups'];
     public static function key(string $code): string
     {
         return 'COM_UDDEIM_CONFIG_ERROR_' . strtoupper(in_array($code, self::CODES, true) ? $code : 'unknown');
@@ -367,7 +370,7 @@ final class UddeimValidationMessages
     public static function translate(array $errors, \Joomla\CMS\Language\Language $language): array
     {
         $result = [];
-        $policy = DatabaseConfigWriter::policy() + ['oldcryptkeys' => true, 'grouprules' => true];
+        $policy = DatabaseConfigWriter::policy() + ['oldcryptkeys' => true, 'grouprules' => true] + array_fill_keys(DatabaseConfigWriter::GROUP_TEXT_FIELDS, true);
         foreach ($errors as $field => $code) {
             if (!is_string($field) || !isset($policy[$field]) || !is_string($code)) {
                 throw new LogicException('Invalid validation error contract.');
