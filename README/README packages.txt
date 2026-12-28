@@ -138,9 +138,9 @@ plug_uddeim_task                                         (PLUGIN)
 ------------------------------------------------------------------
 Two routines for Joomla's scheduled tasks: clean up messages (with
 the reminder e-mails for unread messages), and remove attachments
-that no message uses. Enable the plugin after installation and make
-the tasks in System - Scheduled Tasks, or with the buttons in the
-Maintenance page of uddeIM.
+that no message uses. A new installation of the package enables the
+plugin and makes the tasks. On other sites, choose "Set up the
+scheduled tasks" in the Maintenance page of uddeIM.
 
 
 plug_uddeim_hooks                                        (PLUGIN)
