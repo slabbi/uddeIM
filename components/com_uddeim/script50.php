@@ -247,6 +247,7 @@ class com_uddeimInstallerScript extends \stdClass
             $this->addReportColumns();
             $this->replaceSlowIndexes();
             $this->rememberOldKey();
+            $this->makeSettingsUnique();
             if ($type === 'update' && function_exists('opcache_reset')) opcache_reset();
             $message = match ($this->configMode) {
                 'migration' => 'COM_UDDEIM_CONFIG_INSTALL_MIGRATED',
@@ -337,6 +338,14 @@ class com_uddeimInstallerScript extends \stdClass
             if (!in_array('delayed_datum', $present, true)) $changes[] = 'ADD INDEX ' . $db->quoteName('delayed_datum') . ' (' . $db->quoteName('delayed') . ',' . $db->quoteName('datum') . ')';
             if ($changes) $db->setQuery('ALTER TABLE ' . $table . ' ' . implode(', ', $changes))->execute();
         } catch (\Throwable $e) { /* uddeIM also works with the old indexes. */ }
+    }
+
+    // One row of settings per user. Double rows of older versions are merged first.
+    private function makeSettingsUnique(): void {
+        try {
+            require_once JPATH_ADMINISTRATOR.'/components/com_uddeim/src/Helper/SettingsRows.php';
+            \Uddeim\Component\Uddeim\Administrator\Helper\SettingsRows::makeUnique(Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class));
+        } catch (\Throwable $e) { /* uddeIM also works without the unique index. */ }
     }
 
 	function getParam( $name ) {

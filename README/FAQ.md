@@ -298,6 +298,7 @@ Use the table **Blocking > Rules per user group**. For each group of registered 
 - A user who is in a group and also in a group below it gets the rule of the lower group. A user in groups next to each other gets everything that one of these groups allows.
 - With **Always allow replies**, users can answer a message that they received, also when they may not send a new message to that group.
 - A message to three users counts as three messages. Replies count too, a copy to yourself does not. The day starts at midnight in the time zone of the site.
+- A message that waits for approval counts, also when an administrator deletes it. Automatic replies, automatic forwarding, system messages and notices from the forum do not count.
 - The rules are for ordinary registered users. Special users and administrators can always write.
 - **Blocked groups** still applies: nobody can write to a blocked group, whatever the table says.
 
