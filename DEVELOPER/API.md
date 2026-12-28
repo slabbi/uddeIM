@@ -656,6 +656,7 @@ One record in `#__uddeim` is the message for both the sender and the recipient. 
 | `message` | Text, encrypted or not, see `cryptmode` |
 | `datum` | Date of sending |
 | `toread` | 1 = read by the recipient |
+| `toreaddate` | Date of reading. 0 = not read, or read before uddeIM 6.0 |
 | `flagged` | 1 = flagged by the recipient |
 | `archived` | 1 = in the archive of the recipient |
 | `totrash`, `totrashdate` | 1 = in the trash of the recipient, and since when |
