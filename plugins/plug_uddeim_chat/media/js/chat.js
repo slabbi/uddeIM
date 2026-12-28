@@ -24,8 +24,9 @@
   const page = 20; // conversations
   const lively = 60000; // after this time without news, the open window asks less often
 
+  // about: what the next message is about, from a link of another extension (partner, reference, title)
   // open, partner (0 = the list), finding (looking for somebody to write to), name, drafts (partner => text), waiting (messages that the server did not take yet)
-  const state = { open: false, partner: 0, finding: false, name: '', drafts: {}, waiting: [] };
+  const state = { open: false, partner: 0, finding: false, name: '', drafts: {}, about: null, waiting: [] };
   let unread = options.unread;
   let lastCheck = Date.now();
   let lastActivity = Date.now();
@@ -96,6 +97,7 @@
   const panel = element('section', 'uddeim-chat-panel');
   const header = element('header', 'uddeim-chat-header');
   const back = iconButton('uddeim-chat-back', text.BACK, 'M15 5l-7 7 7 7');
+  const face = element('span', 'uddeim-chat-face');
   const title = element('h2', 'uddeim-chat-title');
   const close = iconButton('uddeim-chat-close', text.CLOSE, 'M6 6l12 12M18 6L6 18');
   const body = element('div', 'uddeim-chat-body');
@@ -128,7 +130,7 @@
 
   launcher.append(badge);
   form.append(input, send);
-  header.append(back, title, close);
+  header.append(back, face, title, close);
   panel.append(header, body, status, form, footer);
   root.append(panel, launcher);
 
@@ -148,6 +150,38 @@
   found.setAttribute('role', 'status');
   finder.append(findLabel, findInput, found);
   footer.append(newButton, inboxLink, formLink);
+
+  // A link of another extension can say what the message is about, see onUddeimGetReference in DEVELOPER/API.md.
+  const about = element('div', 'uddeim-chat-about');
+  const aboutText = element('span', '');
+  const aboutRemove = iconButton('', text.ABOUT_REMOVE, 'M6 6l12 12M18 6L6 18');
+
+  about.append(aboutText, aboutRemove);
+  form.before(about);
+
+  const showAbout = () => {
+    about.hidden = !state.about || state.about.partner !== state.partner || state.finding || form.hidden;
+    aboutText.textContent = about.hidden ? '' : fill(text.ABOUT, state.about.title);
+  };
+
+  /** The picture of a user, or the initials. The name is beside it, so a screen reader skips this. */
+  const createAvatar = (id, name, picture) => {
+    const words = name.split(/[\s._-]+/).filter(Boolean);
+    const initials = [words[0], words.length > 1 ? words[words.length - 1] : ''].map((word) => [...(word || '')][0] || '').join('');
+    const avatar = element('span', `uddeim-chat-avatar uddeim-chat-colour${id % 5}`, initials.toUpperCase());
+
+    avatar.setAttribute('aria-hidden', 'true');
+
+    if (picture) {
+      const image = element('img', '');
+      image.alt = '';
+      image.addEventListener('error', () => image.remove());
+      image.src = picture;
+      avatar.append(image);
+    }
+
+    return avatar;
+  };
 
   const showStatus = (message, address = '') => {
     status.textContent = message;
@@ -214,6 +248,7 @@
     conversations.forEach((item) => {
       const row = element('li', '');
       const open = element('button', 'uddeim-chat-row');
+      const lines = element('span', 'uddeim-chat-row-lines');
       const top = element('span', 'uddeim-chat-row-top');
       const bottom = element('span', 'uddeim-chat-row-bottom');
 
@@ -230,7 +265,8 @@
         bottom.append(number, spoken);
       }
 
-      open.append(top, bottom);
+      lines.append(top, bottom);
+      open.append(createAvatar(item.partner, item.name, item.picture), lines);
       open.addEventListener('click', () => openConversation(item.partner, item.name));
       row.append(open);
       list.append(row);
@@ -293,8 +329,9 @@
 
     people.forEach((person) => {
       const row = element('li', '');
-      const open = element('button', 'uddeim-chat-row uddeim-chat-row-name', person.name);
+      const open = element('button', 'uddeim-chat-row');
       open.type = 'button';
+      open.append(createAvatar(person.id, person.name, person.picture), element('span', 'uddeim-chat-row-name', person.name));
       open.addEventListener('click', () => openConversation(person.id, person.name));
       row.append(open);
       list.append(row);
@@ -444,12 +481,14 @@
       body.replaceChildren(older, log);
       older.hidden = !answer.more;
       loaded = answer.start;
+      face.replaceChildren(createAvatar(state.partner, answer.name || state.name, answer.picture));
     }
 
     state.name = answer.name || state.name;
     title.textContent = state.name;
     input.setAttribute('aria-label', fill(text.WRITE, state.name));
     form.hidden = Boolean(answer.closed);
+    showAbout();
 
     if (answer.closed) {
       showStatus(answer.closed, answer.compose);
@@ -508,7 +547,7 @@
 
     try {
       const answer = await ask('send', {
-        partner: item.partner, message: item.message, after: item.after, again: again ? 1 : 0,
+        partner: item.partner, message: item.message, about: item.about || '', after: item.after, again: again ? 1 : 0,
       });
 
       if (answer?.wait) {
@@ -592,7 +631,13 @@
     delete state.drafts[state.partner];
     fitInput();
     showStatus('');
-    state.waiting.push({ partner: state.partner, message });
+    state.waiting.push({ partner: state.partner, message, about: about.hidden ? '' : state.about.reference });
+
+    if (!about.hidden) {
+      state.about = null;
+      showAbout();
+    }
+
     store();
     showWaiting();
     scrollToEnd();
@@ -659,6 +704,8 @@
     inboxLink.hidden = finding;
     formLink.hidden = !finding;
     title.textContent = (single && state.name) || (finding && text.NEW) || text.TITLE;
+    face.replaceChildren();
+    showAbout();
     body.replaceChildren(finding ? finder : element('p', 'uddeim-chat-empty', text.LOADING));
 
     if (single) {
@@ -674,12 +721,37 @@
   };
 
   function openConversation(partner, name) {
+    state.open = true;
     state.partner = partner;
     state.name = name;
     state.finding = false;
     render(true);
   }
 
+  // A link with the short form of uddeIM, for example at an article or an event, opens the conversation instead.
+  // This is before the script of the short form, which leaves a prevented click alone.
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target.closest('a[data-uddeim-quick]') : null;
+
+    // Leave "open in a new tab" to the browser.
+    if (!target || ended || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const data = target.dataset;
+    const partner = Number(data.uddeimQuick);
+    state.about = data.uddeimQuickAbout
+      ? { partner, reference: data.uddeimQuickAbout, title: data.uddeimQuickAboutTitle || '' } : null;
+    openConversation(partner, data.uddeimQuickName || '');
+  }, true);
+  aboutRemove.addEventListener('click', () => {
+    state.about = null;
+    store();
+    showAbout();
+    input.focus();
+  });
   launcher.addEventListener('click', () => {
     state.open = !state.open;
     render(true);

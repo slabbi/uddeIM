@@ -13,6 +13,7 @@
 	<files>
 		<folder plugin="uddeim_chat">services</folder>
 		<folder>src</folder>
+		<folder>tmpl</folder>
 		<folder>language</folder>
 	</files>
 	<media destination="plg_system_uddeim_chat" folder="media">

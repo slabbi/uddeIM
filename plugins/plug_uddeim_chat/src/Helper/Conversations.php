@@ -55,9 +55,11 @@ final class Conversations
             . ') AS m GROUP BY partner ORDER BY id DESC';
         $rows  = $this->db->setQuery($query, 0, $limit + 1)->loadObjectList();
         $more  = \count($rows) > $limit && $limit < self::MAX_CONVERSATIONS;
+        $rows  = \array_slice($rows, 0, $limit);
         $list  = [];
+        $this->preparePictures(array_column($rows, 'partner'));
 
-        foreach (\array_slice($rows, 0, $limit) as $row) {
+        foreach ($rows as $row) {
             $message = $this->api->getMessage($this->userId, (int) $row->id);
 
             if (!$message) {
@@ -72,6 +74,7 @@ final class Conversations
                 'text'    => $message->text === null ? Text::_('PLG_SYSTEM_UDDEIM_CHAT_LOCKED') : $this->getTeaser($message),
                 'date'    => $message->date,
                 'unread'  => (int) $row->unread,
+                'picture' => $this->getPicture((int) $row->partner),
             ];
         }
 
@@ -106,7 +109,7 @@ final class Conversations
             $id = (int) \uddeIMgetIDfromName($name, $config, true);
 
             if ($id && $id !== $this->userId) {
-                $people[] = ['id' => $id, 'name' => (string) \uddeIMgetRecipientNameFromID($id, $config)];
+                $people[] = ['id' => $id, 'name' => (string) \uddeIMgetRecipientNameFromID($id, $config), 'picture' => $this->getPicture($id)];
             }
         }
 
@@ -143,19 +146,21 @@ final class Conversations
             'more'     => \count($found) === $limit,
             'start'    => $start + \count($found),
             'name'     => (string) \uddeIMgetNameFromID($partner, $this->api->getConfiguration()),
+            'picture'  => $start ? '' : $this->getPicture($partner),
             'closed'   => $start ? '' : $this->whyNotWrite($partner),
             'compose'  => $this->api->getLinkToCompose($partner, 2),
         ];
     }
 
     /**
+     * @param string $about Reference to the page that the message is about, see onUddeimGetReference in the API
      * @param ?int $after The browser got no answer to an earlier try. This was the newest message that it knew then.
      *
      * @return array sent and id, or wait (seconds before another try), or refused (text for the user)
      */
-    public function send(int $partner, string $message, ?int $after = null): array
+    public function send(int $partner, string $message, string $about = '', ?int $after = null): array
     {
-        $earlier = $after === null ? 0 : $this->findSent($partner, $message, $after);
+        $earlier = $after === null ? 0 : $this->findSent($partner, $message, $after, $about !== '');
 
         if ($earlier) {
             return ['sent' => true, 'id' => $earlier];
@@ -171,7 +176,7 @@ final class Conversations
         // One e-mail is enough while the recipient has not read the earlier messages.
         $notify = $this->api->getInboxUnreadMessages($partner, $this->userId) ? 0 : 1;
         $reason = '';
-        $id     = $this->api->sendUserMessage($this->userId, $partner, $message, $this->findReplyId($partner), $reason, $notify);
+        $id     = $this->api->sendUserMessage($this->userId, $partner, $message, $this->findReplyId($partner), $reason, $notify, 1, $about);
 
         if ($reason === 'toosoon') {
             $passed = \uddetime($config->timezone) - (int) \uddeIMgetEMNlastsent($this->userId);
@@ -188,13 +193,18 @@ final class Conversations
     }
 
     /** The message with this text that the user sent after the given one, or 0. */
-    private function findSent(int $partner, string $message, int $after): int
+    private function findSent(int $partner, string $message, int $after, bool $hasTitle): int
     {
         // uddeIM can store an emoji as a number, and removes tags that the user may not use.
         $simplify = static fn (string $text): string => preg_replace('/\s+/u', '', html_entity_decode($text, ENT_QUOTES, 'UTF-8')) ?? '';
 
+        $message = $simplify($message);
+
         foreach ($this->api->getConversation($this->userId, $partner, self::PAGE) as $sent) {
-            if ($sent->id > $after && $sent->fromid === $this->userId && $simplify((string) $sent->text) === $simplify($message)) {
+            $text = $simplify((string) $sent->text);
+
+            // The title of the page that the message is about is above the text.
+            if ($sent->id > $after && $sent->fromid === $this->userId && ($text === $message || ($hasTitle && str_ends_with($text, $message)))) {
                 return $sent->id;
             }
         }
@@ -289,6 +299,40 @@ final class Conversations
         $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8')) ?? '');
 
         return mb_strlen($text) > 80 ? mb_substr($text, 0, 79) . '…' : ($text ?: '…');
+    }
+
+    /** Loads the pictures of a list together, if the source can do that. */
+    private function preparePictures(array $ids): void
+    {
+        $this->guardPicture(static fn (object $config) => \uddeIMpreloadPics($ids, $config));
+    }
+
+    /** Address of the picture from the source that is selected in uddeIM, for example Kunena. Empty if there is none. */
+    private function getPicture(int $id): string
+    {
+        $html = $this->guardPicture(static fn (object $config) => \uddeIMgetPicOnly($id, $config, true));
+
+        // The initials are clearer than a picture for "no picture". The style "modern" does the same.
+        return preg_match('~<img\b[^>]*?\ssrc=(["\'])(.*?)\1~is', $html, $match) && !preg_match('~nophoto|noavatar|no_photo~i', $match[2])
+            ? html_entity_decode($match[2], ENT_QUOTES, 'UTF-8') : '';
+    }
+
+    /** The pictures come from other extensions. Without them the window still works. */
+    private function guardPicture(callable $action): string
+    {
+        $config = $this->api->getConfiguration();
+
+        if (!$config->showcbpic && !$config->gravatar) {
+            return '';
+        }
+
+        try {
+            require_once JPATH_SITE . '/components/com_uddeim/getpiclink.php';
+
+            return (string) $action($config);
+        } catch (\Throwable $e) {
+            return '';
+        }
     }
 
     /** @return array<int, int> message => number of attachments */

@@ -13,6 +13,9 @@ With the field "Access" of the plugin you choose which users have the window.
 ## Good to know
 
 - "New message" starts a conversation. Names appear while the user types if **Use autocomplete** is on in the settings of uddeIM (off by default). Otherwise the user types the full name. Hidden users and blocked groups are not suggested, as in the form of uddeIM.
+- A link with the short form of uddeIM, such as "Send the author a message" at an article or a button of an add-on, opens the conversation with that person. If the link says what the message is about, the title is above the field and goes with the message. The user can remove it.
+- Pictures come from the source in the settings of uddeIM (**Integration > Show thumbnails**, or Gravatar). Without a picture the window shows the initials.
+- Users can turn the window off for themselves, below their settings in uddeIM. The buttons then open the short form as before. The choice is in the table `#__user_profiles` of Joomla.
 - New messages do not arrive at once. The browser asks the server every 5 seconds while a conversation is going on, every 15 seconds after a minute without news, and every 60 seconds while the window is closed. There are no requests from tabs that are not visible. You can change the numbers. As an estimate, 1000 members online, of whom 100 have the window open, give about 27 small requests per second.
 - If the connection fails while a message is sent, the window tries again a few times. The server checks if it has the message already, so it is not stored twice.
 - The rules of uddeIM apply: blocks, groups, badwords, approval, the maximum per day and the pause between two messages. During that pause, 10 seconds by default, the window keeps the message and sends it afterwards.

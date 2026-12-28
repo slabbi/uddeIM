@@ -144,7 +144,9 @@
 }
 
 .uddeim-chat-row {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
   width: 100%;
   padding: .75rem 1rem;
   color: inherit;
@@ -160,6 +162,47 @@
 
 .uddeim-chat-row:focus-visible {
   outline-offset: -2px;
+}
+
+.uddeim-chat-row-lines {
+  flex: 1;
+  min-width: 0;
+}
+
+.uddeim-chat-avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 600;
+  border-radius: 50%;
+}
+
+.uddeim-chat-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--uddeim-chat-back);
+}
+
+/* The same colours as in the style "modern" of uddeIM. */
+.uddeim-chat-colour0 { background: #5b6abf; }
+.uddeim-chat-colour1 { background: #a8553a; }
+.uddeim-chat-colour2 { background: #3b7d6b; }
+.uddeim-chat-colour3 { background: #8a5a9e; }
+.uddeim-chat-colour4 { background: #55708a; }
+
+.uddeim-chat-face .uddeim-chat-avatar {
+  width: 2rem;
+  height: 2rem;
+  font-size: .75rem;
 }
 
 .uddeim-chat-row-top,
@@ -291,6 +334,32 @@
   padding: .6rem 1rem;
   font-size: .9rem;
   border-top: 1px solid var(--uddeim-chat-line);
+}
+
+.uddeim-chat-about {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .4rem .6rem .4rem 1rem;
+  font-size: .875rem;
+  border-top: 1px solid var(--uddeim-chat-line);
+}
+
+.uddeim-chat-about span:first-child {
+  overflow-wrap: anywhere;
+}
+
+.uddeim-chat-about button {
+  padding: .25rem;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+.uddeim-chat-about svg {
+  width: 1rem;
+  height: 1rem;
 }
 
 .uddeim-chat-form {

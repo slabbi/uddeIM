@@ -10,12 +10,15 @@ use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
+use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\EventInterface;
 use Joomla\Event\SubscriberInterface;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
+use Uddeim\Plugin\System\UddeimChat\Helper\Choice;
 use Uddeim\Plugin\System\UddeimChat\Helper\Conversations;
 
 /**
@@ -29,14 +32,15 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
     private const TEXTS = [
         'TITLE', 'OPEN', 'OPEN_UNREAD', 'CLOSE', 'BACK', 'NEW', 'ALL', 'EMPTY', 'LOADING', 'WRITE', 'PLACEHOLDER', 'SEND', 'OLDER', 'READ', 'HELD',
         'WAITING', 'SENDING', 'QUOTE', 'LOCKED', 'ATTACHMENTS', 'FULLFORM', 'UNREAD', 'YOU', 'ERROR', 'EXPIRED',
-        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE',
+        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE', 'ABOUT', 'ABOUT_REMOVE',
     ];
 
     public static function getSubscribedEvents(): array
     {
         return [
-            'onAfterDispatch'  => 'addWindow',
-            'onAjaxUddeimChat' => 'answer',
+            'onAfterDispatch'   => 'addWindow',
+            'onAjaxUddeimChat'  => 'answer',
+            'onUserAfterDelete' => 'forgetUser',
         ];
     }
 
@@ -45,18 +49,23 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         $app   = $this->getApplication();
         $input = $app->getInput();
 
-        // The pages of uddeIM show the same messages already.
-        if (
-            !$app->isClient('site') || !$app->getDocument() instanceof HtmlDocument
-            || $input->getCmd('option') === 'com_uddeim' || $input->getCmd('tmpl') === 'component'
-        ) {
+        if (!$app->isClient('site') || !$app->getDocument() instanceof HtmlDocument || $input->getCmd('tmpl') === 'component') {
             return;
         }
 
         try {
+            // The pages of uddeIM show the same messages already.
+            if ($input->getCmd('option') === 'com_uddeim') {
+                if ('settings' === $input->getCmd('task', $input->getCmd('view', ''))) {
+                    $this->addSetting();
+                }
+
+                return;
+            }
+
             $chat = $this->getConversations();
 
-            if (!$chat) {
+            if (!$chat || !$this->getChoice()->isOn((int) $app->getIdentity()->id)) {
                 return;
             }
 
@@ -92,6 +101,41 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         }
     }
 
+    /** The choice of the user, below the settings of uddeIM. The form comes back to the same page. */
+    private function addSetting(): void
+    {
+        if (!$this->getConversations()) {
+            return;
+        }
+
+        $app    = $this->getApplication();
+        $post   = $app->getInput()->post;
+        $userId = (int) $app->getIdentity()->id;
+        $this->loadLanguage('plg_system_uddeim_chat', \dirname(__DIR__, 2));
+
+        if ($post->getBool('uddeim_chat_save', false) && Session::checkToken()) {
+            $this->getChoice()->set($userId, $post->getBool('uddeim_chat_on', false));
+            $app->enqueueMessage(Text::_('COM_UDDEIM_SETTINGS_SAVED'));
+            $app->redirect(Uri::getInstance()->toString());
+        }
+
+        $isOn = $this->getChoice()->isOn($userId);
+        ob_start();
+        include PluginHelper::getLayoutPath('system', 'uddeim_chat', 'setting');
+        $document = $app->getDocument();
+        $document->setBuffer($document->getBuffer('component') . ob_get_clean(), ['type' => 'component']);
+    }
+
+    public function forgetUser(EventInterface $event): void
+    {
+        $this->getChoice()->remove((int) ($event->getArgument('user', $event->getArgument('subject', []))['id'] ?? 0));
+    }
+
+    private function getChoice(): Choice
+    {
+        return new Choice($this->getDatabase());
+    }
+
     /**
      * The requests of the script, by way of com_ajax. All of them need the form token, because reading a conversation
      * marks its messages as read. The answer has "end" when the window cannot be used any more.
@@ -113,8 +157,13 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
             $partner = $post->getInt('partner', 0);
             $result  = match ($post->getCmd('action')) {
                 'list'  => $chat->getList($post->getInt('limit', 0)),
-                'show'  => $chat->show($partner, max(0, $post->getInt('start', 0)), $post->getBool('read')),
-                'send'  => $chat->send($partner, \uddeIMinputMessage($post, 'message'), $post->getBool('again') ? $post->getInt('after', 0) : null),
+                'show'  => $chat->show($partner, max(0, $post->getInt('start', 0)), $post->getBool('read', false)),
+                'send'  => $chat->send(
+                    $partner,
+                    \uddeIMinputMessage($post, 'message'),
+                    $post->getString('about', ''),
+                    $post->getBool('again', false) ? $post->getInt('after', 0) : null
+                ),
                 'find'  => ['people' => $chat->find($post->getString('term', ''))],
                 default => [],
             };
