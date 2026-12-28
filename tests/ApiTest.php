@@ -191,6 +191,7 @@ try {
         'sendNewMessageDelayed' => 'fromid,toid,message,sendnotification?,updatelastsent?',
         'sendNewSysMessage' => 'fromid,recipients,message,systemmsg?,validfor?,sendnotification?,forceembedded?,onerecipient?',
         'sendNotice' => 'toid,sender,message,causedby?,validfor?,once?,isuseful?',
+        'sendNotices' => 'toids,sender,message,causedby?,validfor?,once?,isuseful?',
         'isAttachmentAvailable' => '',
         'appendAttachment' => 'messageID,filename,originalname,id',
         'registerHook' => 'event,callback',
@@ -471,6 +472,26 @@ try {
     $before = $count();
     $check('the same notice after deleting it', [$uddeim->sendNotice($bram, "Test's", $text), $count() - $before], [true, 0]);
     $check('no notice for an unknown user', $uddeim->sendNotice(999999999, "Test's", 'x'), false);
+
+    foreach ([0, 1, 3] as $mode) {
+        $uddeim = $api(['cryptmode' => $mode, 'blocksystem' => 1, 'inboxlimit' => 0]);
+        $tell = static function (array $users, string $text, ...$options) use ($uddeim): array {
+            $told = $uddeim->sendNotices($users, "Test's", $text, ...$options);
+            sort($told);
+
+            return $told;
+        };
+        $two = [min($bram, $carla), max($bram, $carla)];
+        $before = $count();
+        $check("mode $mode: notice for more users", [$tell([$bram, $carla, $bram, 0, 999999999], "All \\ $mode"), $count() - $before], [$two, 1]);
+        $check("mode $mode: only new for one of them", [$uddeim->sendNotice($carla, "Test's", "Some $mode"), $tell([$bram, $carla], "Some $mode"), $count() - $before], [true, $two, 2]);
+        $check("mode $mode: the same notice for more users", [$tell([$bram, $carla], "All \\ $mode"), $count() - $before], [$two, 2]);
+        $check("mode $mode: once for more users", [$tell([$bram, $carla], "More $mode", once: "All \\ $mode"), $count() - $before], [$two, 2]);
+        $sql("INSERT INTO #__uddeim_blocks (blocker, blocked) VALUES ($bram, $anna)");
+        $check("mode $mode: not for a user who blocks the cause", $tell([$bram, $carla], "Block $mode", causedby: $anna), [$carla]);
+        $sql("DELETE FROM #__uddeim_blocks WHERE blocker = $bram");
+    }
+    $check('notice for nobody', $uddeim->sendNotices([], "Test's", 'x'), []);
 
     // ------------------------------------------------------------ Links
     $check('link inside Joomla', str_starts_with($uddeim->getLinkToCompose($bram), "index.php?option=com_uddeim&task=new&recip=$bram"), true);

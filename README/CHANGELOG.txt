@@ -78,6 +78,7 @@ New and improved:
      neither do users to whom the member may not write.
      With Kunena 7.1 and 8, notices of the forum come in the uddeIM inbox,
      such as a mention, a thank you or a reply in a followed topic.
+     A reply stays fast when many users follow the topic.
 15.) New choice "Secure" in "Use encryption": new messages are stored
      encrypted, with the key in a file outside the database. Passwords
      for encrypted messages are masked while typing. If you change the

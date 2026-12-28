@@ -21,7 +21,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 // v6: 	function sendNewSysMessage($fromid, $recipients, $message, $systemmsg=0, $validfor=0, $sendnotification=0, $forceembedded=0, $onerecipient=0)
 //			new parameter "$onerecipient", used when $recipients=="one" 
 // v7:	canSendMessage, sendUserMessage, canReadMessages, getMessage, getMessages, getConversation, getMessageHtml, markAsRead,
-//			getLinkToMessage, getLinkToCompose, getQuickMessageAttributes, sendNotice
+//			getLinkToMessage, getLinkToCompose, getQuickMessageAttributes, sendNotice, sendNotices
 //			sendNewMessage() returns 0 when the recipient does not exist, appendAttachment() returns true or false
 
 use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
@@ -608,32 +608,73 @@ class uddeIMAPI {
 	// for example because its link leads to a page that is gone.
 	// The same text is never stored twice. Returns true if the user has the notice.
 	function sendNotice($toid, $sender, $message, $causedby=0, $validfor=0, $once='', ?\Closure $isuseful=null) {
-		$toid = (int)$toid;
-		if (!uddeIMgetUserExists($toid) || uddeIMgetUserBlock($toid) || $this->isInboxLimitReached($toid))
-			return false;
-		if ($causedby && $this->config->blocksystem && uddeIMcheckBlockerBlocked($toid, (int)$causedby))
-			return false;
-		if ($this->hasNotice($toid, (string)$sender, (string)$message, (string)$once, $isuseful))
-			return true;
-
-		$api = clone $this;
-		$api->config = clone $this->config;
-		$api->config->sysm_username = $sender;
-		return $api->sendNewSysMessage(0, 'one', $message, 1, (int)$validfor, 0, 0, $toid) === 0;
+		return (bool)$this->sendNotices([$toid], $sender, $message, $causedby, $validfor, $once, $isuseful);
 	}
 
-	private function hasNotice(int $toid, string $sender, string $message, string $once, ?\Closure $isuseful=null): bool {
+	// The same notice for many users, see sendNotice(). They are handled together, so this needs only a few queries more than
+	// for one user. Returns the IDs of the users who have the notice.
+	function sendNotices(array $toids, $sender, $message, $causedby=0, $validfor=0, $once='', ?\Closure $isuseful=null): array {
 		$database = uddeIMgetDatabase();
-		$name = $database->quote(uddeIMsystemName($sender));
-		$database->setQuery("SELECT message, cryptmode, crypthash, toread, totrash FROM `#__uddeim` WHERE toid=".$toid." AND fromid=0 AND systemflag=1 AND systemmessage=".$name.uddeIMnotExpired()." ORDER BY id DESC", 0, 200);
+		$sender = (string)$sender;
+		$message = (string)$message;
+		$config = uddeIMstorageConfig($this->config, $message);
+		$savemessage = uddeIMprepareMessage($message, $config);
+		$now = uddetime($this->config->timezone);
+		$blocks = $causedby && $this->config->blocksystem
+			? " AND NOT EXISTS (SELECT 1 FROM `#__uddeim_blocks` AS b WHERE b.blocker=u.id AND b.blocked=".(int)$causedby.")" : "";
+		$told = [];
 
+		foreach (array_chunk(array_filter(array_unique(array_map('intval', $toids))), 500) as $ids) {
+			$database->setQuery("SELECT u.id FROM `#__users` AS u WHERE u.block=0 AND u.id IN (".implode(',', $ids).")".$blocks);
+			$ids = array_filter(array_map('intval', $database->loadColumn()), fn(int $id): bool => !$this->isInboxLimitReached($id));
+			if (!$ids)
+				continue;
+			$having = $this->findNotices($ids, $sender, $message, (string)$once, $isuseful);
+			$stored = [];
+
+			// One transaction for all users: InnoDB writes to the disk after each one.
+			$database->transactionStart(true);
+			try {
+				foreach (array_diff($ids, $having) as $id)
+					$stored[$id] = uddeIMstoreMessage(array(
+						'fromid' => 0, 'toid' => $id, 'datum' => $now, 'expires' => $validfor > 0 ? $now + (int)$validfor*3600 : 0,
+						'systemmessage' => $sender, 'systemflag' => 1, 'disablereply' => 1, 'totrashoutbox' => 1, 'totrashdateoutbox' => $now
+					), $savemessage, $config);
+				$database->transactionCommit(true);
+			} catch (\Throwable $e) {
+				$database->transactionRollback(true);
+				throw $e;
+			}
+
+			foreach ($stored as $id => $messageid)
+				uddeIMemitAfterSave($messageid, 0, $id, 0, false, true);
+			$told = array_merge($told, $having, array_keys($stored));
+		}
+		return $told;
+	}
+
+	// The users who have this notice, see sendNotice(). The database skips the other messages, but it cannot read encrypted ones.
+	private function findNotices(array $ids, string $sender, string $message, string $once, ?\Closure $isuseful): array {
+		$database = uddeIMgetDatabase();
 		$message = uddeIMstripTags($message);
+		$stored = static fn(string $text): string => $database->quote(str_replace('\\', '\\\\', $text));	// as uddeIMprepareMessage() does
+		$same = "message=".$stored($message);
+		if ($once !== '')
+			$same .= " OR (toread=0 AND totrash=0 AND LOCATE(".$stored($once).", message)>0)";
+		$database->setQuery("SELECT toid, message, cryptmode, crypthash, toread, totrash FROM `#__uddeim` WHERE toid IN (".implode(',', $ids).")"
+			." AND fromid=0 AND systemflag=1 AND systemmessage=".$database->quote(uddeIMsystemName($sender)).uddeIMnotExpired()
+			." AND (cryptmode<>0 OR ".$same.")");
+
+		$found = [];
 		foreach ($database->loadObjectList() as $row) {
+			$toid = (int)$row->toid;
+			if (isset($found[$toid]))
+				continue;
 			$text = stripslashes((string)uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $this->config->cryptkey));
 			if ($text === $message || ($once !== '' && !$row->toread && !$row->totrash && str_contains($text, $once) && (!$isuseful || $isuseful($text))))
-				return true;
+				$found[$toid] = $toid;
 		}
-		return false;
+		return array_values($found);
 	}
 
 	function sendNewSysMessage($fromid, $recipients, $message, $systemmsg=0, $validfor=0, $sendnotification=0, $forceembedded=0, $onerecipient=0) {
