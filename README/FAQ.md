@@ -60,8 +60,8 @@ Check these points in this order:
 1. **E-mail > Stop e-mail** must be off. It is on after a new installation, so that you can test first.
 2. **E-mail > Allow e-mail notification** must be on.
 3. The user must have turned on notifications. See [Settings per user](#settings-per-user).
-4. **E-mail > E-mail sender address** must be a complete, existing address, such as `messages@example.com`. The default `webmaster` is not complete.
-5. **System > Mailsystem**: choose "use Joomla Mail" if Joomla sends its mail through SMTP. Test the mail settings of Joomla itself in System > Global Configuration > Server.
+4. **E-mail > E-mail sender address** must be a complete, existing address, such as `messages@example.com`. New installations start with the address of the Global Configuration of Joomla. Older installations can still have `webmaster`, which is not complete.
+5. **System > Mailsystem**: choose "use Joomla Mail" if Joomla sends its mail through SMTP. New installations start with this choice. Test the mail settings of Joomla itself in System > Global Configuration > Server.
 6. Look in the spam folder of the recipient.
 
 ![The E-mail tab of the settings, with Stop e-mail turned on](../docs/screenshots/faq-email-settings.png)

@@ -364,7 +364,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->cryptkey = 'uddeIMOpensslKey';
 	$config->datumsformat = 'j M, H:i';
 	$config->ldatumsformat = 'j F Y, H:i';
-	$config->emn_sendermail = 'webmaster';
+	$config->emn_sendermail = (string) Factory::getApplication()->get('mailfrom', '');
 	$config->emn_sendername = 'Messaging';
 	$config->sysm_username = 'System';
 	$config->emn_body_nomessage = '';
@@ -449,7 +449,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->showtextcounter = 1;
 	$config->allowforwards = 1;
 	$config->showgroups = 0;
-	$config->mailsystem = 0;
+	$config->mailsystem = 1;
 	$config->maxrecipients = 10;
 	$config->usecaptcha = 0;
 	$config->captchalen = 4;
