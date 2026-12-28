@@ -14,7 +14,7 @@ use Joomla\Database\DatabaseInterface;
  */
 final class Conversations
 {
-    private const MAX_CONVERSATIONS = 20;
+    private const MAX_CONVERSATIONS = 200;
     private const MAX_PEOPLE        = 10;
     private const PAGE              = 20;
     private const MAX_PAGE          = 100;
@@ -41,9 +41,10 @@ final class Conversations
         return (int) $this->db->setQuery($query)->loadResult();
     }
 
-    /** The newest conversations. */
-    public function getList(): array
+    /** The newest conversations. "more": there are older ones. */
+    public function getList(int $limit): array
     {
+        $limit = max(self::PAGE, min(self::MAX_CONVERSATIONS, $limit));
         $table = $this->db->quoteName('#__uddeim', 'a');
         $query = 'SELECT partner, MAX(id) AS id, SUM(unread) AS unread FROM ('
             . 'SELECT a.fromid AS partner, a.id, CASE WHEN a.toread = 0 THEN 1 ELSE 0 END AS unread FROM ' . $table
@@ -52,9 +53,11 @@ final class Conversations
             . ' WHERE a.fromid = ' . $this->userId . ' AND a.toid > 0 AND a.toid <> ' . $this->userId
             . ' AND a.totrashoutbox = 0 AND a.systemflag = 0'
             . ') AS m GROUP BY partner ORDER BY id DESC';
-        $list = [];
+        $rows  = $this->db->setQuery($query, 0, $limit + 1)->loadObjectList();
+        $more  = \count($rows) > $limit && $limit < self::MAX_CONVERSATIONS;
+        $list  = [];
 
-        foreach ($this->db->setQuery($query, 0, self::MAX_CONVERSATIONS)->loadObjectList() as $row) {
+        foreach (\array_slice($rows, 0, $limit) as $row) {
             $message = $this->api->getMessage($this->userId, (int) $row->id);
 
             if (!$message) {
@@ -72,7 +75,7 @@ final class Conversations
             ];
         }
 
-        return $list;
+        return ['conversations' => $list, 'more' => $more];
     }
 
     /** Does uddeIM show names while the user types? */
@@ -145,9 +148,19 @@ final class Conversations
         ];
     }
 
-    /** @return array sent, or wait (seconds before another try), or refused (text for the user) */
-    public function send(int $partner, string $message): array
+    /**
+     * @param ?int $after The browser got no answer to an earlier try. This was the newest message that it knew then.
+     *
+     * @return array sent and id, or wait (seconds before another try), or refused (text for the user)
+     */
+    public function send(int $partner, string $message, ?int $after = null): array
     {
+        $earlier = $after === null ? 0 : $this->findSent($partner, $message, $after);
+
+        if ($earlier) {
+            return ['sent' => true, 'id' => $earlier];
+        }
+
         $config = $this->api->getConfiguration();
 
         // The window has no CAPTCHA, so it is not for users who have to solve one.
@@ -171,7 +184,22 @@ final class Conversations
             return ['refused' => $this->explain($reason)];
         }
 
-        return ['sent' => true];
+        return ['sent' => true, 'id' => (int) $id];
+    }
+
+    /** The message with this text that the user sent after the given one, or 0. */
+    private function findSent(int $partner, string $message, int $after): int
+    {
+        // uddeIM can store an emoji as a number, and removes tags that the user may not use.
+        $simplify = static fn (string $text): string => preg_replace('/\s+/u', '', html_entity_decode($text, ENT_QUOTES, 'UTF-8')) ?? '';
+
+        foreach ($this->api->getConversation($this->userId, $partner, self::PAGE) as $sent) {
+            if ($sent->id > $after && $sent->fromid === $this->userId && $simplify((string) $sent->text) === $simplify($message)) {
+                return $sent->id;
+            }
+        }
+
+        return 0;
     }
 
     /** Text for the user, or an empty string if the user can try to write. */

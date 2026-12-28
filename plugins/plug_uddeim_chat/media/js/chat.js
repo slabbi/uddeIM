@@ -19,6 +19,11 @@
   const language = document.documentElement.lang || undefined;
   const fill = (sentence, value) => sentence.replace('%s', () => value);
 
+  const maxTries = 4;
+  const retryAfter = 3000;
+  const page = 20; // conversations
+  const lively = 60000; // after this time without news, the open window asks less often
+
   // open, partner (0 = the list), finding (looking for somebody to write to), name, drafts (partner => text), waiting (messages that the server did not take yet)
   const state = { open: false, partner: 0, finding: false, name: '', drafts: {}, waiting: [] };
   let unread = options.unread;
@@ -32,6 +37,9 @@
   let shown = new Map(); // id => element
   let loaded = 0; // number of messages that the server went through, for "older messages"
   let day = '';
+  let lastId = 0; // the newest message that this page knows
+  let lastNews = Date.now();
+  let conversationLimit = page;
 
   try {
     Object.assign(state, JSON.parse(sessionStorage.getItem(storageKey)) || {});
@@ -41,8 +49,8 @@
 
   const store = () => {
     try {
-      // A message that is on its way is not stored, otherwise the next page could send it twice.
-      sessionStorage.setItem(storageKey, JSON.stringify({ ...state, waiting: state.waiting.filter((item) => !item.busy) }));
+      // The next page can send a message again that is on its way now: the server knows if it has the message already.
+      sessionStorage.setItem(storageKey, JSON.stringify(state));
     } catch (e) {
       // See above.
     }
@@ -197,7 +205,10 @@
   };
 
   // ------------------------------------------------------------------ the list of conversations
-  const showList = (conversations) => {
+  const moreButton = element('button', 'uddeim-chat-older', text.MORE);
+  moreButton.type = 'button';
+
+  const showList = (conversations, more) => {
     const list = element('ul', 'uddeim-chat-list');
 
     conversations.forEach((item) => {
@@ -228,6 +239,15 @@
     // Keep the keyboard focus on the same conversation.
     const focused = document.activeElement?.dataset?.partner;
     body.replaceChildren(conversations.length ? list : element('p', 'uddeim-chat-empty', text.EMPTY));
+
+    if (more) {
+      const hadFocus = document.activeElement === moreButton;
+      body.append(moreButton);
+
+      if (hadFocus) {
+        moreButton.focus();
+      }
+    }
 
     if (focused) {
       body.querySelector(`[data-partner="${focused}"]`)?.focus();
@@ -395,12 +415,14 @@
 
         shown.set(message.id, bubble);
         added = true;
+        lastId = Math.max(lastId, message.id);
       }
 
       updateInfo(bubble, message);
     });
 
     if (added) {
+      lastNews = Date.now();
       addDays();
       showWaiting();
     }
@@ -474,23 +496,39 @@
     sending = true;
 
     const item = state.waiting[0];
+    const again = Boolean(item.tries);
     let refused = '';
     let pause = 0;
 
     item.busy = true;
+    item.tries = (item.tries || 0) + 1;
+    item.after ??= lastId;
     store();
     showWaiting();
 
     try {
-      const answer = await ask('send', { partner: item.partner, message: item.message });
+      const answer = await ask('send', {
+        partner: item.partner, message: item.message, after: item.after, again: again ? 1 : 0,
+      });
 
       if (answer?.wait) {
+        // The server refused it for now, so the next time is the first try.
         pause = answer.wait * 1000;
-      } else if (!answer?.sent) {
-        refused = answer?.refused || text.ERROR;
+        item.tries = 0;
+      } else if (answer?.sent) {
+        lastId = Math.max(lastId, answer.id || 0);
+      } else if (answer?.refused) {
+        refused = answer.refused;
+      } else {
+        pause = retryAfter;
       }
     } catch (e) {
-      refused = text.ERROR;
+      pause = retryAfter;
+    }
+
+    // No answer: the server may have the message or not. Ask again a few times, then leave it to the user.
+    if (ended || item.tries >= maxTries) {
+      refused = refused || (pause ? text.ERROR : '');
     }
 
     item.busy = false;
@@ -578,10 +616,10 @@
       } else if (state.partner) {
         await loadConversation();
       } else {
-        const answer = await ask('list');
+        const answer = await ask('list', { limit: conversationLimit });
 
         if (answer && current === view) {
-          showList(answer.conversations);
+          showList(answer.conversations, answer.more);
         }
       }
     } catch (e) {
@@ -601,6 +639,7 @@
     shown = new Map();
     log.replaceChildren();
     log.remove();
+    lastNews = Date.now();
     panel.hidden = !state.open;
     root.classList.toggle('is-open', state.open);
     launcher.setAttribute('aria-expanded', String(state.open));
@@ -650,6 +689,10 @@
     render(false);
     launcher.focus();
   });
+  moreButton.addEventListener('click', () => {
+    conversationLimit += page;
+    refresh();
+  });
   back.addEventListener('click', () => {
     state.partner = 0;
     state.finding = false;
@@ -666,6 +709,7 @@
   form.addEventListener('submit', submit);
   input.addEventListener('input', () => {
     state.drafts[state.partner] = input.value;
+    lastNews = Date.now();
     fitInput();
     store();
   });
@@ -677,11 +721,22 @@
     }
   });
 
+  /** Seconds between two requests. Most windows are open without a conversation going on. */
+  const getInterval = () => {
+    if (!state.open) {
+      return options.closed;
+    }
+
+    const isLively = state.partner && !state.finding && Date.now() - lastNews < lively;
+
+    return isLively ? options.open : Math.min(options.open * 3, options.closed);
+  };
+
   const check = () => {
     // Every request keeps the user logged in, so there are none while nobody uses the page.
     const idle = Date.now() - lastActivity > options.idle * 1000;
 
-    if (!document.hidden && !idle && Date.now() - lastCheck >= (state.open ? options.open : options.closed) * 1000) {
+    if (!document.hidden && !idle && Date.now() - lastCheck >= getInterval() * 1000) {
       refresh();
     }
   };
@@ -690,7 +745,8 @@
     document.body.append(root);
     showUnread(unread);
     render(false);
-    sendWaiting();
+    state.waiting.forEach((item) => { item.busy = false; });
+    setTimeout(sendWaiting, state.waiting[0]?.tries ? retryAfter : 0);
     ['pointerdown', 'pointermove', 'keydown', 'scroll', 'focus'].forEach((name) => {
       window.addEventListener(name, () => { lastActivity = Date.now(); }, { passive: true, capture: true });
     });

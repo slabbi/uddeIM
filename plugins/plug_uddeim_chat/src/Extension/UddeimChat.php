@@ -29,7 +29,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
     private const TEXTS = [
         'TITLE', 'OPEN', 'OPEN_UNREAD', 'CLOSE', 'BACK', 'NEW', 'ALL', 'EMPTY', 'LOADING', 'WRITE', 'PLACEHOLDER', 'SEND', 'OLDER', 'READ', 'HELD',
         'WAITING', 'SENDING', 'QUOTE', 'LOCKED', 'ATTACHMENTS', 'FULLFORM', 'UNREAD', 'YOU', 'ERROR', 'EXPIRED',
-        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED',
+        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE',
     ];
 
     public static function getSubscribedEvents(): array
@@ -110,11 +110,11 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 return;
             }
 
-            $partner = $post->getInt('partner');
+            $partner = $post->getInt('partner', 0);
             $result  = match ($post->getCmd('action')) {
-                'list'  => ['conversations' => $chat->getList()],
-                'show'  => $chat->show($partner, max(0, $post->getInt('start')), $post->getBool('read')),
-                'send'  => $chat->send($partner, \uddeIMinputMessage($post, 'message')),
+                'list'  => $chat->getList($post->getInt('limit', 0)),
+                'show'  => $chat->show($partner, max(0, $post->getInt('start', 0)), $post->getBool('read')),
+                'send'  => $chat->send($partner, \uddeIMinputMessage($post, 'message'), $post->getBool('again') ? $post->getInt('after', 0) : null),
                 'find'  => ['people' => $chat->find($post->getString('term', ''))],
                 default => [],
             };
