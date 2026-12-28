@@ -381,7 +381,7 @@ These examples are for a component where a user writes to another user, for exam
 
 ### Send a message from your own form
 
-This code also works with uddeIM 5.6.3, which has version 5 of the API. That version does not check the rules of uddeIM.
+This code also works with uddeIM 5.6.3, which has version 6 of the API. That version does not check the rules of uddeIM.
 
 ```php
 use Joomla\CMS\Component\ComponentHelper;
