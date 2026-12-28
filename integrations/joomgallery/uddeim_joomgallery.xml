@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+	<name>uddeIM JoomGallery</name>
+	<creationDate>2026-12-28</creationDate>
+	<author>Stephan Slabihoud</author>
+	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt.</copyright>
+	<license>GNU/GPL version 3</license>
+	<authorEmail>ssl@gmx.de</authorEmail>
+	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
+	<version>6.0.0-dev1</version>
+	<description>PLG_SYSTEM_UDDEIM_JOOMGALLERY_DESC</description>
+	<namespace path="src">Uddeim\Plugin\System\UddeimJoomgallery</namespace>
+	<files>
+		<folder plugin="uddeim_joomgallery">services</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
+		<folder>language</folder>
+	</files>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field name="position" type="list" default="jg_image_before_info" validate="options" label="PLG_SYSTEM_UDDEIM_JOOMGALLERY_POSITION_LABEL" description="PLG_SYSTEM_UDDEIM_JOOMGALLERY_POSITION_DESC">
+					<option value="jg_image_top">PLG_SYSTEM_UDDEIM_JOOMGALLERY_POSITION_TOP</option>
+					<option value="jg_image_bottom">PLG_SYSTEM_UDDEIM_JOOMGALLERY_POSITION_BOTTOM</option>
+					<option value="jg_image_before_info">PLG_SYSTEM_UDDEIM_JOOMGALLERY_POSITION_BEFORE_INFO</option>
+					<option value="jg_image_after_info">PLG_SYSTEM_UDDEIM_JOOMGALLERY_POSITION_AFTER_INFO</option>
+				</field>
+				<field name="display" type="list" default="window" validate="options" label="PLG_SYSTEM_UDDEIM_JOOMGALLERY_DISPLAY_LABEL">
+					<option value="window">PLG_SYSTEM_UDDEIM_JOOMGALLERY_DISPLAY_WINDOW</option>
+					<option value="inline">PLG_SYSTEM_UDDEIM_JOOMGALLERY_DISPLAY_INLINE</option>
+					<option value="link">PLG_SYSTEM_UDDEIM_JOOMGALLERY_DISPLAY_LINK</option>
+				</field>
+			</fieldset>
+		</fields>
+	</config>
+</extension>

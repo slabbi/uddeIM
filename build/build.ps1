@@ -53,6 +53,7 @@ $separateParts = @(
 # Add-ons for other extensions, also only separate downloads. The Joomla installer installs them.
 $addonParts = @(
     , @('integrations/joomcck', 'uddeim_joomcck.xml', 'plug_uddeim_joomcck')
+    , @('integrations/joomgallery', 'uddeim_joomgallery.xml', 'plug_uddeim_joomgallery')
 )
 $documentation = @('DEVELOPER', 'LICENSES', 'README')
 
