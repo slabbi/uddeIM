@@ -19,8 +19,8 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 function uddeIMunarchiveMessage($myself, $messageid, $limit, $limitstart, $item_id, $config, $listQuery = '') {
-	// code to unarchive a message, only do own messages
-	$exists = uddeIMexistsMessageToUser($myself, $messageid);
+	// code to unarchive a message, only do own messages that are not in the trash
+	$exists = uddeIMselectInboxMessage($myself, $messageid, $config, 0);
 	if (!$exists) {
 		$mosmsg = _UDDEIM_CANTUNARCHIVE;
 		uddeJSEFredirect("index.php?option=com_uddeim&task=archive&Itemid=".$item_id."&limit=".$limit."&limitstart=".$limitstart.$listQuery, $mosmsg, '', 'warning');
@@ -41,7 +41,8 @@ function uddeIMarchiveMessage ($myself, $item_id, $messageid, $cryptpass, $confi
 		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "archive", 'warning');
 	}
 	
-	$exists = uddeIMexistsMessageToUser($myself, $messageid);
+	// The message can be deleted on another tab or device while this page was open. It would disappear from the trash.
+	$exists = uddeIMselectInboxMessage($myself, $messageid, $config, 0);
 	if(!$exists) {
 		$mosmsg=_UDDEIM_ARCHIVE_ERROR;
 		uddeJSEFredirect("HTTP_REFERER", $mosmsg, "archive", 'warning');
