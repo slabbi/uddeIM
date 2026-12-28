@@ -50,6 +50,10 @@ $separateParts = @(
     @('integrations/community-builder/cb2_plug_pms_uddeim_inbox',       'pms.showinbox.xml',          'cb2_plug_pms_uddeim_inbox'),
     @('integrations/community-builder/cb2_plug_pms_uddeim_profilelink', 'pms.uddeim.profilelink.xml', 'cb2_plug_pms_uddeim_profilelink')
 )
+# Add-ons for other extensions, also only separate downloads. The Joomla installer installs them.
+$addonParts = @(
+    , @('integrations/joomcck', 'uddeim_joomcck.xml', 'plug_uddeim_joomcck')
+)
 $documentation = @('DEVELOPER', 'LICENSES', 'README')
 
 $packageManifest = 'packages/pkg_uddeim/pkg_uddeim.xml'
@@ -76,6 +80,7 @@ function Find-Git {
 function Get-VersionFiles {
     foreach ($part in $packageParts) { , @(($part[0] + '/' + $part[1]), $xmlPattern) }
     foreach ($part in $separateParts) { , @(($part[0] + '/' + $part[1]), $cbPattern) }
+    foreach ($part in $addonParts) { , @(($part[0] + '/' + $part[1]), $xmlPattern) }
     , @($packageManifest, $xmlPattern)
     , @($versionFile, $versionPattern)
 }
@@ -156,7 +161,7 @@ try {
         $packageEntries += , @(('packages/' + $part[2] + '.zip'), $content)
         $archiveEntries += , @(($archiveName + '/' + $part[2] + '_j50.zip'), $content)
     }
-    foreach ($part in $separateParts) {
+    foreach ($part in $separateParts + $addonParts) {
         $path = Join-Path $temp ($part[2] + '.zip')
         New-SourceZip $part[0] $path
         $archiveEntries += , @(($archiveName + '/' + $part[2] + '_j50.zip'), [IO.File]::ReadAllBytes($path))
