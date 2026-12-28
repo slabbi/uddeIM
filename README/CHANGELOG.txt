@@ -11,6 +11,7 @@ Please note before upgrading:
      older versions to 5.6.3 first.
  2.) The settings are stored in the database and are kept during
      updates. config.class.php no longer contains settings.
+     A choice for an older Kunena becomes "Kunena 6.0+".
  3.) Removed: the settings "CSRF protection" and "Show About link", the
      frontend pages About and Version, the hook event onAbout, the
      backup and restore buttons for the settings, the importers for old
