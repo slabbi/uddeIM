@@ -76,7 +76,8 @@ final class ForumNotices
             $text     = \sprintf(
                 $language->_('PLG_KUNENA_UDDEIM_KUNENA_NOTICE_' . $key),
                 self::plain($name),
-                self::plain((string) $topic->subject)
+                // uddeIM has no subjects. The topic comes first, so that the list of messages shows it.
+                '[b]' . self::plain((string) $topic->subject) . '[/b]'
             ) . "\n\n[topurl=" . $link . ']' . $language->_('PLG_KUNENA_UDDEIM_KUNENA_NOTICE_OPEN') . '[/topurl]';
 
             if ($this->api->sendNotice($userId, self::SENDER, $text, $causedBy, $hours, $once)) {
