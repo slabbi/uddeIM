@@ -186,7 +186,7 @@ try {
         'getLinkToCompose' => 'toid,sef?',
         'getQuickMessageAttributes' => 'toid,display?',
         'getConfiguration' => '',
-        'sendUserMessage' => 'fromid,toid,message,replyid?,reason?,sendnotification?,checkdelay?',
+        'sendUserMessage' => 'fromid,toid,message,replyid?,reason?,sendnotification?,checkdelay?,reference?',
         'sendNewMessage' => 'fromid,toid,message,sendnotification?,updatelastsent?,delayed?',
         'sendNewMessageDelayed' => 'fromid,toid,message,sendnotification?,updatelastsent?',
         'sendNewSysMessage' => 'fromid,recipients,message,systemmsg?,validfor?,sendnotification?,forceembedded?,onerecipient?',
@@ -261,6 +261,22 @@ try {
     $check('reply', $send($uddeim, $bram, $anna, 'Answer', $question), 'sent');
     $check('reply knows its message', $uddeim->getMessages($anna)[0]->replyid, $question);
     $check('reply to a message of others', $send($uddeim, $carla, $bram, 'Answer', $question), 'reply');
+
+    // ------------------------------------------------------------ sendUserMessage: what the message is about
+    $forget();
+    $uddeim = $api(['allowbb' => 1]);
+    $about = static function ($event): void {
+        if ($event->getArgument('reference') === 'apitest:12') {
+            $event->setArgument('title', 'My page');
+            $event->setArgument('link', 'index.php?option=com_content&view=article&id=12');
+        }
+    };
+    $app->getDispatcher()->addListener('onUddeimGetReference', $about);
+    $id = $uddeim->sendUserMessage($anna, $bram, 'Hello', reference: 'apitest:12');
+    $text = $uddeim->getMessage($bram, $id)->text;
+    $check('reference: title above the text', [str_contains($text, 'My page'), str_ends_with($text, "\n\nHello")], [true, true]);
+    $check('unknown reference: only the text', $uddeim->getMessage($bram, $uddeim->sendUserMessage($anna, $bram, 'Hello', reference: 'apitest:13'))->text, 'Hello');
+    $app->getDispatcher()->removeListener('onUddeimGetReference', $about);
 
     // ------------------------------------------------------------ sendUserMessage: pause, several recipients, e-mail
     $forget();
