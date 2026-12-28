@@ -92,6 +92,8 @@
 .uim-field .switcher .toggle-inside { top: 2px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; }
 .uim-field .switcher input ~ input:checked ~ .toggle-outside .toggle-inside { left: 31px; }
 .uim-unit, .uim-default { color: var(--uim-muted); font-size: .9rem; }
+/* A list of file types has no spaces. */
+.uim-default { overflow-wrap: anywhere; }
 .uim-default button { padding: .2rem 0 .2rem .4rem; border: 0; background: none; color: var(--link-color, var(--uim-accent)); text-decoration: underline; }
 .uim-field .checkboxes { display: flex; flex-wrap: wrap; gap: .4rem; }
 .uim-field .form-check { position: relative; min-height: 0; margin: 0; padding: 0; }
@@ -106,7 +108,7 @@
 .uim-changes { display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; margin-inline-start: .5rem; color: var(--body-color); }
 
 @container (min-width: 620px) {
-    .uim-row { grid-template-columns: minmax(0, 1fr) 280px; }
+    .uim-row { grid-template-columns: minmax(0, 1fr) 340px; }
     .uim-control, .uim-field .checkboxes { align-items: flex-end; justify-content: flex-end; }
     .uim-control { justify-content: flex-start; }
     .uim-field:has(> input[type="number"]) { justify-content: flex-end; }
@@ -232,6 +234,8 @@
 [data-bs-theme="dark"] .uim-page .uim-actions .uim-delete:not(:hover, :focus, [aria-expanded="true"]) { color: #ff9a91; }
 
 /* Tables */
+/* Keeps the hidden texts for screen readers inside the scrolling table; otherwise the page itself gets wider. */
+.uim-page .table-responsive { position: relative; }
 .uim-table { width: 100%; }
 .uim-table :is(th, td) { padding: .7rem .6rem; font-weight: 400; vertical-align: middle; }
 .uim-table thead :is(th, td) { color: var(--uim-muted); font-size: .88rem; font-weight: 500; vertical-align: bottom; }

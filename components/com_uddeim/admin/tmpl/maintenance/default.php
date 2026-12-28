@@ -7,6 +7,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
+use Uddeim\Component\Uddeim\Administrator\Helper\SettingsLayout;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Maintenance\HtmlView $this */
 $link = fn (string $url, string $label): string => '<a class="btn btn-secondary" href="' . Route::_($url) . '">' . $this->escape(Text::_($label)) . '</a>';
@@ -21,12 +22,15 @@ foreach (['read' => 'TOTRASH', 'notices' => 'TOTRASH', 'unread' => 'TOTRASH', 's
     if (\in_array($kind, ['notices', 'reports'], true) && !$this->pruneDays[$kind]) {
         continue;
     }
-    $period = isset($this->pruneDays[$kind])
-        ? Text::sprintf('COM_UDDEIM_MAINTENANCE_PRUNE_AFTER_DAYS', $this->pruneDays[$kind])
-        : Text::_('COM_UDDEIM_MAINTENANCE_PRUNE_AFTER_EXPIRY');
+    $days   = $this->pruneDays[$kind] ?? null;
+    $period = match (true) {
+        $days === null                  => Text::_('COM_UDDEIM_MAINTENANCE_PRUNE_AFTER_EXPIRY'),
+        $days >= SettingsLayout::ALWAYS => Text::_('COM_UDDEIM_SETTINGS_ALWAYS'),
+        default                         => Text::sprintf('COM_UDDEIM_MAINTENANCE_PRUNE_AFTER_DAYS', $days),
+    };
     $pruneRows .= '<tr><th scope="row" class="fw-normal">' . $this->escape(Text::_('COM_UDDEIM_MAINTENANCE_PRUNE_' . strtoupper($kind)))
         . '<br><small class="text-body-secondary">' . $this->escape($period) . '</small></th>'
-        . '<td>' . $this->escape(Text::_('COM_UDDEIM_MAINTENANCE_PRUNE_' . $result)) . '</td>'
+        . '<td>' . ($days !== null && $days >= SettingsLayout::ALWAYS ? '–' : $this->escape(Text::_('COM_UDDEIM_MAINTENANCE_PRUNE_' . $result))) . '</td>'
         . '<td class="text-end fw-bold">' . $this->prunePreview[$kind] . '</td></tr>';
     $pruneNow += $this->prunePreview[$kind];
 }
