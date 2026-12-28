@@ -41,12 +41,14 @@ abstract class MessageListModel extends BaseDatabaseModel
         return $this->search;
     }
 
-    /** First message of the page. Shows the page before when the last message of a page is gone. */
+    /** First message of the page. Shows the last page when the messages of this page are gone. */
     public function getStart($config): int
     {
         $start = (int) $this->getState('list.start');
+        $total = $this->getTotal($config);
+        $limit = max(1, $this->getLimit($config));
 
-        return $start >= $this->getTotal($config) ? max(0, $start - $this->getLimit($config)) : $start;
+        return $start >= $total ? $limit * intdiv(max(0, $total - 1), $limit) : $start;
     }
 
     public function getLimit($config): int

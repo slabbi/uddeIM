@@ -895,6 +895,8 @@ function uddeIMreminderDispatch($item_id, $config) {
 			 . "LEFT JOIN `#__uddeim_emn` AS c ON a.toid=c.userid "
 			 . "WHERE "
 			 . "a.toread=0 AND a.totrash=0 AND a.`delayed`=0 AND b.block=0 AND "
+			 // automatic messages, such as the notices of the forum: nobody waits for an answer
+			 . "NOT (a.fromid=0 AND a.systemflag=1) AND "
 			 . "a.datum<".$sincewhen." AND a.datum>".$config->forgetmenotstart." AND "
 			 . "COALESCE(c.remindersent,0)+".$next."<".$rightnow." "
 			 . "GROUP BY a.toid";

@@ -1096,6 +1096,15 @@ function uddeIMselectMessage($myself, $messageid, $config, $trashed=-1) {
 	return $value;
 }
 
+// The sender as the list shows it: system messages have their own name, guests are not in the users table.
+// The tables can have different collations.
+function uddeIMsenderSortSQL($config): string {
+	$text = fn (string $column): string => "CONVERT(".$column." USING utf8mb4) COLLATE utf8mb4_unicode_ci";
+
+	return "CASE WHEN a.systemflag<>0 THEN ".$text("a.systemmessage")
+		." ELSE COALESCE(".$text($config->realnames ? "b.name" : "b.username").", ".$text("a.publicname").", '') END";
+}
+
 function uddeIMselectInbox($myself, $limitstart, $limit, $config, $filter_user=0, $filter_unread=0, $filter_flagged=0, $sort_mode=0, $search=null) {
 	$database = uddeIMgetDatabase();
 //	$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=0 ORDER BY datum DESC LIMIT ".(int)$limitstart.", ".(int)$limit;
@@ -1112,7 +1121,7 @@ function uddeIMselectInbox($myself, $limitstart, $limit, $config, $filter_user=0
 		case 0:
 		case 1: $sort = " ORDER BY datum"; break;		// default
 		case 2:
-		case 3: $sort = " ORDER BY b.".($config->realnames ? "name" : "username"); break;
+		case 3: $sort = " ORDER BY ".uddeIMsenderSortSQL($config); break;
 	}
 	if ($sort_mode % 2)
 		$sort .= " ASC";		// 1= ASC
@@ -1162,7 +1171,7 @@ function uddeIMselectArchive($myself, $limitstart, $limit, $config, $filter_user
 		case 0:
 		case 1: $sort = " ORDER BY datum"; break;		// default
 		case 2:
-		case 3: $sort = " ORDER BY b.".($config->realnames ? "name" : "username"); break;
+		case 3: $sort = " ORDER BY ".uddeIMsenderSortSQL($config); break;
 	}
 	if ($sort_mode % 2)
 		$sort .= " ASC";		// 1= ASC
@@ -1222,6 +1231,7 @@ function uddeIMselectOutbox($myself, $limitstart, $limit, $config, $filter_user=
 		$sort .= " ASC";		// 1= ASC
 	else
 		$sort .= " DESC";		// 0 = DESC
+	$sort .= ($sort_mode % 2) ? ", a.id ASC" : ", a.id DESC";		// messages of the same second keep their place on the pages
 
 	$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS toname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.toid=b.id WHERE a.fromid=".(int)$myself." AND a.totrashoutbox=0".$filter." AND a.systemflag=0".$sort." LIMIT ".(int)$limitstart.", ".(int)$limit;
 	$database->setQuery($sql);
