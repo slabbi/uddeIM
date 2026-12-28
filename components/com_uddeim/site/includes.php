@@ -323,12 +323,12 @@ function uddeIMsendmail($fromname, $frommail, $toname, $tomail, $subject, $messa
 
 	$header .= $addheaders;
 
+	$e = null;
 	if ($config->mailsystem==1) {			// mosMail
 		try {
 			$ret = uddeIMmosMail($frommail, $fromname, $tomail, $subject, $html !== '' ? $html : $message, $html !== '', NULL, NULL, NULL, $replyto, NULL, $message);
 		} catch (\Throwable $e) {
 			// Notification failure must not abort a successfully stored internal message.
-			Fault::log($e, 'e-mail');
 			$ret = false;
 		}
 	} else {								//php mail
@@ -340,17 +340,19 @@ function uddeIMsendmail($fromname, $frommail, $toname, $tomail, $subject, $messa
                 $body = str_replace("\n","\r\n",$body);
         }
 
-		// The visitor must not see a warning of PHP. The reason of a failure goes to the log.
+		// The visitor must not see a warning of PHP.
 		error_clear_last();
-		$e = null;
 		try {
 			$ret = @mail($tomail,$subject,$body,$header);
 		} catch (\Throwable $e) {
 			$ret = false;
 		}
-		if (!$ret)
-			Fault::log($e ?? new \RuntimeException(error_get_last()['message'] ?? 'PHP could not send the e-mail'), 'e-mail');
-        }
+		if (!$ret && !$e && error_get_last())
+			$e = new \RuntimeException(error_get_last()['message']);
+	}
+	// The sender of a message does not see that an e-mail failed, so the log tells which one and why.
+	if (!$ret)
+		Fault::log(new \RuntimeException('The e-mail to '.$tomail.' could not be sent', 0, $e), 'e-mail');
 	return $ret.' - (1 =sent, 0 =error)&emsp;to:&emsp;'.$tomail.'<br><b>subject:</b>&emsp;'.$subject.'<br>full text:&emsp;'.$message.'<br><b>Header:</b>&emsp;'.$header;  //debug line;
 }
 

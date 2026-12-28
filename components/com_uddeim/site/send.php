@@ -295,9 +295,6 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	}
 
 	// stay like this when every recipient blocks the sender
-	$emailallowed = false;
-	$notify = '';
-	$mailfailed = false;
 	$messagesaved = false;
 	foreach ($anames as $value) {
 
@@ -474,17 +471,11 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
                         ($ison==20 && !$currentlyonline && !$itisareply) ||
                         ($ison==2 && !$currentlyonline)) ? true : false;
 
-        $notify = '';
-
-		// Use the actual stored mode, including the no-password fallback.
-        if ($emailallowed && !$ismoderated) {     //send email if...
-            if (($config->allowemailnotify==1) ||
-                ($config->allowemailnotify==2 && (uddeIMisAdmin($rec_gid) || uddeIMisAdmin2($rec_gid, $config))))
-
-        $notify = uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $savefromid, $savetoid, $email, $type, $config);
-        if ($notify && !intval($notify))
-            $mailfailed = true;
-        }
+		// Use the actual stored mode, including the no-password fallback. The reason of a failure goes to the log.
+		if ($emailallowed && !$ismoderated &&
+			($config->allowemailnotify==1 ||
+			($config->allowemailnotify==2 && (uddeIMisAdmin($rec_gid) || uddeIMisAdmin2($rec_gid, $config)))))
+			uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $savefromid, $savetoid, $email, $type, $config);
 
 		if ($tobedeletedsent) {
 			$deletetime=uddetime($config->timezone);
@@ -502,19 +493,8 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		uddeIMdeleteMessageFromInbox($myself, $messageid, $deletetime);
 	}
 
-	$messageType = 'message';
-	if ($mailfailed) {
-		$mosmsg = _UDDEIM_MESSAGEINFO_ERROR;
-		$messageType = 'warning';
-	} elseif($messageid) {
-		$mosmsg = _UDDEIM_MESSAGE_REPLIEDTO;
-        if(intval($notify))
-        $mosmsg .= _UDDEIM_MESSAGE_REPLY_INFO;
-    } elseif (intval($notify)) {
-        $mosmsg=_UDDEIM_MESSAGEINFO_SENT.htmlspecialchars((string)uddeIMgetNameFromID($savetoid, $config), ENT_QUOTES, 'UTF-8', false);
-	} else {
-		$mosmsg=_UDDEIM_MESSAGE_SENT.(!$emailallowed ? _UDDEIM_MESSAGE_NOINFOMAIL : '');
-	}
+	// The same text for every recipient. It says nothing about e-mail, that is a setting of the recipient.
+	$mosmsg = $messageid ? _UDDEIM_MESSAGE_REPLIEDTO : _UDDEIM_MESSAGE_SENT;
 	if ($signals) {
 		$mosmsg = _UDDEIM_HELDFORAPPROVAL;
 	}
@@ -527,9 +507,9 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	Factory::getApplication()->setUserState('com_uddeim.search', '');
 
 	if($backto) {
-		uddeIMmosRedirect($backto, $mosmsg, $messageType);
+		uddeIMmosRedirect($backto, $mosmsg);
 	}
-	uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg, '', $messageType);
+	uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
 }
 
 
