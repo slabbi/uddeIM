@@ -211,7 +211,7 @@ abstract class MailboxHtmlView extends BaseHtmlView
 
         return '<span class="uddeim-origin" role="img" title="' . $label . '" aria-label="' . $label . '">'
             . '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"'
-            . ' style="vertical-align:-.125em" aria-hidden="true"><path d="M12 4a8 8 0 0 1 0 16H4l1.8-3A8 8 0 0 1 12 4z"/></svg></span> ';
+            . ' style="width:1em;height:1em;vertical-align:-.125em" aria-hidden="true"><path d="M12 4a8 8 0 0 1 0 16H4l1.8-3A8 8 0 0 1 12 4z"/></svg></span> ';
     }
 
     /** A system message shows its own sender, that can be the user. */
