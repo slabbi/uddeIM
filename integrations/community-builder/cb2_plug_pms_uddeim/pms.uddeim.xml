@@ -17,7 +17,6 @@
     <params>
 	    <param name="@spacer" type="spacer" default="" label="" description="" />
 		<param name="@spacer" type="spacer" default="see tab manager: pms.uddeim parameters" label="More settings:" description="" />
-		<param name="@spacer" type="spacer" default="also enable PMS integration in Configuration/Integration" label="" description="" />
 	</params>
 	<tabs>
 		<tab name="_UDDEIM_PM_PMSTAB" description="" class="getuddeimTab" fields="0" position="cb_right" displaytype="html">

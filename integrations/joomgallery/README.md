@@ -18,7 +18,7 @@ In the options you can choose the place of the button and how the form opens. Up
 
 ## Good to know
 
-- There is no button for guests, at your own images, and when the settings of JoomGallery hide the owner.
+- There is no button for guests, at your own images, when you may not write to the owner because of the groups, and when the settings of JoomGallery hide the owner.
 - For an image in a category with a password, the button works, but the message does not contain the title of the image.
 - A template that replaces the image page of JoomGallery must keep its module positions `jg_image_top`, `jg_image_bottom`, `jg_image_before_info` and `jg_image_after_info`.
 

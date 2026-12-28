@@ -821,8 +821,9 @@ function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config, $publicnam
 		$subject = _UDDEIM_SUBJECT_SPAMREPORT;
 		$subject = str_replace("%livesite%", $pathtosite, $subject);
 		$subject = str_replace("%you%", $var_toname, $subject);
-		$var_body = str_replace("%fromuser%", $sname, $var_body);
-		$var_body = str_replace("%touser%", $dname, $var_body);
+		$subject = str_replace("%fromuser%", (string)$sname, $subject);
+		$subject = str_replace("%touser%", (string)$dname, $subject);
+		$subject = str_replace("%reason%", $reasontext, $subject);
 		$subject = str_replace("%site%", $mosConfig_sitename, $subject);
 
 		$replyto = $var_tomail;

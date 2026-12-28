@@ -25,7 +25,8 @@ NEW INSTALLATION
    plugins.
 3. Open Components > uddeIM and review the settings.
    E-mail notifications are stopped after a new installation, so that you
-   can test first. Turn off the e-mail stop when you are ready.
+   can test first. Turn on E-mail > Send e-mail in the
+   settings when you are ready.
 4. Create a menu item for uddeIM. Set its access level to Registered,
    unless you want to use the public frontend.
 5. Publish the modules and enable the plugins you need (see "README
@@ -296,7 +297,10 @@ If the installer stops
 not read the existing settings or tables safely. No settings have been
 reset and the old version keeps working. If an earlier upgrade was cut
 off, for example by a time limit of the server, install the same package
-again: it normally continues where it stopped. Check the table above. If your
+again: it normally continues where it stopped. If config.class.php was ever
+changed by hand, open the settings page of the old uddeIM once and install
+the package again: the old version then writes the file in its own format.
+Check the table above. If your
 version should work, report it with your uddeIM, Joomla and PHP versions:
 https://github.com/slabbi/uddeIM/issues
 

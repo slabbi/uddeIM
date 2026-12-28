@@ -30,6 +30,8 @@ cb2_plug_pms_uddeim_j50           Community Builder: messages
 cb2_plug_pms_uddeim_inbox_j50         "     inbox tab
 cb2_plug_pms_uddeim_blocking_j50      "     blocking tab
 cb2_plug_pms_uddeim_profilelink_j50   "     link on the profile page
+plg_system_uddeimmodern_j50       uddeIM inside the Kunena forum
+mod_uddeimmodern_j50              link to the inbox, also outside the forum
 plug_uddeim_joomcck_j50           add-on for the extension JoomCCK
 plug_uddeim_joomgallery_j50       add-on for the extension JoomGallery
 plug_uddeim_hikashop_j50          add-on for the extension HikaShop
@@ -188,10 +190,9 @@ and configure a tab in CB.
 Note: The version for Community Builder 2.x uses the CAPTCHA of uddeIM
       and the delay between two messages.
 
-You can also use plug_pms_mypmspro instead (note that it does not
-offer all features of plug_pms_uddeim).
-plug_pms_uddeim is the uddeIM-only (extended) version of 
-plug_pms_mypmspro.
+Unpublish Community Builder's own plugin plug_pms_mypmspro ("Private
+Message System"). It can also send messages through uddeIM, but it does
+not follow the rules of uddeIM, such as blocked users.
 
 
 cb_plug_pms_uddeim_inbox           (COMMUNITY BUILDER 1.x PLUGIN)

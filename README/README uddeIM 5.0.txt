@@ -30,8 +30,6 @@ Also all old modules and plugins have been removed.
 Premium files must not be installed separately and are included
 in the main package.
 
-The Postbox Plugin is still experimental. Use it on your own risk!
-
 Attachments are stored in /images/uddeimfiles. A new installation
 creates this folder with the files "index.html" and ".htaccess", so
 people cannot access files directly. The ".htaccess" file only works

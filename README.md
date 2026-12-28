@@ -122,7 +122,7 @@ uddeIM works together with the [Kunena](https://www.kunena.org) forum. Enable th
 | Kunena avatars in uddeIM | uddeIM: Settings > Integration > "Show thumbnails": Kunena 6.0+ |
 | Link to the forum in the uddeIM menu | uddeIM: Settings > Integration > "Show menu entry": Kunena 6.0+ |
 
-The plugin shows no link for a disabled or deleted account.
+The plugin shows no link for a disabled or deleted account, and none for a user to whom the member may not write because of the groups.
 
 **The older plugin of Kunena:** up to version 7.1, Kunena came with its own plugin "Kunena - UddeIM Integration", made by the Kunena team. In the development version of Kunena 8, the Kunena team [states](https://github.com/Kunena/Kunena-Forum/blob/K8.0/docs/development/upgrading-to-8.0.md) that this plugin is no longer developed. uddeIM now supplies the plugin itself. You can disable the older plugin. If both are enabled, Kunena uses the one of uddeIM. After an update to Kunena 8, a notice can advise you to download a new version of the older plugin. [You do not need it](README/FAQ.md#kunena-tells-me-to-download-kunena---uddeim-integration-do-i-need-it).
 
@@ -192,7 +192,7 @@ When reporting a problem, include your Joomla, PHP and uddeIM versions, the affe
 | `components/` | The uddeIM component |
 | `modules/` | Joomla modules |
 | `plugins/` | Joomla plugins |
-| `integrations/community-builder/` | Community Builder plugins |
+| `integrations/` | Community Builder plugins, the plugin and module for the pages inside the Kunena forum, and the add-ons |
 | `packages/` | The package that installs the component with its modules and plugins |
 | `build/` | Script that makes the release files, with instructions at the top of `build.ps1` |
 | `README/`, `DEVELOPER/` | Documentation |
