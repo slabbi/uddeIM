@@ -13,6 +13,7 @@ use Joomla\Event\Event;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\GuestForm;
 use Uddeim\Component\Uddeim\Site\Service\MessageForm;
+use Uddeim\Component\Uddeim\Site\Service\MessageReference;
 use Uddeim\Component\Uddeim\Site\Service\MessageSearch;
 
 class DisplayController extends BaseController
@@ -791,7 +792,8 @@ class DisplayController extends BaseController
         $form = \uddeIMsaveMessage(
             $userId, $toName, $toId, $message, $toBeDeleted, $toBeDeletedSent, $forceEmbedded, $itemId, $messageId,
             (int) $post->getInt('copytome', 0), $config->addccline ? (int) $post->getInt('addccinfo', 0) : 0,
-            \uddeIMinputString($post, 'sendeform_showallusers', ''), $cryptpass, \uddeIMgetPostedReturnUrl(), $config
+            \uddeIMinputString($post, 'sendeform_showallusers', ''), $cryptpass, \uddeIMgetPostedReturnUrl(), $config,
+            (string) $this->findReference()?->toText($config)
         );
 
         if ($form) {
@@ -840,9 +842,17 @@ class DisplayController extends BaseController
             ? (string) (\uddeIMgetRecipientNameFromID(\uddeIMgetIDfromUsername($userName), $config) ?: $userName) : '';
     }
 
+    /** The item that a new message is about, from the address of the page or from the form. */
+    private function findReference(): ?MessageReference
+    {
+        return MessageReference::find($this->app, $this->input->getString('about', ''));
+    }
+
     /** The page with the form to write a message. $values are other properties of the view. */
     private function showMessageForm(MessageForm $form, int $userId, int $itemId, $config, array $values = []): void
     {
+        $form->about = $form->isReply || $form->isSystem ? null : $this->findReference();
+
         $view = $this->createMailboxView('Compose', $userId, $itemId, $config);
         $view->messageForm = $form;
         foreach ($values as $name => $value) {

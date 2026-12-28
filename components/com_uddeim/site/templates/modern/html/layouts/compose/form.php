@@ -68,6 +68,9 @@ $labels = [
         </div>
 
         <div class="uim-options">
+            <?php if (!empty($about)) : ?>
+                <label><input type="checkbox" name="about" value="<?php echo $about['value']; ?>" checked> <span class="uim-label"><?php echo $about['label']; ?></span></label>
+            <?php endif; ?>
             <?php foreach (array_intersect_key($labels, $options) as $name => [$label, $title]) : ?>
                 <label<?php echo $title ? ' title="' . $title . '"' : ''; ?>><input type="checkbox" value="1" name="<?php echo $name; ?>"<?php echo $options[$name] ? ' checked' : ''; ?>> <span class="uim-label"><?php echo $label; ?></span></label>
             <?php endforeach; ?>

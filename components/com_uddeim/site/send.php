@@ -54,7 +54,7 @@ function uddeIMgetReplyForm($myself, $item_id, $to_id, $messageid, $pmessage, $e
 }
 
 /** Sends the message and shows another page, or returns the form when something is wrong. */
-function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $addccinfo, $sendeform_showallusers, $cryptpass, $backto, $config) {
+function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $addccinfo, $sendeform_showallusers, $cryptpass, $backto, $config, $about='') {
 	$to_name = stripslashes($to_name ?? '');
 
 	// a new member has to wait: the form shows how long
@@ -322,8 +322,8 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		$savefromid = $myself;
 
 		// CRYPT
-		$config = uddeIMstorageConfig($config, $pmessage, implode(' ', $anames), (string) uddeIMgetNameFromID($savetoid, $config));
-		$savemessage = uddeIMprepareMessage(uddeIMRemoveXSS($pmessage), $config, !$config->allowbb, (int) $config->maxlength);
+		$config = uddeIMstorageConfig($config, $about.$pmessage, implode(' ', $anames), (string) uddeIMgetNameFromID($savetoid, $config));
+		$savemessage = uddeIMprepareMessage($about, $config).uddeIMprepareMessage(uddeIMRemoveXSS($pmessage), $config, !$config->allowbb, (int) $config->maxlength);
 
 		// add CC: information
 		if ($config->allowmultipleuser && $addccinfo && count($anames)>1) {

@@ -53,6 +53,8 @@
     const note = create('p', 'uddeim-quick-note', withName(options.note));
     const label = create('label', '', options.message);
     const text = create('textarea', 'form-control');
+    const aboutLabel = create('label', 'uddeim-quick-about');
+    const about = create('input', '');
     const emoji = create('div', 'uddeim-quick-emoji');
     const status = create('div', 'uddeim-quick-status');
     const buttons = create('div', 'uddeim-quick-buttons');
@@ -75,6 +77,13 @@
       text.maxLength = options.maxlength;
     }
 
+    // An extension can say what the message is about, see onUddeimGetReference in DEVELOPER/API.md.
+    if (link.dataset.uddeimQuickAbout) {
+      about.type = 'checkbox';
+      about.checked = true;
+      aboutLabel.append(about, ` ${options.about.replace('%s', () => link.dataset.uddeimQuickAboutTitle || '')}`);
+    }
+
     status.setAttribute('role', 'status');
     // The normal form takes over the text.
     form.method = 'post';
@@ -89,6 +98,13 @@
 
     form.addEventListener('submit', async (event) => {
       if (event.submitter === full) {
+        // The box in the short form is also for the normal form.
+        if (link.dataset.uddeimQuickAbout) {
+          const address = new URL(link.href);
+          address.searchParams.set('about', about.checked ? link.dataset.uddeimQuickAbout : '');
+          form.action = address.href;
+        }
+
         return;
       }
 
@@ -106,13 +122,17 @@
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'X-CSRF-Token': Joomla.getOptions('csrf.token', ''), Accept: 'application/json' },
-          body: new URLSearchParams({ recip: link.dataset.uddeimQuick, pmessage: text.value }),
+          body: new URLSearchParams({
+            recip: link.dataset.uddeimQuick,
+            pmessage: text.value,
+            about: about.checked ? link.dataset.uddeimQuickAbout : '',
+          }),
         });
         const result = await response.json();
 
         if (result.success) {
           forms.delete(link);
-          [note, label, text, emoji, send, full].forEach((element) => element.remove());
+          [note, label, text, aboutLabel, emoji, send, full].forEach((element) => element.remove());
           show('sent', result.message);
           cancel.focus();
         } else {
@@ -126,7 +146,13 @@
     });
 
     buttons.append(send, full, cancel);
-    form.append(title, note, label, text, emoji, status, buttons);
+    form.append(title, note, label, text);
+
+    if (link.dataset.uddeimQuickAbout) {
+      form.append(aboutLabel);
+    }
+
+    form.append(emoji, status, buttons);
     addEmojiPicker(emoji, options);
 
     return { form, title, text };

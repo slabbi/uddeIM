@@ -44,6 +44,7 @@ final class Modern extends CMSPlugin implements SubscriberInterface
             'onAfterDispatch'       => 'preparePage',
             'onAfterRender'         => 'insertHtml',
             'onKunenaGetButtons'    => 'addMessageButton',
+            'onUddeimGetReference'  => 'describePost',
             // Joomla itself never stores or shows a cached page for a logged-in user.
             'onPageCacheIsExcluded' => 'keepOutOfPageCache',
         ];
@@ -101,7 +102,22 @@ final class Modern extends CMSPlugin implements SubscriberInterface
             $api = $this->getApi();
             if ($api) {
                 // The template of Kunena shows a fixed list of buttons, so this one comes with the button "thank you".
-                $buttons->set('thankyou', $buttons->get('thankyou') . MessageButton::render($api, (int) $message->userid));
+                $buttons->set('thankyou', $buttons->get('thankyou') . MessageButton::render($api, $message));
+            }
+        } catch (\Throwable $error) {
+            $this->log($error);
+        }
+    }
+
+    /** The forum post that a private message is about. */
+    public function describePost(EventInterface $event): void
+    {
+        try {
+            $post = $this->params->get('post_button', 1) && ComponentHelper::isEnabled('com_kunena')
+                ? MessageButton::describePost((string) $event->getArgument('reference')) : null;
+            if ($post) {
+                $event->setArgument('title', $post[0]);
+                $event->setArgument('link', $post[1]);
             }
         } catch (\Throwable $error) {
             $this->log($error);

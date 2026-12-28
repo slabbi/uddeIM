@@ -44,6 +44,11 @@ div.uddeim-quick {
   margin-bottom: .25rem;
 }
 
+.uddeim-quick .uddeim-quick-about {
+  margin: .5rem 0 0;
+  overflow-wrap: anywhere;
+}
+
 .uddeim-quick textarea {
   box-sizing: border-box;
   width: 100%;

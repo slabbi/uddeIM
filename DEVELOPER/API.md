@@ -130,12 +130,14 @@ The method also loads the script and the style. `$display` is `window` (above th
 
 If the link is in a narrow column, name a better place for the `inline` form with `data-uddeim-quick-place` on the link. The value is a CSS selector. The form appears at the end of the nearest element around the link that matches it, for example `data-uddeim-quick-place=".message"`.
 
+To name the page that the message is about, add `data-uddeim-quick-about` with a reference such as `myextension:12`, and `data-uddeim-quick-about-title` with its title. The form then has a checkbox to add a link to this page above the text. Your plugin has to answer the event [onUddeimGetReference](#onuddeimgetreference). For the full form, add the same reference to the address as `&about=myextension:12`.
+
 The result is empty for guests, for users who have to solve a CAPTCHA, and for users who cannot write now. The link then opens the full form, as it does without JavaScript. Call the method while Joomla builds the page: it does not work in output that you keep in a cache for several users.
 
 ### sendUserMessage
 
 ```php
-sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null, $sendnotification = 1, $checkdelay = 1)
+sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null, $sendnotification = 1, $checkdelay = 1, $reference = '')
 ```
 
 | Parameter | Meaning |
@@ -146,6 +148,7 @@ sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null, $sendno
 | `$reason` | Receives the reason if the message was refused, otherwise an empty text |
 | `$sendnotification` | `0` = no e-mail notification, for example because your extension sends its own e-mail |
 | `$checkdelay` | `0` = do not check the pause between two messages, see [Several recipients](#several-recipients) |
+| `$reference` | Reference to the page that the message is about, see [onUddeimGetReference](#onuddeimgetreference) |
 
 Notifications, forwarding, the autoresponder, the maximum length, the pause between messages, the badwords list and the approval of moderated users work as in uddeIM. A message that waits for approval also gets an ID. "Copy to me", captcha and passwords are not used.
 
@@ -525,6 +528,18 @@ uddeIM sends this event for each page of the frontend, before it makes the page.
 | Argument | Meaning |
 | --- | --- |
 | `style` | Name of a folder in `components/com_uddeim/templates`. uddeIM ignores a name that does not exist. |
+
+### onUddeimGetReference
+
+A user writes a message about something on your pages, such as a post in the forum. uddeIM puts the title above the text, as a link. It asks your plugin for the title and the address, when it shows the form and again when the user sends the message.
+
+| Argument | Meaning |
+| --- | --- |
+| `reference` | The reference from the form: letters, a colon and a number, such as `kunena:12`. Ignore the references of other extensions |
+| `title` | Set the title as plain text |
+| `link` | Set the internal address, such as `index.php?option=com_kunena&view=topic&catid=2&id=3`. uddeIM ignores other addresses |
+
+The reference comes from the browser. Only set the title when the current user may read the page. Without a title, the message is sent without a link.
 
 ### Other events
 

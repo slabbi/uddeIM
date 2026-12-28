@@ -26,6 +26,7 @@ use Joomla\CMS\HTML\HTMLHelper;
  * @var array|null $recipient  Field for the recipient, only for a new message, see form/recipient.php
  * @var string     $replyTo    User id of the recipient of an answer
  * @var string     $replyName  Name of the recipient of an answer, only after an error
+ * @var array|null $about      Item that a new message is about: value and label of the checkbox
  * @var string     $toolbar    HTML of the buttons for BB code, smileys and emoji
  * @var string     $text
  * @var string     $textError  Error about an empty message
@@ -85,6 +86,9 @@ $check = static fn(string $name): string => '<input type="checkbox" value="1" ' 
             <br />
         <?php endif; ?>
 
+        <?php if (!empty($about)) : ?>
+            <p><label><input type="checkbox" name="about" value="<?php echo $about['value']; ?>" checked="checked" /> <?php echo $about['label']; ?></label></p>
+        <?php endif; ?>
         <?php echo $toolbar; ?>
         <span><?php echo $isReply ? _UDDEIM_REPLY : _UDDEIM_MESSAGE; ?></span><br />
         <?php if ($textError) : ?>

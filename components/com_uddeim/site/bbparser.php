@@ -49,6 +49,8 @@ function uddeIMbbcode_replace($string, $config, $all = false) {
 
 	$allowbb = $all ? 2 : $config->allowbb;
 	if($allowbb > 0) {
+		// the item that the message is about
+		$string = \Uddeim\Component\Uddeim\Site\Service\MessageReference::addLink($string);
 	
 		// replace font formatting [b] [i] [u] [color= [size=
 		// bold
@@ -251,6 +253,8 @@ function uddeIMsmile_replace($string, $config) {
 function uddeIMbbcode_strip($string) {
 
     if (strlen($string ?? '')){
+
+	$string = \Uddeim\Component\Uddeim\Site\Service\MessageReference::toTitle($string);
 
 	// bold
     $string = preg_replace("/(\[b\])(.*?)(\[\/b\])/si", "\\2", $string);
