@@ -362,7 +362,7 @@ class uddeIMAPI {
 			->leftJoin($database->quoteName('#__users', 'f') . ' ON a.fromid=f.id')
 			->where('a.toid = :recipient')
 			->bind(':recipient', $userid, \Joomla\Database\ParameterType::INTEGER)
-			->where('a.totrash=0 AND a.archived=0 AND a.delayed=0')
+			->where('a.totrash=0 AND a.archived=0 AND a.delayed=0' . uddeIMnotExpired('a.'))
 			->order('a.datum DESC, a.id DESC');
 		$database->setQuery($query, 0, max(1, min(50, (int)$limit)));
 		$items = [];
@@ -394,7 +394,7 @@ class uddeIMAPI {
 		if (!$this->canReadMessages($userid))
 			return [];
 		switch ($box) {
-			case 'inbox':	$where = "a.toid=".(int)$userid." AND a.totrash=0 AND a.archived=0 AND a.delayed=0";
+			case 'inbox':	$where = "a.toid=".(int)$userid." AND a.totrash=0 AND a.archived=0 AND a.delayed=0".uddeIMnotExpired('a.');
 							break;
 			case 'archive':	$where = "a.toid=".(int)$userid." AND a.totrash=0 AND a.archived=1 AND a.delayed=0";
 							break;

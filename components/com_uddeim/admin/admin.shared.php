@@ -625,6 +625,14 @@ function uddeIMpruneConditions($config, $rightnow) {
 	);
 }
 
+// Unread system messages of one user after their expiry date
+function uddeIMdeleteExpired($userid, $config) {
+	$database = uddeIMgetDatabase();
+	$where = uddeIMpruneConditions($config, uddetime($config->timezone));
+	$database->setQuery("DELETE FROM `#__uddeim` WHERE toid=".(int)$userid." AND ".$where['expired']);
+	$database->execute();
+}
+
 function uddeIMdoPrune($config) {
 	$database = uddeIMgetDatabase();
 

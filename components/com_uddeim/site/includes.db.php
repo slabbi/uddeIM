@@ -808,15 +808,26 @@ function uddeIMgetInboxCount($myself, $filter_user=0, $filter_unread=0, $filter_
 	if ($filter_unread) $filter .= " AND a.toread=0";
 	if ($filter_flagged) $filter .= " AND a.flagged<>0";
 	if ($search) $filter .= $search->condition('inbox');
-	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=0 AND `a`.`delayed`=0".$filter;
+	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=0 AND `a`.`delayed`=0".uddeIMnotExpired('a.').$filter;
 	$database->setQuery($sql);
 	$total = (int)$database->loadResult();
 	return $total;
 }
 
+// Condition that leaves out unread system messages after their expiry date. The clean-up deletes them later,
+// so a number of new messages must not count them.
+function uddeIMnotExpired(string $alias = ''): string {
+	static $timezone = null;
+	if ($timezone === null) {
+		require_once(uddeIMgetPath('admin')."/config.class.php");
+		$timezone = (new uddeimconfigclass())->timezone;
+	}
+	return " AND NOT (".$alias."toread=0 AND ".$alias."expires>0 AND ".$alias."expires<".(int)uddetime($timezone).")";
+}
+
 function uddeIMgetUnreadMessageCount($myself): int {
 	$database = uddeIMgetDatabase();
-	$sql = "SELECT COUNT(id) FROM `#__uddeim` WHERE `delayed`=0 AND totrash=0 AND toread=0 AND toid=".(int)$myself;
+	$sql = "SELECT COUNT(id) FROM `#__uddeim` WHERE `delayed`=0 AND totrash=0 AND toread=0 AND toid=".(int)$myself.uddeIMnotExpired();
 	$database->setQuery($sql);
 	return (int)$database->loadResult();
 }
@@ -825,7 +836,7 @@ function uddeIMgetInboxArchiveCount($myself) {
 	$database = uddeIMgetDatabase();
 //	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0";
 // OPT
-	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a WHERE a.toid=".(int)$myself." AND a.totrash=0 AND `a`.`delayed`=0";
+	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a WHERE a.toid=".(int)$myself." AND a.totrash=0 AND `a`.`delayed`=0".uddeIMnotExpired('a.');
 	$database->setQuery($sql);
 	$total = (int)$database->loadResult();
 	return $total;
@@ -1135,6 +1146,7 @@ function uddeIMselectInbox($myself, $limitstart, $limit, $config, $filter_user=0
 	if ($filter_unread) $filter .= " AND a.toread=0";
 	if ($filter_flagged) $filter .= " AND a.flagged<>0";
 	if ($search) $filter .= $search->condition('inbox');
+	$filter .= uddeIMnotExpired('a.');
 
 	$sort = " ORDER BY datum";	// default
 	switch($sort_mode) {

@@ -90,7 +90,7 @@ function uddeIMrssFeedPlugin($versionstring, $userid, $config) {
 		$limit = " LIMIT ".(int)$config->rsslimit;
 		
 	$userid = uddeIMgetIDfromUsername($username, $config, true);
-	$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$userid." AND a.totrash=0 AND a.archived=0 AND `a`.`delayed`=0 ".$filter."ORDER BY a.datum DESC".$limit;
+	$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$userid." AND a.totrash=0 AND a.archived=0 AND `a`.`delayed`=0".uddeIMnotExpired('a.')." ".$filter."ORDER BY a.datum DESC".$limit;
 
 	$database->setQuery($sql);
 	$rows = $database->loadObjectList();
