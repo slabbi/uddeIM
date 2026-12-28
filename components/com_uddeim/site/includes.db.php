@@ -780,7 +780,7 @@ function uddeIMinsertEMNdefaults($myself, $config) {
 			"'', ".
 			(int)$autoforward.", ".
 			(int)$autoforwardid.", ".
-			(int)$myself.")";
+			(int)$myself.") ON DUPLICATE KEY UPDATE userid=userid";	// another request can add the row at the same moment
 	$database->setQuery($sql);
 	$database->execute();
 }

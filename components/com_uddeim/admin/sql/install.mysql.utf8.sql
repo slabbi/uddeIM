@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS `#__uddeim_emn` (
   `sentday` INT(11) NOT NULL DEFAULT '0',
   `daycount` INT(11) NOT NULL DEFAULT '0',
   PRIMARY KEY  (`id`),
-  KEY `userid` (`userid`)
+  UNIQUE KEY `userid` (`userid`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `#__uddeim_userlists` (

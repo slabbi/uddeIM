@@ -652,7 +652,7 @@ One record in `#__uddeim` is the message for both the sender and the recipient. 
 
 | Field of `#__uddeim_emn` | Meaning |
 | --- | --- |
-| `userid` | User |
+| `userid` | User. There is one row per user |
 | `status` | E-mail notification: 0 = none, 1 = always, 2 = when offline, 10 and 20 = the same as 1 and 2, but not for replies |
 | `popup` | 1 = show pop-ups |
 | `public` | 1 = receives messages from visitors |

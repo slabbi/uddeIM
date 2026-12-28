@@ -10,6 +10,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
+use Uddeim\Component\Uddeim\Administrator\Helper\SettingsRows;
 
 /**
  * Database maintenance: the read-only check report and the repair action.
@@ -506,20 +507,11 @@ class MaintenanceModel extends BaseDatabaseModel
         return \count($ids);
     }
 
-    /** Keep the oldest row of settings of a user, the one that uddeIM reads. */
+    /** Merge the rows of settings of a user into the oldest one, the one that uddeIM reads. */
     private function repairDoubles(?array $only): int
     {
-        $db = $this->getDatabase();
         $rows = $this->chosenRows($this->getDoubleSettings(), $only);
-
-        foreach ($rows as $row) {
-            $userId = (int) $row->userid;
-            $keep = (int) $db->setQuery($db->getQuery(true)->select('MIN(' . $db->quoteName('id') . ')')->from($db->quoteName('#__uddeim_emn'))
-                ->where($db->quoteName('userid') . ' = :userid')->bind(':userid', $userId, ParameterType::INTEGER))->loadResult();
-            $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__uddeim_emn'))
-                ->where([$db->quoteName('userid') . ' = :userid', $db->quoteName('id') . ' <> :id'])
-                ->bind(':userid', $userId, ParameterType::INTEGER)->bind(':id', $keep, ParameterType::INTEGER))->execute();
-        }
+        SettingsRows::merge($this->getDatabase(), array_column($rows, 'userid'));
 
         return \count($rows);
     }
