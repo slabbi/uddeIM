@@ -245,6 +245,7 @@ class com_uddeimInstallerScript extends \stdClass
             $this->setParams(['helpURL' => 'components/com_uddeim/help/{keyref}.html']);
             $this->setDefaultAccess();
             $this->addReportColumns();
+            $this->replaceSlowIndexes();
             $this->rememberOldKey();
             if ($type === 'update' && function_exists('opcache_reset')) opcache_reset();
             $message = match ($this->configMode) {
@@ -322,6 +323,20 @@ class com_uddeimInstallerScript extends \stdClass
                 $db->setQuery('ALTER TABLE ' . $db->quoteName('#__uddeim_spam') . ' ADD COLUMN ' . $db->quoteName($name) . ' ' . $type)->execute();
             }
         }
+    }
+
+    // The indexes systemflag and delayed have the same value for almost every message. With InnoDB the database combined
+    // them with the index of the user, and read most of the index for every page. Not every old table has them.
+    private function replaceSlowIndexes(): void {
+        try {
+            $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+            $table = $db->quoteName('#__uddeim');
+            $present = array_column($db->setQuery('SHOW INDEX FROM ' . $table)->loadAssocList(), 'Key_name');
+            $changes = [];
+            foreach (array_intersect(['systemflag', 'delayed'], $present) as $name) $changes[] = 'DROP INDEX ' . $db->quoteName($name);
+            if (!in_array('delayed_datum', $present, true)) $changes[] = 'ADD INDEX ' . $db->quoteName('delayed_datum') . ' (' . $db->quoteName('delayed') . ',' . $db->quoteName('datum') . ')';
+            if ($changes) $db->setQuery('ALTER TABLE ' . $table . ' ' . implode(', ', $changes))->execute();
+        } catch (\Throwable $e) { /* uddeIM also works with the old indexes. */ }
     }
 
 	function getParam( $name ) {

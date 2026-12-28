@@ -880,10 +880,9 @@ function uddeIMgetTrashcanCount($myself, $timeframe) {
 	//	$sql="SELECT count(id) FROM `#__uddeim` WHERE (totrashdate>=".$timeframe." AND toid=".(int)$myself." AND totrash=1) OR (totrashdateoutbox>=".$timeframe." AND fromid=".(int)$myself." AND totrashoutbox=1)";
 	// don't count messages that are "copy to me" messages and sender has already trashed the message (totrashoutbox=1 and fromid=toid)
 	// !!! systemmessages from me to others should not be shown here when  totrashoutbox=1 and totrashdateoutbox=valid (==add: && systemflag=0)
-	$sql = "SELECT count(a.id)
-				FROM `#__uddeim` AS a 
-				WHERE (totrashdate       >= ".(int)$timeframe." AND a.totrash=1       AND a.toid  =".(int)$myself." AND a.`delayed`=0) 
-				   OR (totrashdateoutbox >= ".(int)$timeframe." AND a.totrashoutbox=1 AND a.fromid=".(int)$myself." AND a.toid<>".(int)$myself." AND systemflag=0)"; 
+	// Two queries, because MySQL reads the whole table for an OR on two columns. No message is in both.
+	$sql = "SELECT (SELECT count(id) FROM `#__uddeim` WHERE totrashdate>=".(int)$timeframe." AND totrash=1 AND toid=".(int)$myself." AND `delayed`=0)
+				+ (SELECT count(id) FROM `#__uddeim` WHERE totrashdateoutbox>=".(int)$timeframe." AND totrashoutbox=1 AND fromid=".(int)$myself." AND toid<>".(int)$myself." AND systemflag=0)";
 	$database->setQuery($sql);
 	$total = (int)$database->loadResult();
 	return $total;
@@ -1298,10 +1297,12 @@ function uddeIMselectTrashcan($myself, $timeframe, $limitstart, $limit, $config)
 	// I do also not show systemmsgs which have "fromid"<>"toid" but have "systemflag" set
 	$sql = "SELECT a.*, ufrom.".($config->realnames ? "name" : "username")." AS fromname, 
 						  uto.".($config->realnames ? "name" : "username")." AS toname
-				FROM (#__uddeim AS a LEFT JOIN `#__users` AS ufrom ON a.fromid = ufrom.id) 
-									 LEFT JOIN `#__users` AS uto   ON a.toid   = uto.id
-				WHERE (totrashdate       >= ".$timeframe." AND a.totrash=1       AND a.toid  =".(int)$myself." AND a.`delayed`=0) 
-				   OR (totrashdateoutbox >= ".$timeframe." AND a.totrashoutbox=1 AND a.fromid=".(int)$myself." AND a.toid<>".(int)$myself." AND systemflag=0) 
+				FROM (SELECT id FROM `#__uddeim` WHERE totrashdate>=".(int)$timeframe." AND totrash=1 AND toid=".(int)$myself." AND `delayed`=0
+					UNION ALL
+					SELECT id FROM `#__uddeim` WHERE totrashdateoutbox>=".(int)$timeframe." AND totrashoutbox=1 AND fromid=".(int)$myself." AND toid<>".(int)$myself." AND systemflag=0) AS t
+				INNER JOIN `#__uddeim` AS a ON a.id = t.id
+				LEFT JOIN `#__users` AS ufrom ON a.fromid = ufrom.id
+				LEFT JOIN `#__users` AS uto   ON a.toid   = uto.id
 				ORDER BY a.id DESC LIMIT ".(int)$limitstart.", ".(int)$limit;
 	$database->setQuery($sql);
 	$value = $database->loadObjectList();
