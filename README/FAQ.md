@@ -60,8 +60,8 @@ Check these points in this order:
 1. **E-mail > Stop e-mail** must be off. It is on after a new installation, so that you can test first.
 2. **E-mail > Allow e-mail notification** must be on.
 3. The user must have turned on notifications. See [Settings per user](#settings-per-user).
-4. **E-mail > E-mail sender address** must be a complete, existing address, such as `messages@example.com`. The default `webmaster` is not complete.
-5. **System > Mailsystem**: choose "use Joomla Mail" if Joomla sends its mail through SMTP. Test the mail settings of Joomla itself in System > Global Configuration > Server.
+4. **E-mail > E-mail sender address** must be a complete, existing address, such as `messages@example.com`. New installations start with the address of the Global Configuration of Joomla. Older installations can still have `webmaster`, which is not complete.
+5. **System > Mailsystem**: choose "use Joomla Mail" if Joomla sends its mail through SMTP. New installations start with this choice. Test the mail settings of Joomla itself in System > Global Configuration > Server.
 6. Look in the spam folder of the recipient.
 
 With **E-mail > Send test e-mail** you send an example to yourself. It uses the stored settings, and also works while **Stop e-mail** is on. If it fails, the reason is in `uddeim.errors.php` in the log folder of Joomla.
@@ -475,7 +475,7 @@ An update keeps them. A PHP language file that you added to an older version, su
 
 ### Why does uddeIM show the wrong time?
 
-uddeIM shows times in UTC and does not use the time zone of Joomla or of the user. You can set a difference in hours with **Date/time > Adjust timezone**, for example 1 for Central European Time. It applies to new messages, and you have to change it yourself for daylight saving time.
+uddeIM shows times in the time zone of Joomla: the one in the profile of the user, otherwise the one in **System > Global Configuration > Server > Website Time Zone**. This includes daylight saving time. **Date/time > Adjust timezone** no longer changes the times that are shown. If that setting was changed in the past, the time of older messages can be some hours off.
 
 ## Community Builder and Kunena
 
@@ -499,7 +499,7 @@ This is on purpose. In a locked topic, Kunena shows a notice instead of the butt
 | uddeIM inside the forum, with an Inbox item in the forum menu | Yes | Yes | Yes |
 | Notices of the forum in the uddeIM inbox | No | Yes | Yes |
 
-Kunena 8 has a few more kinds of notices than Kunena 7.1. See [the list](../integrations/kunena7/README.md).
+Kunena 8 has a few more kinds of notices than Kunena 7.1. See [the list](../integrations/kunena7/README.md). There are [pictures of both versions](../docs/screenshots/kunena.md#uddeim-inside-the-forum).
 
 ### Can users read their messages inside the forum?
 
@@ -512,6 +512,8 @@ Yes. Enable the plugin "System - uddeIM Modern for Kunena" and set "Other extens
 Notices of Kunena, for example when somebody mentions or thanks the user, or replies in a topic that the user subscribed to. Users cannot reply to them. They only get notices about posts that they may read.
 
 In the plugin "uddeIM Kunena" you can switch them off with "Forum notices in the inbox", or choose which notices users get. The e-mails of the forum do not change.
+
+Users decide for themselves too: with **Forum notices** on their settings page in uddeIM, they can switch the notices off or on. This choice is only there when the notices are on in the plugin. See [the pictures](../docs/screenshots/kunena.md#notices-of-the-forum-on-or-off).
 
 ### Kunena 8 has its own inbox. Do I need it?
 

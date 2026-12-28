@@ -246,7 +246,7 @@ class uddeIMAPI {
 			return 'sender';
 
 		$gid = uddeIMgetGID($fromid);
-		if (uddeIMgetEMNlocked($fromid) || (uddeIMisReggedOnly($gid) && uddeIMisBanned($fromid, $this->config)))
+		if (uddeIMgetEMNlocked($fromid) || (uddeIMisReggedOnly($gid, $this->config) && uddeIMisBanned($fromid, $this->config)))
 			return 'locked';
 		if (uddeIMgetWaitingDays($fromid, $gid, $this->config)>0)
 			return 'newmember';
@@ -262,7 +262,7 @@ class uddeIMAPI {
 
 		$gid = uddeIMgetGID($fromid);
 		$isadmin = uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $this->config);
-		$isregistered = uddeIMisReggedOnly($gid);
+		$isregistered = uddeIMisReggedOnly($gid, $this->config);
 
 		if (!uddeIMgetUserExists($toid) || uddeIMgetUserBlock($toid))
 			return 'recipient';
@@ -302,7 +302,7 @@ class uddeIMAPI {
 		$lastsent = uddeIMgetEMNlastsent($fromid);
 		if ($message === '')
 			$reason = 'empty';
-		elseif ($checkdelay && $this->config->timedelay>0 && $lastsent && uddeIMisReggedOnly(uddeIMgetGID($fromid))
+		elseif ($checkdelay && $this->config->timedelay>0 && $lastsent && uddeIMisReggedOnly(uddeIMgetGID($fromid), $this->config)
 			&& uddetime($this->config->timezone) - $lastsent <= $this->config->timedelay)
 			$reason = 'toosoon';
 		elseif (!$this->config->badwordshold && uddeIMreplaceBadwords($message, $this->config) !== $message)
@@ -351,7 +351,7 @@ class uddeIMAPI {
 		if (!$userid || $user->guest || $user->block || !$this->canReadMessages($userid))
 			return null;
 		if (uddeIMgetUserBlock($userid) || uddeIMgetEMNlocked($userid)
-			|| (uddeIMisReggedOnly(uddeIMgetGID($userid)) && uddeIMisBanned($userid, $this->config)))
+			|| (uddeIMisReggedOnly(uddeIMgetGID($userid), $this->config) && uddeIMisBanned($userid, $this->config)))
 			return null;
 		$database = uddeIMgetDatabase();
 		$name = $this->config->realnames ? 'name' : 'username';
@@ -362,7 +362,7 @@ class uddeIMAPI {
 			->leftJoin($database->quoteName('#__users', 'f') . ' ON a.fromid=f.id')
 			->where('a.toid = :recipient')
 			->bind(':recipient', $userid, \Joomla\Database\ParameterType::INTEGER)
-			->where('a.totrash=0 AND a.archived=0 AND a.delayed=0')
+			->where('a.totrash=0 AND a.archived=0 AND a.delayed=0' . uddeIMnotExpired('a.'))
 			->order('a.datum DESC, a.id DESC');
 		$database->setQuery($query, 0, max(1, min(50, (int)$limit)));
 		$items = [];
@@ -394,7 +394,7 @@ class uddeIMAPI {
 		if (!$this->canReadMessages($userid))
 			return [];
 		switch ($box) {
-			case 'inbox':	$where = "a.toid=".(int)$userid." AND a.totrash=0 AND a.archived=0 AND a.delayed=0";
+			case 'inbox':	$where = "a.toid=".(int)$userid." AND a.totrash=0 AND a.archived=0 AND a.delayed=0".uddeIMnotExpired('a.');
 							break;
 			case 'archive':	$where = "a.toid=".(int)$userid." AND a.totrash=0 AND a.archived=1 AND a.delayed=0";
 							break;
@@ -629,7 +629,7 @@ class uddeIMAPI {
 
 	private function hasNotice(int $toid, string $sender, string $message, string $once): bool {
 		$database = uddeIMgetDatabase();
-		$name = $database->quote(uddeIMcolumnText($sender, '#__uddeim', 'systemmessage'));
+		$name = $database->quote(uddeIMsystemName($sender));
 		$database->setQuery("SELECT message, cryptmode, crypthash, toread, totrash FROM `#__uddeim` WHERE toid=".$toid." AND fromid=0 AND systemflag=1 AND systemmessage=".$name." ORDER BY id DESC", 0, 200);
 
 		$message = uddeIMstripTags($message);
@@ -647,12 +647,12 @@ class uddeIMAPI {
 
 		if ($systemmsg) {		// system message
 			$sendername = $this->config->sysm_username;
-			$savesysflag = addslashes(uddeIMcolumnText($sendername, '#__uddeim', 'systemmessage')); 			// system message
+			$savesysflag = addslashes(uddeIMsystemName($sendername)); 			// system message
 			$savedisablereply = 1; 								// and users can't reply to them
 			$emn_fromid = 0;									// for email notifications set userid 0
 		} else {
 			$sendername = uddeIMgetNameFromID($fromid, $this->config);
-			$savesysflag = addslashes(uddeIMcolumnText($sendername, '#__uddeim', 'systemmessage'));
+			$savesysflag = addslashes(uddeIMsystemName($sendername));
 			$savedisablereply = 0;
 			$emn_fromid = $fromid;
 		}
@@ -679,11 +679,11 @@ class uddeIMAPI {
 			} elseif($recipients=="special") {
 				$sql="SELECT DISTINCT u.id FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id IN (3,4,5,6,7,8".$add_admin.$add_special.")";
+							WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("3,4,5,6,7,8".$add_admin.$add_special).")";
 			} elseif($recipients=="admins") {
 				$sql="SELECT DISTINCT u.id FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id IN (7,8".$add_admin.")";
+							WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")";
 			} else {
 				$sql="SELECT DISTINCT u.id FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 

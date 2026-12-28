@@ -57,3 +57,6 @@
 #kunena .udde-forum-panel a[href]{min-height:44px}
 .udde-forum-panel aside{padding:0;border:0}
 }
+/* The template Agora of Kunena 8 makes every checkbox a small square, also a switch of uddeIM. */
+#kunena #uddeim input.uim-switch{width:2.9rem;height:1.75rem;border:2px solid var(--uim-muted);border-radius:1rem;background:var(--uim-paper)}
+#kunena #uddeim input.uim-switch:checked{border-color:var(--uim-link);background:var(--uim-accent)}

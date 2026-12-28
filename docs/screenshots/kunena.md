@@ -3,7 +3,7 @@
 Screenshots: [uddeIM](README.md) · [Community Builder](community-builder.md) · **Kunena**  
 [Back to the main page](../../README.md)
 
-The pictures show the development version on Joomla 6, with invented names and messages. The first pictures use Kunena 7.1.2 and the plugin "uddeIM Kunena". The part [uddeIM inside the forum](#uddeim-inside-the-forum) uses Kunena 8.0.0-RC1. Select a picture to see it in full size. See [Kunena integration](../../README.md#kunena-integration) for the settings.
+The pictures show the development version on Joomla 6, with invented names and messages. The first pictures use Kunena 7.1.2 and the plugin "uddeIM Kunena". The part [uddeIM inside the forum](#uddeim-inside-the-forum) shows both [Kunena 8.0.0-RC1](#in-kunena-8) and [Kunena 7.1.3](#in-kunena-7). Select a picture to see it in full size. See [Kunena integration](../../README.md#kunena-integration) for the settings.
 
 ---
 
@@ -41,7 +41,9 @@ Kunena avatars in the uddeIM inbox.
 
 ## uddeIM inside the forum
 
-With the plugin "uddeIM Modern for Kunena" (in development), the pages of uddeIM are part of the forum. These pictures show Kunena 8.0.0-RC1 and the default choice of "Look in the forum": the messages look like the other pages of the forum. See [the settings of the plugin](../../integrations/kunena7/README.md#settings).
+With the plugin "uddeIM Modern for Kunena" (in development), the pages of uddeIM are part of the forum. This works in **Kunena 7 and Kunena 8**. The pictures show the default choice of "Look in the forum": the messages look like the other pages of the forum. See [the settings of the plugin](../../integrations/kunena7/README.md#settings).
+
+### In Kunena 8
 
 The inbox has the menu of the forum, with the number of unread messages:
 
@@ -58,3 +60,23 @@ The button "Private message" below a post opens a short form:
 On a phone, the list and the message each have their own page:
 
 <a href="kunena8-phone.png"><img src="kunena8-phone.png" alt="The inbox and a message inside a Kunena 8 forum on a phone" width="500"></a>
+
+### In Kunena 7
+
+The same inbox, with messages of users and notices of the forum. These pictures show Kunena 7.1.3:
+
+<a href="kunena7-inbox.png"><img src="kunena7-inbox.png" alt="The uddeIM inbox inside a Kunena 7.1 forum with an Inbox item in the forum menu, a private message and notices of the forum" width="700"></a>
+
+The button "Private message" below a post, with the short form:
+
+<a href="kunena7-topic.png"><img src="kunena7-topic.png" alt="A Kunena 7.1 topic with the button Private message below the post and the short form for a message to the author" width="700"></a>
+
+### Notices of the forum on or off
+
+This is the same in Kunena 7.1 and 8. On the settings page in uddeIM, users choose for themselves whether they get these notices:
+
+<a href="kunena8-notices-user.png"><img src="kunena8-notices-user.png" alt="The part Forum notices on the settings page of a user, with a switch to show notices of the forum in the inbox" width="700"></a>
+
+The administrator decides for the whole site, in the plugin "uddeIM Kunena". With "Forum notices in the inbox" off, nobody gets notices and users do not see the choice:
+
+<a href="kunena8-notices-admin.png"><img src="kunena8-notices-admin.png" alt="The plugin uddeIM Kunena in the administrator, with the options for forum notices" width="700"></a>

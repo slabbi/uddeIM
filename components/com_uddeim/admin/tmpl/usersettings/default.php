@@ -58,12 +58,12 @@ $edit = static function (string $titleKey, $id, string $content): string {
 
     return '<a href="' . $url . '" title="' . htmlspecialchars(Text::_($titleKey), ENT_QUOTES, 'UTF-8') . '">' . $content . '</a>';
 };
-$date = static function ($value): string {
+$date = static function ($value) use ($config): string {
     if ($value === null) {
         return '-';
     }
 
-    return $value ? date('Y-m-d H:i:s', $value + (3600 * uddeIMgetUserTZ())) : '-';
+    return $value ? uddeIMlocalDate($value, $config)->format('Y-m-d H:i:s') : '-';
 };
 $e = static fn ($text): string => htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 ?>

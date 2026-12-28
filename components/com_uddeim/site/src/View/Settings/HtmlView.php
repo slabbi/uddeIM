@@ -23,6 +23,9 @@ class HtmlView extends MailboxHtmlView
     /** @var object|null forwarding: active and users (HTML of the list to choose the user) */
     public $forward;
 
+    /** @var object|null notices of the forum in the inbox: active */
+    public $forumNotices;
+
     /** @var object|null other options: popup, showPopup, public and showPublic. A hidden option keeps its value. */
     public $options;
 
@@ -60,6 +63,9 @@ class HtmlView extends MailboxHtmlView
                     \uddeIMgetEMNautoforwardid($this->userId)
                 ),
             ];
+        }
+        if (\uddeIMhasForumNotices()) {
+            $this->forumNotices = (object) ['active' => \uddeIMgetEMNforumnotices($this->userId)];
         }
         if ($this->hasOptions()) {
             $this->options = (object) [

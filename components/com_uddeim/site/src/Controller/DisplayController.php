@@ -168,6 +168,11 @@ class DisplayController extends BaseController
         $this->runMailboxAction('saveuseremn');
     }
 
+    public function saveforumnoticesemn(): void
+    {
+        $this->runMailboxAction('saveforumnoticesemn');
+    }
+
     public function blockuser(): void
     {
         $this->runMailboxAction('blockuser');
@@ -603,6 +608,9 @@ class DisplayController extends BaseController
     private function runInboxTasks(int $userId, int $itemId, $config): void
     {
         $isAdmin = \uddeIMisAdmin($config->usergid) || \uddeIMisAdmin2($config->usergid, $config);
+
+        // The sender chose when a system message expires, so it does not wait for the clean-up.
+        \uddeIMdeleteExpired($userId, $config);
 
         // 0 = every user starts the clean-up, 1 = only administrators
         if ($config->adminignitiononly == 0 || ($config->adminignitiononly == 1 && $isAdmin)) {
@@ -1070,6 +1078,9 @@ class DisplayController extends BaseController
             ),
             'saveuseremn' => \uddeIMsaveUserEMN(
                 $userId, $itemId, $post->getInt('popupcheck', 0), $post->getInt('publiccheck', 0), $config
+            ),
+            'saveforumnoticesemn' => \uddeIMsaveForumNoticesEMN(
+                $userId, $itemId, $post->getInt('forumnoticescheck', 0), $config
             ),
             'blockuser' => \uddeIMblockUserUdde(
                 $userId, $itemId, $this->input->getInt('recip'), \uddeIMinputString($this->input, 'ret'), $config

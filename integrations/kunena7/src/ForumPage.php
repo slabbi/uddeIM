@@ -56,7 +56,7 @@ final class ForumPage
         // The footer of the forum can show how long the page took.
         KunenaProfiler::instance('Kunena')->start('Total Time');
         KunenaForum::setup();
-        foreach (['com_kunena.templates', 'com_kunena.models', 'com_kunena.views'] as $file) {
+        foreach (['com_kunena', 'com_kunena.templates', 'com_kunena.models', 'com_kunena.views'] as $file) {
             KunenaFactory::loadLanguage($file);
         }
 

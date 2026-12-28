@@ -105,8 +105,8 @@ $uddcount = static function (string $where) use ($udddatabase): int {
 $uddisspecial = uddeIMisSpecial($uddmy_gid) || uddeIMisSpecial2($uddmy_gid, $uddconfig);
 $uddisadmin   = uddeIMisAdmin($uddmy_gid) || uddeIMisAdmin2($uddmy_gid, $uddconfig);
 
-$uddnew = $uddshownew ? $uddcount("`a`.`delayed`=0 AND a.totrash=0 AND a.toread=0 AND a.toid=".(int)$udduserid) : 0;
-$uddin  = $uddshowinbox ? $uddcount("`a`.`delayed`=0 AND a.totrash=0 AND archived=0 AND a.toid=".(int)$udduserid) : 0;
+$uddnew = $uddshownew ? uddeIMgetUnreadMessageCount($udduserid) : 0;
+$uddin  = $uddshowinbox ? uddeIMgetInboxCount($udduserid) : 0;
 $uddsent = $uddshowoutbox || $usepostbox
 	? $uddcount("a.totrashoutbox=0 AND ((a.systemmessage IS NULL) OR (a.systemmessage='')) AND a.fromid=".(int)$udduserid) : 0;
 

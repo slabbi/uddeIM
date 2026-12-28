@@ -63,6 +63,8 @@
 #uddeim .uim-note,
 #uddeim .uim-result { color: var(--uim-muted); font-size: .85rem; }
 #uddeim .uim-note { margin: .75rem 0 0; }
+#uddeim .uim-list > .uim-note,
+#uddeim .uim-list > .uddeim-warning { padding: 0 .75rem; }
 #uddeim .uim-to { color: var(--uim-muted); font-weight: 400; }
 #uddeim .uddeim-warning { margin: .75rem 0; color: var(--uim-danger); font-weight: 600; }
 
@@ -572,6 +574,8 @@
 	#uddeim:has(.uim-reading) .uim-tabs { display: none; }
 	#uddeim .uim-back { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin-bottom: .25rem; font-weight: 600; }
 	#uddeim .uim-link { padding-left: .25rem; }
+	#uddeim .uim-list > .uim-note,
+	#uddeim .uim-list > .uddeim-warning { padding: 0 .25rem; }
 	#uddeim .uim-topics .uim-link { padding-right: .25rem; }
 	#uddeim .uim-link > .uim-i-next { display: inline-block; }
 	#uddeim .uim-sure p { flex-basis: 100%; }

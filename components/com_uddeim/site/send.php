@@ -99,7 +99,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	$lastsent = uddeIMgetEMNlastsent($myself);
 	$flooding = 0;
 	if ($config->timedelay>0) {
-		if (uddeIMisReggedOnly($config->usergid)) {
+		if (uddeIMisReggedOnly($config->usergid, $config)) {
 			if ($lastsent) {
 				$delay = uddetime($config->timezone) - $lastsent;
 				if ($delay <= $config->timedelay)
@@ -209,7 +209,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		}
 
 		// now check group blocking
-		 if (uddeIMisReggedOnly($my_gid) && !uddeIMisAdmin($my_gid)) {	// I am a registered user, so check if I am allowed to send to this group
+		 if (uddeIMisReggedOnly($my_gid, $config)) {	// I am a registered user, so check if I am allowed to send to this group
 			$is_group_blocked = uddeIMisRecipientBlockedReg($myself, $to_id, $config);
 			if ($is_group_blocked) {
 				return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 10, $config, $to_name);
@@ -433,7 +433,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 				$copyheader="\n\n("._UDDEIM_THISISACOPY.$temp.")";
 
 			$savemessagecopy = $savemessage.$copyheader;
-			$copyname = _UDDEIM_TO_SMALL." ".addslashes(uddeIMcolumnText($to_name, '#__uddeim', 'systemmessage'));		// "to username" in systemmsg
+			$copyname = addslashes(uddeIMsystemName(_UDDEIM_TO_SMALL." ".$to_name));		// "to username" in systemmsg
 			// if($config->allowarchive) { $archiveflag=1; }
 
 			// it is a copy to myself, so assume that the message has already been trashed in the senders outbox (remember: system messages are not shown in the outbox)
@@ -605,7 +605,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 	$lastsent = uddeIMgetEMNlastsent($myself);
 	$flooding = 0;
 	if ($config->timedelay>0) {
-		if (uddeIMisReggedOnly($config->usergid)) {
+		if (uddeIMisReggedOnly($config->usergid, $config)) {
 			if ($lastsent) {
 				$delay = uddetime($config->timezone) - $lastsent;
 				if ($delay <= $config->timedelay)
@@ -719,7 +719,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		// also copy2me messages can be replies
 		$replyid = $messageid;
 		$savemessagecopy = $savemessage.$copyheader;
-		$copyname = _UDDEIM_TO_SMALL." ".addslashes($var_toname);			// "to username" in systemmsg
+		$copyname = addslashes(uddeIMsystemName(_UDDEIM_TO_SMALL." ".$var_toname));			// "to username" in systemmsg
 		// if($config->allowarchive) { $archiveflag=1; }
 
 		// it is a copy to myself, so assume that the message has already been trashed in the senders outbox (remember: system messages are not shown in the outbox)
@@ -892,12 +892,12 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 				$universe=_UDDEIM_SYSGM_WILLSENDTOALLSPECIAL;
 				$usql="SELECT count(*) FROM (SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-						WHERE u.block=0 AND g.id IN (3,4,5,6,7,8".$add_admin.$add_special.")) AS aTable";
+						WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("3,4,5,6,7,8".$add_admin.$add_special).")) AS aTable";
 			} elseif ($sysgm_universe=="sysgm_toalladmins") {
 				$universe=_UDDEIM_SYSGM_WILLSENDTOALLADMINS;
 				$usql="SELECT count(*) FROM (SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-						WHERE u.block=0 AND g.id IN (7,8".$add_admin.")) AS aTable";
+						WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")) AS aTable";
 			} elseif ($config->showgroups) {
 				$aclsql = "SELECT title AS name FROM `#__usergroups` WHERE id=".(int)$sysgm_universe;
 				$database->setQuery($aclsql);
@@ -1002,10 +1002,10 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 		$savedisablereply=0;
 		$savesysflag="";
 		if($sysgm_sys) {
-			$savesysflag=addslashes(uddeIMcolumnText($config->sysm_username, '#__uddeim', 'systemmessage')); 	// system message
+			$savesysflag=addslashes(uddeIMsystemName($config->sysm_username)); 	// system message
 			$savedisablereply=1; 								// and users can't reply to them
 		} else {
-			$savesysflag=addslashes(uddeIMcolumnText($sendername, '#__uddeim', 'systemmessage'));
+			$savesysflag=addslashes(uddeIMsystemName($sendername));
 			$savedisablereply=0;
 		}
 
@@ -1022,11 +1022,11 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 			} elseif($sysgm_universe=="sysgm_toallspecial") {
 				$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id IN (3,4,5,6,7,8".$add_admin.$add_special.")";
+							WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("3,4,5,6,7,8".$add_admin.$add_special).")";
 			} elseif($sysgm_universe=="sysgm_toalladmins") {
 				$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id IN (7,8".$add_admin.")";
+							WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")";
 			} elseif ($config->showgroups) {
 				$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 

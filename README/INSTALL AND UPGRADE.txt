@@ -198,6 +198,24 @@ What changes with this version
   for unsafe files, so a few files that were accepted before are refused.
 - If autoforward is limited to administrators or special users, uddeIM now
   checks the group of the recipient instead of the sender.
+- uddeIM now looks at the parent groups of a user, as Joomla does. This
+  only matters if you made your own user groups, or if users have more
+  than one group:
+  - Only in your own group below Registered: the user gets the rules for
+    registered users, such as the waiting time for new members, moderation,
+    the pause between messages and blocked groups.
+  - In your own group below Author, Manager or another special group: the
+    user is a special user.
+  - In your own group below Administrator or Super Users: the user is an
+    administrator in uddeIM, also for system messages and for e-mails about
+    reported messages.
+  - In Registered and also in a special or administrator group: the rules
+    for registered users no longer apply.
+  - Groups below "Additional Admin groups" and "Additional Special groups"
+    count as well.
+  If the rules for registered users should not apply to one of your groups,
+  add it to "Additional Special groups". That group then also gets the other
+  options for special users.
 - Users who never opened uddeIM can now receive a reminder by e-mail about
   unread messages, if you use these reminders.
 - The search package (pkg_uddeim_search) and the Searchbot plugin are no
@@ -210,6 +228,12 @@ What changes with this version
   approval. A message that is already waiting during the upgrade was
   answered before and gets a second answer when you approve it. To avoid
   that, handle waiting messages before the upgrade.
+- uddeIM shows times in the time zone of Joomla: the one in the profile of
+  the user, otherwise the one in the Global Configuration. Before, it used
+  the time zone of PHP on the server. Check the time zone in the Global
+  Configuration if the times are wrong after the upgrade. "Adjust timezone"
+  no longer changes the times that are shown. If you changed that setting in
+  the past, older messages can have a time that is some hours off.
 - If several users have the same real name, uddeIM asks for the name with
   the username, for example: Jane Doe (jane2).
 - The PHP language files (english.php and others) and the folder

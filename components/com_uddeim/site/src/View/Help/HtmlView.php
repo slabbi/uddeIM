@@ -6,6 +6,7 @@ namespace Uddeim\Component\Uddeim\Site\View\Help;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Uddeim\Component\Uddeim\Site\View\MailboxHtmlView;
 
 /** The help page. It only explains what this user can use. */
@@ -152,6 +153,7 @@ class HtmlView extends MailboxHtmlView
             'forward'      => [$this->isOpen($config->autoforward), _UDDEIM_AUTOFORWARD, _UDDEIM_HELP_AUTOFORWARD],
             'blocked'      => [$config->blocksystem, _UDDEIM_BLOCKSYSTEM, _UDDEIM_HELP_BLOCKING],
             'feed'         => [$this->isOpen($config->enablerss), _UDDEIM_RSS_FEED, _UDDEIM_HELP_FEED],
+            'forumnotices' => [\uddeIMhasForumNotices(), Text::_('COM_UDDEIM_FORUM_NOTICES'), Text::_('COM_UDDEIM_FORUM_NOTICES_EXP')],
             'options'      => [$this->hasOptions(), _UDDEIM_OPTIONS, _UDDEIM_HELP_MISC],
         ];
         $items  = [];

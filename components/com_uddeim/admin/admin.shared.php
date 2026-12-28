@@ -134,13 +134,11 @@ function uddeIMcheckJversion() {					// borrowed from Cummunity Builder, -1 = Ma
 // $groupsadmin
 // $groupsspecial
 function uddeIMisAdmin2($my_gid, $config) {
-	$new = is_array($my_gid) ? array_intersect($my_gid, explode(",", $config->groupsadmin ?? '')) : 0;
-	return !empty($new);
+	return (bool)array_intersect(uddeIMwithParentGroups($my_gid), array_map('intval', explode(",", $config->groupsadmin ?? '')));
 }
 
 function uddeIMisSpecial2($my_gid, $config) {
-	$new = is_array($my_gid) ? array_intersect($my_gid, explode(",", $config->groupsspecial ?? '')) : 0;
-	return !empty($new);
+	return (bool)array_intersect(uddeIMwithParentGroups($my_gid), array_map('intval', explode(",", $config->groupsspecial ?? '')));
 }
 
 function getAdditonalGroups(&$add_special, &$add_admin, $config) {
@@ -251,28 +249,41 @@ function uddeIMcheckAUP() {
 	return uddeIMfileExists("/components/com_alphauserpoints/helper.php");
 }
 
+/** A time from the database, in the time zone in which Joomla shows dates to the user: of the user, otherwise of the site. */
+function uddeIMlocalDate($time, $config): \DateTime {
+	$app = Factory::getApplication();
+	try {
+		$timezone = $app->getIdentity()?->getTimezone() ?? new \DateTimeZone($app->get('offset', 'UTC'));
+	} catch (\Exception $e) {
+		$timezone = new \DateTimeZone('UTC');
+	}
+	// uddetime() has added the setting "Adjust timezone"
+	return (new \DateTime('@'.((int)$time - (int)((float)$config->timezone * 3600))))->setTimezone($timezone);
+}
+
+// $timezone is no longer used
 function uddeDate($ofwhat, $config, $timezone=0) {
 	global $udde_smon, $udde_lmon, $udde_sweekday, $udde_lweekday;
 
-	$ofwhat += (3600 * $timezone);
+	$date = uddeIMlocalDate($ofwhat, $config);
 	
 	$mosConfig_lang = uddeIMgetLang();
 	if ($mosConfig_lang=="farsi" && $config->stime) {
 		if (function_exists('udde_pdate')) {
-			$wert = udde_pdate($config->datumsformat, $ofwhat, 1);
+			$wert = udde_pdate($config->datumsformat, (int)$ofwhat, 1);
 			return $wert;
 		}
 	}
 
-	$monat			= trim(date('m', $ofwhat));		// month "05"
+	$monat			= trim($date->format('m'));		// month "05"
 	$monat 			= doubleval($monat);			// month 5
-	$wochentag 		= trim(date('w', $ofwhat));		// weekday 0-6 (Su-Sa)
-	$ori_lweekday	= date('l', $ofwhat);			// Monday-Sunday
-	$ori_lmonth		= date('F', $ofwhat);			// January-December
-	$ori_sweekday	= date('D', $ofwhat);			// Mon-Sun
-	$ori_smonth		= date('M', $ofwhat);			// Jan-Dec
+	$wochentag 		= trim($date->format('w'));		// weekday 0-6 (Su-Sa)
+	$ori_lweekday	= $date->format('l');			// Monday-Sunday
+	$ori_lmonth		= $date->format('F');			// January-December
+	$ori_sweekday	= $date->format('D');			// Mon-Sun
+	$ori_smonth		= $date->format('M');			// Jan-Dec
 
-	$wert			= date($config->datumsformat, $ofwhat);	// use template for date format
+	$wert			= $date->format($config->datumsformat);	// use template for date format
 
 	if (strstr($config->datumsformat, "l")) {
 		$wert=str_replace($ori_lweekday, $udde_lweekday[$wochentag], $wert);
@@ -292,7 +303,7 @@ function uddeDate($ofwhat, $config, $timezone=0) {
 function uddeLdate($ofwhat, $config, $timezone=0) {
 	global $udde_smon, $udde_lmon, $udde_sweekday, $udde_lweekday;
 
-	$ofwhat += (3600 * $timezone);
+	$date = uddeIMlocalDate($ofwhat, $config);
 
 	$mosConfig_lang = uddeIMgetLang();
 	if ($mosConfig_lang=="farsi" && $config->stime) {
@@ -302,15 +313,15 @@ function uddeLdate($ofwhat, $config, $timezone=0) {
 		}
 	}
 
-	$monat			= trim(date('m', $ofwhat));		// month "05"
+	$monat			= trim($date->format('m'));		// month "05"
 	$monat 			= doubleval($monat);			// month 5
-	$wochentag 		= trim(date('w', $ofwhat));		// weekday 0-6 (Su-Sa)
-	$ori_lweekday	= date('l', $ofwhat);			// Monday-Sunday
-	$ori_lmonth		= date('F', $ofwhat);			// January-December
-	$ori_sweekday	= date('D', $ofwhat);			// Mon-Sun
-	$ori_smonth		= date('M', $ofwhat);			// Jan-Dec
+	$wochentag 		= trim($date->format('w'));		// weekday 0-6 (Su-Sa)
+	$ori_lweekday	= $date->format('l');			// Monday-Sunday
+	$ori_lmonth		= $date->format('F');			// January-December
+	$ori_sweekday	= $date->format('D');			// Mon-Sun
+	$ori_smonth		= $date->format('M');			// Jan-Dec
 
-	$wert			= date($config->ldatumsformat, $ofwhat);
+	$wert			= $date->format($config->ldatumsformat);
 
 	if (strstr($config->ldatumsformat, "l")) {
 		$wert=str_replace($ori_lweekday, $udde_lweekday[$wochentag], $wert);
@@ -510,7 +521,7 @@ function uddeIMdoShowAllUsers($myself, $my_gid, $config, $mode, $enabled=1, $def
 			$hide = "AND u.id NOT IN (".uddeIMquoteSmart($config->hideusers).") ";
 
 		$hide2 = "";
-		if (uddeIMisReggedOnly($my_gid) && $config->blockgroups)
+		if (uddeIMisReggedOnly($my_gid, $config) && $config->blockgroups)
 			$hide2 = "AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMquoteSmart($config->blockgroups).")) ";
 
 		getAdditonalGroups($add_special, $add_admin, $config);
@@ -519,19 +530,19 @@ function uddeIMdoShowAllUsers($myself, $my_gid, $config, $mode, $enabled=1, $def
 				$sql="SELECT DISTINCT ".uddeIMrecipientNameSQL("u", $config)." AS displayname, u.id 
 						FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (3,4,5,6,7,8".$add_admin.$add_special.")) AND u.id<>".$myself." ".$hide.$hide2."ORDER BY displayname";
+							WHERE u.block=0 AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMwithSubGroups("3,4,5,6,7,8".$add_admin.$add_special).")) AND u.id<>".$myself." ".$hide.$hide2."ORDER BY displayname";
 				break;
 			case 2:		// admins
 				$sql="SELECT DISTINCT ".uddeIMrecipientNameSQL("u", $config)." AS displayname, u.id 
 						FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (7,8".$add_admin.")) AND u.id<>".$myself." ".$hide.$hide2."ORDER BY displayname";
+							WHERE u.block=0 AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMwithSubGroups("7,8".$add_admin).")) AND u.id<>".$myself." ".$hide.$hide2."ORDER BY displayname";
 				break;
 			case 1:		// superadmins
 				$sql="SELECT DISTINCT ".uddeIMrecipientNameSQL("u", $config)." AS displayname, u.id 
 						FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (8)) AND u.id<>".$myself." ".$hide.$hide2."ORDER BY displayname";
+							WHERE u.block=0 AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMwithSubGroups("8").")) AND u.id<>".$myself." ".$hide.$hide2."ORDER BY displayname";
 				break;
 			default:	// none
 				$sql="SELECT DISTINCT ".uddeIMrecipientNameSQL("u", $config)." AS displayname, u.id 
@@ -623,6 +634,14 @@ function uddeIMpruneConditions($config, $rightnow) {
 		// unread messages after their expiry date
 		'expired' => "toread=0 AND expires>0 AND expires<".$rightnow,
 	);
+}
+
+// Unread system messages of one user after their expiry date
+function uddeIMdeleteExpired($userid, $config) {
+	$database = uddeIMgetDatabase();
+	$where = uddeIMpruneConditions($config, uddetime($config->timezone));
+	$database->setQuery("DELETE FROM `#__uddeim` WHERE toid=".(int)$userid." AND ".$where['expired']);
+	$database->execute();
 }
 
 function uddeIMdoPrune($config) {

@@ -63,7 +63,7 @@ $notify = [
 $status       = (int) ($settings ? $settings->status : $config->notifydefault);
 $popup        = $settings ? $settings->popup : $config->popupdefault;
 $public       = $settings ? $settings->public : $config->pubfrontenddefault;
-$moderated    = $settings ? $settings->moderated : $config->modnewusers && $account && uddeIMisReggedOnly(uddeIMgetGID((int) $account->id));
+$moderated    = $settings ? $settings->moderated : $config->modnewusers && $account && uddeIMisReggedOnly(uddeIMgetGID((int) $account->id), $config);
 $notification = $notify[$status] ?? Text::_('COM_UDDEIM_ADM_USERSET_UNKNOWN');
 
 $forward = $yesNo(0);

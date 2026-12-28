@@ -134,8 +134,11 @@ class getInboxTab extends cbTabHandler {
 
 		$pagingParams = $this->_getPaging(array(),array("entries_"));
 
+		// Leave out expired system messages, as in the inbox. An older uddeIM does not have this function.
+		$notexpired = function_exists('uddeIMnotExpired') ? uddeIMnotExpired('a.') : '';
+
 		if ($pagingEnabled) {
-			$sql = "SELECT count(a.id) FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=0 AND a.`delayed`=0";
+			$sql = "SELECT count(a.id) FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=0 AND a.`delayed`=0".$notexpired;
 			$_CB_database->setQuery($sql);
 			$total=$_CB_database->loadResult();
             if (!is_numeric($total))
@@ -149,7 +152,7 @@ class getInboxTab extends cbTabHandler {
             $pagingParams["entries_limitstart"] = 0;
         }
 
-		$sql = "SELECT a.*, b.".($this->config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=0 AND a.`delayed`=0 ORDER BY datum DESC, a.id DESC LIMIT ".($pagingParams["entries_limitstart"]?$pagingParams["entries_limitstart"]:"0").",".$entriesNumber;
+		$sql = "SELECT a.*, b.".($this->config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.archived=0 AND a.`delayed`=0".$notexpired." ORDER BY datum DESC, a.id DESC LIMIT ".($pagingParams["entries_limitstart"]?$pagingParams["entries_limitstart"]:"0").",".$entriesNumber;
 		$_CB_database->setQuery($sql);
 		$items=$_CB_database->loadObjectList();
 

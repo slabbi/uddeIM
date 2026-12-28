@@ -31,6 +31,8 @@ Please note before upgrading:
      of other users, unless you select this.
  8.) Community Builder plugin: the options "Unescape '\n'" and "Double
      escape" were removed, because they are no longer needed.
+     Sites with their own user groups, or with more than one group per
+     user: the rules for some users change, see 71.
 
 New and improved:
  9.) Backend converted to Joomla's MVC structure, with a dashboard, a
@@ -64,7 +66,8 @@ New and improved:
      and French texts added. All texts are in Joomla language files now,
      so they can be changed with the language overrides of Joomla. A text
      without a translation is shown in English. The names of months and
-     days come from Joomla.
+     days come from Joomla. Times are shown in the time zone of Joomla,
+     see "INSTALL AND UPGRADE.txt".
 14.) Kunena avatars and profile links work with current Kunena versions.
      New plugin "uddeIM Kunena" for private messages in the forum, with a
      short form in the page. It replaces the plugin that came with Kunena
@@ -100,8 +103,8 @@ New and improved:
      on the tab Integration allows it.
 18.) New installations start with safer settings: at most 10 recipients,
      10 seconds between messages, blocking and "Report message" on, and
-     a list of common file types for attachments. Updates keep your
-     settings.
+     a list of common file types for attachments. They send e-mail with
+     the mail settings of Joomla. Updates keep your settings.
 19.) The settings page warns when nobody can send attachments, or when
      all file types are allowed.
 20.) Administrator pages: a line in the colours of the logo, and a sharp
@@ -151,7 +154,8 @@ Fixed - messages and mailboxes:
      opened uddeIM.
      The links in the e-mails open the message instead of the home page.
 44.) A copy to yourself is also stored when the name of the recipient
-     contains an apostrophe.
+     contains an apostrophe or is longer than 60 characters. The same
+     goes for a system message of a user with such a long name.
 
 Fixed - public frontend, moderation and autoresponder:
 45.) Moderated messages from the public frontend were forwarded and
@@ -241,6 +245,13 @@ Fixed - administrator:
 Fixed - user settings:
 71.) "Moderate new users" is applied correctly to new members, and
      administrators no longer become moderated by it.
+     uddeIM also looks at the parent groups of a user, as Joomla does.
+     Members of your own group below Registered now get the rules for
+     registered users, such as the waiting time, moderation, the pause
+     and blocked groups. Members of a group below Author, Manager or
+     Super Users are special users or administrators in uddeIM. The rules
+     for registered users no longer apply to a user who is also a
+     special user or an administrator.
 72.) E-mail notification "except replies" recognises replies without
      quoted text and replies that waited for approval. Messages that are
      forwarded by hand are announced.
@@ -397,6 +408,8 @@ installation; works with every uddeIM template):
      messages and guests. A page past the end shows the last page.
 120.) No reminder e-mail for unread system messages, such as the notices
      of the forum.
+121.) Users can switch the notices of the forum off for themselves, on
+     their settings page in uddeIM.
 
 New - e-mails with a layout:
 121.) E-mails can have a layout in the style of the template "modern",

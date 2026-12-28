@@ -18,12 +18,15 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Registry\Registry;
 use Joomla\Utilities\IpHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
@@ -53,7 +56,7 @@ function uddeIMcheckMailboxAccess($userid, $config): ?string {
 	if (!$userid)
 		return _UDDEIM_NOTLOGGEDIN;
 
-	if (uddeIMisReggedOnly($config->usergid) && uddeIMisBanned($userid, $config))
+	if (uddeIMisReggedOnly($config->usergid, $config) && uddeIMisBanned($userid, $config))
 		return _UDDEIM_YOUAREBANNED;
 
 	if (!uddeIMexistsEMN((int)$userid))
@@ -163,6 +166,27 @@ function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $confi
 	uddeIMupdateEMNpublic($myself, $valuepublic);
 
 	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=options", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
+}
+
+function uddeIMsaveForumNoticesEMN($myself, $item_id, $forumnotices, $config) {
+	if (uddeIMhasForumNotices()) {
+		if (!uddeIMexistsEMN($myself))
+			uddeIMinsertEMNdefaults($myself, $config);
+		uddeIMupdateEMNforumnotices($myself, $forumnotices ? 1 : 0);
+	}
+
+	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=forumnotices", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
+}
+
+/** Does the plugin "uddeIM Kunena" put notices of the forum in the inbox? Kunena has them since version 7. */
+function uddeIMhasForumNotices(): bool {
+	$plugin = PluginHelper::getPlugin('kunena', 'uddeim_kunena');
+	if (!$plugin || !(new Registry($plugin->params))->get('notices', 1) || !ComponentHelper::isEnabled('com_kunena'))
+		return false;
+
+	$manifest = JPATH_ADMINISTRATOR.'/components/com_kunena/kunena.xml';
+	$kunena   = is_file($manifest) ? simplexml_load_file($manifest) : false;
+	return $kunena && version_compare((string)$kunena->version, '7.0', '>=');
 }
 
 // Does a user of this group have to solve a CAPTCHA for a new message?
@@ -488,7 +512,7 @@ function uddeIMisAttachmentAllowed($mygid, $config) {
 
 /** The number of days that a new member still has to wait before sending messages, or 0. */
 function uddeIMgetWaitingDays($userid, $gid, $config): float {
-	if (!$config->waitdays || !uddeIMisReggedOnly($gid))
+	if (!$config->waitdays || !uddeIMisReggedOnly($gid, $config))
 		return 0;
 	$end = uddeIMgetRegisterDate($userid, $config) + (float)$config->waitdays * 86400;
 	return max(0, ($end - uddetime()) / 86400);
@@ -736,7 +760,7 @@ function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config, $publicnam
 	if (uddeIMcheckJversion()>=2) {		// J1.6
 		$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
 				INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
-				WHERE u.block=0 AND g.id IN (7,8".$add_admin.")";
+				WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")";
 	} else {
 		$sql="SELECT id FROM `#__users` WHERE block=0 AND gid IN (24,25".$add_admin.")";
 	}
@@ -948,7 +972,7 @@ function uddeIMreminderDispatch($item_id, $config) {
 			 . "INNER JOIN `#__users` AS b ON a.toid=b.id "
 			 . "LEFT JOIN `#__uddeim_emn` AS c ON a.toid=c.userid "
 			 . "WHERE "
-			 . "a.toread=0 AND a.totrash=0 AND a.`delayed`=0 AND b.block=0 AND "
+			 . "a.toread=0 AND a.totrash=0 AND a.`delayed`=0 AND b.block=0".uddeIMnotExpired('a.')." AND "
 			 // automatic messages, such as the notices of the forum: nobody waits for an answer
 			 . "NOT (a.fromid=0 AND a.systemflag=1) AND "
 			 . "a.datum<".$sincewhen." AND a.datum>".$config->forgetmenotstart." AND "
@@ -1213,7 +1237,7 @@ function uddeIMcompleteUserName($myself, $config, string $term): array {
 		if ($config->hideusers && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config))
 			$where .= " AND u.id NOT IN (".uddeIMquoteSmart($config->hideusers).")";
 
-		if ($config->blockgroups && uddeIMisReggedOnly($my_gid))
+		if ($config->blockgroups && uddeIMisReggedOnly($my_gid, $config))
 			$where .= " AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMquoteSmart($config->blockgroups)."))";
 
 		$sql = "SELECT DISTINCT u.id, ".$name." AS displayname FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
@@ -1409,7 +1433,10 @@ function uddeIMdoSmileysEx($config) {
 
 function uddeIMdoBB($config) {
 	if ($config->allowbb) {
-		Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('com_uddeim.formatting')->useStyle('com_uddeim.formatting');
+		$wa = Factory::getApplication()->getDocument()->getWebAssetManager();
+		// Joomla registers the assets of a component only for pages in the format html.
+		$wa->getRegistry()->addExtensionRegistryFile('com_uddeim');
+		$wa->useScript('com_uddeim.formatting')->useStyle('com_uddeim.formatting');
 		echo LayoutHelper::render('compose.formatting', [
 			'links'     => $config->allowbb > 1,
 			'maxLength' => max(0, (int) $config->maxlength),
