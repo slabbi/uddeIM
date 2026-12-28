@@ -12,7 +12,11 @@ use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Mail\Mail;
+use Joomla\CMS\Mail\MailerFactoryInterface;
+use Joomla\CMS\Mail\MailerInterface;
 use Joomla\CMS\User\UserFactoryInterface;
+use Joomla\DI\Container;
+use Joomla\Registry\Registry;
 use Joomla\Session\SessionInterface;
 use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
 
@@ -62,7 +66,14 @@ final class ApiTestMailer extends Mail
     }
 }
 
-Factory::$mailer = new ApiTestMailer();
+// Joomla protects its own mailer, so replace it in a container on top.
+Factory::$container = new Container($container);
+Factory::$container->share(MailerFactoryInterface::class, static fn (): MailerFactoryInterface => new class () implements MailerFactoryInterface {
+    public function createMailer(?Registry $settings = null): MailerInterface
+    {
+        return new ApiTestMailer();
+    }
+});
 
 // ---------------------------------------------------------------- Helpers
 $passed = $failed = 0;
@@ -409,6 +420,9 @@ try {
         $check("mode $mode: once", [$uddeim->sendNotice($bram, "Test's", "Other $text", once: "?id=$mode#"), $count() - $before], [true, 1]);
         $check("mode $mode: another notice", [$uddeim->sendNotice($bram, "Test's", "Other $text"), $count() - $before], [true, 2]);
     }
+    $sql("UPDATE #__uddeim SET toread = 1, totrash = 1, totrashdate = datum WHERE toid = $bram AND systemflag = 1");
+    $before = $count();
+    $check('the same notice after deleting it', [$uddeim->sendNotice($bram, "Test's", $text), $count() - $before], [true, 0]);
     $check('no notice for an unknown user', $uddeim->sendNotice(999999999, "Test's", 'x'), false);
 
     // ------------------------------------------------------------ Links
