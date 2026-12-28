@@ -156,11 +156,17 @@ class getuddeimTab extends cbPMSHandler {
 		if (!$fromid)
 			return !$api->sendNewSysMessage(0, 'one', $text, 1, 0, 1, 0, $toid);
 
-		if ($this->config->blocksystem && uddeIMcheckBlockerBlocked($toid, $fromid)) {
-			$this->_setErrorMSG($this->_reasonText('blocked', $fromid));
-			return false;
-		}
-		return (bool)$api->sendNewMessage($fromid, $toid, $text, 1, 0, uddeIMgetEMNmoderated($fromid) ? 1 : 0);
+		// The text can contain words of the member, so it follows the rules for messages of members.
+		if ($api->sendUserMessage($fromid, $toid, $text, 0, $reason))
+			return true;
+
+		// The recipient still hears about the connection, without the words of the member.
+		if ($subject && in_array($reason, array('locked', 'newmember', 'full', 'group', 'daylimit', 'toosoon', 'badword'), true)
+			&& !($this->config->blocksystem && uddeIMcheckBlockerBlocked($toid, $fromid)))
+			return !$api->sendNewSysMessage(0, 'one', $subject, 1, 0, 1, 0, $toid);
+
+		$this->_setErrorMSG($this->_reasonText($reason, $fromid));
+		return false;
 	}
 
 	/**
