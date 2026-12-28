@@ -19,8 +19,8 @@
   const language = document.documentElement.lang || undefined;
   const fill = (sentence, value) => sentence.replace('%s', () => value);
 
-  // open, partner (0 = the list), name, drafts (partner => text), waiting (messages that the server did not take yet)
-  const state = { open: false, partner: 0, name: '', drafts: {}, waiting: [] };
+  // open, partner (0 = the list), finding (looking for somebody to write to), name, drafts (partner => text), waiting (messages that the server did not take yet)
+  const state = { open: false, partner: 0, finding: false, name: '', drafts: {}, waiting: [] };
   let unread = options.unread;
   let lastCheck = Date.now();
   let lastActivity = Date.now();
@@ -124,6 +124,23 @@
   panel.append(header, body, status, form, footer);
   root.append(panel, launcher);
 
+  const newButton = element('button', 'uddeim-chat-new', text.NEW);
+  const inboxLink = link(options.inbox, text.ALL);
+  const formLink = link(options.compose, text.FULLFORM);
+  const finder = element('div', 'uddeim-chat-finder');
+  const findLabel = element('label', '', options.suggest ? text.FIND : text.FIND_EXACT);
+  const findInput = element('input', 'uddeim-chat-find');
+  const found = element('div', 'uddeim-chat-found');
+
+  newButton.type = 'button';
+  findInput.type = 'text';
+  findInput.id = 'uddeim-chat-find';
+  findInput.autocomplete = 'off';
+  findLabel.htmlFor = findInput.id;
+  found.setAttribute('role', 'status');
+  finder.append(findLabel, findInput, found);
+  footer.append(newButton, inboxLink, formLink);
+
   const showStatus = (message, address = '') => {
     status.textContent = message;
 
@@ -216,6 +233,73 @@
       body.querySelector(`[data-partner="${focused}"]`)?.focus();
     }
   };
+
+  // ------------------------------------------------------------------ a new conversation
+  let findTimer;
+  let findCount = 0; // a late answer must not replace a newer one
+
+  const find = async () => {
+    const term = findInput.value.trim();
+
+    findCount += 1;
+
+    const current = findCount;
+
+    if (!term) {
+      found.replaceChildren();
+
+      return;
+    }
+
+    let people = null;
+
+    try {
+      people = (await ask('find', { term }))?.people;
+    } catch (e) {
+      // See below.
+    }
+
+    if (current !== findCount) {
+      return;
+    }
+
+    if (!people || !people.length) {
+      found.replaceChildren(element('p', 'uddeim-chat-empty', people ? text.NOBODY : text.FAILED));
+
+      return;
+    }
+
+    const list = element('ul', 'uddeim-chat-list');
+
+    people.forEach((person) => {
+      const row = element('li', '');
+      const open = element('button', 'uddeim-chat-row uddeim-chat-row-name', person.name);
+      open.type = 'button';
+      open.addEventListener('click', () => openConversation(person.id, person.name));
+      row.append(open);
+      list.append(row);
+    });
+    found.replaceChildren(list);
+  };
+
+  findInput.addEventListener('input', () => {
+    clearTimeout(findTimer);
+    findTimer = setTimeout(find, 300);
+  });
+  findInput.addEventListener('keydown', async (event) => {
+    if (event.key === 'Enter') {
+      // Enter takes the only result.
+      event.preventDefault();
+      clearTimeout(findTimer);
+      await find();
+
+      const rows = found.querySelectorAll('button');
+
+      if (rows.length === 1) {
+        rows[0].click();
+      }
+    }
+  });
 
   // ------------------------------------------------------------------ one conversation
   const createBubble = (message) => {
@@ -489,7 +573,7 @@
     lastCheck = Date.now();
 
     try {
-      if (!state.open) {
+      if (!state.open || state.finding) {
         await ask('count');
       } else if (state.partner) {
         await loadConversation();
@@ -527,12 +611,16 @@
       return;
     }
 
-    const single = state.partner > 0;
-    back.hidden = !single;
+    const { finding } = state;
+    const single = !finding && state.partner > 0;
+    back.hidden = !single && !finding;
     form.hidden = !single;
     footer.hidden = single;
-    title.textContent = single ? state.name : text.TITLE;
-    body.replaceChildren(element('p', 'uddeim-chat-empty', text.LOADING));
+    newButton.hidden = finding;
+    inboxLink.hidden = finding;
+    formLink.hidden = !finding;
+    title.textContent = (single && state.name) || (finding && text.NEW) || text.TITLE;
+    body.replaceChildren(finding ? finder : element('p', 'uddeim-chat-empty', text.LOADING));
 
     if (single) {
       input.value = state.drafts[state.partner] || '';
@@ -540,7 +628,7 @@
     }
 
     if (focus) {
-      (single && !input.disabled ? input : body).focus();
+      ((finding && findInput) || (single && !input.disabled && input) || body).focus();
     }
 
     refresh();
@@ -549,6 +637,7 @@
   function openConversation(partner, name) {
     state.partner = partner;
     state.name = name;
+    state.finding = false;
     render(true);
   }
 
@@ -563,6 +652,13 @@
   });
   back.addEventListener('click', () => {
     state.partner = 0;
+    state.finding = false;
+    render(true);
+  });
+  newButton.addEventListener('click', () => {
+    state.finding = true;
+    findInput.value = '';
+    found.replaceChildren();
     render(true);
   });
   panel.addEventListener('keydown', (event) => event.key === 'Escape' && close.click());
@@ -580,7 +676,6 @@
       form.requestSubmit();
     }
   });
-  footer.append(link(options.compose, text.NEW), link(options.inbox, text.ALL));
 
   const check = () => {
     // Every request keeps the user logged in, so there are none while nobody uses the page.

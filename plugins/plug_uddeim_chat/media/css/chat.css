@@ -334,6 +334,36 @@
   border-top: 1px solid var(--uddeim-chat-line);
 }
 
+.uddeim-chat-new {
+  padding: 0;
+  color: var(--link-color, var(--bs-link-color, LinkText));
+  text-decoration: underline;
+  background: none;
+  border: 0;
+}
+
+.uddeim-chat-finder {
+  padding-block-start: 1rem;
+}
+
+.uddeim-chat-finder label {
+  display: block;
+  padding-inline: 1rem;
+}
+
+.uddeim-chat-find {
+  box-sizing: border-box;
+  display: block;
+  width: calc(100% - 2rem);
+  margin: .4rem 1rem .75rem;
+  padding: .5rem .75rem;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 1px solid rgba(128, 128, 128, .8);
+  border-radius: .4rem;
+}
+
 /* On a phone the window fills the screen. */
 @media (max-width: 36rem) {
   .uddeim-chat.is-open {

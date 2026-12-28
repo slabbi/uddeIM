@@ -15,6 +15,7 @@ use Joomla\Database\DatabaseInterface;
 final class Conversations
 {
     private const MAX_CONVERSATIONS = 20;
+    private const MAX_PEOPLE        = 10;
     private const PAGE              = 20;
     private const MAX_PAGE          = 100;
 
@@ -72,6 +73,41 @@ final class Conversations
         }
 
         return $list;
+    }
+
+    /** Does uddeIM show names while the user types? */
+    public function hasSuggestions(): bool
+    {
+        return (bool) $this->api->getConfiguration()->useautocomplete;
+    }
+
+    /**
+     * Users to write to. The rules are those of the field for the recipient in uddeIM: without the setting "Use
+     * autocomplete", only the full name finds somebody.
+     */
+    public function find(string $term): array
+    {
+        $term            = trim($term);
+        $config          = clone $this->api->getConfiguration();
+        $config->usergid = \uddeIMgetGID($this->userId);
+        $names           = $term === '' ? [] : [$term];
+
+        if ($names && $config->useautocomplete) {
+            $config->autocompleter = 1;     // upper and lower case are the same
+            $names = mb_strlen($term) < (int) $config->autocompletestart ? [] : \uddeIMcompleteUserName($this->userId, $config, $term);
+        }
+
+        $people = [];
+
+        foreach (\array_slice($names, 0, self::MAX_PEOPLE) as $name) {
+            $id = (int) \uddeIMgetIDfromName($name, $config, true);
+
+            if ($id && $id !== $this->userId) {
+                $people[] = ['id' => $id, 'name' => (string) \uddeIMgetRecipientNameFromID($id, $config)];
+            }
+        }
+
+        return $people;
     }
 
     /** One conversation, the oldest message first. $read: the user sees the messages now. */

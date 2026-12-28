@@ -12,6 +12,7 @@ With the field "Access" of the plugin you choose which users have the window.
 
 ## Good to know
 
+- "New message" starts a conversation. Names appear while the user types if **Use autocomplete** is on in the settings of uddeIM (off by default). Otherwise the user types the full name. Hidden users and blocked groups are not suggested, as in the form of uddeIM.
 - New messages do not arrive at once. The browser asks the server every 5 seconds while the window is open and every 60 seconds while it is closed. You can change both. A busy site needs higher numbers.
 - The rules of uddeIM apply: blocks, groups, badwords, approval, the maximum per day and the pause between two messages. During that pause, 10 seconds by default, the window keeps the message and sends it afterwards.
 - The recipient gets no second e-mail while an earlier message of the same sender is unread.

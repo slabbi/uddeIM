@@ -29,6 +29,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
     private const TEXTS = [
         'TITLE', 'OPEN', 'OPEN_UNREAD', 'CLOSE', 'BACK', 'NEW', 'ALL', 'EMPTY', 'LOADING', 'WRITE', 'PLACEHOLDER', 'SEND', 'OLDER', 'READ', 'HELD',
         'WAITING', 'SENDING', 'QUOTE', 'LOCKED', 'ATTACHMENTS', 'FULLFORM', 'UNREAD', 'YOU', 'ERROR', 'EXPIRED',
+        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED',
     ];
 
     public static function getSubscribedEvents(): array
@@ -81,6 +82,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 'closed'    => max(15, (int) $this->params->get('closedinterval', 60)),
                 'idle'      => max(1, (int) $app->get('lifetime', 15)) * 60,
                 'maxlength' => $chat->getMaxLength(),
+                'suggest'   => $chat->hasSuggestions(),
                 'inbox'     => $chat->getLink('inbox'),
                 'compose'   => $chat->getLink('compose'),
                 'text'      => $texts,
@@ -113,6 +115,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 'list'  => ['conversations' => $chat->getList()],
                 'show'  => $chat->show($partner, max(0, $post->getInt('start')), $post->getBool('read')),
                 'send'  => $chat->send($partner, \uddeIMinputMessage($post, 'message')),
+                'find'  => ['people' => $chat->find($post->getString('term', ''))],
                 default => [],
             };
             $event->updateEventResult($result + ['unread' => $chat->countUnread()]);
