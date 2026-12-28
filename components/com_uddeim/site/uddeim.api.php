@@ -486,8 +486,7 @@ class uddeIMAPI {
 	private function storeMessage($config, $fromid, $toid, $savemessage, $sendnotification, $updatelastsent, $delayed, $replyid=0, $asuser=false, $signals=0) {
 		$item_id = (int) uddeIMgetItemid($config);		// https://github.com/slabbi/uddeIM/issues/134
 		$date  = uddetime($config->timezone);
-		$cryptmode = $config->cryptmode;
-		$insID = uddeIMsaveRAWmessage($fromid, $toid, $replyid, $savemessage, $date, $config, $cryptmode, "", $storedCryptmode);
+		$insID = uddeIMstoreMessage(array('fromid' => (int)$fromid, 'toid' => (int)$toid, 'replyid' => (int)$replyid, 'datum' => $date), $savemessage, $config, "", $storedCryptmode);
 		if ($delayed)
 			uddeIMupdateDelayed($fromid, $insID, $delayed);
 		if ($signals)
@@ -527,13 +526,12 @@ class uddeIMAPI {
 					if (!uddeIMgetUserBlock($autoforwardid) &&
 						!($asuser && $config->blocksystem && uddeIMcheckBlockerBlocked($autoforwardid, $fromid))) {
 						$temp = uddeIMgetNameFromID($toid, $config);
-						$temp = (($config->cryptmode>=1) ? $temp : addslashes($temp));
 						if ($config->allowbb)
 							$forwardheader="\n\n[i]("._UDDEIM_THISISAFORWARD.$temp.")[/i]";
 						else
 							$forwardheader="\n\n("._UDDEIM_THISISAFORWARD.$temp.")";
 						$savemessagecopy = $savemessage.$forwardheader;
-						$insIDforward = uddeIMsaveRAWmessage($fromid, $autoforwardid, 0, $savemessagecopy, $date, $config, $config->cryptmode, "");
+						$insIDforward = uddeIMstoreMessage(array('fromid' => (int)$fromid, 'toid' => (int)$autoforwardid, 'replyid' => 0, 'datum' => $date), $savemessagecopy, $config);
 						if ($delayed)
 							uddeIMupdateDelayed($fromid, $insIDforward, 2);
 						if ($signals)
@@ -562,11 +560,7 @@ class uddeIMAPI {
 		if ($sendnotification && !$delayed) {		// a held message is announced when it is approved
 			$currentlyonline = uddeIMisOnline($toid);
 
-			if ($config->cryptmode>=1) {
-				$email = stripslashes($savemessage);
-			} else {
-				$email = stripslashes(stripslashes($savemessage));
-			}
+			$email = stripslashes($savemessage);
 			
 			if($config->allowemailnotify==1) {
 				$ison = uddeIMgetEMNstatus($toid);
@@ -647,12 +641,12 @@ class uddeIMAPI {
 
 		if ($systemmsg) {		// system message
 			$sendername = $this->config->sysm_username;
-			$savesysflag = addslashes(uddeIMsystemName($sendername)); 			// system message
+			$savesysflag = $sendername; 			// system message
 			$savedisablereply = 1; 								// and users can't reply to them
 			$emn_fromid = 0;									// for email notifications set userid 0
 		} else {
 			$sendername = uddeIMgetNameFromID($fromid, $this->config);
-			$savesysflag = addslashes(uddeIMsystemName($sendername));
+			$savesysflag = $sendername;
 			$savedisablereply = 0;
 			$emn_fromid = $fromid;
 		}
@@ -714,29 +708,11 @@ class uddeIMAPI {
 		foreach($receivers as $receiver) {
 			$toid = $receiver->id;
 
-			$themode = 0;
-			if ($config->cryptmode==1 || $config->cryptmode==2 || $config->cryptmode==4) {
-				$themode = 1;
-				$cm = uddeIMencrypt($savemessage,$this->config->cryptkey,CRYPT_MODE_BASE64);
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$fromid.", ".(int)$toid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.",1,'".md5($this->config->cryptkey)."')";
-			} elseif ($config->cryptmode==5) {
-				$themode = 5;
-				$cm = uddeIMsiteKeyEncrypt($savemessage);
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$fromid.", ".(int)$toid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.",5,'".uddeIMsiteKeyId()."')";
-			} elseif ($config->cryptmode==3) {
-				$themode = 3;
-				$cm = uddeIMencrypt($savemessage,"",CRYPT_MODE_STOREBASE64);
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode) VALUES (".(int)$fromid.", ".(int)$toid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.",3)";
-			} else {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox) VALUES (".(int)$fromid.", ".(int)$toid.", '".$savemessage."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1,".$savedatum.")";
-			}
-			$database->setQuery($sql);
-			try {
-				$database->execute();
-			} catch(Exception $e) {
-				throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
-			}
-			$insID = $database->insertid();
+			$insID = uddeIMstoreMessage(array(
+				'fromid' => (int)$fromid, 'toid' => (int)$toid, 'datum' => $savedatum, 'expires' => $validuntil,
+				'systemmessage' => $savesysflag, 'systemflag' => 1, 'disablereply' => $savedisablereply,
+				'totrashoutbox' => 1, 'totrashdateoutbox' => $savedatum
+			), $savemessage, $config, "", $themode);
 			uddeIMemitAfterSave($insID, $fromid, $toid, 0, false, true);
 
 			if ($sendnotification) {
@@ -754,11 +730,7 @@ class uddeIMAPI {
 			if ($sendnotification) {
 				$currentlyonline = uddeIMisOnline($toid);
 
-				if ($config->cryptmode>=1) {
-					$email = stripslashes($savemessage);
-				} else {
-					$email = stripslashes(stripslashes($savemessage));
-				}
+				$email = stripslashes($savemessage);
 
 				$type = 0;
 				if ($forceembedded)
