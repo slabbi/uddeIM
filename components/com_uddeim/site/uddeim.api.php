@@ -24,6 +24,8 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 //			getLinkToMessage, getLinkToCompose, getQuickMessageAttributes, sendNotice
 //			sendNewMessage() returns 0 when the recipient does not exist, appendAttachment() returns true or false
 
+use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
+
 require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 require_once( uddeIMgetPath('admin')."/config.class.php" );
 require_once( uddeIMgetPath('admin')."/admin.shared.php" );
@@ -212,6 +214,7 @@ class uddeIMAPI {
 	// 'banned'    the recipient is banned in Community Builder
 	// 'blocked'   the recipient blocks the sender. Only tell the sender if the setting "blockalert" is on.
 	// 'group'     the sender may not write to the group of the recipient
+	// 'daylimit'  the sender has sent the maximum number of messages for today
 	function canSendMessage($fromid, $toid, &$reason=null) {
 		$reason = $this->whyNotSend((int)$fromid, (int)$toid);
 		return $reason === '';
@@ -229,10 +232,12 @@ class uddeIMAPI {
 			return 'newmember';
 		if ($this->isInboxLimitReached($fromid))
 			return 'full';
+		if ((new GroupRules($this->config, $fromid, $gid))->check())
+			return 'daylimit';
 		return '';
 	}
 
-	private function whyNotSend(int $fromid, int $toid): string {
+	private function whyNotSend(int $fromid, int $toid, int $replyid = 0): string {
 		$reason = $this->whyNotWrite($fromid);
 		if ($reason !== '')
 			return $reason;
@@ -249,7 +254,7 @@ class uddeIMAPI {
 			return 'banned';
 		if ($this->config->blocksystem && uddeIMcheckBlockerBlocked($toid, $fromid))
 			return 'blocked';
-		if ($isregistered && uddeIMisRecipientBlockedReg($fromid, $toid, $this->config))
+		if ($isregistered && uddeIMisRecipientBlockedReg($fromid, $toid, $this->config, $replyid))
 			return 'group';
 		return '';
 	}
@@ -269,8 +274,13 @@ class uddeIMAPI {
 		$toid = (int)$toid;
 		$replyid = (int)$replyid;
 
-		if (!$this->canSendMessage($fromid, $toid, $reason))
+		$reason = $this->whyNotSend($fromid, $toid, $replyid);
+		if ($reason !== '') {
+			// The number of messages that is left must not tell that the recipient blocks the sender.
+			if ($reason === 'blocked' && !$this->config->blockalert)
+				(new GroupRules($this->config, $fromid))->add();
 			return 0;
+		}
 
 		if (!uddeIMexistsEMN($fromid))
 			uddeIMinsertEMNdefaults($fromid, $this->config);
@@ -286,6 +296,8 @@ class uddeIMAPI {
 			$reason = 'badword';
 		elseif ($replyid && !$this->canReply($fromid, $toid, $replyid))
 			$reason = 'reply';
+		elseif ((new GroupRules($this->config, $fromid))->add())
+			$reason = 'daylimit';
 		if ($reason !== '')
 			return 0;
 

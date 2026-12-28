@@ -132,6 +132,16 @@ class SettingsController extends BaseController
                 if (\is_array($groups)) {
                     $draft[$key] = array_values(array_filter($groups, static fn($id): bool => \is_string($id) && ctype_digit($id)));
                 }
+            } elseif ($match[1] === 'grouprules') {
+                foreach (\is_array($value) ? $value : [] as $id => $row) {
+                    if (\is_array($row)) {
+                        $draft['grouprules'][(int) $id] = [
+                            'mode' => \is_string($row['mode'] ?? null) ? preg_replace('/\W/', '', $row['mode']) : 'parent',
+                            'to'   => array_values(array_filter((array) ($row['to'] ?? []), static fn($group): bool => \is_string($group) && ctype_digit($group))),
+                            'max'  => \is_string($row['max'] ?? null) ? substr(preg_replace('/[^\d-]/', '', $row['max']), 0, 10) : '',
+                        ];
+                    }
+                }
             } elseif (\is_string($value) && \strlen($value) <= 10000 && preg_match('//u', $value) && !preg_match('/[\x00-\x1f\x7f]/', $value)) {
                 $draft[$match[1]] = $value;
             }

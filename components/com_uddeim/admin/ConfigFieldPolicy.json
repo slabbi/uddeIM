@@ -546,6 +546,13 @@
   "mailtexts": {
     "kind": "mailtexts"
   },
+  "groupreplies": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
   "maxarchive": {
     "kind": "integer",
     "min": 10

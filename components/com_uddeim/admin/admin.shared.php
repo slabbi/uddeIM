@@ -523,6 +523,9 @@ function uddeIMdoShowAllUsers($myself, $my_gid, $config, $mode, $enabled=1, $def
 		$hide2 = "";
 		if (uddeIMisReggedOnly($my_gid, $config) && $config->blockgroups)
 			$hide2 = "AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMquoteSmart($config->blockgroups).")) ";
+		$rule = (new \Uddeim\Component\Uddeim\Administrator\Helper\GroupRules($config, (int)$myself, $my_gid))->condition('u.id');
+		if ($rule)
+			$hide2 .= "AND ".$rule." ";
 
 		getAdditonalGroups($add_special, $add_admin, $config);
 		switch ($config->hideallusers) {

@@ -16,6 +16,7 @@ use Joomla\CMS\HTML\HTMLHelper;
  * @var bool       $isSystem   System message
  * @var bool       $isReply    Answer to message $messageId
  * @var bool       $moderated  An administrator reads the messages of this user before they are delivered
+ * @var string     $dayNote    Text that tells how many messages the user can still send today, empty without a maximum
  * @var string     $returnUrl  Page to show after sending
  * @var string     $error      Text of an error, except when the message is empty ($textError)
  * @var int        $messageId  Message this one answers
@@ -60,6 +61,9 @@ $check = static fn(string $name): string => '<input type="checkbox" value="1" ' 
         <?php endif; ?>
         <?php if ($moderated) : ?>
             <p><?php echo _UDDEIM_MCP_MODERATED; ?></p>
+        <?php endif; ?>
+        <?php if ($dayNote) : ?>
+            <p><?php echo $dayNote; ?></p>
         <?php endif; ?>
         <?php if ($returnUrl) : ?>
             <input type="hidden" name="return" value="<?php echo $returnUrl; ?>" />

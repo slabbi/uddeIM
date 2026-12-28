@@ -138,7 +138,7 @@ $api = static function (array $settings = []) use ($app) {
     $settings += [
         'allowarchive' => 1, 'allowbb' => 1, 'allowemailnotify' => 1, 'allowsmile' => 0, 'apiread' => 2, 'autoforward' => 0, 'autoresponder' => 0,
         'badwords' => '', 'badwordshold' => 0, 'badwordswhole' => 0, 'blockgroups' => '', 'blocksystem' => 1, 'checkbanned' => 0, 'cryptmode' => 0,
-        'emailtrafficenabled' => 0, 'emn_sendermail' => 'site@example.org', 'inboxlimit' => 0, 'mailsystem' => 1, 'maxlength' => 2500, 'modnewusers' => 0,
+        'emailtrafficenabled' => 0, 'emn_sendermail' => 'site@example.org', 'groupreplies' => 1, 'grouprules' => '', 'inboxlimit' => 0, 'mailsystem' => 1, 'maxlength' => 2500, 'modnewusers' => 0,
         'notifydefault' => 1, 'realnames' => 1, 'sysm_username' => 'System', 'timedelay' => 0, 'waitdays' => 0,
     ];
 
@@ -186,7 +186,7 @@ try {
         'getLinkToCompose' => 'toid,sef?',
         'getQuickMessageAttributes' => 'toid,display?',
         'getConfiguration' => '',
-        'sendUserMessage' => 'fromid,toid,message,replyid?,reason?,sendnotification?,checkdelay?',
+        'sendUserMessage' => 'fromid,toid,message,replyid?,reason?,sendnotification?,checkdelay?,reference?',
         'sendNewMessage' => 'fromid,toid,message,sendnotification?,updatelastsent?,delayed?',
         'sendNewMessageDelayed' => 'fromid,toid,message,sendnotification?,updatelastsent?',
         'sendNewSysMessage' => 'fromid,recipients,message,systemmsg?,validfor?,sendnotification?,forceembedded?,onerecipient?',
@@ -247,6 +247,25 @@ try {
     $sql("UPDATE #__uddeim_emn SET locked = 0 WHERE userid = $anna");
 
     $check('blocked group', $send($api(['blockgroups' => (string) $group]), $anna, $member), 'group');
+    // Rules per user group
+    $rules = '{"2":{"to":[2]}}';
+    $uddeim = $api(['grouprules' => $rules]);
+    $check('rule: allowed group', $send($uddeim, $anna, $bram), 'sent');
+    $check('rule: other group', [$send($uddeim, $anna, $member), $uddeim->canSendMessage($anna, $member, $reason), $reason], ['group', false, 'group']);
+    $received = $api()->sendNewMessage($member, $anna, 'Question');
+    $check('rule: a reply is allowed', $send($uddeim, $anna, $member, 'Answer', $received), 'sent');
+    $check('rule: only a reply to this user', $send($uddeim, $anna, $member, 'Answer', $uddeim->sendUserMessage($bram, $anna, 'Hello')), 'group');
+    $check('rule: replies turned off', $send($api(['grouprules' => $rules, 'groupreplies' => 0]), $anna, $member, 'Answer', $received), 'group');
+    $forget();
+    $uddeim = $api(['grouprules' => '{"2":{"max":2}}']);
+    $check('rule: refused messages do not count', $send($uddeim, $anna, $bram, '  '), 'empty');
+    $check('rule: maximum per day', [$send($uddeim, $anna, $bram), $send($uddeim, $anna, $carla), $send($uddeim, $anna, $bram)], ['sent', 'sent', 'daylimit']);
+    $check('rule: maximum, canSendMessage', [$uddeim->canSendMessage($anna, $bram, $reason), $reason], [false, 'daylimit']);
+    $check('rule: maximum of another user', $send($uddeim, $bram, $anna), 'sent');
+    $sql("UPDATE #__uddeim_emn SET sentday = sentday - 1 WHERE userid = $anna");
+    $check('rule: the next day', $send($uddeim, $anna, $bram), 'sent');
+    $forget();
+
     $check('new member', $send($api(['waitdays' => 36500]), $anna, $bram), 'newmember');
     $check('forbidden word', $send($api(['badwords' => 'hello']), $anna, $bram), 'badword');
 

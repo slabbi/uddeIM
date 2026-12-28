@@ -5,6 +5,7 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
+use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
 use Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\MailLayout;
@@ -108,7 +109,11 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	if($flooding) {
 		return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 14, $config);
 	}
-	
+
+	$rules = new GroupRules($config, (int)$myself, $my_gid);
+	if ($rules->check() === GroupRules::MAXIMUM)
+		return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, GroupRules::MAXIMUM, $config);
+
 	if( ($config->enablelists==1) ||
 	    ($config->enablelists==2 && (uddeIMisSpecial($my_gid) || uddeIMisSpecial2($my_gid, $config))) ||
 	    ($config->enablelists==3 && (uddeIMisAdmin($my_gid)   || uddeIMisAdmin2($my_gid, $config))) ) {
@@ -208,12 +213,17 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 
 		// now check group blocking
 		 if (uddeIMisReggedOnly($my_gid, $config)) {	// I am a registered user, so check if I am allowed to send to this group
-			$is_group_blocked = uddeIMisRecipientBlockedReg($myself, $to_id, $config);
+			$is_group_blocked = uddeIMisRecipientBlockedReg($myself, $to_id, $config, $messageid);
 			if ($is_group_blocked) {
 				return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, 10, $config, $to_name);
 			}
 		}
 	}
+
+	// Each recipient counts, also one who blocks the sender: the number that is left must not tell that.
+	$ruleerror = $rules->check(count($anames));
+	if ($ruleerror)
+		return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, $ruleerror, $config);
 
 	if(!$pmessage) {
 		// write the uddeim menu
@@ -292,6 +302,14 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 			uddeIMunlinkTempfiles($uploadfile_temppathname, $config);
 		$to_name = $to_name_bak;
 		return uddeIMgetFormAgain($myself, $item_id, $to_name, $pmessage, 7, $config);
+	}
+
+	// Another message can be sent at the same moment, so check again while counting.
+	$ruleerror = $rules->add(count($anames));
+	if ($ruleerror) {
+		if ($uploadfile_temppathname)
+			uddeIMunlinkTempfiles($uploadfile_temppathname, $config);
+		return uddeIMgetFormAgain($myself, $item_id, $to_name_bak, $pmessage, $ruleerror, $config);
 	}
 
 	// stay like this when every recipient blocks the sender
@@ -581,6 +599,10 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 	if (!uddeIMcheckCAPTCHA($my_gid, $config)) {
 		return uddeIMgetReplyForm($myself, $item_id, '', $messageid, $pmessage, 7, $config);
 	}
+
+	$ruleerror = (new GroupRules($config, (int)$myself, $my_gid))->add();
+	if ($ruleerror)
+		return uddeIMgetReplyForm($myself, $item_id, '', $messageid, $pmessage, $ruleerror, $config);
 
 	$savedatum  = uddetime($config->timezone);
 	$savetoid   = 0;			// reveiver is a public user

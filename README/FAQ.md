@@ -290,6 +290,17 @@ Open a message of that person and choose "block user". The settings page of the 
 
 **Blocking > Blocked groups (registered users)** only applies to ordinary registered users. Administrators and special users can always write to all groups. Test with an ordinary account.
 
+### How do I decide who may write to whom, and how often?
+
+Use the table **Blocking > Rules per user group**. For each group of registered users you choose to which groups the members may write, and how many messages they may send per day. For example, members write to their own team and the board, and new members send at most 10 messages per day.
+
+- A group without its own choice follows the group above it. Without any rule, nothing changes.
+- A user who is in a group and also in a group below it gets the rule of the lower group. A user in groups next to each other gets everything that one of these groups allows.
+- With **Always allow replies**, users can answer a message that they received, also when they may not send a new message to that group.
+- A message to three users counts as three messages. Replies count too, a copy to yourself does not. The day starts at midnight in the time zone of the site.
+- The rules are for ordinary registered users. Special users and administrators can always write.
+- **Blocked groups** still applies: nobody can write to a blocked group, whatever the table says.
+
 ## Attachments
 
 ### Why can nobody send attachments?
@@ -389,6 +400,7 @@ Good numbers to start with are 3 links, 10 users with the same text and 3 report
 - a pause between two messages: **System > Timedelay**, and for visitors **Public > Pause between messages**
 - a maximum for visitors: **Public > Maximum messages per hour**
 - a waiting period for new accounts: **System > Days to wait**
+- a maximum number of messages per day for a user group: **Blocking > Rules per user group**
 - a maximum number of recipients: **Messages > Max. recipients**
 - a list of words that are not allowed: **Messages > Badwords filter**
 

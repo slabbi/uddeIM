@@ -6,6 +6,7 @@ namespace Uddeim\Component\Uddeim\Site\Model;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
+use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
 
 /**
  * The contact lists of one user. An administrator also gets the lists that other users share.
@@ -90,6 +91,9 @@ class UserListsModel extends BaseDatabaseModel
         if ($config->blockgroups && \uddeIMisReggedOnly($config->usergid, $config)) {
             $conditions[] = 'id NOT IN (SELECT x.user_id FROM #__user_usergroup_map AS x WHERE x.group_id IN ('
                 . \uddeIMquoteSmart($config->blockgroups) . '))';
+        }
+        if ($rule = (new GroupRules($config, (int) $this->getState('user.id'), $config->usergid))->condition($this->getDatabase()->quoteName('#__users.id'))) {
+            $conditions[] = $rule;
         }
 
         return $this->selectUsers(implode(' AND ', $conditions), $config);

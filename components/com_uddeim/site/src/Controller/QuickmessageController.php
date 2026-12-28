@@ -96,6 +96,8 @@ class QuickmessageController extends BaseController
                 return \defined('_UDDEIM_PM_EMPTYMESSAGE') ? _UDDEIM_PM_EMPTYMESSAGE : 'Empty message.';
             case 'toosoon':
                 return _UDDEIM_YOUHAVETOWAIT;
+            case 'daylimit':
+                return \uddeIMgetDayLimitText($userId, $config);
             case 'badword':
                 return _UDDEIM_BADWORD;
             default:

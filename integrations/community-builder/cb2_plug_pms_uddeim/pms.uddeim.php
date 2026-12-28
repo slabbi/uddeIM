@@ -120,6 +120,8 @@ class getuddeimTab extends cbPMSHandler {
 				return _UDDEIM_PM_EMPTYMESSAGE;
 			case 'toosoon':
 				return _UDDEIM_YOUHAVETOWAIT;
+			case 'daylimit':
+				return htmlspecialchars(uddeIMgetDayLimitText($fromid, $this->config), ENT_QUOTES, 'UTF-8');
 			case 'badword':
 				return _UDDEIM_BADWORD;
 		}
@@ -371,8 +373,10 @@ class getuddeimTab extends cbPMSHandler {
 		if (!$api) {
 			return false;
 		}
-		if (!$api->canSendMessage($myself, (int)$user->id, $reason)) {
-			if ($reason == 'newmember' || $reason == 'full')
+		// after a refused message the form comes back with the text, also at the maximum for today
+		$sending = cbGetParam($_POST, $this->_getPagingParamName("sndnewmsg")) == _UDDEIM_PM_SENDMESSAGE;
+		if (!$api->canSendMessage($myself, (int)$user->id, $reason) && !($reason == 'daylimit' && $sending)) {
+			if ($reason == 'newmember' || $reason == 'full' || $reason == 'daylimit')
 				return "<div class=\"tab_Description\">".$this->_reasonText($reason, $myself)."</div>";
 			return null;
 		}

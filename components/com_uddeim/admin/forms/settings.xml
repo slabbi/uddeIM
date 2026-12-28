@@ -223,6 +223,11 @@
       <option value="1">JYES</option>
     </field>
     <field name="config_blockgroups" label="COM_UDDEIM_SETTING_BLOCKGROUPS_LABEL" description="COM_UDDEIM_SETTING_BLOCKGROUPS_DESC" type="uddeimgroups" />
+    <field name="config_grouprules" label="COM_UDDEIM_SETTING_GROUPRULES_LABEL" description="COM_UDDEIM_SETTING_GROUPRULES_DESC" type="uddeimgrouprules" />
+    <field name="config_groupreplies" label="COM_UDDEIM_SETTING_GROUPREPLIES_LABEL" description="COM_UDDEIM_SETTING_GROUPREPLIES_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
     <field name="config_unblockCBconnections" label="COM_UDDEIM_SETTING_UNBLOCKCBCONNECTIONS_LABEL" description="COM_UDDEIM_SETTING_UNBLOCKCBCONNECTIONS_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
