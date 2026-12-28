@@ -873,8 +873,8 @@ class DisplayController extends BaseController
         $task = \uddeIMinputString($this->input, 'task', '');
         $plugin = \uddeIMcheckPlugin('pfrontend');
 
-        // The unread counter never shows the public form.
-        if (!$plugin || !$config->pubfrontend || $task === 'ajaxGetNewMessages') {
+        // The unread counter never shows the public form, and neither do the links in the e-mails to users.
+        if (!$plugin || !$config->pubfrontend || \in_array($task, ['ajaxGetNewMessages', 'show', 'showpass', 'inbox', 'settings'], true)) {
             $this->showAccessError(\uddeIMcheckMailboxAccess($context['userid'], $config));
 
             return;
