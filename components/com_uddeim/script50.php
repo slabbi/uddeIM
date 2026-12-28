@@ -136,6 +136,22 @@ class com_uddeimInstallerScript extends \stdClass
         return true;
     }
 
+    // The first installation stopped after Joomla had copied the files, but before the settings were stored.
+    // Only when there is nothing to lose: no settings, no messages and no settings file of an older version.
+    private function isUnfinishedInstallation(\Joomla\Database\DatabaseInterface $db, string $file, string $entryPoint): bool {
+        if (!is_dir(dirname($file)) || is_link($file)) return false;
+        if (file_exists($file) && !$this->isDatabaseEntryPoint($file, $entryPoint)) return false;
+        $prefix = $db->getPrefix();
+        $tables = $db->getTableList();
+        foreach (['uddeim_config', 'uddeim_config_backups', 'uddeim_config_legacy'] as $name) {
+            if (in_array($prefix.$name, $tables, true)) return false;
+        }
+        foreach (['uddeim', 'uddeim_blocks', 'uddeim_emn', 'uddeim_userlists', 'uddeim_spam', 'uddeim_attachments', 'uddeim_guests'] as $name) {
+            if (in_array($prefix.$name, $tables, true) && $db->setQuery('SELECT COUNT(*) FROM '.$db->quoteName('#__'.$name))->loadResult()) return false;
+        }
+        return true;
+    }
+
     private function checkInstallation($type, $parent) {
         // Uninstall must not depend on a working configuration reader.
         if ($type === 'uninstall') return true;
@@ -153,6 +169,17 @@ class com_uddeimInstallerScript extends \stdClass
             $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
             $state = ConfigInstallState::inspect($db)['state'];
             $file = JPATH_ADMINISTRATOR.'/components/com_uddeim/config.class.php';
+            if ($this->isUnfinishedInstallation($db, $file, $source.'config.class.php')) {
+                try { UddeimUnicodeSchemaMigration::assertConnection($db); }
+                catch (\Throwable $e) { return $this->refuse('COM_UDDEIM_UNICODE_REVIEW'); }
+                foreach (['uddeim_config_stage', 'uddeim_config_backups_stage'] as $name) {
+                    $db->setQuery('DROP TABLE IF EXISTS '.$db->quoteName('#__'.$name))->execute();
+                }
+                // Joomla sees the files and calls it an update, but the tables are only made by an installation.
+                $parent->setRoute('install');
+                $this->configMode = 'fresh';
+                return true;
+            }
             if ($type === 'install' && $state === 'empty_schema' && !file_exists($file)) {
                 foreach ($db->getTableList() as $table) {
                     if ($table === $db->getPrefix().'uddeim' || str_starts_with($table, $db->getPrefix().'uddeim_')) return $this->refuse();
