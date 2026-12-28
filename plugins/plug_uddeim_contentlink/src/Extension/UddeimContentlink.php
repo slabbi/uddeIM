@@ -19,6 +19,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseAwareTrait;
+use Joomla\Event\EventInterface;
 use Joomla\Event\SubscriberInterface;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
 
@@ -27,7 +28,8 @@ use Uddeim\Component\Uddeim\Site\Service\Fault;
  * {pmslink:id=123}, {pmslink:username=jane} and {pmslink:realname=Jane Doe},
  * with an optional text for the link: {pmslink:id=123,Write to Jane}
  * A button in the editor inserts these codes.
- * The plugin can also show a button at each article to write to its author.
+ * The plugin can also show a button at each article to write to its author,
+ * and buttons at each event of JEM to write to its creator or contact persons.
  */
 final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
 {
@@ -37,12 +39,16 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
 
     private ?\uddeIMAPI $api = null;
 
+    /** The event on this page, because JEM only gives its ID to onEventEnd. */
+    private ?object $jemEvent = null;
+
     public static function getSubscribedEvents(): array
     {
         return [
             'onContentPrepare'         => 'replaceCodes',
-            'onContentAfterTitle'      => 'addAuthorButton',
+            'onContentAfterTitle'      => 'afterTitle',
             'onContentAfterDisplay'    => 'addAuthorButton',
+            'onEventEnd'               => 'addEventButtons',
             'onEditorButtonsSetup'     => 'addEditorButton',
             'onAjaxUddeim_contentlink' => 'searchUsers',
         ];
@@ -89,6 +95,15 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
         ) ?? $text;
     }
 
+    public function afterTitle(AfterTitleEvent $event): void
+    {
+        if ($event->getContext() === 'com_jem.event') {
+            $this->jemEvent = $event->getItem();
+        }
+
+        $this->addAuthorButton($event);
+    }
+
     /** The button to write to the author, only on the page of the article itself. */
     public function addAuthorButton(AfterTitleEvent|AfterDisplayEvent $event): void
     {
@@ -120,14 +135,91 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
             return '';
         }
 
-        $this->loadLanguage();
-
         [$link, $attributes] = $this->getLink($author);
 
+        return $this->render('author', ['link' => $link, 'attributes' => $attributes]);
+    }
+
+    /**
+     * The buttons at an event of JEM. JEM calls the events of Joomla for content, but only shows the result
+     * of its own onEventEnd: at the end of the page of an event, and not on the print page.
+     */
+    public function addEventButtons(EventInterface $event): void
+    {
+        $item = $this->jemEvent;
+
+        if (!$item || !$this->params->get('eventbutton', '') || (int) $event->getArgument(0) !== (int) $item->did) {
+            return;
+        }
+
+        try {
+            $result   = $event->getArgument('result') ?: [];
+            $result[] = $this->createEventButtons($item);
+            $event->setArgument('result', $result);
+        } catch (\Throwable $e) {
+            // The visitor can still read the event, without the buttons.
+            if (class_exists(Fault::class)) {
+                Fault::log($e, 'plg_content_uddeim_contentlink');
+            }
+        }
+    }
+
+    private function createEventButtons(object $item): string
+    {
+        $names = $this->params->get('eventbutton') === 'contact' ? $this->findEventContacts($item) : [];
+        $names = array_filter($names, $this->canWriteTo(...), ARRAY_FILTER_USE_KEY);
+
+        // As with articles: only write to a creator whom the event itself shows.
+        if (
+            !$names && $item->params->get('event_show_author') && ($item->author ?? '') !== ''
+            && trim((string) ($item->created_by_alias ?? '')) === '' && $this->canWriteTo((int) $item->created_by)
+        ) {
+            $names = [(int) $item->created_by => $item->author];
+        }
+
+        if (!$names) {
+            return '';
+        }
+
+        $buttons = [];
+
+        foreach ($names as $userId => $name) {
+            [$link, $attributes] = $this->getLink($userId);
+            $buttons[]           = ['name' => $name, 'link' => $link, 'attributes' => $attributes];
+        }
+
+        return $this->render('event', ['buttons' => $buttons]);
+    }
+
+    /** @return string[] the names of the contact persons that the event shows and that have a user account, by user ID */
+    private function findEventContacts(object $item): array
+    {
+        $ids = array_filter(array_map('intval', explode(',', (string) ($item->contactid ?? ''))));
+
+        if (!$ids || !$item->params->get('event_show_contact') || !ComponentHelper::isEnabled('com_contact')) {
+            return [];
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['user_id', 'name']))
+            ->from($db->quoteName('#__contact_details'))
+            ->where([$db->quoteName('user_id') . ' > 0', $db->quoteName('published') . ' = 1'])
+            ->whereIn($db->quoteName('id'), $ids)
+            ->order($db->quoteName(['name', 'id']));
+
+        return $db->setQuery($query)->loadAssocList('user_id', 'name');
+    }
+
+    /** @param array $displayData variables for the layout */
+    private function render(string $layout, array $displayData): string
+    {
+        $this->loadLanguage();
+        extract($displayData);
         ob_start();
 
         try {
-            include PluginHelper::getLayoutPath('content', 'uddeim_contentlink', 'author');
+            include PluginHelper::getLayoutPath('content', 'uddeim_contentlink', $layout);
 
             return ob_get_contents();
         } finally {
@@ -136,11 +228,11 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
     }
 
     /** Is there any point in a button for this visitor? */
-    private function canWriteTo(int $author): bool
+    private function canWriteTo(int $recipient): bool
     {
         $api = $this->getApi();
 
-        if (!$api || !$this->findUser('id', (string) $author)) {
+        if (!$api || !$this->findUser('id', (string) $recipient)) {
             return false;
         }
 
@@ -148,13 +240,13 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
         $userId = (int) $this->getApplication()->getIdentity()?->id;
 
         if (!$userId) {
-            return $config->pubfrontend && !\uddeIMisRecipientBlockedPublic($author, $config)
-                && (\uddeIMexistsEMN($author) ? \uddeIMgetEMNpublic($author) : $config->pubfrontenddefault);
+            return $config->pubfrontend && !\uddeIMisRecipientBlockedPublic($recipient, $config)
+                && (\uddeIMexistsEMN($recipient) ? \uddeIMgetEMNpublic($recipient) : $config->pubfrontenddefault);
         }
 
         // For the other reasons the form tells the user why. Without the button, a user would know about being blocked.
-        return $userId !== $author
-            && ($api->canSendMessage($userId, $author, $reason) || !\in_array($reason, ['banned', 'group'], true));
+        return $userId !== $recipient
+            && ($api->canSendMessage($userId, $recipient, $reason) || !\in_array($reason, ['banned', 'group'], true));
     }
 
     /**

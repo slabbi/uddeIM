@@ -414,7 +414,8 @@ installation; works with every uddeIM template):
      choose which kinds of notices they want to get in their inbox, on
      their settings page in uddeIM.
 122.) Content Link plugin: an optional button at each article to send
-     the author a message.
+     the author a message, and at each event of the calendar JEM to
+     write to its creator or contact persons.
 
 Removed - code that uddeIM no longer used:
 122.) The library of the first reCAPTCHA and five more files of reCAPTCHA
