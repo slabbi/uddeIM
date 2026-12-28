@@ -177,7 +177,7 @@ try {
         'canReadMessages' => 'userid',
         'getMessage' => 'userid,messageid',
         'getMessages' => 'userid,box?,limit?,start?,unread?',
-        'getConversation' => 'userid,partnerid,limit?,start?',
+        'getConversation' => 'userid,partnerid,limit?,start?,origin?',
         'getMessageHtml' => 'message',
         'getInboxSummary' => 'limit?',
         'markAsRead' => 'userid,messageid,read?',
@@ -188,7 +188,7 @@ try {
         'getLinkToCompose' => 'toid,sef?',
         'getQuickMessageAttributes' => 'toid,display?',
         'getConfiguration' => '',
-        'sendUserMessage' => 'fromid,toid,message,replyid?,reason?,sendnotification?,checkdelay?,reference?',
+        'sendUserMessage' => 'fromid,toid,message,replyid?,reason?,sendnotification?,checkdelay?,reference?,origin?',
         'sendNewMessage' => 'fromid,toid,message,sendnotification?,updatelastsent?,delayed?',
         'sendNewMessageDelayed' => 'fromid,toid,message,sendnotification?,updatelastsent?',
         'sendNewSysMessage' => 'fromid,recipients,message,systemmsg?,validfor?,sendnotification?,forceembedded?,onerecipient?',
@@ -317,6 +317,12 @@ try {
     $check('unknown reference: only the text', $uddeim->getMessage($bram, $uddeim->sendUserMessage($anna, $bram, 'Hello', reference: 'apitest:13'))->text, 'Hello');
     $app->getDispatcher()->removeListener('onUddeimGetReference', $about);
 
+    // ------------------------------------------------------------ sendUserMessage: where the user wrote the message
+    $origin = static fn (int $id): string => (string) $db->setQuery('SELECT origin FROM #__uddeim WHERE id = ' . $id)->loadResult();
+    $check('origin is stored', $origin($uddeim->sendUserMessage($anna, $bram, 'Hello', origin: 'apitest')), 'apitest');
+    $check('no origin', $origin($uddeim->sendUserMessage($anna, $bram, 'Hello')), '');
+    $check('wrong name: no origin', $origin($uddeim->sendUserMessage($anna, $bram, 'Hello', origin: 'Api test')), '');
+
     // ------------------------------------------------------------ sendUserMessage: pause, several recipients, e-mail
     $forget();
     $uddeim = $api(['timedelay' => 3600]);
@@ -417,6 +423,9 @@ try {
     $check('unknown box', $uddeim->getMessages($bram, "inbox' OR 1=1"), []);
     $check('limit and start', $ids($uddeim->getMessages($bram, 'inbox', 1, 1)), [$three]);
     $check('conversation', $ids($uddeim->getConversation($bram, $anna)), [$four, $two, $one]);
+    $sql('UPDATE #__uddeim SET origin = ' . $db->quote('apitest') . " WHERE id IN ($two, $four)");
+    $check('conversation: only of one origin', $ids($uddeim->getConversation($bram, $anna, origin: 'apitest')), [$four, $two]);
+    $check('origin of a message', [$uddeim->getMessage($bram, $two)->origin, $uddeim->getMessage($bram, $one)->origin], ['apitest', '']);
     $check('mark as read', [$uddeim->markAsRead($bram, $four), $uddeim->getMessage($bram, $four)->read], [true, true]);
     $check('unread', $ids($uddeim->getMessages($bram, 'inbox', 20, 0, true)), [$three, $one]);
     $check('numbers', [$uddeim->getInboxTotalMessages($bram), $uddeim->getInboxUnreadMessages($bram), $uddeim->getInboxUnreadMessages($bram, $anna)], [3, 2, 1]);

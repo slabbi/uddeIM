@@ -31,7 +31,7 @@ foreach ($item->replies as $reply) {
             <?php if ($item->picture) : ?>
                 <td valign="top" rowspan="2"><?php echo $item->picture; ?></td>
             <?php endif; ?>
-            <td valign="top" width="99%"><div class="uddeim-messagefrom"><?php echo $item->user; ?><br /><?php echo $item->date; ?></div></td>
+            <td valign="top" width="99%"><div class="uddeim-messagefrom"><?php echo $item->user; ?><br /><?php echo $item->origin . $item->date; ?></div></td>
             <td valign="top"<?php echo $item->sent ? ' rowspan="2"' : ''; ?>>
                 <span class="uddeim-clear">&nbsp;</span>
                 <ul>

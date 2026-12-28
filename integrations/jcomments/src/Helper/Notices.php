@@ -54,8 +54,10 @@ final class Notices
 
         $user = Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($userId);
 
-        // JComments stores no access level for some extensions.
-        if (!$user->id || ($comment->access && !\in_array((int) $comment->access, $user->getAuthorisedViewLevels(), true))) {
+        // The article and its category. JComments stores no access level for some extensions.
+        $levels = array_filter([(int) $comment->access, (int) $comment->category_access]);
+
+        if (!$user->id || array_diff($levels, $user->getAuthorisedViewLevels())) {
             return;
         }
 

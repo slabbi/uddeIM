@@ -70,7 +70,7 @@ The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>
 | `getMessage($userid, $messageid)` | One message, or `null` | 7 |
 | `getMessages($userid, $box, $limit, $start, $unread)` | List of messages | 7 |
 | `getInboxSummary($limit = 10)` | Newest messages of the logged-in user without their text, or `null`, see [Inbox summary](#inbox-summary) | 7 |
-| `getConversation($userid, $partnerid, $limit, $start)` | List of the messages between two users | 7 |
+| `getConversation($userid, $partnerid, $limit, $start, $origin = '')` | List of the messages between two users. `$origin`: only the messages with this origin | 7 |
 | `getMessageHtml($message)` | Text of a message as safe HTML | 7 |
 | `markAsRead($userid, $messageid, $read = true)` | `true` if the message was marked as read or unread | 7 |
 | `markNoticesAsRead($userid, $sender, array $texts)` | Number of unread notices of this sender that are now read | 7 |
@@ -140,7 +140,7 @@ The result is empty for guests, for users who have to solve a CAPTCHA, and for u
 ### sendUserMessage
 
 ```php
-sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null, $sendnotification = 1, $checkdelay = 1, $reference = '')
+sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null, $sendnotification = 1, $checkdelay = 1, $reference = '', $origin = '')
 ```
 
 | Parameter | Meaning |
@@ -152,6 +152,7 @@ sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null, $sendno
 | `$sendnotification` | `0` = no e-mail notification, for example because your extension sends its own e-mail |
 | `$checkdelay` | `0` = do not check the pause between two messages, see [Several recipients](#several-recipients) |
 | `$reference` | Reference to the page that the message is about, see [onUddeimGetReference](#onuddeimgetreference) |
+| `$origin` | Short name of your extension, if messages that users write there should have an icon in the mailbox, see [onUddeimGetOrigin](#onuddeimgetorigin) |
 
 Notifications, forwarding, the autoresponder, the maximum length, the pause between messages, the badwords list and the approval of moderated users work as in uddeIM. A message that waits for approval also gets an ID. "Copy to me", captcha and passwords are not used.
 
@@ -265,6 +266,7 @@ Each message is an object:
 | `date` | Unix time |
 | `text` | Text with BB code, or `null` if the message needs a password or cannot be decrypted |
 | `read`, `archived`, `held` | `true` or `false`. `held`: waits for approval |
+| `origin` | Short name of the extension where the user wrote it, or empty, see [onUddeimGetOrigin](#onuddeimgetorigin) |
 
 Names and texts come from users. Use `htmlspecialchars()` for the names and `getMessageHtml()` for the text:
 
@@ -568,6 +570,17 @@ A user writes a message about something on your pages, such as a post in the for
 
 The reference comes from the browser. Only set the title when the current user may read the page. Without a title, the message is sent without a link.
 
+### onUddeimGetOrigin
+
+A user wrote a message in your extension, such as a chat window, and you gave its short name to `sendUserMessage()`. uddeIM stores the name with the message and shows an icon at it, for the sender and the recipient. It asks your plugin for the text of the icon, once for each page.
+
+| Argument | Meaning |
+| --- | --- |
+| `origin` | The short name: small letters, numbers and `_`, starting with a letter, at most 30 characters. Ignore the names of other extensions |
+| `label` | Set the text as plain text, in the language of the user, such as "Written in the chat window" |
+
+Without a text there is no icon, so it disappears when your extension is removed.
+
 ### Other events
 
 | Event | When | Arguments |
@@ -676,6 +689,7 @@ One record in `#__uddeim` is the message for both the sender and the recipient. 
 | `delayed` | Not 0 = waits for approval, not visible to the recipient |
 | `cryptmode` | 0 = none, 1 = obfuscated, 2 = password, 3 = Base64, 4 = OpenSSL and password, 5 = key file |
 | `crypthash` | Tells which key was used |
+| `origin` | Short name of the extension where the user wrote the message, or empty |
 
 | Field of `#__uddeim_emn` | Meaning |
 | --- | --- |
