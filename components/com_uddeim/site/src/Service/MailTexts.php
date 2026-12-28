@@ -12,7 +12,7 @@ use Joomla\CMS\Language\Text;
 /**
  * The texts of the e-mails, per language.
  *
- * Own texts of the page "E-mails" are in the setting mailtexts, as JSON: language, type of e-mail, field. Only
+ * Own texts of the page "E-mail templates" are in the setting mailtexts, as JSON: language, type of e-mail, field. Only
  * changed texts are stored. The others come from the language files, with the language overrides of Joomla.
  */
 final class MailTexts
@@ -54,7 +54,7 @@ final class MailTexts
 
     private const MAX_LENGTH = 5000;
 
-    /** The texts that the administrator changed on the page "E-mails". */
+    /** The texts that the administrator changed on the page "E-mail templates". */
     public static function own(string $type, string $tag, object $config): array
     {
         $texts = json_decode((string) $config->mailtexts, true);
@@ -62,7 +62,7 @@ final class MailTexts
         return \is_array($texts[$tag][$type] ?? null) ? $texts[$tag][$type] : [];
     }
 
-    /** The texts without the page "E-mails". An own text from a language override goes in the layout too. */
+    /** The texts without the page "E-mail templates". An own text from a language override goes in the layout too. */
     public static function defaults(string $type, string $tag): array
     {
         $rule  = self::TYPES[$type];

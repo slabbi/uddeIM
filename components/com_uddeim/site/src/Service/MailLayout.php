@@ -97,7 +97,7 @@ final class MailLayout
     /**
      * An example in this language, for the administrator.
      *
-     * @param  bool  $edit  Mark the texts that can be changed, for the page "E-mails"
+     * @param  bool  $edit  Mark the texts that can be changed, for the page "E-mail templates"
      *
      * @return  string[]  subject, plain text and HTML (empty without layout)
      */

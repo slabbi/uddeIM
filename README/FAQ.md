@@ -64,7 +64,7 @@ Check these points in this order:
 5. **System > Mailsystem**: choose "use Joomla Mail" if Joomla sends its mail through SMTP. New installations start with this choice. Test the mail settings of Joomla itself in System > Global Configuration > Server.
 6. Look in the spam folder of the recipient.
 
-With **Components > uddeIM > E-mails > Send test e-mail** you send the e-mail on that page to yourself. This also works while **Stop e-mail** is on. If it fails, the reason is in `uddeim.errors.php` in the log folder of Joomla.
+With **Components > uddeIM > Dashboard > E-mail templates > Send test e-mail** you send the e-mail on that page to yourself. This also works while **Stop e-mail** is on. If it fails, the reason is in `uddeim.errors.php` in the log folder of Joomla.
 
 ![The E-mail tab of the settings, with Stop e-mail turned on](../docs/screenshots/faq-email-settings.png)
 
@@ -86,7 +86,7 @@ uddeIM does not disclose the e-mail address of the sender. The reply address is 
 
 ### How do I change the look of the e-mails?
 
-Open **Components > uddeIM > E-mails**. The example in the middle is the real e-mail, and shows every change at once. Choose a style:
+Open **Components > uddeIM > Dashboard > E-mail templates**. The example in the middle is the real e-mail, and shows every change at once. Choose a style:
 
 - **Follow the website**: the colour and the logo come from the template of your website. This works with Cassiopeia and its child templates. Other templates store their colours in their own way, so choose **Own style** for those.
 - **Own style**: your own colours, corners and font.
@@ -94,7 +94,7 @@ Open **Components > uddeIM > E-mails**. The example in the middle is the real e-
 
 After a new installation the e-mails follow the website. An update keeps plain text until you choose another style.
 
-![The page E-mails: the kinds of e-mail, a live example, and the style](../docs/screenshots/faq-email-look.png)
+![The page E-mail templates: the kinds of e-mail, a live example, and the style](../docs/screenshots/faq-email-look.png)
 
 - Every e-mail also contains the plain text, for mail programs that do not show HTML.
 - Use a PNG, JPG or GIF image as logo. Many mail programs do not show SVG.
@@ -103,13 +103,13 @@ After a new installation the e-mails follow the website. An update keeps plain t
 
 ### Can I change the text of the e-mails?
 
-Yes. Open **Components > uddeIM > E-mails** and click a text in the example, or open the tab **Texts**. Choose the language, type your text, and click a placeholder to insert it, such as the name of the sender. **Restore standard texts** brings back the texts of uddeIM. An update keeps your texts.
+Yes. Open **Components > uddeIM > Dashboard > E-mail templates** and click a text in the example, or open the tab **Texts**. Choose the language, type your text, and click a placeholder to insert it, such as the name of the sender. **Restore standard texts** brings back the texts of uddeIM. An update keeps your texts.
 
 ![The tab Texts, with placeholders to click](../docs/screenshots/faq-email-texts.png)
 
 uddeIM uses the texts of the language in which the website is shown to the person who causes the e-mail, so change the texts for every language of your website. E-mails with layout and plain text e-mails have their own texts. Only the subject is shared.
 
-**Language overrides** of Joomla keep working too, for the client **Site**. The page E-mails shows them as the standard text. These are the constants, with `\n` for a new line:
+**Language overrides** of Joomla keep working too, for the client **Site**. The page E-mail templates shows them as the standard text. These are the constants, with `\n` for a new line:
 
 | Text | Used for |
 | --- | --- |

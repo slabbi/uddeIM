@@ -346,7 +346,7 @@
       <option value="1">JYES</option>
     </field>
   </fieldset>
-  <!-- On the page "E-mails" instead of a tab. -->
+  <!-- On the page "E-mail templates" instead of a tab. -->
   <fieldset name="mails">
     <field name="config_mailhtml" type="hidden" />
     <field name="config_mailcolour" type="hidden" />

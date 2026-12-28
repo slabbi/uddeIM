@@ -416,10 +416,10 @@ New - e-mails with a layout:
      with a button to the message. The plain text is always sent along.
      A new installation starts with the layout, an update keeps plain
      text.
-123.) New page "E-mails" in the administrator, with a live example. The
-     e-mails follow the colour and the logo of the website (Cassiopeia
-     and its child templates), or have your own colours, corners, font
-     and logo.
+123.) New page "E-mail templates" on the dashboard of uddeIM, with a live
+     example. The e-mails follow the colour and the logo of the website
+     (Cassiopeia and its child templates), or have your own colours,
+     corners, font and logo.
 124.) Own texts for each e-mail and language on the same page, with
      placeholders to click. Language overrides keep working.
 125.) New button "Send test e-mail" on that page.

@@ -1,4 +1,4 @@
-/* uddeIM - page "E-mails" in the administrator. The colours come from the administrator template, light or dark. */
+/* uddeIM - page "E-mail templates" in the administrator. The colours come from the administrator template, light or dark. */
 .uim-mails {
     --uim-line: color-mix(in srgb, var(--body-color) 18%, transparent);
     --uim-muted: color-mix(in srgb, var(--body-color) 78%, transparent);

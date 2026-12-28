@@ -1,5 +1,5 @@
 // uddeIM - GNU/GPLv3, see LICENSES folder.
-// The page "E-mails": choose an e-mail, change its look and texts, and see the real e-mail at once.
+// The page "E-mail templates": choose an e-mail, change its look and texts, and see the real e-mail at once.
 (() => {
     'use strict';
 

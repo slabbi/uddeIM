@@ -13,7 +13,7 @@ use Uddeim\Component\Uddeim\Site\Service\MailLayout;
 use Uddeim\Component\Uddeim\Site\Service\MailTexts;
 
 /**
- * The page "E-mails": save, example and test e-mail.
+ * The page "E-mail templates": save, example and test e-mail.
  *
  * The values are settings of uddeIM, so DatabaseConfigWriter checks and stores them.
  */
