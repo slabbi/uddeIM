@@ -137,7 +137,7 @@ $sort = fn (string $title, string $column): string => HTMLHelper::_(
             <?php if (!$this->items) : ?>
                 <p class="uim-muted"><?php echo Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?></p>
             <?php else : ?>
-                <div class="table-responsive">
+                <div class="table-responsive position-relative">
                     <table class="uim-table uim-figures-table">
                         <caption class="visually-hidden"><?php echo $this->escape(Text::_('COM_UDDEIM_MAINTENANCE_PER_USER')); ?></caption>
                         <thead>

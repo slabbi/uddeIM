@@ -14,6 +14,8 @@
         const result = document.getElementById('uddeim-result');
         const defaults = Joomla.getOptions('uddeim.settingsDefaults', {});
         const always = Joomla.getOptions('uddeim.settingsAlways');
+        // "email" also finds "e-mail".
+        const plain = (words) => words.toLowerCase().replaceAll('-', '');
         const serverErrors = new Map();
         const links = [...page.querySelectorAll('[data-uddeim-tab]')];
         const sections = [...page.querySelectorAll('[data-uddeim-section]')];
@@ -33,7 +35,7 @@
                 group: row.closest('.uim-group'),
                 tab: row.closest('[data-uddeim-section]').dataset.uddeimSection,
                 // Only the text: a number or a date in a list would give odd search results.
-                words: `${[...row.querySelectorAll('[id$="-lbl"], .uim-short, .uim-full')].map((part) => part.textContent).join(' ')} ${row.closest('.uim-group').querySelector('h3').textContent} ${row.dataset.words}`.toLowerCase(),
+                words: plain(`${[...row.querySelectorAll('[id$="-lbl"], .uim-short, .uim-full')].map((part) => part.textContent).join(' ')} ${row.closest('.uim-group').querySelector('h3').textContent} ${row.dataset.words}`),
             });
         });
         /** The rules per user group: a table with a few fields for each group, read and set as one value. */
@@ -167,7 +169,7 @@
         remember(current);
 
         const show = () => {
-            const query = search.value.trim().toLowerCase();
+            const query = plain(search.value.trim());
             const filtered = query !== '' || only.checked;
             let found = 0;
             page.classList.toggle('uim-filtered', filtered);
@@ -370,6 +372,14 @@
         refreshErrors();
         show();
         if (!search.value) linkedGroup()?.scrollIntoView();
+
+        // After the Back button, Chrome fills in what was typed before, without an event. Count these changes, and
+        // let Joomla hide and show the dependent settings.
+        window.addEventListener('pageshow', () => settings.forEach((setting) => {
+            if (!isChanged(setting)) return;
+            const { fields } = setting;
+            (fields.find((field) => field.type === 'radio' && field.checked) ?? fields[0]).dispatchEvent(new Event('change', { bubbles: true }));
+        }));
 
         document.getElementById('toolbar-save')?.addEventListener('click', () => {
             attempted = true;
