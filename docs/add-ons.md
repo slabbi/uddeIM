@@ -10,6 +10,7 @@ An add-on connects uddeIM to another extension. The other extension does not hav
 | [JoomCCK](#joomcck) | At each record, to its author | Yes |
 | [JoomGallery](#joomgallery) | At each image, to its owner | No |
 | [HikaShop](#hikashop) | At each product, to the shop | Yes |
+| [JEM](#jem) | Already in uddeIM itself | Yes |
 
 The pictures show the development version on Joomla 6, with invented names and messages. Select a picture to see it in full size.
 
@@ -79,3 +80,26 @@ The contact person sees the question and the new order in the inbox:
 <a href="screenshots/hikashop-inbox.png"><img src="screenshots/hikashop-inbox.png" alt="The uddeIM inbox of the shop with a notice about a new order and a question about a product" width="700"></a>
 
 File: `plug_uddeim_hikashop_j50.zip` · Plugin: "uddeIM HikaShop" · [More about this add-on](../integrations/hikashop/README.md)
+
+---
+
+## JEM
+
+[JEM](https://www.joomlaeventmanager.net) is an event calendar in which users can register for events.
+
+**What the add-on adds:**
+
+- Notices for the attendee: a place, the waiting list, a place from the waiting list, a cancellation or an invitation.
+- Notices for the organiser of the event about registrations, cancellations and the waiting list, with the comment of the attendee.
+
+You choose which of these notices users get. The button at an event to write to its organiser does not need this add-on: it is in the plugin "uddeIM Content Link" of uddeIM, see [the main page](../README.md#jem-integration).
+
+The attendee sees that a place became free:
+
+<a href="screenshots/jem-inbox.png"><img src="screenshots/jem-inbox.png" alt="The uddeIM inbox of an attendee with notices of JEM about the waiting list and a place" width="700"></a>
+
+The organiser sees who registered:
+
+<a href="screenshots/jem-organiser.png"><img src="screenshots/jem-organiser.png" alt="The uddeIM inbox of the organiser with notices of JEM about two attendees" width="700"></a>
+
+File: `plug_uddeim_jem_j50.zip` · Plugin: "uddeIM JEM" · [More about this add-on](../integrations/jem/README.md)

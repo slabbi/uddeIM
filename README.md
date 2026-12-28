@@ -78,7 +78,7 @@ These modules and plugins are part of `pkg_uddeim_<version>.zip`. They are also 
 | `mod_uddeim_simple_notifier_j50.zip` | Legacy: icon with the number of new messages, use the layout "icon" of `mod_uddeim` |
 | `mod_uddeim_mailbox_j50.zip` | Mailbox navigation and message counters |
 | `mod_uddeim_statistics_j50.zip` | Aggregate messaging statistics |
-| `plug_uddeim_contentlink_j50.zip` | Links and buttons in content to write a message to a user, without leaving the page. Also for events, see [JEM integration](#jem-integration) |
+| `plug_uddeim_contentlink_j50.zip` | Links and buttons in content to write a message to a user, without leaving the page. Also for contacts of Joomla, and for events, see [JEM integration](#jem-integration) |
 | `plug_uddeim_kunena_j50.zip` | Private messages in the Kunena forum, see [Kunena integration](#kunena-integration) |
 | `plug_uddeim_hooks_j50.zip` | Legacy: only for older extensions that use the hooks of uddeIM |
 | `plug_uddeim_user_j50.zip` | Removes the uddeIM data of a user when the Joomla account is deleted |
@@ -153,6 +153,8 @@ The button at an event, and the short form that opens without leaving the page. 
 
 [Screenshot of the options](docs/screenshots/README.md#buttons-at-articles-and-events)
 
+For notices in the inbox about registrations and the waiting list, there is a separate [add-on for JEM](docs/add-ons.md#jem).
+
 ## Add-ons
 
 Add-ons connect uddeIM to other extensions. They are not part of `pkg_uddeim_<version>.zip`, so install only the ones you need. They are separate files in the unzip-first download.
@@ -162,6 +164,7 @@ Add-ons connect uddeIM to other extensions. They are not part of `pkg_uddeim_<ve
 | `plug_uddeim_joomcck_j50.zip` | A button at each record of [JoomCCK](https://github.com/JoomCoder-com/JoomCCK) to write to its author, and the notices of JoomCCK in the uddeIM inbox |
 | `plug_uddeim_joomgallery_j50.zip` | A button at each image of [JoomGallery](https://github.com/JoomGalleryfriends/JoomGallery) to write to its owner |
 | `plug_uddeim_hikashop_j50.zip` | A button at each product of [HikaShop](https://www.hikashop.com/) to ask a question, and notices about orders in the uddeIM inbox |
+| `plug_uddeim_jem_j50.zip` | Notices in the uddeIM inbox about registrations, cancellations and the waiting list of events in [JEM](https://www.joomlaeventmanager.net) |
 
 See [what each add-on adds, with screenshots](docs/add-ons.md).
 

@@ -33,6 +33,12 @@ With the plugin "uddeIM Content Link", each article can have a button to write t
 
 <a href="contentlink-article.png"><img src="contentlink-article.png" alt="A Joomla article with the button Send the author a message below the text" width="700"></a>
 
+### Writing to a contact
+
+The same plugin can show a button on the page of each contact of Joomla that is linked to a user.
+
+<a href="contentlink-contact.png"><img src="contentlink-contact.png" alt="The page of a contact with the button Send a message below the name" width="700"></a>
+
 ### Writing to the organiser of an event
 
 The same plugin can show a button at each event of the calendar JEM, for the creator or the contact persons of the event.
@@ -55,9 +61,9 @@ All tasks in one place, with the number of reported messages.
 
 ### Buttons at articles and events
 
-The options of the plugin "uddeIM Content Link". Both buttons are off by default.
+The options of the plugin "uddeIM Content Link". The buttons are off by default.
 
-<a href="contentlink-options.png"><img src="contentlink-options.png" alt="The options of the plugin uddeIM Content Link, with a button below the article and a button at events of JEM" width="700"></a>
+<a href="contentlink-options.png"><img src="contentlink-options.png" alt="The options of the plugin uddeIM Content Link, with buttons at articles, contacts and events of JEM" width="700"></a>
 
 ---
 

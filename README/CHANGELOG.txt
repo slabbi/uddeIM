@@ -507,6 +507,13 @@ New - add-ons, separate downloads that are not in pkg_uddeim:
 134.) Add-on for HikaShop: a button at each product to ask a question,
      and notices about new orders and about the status of an order.
      Tested with HikaShop Starter 6.8.6 on Joomla 5.4 and 6.2.
+135.) Add-on for JEM: notices about registrations, cancellations and
+     the waiting list of an event, for the attendee and the organiser.
+     Tested with JEM 5.0.2 on Joomla 5.4 and 6.2.
+
+New - the plugin plug_uddeim_contentlink:
+136.) Button at each contact of Joomla to write to the linked user. Off
+     by default.
 
 
 Changes in 5.6.3:
