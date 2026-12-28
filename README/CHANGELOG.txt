@@ -64,7 +64,8 @@ New and improved:
      and French texts added. All texts are in Joomla language files now,
      so they can be changed with the language overrides of Joomla. A text
      without a translation is shown in English. The names of months and
-     days come from Joomla.
+     days come from Joomla. Times are shown in the time zone of Joomla,
+     see "INSTALL AND UPGRADE.txt".
 14.) Kunena avatars and profile links work with current Kunena versions.
      New plugin "uddeIM Kunena" for private messages in the forum, with a
      short form in the page. It replaces the plugin that came with Kunena

@@ -162,9 +162,9 @@ class UsercheckModel extends BaseDatabaseModel
     }
 
     /** SQL for the day of a trash date, in the time zone of the administrator. */
-    private function trashDay(string $column): string
+    private function trashDay(string $column, object $config): string
     {
-        return 'FLOOR((' . $column . ' + ' . 3600 * (int) uddeIMgetUserTZ() . ') / 86400)';
+        return 'FLOOR((' . $column . ' + ' . (uddeIMlocalDate(uddetime($config->timezone), $config)->getOffset() - (int) ((float) $config->timezone * 3600)) . ') / 86400)';
     }
 
     /**
@@ -188,11 +188,11 @@ class UsercheckModel extends BaseDatabaseModel
 
         foreach (['received' => ['toid', 'totrashdate'], 'sent' => ['fromid', 'totrashdateoutbox']] as $kind => [$user, $date]) {
             $query = $db->getQuery(true)
-                ->select([$this->trashDay($date) . ' AS ' . $db->quoteName('day'), 'COUNT(*) AS ' . $db->quoteName('n'), 'SUM(CASE WHEN ' . $old[$kind] . ' THEN 1 ELSE 0 END) AS ' . $db->quoteName('old')])
+                ->select([$this->trashDay($date, $config) . ' AS ' . $db->quoteName('day'), 'COUNT(*) AS ' . $db->quoteName('n'), 'SUM(CASE WHEN ' . $old[$kind] . ' THEN 1 ELSE 0 END) AS ' . $db->quoteName('old')])
                 ->from($db->quoteName('#__uddeim'))
                 ->where([$db->quoteName($user) . ' = :userid', $where[$kind]])
                 ->bind(':userid', $userId, ParameterType::INTEGER)
-                ->group($this->trashDay($date));
+                ->group($this->trashDay($date, $config));
 
             foreach ($db->setQuery($query)->loadObjectList() as $row) {
                 $day          = (int) $row->day;
@@ -231,7 +231,7 @@ class UsercheckModel extends BaseDatabaseModel
         foreach (['received' => ['toid', 'totrash', 'totrashdate'], 'sent' => ['fromid', 'totrashoutbox', 'totrashdateoutbox']] as $kind => [$user, $flag, $date]) {
             $query = $db->getQuery(true)
                 ->update($db->quoteName('#__uddeim'))
-                ->where([$db->quoteName($user) . ' = :userid', $where[$kind], $this->trashDay($date) . ' IN (' . implode(',', $days) . ')'])
+                ->where([$db->quoteName($user) . ' = :userid', $where[$kind], $this->trashDay($date, $config) . ' IN (' . implode(',', $days) . ')'])
                 ->bind(':userid', $userId, ParameterType::INTEGER)
                 ->set([$db->quoteName($flag) . ' = 0', $db->quoteName($date) . ' = NULL']);
 
