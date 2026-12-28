@@ -212,13 +212,6 @@ function uddeIMcheckCAPTCHA($my_gid, $config) {
 			}
 		} 
 		elseif ($config->captchatype==1) {
-			//$pathtouser  = uddeIMgetPath('user');
-			//require_once($pathtouser."/recaptchalib.php");
-			//$resp = recaptcha_check_answer ($config->recaptchaprv,
-                                      //$_SERVER["REMOTE_ADDR"],
-                                      //$_POST["recaptcha_challenge_field"],
-                                      //$_POST["recaptcha_response_field"]);		
-			//if (!$resp->is_valid)
 			$capinput = Factory::getApplication()->getInput()->get('eccl', '', 'RAW');
             			if (!CheckCaptcha($capinput, 0))	// the pause between messages is checked apart from this
                 		return false;
@@ -738,13 +731,9 @@ function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config, $publicnam
 	}
 
 	getAdditonalGroups($add_special, $add_admin, $config);
-	if (uddeIMcheckJversion()>=2) {		// J1.6
-		$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
-				INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
-				WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")";
-	} else {
-		$sql="SELECT id FROM `#__users` WHERE block=0 AND gid IN (24,25".$add_admin.")";
-	}
+	$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
+			INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
+			WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")";
 	$db->setQuery($sql);
 	$receivers = $db->loadObjectList();
 	// no e-mail to the person who is reported
@@ -1014,7 +1003,6 @@ function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_t
 		$var_fromname = $publicname ? $publicname : $config->sysm_username;
 	}
 
-//	$ret = uddeIMgetNameEmailFromID($var_toid, $var_toname, $var_tomail, $config);
 	$var_toname = uddeIMgetNameFromID($var_toid, $config);
 	$var_tomail = uddeIMgetEMailFromID($var_toid, $config);
 
@@ -1674,8 +1662,6 @@ function uddeIMprintCaptcha($config, $dwf_errorcode = 0) {
 		echo "</div>";
 	} 
 	elseif ($config->captchatype==1) {
-		//$pathtouser  = uddeIMgetPath('user');
-		//require_once($pathtouser."/recaptchalib.php");
 		echo "<div class='uddeim-captcha alert alert-link alert-light' style='display:inline-block;'>"._UDDEIM_SECURITYCODE."*&nbsp;&nbsp;";
 	        echo numericcaptcha($dwf_errorcode);
 		echo "</div>";

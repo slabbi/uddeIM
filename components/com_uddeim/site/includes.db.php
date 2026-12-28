@@ -114,24 +114,17 @@ function uddeIMgetGID($myself) {
 	$database = uddeIMgetDatabase();
 	$my_gid = Array();
 	if ($myself) {
-		if (uddeIMcheckJversion()>=4) {		// J1.6
-			$sql="SELECT g.id AS gid 
-				FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
-				INNER JOIN `#__usergroups` AS g ON um.group_id=g.id WHERE u.id=".(int)$myself;
-			$database->setQuery($sql);
-			$rows = $database->loadObjectList();
-			$my_gid = Array();					// 1 = Public, 2 = Registered, ...
-			foreach($rows as $key => $value) {
-				if ($value->gid==1 || $value->gid==9) //9=guest
-					$my_gid[] = 1;
-				else
-					$my_gid[] = (int)$value->gid;
-			}
-		} else {
-			$sql="SELECT gid FROM `#__users` AS u WHERE u.id=".(int)$myself;
-			$database->setQuery($sql);
-			$ret = (int)$database->loadResult();	// 0 = Public, 18=Registered, ...
-			$my_gid = Array($ret);
+		$sql="SELECT g.id AS gid 
+			FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+			INNER JOIN `#__usergroups` AS g ON um.group_id=g.id WHERE u.id=".(int)$myself;
+		$database->setQuery($sql);
+		$rows = $database->loadObjectList();
+		$my_gid = Array();					// 1 = Public, 2 = Registered, ...
+		foreach($rows as $key => $value) {
+			if ($value->gid==1 || $value->gid==9) //9=guest
+				$my_gid[] = 1;
+			else
+				$my_gid[] = (int)$value->gid;
 		}
 	}
 	return $my_gid;
@@ -150,14 +143,6 @@ function uddeIMpublicGroupExclusion($groups) {
 		." INNER JOIN `#__usergroups` AS g ON g.id=um.group_id"
 		." WHERE um.user_id=a.id AND (CASE WHEN g.id IN (1,9) THEN 1 ELSE g.id END) IN ("
 		.implode(',', $ids).")) ";
-}
-
-function uddeIMgetNameFromUsername($username, $config) {
-	$database = uddeIMgetDatabase();
-	$sql="SELECT ".($config->realnames ? "name" : "username")." FROM `#__users` WHERE username = " . $database->Quote( $username );		// username only is correct here
-	$database->setQuery($sql);
-	$value = $database->loadResult();
-	return $value;
 }
 
 function uddeIMgetNameFromID($id, $config) {
@@ -187,19 +172,6 @@ function uddeIMgetEMailFromID($id, $config) {
 	$sql="SELECT email FROM `#__users` WHERE id=".(int)$id;
 	$database->setQuery($sql);
 	$value = $database->loadResult();
-	return $value;
-}
-
-// DO NOT USE THIS ON JOOMLA 1.5 (loadObject is broken)
-function uddeIMgetNameEmailFromID($id, &$name, &$email, $config) {
-	$database = uddeIMgetDatabase();
-	$sql="SELECT ".($config->realnames ? "name" : "username")." AS displayname, email FROM `#__users` WHERE id=".(int)$id;
-	$database->setQuery($sql);
-	$value = NULL;
-	if($database->loadObject($value)) {
-		$name = $value->displayname;
-		$email = $value->email;
-	}
 	return $value;
 }
 
@@ -357,8 +329,7 @@ function uddeIMgetItemidComponent($component, $config) {
 		$accessFilter = 'client_id=0 AND '.($levels ? 'access IN ('.implode(',', $levels).')' : '1=0');
 	}
 	$sql="SELECT COUNT(id) as ids, MIN(id) as menuid FROM `#__menu` WHERE link LIKE '%".$component."%' AND published=1 AND ".$accessFilter;
-	if (uddeIMcheckJversion()>=2)          // J1.6
-		$sql.=" AND language IN (" . $database->Quote($lang->get('tag')) . ",'*')";
+	$sql.=" AND language IN (" . $database->Quote($lang->get('tag')) . ",'*')";
 	//$sql.=" LIMIT 1"; //no limit needed as count in select returns only 1 row
 
 	$database->setQuery($sql);
@@ -889,25 +860,9 @@ function uddeIMgetAttachmentCount($messageid) {
 	return \Uddeim\Component\Uddeim\Administrator\Helper\Attachments::count((int)$messageid);
 }
 
-function uddeIMgetFlagged($messageid) {
-	$database = uddeIMgetDatabase();
-	$sql="SELECT flagged FROM `#__uddeim` WHERE id=".(int)$messageid;
-	$database->setQuery($sql);
-	$value = (int)$database->loadResult();
-	return $value;
-}
-
 function uddeIMgetDelayed($messageid) {
 	$database = uddeIMgetDatabase();
 	$sql="SELECT `delayed` FROM `#__uddeim` WHERE id=".(int)$messageid;
-	$database->setQuery($sql);
-	$value = (int)$database->loadResult();
-	return $value;
-}
-
-function uddeIMgetToread($messageid) {
-	$database = uddeIMgetDatabase();
-	$sql="SELECT toread FROM `#__uddeim` WHERE id=".(int)$messageid;
 	$database->setQuery($sql);
 	$value = (int)$database->loadResult();
 	return $value;
@@ -932,14 +887,6 @@ function uddeIMgetArchivedFromTrashedMessage($myself, $messageid) {
 function uddeIMgetTotrash($myself, $messageid) {
 	$database = uddeIMgetDatabase();
 	$sql="SELECT totrash FROM `#__uddeim` WHERE toid=".(int)$myself." AND id=".(int)$messageid;
-	$database->setQuery($sql);
-	$value = (int)$database->loadResult();
-	return $value;
-}
-
-function uddeIMgetTotrashoutbox($myself, $messageid) {
-	$database = uddeIMgetDatabase();
-	$sql="SELECT totrashoutbox FROM `#__uddeim` WHERE fromid=".(int)$myself." AND id=".(int)$messageid;
 	$database->setQuery($sql);
 	$value = (int)$database->loadResult();
 	return $value;

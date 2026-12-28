@@ -877,32 +877,30 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 
         $usql = 0;
         $universe = '';
-		if (uddeIMcheckJversion()>=2) {		// J1.6
-			if ($sysgm_universe=="sysgm_toall") {
-				$universe=_UDDEIM_SYSGM_WILLSENDTOALL;
-				$usql="SELECT count(id) FROM `#__users` WHERE block=0";
-			} elseif ($sysgm_universe=="sysgm_toalllogged") {
-				$universe=_UDDEIM_SYSGM_WILLSENDTOALLLOGGED;
-				$usql="SELECT count(DISTINCT a.id) FROM `#__users` AS a, `#__session` AS b WHERE a.block=0 AND a.id=b.userid";
-			} elseif ($sysgm_universe=="sysgm_toallspecial") {
-				$universe=_UDDEIM_SYSGM_WILLSENDTOALLSPECIAL;
-				$usql="SELECT count(*) FROM (SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
-						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-						WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("3,4,5,6,7,8".$add_admin.$add_special).")) AS aTable";
-			} elseif ($sysgm_universe=="sysgm_toalladmins") {
-				$universe=_UDDEIM_SYSGM_WILLSENDTOALLADMINS;
-				$usql="SELECT count(*) FROM (SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
-						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-						WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")) AS aTable";
-			} elseif ($config->showgroups) {
-				$aclsql = "SELECT title AS name FROM `#__usergroups` WHERE id=".(int)$sysgm_universe;
-				$database->setQuery($aclsql);
-				$universe=$database->loadResult();
-				$usql="SELECT count(*) FROM (SELECT DISTINCT u.id
-						FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
-						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-						WHERE u.block=0 AND g.id=".(int)$sysgm_universe.") AS aTable";
-			}
+		if ($sysgm_universe=="sysgm_toall") {
+			$universe=_UDDEIM_SYSGM_WILLSENDTOALL;
+			$usql="SELECT count(id) FROM `#__users` WHERE block=0";
+		} elseif ($sysgm_universe=="sysgm_toalllogged") {
+			$universe=_UDDEIM_SYSGM_WILLSENDTOALLLOGGED;
+			$usql="SELECT count(DISTINCT a.id) FROM `#__users` AS a, `#__session` AS b WHERE a.block=0 AND a.id=b.userid";
+		} elseif ($sysgm_universe=="sysgm_toallspecial") {
+			$universe=_UDDEIM_SYSGM_WILLSENDTOALLSPECIAL;
+			$usql="SELECT count(*) FROM (SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+					INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+					WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("3,4,5,6,7,8".$add_admin.$add_special).")) AS aTable";
+		} elseif ($sysgm_universe=="sysgm_toalladmins") {
+			$universe=_UDDEIM_SYSGM_WILLSENDTOALLADMINS;
+			$usql="SELECT count(*) FROM (SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+					INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+					WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")) AS aTable";
+		} elseif ($config->showgroups) {
+			$aclsql = "SELECT title AS name FROM `#__usergroups` WHERE id=".(int)$sysgm_universe;
+			$database->setQuery($aclsql);
+			$universe=$database->loadResult();
+			$usql="SELECT count(*) FROM (SELECT DISTINCT u.id
+					FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+					INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+					WHERE u.block=0 AND g.id=".(int)$sysgm_universe.") AS aTable";
 		}
 
 
@@ -1009,38 +1007,23 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 		$savemessage = uddeIMprepareMessage(uddeIMRemoveXSS($pmessage), $config);
 
 		getAdditonalGroups($add_special, $add_admin, $config);
-		if (uddeIMcheckJversion()>=2) {		// J1.6
-			// who shall get the message?
-			if($sysgm_universe=="sysgm_toall") {
-				$sql="SELECT id FROM `#__users` WHERE block=0";
-			} elseif($sysgm_universe=="sysgm_toalllogged") {
-				$sql="SELECT DISTINCT a.id FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
-			} elseif($sysgm_universe=="sysgm_toallspecial") {
-				$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
-							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("3,4,5,6,7,8".$add_admin.$add_special).")";
-			} elseif($sysgm_universe=="sysgm_toalladmins") {
-				$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
-							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")";
-			} elseif ($config->showgroups) {
-				$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
-							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id=".(int)$sysgm_universe;
-			}
-		} else {
-			// who shall get the message?
-			if($sysgm_universe=="sysgm_toall") {
-				$sql="SELECT id FROM `#__users` WHERE block=0";
-			} elseif($sysgm_universe=="sysgm_toalllogged") {
-				$sql="SELECT DISTINCT a.id FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
-			} elseif($sysgm_universe=="sysgm_toallspecial") {
-				$sql="SELECT id FROM `#__users` WHERE block=0 AND gid IN (19,20,21,23,24,25".$add_admin.")";
-			} elseif($sysgm_universe=="sysgm_toalladmins") {
-				$sql="SELECT id FROM `#__users` WHERE block=0 AND gid IN (24,25".$add_admin.")";
-			} elseif ($config->showgroups) {
-				$sql="SELECT id FROM `#__users` WHERE block=0 AND gid=".(int)$sysgm_universe;
-			}
+		// who shall get the message?
+		if($sysgm_universe=="sysgm_toall") {
+			$sql="SELECT id FROM `#__users` WHERE block=0";
+		} elseif($sysgm_universe=="sysgm_toalllogged") {
+			$sql="SELECT DISTINCT a.id FROM `#__users` AS a, `#__session` AS b WHERE block=0 AND a.id=b.userid";
+		} elseif($sysgm_universe=="sysgm_toallspecial") {
+			$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+						WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("3,4,5,6,7,8".$add_admin.$add_special).")";
+		} elseif($sysgm_universe=="sysgm_toalladmins") {
+			$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+						WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")";
+		} elseif ($config->showgroups) {
+			$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
+						INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
+						WHERE u.block=0 AND g.id=".(int)$sysgm_universe;
 		}
 		// query the database
 		$database->setQuery($sql);

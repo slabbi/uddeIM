@@ -341,7 +341,6 @@ function uddeIMpublicDispatchEMN($var_msgid, $item_id, $var_fromname, $var_toid,
 	if (!$fromname)
 		$fromname = _UDDEIM_PUBLICUSER;
 
-//	$ret = uddeIMgetNameEmailFromID($var_toid, $var_toname, $var_tomail, $config);
 	$var_toname = uddeIMgetNameFromID($var_toid, $config);
 	$var_tomail = uddeIMgetEMailFromID($var_toid, $config);
 
