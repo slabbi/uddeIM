@@ -160,9 +160,8 @@
 }
 
 /* The logo above the dashboard */
-.uim-brand { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.25rem; }
-.uim-dashboard .uim-brand h2 { font-size: 1.5rem; }
-.uim-brand p { margin: 0; color: var(--uim-muted); }
+.uim-dashboard .uim-brand { gap: 1rem 1.6rem; padding: 1.6rem 1.8rem; }
+.uim-dashboard .uim-brand h2 { margin-bottom: .3rem; font-size: 1.7rem; }
 
 /* The other pages */
 [data-bs-theme="dark"] .uim-page { --link-color: var(--uim-accent); }

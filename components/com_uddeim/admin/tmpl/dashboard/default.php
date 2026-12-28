@@ -13,12 +13,12 @@ $figures = ['TODAY' => array_sum(\array_slice($this->days, -1)), 'WEEK' => array
 $dates   = array_keys($this->days);
 ?>
 <div class="uim-dashboard">
-    <header class="uim-brand">
-        <img src="<?php echo $this->escape($this->logoUrl); ?>" alt="" width="56" height="56">
-        <div>
-            <h2>uddeIM</h2>
-            <p><?php echo $this->escape(Text::_('COM_UDDEIM_ABOUT_TAGLINE') . ($this->version !== '' ? ' · ' . Text::sprintf('COM_UDDEIM_ABOUT_VERSION_N', $this->version) : '')); ?></p>
-        </div>
+    <header class="uim-card uim-head uim-brand">
+        <img src="<?php echo $this->escape($this->logoUrl); ?>" alt="" width="84" height="84">
+        <div><h2>uddeIM</h2><p><?php echo $this->escape(Text::_('COM_UDDEIM_ABOUT_TAGLINE')); ?></p></div>
+        <?php if ($this->version !== '') : ?>
+            <span class="uim-chip"><?php echo $this->escape(Text::sprintf('COM_UDDEIM_ABOUT_VERSION_N', $this->version)); ?></span>
+        <?php endif; ?>
     </header>
 
     <div class="uim-top">
