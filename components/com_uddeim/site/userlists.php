@@ -24,6 +24,7 @@ function uddeIMsaveLists($myself, $item_id, $listid, $listname, $listdesc, $list
 	$listname=str_replace(" ", "", $listname);
 	// Letters and digits of every language. The name is used without escaping in the message form, so no other characters.
 	$listname=(string)preg_replace("/[^\p{L}\p{M}\p{N}_\-]/u","",$listname);
+	$listname=uddeIMcolumnText($listname, '#__uddeim_userlists', 'name');
 	if ($listname==="") { $listname = "untitled"; }
 	$listname=mb_substr($listname, 0, 40, 'UTF-8');		// size of the column
 	
