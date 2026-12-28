@@ -29,7 +29,8 @@ Please note before upgrading:
      Modules and plugins that are new on a site stay off. Update the
      Community Builder plugins separately. They now have the same version
      number as uddeIM; it was 5.0.
-     An upgrade from 5.6.3 or older that was cut off can be repeated.
+     An upgrade from 5.6.3 or older that was cut off can be repeated,
+     and so can a first installation.
  7.) Repair in Maintenance no longer deletes messages from the mailboxes
      of other users, unless you select this.
  8.) Community Builder plugin: the options "Unescape '\n'" and "Double
@@ -58,6 +59,8 @@ New and improved:
      look the same as before.
 11.) Emoji can be stored in messages. Existing installations can update
      the database in Maintenance. Optional emoji picker, off by default.
+     Tables that were converted to utf8mb4 before, and tables with the
+     engine Aria, no longer stop the update from 5.6.3.
      Before this update, messages with emoji can be sent too; emoji in
      other texts, such as names and file names, are left out until then.
      New formatting buttons above the message, with one button for the
@@ -515,6 +518,8 @@ New - e-mails with a layout:
      with a search and with the users who need attention, so it also works
      with very many users. A click on a user opens one page with all
      settings, also for a user without own settings.
+     A very long name stays within the page, and a long message can be
+     read with the keyboard.
 133.) Check and repair the database: every user in the list has an ID and a
      link, and can be unchecked.
 134.) Statistics shows charts per day and per month.

@@ -20,6 +20,13 @@ final class UddeimUnicodeSchemaMigration
     // Columns that an update adds: an older table does not have them yet.
     private const NEW_COLUMNS = ['uddeim' => ['origin'], 'uddeim_emn' => ['forumnoticesoff'], 'uddeim_spam' => ['reason']];
 
+    // ALTER TABLE ... CONVERT TO CHARACTER SET utf8mb4 also turns text into mediumtext. A larger column is fine.
+    private static function fits(string $actual, string $type): bool
+    {
+        if ($type === 'text') return in_array($actual, ['text','mediumtext','longtext'], true);
+        return preg_match('/\Avarchar\((\d+)\)\z/D', $actual, $size) && preg_match('/\d+/', $type, $needed) && (int)$size[1] >= (int)$needed[0];
+    }
+
     private static function target(DatabaseInterface $db, string $collation): string
     {
         if (str_starts_with($collation, 'utf8mb4_')) return $collation;
@@ -47,7 +54,7 @@ final class UddeimUnicodeSchemaMigration
             if (!preg_match('/\A[A-Za-z0-9_]{1,64}\z/D', $table)) throw new DomainException('Unsupported table name.');
             $scope = 'TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ' . $db->quote($table);
             $meta = $db->setQuery('SELECT TABLE_TYPE, ENGINE, TABLE_COLLATION FROM information_schema.TABLES WHERE ' . $scope)->loadAssoc();
-            if (!$meta || $meta['TABLE_TYPE'] !== 'BASE TABLE' || !in_array($meta['ENGINE'], ['MyISAM','InnoDB'], true)) throw new DomainException('Unsupported or missing data table: ' . $suffix);
+            if (!$meta || $meta['TABLE_TYPE'] !== 'BASE TABLE' || !in_array($meta['ENGINE'], ['MyISAM','InnoDB','Aria'], true)) throw new DomainException('Unsupported or missing data table: ' . $suffix);
             $cols = $db->setQuery('SELECT COLUMN_NAME, COLUMN_TYPE, CHARACTER_SET_NAME, COLLATION_NAME, IS_NULLABLE, COLUMN_DEFAULT, EXTRA, COLUMN_COMMENT, GENERATION_EXPRESSION FROM information_schema.COLUMNS WHERE ' . $scope . ' AND CHARACTER_SET_NAME IS NOT NULL ORDER BY ORDINAL_POSITION')->loadAssocList('COLUMN_NAME');
             foreach (self::NEW_COLUMNS[$suffix] ?? [] as $name) {
                 if (!isset($cols[$name])) unset($expected[$name]);
@@ -59,14 +66,14 @@ final class UddeimUnicodeSchemaMigration
             foreach ($expected as $name => [$type,$nullable,$empty]) {
                 $c = $cols[$name];
                 $validDefault = $empty ? in_array($c['COLUMN_DEFAULT'], ['', "''"], true) : ($c['COLUMN_DEFAULT'] === null || ($nullable && $c['COLUMN_DEFAULT'] === 'NULL'));
-                if (strtolower($c['COLUMN_TYPE']) !== $type || $c['IS_NULLABLE'] !== ($nullable ? 'YES':'NO') || !$validDefault || $c['EXTRA'] !== '' || $c['COLUMN_COMMENT'] !== '' || !in_array($c['GENERATION_EXPRESSION'], [null,''], true) || !in_array($c['CHARACTER_SET_NAME'], ['utf8','utf8mb3','utf8mb4'], true)) throw new DomainException('Unexpected text column definition: ' . $suffix . '.' . $name);
+                if (!self::fits(strtolower($c['COLUMN_TYPE']), $type) || $c['IS_NULLABLE'] !== ($nullable ? 'YES':'NO') || !$validDefault || $c['EXTRA'] !== '' || $c['COLUMN_COMMENT'] !== '' || !in_array($c['GENERATION_EXPRESSION'], [null,''], true) || !in_array($c['CHARACTER_SET_NAME'], ['utf8','utf8mb3','utf8mb4'], true)) throw new DomainException('Unexpected text column definition: ' . $suffix . '.' . $name);
                 if ($c['CHARACTER_SET_NAME'] === 'utf8mb4') continue;
                 $target = self::target($db, $c['COLLATION_NAME']);
                 $indexes = $db->setQuery('SELECT INDEX_NAME, NON_UNIQUE, COLUMN_NAME, SUB_PART, INDEX_TYPE FROM information_schema.STATISTICS WHERE ' . $scope . ' AND COLUMN_NAME = ' . $db->quote($name))->loadAssocList();
                 foreach ($indexes as $idx) {
                     if ($suffix !== 'uddeim_attachments' || $name !== 'fileid' || $idx['INDEX_NAME'] !== 'fileid' || (int)$idx['NON_UNIQUE'] !== 1 || $idx['SUB_PART'] !== null || $idx['INDEX_TYPE'] !== 'BTREE') throw new DomainException('Custom text index requires review.');
                 }
-                $clauses[] = 'MODIFY COLUMN ' . $db->quoteName($name) . ' ' . strtoupper($type) . ' CHARACTER SET utf8mb4 COLLATE ' . $target . ($nullable ? ' NULL DEFAULT NULL' : ' NOT NULL' . ($empty ? " DEFAULT ''" : ''));
+                $clauses[] = 'MODIFY COLUMN ' . $db->quoteName($name) . ' ' . strtoupper($c['COLUMN_TYPE']) . ' CHARACTER SET utf8mb4 COLLATE ' . $target . ($nullable ? ' NULL DEFAULT NULL' : ' NOT NULL' . ($empty ? " DEFAULT ''" : ''));
             }
             if (!$clauses) continue;
             $triggers = $db->setQuery('SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE() AND EVENT_OBJECT_TABLE = ' . $db->quote($table))->loadResult();
