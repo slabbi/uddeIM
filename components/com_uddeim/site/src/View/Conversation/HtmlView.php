@@ -107,7 +107,7 @@ class HtmlView extends MessageListHtmlView
     /**
      * One message: id, userId (of the sender, 0 for a guest or the system), name (of the sender, escaped), incoming
      * (sent by the other user), unread, flagged, encrypted, reported (as spam),
-     * expanded (starts with the whole message open), attachments (number), text (first words), body and
+     * expanded (starts with the whole message open), attachments (number), origin (HTML, an icon or empty), text (first words), body and
      * files (HTML, whole message and attachments), date, user (HTML, "Message from ..." or a picture),
      * readStatus and flagStatus (HTML), passwordUrl (page that asks for the password, empty when not encrypted),
      * reportUrl (page to report the message, or takes the report back, empty when switched off),
@@ -138,6 +138,7 @@ class HtmlView extends MessageListHtmlView
             'expanded'    => $row->toread
                 && ($config->postboxfull == 2 || ($config->postboxfull == 1 && !$this->items)),
             'attachments' => $this->countAttachments($row),
+            'origin'      => $this->describeOrigin($row),
             'text'        => str_replace(['&#60;', '&#62;'], '', $this->firstWords($row)),
             'body'        => $this->formatBody($row),
             'files'       => $config->enableattachment ? $this->capture(

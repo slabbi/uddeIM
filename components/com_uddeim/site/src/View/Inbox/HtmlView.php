@@ -26,7 +26,7 @@ class HtmlView extends MessageListHtmlView
 
     /**
      * id, userId (of the sender, 0 for a guest or the system), name (of the sender, escaped), unread, flagged,
-     * encrypted, attachments (number), url, text (first words), date,
+     * encrypted, attachments (number), url, origin (HTML, an icon or empty), text (first words), date,
      * user (HTML, the sender), userStyle (attribute), readStatus and flagStatus (HTML),
      * actions (forward, archive, delete: url, label, icon). An icon is a file name, $this->icon() gives its address.
      */
@@ -75,6 +75,7 @@ class HtmlView extends MessageListHtmlView
             'encrypted'   => $encrypted,
             'attachments' => $this->countAttachments($row),
             'url'         => $this->link($encrypted ? 'showpass' : 'show', $message . $kind),
+            'origin'      => $this->describeOrigin($row),
             'text'        => $this->firstWords($row),
             'date'        => $this->formatDate($row->datum),
             'user'        => $isUser ? $this->linkUser($row->fromid, $sender) : $sender,

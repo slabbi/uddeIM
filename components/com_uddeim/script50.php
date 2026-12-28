@@ -369,7 +369,7 @@ class com_uddeimInstallerScript extends \stdClass
     private function addNewColumns(): void {
         $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
         $columns = [
-            '#__uddeim' => ['toreaddate' => 'int(11) NOT NULL DEFAULT 0'],
+            '#__uddeim' => ['toreaddate' => 'int(11) NOT NULL DEFAULT 0', 'origin' => "varchar(30) NOT NULL DEFAULT ''"],
             '#__uddeim_spam' => ['reason' => "varchar(100) NOT NULL DEFAULT ''", 'status' => 'tinyint unsigned NOT NULL DEFAULT 0', 'changed' => 'int unsigned NOT NULL DEFAULT 0', 'changedby' => 'int unsigned NOT NULL DEFAULT 0', 'signals' => 'tinyint unsigned NOT NULL DEFAULT 0'],
             '#__uddeim_emn' => ['forumnotices' => 'int(1) NOT NULL DEFAULT 1', 'forumnoticesoff' => "varchar(255) NOT NULL DEFAULT ''", 'sentday' => 'int(11) NOT NULL DEFAULT 0', 'daycount' => 'int(11) NOT NULL DEFAULT 0'],
         ];

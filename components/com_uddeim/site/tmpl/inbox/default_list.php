@@ -40,7 +40,7 @@ $sortLink = fn (string $column): string => !isset($this->sortLinks[$column]) ? '
             <td style="width:32px; text-align:center; vertical-align:middle"><input type="checkbox" name="arcmes[]" value="<?php echo $item->id; ?>" aria-label="<?php echo _UDDEIM_SELECT . ': ' . $item->name . ', ' . $item->date; ?>" /></td>
             <td style="width:32px; text-align:center; vertical-align:middle"><?php echo $item->readStatus . ($item->attachments ? '<br />' . $image('attachment.gif', _UDDEIM_ATTACHMENT) : '') . $item->flagStatus; ?></td>
             <td <?php echo $item->userStyle; ?>><?php echo $item->user; ?></td>
-            <td><a href="<?php echo $item->url; ?>"><?php echo $item->text; ?></a></td>
+            <td><a href="<?php echo $item->url; ?>"><?php echo $item->origin . $item->text; ?></a></td>
             <td><?php echo $item->date; ?></td>
             <td <?php echo $this->config->actionicons ? 'style="width:32px; text-align:center; vertical-align:middle"' : 'class="pathway"'; ?>><?php echo implode('<br />', array_map($actionLink, $item->actions)); ?></td>
         </tr>

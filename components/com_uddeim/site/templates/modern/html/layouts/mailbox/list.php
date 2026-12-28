@@ -68,7 +68,7 @@ $sortIcon = fn (string $icon): string => $icon === 'icon_up.gif' ? 'uim-i-up' : 
                         <?php echo uddeIMrenderLayout('mailbox.avatar', ['item' => $item, 'config' => $config], $config); ?>
                         <span class="uim-words">
                             <span class="uim-top"><span class="uim-name"><?php if ($isSent) : ?><span class="uim-to"><?php echo _UDDEIM_TO; ?>:</span> <?php endif; ?><?php echo $item->name; ?></span> <span class="uim-date"><?php echo $item->date; ?></span></span>
-                            <span class="uim-text"><?php if (!empty($item->encrypted)) : ?><span class="uim-i uim-i-lock" title="<?php echo _UDDEIM_PASSWORDBOX; ?>"></span> <?php endif; ?><?php echo $text; ?></span>
+                            <span class="uim-text"><?php if (!empty($item->encrypted)) : ?><span class="uim-i uim-i-lock" title="<?php echo _UDDEIM_PASSWORDBOX; ?>"></span> <?php endif; ?><?php echo ($item->origin ?? '') . $text; ?></span>
                         </span>
                     </<?php echo $tag; ?>>
                     <span class="uim-side">
