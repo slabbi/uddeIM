@@ -74,8 +74,8 @@ class getuddeimTab extends cbPMSHandler {
 	}
 
 	function _checkPMSinstalled() {
-		if (!file_exists(JPATH_SITE.'/components/com_uddeim/uddeim.php')) {
-			$this->_setErrorMSG('uddeIM is not installed.');
+		if (!file_exists(JPATH_SITE.'/components/com_uddeim/uddeim.php') || !\Joomla\CMS\Component\ComponentHelper::isEnabled('com_uddeim')) {
+			$this->_setErrorMSG('uddeIM is not installed or is disabled.');
 			return false;
 		}
 		return true;
