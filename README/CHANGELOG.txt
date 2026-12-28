@@ -457,7 +457,8 @@ installation; works with every uddeIM template):
      the e-mail of the forum.
 121.) Users can switch the notices of the forum off for themselves, or
      choose which kinds of notices they want to get in their inbox, on
-     their settings page in uddeIM.
+     their settings page in uddeIM. Blocking a user stops only the
+     notices of mentions and thanks.
 122.) Content Link plugin: an optional button at each article to send
      the author a message, and at each event of the calendar JEM to
      write to its creator or contact persons.

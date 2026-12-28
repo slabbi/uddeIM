@@ -79,6 +79,9 @@ final class ForumNotices
             }
         }
 
+        // As in the inbox of Kunena 8: a blocked user stops mentions and thanks, not a subscription or the work of a moderator.
+        $isBlockable = \in_array($type, ['mention', 'thanks'], true) && $causedBy && !KunenaUserHelper::get($causedBy)->isModerator();
+
         $sent = [];
 
         foreach ($byLanguage as $tag => $ids) {
@@ -89,7 +92,7 @@ final class ForumNotices
                 // uddeIM has no subjects. The topic comes first, so that the list of messages shows it.
                 '[b]' . self::plain((string) $topic->subject) . '[/b]'
             ) . "\n\n[topurl=" . $link . ']' . $language->_('PLG_KUNENA_UDDEIM_KUNENA_NOTICE_OPEN') . '[/topurl]';
-            $sent     = array_merge($sent, $this->api->sendNotices($ids, self::SENDER, $text, $causedBy, $hours, $once, self::isPostVisible(...)));
+            $sent     = array_merge($sent, $this->api->sendNotices($ids, self::SENDER, $text, $isBlockable ? $causedBy : 0, $hours, $once, self::isPostVisible(...)));
         }
 
         return $sent;
