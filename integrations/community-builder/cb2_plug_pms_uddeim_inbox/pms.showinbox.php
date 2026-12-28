@@ -118,6 +118,11 @@ class getInboxTab extends cbTabHandler {
 
 		$this->_getLanguageFile();
 
+		// Banned or locked: no messages, as in uddeIM itself. An older uddeIM does not have this function.
+		$notice = function_exists('uddeIMcheckMailboxAccess') ? uddeIMcheckMailboxAccess((int)$myself, $this->config) : null;
+		if ($notice !== null)
+			return "<div class=\"uddeim-module-head\">".$notice."</div>";
+
 		$item_id = (int)uddeIMgetItemid($this->config);
 
 		$params = $this->params;

@@ -335,6 +335,10 @@ class getuddeimTab extends cbPMSHandler {
 			return false;
 		}
 		try {
+			// Banned or locked: this user cannot open the inbox. An older uddeIM does not have this function.
+			if (function_exists('uddeIMcheckMailboxAccess') && uddeIMcheckMailboxAccess((int)$userid, $this->config) !== null)
+				return 0;
+
 			return uddeIMgetInboxCount( $userid, 0, 1 );
 		} catch (\Throwable $e) {
 			$this->_logFault($e);

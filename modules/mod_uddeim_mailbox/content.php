@@ -59,15 +59,17 @@ uddeIMaddModuleStyle($uddconfig);
 $udduserid    = uddeIMgetUserID();
 $uddmygroupid = uddeIMgetGroupID();
 
-if (!$udduserid) {
-	$uddhtml = uddeIMrenderModule('notice', ['text' => _UDDEIM_NOTLOGGEDIN], $uddconfig);
+// Not logged in, banned or locked: as in uddeIM itself
+$uddnotice = uddeIMcheckMailboxAccess((int)$udduserid, $uddconfig);
+if ($uddnotice !== null) {
+	$uddhtml = uddeIMrenderModule('notice', ['text' => $uddnotice], $uddconfig);
 	if ($uddhtml !== null) {
 		echo $uddhtml;
 		return;
 	}
 
 	echo "<div id='uddeim-module' class='uddmod'>";
-	echo "<p class='uddeim-module-head' style='white-space: normal'>"._UDDEIM_NOTLOGGEDIN."</p>";
+	echo "<p class='uddeim-module-head' style='white-space: normal'>".$uddnotice."</p>";
 	echo "</div>";
 	return;
 }
