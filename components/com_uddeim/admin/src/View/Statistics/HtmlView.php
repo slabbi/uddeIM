@@ -5,6 +5,7 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Statistics;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
@@ -23,8 +24,8 @@ class HtmlView extends LegacyHtmlView
     /** @var int reminder interval in seconds */
     public $interval = 0;
 
-    /** @var int user time zone offset for uddeDate() */
-    public $timezone = 0;
+    /** @var array<string, int>[] Charts: "days" and "months", each date (Y-m-d) => number of messages */
+    public $charts = [];
 
     /** @var object[] messages per user, one page */
     public $items = [];
@@ -51,7 +52,10 @@ class HtmlView extends LegacyHtmlView
         $this->remindersNow  = $model->getReminders($config);
         $this->remindersSoon = $model->getReminders($config, 7);
         $this->interval      = (int) $config->longwaitingdays * 86400;
-        $this->timezone      = uddeIMgetUserTZ();
+
+        /** @var \Uddeim\Component\Uddeim\Administrator\Model\DashboardModel $dashboard */
+        $dashboard    = Factory::getApplication()->bootComponent('com_uddeim')->getMVCFactory()->createModel('Dashboard', 'Administrator', ['ignore_request' => true]);
+        $this->charts = ['days' => $dashboard->getMessagesPerDay(30), 'months' => $dashboard->getMessagesPerMonth(12)];
 
         $this->items      = $model->getItems() ?: [];
         $this->pagination = $model->getPagination();

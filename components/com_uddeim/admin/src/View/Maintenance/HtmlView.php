@@ -14,7 +14,7 @@ use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
-/** Database and file maintenance, Unicode status, updates and statistics; layout "check" shows the check report. */
+/** Database and file maintenance, scheduled tasks and updates; layout "check" shows the check report. */
 class HtmlView extends LegacyHtmlView
 {
     /** @var int|null Number of tables still needing the Unicode update, null if unknown */
@@ -43,6 +43,12 @@ class HtmlView extends LegacyHtmlView
 
     /** @var bool Whether the settings wait for a scheduled task that is not there */
     public $cleanupStopped;
+
+    /** @var int|null Number of things to repair in the database */
+    public $problems;
+
+    /** @var bool Whether there are messages of another component to import */
+    public $importAvailable;
 
     protected function prepare(array $legacy): void
     {
@@ -78,6 +84,9 @@ class HtmlView extends LegacyHtmlView
         $this->scheduledTasks = $this->getModel()->getScheduledTasks();
         $this->cleanupStopped = $this->getModel()->isCleanupStopped($config);
         $this->archiveEnabled = (bool) $config->allowarchive;
+        $this->problems = \count(array_filter($this->getModel()->getReport($config)['checks'])) + ($this->unicodeCount === 0 ? 0 : 1);
+        $this->importAvailable = Factory::getApplication()->bootComponent('com_uddeim')->getMVCFactory()
+            ->createModel('Dashboard', 'Administrator', ['ignore_request' => true])->isImportAvailable();
     }
 
     /** Setting up the tasks enables a plugin and creates tasks, so it needs the rights for both. */
@@ -108,8 +117,9 @@ class HtmlView extends LegacyHtmlView
      * @param string $submit Language key of the button that runs the task, '' when there is nothing to do
      * @param string $class  Class of that button
      * @param array  $fields Extra hidden fields
+     * @param string $open   Class of the button on the page
      */
-    protected function confirmButton(string $task, string $label, string $title, string $body, string $submit, string $class = 'btn-danger', array $fields = []): string
+    protected function confirmButton(string $task, string $label, string $title, string $body, string $submit, string $class = 'btn-danger', array $fields = [], string $open = 'btn-secondary'): string
     {
         HTMLHelper::_('bootstrap.modal');
         $id = 'uddeim-' . strtolower(str_replace('.', '-', $task));
@@ -119,7 +129,7 @@ class HtmlView extends LegacyHtmlView
             $hidden .= '<input type="hidden" name="' . $this->escape($name) . '" value="' . $this->escape($value) . '">';
         }
 
-        return '<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#' . $id . '">' . $this->escape(Text::_($label)) . '</button>'
+        return '<button type="button" class="btn ' . $open . '" data-bs-toggle="modal" data-bs-target="#' . $id . '">' . $this->escape(Text::_($label)) . '</button>'
             . '<div class="modal fade" id="' . $id . '" tabindex="-1" aria-labelledby="' . $id . '-title" aria-hidden="true">'
             . '<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">'
             . '<div class="modal-header"><h2 class="modal-title h5" id="' . $id . '-title">' . $this->escape(Text::_($title)) . '</h2>'

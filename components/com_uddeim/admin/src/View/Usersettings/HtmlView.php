@@ -22,8 +22,14 @@ class HtmlView extends LegacyHtmlView
     /** @var \Joomla\CMS\Form\Form|null */
     public $filterForm;
 
-    /** @var array */
-    public $activeFilters = [];
+    /** @var string The open tab */
+    public $group = '';
+
+    /** @var int[] Tab => number of users */
+    public $groups = [];
+
+    /** @var string[] What the list shows, see UsersettingsModel::getSelection() */
+    public $selection = [];
 
     /** @var \Joomla\Registry\Registry */
     public $state;
@@ -36,8 +42,9 @@ class HtmlView extends LegacyHtmlView
         $this->pagination    = $model->getPagination();
         $this->state         = $model->getState();
         $this->filterForm    = $model->getFilterForm();
-        // The search box is always visible; only a real filter opens the Filter Options panel.
-        $this->activeFilters = array_diff_key($model->getActiveFilters(), ['search' => true]);
+        $this->group         = $model->getGroup();
+        $this->groups        = $model->getGroupCounts();
+        $this->selection     = $model->getSelection();
     }
 
     protected function pageTitle(): string
@@ -50,12 +57,10 @@ class HtmlView extends LegacyHtmlView
         return 'users';
     }
 
-    /** Same buttons as the former legacy toolbar of this page. */
     protected function addToolbar(): void
     {
         ToolbarHelper::title(Text::_('COM_UDDEIM_ADM_UDDEIM') . ': ' . $this->pageTitle(), $this->pageIcon());
-        ToolbarHelper::addNew('usersettings.create', Text::_('COM_UDDEIM_TOOLBAR_CREATESETTINGS'), true);
-        ToolbarHelper::deleteList('COM_UDDEIM_USERSET_REMOVE_CONFIRM', 'usersettings.remove', Text::_('COM_UDDEIM_TOOLBAR_REMOVESETTINGS'));
+        ToolbarHelper::deleteList('COM_UDDEIM_USERSET_REMOVE_CONFIRM', 'usersettings.remove', Text::_('COM_UDDEIM_USERSET_RESET'));
         ToolbarHelper::deleteList('COM_UDDEIM_USERSET_TRASH_CONFIRM', 'usersettings.trashMessages', Text::_('COM_UDDEIM_TOOLBAR_TRASHMSGS'));
         ToolbarHelper::link(ReturnUrl::back(), 'JTOOLBAR_BACK', 'arrow-left');
     }

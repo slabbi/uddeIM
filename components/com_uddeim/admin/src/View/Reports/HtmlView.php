@@ -22,6 +22,9 @@ class HtmlView extends LegacyHtmlView
     /** @var array  Attachments per message id */
     public $attachments = [];
 
+    /** @var int[] Status => number of reports */
+    public $counts = [];
+
     /** @var \Joomla\CMS\Pagination\Pagination */
     public $pagination;
 
@@ -41,17 +44,18 @@ class HtmlView extends LegacyHtmlView
         $this->items         = $model->getItems() ?: [];
         $this->copies        = $model->findCopies(array_column($this->items, 'mid'), $legacy['config']);
         $this->attachments   = $model->getAttachments(array_column($this->items, 'mid'));
+        $this->counts        = $model->getStatusCounts();
         $this->pagination    = $model->getPagination();
         $this->state         = $model->getState();
         $this->filterForm    = $model->getFilterForm();
-        // The search box is always visible; only a real filter opens the Filter Options panel.
-        $this->activeFilters = array_diff_key($model->getActiveFilters(), ['search' => true]);
+        // The search box and the tabs are always visible; only a real filter opens the Filter Options panel.
+        $this->activeFilters = array_diff_key($model->getActiveFilters(), ['search' => true, 'status' => true]);
     }
 
-    /** True when a search or a filter is set, so an empty list does not mean that there is nothing to do. */
+    /** True when a search or a filter other than the tabs is set, so an empty list does not mean that there is nothing to do. */
     public function isFiltered(): bool
     {
-        return $this->getModel()->getActiveFilters() !== [];
+        return $this->activeFilters !== [] || trim((string) $this->state->get('filter.search')) !== '';
     }
 
     protected function pageTitle(): string

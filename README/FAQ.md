@@ -232,13 +232,15 @@ That depends on what you allow: e-mail notifications, pop-ups, autoresponder, au
 
 ### Can an administrator change the settings of a user?
 
-Yes, in Components > uddeIM > User settings. You can also moderate a user or lock the mailbox there.
+Yes, in Components > uddeIM > User settings. Search for the user and click the name. There you can also moderate a user, lock the mailbox or bring messages back from the trash. The page starts with the users who are locked or moderated, or who have an autoresponder or autoforwarding.
 
 ![The page User settings in the administrator](../docs/screenshots/faq-user-settings.png)
 
-### Why can I not click the icons of some users?
+![The page of one user, with messages, notifications and access](../docs/screenshots/faq-user-check.png)
 
-These users have no settings yet. Select them and choose "Create settings". "Remove settings" does the opposite: uddeIM creates them again with your defaults at the next visit to the inbox.
+### What does "Back to the defaults" do?
+
+It removes the settings of the selected users, not their messages. The defaults of your site apply to them again. To do this for more users than one page shows, select all users on the page and then choose "Select all ... users".
 
 ## Writing messages
 
@@ -377,9 +379,9 @@ Turn on moderation for new users (**Blocking > Moderate new users**), for visito
 
 With the link "Report message" (**Blocking > Report message link**). The user chooses a reason: spam, inappropriate, threat or something else. You find the reports in Components > uddeIM > Reported messages, with the text and the attachments of the message. The sender does not see that a message was reported.
 
-![The page Reported messages with a new report, a report in progress and a handled report](../docs/screenshots/faq-reported-messages.png)
+![The page Reported messages with tabs for new reports, reports in progress and handled reports](../docs/screenshots/faq-reported-messages.png)
 
-With the menu "Actions" you mark a report as in progress or handled, remove the report, or delete the message, also for all recipients. A message with a password cannot be read by administrators, so its text is not shown.
+With the buttons below a report you mark it as in progress or handled, remove the report, or delete the message, also at the recipient. The menu "Actions" does this for several reports at once. A message with a password cannot be read by administrators, so its text is not shown.
 
 Administrators can get an e-mail about a report. It never contains the text of the message, and one user can cause at most five of these e-mails per hour.
 
@@ -440,7 +442,9 @@ Yes, as long as they are still in the database: Components > uddeIM > Maintenanc
 
 ### What does "Check and repair the database" do?
 
-It first shows a report: messages and settings of users who no longer exist, wrong dates and leftover files, and whether the database can store emoji. Then you choose what to repair. Make a backup first.
+It first shows a report: messages and settings of users who no longer exist, wrong dates and leftover files, and whether the database can store emoji. Then you choose what to repair. You can uncheck single users, and click a user to see more. Make a backup first.
+
+![The report of Check and repair the database, with users that can be unchecked](../docs/screenshots/faq-check-database.png)
 
 ### What happens to the messages when I delete a user?
 

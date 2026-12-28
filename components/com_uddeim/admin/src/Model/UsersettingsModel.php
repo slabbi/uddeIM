@@ -17,14 +17,29 @@ use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
 class UsersettingsModel extends ListModel
 {
     /** Filters with a yes/no choice and the settings column they check. */
-    private const YES_NO_FILTERS = [
-        'popup'         => 'popup',
-        'public'        => 'public',
-        'autoresponder' => 'autoresponder',
-        'autoforward'   => 'autoforward',
-        'locked'        => 'locked',
-        'moderated'     => 'moderated',
+    private const YES_NO_FILTERS = ['popup' => 'popup', 'public' => 'public'];
+
+    /** The tabs above the list, with the condition for the users in it. */
+    public const GROUPS = [
+        'special'       => '(e.locked <> 0 OR e.moderated <> 0 OR e.autoresponder <> 0 OR e.autoforward <> 0)',
+        'locked'        => 'e.locked <> 0',
+        'moderated'     => 'e.moderated <> 0',
+        'autoresponder' => 'e.autoresponder <> 0',
+        'autoforward'   => 'e.autoforward <> 0',
+        'all'           => '1 = 1',
     ];
+
+    /** What the list shows: the tab, the search and the filters of the tab "all". */
+    private const SELECTION = ['group', 'search', 'username', 'name', 'status', 'popup', 'public', 'entry'];
+
+    /** Columns to sort on. */
+    private const SORT_FIELDS = ['u.name', 'u.username', 'u.id', 'inbox', 'e.remindersent'];
+
+    /** Rows per statement, so that a selection of all users stays within the limits of the database. */
+    private const CHUNK = 1000;
+
+    /** @var int[]|null Tab => number of users */
+    private ?array $groupCounts = null;
 
     /** Notification values offered by the filter. */
     public const STATUS_VALUES = ['0', '1', '2', '10', '20'];
@@ -32,10 +47,7 @@ class UsersettingsModel extends ListModel
     public function __construct($config = [], $factory = null)
     {
         if (empty($config['filter_fields'])) {
-            $config['filter_fields'] = array_merge(
-                ['search', 'username', 'name', 'status', 'entry', 'u.name', 'u.username', 'u.id'],
-                array_keys(self::YES_NO_FILTERS)
-            );
+            $config['filter_fields'] = [...self::SELECTION, ...self::SORT_FIELDS];
         }
 
         parent::__construct($config, $factory);
@@ -48,55 +60,120 @@ class UsersettingsModel extends ListModel
 
     protected function getStoreId($id = '')
     {
-        $id .= ':' . $this->getState('filter.search');
-
-        foreach (array_merge(['username', 'name', 'status', 'entry'], array_keys(self::YES_NO_FILTERS)) as $filter) {
-            $id .= ':' . $this->getState('filter.' . $filter);
+        foreach ($this->getSelection() as $value) {
+            $id .= ':' . $value;
         }
 
         return parent::getStoreId($id);
     }
 
-    /**
-     * Change one setting of one user. Only users that already have a settings row can be changed.
-     *
-     * @param   integer       $userId  User
-     * @param   string        $column  status, popup, public, moderated or locked
-     * @param   integer|null  $value   New value, null switches a yes/no setting to the other value
-     *
-     * @return  boolean  False when the user or the settings row does not exist
-     */
-    public function changeSetting(int $userId, string $column, ?int $value): bool
+    /** @return int[] Tab => number of users */
+    public function getGroupCounts(): array
     {
-        if (!\in_array($column, ['status', 'popup', 'public', 'moderated', 'locked'], true)) {
-            return false;
+        if ($this->groupCounts !== null) {
+            return $this->groupCounts;
         }
 
         $db    = $this->getDatabase();
         $query = $db->getQuery(true)
-            ->select($db->quoteName(['e.id', 'e.' . $column], ['id', 'value']))
             ->from($db->quoteName('#__uddeim_emn', 'e'))
-            ->join('INNER', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = ' . $db->quoteName('e.userid'))
-            ->where($db->quoteName('e.userid') . ' = :userid')
-            ->bind(':userid', $userId, ParameterType::INTEGER);
-        $row = $db->setQuery($query, 0, 1)->loadObject();
+            ->join('INNER', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = ' . $db->quoteName('e.userid'));
 
-        if ($row === null) {
-            return false;
+        foreach (self::GROUPS as $group => $condition) {
+            $query->select('COALESCE(SUM(CASE WHEN ' . $condition . ' THEN 1 ELSE 0 END), 0) AS ' . $db->quoteName('n_' . $group));
         }
 
-        $value ??= (int) $row->value ? 0 : 1;
-        $id      = (int) $row->id;
+        $counts = $db->setQuery($query)->loadAssoc();
+        $total  = (int) $db->setQuery($db->getQuery(true)->select('COUNT(*)')->from($db->quoteName('#__users')))->loadResult();
 
+        foreach (array_keys(self::GROUPS) as $group) {
+            $this->groupCounts[$group] = $group === 'all' ? $total : (int) $counts['n_' . $group];
+        }
+
+        return $this->groupCounts;
+    }
+
+    /** The open tab. Without a choice: the users with something special, or all users when there are none. */
+    public function getGroup(): string
+    {
+        $group = (string) $this->getState('filter.group');
+
+        return isset(self::GROUPS[$group]) ? $group : ($this->getGroupCounts()['special'] ? 'special' : 'all');
+    }
+
+    /**
+     * What the list shows now. A search looks at all users, so then the tab and
+     * the filters do not count; the filters belong to the tab "all".
+     *
+     * @return string[] Name of the filter => value
+     */
+    public function getSelection(): array
+    {
+        $search = trim((string) $this->getState('filter.search'));
+
+        if ($search !== '') {
+            return ['search' => $search];
+        }
+
+        $selection = ['group' => $this->getGroup()];
+
+        foreach ($selection['group'] === 'all' ? ['username', 'name', 'status', 'popup', 'public', 'entry'] : [] as $filter) {
+            if ((string) $this->getState('filter.' . $filter) !== '') {
+                $selection[$filter] = (string) $this->getState('filter.' . $filter);
+            }
+        }
+
+        return $selection;
+    }
+
+    /**
+     * All users in a list, also those on the other pages.
+     *
+     * @param string[] $selection See getSelection()
+     *
+     * @return int[]
+     */
+    public function getSelectedIds(array $selection): array
+    {
+        foreach (self::SELECTION as $filter) {
+            $value = $selection[$filter] ?? '';
+            $this->setState('filter.' . $filter, \is_string($value) ? $value : '');
+        }
+
+        $db    = $this->getDatabase();
+        $query = $this->getListQuery()->clear('select')->select($db->quoteName('u.id'));
+
+        return array_map('intval', $db->setQuery($query)->loadColumn());
+    }
+
+    /** The users on this page, with the number of messages in their inbox. */
+    public function getItems()
+    {
+        $items = parent::getItems();
+
+        if (!$items) {
+            return $items;
+        }
+
+        $db    = $this->getDatabase();
         $query = $db->getQuery(true)
-            ->update($db->quoteName('#__uddeim_emn'))
-            ->set($db->quoteName($column) . ' = :value')
-            ->where($db->quoteName('id') . ' = :id')
-            ->bind(':value', $value, ParameterType::INTEGER)
-            ->bind(':id', $id, ParameterType::INTEGER);
-        $db->setQuery($query)->execute();
+            ->select([$db->quoteName('toid'), 'COUNT(*) AS ' . $db->quoteName('number')])
+            ->from($db->quoteName('#__uddeim'))
+            ->whereIn($db->quoteName('toid'), array_map('intval', array_column($items, 'uid')))
+            ->where($this->inboxCondition())
+            ->group($db->quoteName('toid'));
+        $counts = $db->setQuery($query)->loadAssocList('toid', 'number');
 
-        return true;
+        foreach ($items as $item) {
+            $item->inbox = (int) ($counts[$item->uid] ?? 0);
+        }
+
+        return $items;
+    }
+
+    private function inboxCondition(): string
+    {
+        return UsercheckModel::mailboxConditions(LegacyBootstrap::load()['config'])['received']['inbox'];
     }
 
     protected function getListQuery(): QueryInterface
@@ -104,13 +181,15 @@ class UsersettingsModel extends ListModel
         $db    = $this->getDatabase();
         $query = $db->getQuery(true);
 
-        // Same rows as the original RIGHT JOIN: every user, with or without settings.
-        $query->select('e.*')
-            ->select($db->quoteName(['u.id', 'u.name', 'u.username', 'u.block'], ['uid', 'name', 'username', 'block']))
+        // Every user, with or without settings.
+        $query->select($db->quoteName(['e.id', 'e.status', 'e.autoresponder', 'e.autoforward', 'e.moderated', 'e.locked', 'e.remindersent']))
+            ->select($db->quoteName(['u.id', 'u.name', 'u.username', 'f.name'], ['uid', 'name', 'username', 'forwardname']))
             ->from($db->quoteName('#__users', 'u'))
-            ->join('LEFT', $db->quoteName('#__uddeim_emn', 'e'), $db->quoteName('e.userid') . ' = ' . $db->quoteName('u.id'));
+            ->join('LEFT', $db->quoteName('#__uddeim_emn', 'e'), $db->quoteName('e.userid') . ' = ' . $db->quoteName('u.id'))
+            ->join('LEFT', $db->quoteName('#__users', 'f'), $db->quoteName('f.id') . ' = ' . $db->quoteName('e.autoforwardid'));
 
-        $search = trim((string) $this->getState('filter.search'));
+        $selection = $this->getSelection();
+        $search    = $selection['search'] ?? '';
 
         if ($search !== '') {
             if (stripos($search, 'id:') === 0) {
@@ -124,9 +203,13 @@ class UsersettingsModel extends ListModel
             }
         }
 
+        if (isset($selection['group'])) {
+            $query->where(self::GROUPS[$selection['group']]);
+        }
+
         // First letter of username or name, as in the original filters.
         foreach (['username', 'name'] as $column) {
-            $letter = (string) $this->getState('filter.' . $column);
+            $letter = $selection[$column] ?? '';
 
             if (preg_match('/^[a-z]$/D', $letter)) {
                 $prefix = $letter . '%';
@@ -135,7 +218,7 @@ class UsersettingsModel extends ListModel
             }
         }
 
-        $status = (string) $this->getState('filter.status');
+        $status = $selection['status'] ?? '';
 
         if (\in_array($status, self::STATUS_VALUES, true)) {
             $value = (int) $status;
@@ -143,7 +226,7 @@ class UsersettingsModel extends ListModel
         }
 
         foreach (self::YES_NO_FILTERS as $filter => $column) {
-            $choice = (string) $this->getState('filter.' . $filter);
+            $choice = $selection[$filter] ?? '';
 
             if ($choice === '0' || $choice === '1') {
                 $query->where($db->quoteName('e.' . $column) . ' = ' . (int) $choice);
@@ -151,7 +234,7 @@ class UsersettingsModel extends ListModel
         }
 
         // Settings present or not.
-        $entry = (string) $this->getState('filter.entry');
+        $entry = $selection['entry'] ?? '';
 
         if ($entry === '1') {
             $query->where($db->quoteName('e.id') . ' IS NOT NULL');
@@ -162,11 +245,27 @@ class UsersettingsModel extends ListModel
         $ordering  = $this->getState('list.ordering', 'u.name');
         $direction = strtoupper((string) $this->getState('list.direction', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
 
-        if (!\in_array($ordering, ['u.name', 'u.username', 'u.id'], true)) {
+        if (!\in_array($ordering, self::SORT_FIELDS, true)) {
             $ordering = 'u.name';
         }
 
+        if ($ordering === 'inbox') {
+            // Count first: one join on the messages is far too slow with many users.
+            $counts = $db->getQuery(true)
+                ->select([$db->quoteName('toid'), 'COUNT(*) AS ' . $db->quoteName('number')])
+                ->from($db->quoteName('#__uddeim'))
+                ->where($this->inboxCondition())
+                ->group($db->quoteName('toid'));
+            $query->join('LEFT', '(' . $counts . ') AS ' . $db->quoteName('i'), $db->quoteName('i.toid') . ' = ' . $db->quoteName('u.id'));
+            $ordering = 'i.number';
+        }
+
         $query->order($db->quoteName($ordering) . ' ' . $direction);
+
+        // Many users have the same name or number: keep the pages apart.
+        if ($ordering !== 'u.id') {
+            $query->order($db->quoteName('u.id') . ' ASC');
+        }
 
         return $query;
     }
@@ -187,34 +286,17 @@ class UsersettingsModel extends ListModel
         }
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
-            ->select($db->quoteName('id'))
-            ->from($db->quoteName('#__users'))
-            ->whereIn($db->quoteName('id'), $ids);
+        $known = [];
 
-        return array_map('intval', $db->setQuery($query)->loadColumn());
-    }
-
-    /**
-     * Create a settings row with the site defaults for users that have none.
-     *
-     * @return int Number of rows created
-     */
-    public function createSettings(array $userIds): int
-    {
-        $config  = LegacyBootstrap::load()['config'];
-        $created = 0;
-
-        foreach ($userIds as $userId) {
-            if ($this->hasSettings($userId)) {
-                continue;
-            }
-
-            uddeIMinsertEMNdefaults((int) $userId, $config);
-            $created++;
+        foreach (array_chunk($ids, self::CHUNK) as $some) {
+            $query = $db->getQuery(true)
+                ->select($db->quoteName('id'))
+                ->from($db->quoteName('#__users'))
+                ->whereIn($db->quoteName('id'), $some);
+            $known = [...$known, ...array_map('intval', $db->setQuery($query)->loadColumn())];
         }
 
-        return $created;
+        return $known;
     }
 
     /**
@@ -224,17 +306,18 @@ class UsersettingsModel extends ListModel
      */
     public function removeSettings(array $userIds): int
     {
-        if (!$userIds) {
-            return 0;
+        $db      = $this->getDatabase();
+        $removed = 0;
+
+        foreach (array_chunk($userIds, self::CHUNK) as $some) {
+            $query = $db->getQuery(true)
+                ->delete($db->quoteName('#__uddeim_emn'))
+                ->whereIn($db->quoteName('userid'), $some);
+            $db->setQuery($query)->execute();
+            $removed += (int) $db->getAffectedRows();
         }
 
-        $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
-            ->delete($db->quoteName('#__uddeim_emn'))
-            ->whereIn($db->quoteName('userid'), $userIds);
-        $db->setQuery($query)->execute();
-
-        return (int) $db->getAffectedRows();
+        return $removed;
     }
 
     /**
@@ -246,47 +329,30 @@ class UsersettingsModel extends ListModel
      */
     public function trashMessages(array $userIds): array
     {
-        if (!$userIds) {
-            return [0, 0];
-        }
-
         $config = LegacyBootstrap::load()['config'];
         $now    = (int) uddetime($config->timezone);
         $db     = $this->getDatabase();
+        $moved  = [0, 0];
 
-        $query = $db->getQuery(true)
-            ->update($db->quoteName('#__uddeim'))
-            ->set($db->quoteName('totrashoutbox') . ' = 1')
-            ->set($db->quoteName('totrashdateoutbox') . ' = :now')
-            ->where($db->quoteName('totrashoutbox') . ' = 0')
-            ->whereIn($db->quoteName('fromid'), $userIds)
-            ->bind(':now', $now, ParameterType::INTEGER);
-        $db->setQuery($query)->execute();
-        $sent = (int) $db->getAffectedRows();
+        foreach (array_chunk($userIds, self::CHUNK) as $some) {
+            foreach ([['fromid', 'totrashoutbox', 'totrashdateoutbox'], ['toid', 'totrash', 'totrashdate']] as $side => [$user, $flag, $date]) {
+                $query = $db->getQuery(true)
+                    ->update($db->quoteName('#__uddeim'))
+                    ->set($db->quoteName($flag) . ' = 1')
+                    ->set($db->quoteName($date) . ' = :now')
+                    ->where($db->quoteName($flag) . ' = 0')
+                    ->whereIn($db->quoteName($user), $some)
+                    ->bind(':now', $now, ParameterType::INTEGER);
 
-        $query = $db->getQuery(true)
-            ->update($db->quoteName('#__uddeim'))
-            ->set($db->quoteName('totrash') . ' = 1')
-            ->set($db->quoteName('totrashdate') . ' = :now')
-            ->where($db->quoteName('totrash') . ' = 0')
-            ->where($db->quoteName('delayed') . ' = 0')
-            ->whereIn($db->quoteName('toid'), $userIds)
-            ->bind(':now', $now, ParameterType::INTEGER);
-        $db->setQuery($query)->execute();
-        $received = (int) $db->getAffectedRows();
+                if ($user === 'toid') {
+                    $query->where($db->quoteName('delayed') . ' = 0');
+                }
 
-        return [$sent, $received];
-    }
+                $db->setQuery($query)->execute();
+                $moved[$side] += (int) $db->getAffectedRows();
+            }
+        }
 
-    private function hasSettings(int $userId): bool
-    {
-        $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
-            ->select('COUNT(*)')
-            ->from($db->quoteName('#__uddeim_emn'))
-            ->where($db->quoteName('userid') . ' = :userid')
-            ->bind(':userid', $userId, ParameterType::INTEGER);
-
-        return (int) $db->setQuery($query)->loadResult() > 0;
+        return $moved;
     }
 }

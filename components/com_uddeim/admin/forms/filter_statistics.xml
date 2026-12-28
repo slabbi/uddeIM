@@ -16,12 +16,14 @@
 			type="list"
 			label="JGLOBAL_SORT_BY"
 			onchange="this.form.submit();"
-			default="u.username ASC"
+			default="u.name ASC"
 			validate="options"
 			>
 			<option value="">JGLOBAL_SORT_BY</option>
 			<option value="u.id ASC">JGRID_HEADING_ID_ASC</option>
 			<option value="u.id DESC">JGRID_HEADING_ID_DESC</option>
+			<option value="u.name ASC">COM_UDDEIM_STATISTICS_NAME_ASC</option>
+			<option value="u.name DESC">COM_UDDEIM_STATISTICS_NAME_DESC</option>
 			<option value="u.username ASC">COM_UDDEIM_STATISTICS_USERNAME_ASC</option>
 			<option value="u.username DESC">COM_UDDEIM_STATISTICS_USERNAME_DESC</option>
 			<option value="inbox ASC">COM_UDDEIM_STATISTICS_INBOX_ASC</option>
