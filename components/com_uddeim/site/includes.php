@@ -212,13 +212,6 @@ function uddeIMcheckCAPTCHA($my_gid, $config) {
 			}
 		} 
 		elseif ($config->captchatype==1) {
-			//$pathtouser  = uddeIMgetPath('user');
-			//require_once($pathtouser."/recaptchalib.php");
-			//$resp = recaptcha_check_answer ($config->recaptchaprv,
-                                      //$_SERVER["REMOTE_ADDR"],
-                                      //$_POST["recaptcha_challenge_field"],
-                                      //$_POST["recaptcha_response_field"]);		
-			//if (!$resp->is_valid)
 			$capinput = Factory::getApplication()->getInput()->get('eccl', '', 'RAW');
             			if (!CheckCaptcha($capinput, 0))	// the pause between messages is checked apart from this
                 		return false;
@@ -311,8 +304,6 @@ function uddeIMisAutoresponderOn($userid, $config) {
 
 /** Autoresponder of $savetoid answers a message from the registered user $savefromid. */
 function uddeIMautorespond($savetoid, $savefromid, $savedatum, $config) {
-	$database = uddeIMgetDatabase();
-
 	if (!uddeIMisAutoresponderOn($savetoid, $config))
 		return;
 
@@ -320,44 +311,9 @@ function uddeIMautorespond($savetoid, $savefromid, $savedatum, $config) {
 	// This is not a bug since in my opinion it does not make sense to store autoresponder messages AND the received message.
 	$autorespondertext = uddeIMgetEMNautorespondertext($savetoid) ?: _UDDEIM_AUTORESPONDER_DEFAULT;
 	$config = uddeIMstorageConfig($config, $autorespondertext);
-	$savemessage2=uddeIMprepareMessage($autorespondertext, $config);
-	// $sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $savemessage ."', ".$savedatum.", 1,".$savedatum.")";
-
-	$themode=0;
-	if ($config->cryptmode==1) {
-		$themode=1;
-		$thepass=$config->cryptkey;
-		$cm = uddeIMencrypt($savemessage2,$thepass,CRYPT_MODE_BASE64);
-		$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $cm ."', ".$savedatum.", 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
-	} elseif ($config->cryptmode==5) {
-		$themode=5;
-		$cm = uddeIMsiteKeyEncrypt($savemessage2);
-		$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $cm ."', ".$savedatum.", 1,".$savedatum.",".$themode.",'".uddeIMsiteKeyId()."')";
-	} elseif ($config->cryptmode==2) {
-		// no password entered, then fallback to obfuscating
-		$themode=1;
-		$thepass=$config->cryptkey;
-		$cm = uddeIMencrypt($savemessage2,$thepass,CRYPT_MODE_BASE64);
-		$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $cm ."', ".$savedatum.", 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
-	} elseif ($config->cryptmode==3) {
-		$cm = uddeIMencrypt($savemessage2,"",CRYPT_MODE_STOREBASE64);
-		$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $cm ."', ".$savedatum.", 1,".$savedatum.", 3, '')";
-	} elseif ($config->cryptmode==4) {
-		// no password entered, then fallback to obfuscating
-		$themode=1;
-		$thepass=$config->cryptkey;
-		$cm = uddeIMencrypt($savemessage2,$thepass,CRYPT_MODE_BASE64);
-		$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $cm ."', ".$savedatum.", 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
-	} else {
-		$cm = $savemessage2;
-		$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, totrashoutbox, totrashdateoutbox) VALUES (".(int)$savetoid.", ".(int)$savefromid.", '". $cm ."', ".$savedatum.", 1,".$savedatum.")";
-	}
-	$database->setQuery($sql);
-	try {
-		$database->execute();
-	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
-	}
+	uddeIMstoreMessage(array(
+		'fromid' => (int)$savetoid, 'toid' => (int)$savefromid, 'datum' => $savedatum, 'totrashoutbox' => 1, 'totrashdateoutbox' => $savedatum
+	), uddeIMprepareMessage($autorespondertext, $config), $config);
 }
 
 /** Autoresponder of $savetoid answers a message from a public user by e-mail. */
@@ -738,13 +694,9 @@ function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config, $publicnam
 	}
 
 	getAdditonalGroups($add_special, $add_admin, $config);
-	if (uddeIMcheckJversion()>=2) {		// J1.6
-		$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
-				INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
-				WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")";
-	} else {
-		$sql="SELECT id FROM `#__users` WHERE block=0 AND gid IN (24,25".$add_admin.")";
-	}
+	$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
+			INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
+			WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")";
 	$db->setQuery($sql);
 	$receivers = $db->loadObjectList();
 	// no e-mail to the person who is reported
@@ -1016,7 +968,6 @@ function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_t
 		$var_fromname = $publicname ? $publicname : $config->sysm_username;
 	}
 
-//	$ret = uddeIMgetNameEmailFromID($var_toid, $var_toname, $var_tomail, $config);
 	$var_toname = uddeIMgetNameFromID($var_toid, $config);
 	$var_tomail = uddeIMgetEMailFromID($var_toid, $config);
 
@@ -1676,8 +1627,6 @@ function uddeIMprintCaptcha($config, $dwf_errorcode = 0) {
 		echo "</div>";
 	} 
 	elseif ($config->captchatype==1) {
-		//$pathtouser  = uddeIMgetPath('user');
-		//require_once($pathtouser."/recaptchalib.php");
 		echo "<div class='uddeim-captcha alert alert-link alert-light' style='display:inline-block;'>"._UDDEIM_SECURITYCODE."*&nbsp;&nbsp;";
 	        echo numericcaptcha($dwf_errorcode);
 		echo "</div>";
