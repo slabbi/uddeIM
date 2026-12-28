@@ -104,7 +104,10 @@ final class ForumNotices
             $app->setUserState('com_kunena.user' . $userId . '_read', null);
         }
 
-        return $message->isAuthorised('read', KunenaUserHelper::get($userId));
+        $user = KunenaUserHelper::get($userId);
+
+        // Kunena 7 answers isAuthorised() for every user with the categories of the first user in the request.
+        return isset($user->getAllowedCategories()[(int) $message->catid]) && $message->isAuthorised('read', $user);
     }
 
     /** A name or title on one line, without BB code. */
