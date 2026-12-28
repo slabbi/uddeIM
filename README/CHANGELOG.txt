@@ -488,6 +488,13 @@ New - e-mails with a layout:
 131.) New dashboard: what needs attention, with a button to solve it,
      the messages of the last 30 days, a search for settings, and a
      short description of each page.
+132.) The other administrator pages have the same look. User settings starts
+     with a search and with the users who need attention, so it also works
+     with very many users. A click on a user opens one page with all
+     settings, also for a user without own settings.
+133.) Check and repair the database: every user in the list has an ID and a
+     link, and can be unchecked.
+134.) Statistics shows charts per day and per month.
 
 New - add-ons, separate downloads that are not in pkg_uddeim:
 132.) Add-on for JoomCCK: a button at each record to write to its author,

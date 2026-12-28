@@ -29,6 +29,12 @@ class HtmlView extends BaseHtmlView
     /** @var array<int, array{link: string, icon: string, title: string, text: string}> */
     public $pages = [];
 
+    /** @var string Address of the logo */
+    public $logoUrl = '';
+
+    /** @var string Installed version, '' when unknown */
+    public $version = '';
+
     /** @var bool Pages of features that are installed */
     private $hasHeld;
     private $hasReports;
@@ -44,6 +50,10 @@ class HtmlView extends BaseHtmlView
         $this->prepareTasks();
         $this->preparePages();
         $this->days = $this->getModel()->getMessagesPerDay(self::DAYS);
+
+        $this->logoUrl = Uri::root() . 'administrator/components/com_uddeim/uddeim-logo.svg';
+        $this->version = (string) $app->bootComponent('com_uddeim')->getMVCFactory()
+            ->createModel('About', 'Administrator', ['ignore_request' => true])->getInstalledVersion();
 
         $wa = $app->getDocument()->getWebAssetManager();
         $wa->registerAndUseStyle('com_uddeim.dashboard', Uri::root() . 'administrator/components/com_uddeim/admin.uddeim5.css');

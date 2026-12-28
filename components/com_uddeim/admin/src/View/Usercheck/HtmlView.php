@@ -8,10 +8,11 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
-/** Check one user: numbers, settings and blocks, without the content of messages. */
+/** One user: numbers, settings to change, and blocks, without the content of messages. */
 class HtmlView extends LegacyHtmlView
 {
     /** @var string What the administrator searched for */
@@ -19,6 +20,9 @@ class HtmlView extends LegacyHtmlView
 
     /** @var array|null Report about the user, null when no user was chosen or found */
     public $report;
+
+    /** @var \Joomla\CMS\Form\Form|null Settings of the user, null for a deleted user */
+    public $form;
 
     protected function prepare(array $legacy): void
     {
@@ -37,6 +41,11 @@ class HtmlView extends LegacyHtmlView
         if ($userId) {
             $this->report = $model->getReport($userId, $legacy['config']);
         }
+
+        if ($this->report && $this->report['account']) {
+            $this->form = Factory::getApplication()->bootComponent('com_uddeim')->getMVCFactory()
+                ->createModel('Emn', 'Administrator', ['ignore_request' => true])->getUserForm($userId);
+        }
     }
 
     /** Address of the check of another user; its Back button goes where the one of this page goes. */
@@ -48,11 +57,25 @@ class HtmlView extends LegacyHtmlView
 
     protected function pageTitle(): string
     {
-        return Text::_('COM_UDDEIM_USERCHECK_TITLE');
+        return Text::_($this->report ? 'COM_UDDEIM_USERCHECK_USER' : 'COM_UDDEIM_USERCHECK_TITLE');
     }
 
     protected function pageIcon(): string
     {
         return 'user';
+    }
+
+    protected function addToolbar(): void
+    {
+        if (!$this->form) {
+            parent::addToolbar();
+
+            return;
+        }
+
+        ToolbarHelper::title(Text::_('COM_UDDEIM_ADM_UDDEIM') . ': ' . $this->pageTitle(), $this->pageIcon());
+        ToolbarHelper::apply('usercheck.apply');
+        ToolbarHelper::save('usercheck.save');
+        ToolbarHelper::link(ReturnUrl::back(), 'JTOOLBAR_CLOSE', 'times');
     }
 }

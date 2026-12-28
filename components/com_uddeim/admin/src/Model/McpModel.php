@@ -52,6 +52,8 @@ class McpModel extends ListModel
             ->from($db->quoteName('#__uddeim', 'a'))
             ->join('LEFT', $db->quoteName('#__users', 'ufrom'), $db->quoteName('a.fromid') . ' = ' . $db->quoteName('ufrom.id'))
             ->join('LEFT', $db->quoteName('#__users', 'uto'), $db->quoteName('a.toid') . ' = ' . $db->quoteName('uto.id'))
+            ->select($db->quoteName('e.moderated'))
+            ->join('LEFT', $db->quoteName('#__uddeim_emn', 'e'), $db->quoteName('a.fromid') . ' = ' . $db->quoteName('e.userid'))
             ->where($db->quoteName('a.delayed') . ' <> 0');
 
         $search = trim((string) $this->getState('filter.search'));
@@ -94,6 +96,29 @@ class McpModel extends ListModel
         $query->order($db->quoteName($ordering) . ' ' . $direction);
 
         return $query;
+    }
+
+    /**
+     * Why uddeIM held these messages itself.
+     *
+     * @param  int[]  $ids  Message ids
+     *
+     * @return int[]  Message id => signals of MessageFilter
+     */
+    public function getSignals(array $ids): array
+    {
+        if (!$ids) {
+            return [];
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['mid', 'signals']))
+            ->from($db->quoteName('#__uddeim_spam'))
+            ->whereIn($db->quoteName('mid'), array_map('intval', $ids))
+            ->where($db->quoteName('reason') . ' = ' . $db->quote(Reports::AUTOMATIC));
+
+        return array_map('intval', $db->setQuery($query)->loadAssocList('mid', 'signals'));
     }
 
     /**

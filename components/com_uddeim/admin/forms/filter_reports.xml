@@ -10,17 +10,6 @@
 			description="COM_UDDEIM_REPORTS_SEARCH_DESC"
 		/>
 		<field
-			name="status"
-			type="list"
-			label="JSTATUS"
-			onchange="this.form.submit();"
-			>
-			<option value="">COM_UDDEIM_REPORTS_SELECT_STATUS</option>
-			<option value="0">COM_UDDEIM_REPORTS_STATUS_NEW</option>
-			<option value="1">COM_UDDEIM_REPORTS_STATUS_ACTIVE</option>
-			<option value="2">COM_UDDEIM_REPORTS_STATUS_HANDLED</option>
-		</field>
-		<field
 			name="reason"
 			type="list"
 			label="COM_UDDEIM_REPORTS_REASON"

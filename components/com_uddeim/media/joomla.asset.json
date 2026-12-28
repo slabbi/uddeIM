@@ -62,6 +62,31 @@
       "version": "auto"
     },
     {
+      "name": "com_uddeim.admin-users",
+      "type": "script",
+      "uri": "com_uddeim/admin-users.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "com_uddeim.admin-about",
+      "type": "script",
+      "uri": "com_uddeim/admin-about.js",
+      "dependencies": [
+        "core",
+        "messages"
+      ],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
       "name": "com_uddeim.admin-check",
       "type": "script",
       "uri": "com_uddeim/admin-check.js",

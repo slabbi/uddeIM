@@ -51,6 +51,9 @@ class HtmlView extends BaseHtmlView
             Uri::root() . 'administrator/components/com_uddeim/admin.uddeim5.css'
         );
 
+        $document->getWebAssetManager()->getRegistry()->addExtensionRegistryFile('com_uddeim');
+        $document->getWebAssetManager()->useStyle('com_uddeim.admin-pages')->useScript('com_uddeim.admin-about');
+
         ToolbarHelper::title(Text::_('COM_UDDEIM_DASHBOARD_ABOUT'), 'info-circle');
         ToolbarHelper::link(ReturnUrl::back(), 'JTOOLBAR_BACK', 'arrow-left');
 

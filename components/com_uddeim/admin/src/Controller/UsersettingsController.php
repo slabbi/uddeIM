@@ -8,75 +8,14 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
-use Uddeim\Component\Uddeim\Administrator\Model\UsersettingsModel;
 
 /**
- * Actions of the user settings list: the notification menu, the row switches
- * (popup, public frontend, moderated, locked) and the toolbar actions Create settings,
- * Remove settings and Trash messages. Moved from the legacy code.
+ * Actions for the selected users of the list: back to the default settings, and
+ * messages to the trash. The settings of one user are saved by UsercheckController.
  */
 class UsersettingsController extends BaseController
 {
     private const LIST_URL = 'index.php?option=com_uddeim&view=usersettings';
-
-    public function __construct($config = [], $factory = null, $app = null, $input = null)
-    {
-        parent::__construct($config, $factory, $app, $input);
-
-        foreach (['status', 'popup', 'public', 'moderated', 'locked'] as $task) {
-            $this->registerTask($task, 'toggle');
-        }
-    }
-
-    /**
-     * Change one setting of the selected user: the chosen value for the
-     * notification, the other value for a yes/no setting. Only users that
-     * already have a settings row can be changed, as before.
-     */
-    public function toggle(): void
-    {
-        $this->setRedirect(ReturnUrl::keep(self::LIST_URL));
-
-        $this->checkToken();
-
-        if (!$this->app->getIdentity()->authorise('core.manage', 'com_uddeim')) {
-            throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
-        }
-
-        $column = $this->getTask();
-        $ids    = (array) $this->input->post->get('uddeid', [], 'array');
-
-        if (\count($ids) !== 1 || !\in_array($column, ['status', 'popup', 'public', 'moderated', 'locked'], true)) {
-            $this->app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
-
-            return;
-        }
-
-        $status = $this->input->post->getString('status_value', '');
-
-        if ($column === 'status' && !\in_array($status, UsersettingsModel::STATUS_VALUES, true)) {
-            $this->app->enqueueMessage(Text::_('JGLOBAL_VALIDATION_FORM_FAILED'), 'warning');
-
-            return;
-        }
-
-        $model = $this->getModel('Usersettings', 'Administrator', ['ignore_request' => true]);
-
-        if (!$model->changeSetting((int) reset($ids), $column, $column === 'status' ? (int) $status : null)) {
-            $this->app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
-        }
-    }
-
-    /** Create settings with the site defaults for the selected users. */
-    public function create(): void
-    {
-        $userIds = $this->selectedUsers();
-
-        if ($userIds) {
-            $count = $this->getModel('Usersettings', 'Administrator', ['ignore_request' => true])->createSettings($userIds);
-            $this->setMessage(Text::sprintf('COM_UDDEIM_USERSET_N_CREATED', $count));
-        }
-    }
 
     /** Remove the settings of the selected users (they get the site defaults again). */
     public function remove(): void
@@ -114,8 +53,24 @@ class UsersettingsController extends BaseController
             throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
+        $model = $this->getModel('Usersettings', 'Administrator', ['ignore_request' => true]);
+
+        // All users of the list, also on the other pages. The page sends which list it showed and how many users that were.
+        if ($this->input->post->getInt('all_users', 0) === 1) {
+            $selection = json_decode($this->input->post->get('selection', '', 'raw'), true);
+            $userIds   = \is_array($selection) ? $model->getSelectedIds($selection) : [];
+
+            if (!$userIds || \count($userIds) !== $this->input->post->getInt('all_total', 0)) {
+                $this->setMessage(Text::_('COM_UDDEIM_USERSET_LIST_CHANGED'), 'warning');
+
+                return [];
+            }
+
+            return $userIds;
+        }
+
         $posted  = (array) $this->input->post->get('uddeid', [], 'array');
-        $userIds = $this->getModel('Usersettings', 'Administrator', ['ignore_request' => true])->existingUserIds($posted);
+        $userIds = $model->existingUserIds($posted);
 
         if (!$posted || \count($userIds) !== \count(array_unique(array_map('intval', $posted)))) {
             $this->setMessage(Text::_('JLIB_HTML_PLEASE_MAKE_A_SELECTION_FROM_THE_LIST'), 'warning');

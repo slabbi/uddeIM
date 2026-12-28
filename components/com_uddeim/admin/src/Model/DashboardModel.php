@@ -77,6 +77,31 @@ class DashboardModel extends BaseDatabaseModel
         return $result;
     }
 
+    /**
+     * The number of stored messages per month, in the time zone of the administrator.
+     *
+     * @param   int  $months  Number of months, this month included
+     *
+     * @return  array<string, int>  First day of the month (Y-m-d) => number, the oldest month first
+     */
+    public function getMessagesPerMonth(int $months): array
+    {
+        $today  = $this->localDate(time())->setTime(0, 0);
+        $first  = $today->modify('first day of this month')->modify('-' . ($months - 1) . ' months');
+        $days   = (int) $first->setTimezone(new \DateTimeZone('UTC'))->diff($today)->days + 2;
+        $result = [];
+
+        foreach ($this->getMessagesPerDay($days) as $date => $number) {
+            $month = substr($date, 0, 8) . '01';
+
+            if ($month >= $first->format('Y-m-d')) {
+                $result[$month] = ($result[$month] ?? 0) + $number;
+            }
+        }
+
+        return $result;
+    }
+
     /** When the scheduled task last cleaned up the messages, or null when it did not work. */
     public function getLastCleanup(): ?\DateTimeInterface
     {

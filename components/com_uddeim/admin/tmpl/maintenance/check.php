@@ -9,135 +9,123 @@ use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Maintenance\HtmlView $this */
 
-$report = $this->report;
-// Legacy strings carry HTML and trailing colons; show them as plain text.
-$plain = static fn (string $text): string => trim(rtrim(trim(strip_tags($text)), ':'));
-$here = ReturnUrl::keep('index.php?option=com_uddeim&view=maintenance&layout=check');
+$report   = $this->report;
+$here     = ReturnUrl::keep('index.php?option=com_uddeim&view=maintenance&layout=check');
 $userLink = fn (int $id, string $text): string => '<a href="' . Route::_(ReturnUrl::from('index.php?option=com_uddeim&view=usercheck&userid=' . $id, $here)) . '">' . $this->escape($text) . '</a>';
+$text     = fn (string $key): string => $this->escape(Text::_('COM_UDDEIM_CHECK_' . $key));
 
-$badge = fn (string $text, string $class): string => '<span class="badge ' . $class . '">' . $this->escape($text) . '</span>';
-$found = static fn (int $count): string => $count
-    ? $badge(Text::sprintf('COM_UDDEIM_CHECK_FOUND', $count), 'bg-warning text-dark')
-    : $badge(Text::_('COM_UDDEIM_CHECK_OK'), 'bg-success');
+// Repairs to choose from: number found. Messages that others still have are not a
+// problem, so they come last and deleting them is never selected at first.
+$repairs = array_filter($report['checks'] + ['others' => $report['others']]);
+$fine    = array_keys(array_diff_key($report['checks'], $repairs));
 
-// Every check: the name is COM_UDDEIM_CHECK_<key>, the explanation COM_UDDEIM_CHECK_<key>_EXP.
-$checks = [];
-
-foreach ($report['checks'] as $key => $count) {
-    $checks[strtoupper($key)] = $found($count);
-
-    // Messages that others still have are not a problem, so they only show when there are any.
-    if ($key === 'mailbox' && $report['others']) {
-        $checks['OTHERS'] = $badge(Text::sprintf('COM_UDDEIM_CHECK_FOUND', $report['others']), 'bg-info');
-    }
+if ($this->unicodeCount === 0) {
+    $fine[] = 'emoji';
 }
 
-// Repairs to choose from: number found. Deleting messages of others is never selected at first.
-$repairs = array_filter($report['checks'] + ['others' => $report['others']]);
-
-$checks['EMOJI'] = match ($this->unicodeCount) {
-    0       => $found(0),
-    null    => $badge(Text::_('COM_UDDEIM_CHECK_UNKNOWN'), 'bg-warning text-dark'),
-    default => $badge(Text::_('COM_UDDEIM_CHECK_UPDATE'), 'bg-warning text-dark'),
-};
 // Repair does not convert the database: that has its own button.
 $todo = $report['todo'] || $this->unicodeCount !== 0;
 
 if ($repairs) {
     // The dialog lists what is selected. Without a selection there is nothing to confirm.
-    $wa = $this->getDocument()->getWebAssetManager();
-    $wa->getRegistry()->addExtensionRegistryFile('com_uddeim');
-    $wa->useScript('com_uddeim.admin-check');
+    $this->getDocument()->getWebAssetManager()->useScript('com_uddeim.admin-check');
 }
 ?>
-<div class="alert <?php echo $todo ? 'alert-warning' : 'alert-success'; ?>">
-    <?php echo $this->escape($plain($todo ? Text::_('COM_UDDEIM_ADM_MAINTENANCE_JOBTODO') : Text::_('COM_UDDEIM_ADM_MAINTENANCE_NOTHINGTODO'))); ?>
-</div>
-
-<section class="card mb-3">
-    <div class="card-body">
-        <h2 class="card-title h5" id="uddeim-checks-title"><?php echo Text::_('COM_UDDEIM_CHECK_TITLE'); ?></h2>
-        <div class="table-responsive position-relative">
-            <table class="table align-middle mb-0" id="uddeim-checks" aria-labelledby="uddeim-checks-title">
-                <thead>
-                    <tr>
-                        <?php if ($repairs) : ?>
-                            <th scope="col" class="w-1"><?php echo Text::_('COM_UDDEIM_MAINTENANCE_REPAIR'); ?></th>
-                        <?php endif; ?>
-                        <th scope="col"><?php echo Text::_('COM_UDDEIM_CHECK_COL_CHECK'); ?></th>
-                        <th scope="col" class="w-25"><?php echo Text::_('COM_UDDEIM_CHECK_COL_RESULT'); ?></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($checks as $key => $result) : ?>
-                        <?php $name = strtolower($key); ?>
-                        <tr>
-                            <?php if ($repairs) : ?>
-                                <td class="text-center">
-                                    <?php if (isset($repairs[$name])) : ?>
-                                        <input type="checkbox" class="form-check-input" id="uddeim-repair-<?php echo $name; ?>" form="uddeim-maintenance-repair-form" name="repair[]" value="<?php echo $name; ?>"
-                                            autocomplete="off" data-total="<?php echo $report['found'][$name]->total ?? 0; ?>" data-all="<?php echo $this->escape(Text::_('COM_UDDEIM_CHECK_' . $key) . ': ' . $repairs[$name]); ?>"
-                                            data-some="<?php echo $this->escape(Text::sprintf('COM_UDDEIM_REPAIR_SOME', Text::_('COM_UDDEIM_CHECK_' . $key), '{n}', $report['found'][$name]->total ?? 0)); ?>"<?php echo $name === 'others' ? '' : ' checked'; ?>>
-                                    <?php endif; ?>
-                                </td>
-                            <?php endif; ?>
-                            <th scope="row"><?php echo isset($repairs[$name]) ? '<label for="uddeim-repair-' . $name . '">' . Text::_('COM_UDDEIM_CHECK_' . $key) . '</label>' : Text::_('COM_UDDEIM_CHECK_' . $key); ?>
-                                <div class="small fw-normal text-body-secondary"><?php echo Text::_('COM_UDDEIM_CHECK_' . $key . '_EXP'); ?></div>
-                                <?php $list = $report['found'][$name] ?? null; ?>
-                                <?php if ($list && $list->users) : ?>
-                                    <details class="small fw-normal mt-1 mb-0" id="uddeim-users-<?php echo $name; ?>">
-                                        <summary class="mb-0"><span class="icon-users" aria-hidden="true"></span> <?php echo $this->escape(Text::sprintf('COM_UDDEIM_CHECK_SHOW_USERS', $list->total)); ?></summary>
-                                        <?php if ($list->total > \count($list->users)) : ?>
-                                            <p class="my-1"><?php echo $this->escape(Text::sprintf('COM_UDDEIM_CHECK_MORE_USERS', \count($list->users))); ?></p>
-                                        <?php endif; ?>
-                                        <input type="hidden" name="only[<?php echo $name; ?>]" value="" form="uddeim-maintenance-repair-form" autocomplete="off">
-                                        <ul class="list-unstyled overflow-auto mt-1 mb-0" style="max-height: 20rem" tabindex="0" aria-label="<?php echo $this->escape(Text::_('COM_UDDEIM_CHECK_' . $key)); ?>">
-                                            <?php foreach ($list->users as $user) : ?>
-                                                <?php $label = $user->username ?? ($user->id ? Text::sprintf('COM_UDDEIM_USERCHECK_DELETED_ID', $user->id) : Text::_('COM_UDDEIM_CHECK_VISITOR')); ?>
-                                                <li class="d-flex align-items-center gap-2 p-1">
-                                                    <input type="checkbox" class="form-check-input m-0" data-check="<?php echo $name; ?>" data-number="<?php echo $user->number; ?>" value="<?php echo $user->id; ?>"
-                                                        autocomplete="off" aria-label="<?php echo $this->escape($label); ?>"<?php echo $name === 'others' ? '' : ' checked'; ?>>
-                                                    <?php echo $user->id ? $userLink($user->id, $label) : $this->escape($label); ?>
-                                                    <?php if (\in_array($name, ['mailbox', 'others', 'dates'], true)) : ?>
-                                                        <span class="text-body-secondary"><?php echo $this->escape(Text::sprintf('COM_UDDEIM_CHECK_N_MESSAGES', $user->number)); ?></span>
-                                                    <?php endif; ?>
-                                                </li>
-                                            <?php endforeach; ?>
-                                        </ul>
-                                    </details>
-                                <?php endif; ?></th>
-                            <td><?php echo $result; ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+<div class="uim-page">
+    <section class="uim-card uim-head">
+        <span class="uim-round <?php echo $todo ? 'uim-alert' : 'uim-fine'; ?>"><span class="icon-<?php echo $todo ? 'wrench' : 'check'; ?>" aria-hidden="true"></span></span>
+        <div>
+            <h2><?php echo $this->escape(Text::_($todo ? 'COM_UDDEIM_MAINTENANCE_TODO' : 'COM_UDDEIM_MAINTENANCE_FINE')); ?></h2>
+            <p><?php echo $this->escape(Text::_($todo ? 'COM_UDDEIM_CHECK_INTRO' : 'COM_UDDEIM_MAINTENANCE_FINE_DESC')); ?></p>
         </div>
-        <?php if ($repairs || $this->unicodeCount > 0) : ?>
-            <div class="d-flex flex-wrap gap-2 mt-3">
-                <?php if ($repairs) : ?>
-                    <?php echo $this->confirmButton(
-                        'maintenance.repair',
-                        'COM_UDDEIM_MAINTENANCE_REPAIR',
-                        'COM_UDDEIM_MAINTENANCE_DATABASE_HEAD',
-                        '<p>' . $this->escape(Text::_('COM_UDDEIM_REPAIR_CONFIRM')) . '</p><ul id="uddeim-repair-list"></ul>'
-                            . '<div class="alert alert-warning" id="uddeim-repair-others-warning" data-number="' . $report['others'] . '" data-text="' . $this->escape(Text::sprintf('COM_UDDEIM_REPAIR_OTHERS_WARNING', '{n}')) . '" hidden></div>'
-                            . '<p>' . $this->escape(Text::_('COM_UDDEIM_REPAIR_BACKUP')) . '</p>',
-                        'COM_UDDEIM_MAINTENANCE_REPAIR_NOW'
-                    ); ?>
-                <?php endif; ?>
-                <?php if ($this->unicodeCount > 0) : ?>
-                    <?php echo $this->confirmButton(
-                        'maintenance.unicode',
-                        'COM_UDDEIM_CHECK_EMOJI_UPDATE',
-                        'COM_UDDEIM_UNICODE_TITLE',
-                        '<p>' . $this->escape(Text::_('COM_UDDEIM_UNICODE_PENDING')) . '</p><p>' . $this->escape(Text::_('COM_UDDEIM_UNICODE_EFFECT')) . '</p><p>'
-                            . $this->escape(Text::_('COM_UDDEIM_UNICODE_ONLINE')) . '</p><p>' . $this->escape(Text::sprintf('COM_UDDEIM_UNICODE_TABLES', $this->unicodeCount)) . '</p>',
-                        'COM_UDDEIM_UNICODE_CONVERT',
-                        'btn-primary',
-                        ['confirm_unicode' => '1']
-                    ); ?>
-                <?php endif; ?>
+    </section>
+
+    <?php if ($repairs) : ?>
+        <section class="uim-card uim-panel-card" id="uddeim-checks">
+            <h2><?php echo $text('REPAIRABLE'); ?></h2>
+            <p class="uim-muted"><?php echo $text('REPAIRABLE_EXP'); ?></p>
+            <?php foreach ($repairs as $name => $number) : ?>
+                <?php $key = strtoupper($name); $list = $report['found'][$name] ?? null; $checked = $name === 'others' ? '' : ' checked'; ?>
+                <div class="uim-repair">
+                    <label class="uim-choice">
+                        <input type="checkbox" class="form-check-input" id="uddeim-repair-<?php echo $name; ?>" form="uddeim-maintenance-repair-form" name="repair[]" value="<?php echo $name; ?>"
+                            autocomplete="off" data-total="<?php echo $list->total ?? 0; ?>" data-all="<?php echo $this->escape(Text::_('COM_UDDEIM_CHECK_' . $key) . ': ' . $number); ?>"
+                            data-some="<?php echo $this->escape(Text::sprintf('COM_UDDEIM_REPAIR_SOME', Text::_('COM_UDDEIM_CHECK_' . $key), '{n}', $list->total ?? 0)); ?>"<?php echo $checked; ?>>
+                        <span><strong><?php echo $text($key); ?></strong><small><?php echo $text($key . '_EXP'); ?></small></span>
+                        <?php echo $this->chip(Text::sprintf('COM_UDDEIM_CHECK_FOUND', $number), $name === 'others' ? 'plain' : 'warn'); ?>
+                    </label>
+                    <?php if ($list && $list->users) : ?>
+                        <details id="uddeim-users-<?php echo $name; ?>"<?php echo $list->total <= 10 && $name !== 'others' ? ' open' : ''; ?>>
+                            <summary><?php echo $this->escape(Text::sprintf('COM_UDDEIM_CHECK_SHOW_USERS', $list->total)); ?></summary>
+                            <?php if ($list->total > \count($list->users)) : ?>
+                                <p><?php echo $this->escape(Text::sprintf('COM_UDDEIM_CHECK_MORE_USERS', \count($list->users))); ?></p>
+                            <?php endif; ?>
+                            <input type="hidden" name="only[<?php echo $name; ?>]" value="" form="uddeim-maintenance-repair-form" autocomplete="off">
+                            <ul class="uim-people" tabindex="0" aria-label="<?php echo $text($key); ?>">
+                                <?php foreach ($list->users as $user) : ?>
+                                    <?php
+                                    $label = $user->username ?? Text::_($user->id ? 'COM_UDDEIM_DELETEDUSER' : 'COM_UDDEIM_CHECK_VISITOR');
+                                    $info  = array_filter([
+                                        $user->id ? 'ID ' . $user->id : '',
+                                        \in_array($name, ['mailbox', 'others', 'dates'], true) ? Text::sprintf('COM_UDDEIM_CHECK_N_MESSAGES', $user->number) : '',
+                                    ]);
+                                    ?>
+                                    <li>
+                                        <input type="checkbox" class="form-check-input" data-check="<?php echo $name; ?>" data-number="<?php echo $user->number; ?>" value="<?php echo $user->id; ?>"
+                                            autocomplete="off" aria-label="<?php echo $this->escape($label . ($user->id ? ', ID ' . $user->id : '')); ?>"<?php echo $checked; ?>>
+                                        <span><?php echo $user->id ? $userLink($user->id, $label) : $this->escape($label); ?> <small><?php echo $this->escape(implode(' · ', $info)); ?></small></span>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </details>
+                    <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+            <div class="uim-actions">
+                <?php echo $this->confirmButton(
+                    'maintenance.repair',
+                    'COM_UDDEIM_MAINTENANCE_REPAIR',
+                    'COM_UDDEIM_MAINTENANCE_DATABASE_HEAD',
+                    '<p>' . $this->escape(Text::_('COM_UDDEIM_REPAIR_CONFIRM')) . '</p><ul id="uddeim-repair-list"></ul>'
+                        . '<div class="alert alert-warning" id="uddeim-repair-others-warning" data-number="' . $report['others'] . '" data-text="' . $this->escape(Text::sprintf('COM_UDDEIM_REPAIR_OTHERS_WARNING', '{n}')) . '" hidden></div>'
+                        . '<p>' . $this->escape(Text::_('COM_UDDEIM_REPAIR_BACKUP')) . '</p>',
+                    'COM_UDDEIM_MAINTENANCE_REPAIR_NOW',
+                    open: 'btn-primary'
+                ); ?>
+                <small><?php echo $text('BACKUP'); ?></small>
             </div>
-        <?php endif; ?>
-    </div>
-</section>
+        </section>
+    <?php endif; ?>
+
+    <?php if ($this->unicodeCount !== 0) : ?>
+        <section class="uim-card uim-panel-card">
+            <h2><?php echo $text('EMOJI'); ?> <?php echo $this->chip(Text::_($this->unicodeCount === null ? 'COM_UDDEIM_CHECK_UNKNOWN' : 'COM_UDDEIM_CHECK_UPDATE'), 'warn'); ?></h2>
+            <p class="uim-muted"><?php echo $text('EMOJI_EXP'); ?></p>
+            <?php if ($this->unicodeCount > 0) : ?>
+                <?php echo $this->confirmButton(
+                    'maintenance.unicode',
+                    'COM_UDDEIM_CHECK_EMOJI_UPDATE',
+                    'COM_UDDEIM_UNICODE_TITLE',
+                    '<p>' . $this->escape(Text::_('COM_UDDEIM_UNICODE_PENDING')) . '</p><p>' . $this->escape(Text::_('COM_UDDEIM_UNICODE_EFFECT')) . '</p><p>'
+                        . $this->escape(Text::_('COM_UDDEIM_UNICODE_ONLINE')) . '</p><p>' . $this->escape(Text::sprintf('COM_UDDEIM_UNICODE_TABLES', $this->unicodeCount)) . '</p>',
+                    'COM_UDDEIM_UNICODE_CONVERT',
+                    'btn-primary',
+                    ['confirm_unicode' => '1']
+                ); ?>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+
+    <?php if ($fine) : ?>
+        <section class="uim-card uim-panel-card">
+            <details<?php echo $todo ? '' : ' open'; ?>>
+                <summary><?php echo $this->escape(Text::sprintf('COM_UDDEIM_CHECK_N_FINE', \count($fine))); ?></summary>
+                <ul class="uim-fine-list">
+                    <?php foreach ($fine as $name) : ?>
+                        <li><span class="icon-check" aria-hidden="true"></span><span><?php echo $text(strtoupper($name)); ?><small><?php echo $text(strtoupper($name) . '_EXP'); ?></small></span></li>
+                    <?php endforeach; ?>
+                </ul>
+            </details>
+        </section>
+    <?php endif; ?>
+</div>

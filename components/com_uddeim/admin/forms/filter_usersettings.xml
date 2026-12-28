@@ -6,7 +6,7 @@
 			type="text"
 			inputmode="search"
 			label="JSEARCH_FILTER"
-			hint="JSEARCH_FILTER"
+			hint="COM_UDDEIM_USERSET_SEARCH_HINT"
 		/>
 		<field
 			name="username"
@@ -60,46 +60,6 @@
 			<option value="1">COM_UDDEIM_ADM_USERSET_YES</option>
 		</field>
 		<field
-			name="autoresponder"
-			type="constantlist"
-			label="COM_UDDEIM_ADM_USERSET_SELAUTOR"
-			onchange="this.form.submit();"
-			>
-			<option value="">COM_UDDEIM_ADM_USERSET_SELAUTOR</option>
-			<option value="0">COM_UDDEIM_ADM_USERSET_NO</option>
-			<option value="1">COM_UDDEIM_ADM_USERSET_YES</option>
-		</field>
-		<field
-			name="autoforward"
-			type="constantlist"
-			label="COM_UDDEIM_ADM_USERSET_SELAUTOF"
-			onchange="this.form.submit();"
-			>
-			<option value="">COM_UDDEIM_ADM_USERSET_SELAUTOF</option>
-			<option value="0">COM_UDDEIM_ADM_USERSET_NO</option>
-			<option value="1">COM_UDDEIM_ADM_USERSET_YES</option>
-		</field>
-		<field
-			name="moderated"
-			type="constantlist"
-			label="COM_UDDEIM_ADM_USERSET_SELMODERATE"
-			onchange="this.form.submit();"
-			>
-			<option value="">COM_UDDEIM_ADM_USERSET_SELMODERATE</option>
-			<option value="0">COM_UDDEIM_ADM_USERSET_NO</option>
-			<option value="1">COM_UDDEIM_ADM_USERSET_YES</option>
-		</field>
-		<field
-			name="locked"
-			type="constantlist"
-			label="COM_UDDEIM_ADM_USERSET_SELLOCKED"
-			onchange="this.form.submit();"
-			>
-			<option value="">COM_UDDEIM_ADM_USERSET_SELLOCKED</option>
-			<option value="0">COM_UDDEIM_ADM_USERSET_NO</option>
-			<option value="1">COM_UDDEIM_ADM_USERSET_YES</option>
-		</field>
-		<field
 			name="entry"
 			type="constantlist"
 			label="COM_UDDEIM_ADM_USERSET_SELENTRY"
@@ -111,6 +71,25 @@
 		</field>
 	</fields>
 	<fields name="list">
+		<field
+			name="fullordering"
+			type="list"
+			label="JGLOBAL_SORT_BY"
+			onchange="this.form.submit();"
+			default="u.name ASC"
+			validate="options"
+			>
+			<option value="u.name ASC">COM_UDDEIM_STATISTICS_NAME_ASC</option>
+			<option value="u.name DESC">COM_UDDEIM_STATISTICS_NAME_DESC</option>
+			<option value="u.username ASC">COM_UDDEIM_STATISTICS_USERNAME_ASC</option>
+			<option value="u.username DESC">COM_UDDEIM_STATISTICS_USERNAME_DESC</option>
+			<option value="u.id ASC">JGRID_HEADING_ID_ASC</option>
+			<option value="u.id DESC">JGRID_HEADING_ID_DESC</option>
+			<option value="inbox DESC">COM_UDDEIM_STATISTICS_INBOX_DESC</option>
+			<option value="inbox ASC">COM_UDDEIM_STATISTICS_INBOX_ASC</option>
+			<option value="e.remindersent DESC">COM_UDDEIM_USERSET_OPENED_DESC</option>
+			<option value="e.remindersent ASC">COM_UDDEIM_USERSET_OPENED_ASC</option>
+		</field>
 		<field
 			name="limit"
 			type="limitbox"

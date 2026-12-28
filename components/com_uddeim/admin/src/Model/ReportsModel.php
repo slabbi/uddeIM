@@ -31,6 +31,23 @@ class ReportsModel extends ListModel
     protected function populateState($ordering = 'a.id', $direction = 'DESC')
     {
         parent::populateState($ordering, $direction);
+
+        // Start with the new reports; '' is the tab with all reports.
+        if ($this->state->get('filter.status') === null) {
+            $this->setState('filter.status', (string) Reports::STATUS_NEW);
+        }
+    }
+
+    /** @return int[] Status => number of reports */
+    public function getStatusCounts(): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select([$db->quoteName('status'), 'COUNT(*) AS ' . $db->quoteName('number')])
+            ->from($db->quoteName('#__uddeim_spam'))
+            ->group($db->quoteName('status'));
+
+        return array_map('intval', $db->setQuery($query)->loadAssocList('status', 'number'));
     }
 
     protected function getStoreId($id = '')

@@ -21,7 +21,7 @@ class StatisticsModel extends ListModel
     public const MAILBOXES = ['inbox', 'archive', 'receivedHeld', 'receivedTrash', 'outbox', 'sentTrash'];
 
     /** Columns to sort on. */
-    private const SORT_FIELDS = ['u.id', 'u.username', ...self::MAILBOXES];
+    private const SORT_FIELDS = ['u.id', 'u.name', 'u.username', ...self::MAILBOXES];
 
     public function __construct($config = [], $factory = null)
     {
@@ -32,7 +32,7 @@ class StatisticsModel extends ListModel
         parent::__construct($config, $factory);
     }
 
-    protected function populateState($ordering = 'u.username', $direction = 'ASC')
+    protected function populateState($ordering = 'u.name', $direction = 'ASC')
     {
         parent::populateState($ordering, $direction);
     }
@@ -47,7 +47,7 @@ class StatisticsModel extends ListModel
     {
         $db    = $this->getDatabase();
         $query = $db->getQuery(true)
-            ->select($db->quoteName(['u.id', 'u.username']))
+            ->select($db->quoteName(['u.id', 'u.name', 'u.username']))
             ->from($db->quoteName('#__users', 'u'));
         $where = UsercheckModel::mailboxConditions(LegacyBootstrap::load()['config']);
 
@@ -78,11 +78,11 @@ class StatisticsModel extends ListModel
                 ->bind(':search2', $like);
         }
 
-        $ordering  = $this->getState('list.ordering', 'u.username');
+        $ordering  = $this->getState('list.ordering', 'u.name');
         $direction = strtoupper((string) $this->getState('list.direction', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
 
         if (!\in_array($ordering, self::SORT_FIELDS, true)) {
-            $ordering = 'u.username';
+            $ordering = 'u.name';
         }
 
         $query->order($db->quoteName($ordering) . ' ' . $direction);
