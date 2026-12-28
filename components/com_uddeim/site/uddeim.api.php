@@ -246,7 +246,7 @@ class uddeIMAPI {
 			return 'sender';
 
 		$gid = uddeIMgetGID($fromid);
-		if (uddeIMgetEMNlocked($fromid) || (uddeIMisReggedOnly($gid) && uddeIMisBanned($fromid, $this->config)))
+		if (uddeIMgetEMNlocked($fromid) || (uddeIMisReggedOnly($gid, $this->config) && uddeIMisBanned($fromid, $this->config)))
 			return 'locked';
 		if (uddeIMgetWaitingDays($fromid, $gid, $this->config)>0)
 			return 'newmember';
@@ -262,7 +262,7 @@ class uddeIMAPI {
 
 		$gid = uddeIMgetGID($fromid);
 		$isadmin = uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $this->config);
-		$isregistered = uddeIMisReggedOnly($gid);
+		$isregistered = uddeIMisReggedOnly($gid, $this->config);
 
 		if (!uddeIMgetUserExists($toid) || uddeIMgetUserBlock($toid))
 			return 'recipient';
@@ -302,7 +302,7 @@ class uddeIMAPI {
 		$lastsent = uddeIMgetEMNlastsent($fromid);
 		if ($message === '')
 			$reason = 'empty';
-		elseif ($checkdelay && $this->config->timedelay>0 && $lastsent && uddeIMisReggedOnly(uddeIMgetGID($fromid))
+		elseif ($checkdelay && $this->config->timedelay>0 && $lastsent && uddeIMisReggedOnly(uddeIMgetGID($fromid), $this->config)
 			&& uddetime($this->config->timezone) - $lastsent <= $this->config->timedelay)
 			$reason = 'toosoon';
 		elseif (!$this->config->badwordshold && uddeIMreplaceBadwords($message, $this->config) !== $message)
@@ -351,7 +351,7 @@ class uddeIMAPI {
 		if (!$userid || $user->guest || $user->block || !$this->canReadMessages($userid))
 			return null;
 		if (uddeIMgetUserBlock($userid) || uddeIMgetEMNlocked($userid)
-			|| (uddeIMisReggedOnly(uddeIMgetGID($userid)) && uddeIMisBanned($userid, $this->config)))
+			|| (uddeIMisReggedOnly(uddeIMgetGID($userid), $this->config) && uddeIMisBanned($userid, $this->config)))
 			return null;
 		$database = uddeIMgetDatabase();
 		$name = $this->config->realnames ? 'name' : 'username';
@@ -679,11 +679,11 @@ class uddeIMAPI {
 			} elseif($recipients=="special") {
 				$sql="SELECT DISTINCT u.id FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id IN (3,4,5,6,7,8".$add_admin.$add_special.")";
+							WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("3,4,5,6,7,8".$add_admin.$add_special).")";
 			} elseif($recipients=="admins") {
 				$sql="SELECT DISTINCT u.id FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 
-							WHERE u.block=0 AND g.id IN (7,8".$add_admin.")";
+							WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")";
 			} else {
 				$sql="SELECT DISTINCT u.id FROM (#__users AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id) 
 							INNER JOIN `#__usergroups` AS g ON um.group_id=g.id 

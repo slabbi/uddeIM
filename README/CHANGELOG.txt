@@ -31,6 +31,8 @@ Please note before upgrading:
      of other users, unless you select this.
  8.) Community Builder plugin: the options "Unescape '\n'" and "Double
      escape" were removed, because they are no longer needed.
+     Sites with their own user groups, or with more than one group per
+     user: the rules for some users change, see 71.
 
 New and improved:
  9.) Backend converted to Joomla's MVC structure, with a dashboard, a
@@ -240,6 +242,13 @@ Fixed - administrator:
 Fixed - user settings:
 71.) "Moderate new users" is applied correctly to new members, and
      administrators no longer become moderated by it.
+     uddeIM also looks at the parent groups of a user, as Joomla does.
+     Members of your own group below Registered now get the rules for
+     registered users, such as the waiting time, moderation, the pause
+     and blocked groups. Members of a group below Author, Manager or
+     Super Users are special users or administrators in uddeIM. The rules
+     for registered users no longer apply to a user who is also a
+     special user or an administrator.
 72.) E-mail notification "except replies" recognises replies without
      quoted text and replies that waited for approval. Messages that are
      forwarded by hand are announced.

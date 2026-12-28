@@ -739,7 +739,7 @@ function uddeIMinsertEMNdefaults($myself, $config) {
 	$locked = 0;
 	$mod	= 0;
 	// the group of this user, who is not always the current user
-	if (uddeIMisReggedOnly(uddeIMgetGID((int)$myself)))
+	if (uddeIMisReggedOnly(uddeIMgetGID((int)$myself), $config))
 		$mod	= $config->modnewusers;
 	$sql="INSERT INTO `#__uddeim_emn` (moderated, locked, status, popup, public, autoresponder, autorespondertext, autoforward, autoforwardid, userid) VALUES (".
 			(int)$mod.", ".
