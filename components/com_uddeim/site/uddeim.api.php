@@ -160,8 +160,10 @@ class uddeIMAPI {
 		}
 		if (!$this->quickmessage)
 			return '';
+		static $names = [];
+		$name = $names[$toid] ??= (string)uddeIMgetNameFromID($toid, $this->config);
 		return ' data-uddeim-quick="'.$toid.'" data-uddeim-quick-display="'.($display === 'inline' ? 'inline' : 'window').'"'.
-			' data-uddeim-quick-name="'.htmlspecialchars((string)uddeIMgetNameFromID($toid, $this->config), ENT_QUOTES, 'UTF-8').'"';
+			' data-uddeim-quick-name="'.htmlspecialchars($name, ENT_QUOTES, 'UTF-8').'"';
 	}
 
 	// $sef: 0 = internal Joomla link, 1 = full address for HTML, 2 = full address for redirects and e-mails.
@@ -220,6 +222,17 @@ class uddeIMAPI {
 		return $reason === '';
 	}
 
+	// Is there any point in a link to write to this user? For the reasons that have to do with the sender, the form tells the
+	// user why. Only for pages with many links: the answers stay the same for the whole page. To send, use canSendMessage().
+	function canShowMessageLink($fromid, $toid): bool {
+		static $senders = [], $answers = [];
+		$fromid = (int)$fromid;
+		$toid = (int)$toid;
+		$senders[$fromid] ??= $this->whyNotWrite($fromid);
+		return $senders[$fromid] !== ''
+			|| ($answers[$fromid][$toid] ??= !in_array($this->whyNotSendTo($fromid, $toid), ['banned', 'group'], true));
+	}
+
 	// Why the sender may not write to anybody, or an empty string.
 	private function whyNotWrite(int $fromid): string {
 		if (!uddeIMgetUserExists($fromid) || uddeIMgetUserBlock($fromid))
@@ -238,10 +251,11 @@ class uddeIMAPI {
 	}
 
 	private function whyNotSend(int $fromid, int $toid, int $replyid = 0): string {
-		$reason = $this->whyNotWrite($fromid);
-		if ($reason !== '')
-			return $reason;
+		return $this->whyNotWrite($fromid) ?: $this->whyNotSendTo($fromid, $toid, $replyid);
+	}
 
+	// Why the sender may not write to this user, when he may write to others.
+	private function whyNotSendTo(int $fromid, int $toid, int $replyid = 0): string {
 		$gid = uddeIMgetGID($fromid);
 		$isadmin = uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $this->config);
 		$isregistered = uddeIMisReggedOnly($gid, $this->config);

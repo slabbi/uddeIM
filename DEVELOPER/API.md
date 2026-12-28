@@ -62,6 +62,7 @@ The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>
 | `version()` | API version, now 7 | 1 |
 | `mainVersion()` | Array with `version`, `hotfix` and `text` of uddeIM | 3 |
 | `canSendMessage($fromid, $toid, &$reason)` | `true` if the user may write to the other user | 7 |
+| `canShowMessageLink($fromid, $toid)` | `true` if a page should show a link to write to the other user. Fast on pages with many links | 7 |
 | `isInboxLimitReached($userid)` | `true` if the mailbox is full | 1 |
 | `getInboxUnreadMessages($userid, $fromid = 0)` | Number of unread messages in the inbox. `$fromid`: only from this user (since 7) | 2 |
 | `getInboxTotalMessages($userid)` | Number of messages in the inbox | 2 |
@@ -208,6 +209,8 @@ foreach ($recipients as $toid) {
 All other rules still apply to every recipient. The API does not limit the number of recipients, so do that in your extension.
 
 `canSendMessage()` checks the reasons up to `group`. It does not know about a reply, so it can return `false` for a user who may only answer.
+
+On a page with links to many users, such as a forum topic, use `canShowMessageLink($fromid, $toid)`. It returns `false` only for `banned` and `group`. For the other reasons, the uddeIM form tells the user why the message cannot be sent, and a hidden block stays hidden. It remembers the answers until the page is ready, so do not use it to decide whether a message can be sent.
 
 #### When the recipient blocks the sender
 

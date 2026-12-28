@@ -95,6 +95,7 @@ New and improved:
      "real name (username)".
      Pages open much faster on large sites with MySQL 8. An update
      replaces two indexes of the table with messages.
+     Forum topics with many posts open faster for logged-in users.
 17.) API: sendNewMessage() can hold a message for approval with the new
      optional parameter $delayed.
      Joomla plugins can react to uddeIM with Joomla events, for example

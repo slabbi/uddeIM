@@ -29,7 +29,8 @@ final class MessageButton
             return '';
         }
         $author = KunenaUserHelper::get($authorId);
-        if (!$author->exists() || $author->isBlocked() || !self::canWriteTo($api, (int) $user->id, $authorId)) {
+        // For the reasons that have to do with the user self, the form tells why.
+        if (!$author->exists() || $author->isBlocked() || !$api->canShowMessageLink($user->id, $authorId)) {
             return '';
         }
 
@@ -43,14 +44,6 @@ final class MessageButton
             . ($quick === '' ? '' : $quick . ' data-uddeim-quick-place=".message, .row" data-uddeim-quick-about="' . $about
                 . '" data-uddeim-quick-about-title="' . $title . '"') . '>' . KunenaIcons::pm() . ' '
             . Text::_('PLG_SYSTEM_UDDEIMMODERN_WRITE') . '</a>';
-    }
-
-    /** Is there any point in a button? For the other reasons the form tells the user why. A topic has many posts of the same author. */
-    private static function canWriteTo(\uddeIMAPI $api, int $userId, int $authorId): bool
-    {
-        static $answers = [];
-
-        return $answers[$userId][$authorId] ??= $api->canSendMessage($userId, $authorId, $reason) || !\in_array($reason, ['banned', 'group'], true);
     }
 
     /**

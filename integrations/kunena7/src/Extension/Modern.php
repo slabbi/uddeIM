@@ -259,7 +259,10 @@ final class Modern extends CMSPlugin implements SubscriberInterface
         }
         require_once $file;
 
-        return method_exists(\uddeIMAPI::class, 'getInboxSummary') ? new \uddeIMAPI() : null;
+        // One for all posts of a page.
+        static $api = null;
+
+        return method_exists(\uddeIMAPI::class, 'canShowMessageLink') ? $api ??= new \uddeIMAPI() : null;
     }
 
     private function log(\Throwable $error): void
