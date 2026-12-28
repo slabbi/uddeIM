@@ -142,6 +142,8 @@ Fixed - messages and mailboxes:
      and filled in completely in the recipient lists.
 35.) The recipients are kept when a message is refused, for example
      because of an attachment.
+     The text is kept too when the session has ended, or when the own
+     mailbox became full while writing.
 36.) An empty entry or a special character in the badwords list no
      longer blocks normal messages.
 37.) Smiley codes are no longer replaced inside links and words.

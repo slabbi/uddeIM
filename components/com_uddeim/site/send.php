@@ -81,8 +81,8 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 			$total = uddeIMgetInboxCount($myself);
 		}
 		if($total>$config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
-			$mosmsg=_UDDEIM_MSGLIMITREACHED;
-			uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg, '', 'warning');
+			// a message can arrive while the user is writing, so keep the text
+			return uddeIMshowNotice(_UDDEIM_MSGLIMITREACHED, 'warning', 'index.php?option=com_uddeim&task=inbox&Itemid='.$item_id, _UDDEIM_INBOX, $pmessage);
 		}
 	}
 	
@@ -549,8 +549,8 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 			$total = uddeIMgetInboxCount($myself);
 		}
 		if($total>$config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
-			$mosmsg=_UDDEIM_MSGLIMITREACHED;
-			uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg, '', 'warning');
+			// a message can arrive while the user is writing, so keep the text
+			return uddeIMshowNotice(_UDDEIM_MSGLIMITREACHED, 'warning', 'index.php?option=com_uddeim&task=inbox&Itemid='.$item_id, _UDDEIM_INBOX, $pmessage);
 		}
 	}
 

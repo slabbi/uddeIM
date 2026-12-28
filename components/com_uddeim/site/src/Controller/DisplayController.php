@@ -75,8 +75,11 @@ class DisplayController extends BaseController
             return;
         }
 
+        // Do not lose the text of a message that cannot be sent any more.
+        $message = \uddeIMinputMessage($this->input->post, 'pmessage');
+
         if ($this->app->getIdentity()?->id) {
-            \uddeIMshowNotice($text);
+            \uddeIMshowNotice($text, 'warning', '', '', $message);
 
             return;
         }
@@ -85,7 +88,7 @@ class DisplayController extends BaseController
             ? Uri::getInstance()->toString() : Route::_('index.php?option=com_uddeim', false, Route::TLS_IGNORE, true);
         \uddeIMshowNotice(
             $text, 'info', 'index.php?option=com_users&view=login&return=' . urlencode(base64_encode($return)), Text::_('JLOGIN'),
-            \uddeIMinputMessage($this->input->post, 'pmessage')
+            $message
         );
     }
 
