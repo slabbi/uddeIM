@@ -59,7 +59,8 @@ function uddeIMcheckMailboxAccess($userid, $config): ?string {
 	if (!$userid)
 		return _UDDEIM_NOTLOGGEDIN;
 
-	if (uddeIMisReggedOnly($config->usergid, $config) && uddeIMisBanned($userid, $config))
+	// Outside the component, for example in a module, nobody has filled in the groups yet.
+	if (uddeIMisReggedOnly($config->usergid ?: uddeIMgetGID((int)$userid), $config) && uddeIMisBanned($userid, $config))
 		return _UDDEIM_YOUAREBANNED;
 
 	if (!uddeIMexistsEMN((int)$userid))

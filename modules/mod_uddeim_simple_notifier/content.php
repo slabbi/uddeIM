@@ -32,18 +32,19 @@ $DisplayZero = $params->get('displayzero', '0');
 $IconImg = $params->get('icon', 'default.png');
 $moduleclass_sfx = htmlspecialchars($params->get('moduleclass_sfx',''));
 
-// get the no of messages to display from the helper but only for logged users
+// the settings of uddeIM, for the access check and the layouts that follow the uddeIM style
+$config = Factory::getApplication()->bootComponent('com_uddeim')->getApi()->getConfiguration();
+
+// get the no of messages to display from the helper but only for users who can open their mailbox
 $user = Factory::getApplication()->getIdentity();
 $id = $user->id;
+if (uddeIMcheckMailboxAccess((int)$id, $config) !== null) $id = 0;		// banned or locked: as a guest
 if ($id) $nomessages = ModUddeimSimpleNotifierHelper::getNoMessages($id);
 	else $nomessages = -1;
 
 // link to the messages, using the menu item of uddeIM when there is one
 $menuItem = Factory::getApplication()->getMenu()->getItems('component', 'com_uddeim', true);
 $link = Route::_('index.php?option=com_uddeim&task=inbox' . ($menuItem ? '&Itemid=' . $menuItem->id : ''));
-
-// the settings of uddeIM, for the layouts that follow the uddeIM style
-$config = Factory::getApplication()->bootComponent('com_uddeim')->getApi()->getConfiguration();
 
 // include the template for display
 require ModuleHelper::getLayoutPath('mod_uddeim_simple_notifier', $params->get('layout', 'default'));
