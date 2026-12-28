@@ -330,6 +330,8 @@ Fixed - messages and lists:
 90.) Long words and addresses in a message stay inside the page on a
      phone. A user who writes for a long time stays logged in. Missing
      icons in the templates newdark and default_ex_pink.
+     Text no longer disappears from a message that has an image and
+     the word "JavaScript".
 
 New and improved - messages of guests:
 91.) New settings on the tab Public: a pause between two messages of a
