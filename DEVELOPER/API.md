@@ -345,7 +345,11 @@ sendNotice($toid, $sender, $message, $causedby = 0, $validfor = 0, $once = '')
 | `$validfor` | Number of hours before the unread notice expires, `0` = does not expire |
 | `$once` | Part of the text, such as an address. Nothing is sent while an unread notice with this text is in the inbox |
 
-A notice is a system message: replies are not possible, and uddeIM sends no e-mail. The same text is not stored twice.
+A notice is a system message: replies are not possible, and uddeIM sends no e-mail.
+
+The same text from the same sender is not stored twice, also if the user has read or deleted the earlier notice. The result is then `true`, but the user sees nothing new. If something can happen more than once, add something that is different each time, such as the date.
+
+BB code for links and images always works in a notice, whatever the setting "Allow BB code tags" says. Remove `[` and `]` from texts that users wrote, such as a name or a title.
 
 ```php
 $uddeim->sendNotice(97, 'Calendar', 'The event has moved to [url=https://example.com/event/5]Friday[/url].', once: '/event/5]');
@@ -592,7 +596,7 @@ You can add the values: `nouserlist=7` does all three.
 | `[topurl]`, `[topurl=...]` | Link in the same window |
 | `[img]https://example.com/a.png[/img]`, `[img size=120]` | Image, optionally with a width of 10 to 999 pixels |
 
-Links and images need "Allow BB code tags" on "yes".
+Links and images need "Allow BB code tags" on "yes". They always work in a system message without a user (`$fromid` is 0) and in a [notice](#sendnotice).
 
 ## Database tables
 
