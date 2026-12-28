@@ -71,39 +71,39 @@ class HtmlView extends BaseHtmlView
 
         if ($held) {
             $since = $model->getOldestHeld();
-            $this->addTask('held', $this->pageUrl('mcp'), 'REVIEW', $since ? $this->dateText($since) : '', (string) $held);
+            $this->addTask('held', $this->pageUrl('mcp'), $since ? $this->dateText($since) : '', (string) $held);
         }
 
         if ($spam) {
-            $this->addTask('reported', $this->pageUrl('reports'), 'OPEN', '', (string) $spam);
+            $this->addTask('reported', $this->pageUrl('reports'), '', (string) $spam);
         }
 
         if ($model->isCleanupStopped()) {
-            $this->addTask('cleanup', $this->pageUrl('maintenance'), 'SOLVE', '', '', 'wrench');
+            $this->addTask('cleanup', $this->pageUrl('maintenance'), '', '', 'wrench');
         }
 
         if ($problem = Attachments::problem()) {
-            $this->addTask('folder', $this->pageUrl('maintenance'), 'SOLVE', Text::_($problem), '', 'folder-open');
+            $this->addTask('folder', $this->pageUrl('maintenance'), Text::_($problem), '', 'folder-open');
         }
 
         if (!$config->emailtrafficenabled) {
-            $this->addTask('email', $this->pageUrl('settings') . '#uddeim-email', 'SETUP', Text::_('COM_UDDEIM_SETTING_EMAILTRAFFICENABLED_LABEL'), '', 'envelope');
+            $this->addTask('email', $this->pageUrl('settings') . '#uddeim-email', Text::_('COM_UDDEIM_SETTING_EMAILTRAFFICENABLED_LABEL'), '', 'envelope');
         }
 
         if ((int) $config->enableattachment === 1 && trim((string) $config->attachmentgroups) === '') {
-            $this->addTask('attachments', $this->pageUrl('settings') . '#uddeim-group-files', 'SETUP', '', '', 'paperclip');
+            $this->addTask('attachments', $this->pageUrl('settings') . '#uddeim-group-files', '', '', 'paperclip');
         }
 
         if ((int) $config->pubfrontend === 1 && !$config->usecaptcha) {
-            $this->addTask('captcha', $this->pageUrl('settings') . '#uddeim-group-spam', 'SETUP', '', '', 'shield-alt');
+            $this->addTask('captcha', $this->pageUrl('settings') . '#uddeim-group-spam', '', '', 'shield-alt');
         }
 
         if (!$this->tasks) {
-            $this->addTask('none', '', '', '', '', 'check', 'fine');
+            $this->addTask('none', '', '', '', 'check', 'fine');
         }
 
         if ($last = $model->getLastCleanup()) {
-            $this->addTask('cleaned', '', '', $this->dateText($last), '', 'check', 'fine');
+            $this->addTask('cleaned', '', $this->dateText($last), '', 'check', 'fine');
         }
     }
 
@@ -112,7 +112,7 @@ class HtmlView extends BaseHtmlView
      * @param   string  $value   Inserted in the second line
      * @param   string  $number  Shown in place of the icon
      */
-    private function addTask(string $name, string $link, string $action, string $value, string $number, string $icon = '', string $type = 'alert'): void
+    private function addTask(string $name, string $link, string $value, string $number, string $icon = '', string $type = 'alert'): void
     {
         $key = 'COM_UDDEIM_DASHBOARD_TASK_' . strtoupper($name);
 
@@ -123,7 +123,7 @@ class HtmlView extends BaseHtmlView
             'title'  => $number === '1' ? Text::_($key . '_1') : Text::_($key),
             'text'   => Text::sprintf($key . '_DESC', $value),
             'link'   => $link,
-            'action' => $action === '' ? '' : Text::_('COM_UDDEIM_DASHBOARD_ACTION_' . $action),
+            'action' => $link === '' ? '' : Text::_('COM_UDDEIM_DASHBOARD_ACTION_OPEN'),
         ];
     }
 
