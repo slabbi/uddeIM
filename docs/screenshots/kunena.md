@@ -51,6 +51,14 @@ Notices of the forum are in the same inbox, with the topic first. The sender is 
 
 <a href="kunena8-notices.png"><img src="kunena8-notices.png" alt="The uddeIM inbox inside a Kunena 8 forum with notices of a thank you, a reply and a mention" width="700"></a>
 
+On the settings page in uddeIM, users choose for themselves whether they get these notices:
+
+<a href="kunena8-notices-user.png"><img src="kunena8-notices-user.png" alt="The part Forum notices on the settings page of a user, with a switch to show notices of the forum in the inbox" width="700"></a>
+
+The administrator decides for the whole site, in the plugin "uddeIM Kunena". With "Forum notices in the inbox" off, nobody gets notices and users do not see the choice:
+
+<a href="kunena8-notices-admin.png"><img src="kunena8-notices-admin.png" alt="The plugin uddeIM Kunena in the administrator, with the options for forum notices" width="700"></a>
+
 The button "Private message" below a post opens a short form:
 
 <a href="kunena8-topic.png"><img src="kunena8-topic.png" alt="A Kunena 8 topic with the button Private message below the post and the short form for a message to the author" width="700"></a>
