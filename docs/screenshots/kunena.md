@@ -1,6 +1,6 @@
 # Screenshots of uddeIM with Kunena
 
-Screenshots: [uddeIM](README.md) · [Community Builder](community-builder.md) · **Kunena**  
+Screenshots: [uddeIM](README.md) · [Community Builder](community-builder.md) · **Kunena** · [Add-ons](../add-ons.md)  
 [Back to the main page](../../README.md)
 
 The pictures show the development version on Joomla 6, with invented names and messages. The first pictures use Kunena 7.1.2 and the plugin "uddeIM Kunena". The part [uddeIM inside the forum](#uddeim-inside-the-forum) shows both [Kunena 8.0.0-RC1](#in-kunena-8) and [Kunena 7.1.3](#in-kunena-7). Select a picture to see it in full size. See [Kunena integration](../../README.md#kunena-integration) for the settings.

@@ -1,6 +1,6 @@
 # Screenshots of uddeIM
 
-Screenshots: **uddeIM** · [Community Builder](community-builder.md) · [Kunena](kunena.md)  
+Screenshots: **uddeIM** · [Community Builder](community-builder.md) · [Kunena](kunena.md) · [Add-ons](../add-ons.md)  
 [Back to the main page](../../README.md)
 
 The pictures show the development version on Joomla 6, with invented names and messages. Select a picture to see it in full size. Some options that are off by default are switched on. The first pictures of the inbox and the message pages use the included template `newstyle`; a new installation starts with `default`. The template `modern` has [its own part](#the-template-modern).

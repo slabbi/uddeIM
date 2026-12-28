@@ -1,6 +1,6 @@
 # Screenshots of uddeIM with Community Builder
 
-Screenshots: [uddeIM](README.md) · **Community Builder** · [Kunena](kunena.md)  
+Screenshots: [uddeIM](README.md) · **Community Builder** · [Kunena](kunena.md) · [Add-ons](../add-ons.md)  
 [Back to the main page](../../README.md)
 
 The pictures show the development version with Community Builder 2.12 and the four optional uddeIM plugins on Joomla 6, with invented names and messages. Select a picture to see it in full size. See [Community Builder integration](../../README.md#community-builder-integration) for the plugins.
