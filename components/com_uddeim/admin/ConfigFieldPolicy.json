@@ -502,6 +502,19 @@
     "min": 14,
     "max": 32768
   },
+  "mailcolour": {
+    "kind": "colour"
+  },
+  "mailhtml": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "maillogo": {
+    "kind": "image"
+  },
   "mailsystem": {
     "kind": "choice",
     "values": [

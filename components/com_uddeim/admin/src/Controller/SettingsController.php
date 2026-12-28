@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Uddeim\Component\Uddeim\Site\Service\MailLayout;
 
 /**
  * Global settings: save, cancel and the archive choice.
@@ -99,6 +100,31 @@ class SettingsController extends BaseController
 
         $session->set('com_uddeim.archive_decision', false);
         $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ARCHIVE_COMPLETED'), 'message');
+    }
+
+    /**
+     * Send an example e-mail to the administrator who is logged in, with the
+     * stored settings. This also works while uddeIM sends no other e-mails.
+     */
+    public function testmail(): void
+    {
+        $this->setRedirect(self::SETTINGS_URL);
+        $user = $this->app->getIdentity();
+
+        if (!$this->checkToken('post', false) || !$user->authorise('core.admin', 'com_uddeim')) {
+            $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_REFUSED'), 'warning');
+
+            return;
+        }
+
+        require JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.bootstrap.php';
+        $address = htmlspecialchars($user->email, ENT_QUOTES, 'UTF-8');
+
+        if (MailLayout::sendTest($user, $config)) {
+            $this->app->enqueueMessage(Text::sprintf('COM_UDDEIM_CONFIG_TESTMAIL_SENT', $address), 'message');
+        } else {
+            $this->app->enqueueMessage(Text::sprintf('COM_UDDEIM_CONFIG_TESTMAIL_FAILED', $address), 'error');
+        }
     }
 
     /**

@@ -398,6 +398,13 @@ installation; works with every uddeIM template):
 120.) No reminder e-mail for unread system messages, such as the notices
      of the forum.
 
+New - e-mails with a layout:
+121.) E-mails can have a layout in the style of the template "modern",
+     with a button to the message, your own colour and a logo. The plain
+     text is always sent along. New settings on the tab E-mail; a new
+     installation starts with the layout, an update keeps plain text.
+122.) New button "Send test e-mail" on the tab E-mail of the settings.
+
 
 Changes in 5.6.3:
 =================

@@ -439,6 +439,9 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->connex_listbox = 1;
 	$config->forgetmenotstart = 0;
 	$config->emailtrafficenabled = 0;
+	$config->mailhtml = 1;
+	$config->mailcolour = '#112855';
+	$config->maillogo = '';
 	$config->getpiclink = 0;
 	$config->realnames = 0;
 	$config->cryptmode = 0;

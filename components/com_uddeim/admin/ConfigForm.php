@@ -92,6 +92,11 @@ final class UddeimConfigForm
                 if (!$field || $field->type !== 'Text') {
                     throw new \DomainException('Expected text field');
                 }
+            } elseif (in_array(($rule['kind'] ?? null), ['colour', 'image'], true)) {
+                $field = $form->getField($name);
+                if (!$field || $field->type !== ($rule['kind'] === 'image' ? 'Media' : 'Color')) {
+                    throw new \DomainException('Unexpected field for a colour or an image');
+                }
             } elseif (($rule['kind'] ?? null) === 'cryptmode' && $key === 'cryptmode' && isset($optionLabels[$key])) {
                 self::populateList($form, $key, $value, $optionLabels[$key]);
             } elseif (in_array(($rule['kind'] ?? null), ['choice', 'textchoice'], true) && isset($optionLabels[$key])) {

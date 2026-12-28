@@ -94,6 +94,10 @@ $wa->useScript('showon')->useScript('com_uddeim.admin-settings');
             <fieldset class="options-form">
                 <legend><?php echo $title; ?></legend>
                 <?php echo $this->form->renderFieldset($fieldset); ?>
+                <?php if ($fieldset === 'email') : ?>
+                    <button type="submit" form="uddeim-testmail" class="btn btn-secondary" aria-describedby="uddeim-testmail-desc"><span class="icon-envelope" aria-hidden="true"></span> <?php echo $e(Text::_('COM_UDDEIM_CONFIG_TESTMAIL')); ?></button>
+                    <p id="uddeim-testmail-desc" class="form-text mb-0"><?php echo $e(Text::sprintf('COM_UDDEIM_CONFIG_TESTMAIL_DESC', $app->getIdentity()->email)); ?></p>
+                <?php endif; ?>
             </fieldset>
             <?php echo HTMLHelper::_('uitab.endTab'); ?>
         <?php endforeach; ?>
@@ -102,5 +106,10 @@ $wa->useScript('showon')->useScript('com_uddeim.admin-settings');
 
     <input type="hidden" name="task" value="">
     <input type="hidden" name="settings_stamp" value="<?php echo $e($this->stamp); ?>">
+    <?php echo HTMLHelper::_('form.token'); ?>
+</form>
+
+<form id="uddeim-testmail" action="<?php echo Route::_('index.php?option=com_uddeim'); ?>" method="post">
+    <input type="hidden" name="task" value="settings.testmail">
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>

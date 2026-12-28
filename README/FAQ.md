@@ -64,6 +64,8 @@ Check these points in this order:
 5. **System > Mailsystem**: choose "use Joomla Mail" if Joomla sends its mail through SMTP. Test the mail settings of Joomla itself in System > Global Configuration > Server.
 6. Look in the spam folder of the recipient.
 
+With **E-mail > Send test e-mail** you send an example to yourself. It uses the stored settings, and also works while **Stop e-mail** is on. If it fails, the reason is in `uddeim.errors.php` in the log folder of Joomla.
+
 ![The E-mail tab of the settings, with Stop e-mail turned on](../docs/screenshots/faq-email-settings.png)
 
 ### How do I turn on notifications for all users?
@@ -82,6 +84,17 @@ It can be a reminder about older unread messages (**E-mail > Forgetmenot e-mail*
 
 uddeIM does not disclose the e-mail address of the sender. The reply address is the address of the recipient, so a reply comes back to the recipient. Answer in uddeIM instead.
 
+### How do I change the look of the e-mails?
+
+With **E-mail > E-mails with layout** the e-mails look like the template `modern`, with a button to the message. You can choose your own colour, and a logo that is shown next to the name of the site. After a new installation the layout is on. An update keeps plain text until you turn the layout on.
+
+![A notification with layout: the sender, the message and a button to reply](../docs/screenshots/faq-email-layout.png)
+
+- Every e-mail also contains the plain text, for mail programs that do not show HTML.
+- Use a PNG, JPG or GIF image as logo. Many mail programs do not show SVG.
+- Not every mail program shows the same. The older Outlook for Windows has no round corners, and Outlook often shows the logo only after the reader allows images. Gmail and Outlook can choose their own colours in dark mode.
+- A Joomla template can change the HTML: copy `/components/com_uddeim/layouts/mail/message.php` to `/templates/<your template>/html/layouts/com_uddeim/mail/message.php`.
+
 ### Can I change the text of the e-mails?
 
 Yes. Go in Joomla to **System > Language Overrides**, choose your language with **Site**, and click **New**. Fill in one of the constants below and your text, with `\n` for a new line. An update keeps your overrides. You can change the other texts of uddeIM in the same way.
@@ -92,6 +105,10 @@ Yes. Go in Joomla to **System > Language Overrides**, choose your language with 
 | `COM_UDDEIM_EMN_BODY_NOMESSAGE` | Notification without the message |
 | `COM_UDDEIM_EMN_BODY_WITHMESSAGE` | Notification with the message |
 | `COM_UDDEIM_EMN_FORGETMENOT` | Reminder about unread messages |
+| `COM_UDDEIM_EMN_BODY_PUBLICWITHMESSAGE` | Answer to a guest |
+| `COM_UDDEIM_BODY_SPAMREPORT` | Reported message, to the administrators |
+
+An e-mail with layout has its own short texts, which start with `COM_UDDEIM_MAIL_`. When you change a text of the table, the e-mail with layout shows your text instead, with the message in its box. The button stays, so a line with only `%msglink%` is left out there.
 
 You can use these placeholders: `%you%` (recipient), `%user%` (sender, not in the reminder), `%site%` (name of the site) and `%livesite%` (address of the site). The three body texts also accept `%msglink%` (link to the message; the standard texts use it), and the notification with the message accepts `%pmessage%` (the message).
 
