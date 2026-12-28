@@ -75,7 +75,11 @@ class com_uddeimInstallerScript extends \stdClass
             $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
             UddeimUnicodeSchemaMigration::inspect($db);
             return true;
-        } catch (\Throwable $e) { return $this->refuse('COM_UDDEIM_UNICODE_REVIEW'); }
+        } catch (\Throwable $e) {
+            // Which table or column it is. Other errors may contain database details.
+            if ($e instanceof \DomainException) Factory::getApplication()->enqueueMessage('uddeIM: '.$e->getMessage(), 'warning');
+            return $this->refuse('COM_UDDEIM_UNICODE_REVIEW');
+        }
     }
 
     private function verifyUnicodeReady(): bool {

@@ -58,6 +58,8 @@ New and improved:
      look the same as before.
 11.) Emoji can be stored in messages. Existing installations can update
      the database in Maintenance. Optional emoji picker, off by default.
+     Tables that were converted to utf8mb4 before, and tables with the
+     engine Aria, no longer stop the update from 5.6.3.
      Before this update, messages with emoji can be sent too; emoji in
      other texts, such as names and file names, are left out until then.
      New formatting buttons above the message, with one button for the
