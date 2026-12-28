@@ -130,7 +130,7 @@ class ModulesModel extends BaseDatabaseModel
     /**
      * Every uddeIM plugin for Community Builder, or nothing when Community Builder is not in use.
      *
-     * @return object[] name, id (0 = not installed), enabled
+     * @return object[] name, id (0 = not installed), enabled, version ('' = not installed or unknown)
      */
     public function getCommunityBuilderPlugins(): array
     {
@@ -144,11 +144,11 @@ class ModulesModel extends BaseDatabaseModel
         $plugins = [];
 
         foreach (self::COMMUNITY_BUILDER as $element => $name) {
-            $plugins[$element] = (object) ['name' => $name, 'id' => 0, 'enabled' => false];
+            $plugins[$element] = (object) ['name' => $name, 'id' => 0, 'enabled' => false, 'version' => ''];
         }
 
         $query = $db->getQuery(true)
-            ->select($db->quoteName(['id', 'element', 'published']))
+            ->select($db->quoteName(['id', 'element', 'folder', 'published']))
             ->from($db->quoteName('#__comprofiler_plugin'))
             ->where($db->quoteName('type') . ' = ' . $db->quote('user'))
             ->whereIn($db->quoteName('element'), array_keys(self::COMMUNITY_BUILDER), ParameterType::STRING);
@@ -156,9 +156,62 @@ class ModulesModel extends BaseDatabaseModel
         foreach ($db->setQuery($query)->loadObjectList() as $row) {
             $plugins[$row->element]->id      = (int) $row->id;
             $plugins[$row->element]->enabled = (int) $row->published === 1;
+            $plugins[$row->element]->version = $this->getCommunityBuilderVersion((string) $row->folder, $row->element);
         }
 
         return array_values($plugins);
+    }
+
+    /**
+     * A warning about enabled Community Builder plugins that are older than uddeIM. They are not in the
+     * package of uddeIM, so the administrator has to update them in Community Builder.
+     *
+     * @param string $current Version of uddeIM
+     *
+     * @return string Empty when there is nothing to update
+     */
+    public function getCommunityBuilderWarning(string $current): string
+    {
+        $outdated = [];
+
+        foreach ($this->getCommunityBuilderPlugins() as $plugin) {
+            if ($plugin->enabled && $plugin->version !== '' && version_compare($plugin->version, $current, '<')) {
+                $outdated[] = $plugin->name . ' ' . $plugin->version;
+            }
+        }
+
+        if (!$outdated) {
+            return '';
+        }
+
+        // The installer shows this text too, and only knows the .sys file.
+        Factory::getApplication()->getLanguage()->load('com_uddeim.sys', JPATH_ADMINISTRATOR);
+
+        return Text::sprintf('COM_UDDEIM_CB_PLUGINS_OUTDATED', $current, implode(', ', $outdated));
+    }
+
+    /** Version of an installed Community Builder plugin, or '' when its manifest cannot be read. */
+    private function getCommunityBuilderVersion(string $folder, string $element): string
+    {
+        $file = JPATH_SITE . '/components/com_comprofiler/plugin/user/' . $folder . '/' . $element . '.xml';
+
+        if (!is_file($file) || !is_readable($file)) {
+            return '';
+        }
+
+        $previous = libxml_use_internal_errors(true);
+        $manifest = simplexml_load_string((string) file_get_contents($file));
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        if (!$manifest) {
+            return '';
+        }
+
+        // <version> is the version of Community Builder. The plugins for Community Builder 1 have no <release>.
+        $version = trim((string) $manifest->release) ?: trim((string) $manifest->version);
+
+        return preg_match('/^\d[\w.+-]*$/D', $version) ? $version : '';
     }
 
     /** @return object[] extension_id, name, element, folder, enabled */

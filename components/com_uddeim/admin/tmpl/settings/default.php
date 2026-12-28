@@ -66,6 +66,10 @@ $wa->useScript('showon')->useScript('com_uddeim.admin-settings');
     </div>
 <?php endif; ?>
 
+<?php if ($this->communityBuilderWarning !== '') : ?>
+    <div class="alert alert-warning" role="status"><?php echo $e($this->communityBuilderWarning); ?></div>
+<?php endif; ?>
+
 <?php if ($this->unicodeCount > 0) : ?>
     <div class="alert alert-info" role="status">
         <p class="fw-bold mb-2"><?php echo $e(Text::_('COM_UDDEIM_UNICODE_NOTICE')); ?></p>
