@@ -228,6 +228,12 @@ What changes with this version
   approval. A message that is already waiting during the upgrade was
   answered before and gets a second answer when you approve it. To avoid
   that, handle waiting messages before the upgrade.
+- uddeIM shows times in the time zone of Joomla: the one in the profile of
+  the user, otherwise the one in the Global Configuration. Before, it used
+  the time zone of PHP on the server. Check the time zone in the Global
+  Configuration if the times are wrong after the upgrade. "Adjust timezone"
+  no longer changes the times that are shown. If you changed that setting in
+  the past, older messages can have a time that is some hours off.
 - If several users have the same real name, uddeIM asks for the name with
   the username, for example: Jane Doe (jane2).
 - The PHP language files (english.php and others) and the folder

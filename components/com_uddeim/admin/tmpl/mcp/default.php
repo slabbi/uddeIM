@@ -64,7 +64,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
                     <?php echo $trashed($row->trashoutbox, Text::_('COM_UDDEIM_ADM_MCP_TRASHED')); ?>
                 </td>
                 <td><?php echo $e($row->toname); ?> <span class="small text-body-secondary">(<?php echo $e($row->tousername); ?>)</span><?php echo $trashed($row->trashinbox, Text::_('COM_UDDEIM_ADM_MCP_TRASHED')); ?></td>
-                <td class="text-nowrap d-none d-md-table-cell"><?php echo $e(date('Y-m-d H:i:s', (int) $row->datum + (3600 * uddeIMgetUserTZ()))); ?></td>
+                <td class="text-nowrap d-none d-md-table-cell"><?php echo $e(uddeIMlocalDate($row->datum, $config)->format('Y-m-d H:i:s')); ?></td>
                 <td>
                     <?php if ($config->showheldtext) : ?>
                         <details>

@@ -36,7 +36,7 @@ $text = static function ($stored) use ($e): string {
     return \in_array($plain, ['', 'Cannot display - Message is encrypted.'], true)
         ? '<em>' . $e(Text::_('COM_UDDEIM_REPORTS_UNREADABLE')) . '</em>' : nl2br($e($plain));
 };
-$date = static fn ($value): string => $value ? date('Y-m-d H:i:s', (int) $value + (3600 * uddeIMgetUserTZ())) : '-';
+$date = fn ($value): string => $value ? uddeIMlocalDate($value, $this->config)->format('Y-m-d H:i:s') : '-';
 $listOrder = $this->escape($this->state->get('list.ordering'));
 $listDirn  = $this->escape($this->state->get('list.direction'));
 ?>

@@ -75,7 +75,7 @@ class HtmlView extends MailboxHtmlView
         }
         if ($data['hours'] > 0) {
             $details[] = _UDDEIM_SYSGM_WILLEXPIRE . ' '
-                . date('Y-m-d H:i', \uddetime($this->config->timezone) + $data['hours'] * 3600);
+                . \uddeIMlocalDate(\uddetime($this->config->timezone) + $data['hours'] * 3600, $this->config)->format('Y-m-d H:i');
         }
 
         return $details;

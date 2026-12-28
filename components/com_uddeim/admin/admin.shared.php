@@ -249,28 +249,41 @@ function uddeIMcheckAUP() {
 	return uddeIMfileExists("/components/com_alphauserpoints/helper.php");
 }
 
+/** A time from the database, in the time zone in which Joomla shows dates to the user: of the user, otherwise of the site. */
+function uddeIMlocalDate($time, $config): \DateTime {
+	$app = Factory::getApplication();
+	try {
+		$timezone = $app->getIdentity()?->getTimezone() ?? new \DateTimeZone($app->get('offset', 'UTC'));
+	} catch (\Exception $e) {
+		$timezone = new \DateTimeZone('UTC');
+	}
+	// uddetime() has added the setting "Adjust timezone"
+	return (new \DateTime('@'.((int)$time - (int)((float)$config->timezone * 3600))))->setTimezone($timezone);
+}
+
+// $timezone is no longer used
 function uddeDate($ofwhat, $config, $timezone=0) {
 	global $udde_smon, $udde_lmon, $udde_sweekday, $udde_lweekday;
 
-	$ofwhat += (3600 * $timezone);
+	$date = uddeIMlocalDate($ofwhat, $config);
 	
 	$mosConfig_lang = uddeIMgetLang();
 	if ($mosConfig_lang=="farsi" && $config->stime) {
 		if (function_exists('udde_pdate')) {
-			$wert = udde_pdate($config->datumsformat, $ofwhat, 1);
+			$wert = udde_pdate($config->datumsformat, (int)$ofwhat, 1);
 			return $wert;
 		}
 	}
 
-	$monat			= trim(date('m', $ofwhat));		// month "05"
+	$monat			= trim($date->format('m'));		// month "05"
 	$monat 			= doubleval($monat);			// month 5
-	$wochentag 		= trim(date('w', $ofwhat));		// weekday 0-6 (Su-Sa)
-	$ori_lweekday	= date('l', $ofwhat);			// Monday-Sunday
-	$ori_lmonth		= date('F', $ofwhat);			// January-December
-	$ori_sweekday	= date('D', $ofwhat);			// Mon-Sun
-	$ori_smonth		= date('M', $ofwhat);			// Jan-Dec
+	$wochentag 		= trim($date->format('w'));		// weekday 0-6 (Su-Sa)
+	$ori_lweekday	= $date->format('l');			// Monday-Sunday
+	$ori_lmonth		= $date->format('F');			// January-December
+	$ori_sweekday	= $date->format('D');			// Mon-Sun
+	$ori_smonth		= $date->format('M');			// Jan-Dec
 
-	$wert			= date($config->datumsformat, $ofwhat);	// use template for date format
+	$wert			= $date->format($config->datumsformat);	// use template for date format
 
 	if (strstr($config->datumsformat, "l")) {
 		$wert=str_replace($ori_lweekday, $udde_lweekday[$wochentag], $wert);
@@ -290,7 +303,7 @@ function uddeDate($ofwhat, $config, $timezone=0) {
 function uddeLdate($ofwhat, $config, $timezone=0) {
 	global $udde_smon, $udde_lmon, $udde_sweekday, $udde_lweekday;
 
-	$ofwhat += (3600 * $timezone);
+	$date = uddeIMlocalDate($ofwhat, $config);
 
 	$mosConfig_lang = uddeIMgetLang();
 	if ($mosConfig_lang=="farsi" && $config->stime) {
@@ -300,15 +313,15 @@ function uddeLdate($ofwhat, $config, $timezone=0) {
 		}
 	}
 
-	$monat			= trim(date('m', $ofwhat));		// month "05"
+	$monat			= trim($date->format('m'));		// month "05"
 	$monat 			= doubleval($monat);			// month 5
-	$wochentag 		= trim(date('w', $ofwhat));		// weekday 0-6 (Su-Sa)
-	$ori_lweekday	= date('l', $ofwhat);			// Monday-Sunday
-	$ori_lmonth		= date('F', $ofwhat);			// January-December
-	$ori_sweekday	= date('D', $ofwhat);			// Mon-Sun
-	$ori_smonth		= date('M', $ofwhat);			// Jan-Dec
+	$wochentag 		= trim($date->format('w'));		// weekday 0-6 (Su-Sa)
+	$ori_lweekday	= $date->format('l');			// Monday-Sunday
+	$ori_lmonth		= $date->format('F');			// January-December
+	$ori_sweekday	= $date->format('D');			// Mon-Sun
+	$ori_smonth		= $date->format('M');			// Jan-Dec
 
-	$wert			= date($config->ldatumsformat, $ofwhat);
+	$wert			= $date->format($config->ldatumsformat);
 
 	if (strstr($config->ldatumsformat, "l")) {
 		$wert=str_replace($ori_lweekday, $udde_lweekday[$wochentag], $wert);

@@ -458,7 +458,7 @@ An update keeps them. A PHP language file that you added to an older version, su
 
 ### Why does uddeIM show the wrong time?
 
-uddeIM shows times in UTC and does not use the time zone of Joomla or of the user. You can set a difference in hours with **Date/time > Adjust timezone**, for example 1 for Central European Time. It applies to new messages, and you have to change it yourself for daylight saving time.
+uddeIM shows times in the time zone of Joomla: the one in the profile of the user, otherwise the one in **System > Global Configuration > Server > Website Time Zone**. This includes daylight saving time. **Date/time > Adjust timezone** no longer changes the times that are shown. If that setting was changed in the past, the time of older messages can be some hours off.
 
 ## Community Builder and Kunena
 
