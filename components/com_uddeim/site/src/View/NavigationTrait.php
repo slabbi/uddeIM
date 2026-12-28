@@ -96,7 +96,7 @@ trait NavigationTrait
                 'postbox' => _UDDEIM_FILTER_TITLE_POSTBOX,
                 default   => _UDDEIM_FILTER_TITLE_INBOX,
             },
-            'result'      => $user || $unread || $flagged || $kind ? $total . ' ' . $found : '',
+            'result'      => $user || $unread || $flagged || ($kind && $kind !== \uddeIMgetInboxKind()) ? $total . ' ' . $found : '',
             'users'       => $users,
             'user'        => (int) $user,
             'unread'      => (bool) $unread,
@@ -121,8 +121,12 @@ trait NavigationTrait
         $kinds = [];
 
         foreach ([trim(_UDDEIM_FILTER_ALL, ' -'), _UDDEIM_KIND_PRIVATE, _UDDEIM_KIND_FORUM] as $value => $label) {
+            // The inbox opens without the notices, so this number tells that there are new ones.
+            if ($value === 2 && \uddeIMgetInboxKind() && $unread = \uddeIMgetInboxCount($this->userId, 0, true, 0, null, 2)) {
+                $label .= ' (' . $unread . ')';
+            }
             $kinds[] = [
-                'url'    => $this->link('inbox', ($value ? '&filter_kind=' . $value : '') . $query),
+                'url'    => $this->link('inbox', \uddeIMmailboxListQuery(['filter_kind' => $value]) . $query),
                 'label'  => $label,
                 'active' => $value === $kind,
             ];
@@ -191,7 +195,10 @@ trait NavigationTrait
         $user   = $this->userId;
         $counts = match ($page) {
             'postbox'  => [\uddeIMgetInboxCount($user, 0, true, 0), \uddeIMgetInboxCount($user), \uddeIMgetOutboxCount($user)],
-            'inbox'    => [\uddeIMgetInboxCount($user, 0, true, 0), \uddeIMgetInboxCount($user)],
+            'inbox'    => [
+                \uddeIMgetInboxCount($user, 0, true, 0, null, \uddeIMgetInboxKind()),
+                \uddeIMgetInboxCount($user, 0, 0, 0, null, \uddeIMgetInboxKind()),
+            ],
             'outbox'   => [\uddeIMgetOutboxCount($user)],
             'trashcan' => [\uddeIMgetTrashcanCount(
                 $user, \uddetime($this->config->timezone) - (float) $this->config->TrashLifespan * 86400

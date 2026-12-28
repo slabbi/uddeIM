@@ -33,9 +33,10 @@ class PrivateMessages extends KunenaPrivate
         return (int) $this->ask(fn () => $this->api->getInboxUnreadMessages($userid), 0);
     }
 
+    /** The number of unread messages in the forum includes the notices, so this link always shows them. */
     public function getInboxURL()
     {
-        return Route::_($this->api->getLinkToBox('inbox'));
+        return Route::_($this->api->getLinkToBox('inboxall'));
     }
 
     public function getInboxLink(string $text)

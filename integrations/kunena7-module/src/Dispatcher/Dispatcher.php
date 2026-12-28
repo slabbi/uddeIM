@@ -52,6 +52,12 @@ final class Dispatcher extends AbstractModuleDispatcher
             }
             $summary = $api->getInboxSummary(1);
 
+            // The inbox can open without the notices of the forum.
+            if ($summary && \function_exists('uddeIMgetInboxKind') && $kind = \uddeIMgetInboxKind()) {
+                $summary['unread']   = \uddeIMgetInboxCount((int) $user->id, 0, true, 0, null, $kind);
+                $summary['inboxUrl'] = $api->getLinkToBox('inbox', 2);
+            }
+
             return $summary ? ['inboxUrl' => $summary['inboxUrl'], 'unread' => $summary['unread'], 'config' => $api->getConfiguration()] : null;
         } catch (\Throwable $error) {
             // The page must keep working without the module. The reason is in the log of uddeIM.

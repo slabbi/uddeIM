@@ -108,7 +108,7 @@ $uddisspecial = uddeIMisSpecial($uddmy_gid) || uddeIMisSpecial2($uddmy_gid, $udd
 $uddisadmin   = uddeIMisAdmin($uddmy_gid) || uddeIMisAdmin2($uddmy_gid, $uddconfig);
 
 $uddnew = $uddshownew ? uddeIMgetUnreadMessageCount($udduserid) : 0;
-$uddin  = $uddshowinbox ? uddeIMgetInboxCount($udduserid) : 0;
+$uddin  = $uddshowinbox ? uddeIMgetInboxCount($udduserid, 0, 0, 0, null, uddeIMgetInboxKind()) : 0;
 $uddsent = $uddshowoutbox || $usepostbox
 	? $uddcount("a.totrashoutbox=0 AND ((a.systemmessage IS NULL) OR (a.systemmessage='')) AND a.fromid=".(int)$udduserid) : 0;
 
