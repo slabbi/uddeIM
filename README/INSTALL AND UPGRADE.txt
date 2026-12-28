@@ -89,6 +89,11 @@ The Kunena forum works together with uddeIM:
 - Kunena profile links, avatars and a link to the forum in uddeIM: open the
   settings of uddeIM, tab Integration, and choose "Kunena 6.0+" for "Use
   profile links", "Show thumbnails" and "Show menu entry".
+- uddeIM inside the forum (in development): enable the plugin "System -
+  uddeIM Modern for Kunena". Then open the settings of uddeIM and set
+  "Other extensions may read messages" to "Only of the logged in user".
+- Kunena 8 has its own mailbox, the plugin "Kunena - Inbox". Leave it off
+  when you use uddeIM.
 More information: https://github.com/slabbi/uddeIM#kunena-integration
 
 

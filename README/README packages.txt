@@ -3,8 +3,9 @@ JOOMLA 5 AND 6: PLEASE READ "INSTALL AND UPGRADE.txt" FIRST
 ==================================================================
 
 Install pkg_uddeim_<version>.zip with the Joomla extension installer.
-It contains the component, the four modules and the plugins
-contentlink, kunena, hooks, user and task. Then create a link in the
+It contains the component, the modules, the plugins contentlink,
+kunena, hooks, user and task, and the plugin and module that show
+uddeIM inside the Kunena forum. Then create a link in the
 menu for registered users (set the access level to "Public" when you
 plan to enable uddeIM's public frontend feature) to this component.
 
@@ -116,7 +117,21 @@ plug_uddeim_kunena                                       (PLUGIN)
 Uses uddeIM for private messages in the Kunena forum: links to
 write a message, a link to the inbox and the number of unread
 messages. A short form opens in the forum page. Update uddeIM itself
-before this plugin, and enable the plugin after installation.
+before this plugin, and enable the plugin after installation. It also
+puts notices of the forum in the uddeIM inbox (Kunena 7.1 and 8).
+
+
+plg_system_uddeimmodern                                  (PLUGIN)
+------------------------------------------------------------------
+Shows the pages of uddeIM inside the Kunena forum, with an Inbox item
+in the forum menu and a message button below each post (in
+development). Enable the plugin after installation.
+
+
+mod_uddeimmodern                                         (MODULE)
+------------------------------------------------------------------
+A link to the inbox with the number of unread messages, also outside
+the forum (in development).
 
 
 plug_uddeim_task                                         (PLUGIN)
