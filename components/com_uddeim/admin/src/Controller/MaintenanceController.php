@@ -11,6 +11,7 @@ use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\Model\MaintenanceModel;
+use Uddeim\Component\Uddeim\Administrator\View\Maintenance\HtmlView;
 
 /**
  * Actions of the Maintenance page. POST only, with a token, for users with
@@ -67,6 +68,23 @@ class MaintenanceController extends BaseController
         $config = $this->allowed();
         uddeIMdoFilePrune($config);
         $this->setMessage(Text::_('COM_UDDEIM_ADM_FILEPRUNE_DONE'));
+    }
+
+    /** Enable the task plugin and create the missing scheduled tasks. */
+    public function setupTasks(): void
+    {
+        $this->allowed();
+
+        if (!HtmlView::maySetupTasks()) {
+            throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        try {
+            $this->getModel('Maintenance', 'Administrator', ['ignore_request' => true])->setupScheduledTasks();
+            $this->setMessage(Text::_('COM_UDDEIM_TASKS_SETUP_DONE'));
+        } catch (\RuntimeException $e) {
+            $this->setMessage(Text::sprintf('COM_UDDEIM_TASKS_SETUP_FAILED', $e->getMessage()), 'error');
+        }
     }
 
     /** Move the attachment files to another folder, or back to the standard folder (empty field). */

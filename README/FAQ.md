@@ -350,7 +350,9 @@ The form was sent within five seconds, or a hidden field that only robots use wa
 
 ### When does uddeIM delete messages?
 
-The periods are on the tab Deletion. Messages in the archive are not deleted automatically. After the period, messages disappear from the trash; the clean-up then removes them from the database. **System > Deletions invoked** decides when it runs: when an administrator opens the inbox, when any user opens the inbox, by a Joomla scheduled task, or only by hand in Components > uddeIM > Maintenance. The scheduled task needs the plugin `plug_uddeim_task`.
+The periods are on the tab Deletion. Messages in the archive are not deleted automatically. After the period, messages disappear from the trash; the clean-up then removes them from the database. A Joomla scheduled task does this once a day. New sites have this task; on other sites, choose **Set up the scheduled tasks** in Components > uddeIM > Maintenance. It needs the plugin `plug_uddeim_task`.
+
+When there is no working task, the inbox takes over, at most once an hour. **System > Deletions invoked** decides who starts that: an administrator or any user who opens the inbox. With "by a Joomla scheduled task" or "manually" the inbox never cleans up. In Maintenance you can always clean up at once.
 
 ### A user deleted messages by mistake. Can I restore them?
 

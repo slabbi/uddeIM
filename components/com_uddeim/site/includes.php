@@ -836,6 +836,36 @@ function uddeIMshowNoMessage($type, $filter_user, $filter_unread, $filter_flagge
 
 // *****************************************************************************************
 
+// Opening the inbox only cleans up when no scheduled task does it, and at most once an hour. The cache of Joomla
+// remembers the last time, also when caching is switched off. When nothing can be stored, there is no pause.
+function uddeIMisCleanupDue(string $part): bool {
+	try {
+		$cache = Factory::getContainer()->get(\Joomla\CMS\Cache\CacheControllerFactoryInterface::class)
+			->createCacheController('output', ['defaultgroup' => 'com_uddeim', 'caching' => true, 'lifetime' => 60]);
+		if ($cache->get('cleanup.'.$part) !== false)
+			return false;
+		$cache->store(time(), 'cleanup.'.$part);
+	} catch (\Throwable $e) {
+		// Without a cache the clean-up is not limited to once an hour.
+	}
+	return !uddeIMhasCleanupTask($part);
+}
+
+// Is there a Joomla scheduled task that does this clean-up? A task that failed, or that is more than a day late, does not
+// count: the scheduler of the site is then not working, and the inbox has to take over.
+function uddeIMhasCleanupTask(string $part): bool {
+	if (!\Joomla\CMS\Plugin\PluginHelper::isEnabled('task', 'uddeim'))
+		return false;
+	try {
+		$db = uddeIMgetDatabase();
+		$db->setQuery("SELECT COUNT(*) FROM `#__scheduler_tasks` WHERE type=".$db->quote('uddeim.'.$part)
+			." AND state=1 AND last_exit_code=0 AND next_execution>".$db->quote(gmdate('Y-m-d H:i:s', time()-86400)));
+		return (int)$db->loadResult()>0;
+	} catch (\Throwable $e) {
+		return false;
+	}
+}
+
 function uddeIMpruneMessages($myself, $item_id, $my_gid, $task, $config) {
 	$my_gid = $config->usergid;
 	if ($config->adminignitiononly>0) {
@@ -844,7 +874,8 @@ function uddeIMpruneMessages($myself, $item_id, $my_gid, $task, $config) {
 			return;
 		}
 	}
-	uddeIMdoPrune($config);
+	if ($task=="prune" || uddeIMisCleanupDue("messages"))
+		uddeIMdoPrune($config);
 	uddeIMreminderDispatch($item_id, $config);		// process forgetmenot emails
 
 	if ($task=="prune") {
@@ -861,7 +892,8 @@ function uddeIMpruneFiles($myself, $item_id, $my_gid, $task, $config) {
 			return;
 		}
 	}
-	uddeIMdoFilePrune($config);
+	if ($task=="fileprune" || uddeIMisCleanupDue("files"))
+		uddeIMdoFilePrune($config);
 
 	if ($task=="fileprune") {
 		$mosmsg=_UDDEIM_PRUNED;

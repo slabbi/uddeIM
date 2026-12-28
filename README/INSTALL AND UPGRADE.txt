@@ -29,7 +29,9 @@ NEW INSTALLATION
 4. Create a menu item for uddeIM. Set its access level to Registered,
    unless you want to use the public frontend.
 5. Publish the modules and enable the plugins you need (see "README
-   packages.txt"). They are off after a new installation.
+   packages.txt"). They are off after a new installation, except the plugin
+   "Task - uddeIM": it cleans up messages and attachments once a day with
+   the scheduled tasks of Joomla.
 
 The plugins for Community Builder are not in the package. They are in the
 download with "unzip1st" in its name, together with a separate ZIP file
@@ -179,11 +181,11 @@ What changes with this version
   "Auto Delete" of its private message plugin off: it also deletes
   messages in the mailboxes of other users.
 - The new optional plugin "Task - uddeIM" lets Joomla's scheduled tasks do
-  the clean-up of uddeIM. Enable it, then make the tasks in Maintenance. To
-  stop the clean-up when the inbox is opened, choose "by a Joomla scheduled
-  task" in "Deletions invoked" and "File deletions invoked". Joomla runs due
-  tasks when someone visits the site; for a fixed time use a web cron or a
-  cron job. A cron job that runs "php cli/joomla.php scheduler:run" needs
+  the clean-up of uddeIM. An update does not enable it: choose "Set up the
+  scheduled tasks" in Maintenance. As long as the tasks work, opening the
+  inbox does not clean up. Without them it does, as before, but at most once
+  an hour. Joomla runs due tasks when someone visits the site; for a fixed
+  time use a web cron or a cron job. A cron job that runs "php cli/joomla.php scheduler:run" needs
   --live-site=https://your.site or the setting $live_site, otherwise no
   reminder e-mails are sent.
 - Attachments of earlier versions keep working. Maintenance can move them
