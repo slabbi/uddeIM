@@ -1174,7 +1174,7 @@ function uddeIMselectArchive($myself, $limitstart, $limit, $config, $filter_user
 //		$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname, c.id AS attid FROM (#__uddeim AS a FORCE INDEX(datum) LEFT JOIN `#__users` AS b ON a.fromid=b.id) LEFT JOIN `#__uddeim_attachments` AS c ON a.id=c.mid WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=1".$filter." GROUP BY a.id".$sort." LIMIT ".(int)$limitstart.", ".(int)$limit;
 //	else
 //		$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname, NULL AS attid FROM `#__uddeim` AS a FORCE INDEX(datum) LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=1".$filter.$sort." LIMIT ".(int)$limitstart.", ".(int)$limit;
-	$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a FORCE INDEX(datum) LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=1 AND a.`delayed`=0".$filter.$sort." LIMIT ".(int)$limitstart.", ".(int)$limit;
+	$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=1 AND a.`delayed`=0".$filter.$sort." LIMIT ".(int)$limitstart.", ".(int)$limit;
 
 	$database->setQuery($sql);
 	$value = $database->loadObjectList();
@@ -1261,7 +1261,7 @@ function uddeIMselectTrashcan($myself, $timeframe, $limitstart, $limit, $config)
 	// I do also not show systemmsgs which have "fromid"<>"toid" but have "systemflag" set
 	$sql = "SELECT a.*, ufrom.".($config->realnames ? "name" : "username")." AS fromname, 
 						  uto.".($config->realnames ? "name" : "username")." AS toname
-				FROM (#__uddeim AS a FORCE INDEX(PRIMARY) LEFT JOIN `#__users` AS ufrom ON a.fromid = ufrom.id) 
+				FROM (#__uddeim AS a LEFT JOIN `#__users` AS ufrom ON a.fromid = ufrom.id) 
 									 LEFT JOIN `#__users` AS uto   ON a.toid   = uto.id
 				WHERE (totrashdate       >= ".$timeframe." AND a.totrash=1       AND a.toid  =".(int)$myself." AND a.`delayed`=0) 
 				   OR (totrashdateoutbox >= ".$timeframe." AND a.totrashoutbox=1 AND a.fromid=".(int)$myself." AND a.toid<>".(int)$myself." AND systemflag=0) 

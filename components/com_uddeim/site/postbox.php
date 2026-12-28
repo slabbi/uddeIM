@@ -90,7 +90,7 @@ function uddeIMselectPostboxUser($myself, $userid, $limitstart, $limit, $config,
 	$sql = "
 			SELECT a.*, ufrom.".($config->realnames ? "name" : "username")." AS fromname, 
 						  uto.".($config->realnames ? "name" : "username")." AS toname
-			FROM (#__uddeim AS a FORCE INDEX(PRIMARY) LEFT JOIN `#__users` AS ufrom ON a.fromid = ufrom.id) 
+			FROM (#__uddeim AS a LEFT JOIN `#__users` AS ufrom ON a.fromid = ufrom.id) 
 								 LEFT JOIN `#__users` AS uto   ON a.toid   = uto.id
 			WHERE ".$where."
 			ORDER BY datum DESC, a.id DESC LIMIT ".(int)$limitstart.", ".(int)$limit;
