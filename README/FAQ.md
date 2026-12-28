@@ -211,7 +211,7 @@ A template can replace the buttons with the file `html/plg_content_uddeim_conten
 
 ### What can users set themselves?
 
-That depends on what you allow: e-mail notifications, pop-ups, autoresponder, autoforwarding, messages from visitors, and blocked users.
+That depends on what you allow: e-mail notifications, pop-ups, autoresponder, autoforwarding, messages from visitors, blocked users, and [notices of the Kunena forum](#users-get-messages-from-forum-what-are-these).
 
 ![The settings page of a user in uddeIM](../docs/screenshots/faq-user-preferences.png)
 
@@ -532,7 +532,10 @@ This is on purpose. In a locked topic, Kunena shows a notice instead of the butt
 | --- | --- | --- | --- |
 | Links and short form for private messages in topics and profiles | Yes | Yes | Yes |
 | uddeIM inside the forum, with an Inbox item in the forum menu | Yes | Yes | Yes |
+| The topic as a link in a message that is written from a post | Yes | Yes | Yes |
 | Notices of the forum in the uddeIM inbox | No | Yes | Yes |
+| Choice between private messages and notices above the inbox | No | Yes | Yes |
+| Users choose which kinds of notices they want | No | Yes | Yes |
 
 Kunena 8 has a few more kinds of notices than Kunena 7.1. See [the list](../integrations/kunena7/README.md). There are [pictures of both versions](../docs/screenshots/kunena.md#uddeim-inside-the-forum).
 
@@ -541,6 +544,12 @@ Kunena 8 has a few more kinds of notices than Kunena 7.1. See [the list](../inte
 Yes. Enable the plugin "System - uddeIM Modern for Kunena" and set "Other extensions may read messages" to "Only of the logged in user" in the settings of uddeIM. It works with every uddeIM template. With the option "Look in the forum" of the plugin, the messages look like the forum or like the template `modern`. See [the settings](../integrations/kunena7/README.md#settings).
 
 ![The uddeIM inbox inside a Kunena 8 forum, with notices of the forum in the list](../docs/screenshots/kunena8-notices.png)
+
+### Does the recipient see which post a private message is about?
+
+Yes. A message that is written with the button "Private message" below a post starts with the title of the topic, as a link to that post. The list of messages shows the title too. The sender can switch this off in the form, with the checkbox "Add a link to". The button belongs to the plugin "System - uddeIM Modern for Kunena". A message from a profile has no link.
+
+![A private message that starts with the title of the topic](../docs/screenshots/kunena8-message.png)
 
 ### Users get messages from "Forum". What are these?
 
