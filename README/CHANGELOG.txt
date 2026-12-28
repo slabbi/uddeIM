@@ -102,6 +102,7 @@ New and improved:
      Joomla plugins can react to uddeIM with Joomla events, for example
      when a message has been stored. See DEVELOPER/API.md.
      A plugin can also choose the uddeIM template of a page.
+     The ID of a new message is a number with every database type.
      API version 7: extensions can send a message with the rules of the
      uddeIM form, read messages and conversations, and get links to a
      message or to the form for a new message. sendNewMessage() returns

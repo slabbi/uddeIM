@@ -78,7 +78,7 @@ function uddeIMstoreMessage(array $fields, $text, $config, $pass="", &$storedCry
 		throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
 	}
 
-	return $database->insertid();
+	return (int) $database->insertid();		// PDO gives a string
 }
 
 /**
