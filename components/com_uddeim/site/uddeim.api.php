@@ -150,6 +150,7 @@ class uddeIMAPI {
 					'message'   => _UDDEIM_MESSAGE,
 					'send'      => _UDDEIM_SUBMIT,
 					'full'      => _UDDEIM_QUICK_FULLFORM,
+					'about'     => _UDDEIM_QUICK_ABOUT,
 					'close'     => \Joomla\CMS\Language\Text::_('JCLOSE'),
 					'error'     => _UDDEIM_QUICK_ERROR,
 				]);
@@ -287,7 +288,7 @@ class uddeIMAPI {
 	// $sendnotification: 0 = no e-mail notification for this message
 	// $checkdelay:       0 = do not check the pause between two messages. Only for the second and later recipients
 	//                    of one message: the form also checks the pause once, however many recipients there are.
-	function sendUserMessage($fromid, $toid, $message, $replyid=0, &$reason=null, $sendnotification=1, $checkdelay=1) {
+	function sendUserMessage($fromid, $toid, $message, $replyid=0, &$reason=null, $sendnotification=1, $checkdelay=1, $reference='') {
 		$fromid = (int)$fromid;
 		$toid = (int)$toid;
 		$replyid = (int)$replyid;
@@ -312,8 +313,10 @@ class uddeIMAPI {
 		if ($reason !== '')
 			return 0;
 
-		$config = $this->storageConfig($message, $toid);
-		$savemessage = uddeIMprepareMessage($message, $config, !$config->allowbb, (int)$config->maxlength);
+		$about = $reference === '' ? null : \Uddeim\Component\Uddeim\Site\Service\MessageReference::find(\Joomla\CMS\Factory::getApplication(), (string)$reference);
+		$heading = $about ? $about->toText($this->config) : '';
+		$config = $this->storageConfig($heading.$message, $toid);
+		$savemessage = uddeIMprepareMessage($heading, $config).uddeIMprepareMessage($message, $config, !$config->allowbb, (int)$config->maxlength);
 		// 1 = held, the autoresponder answers after the approval
 		$signals = \Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter::check($message, $fromid, [$toid], $this->config);
 		$held = uddeIMgetEMNmoderated($fromid) || $signals ? 1 : 0;

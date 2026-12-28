@@ -51,6 +51,9 @@ class MessageForm
     /** @var string name that caused the error, when there are more recipients */
     public $rejectedRecipient = '';
 
+    /** @var MessageReference|null the item that a new message is about */
+    public $about = null;
+
     /** @var string page to show after sending */
     public $returnUrl = '';
 
@@ -103,6 +106,10 @@ class MessageForm
             'replyTo'    => $this->isReply ? $this->escape($this->recipient) : '',
             'replyName'  => $this->isReply && ($this->error || $this->showRecipient) && $this->recipient
                 ? $this->escape(\uddeIMgetRecipientNameFromID((int) $this->recipient, $config)) : '',
+            'about'      => $this->about ? [
+                'value' => $this->escape($this->about->reference),
+                'label' => sprintf(_UDDEIM_QUICK_ABOUT, $this->escape($this->about->title)),
+            ] : null,
             'toolbar'    => $this->renderToolbar(),
             // the text can contain entities already
             'text'       => $this->escape($this->text, false),

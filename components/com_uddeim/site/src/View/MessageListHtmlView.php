@@ -6,6 +6,7 @@ namespace Uddeim\Component\Uddeim\Site\View;
 defined('_JEXEC') or die;
 
 use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
+use Uddeim\Component\Uddeim\Site\Service\MessageReference;
 
 /**
  * Shared base for the pages with a list of messages: inbox, outbox, archive, trash can and conversations.
@@ -263,12 +264,19 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         $config = $this->config;
         $text   = \uddeIMgetMessage($row->message, $this->cryptpass, $row->cryptmode, $row->crypthash, $config->cryptkey);
 
+        $isAbout = false;
+
         if ($row->systemflag || $config->allowbb) {
-            $text = \uddeIMbbcode_strip($text);
+            $text = \uddeIMbbcode_strip(MessageReference::separate((string) $text, $isAbout));
         }
 
         $text   = stripslashes($text ?? '');
         $length = (int) $config->firstwordsinbox;
+
+        // The title of a forum post, or of another item, must leave room for the message.
+        if ($isAbout) {
+            $length = max($length, 100);
+        }
 
         // A system message without a user comes from the site itself. Its first line says what it is about, like a subject.
         if ((int) $row->systemflag === 1 && !$row->fromid) {

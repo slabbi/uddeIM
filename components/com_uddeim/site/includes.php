@@ -991,6 +991,8 @@ function uddeIMreminderDispatch($item_id, $config) {
 /** The text of a message for an e-mail, which is plain text: without BB codes, a link keeps its address. */
 function uddeIMgetPlainMailText(string $text): string {
 	require_once(uddeIMgetPath('user').'/bbparser.php');
+	// An e-mail needs the full address of a page of this site.
+	$text = preg_replace('/\A\[topurl=(?=index\.php\?)/', '[topurl='.\Joomla\CMS\Uri\Uri::root(), $text);
 	$text = preg_replace('/\[(top|)url=([^\]]*)\](.*?)\[\/\1url\]/si', '$3 ($2)', $text);
 	return (string) uddeIMbbcode_strip($text);
 }

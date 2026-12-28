@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Uddeim\Component\Uddeim\Site\Service\MessageReference;
 
 /**
  * Finds suspicious messages before they are delivered. Such a message is not refused or deleted: it waits until
@@ -144,7 +145,9 @@ final class MessageFilter
                 continue;
             }
 
-            $sent = self::comparable(stripslashes((string) uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $config->cryptkey)));
+            // The link to the item that a message is about is different each time, the user did not write it.
+            $sent = stripslashes((string) uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $config->cryptkey));
+            $sent = self::comparable(MessageReference::remove($sent));
 
             // uddeIM can add a line with the names of all recipients
             if ($sent === $text || preg_match('/^' . preg_quote($text, '/') . ' (?:\[i\])?' . preg_quote(self::comparable(_UDDEIM_CC), '/') . '/u', $sent)) {
