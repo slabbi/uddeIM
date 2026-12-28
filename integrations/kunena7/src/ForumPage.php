@@ -129,6 +129,9 @@ final class ForumPage
 
         $links = '';
         $boxes = ['inbox' => 'INBOX', 'outbox' => 'SENT', 'archive' => 'ARCHIVE', 'trashcan' => 'TRASH', 'compose' => 'NEW'];
+        if (!$this->api->config->allowarchive) {
+            unset($boxes['archive']);
+        }
         foreach ($boxes as $box => $label) {
             $links .= '<a href="' . $this->url($this->api->getLinkToBox($box, 2)) . '">' . Text::_('PLG_SYSTEM_UDDEIMMODERN_' . $label) . '</a>';
         }
@@ -171,8 +174,10 @@ final class ForumPage
             return '<p>' . Text::_('PLG_SYSTEM_UDDEIMMODERN_SELECT') . '</p>';
         }
 
-        return '<strong>' . $this->escape($message->fromname) . '</strong><p class="udde-forum-text">'
-            . ($message->text === null ? Text::_('PLG_SYSTEM_UDDEIMMODERN_PASSWORD') : $this->escape($message->text)) . '</p>';
+        // The preview is plain text, so without the BB codes of the message.
+        $text = $message->text === null ? Text::_('PLG_SYSTEM_UDDEIMMODERN_PASSWORD') : $this->escape(trim((string) \uddeIMbbcode_strip($message->text)));
+
+        return '<strong>' . $this->escape($message->fromname) . '</strong><p class="udde-forum-text">' . $text . '</p>';
     }
 
     /** The avatar in the forum. An address on another site is not used, so that site does not see who reads messages. */
