@@ -5,6 +5,8 @@ namespace Uddeim\Component\Uddeim\Site\View;
 
 defined('_JEXEC') or die;
 
+use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
+
 /**
  * Shared base for the pages with a list of messages: inbox, outbox, archive, trash can and conversations.
  * The public properties are the values for the templates.
@@ -171,12 +173,26 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         $limit = $model->getLimit($this->config);
         $start = $model->getStart($this->config);
 
+        $this->preload($rows);
+
         foreach ($rows as $row) {
             $this->items[] = $this->prepareItem($row, '&limit=' . $limit . '&limitstart=' . $start, $listQuery);
         }
 
         if ($total > $limit) {
             $this->preparePagination($total, $start, $limit, $listQuery);
+        }
+    }
+
+    /** Get what every row needs at once, instead of with a query for each row. */
+    protected function preload(array $rows): void
+    {
+        if ($this->config->showonline) {
+            \uddeIMpreloadOnline(array_merge(array_column($rows, 'fromid'), array_column($rows, 'toid')));
+        }
+
+        if ($this->config->showlistattachment) {
+            Attachments::preloadCounts(array_column($rows, 'id'));
         }
     }
 
