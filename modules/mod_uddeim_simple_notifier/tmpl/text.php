@@ -18,6 +18,22 @@ use Joomla\CMS\Uri\Uri;
 //set title - cases adjusted - see language files
 	$LabelMessages = Text::plural('MOD_UDDEIM_SIMPLE_NUMBER_OF_MESSAGES', $nomessages);
 
+// A uddeIM style can have its own HTML for this module, as "modern" does.
+$html = uddeIMrenderModule('counter', [
+	'url'        => $link,
+	'count'      => (int) $nomessages,
+	'label'      => $LabelMessages,
+	'showNumber' => (bool) $DisplayNo,
+	'showText'   => true,
+	'zero'       => (int) $DisplayZero,
+	'image'      => $IconImg === 'default.png' ? '' : URI::root() . 'media/mod_uddeim_simple_notifier/icons/' . $IconImg,
+], $config);
+
+if ($html !== null) {
+	echo $html === '' ? '' : '<div class="uddeim-notifier' . $moduleclass_sfx . '">' . $html . '</div>';
+	return;
+}
+
 $ClassText = '<div class="uddeim-notifier' . $moduleclass_sfx . '">';
 echo $ClassText;
 

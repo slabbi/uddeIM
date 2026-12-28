@@ -20,6 +20,7 @@ trait NavigationTrait
     protected function renderMenu(string $page, string $section = ''): string
     {
         $config = $this->config;
+        \uddeIMcurrentSection($section ?: $page);
 
         return $this->renderLayout('menu', [
             'title'    => (string) $config->showtitle,

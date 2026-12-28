@@ -54,18 +54,18 @@ $uddshowicons	= $params->get( 'uddshowicons', 0 );
 
 $usepostbox = ($uddshowinbox == 2 && $plugin=uddeIMcheckPlugin('postbox') && $uddconfig->enablepostbox) ? 1 : 0;
 
-if (file_exists($uddpathtouser.'/templates/'.$uddconfig->templatedir.'/css/uddemodule.css')) {
-	$css = $uddpathtosite."/components/com_uddeim/templates/".$uddconfig->templatedir."/css/uddemodule.css";
-	uddeIMaddCSS($css);
-} elseif(file_exists($uddpathtouser.'/templates/default/css/uddemodule.css')) {
-	$css = $uddpathtosite."/components/com_uddeim/templates/default/css/uddemodule.css";
-	uddeIMaddCSS($css);
-}
+uddeIMaddModuleStyle($uddconfig);
 
 $udduserid    = uddeIMgetUserID();
 $uddmygroupid = uddeIMgetGroupID();
 
 if (!$udduserid) {
+	$uddhtml = uddeIMrenderModule('notice', ['text' => _UDDEIM_NOTLOGGEDIN], $uddconfig);
+	if ($uddhtml !== null) {
+		echo $uddhtml;
+		return;
+	}
+
 	echo "<div id='uddeim-module' class='uddmod'>";
 	echo "<p class='uddeim-module-head' style='white-space: normal'>"._UDDEIM_NOTLOGGEDIN."</p>";
 	echo "</div>";
@@ -95,133 +95,108 @@ $iconout = "<img src='".$iconpath."/menu_outbox.gif' style='vertical-align:top;'
 $iconin = "<img src='".$iconpath."/menu_inbox.gif' style='vertical-align:top;' />";
 }
 
-$uddout = "<div id='uddeim-module' class='uddmod'>";
+$uddlink = static function (string $task) use ($udditem_id): string {
+	return uddeIMsefRelToAbs("index.php?option=com_uddeim&task=".$task.($udditem_id ? "&Itemid=".$udditem_id : ""));
+};
+$uddcount = static function (string $where) use ($udddatabase): int {
+	return (int)$udddatabase->setQuery("SELECT count(a.id) FROM `#__uddeim` AS a WHERE ".$where)->loadResult();
+};
 
-if ( $uddshownew ) {
-	$uddsql="SELECT count(a.id) FROM `#__uddeim` AS a WHERE `a`.`delayed`=0 AND a.totrash=0 AND a.toread=0 AND a.toid=".(int)$udduserid;
+$uddisspecial = uddeIMisSpecial($uddmy_gid) || uddeIMisSpecial2($uddmy_gid, $uddconfig);
+$uddisadmin   = uddeIMisAdmin($uddmy_gid) || uddeIMisAdmin2($uddmy_gid, $uddconfig);
 
-	$udddatabase->setQuery($uddsql);
-	$uddresult=(int)$udddatabase->loadResult();
-	if ($uddresult>0) {
-		$uddout .= "<p class='uddeim-module-head'>";
-        if ($uddshowicons)
-        $uddout .= ($fa_newmes ?? '<img src="'.$iconpath.'/new_im.gif" alt="new" title="'.rtrim(strip_tags(_UDDEMODULE_NEWMESSAGES), ': ').'">').'&nbsp;';
-		$uddout .= '<span>'.rtrim(_UDDEMODULE_NEWMESSAGES, ': ').': <b>'.$uddresult.'</b></span>'; //_UDDEMODULE_NEWMESSAGES." ".$uddresult;
-		$uddout .= "</p>";
+$uddnew = $uddshownew ? $uddcount("`a`.`delayed`=0 AND a.totrash=0 AND a.toread=0 AND a.toid=".(int)$udduserid) : 0;
+$uddin  = $uddshowinbox ? $uddcount("`a`.`delayed`=0 AND a.totrash=0 AND archived=0 AND a.toid=".(int)$udduserid) : 0;
+$uddsent = $uddshowoutbox || $usepostbox
+	? $uddcount("a.totrashoutbox=0 AND ((a.systemmessage IS NULL) OR (a.systemmessage='')) AND a.fromid=".(int)$udduserid) : 0;
+
+// The links: task => label, number of messages (null without a number), icon for Font Awesome, icon of the uddeIM style
+$uddlinks = [];
+
+if ($usepostbox) {
+	$uddlinks['postbox'] = [_UDDEIM_POSTBOX, null, $fa_postbox ?? '', ''];
+} else {
+	if ($uddshowinbox) {
+		$uddlinks['inbox'] = [_UDDEIM_INBOX, $uddin, $fa_inbox ?? '', 'menu_inbox.gif'];
 	}
-}
-
-if ( $uddshowinbox ) {
-	$uddsql="SELECT count(a.id) FROM `#__uddeim` AS a WHERE `a`.`delayed`=0 AND a.totrash=0 AND archived=0 AND a.toid=".(int)$udduserid;
-
-	$udddatabase->setQuery($uddsql);
-	$uddresultin=(int)$udddatabase->loadResult();
-
-    if (!$usepostbox){
-	$uddout .= "<p class='uddeim-module-body'>";
-	$uddout .= $uddshowicons ? ($fa_inbox ?? "<img src='".$iconpath."/menu_inbox.gif' alt='"._UDDEIM_INBOX."' />") : ''; 
-	$uddout .= '<a href="'.uddeIMsefRelToAbs( "index.php?option=com_uddeim&task=inbox".($udditem_id ? "&Itemid=".$udditem_id : "") ).'" title="'._UDDEIM_INBOX.'">';
-	$uddout .= _UDDEIM_INBOX.": ".$uddresultin;
-	$uddout .= '</a>';
-	$uddout .= "</p>";
-}
-}
-
-if ( $uddshowoutbox || $usepostbox ) {
-	$uddsql="SELECT count(a.id) FROM `#__uddeim` AS a WHERE a.totrashoutbox=0 AND ((a.systemmessage IS NULL) OR (a.systemmessage='')) AND a.fromid=".(int)$udduserid;
-
-	$udddatabase->setQuery($uddsql);
-	$uddresultout=(int)$udddatabase->loadResult();
-
-    if (!$usepostbox){
-	$uddout .= "<p class='uddeim-module-body'>";
-	$uddout .= $uddshowicons ? ($fa_outbox ?? "<img src='".$iconpath."/menu_outbox.gif' alt='"._UDDEIM_OUTBOX."' />") : '';
-	$uddout .= '<a href="'.uddeIMsefRelToAbs( "index.php?option=com_uddeim&task=outbox".($udditem_id ? "&Itemid=".$udditem_id : "") ).'" title="'._UDDEIM_OUTBOX.'">';
-	$uddout .= _UDDEIM_OUTBOX.": ".$uddresultout;
-	$uddout .= '</a>';
-	$uddout .= "</p>";
-}
-}
-
-if ($usepostbox){
-    $uddout .= "<p class='uddeim-module-body'>";
-    $uddout .= $uddshowicons ? ($fa_postbox ?? "<img src='".$iconpath."/menu_postbox.gif' alt='"._UDDEIM_POSTBOX."' style='margin-left:-3px;' /> ") : ""; 
-    $uddout .= '<a href="'.uddeIMsefRelToAbs( "index.php?option=com_uddeim&task=postbox".($udditem_id ? "&Itemid=".$udditem_id : "") ).'" title="'._UDDEIM_POSTBOX.'">';
-    $uddout .= _UDDEIM_POSTBOX."<span style='display: block;font-variant-position:super;text-align:center;margin-bottom:-8px;'>".($uddshowicons==1 ? $iconin : '&darr;')."&thinsp;".$uddresultin."&ensp;".($uddshowicons==1 ? $iconout : '&uarr;')."&thinsp;".$uddresultout."</span>";
-    $uddout .= '</a>';
-	$uddout .= "</p>";
+	if ($uddshowoutbox) {
+		$uddlinks['outbox'] = [_UDDEIM_OUTBOX, $uddsent, $fa_outbox ?? '', 'menu_outbox.gif'];
+	}
 }
 
 // trashrestriction: 0 = every user, 1 = special users, 2 = administrators
-$uddtrashallowed = $uddconfig->trashrestriction==0 ||
-	($uddconfig->trashrestriction==1 && (uddeIMisSpecial($uddmy_gid) || uddeIMisSpecial2($uddmy_gid, $uddconfig))) ||
-	($uddconfig->trashrestriction==2 && (uddeIMisAdmin($uddmy_gid) || uddeIMisAdmin2($uddmy_gid, $uddconfig)));
+if ($uddshowtrashcan && ($uddconfig->trashrestriction==0
+	|| ($uddconfig->trashrestriction==1 && $uddisspecial) || ($uddconfig->trashrestriction==2 && $uddisadmin))) {
+	$uddsince = uddetime((int)$uddconfig->timezone) - ((float)$uddconfig->TrashLifespan) * 86400;
+	$uddlinks['trashcan'] = [_UDDEIM_TRASHCAN, $uddcount("(totrashdate>=".$uddsince." AND toid=".(int)$udduserid." AND totrash=1)"
+		." OR (totrashdateoutbox>=".$uddsince." AND fromid=".(int)$udduserid." AND totrashoutbox=1 AND toid<>".(int)$udduserid
+		." AND ((systemmessage IS NULL) OR (systemmessage='')))"), $fa_trash ?? '', 'menu_trashcan.gif'];
+}
 
-if ( $uddshowtrashcan && $uddtrashallowed ) {
-	$uddrightnow=uddetime((int)$uddconfig->timezone);
-	$uddoffset=((float)$uddconfig->TrashLifespan) * 86400;
-	$uddtimeframe=$uddrightnow-$uddoffset;
+if ($uddshowarchive && $uddconfig->allowarchive) {
+	$uddlinks['archive'] = [_UDDEIM_ARCHIVE, $uddcount("a.totrash=0 AND archived=1 AND a.toid=".(int)$udduserid), $fa_archive ?? '', 'menu_archive.gif'];
+}
 
-	$uddsql="SELECT count(id) FROM `#__uddeim` WHERE (totrashdate>=".$uddtimeframe." AND toid=".(int)$udduserid." AND totrash=1) OR (totrashdateoutbox>=".$uddtimeframe." AND fromid=".(int)$udduserid." AND totrashoutbox=1 AND toid<>".(int)$udduserid." AND ((systemmessage IS NULL) OR (systemmessage='')))";
+// enablelists: 1 = every user, 2 = special users, 3 = administrators
+if ($uddshowcontacts && ($uddconfig->enablelists==1
+	|| ($uddconfig->enablelists==2 && $uddisspecial) || ($uddconfig->enablelists==3 && $uddisadmin))) {
+	$uddlinks['showlists'] = [_UDDEIM_LISTS, null, $fa_contact ?? '', 'menu_book.gif'];
+}
 
-	$udddatabase->setQuery($uddsql);
-	$uddresult=(int)$udddatabase->loadResult();
+if ($uddshowsettings) {
+	$uddlinks['settings'] = [_UDDEIM_SETTINGS, null, $fa_setting ?? '', 'menu_settings.gif'];
+}
 
-	$uddout .= "<p class='uddeim-module-body'>";
-	$uddout .= $uddshowicons ? ($fa_trash ?? "<img src='".$iconpath."/menu_trashcan.gif' alt='"._UDDEIM_TRASHCAN."' /> ") : ""; 
-	$uddout .= '<a href="'.uddeIMsefRelToAbs( "index.php?option=com_uddeim&task=trashcan".($udditem_id ? "&Itemid=".$udditem_id : "") ).'" title="'._UDDEIM_TRASHCAN.'">';
-	$uddout .= _UDDEIM_TRASHCAN.": ".$uddresult;
-	$uddout .= '</a>';
+if ($uddshowcompose) {
+	$uddlinks['new'] = [_UDDEIM_COMPOSE, null, $fa_compose ?? '', 'menu_new.gif'];
+}
+
+// A uddeIM style can have its own HTML for this module, as "modern" does.
+$uddhtml = uddeIMrenderModule('mailbox', [
+	'links'     => array_map(static fn (array $link, string $task): object => (object) [
+		'task' => $task, 'label' => $link[0], 'count' => $link[1], 'url' => $uddlink($task),
+	], $uddlinks, array_keys($uddlinks)),
+	'unread'    => $uddnew,
+	'inboxUrl'  => $uddlink('inbox'),
+	'received'  => $uddin,
+	'sent'      => $uddsent,
+	'section'   => uddeIMcurrentSection(),
+	'showIcons' => (bool) $uddshowicons,
+], $uddconfig);
+
+if ($uddhtml !== null) {
+	echo $uddhtml;
+	return;
+}
+
+$uddout = "<div id='uddeim-module' class='uddmod'>";
+
+if ($uddnew) {
+	$uddout .= "<p class='uddeim-module-head'>";
+	if ($uddshowicons)
+		$uddout .= ($fa_newmes ?? '<img src="'.$iconpath.'/new_im.gif" alt="new" title="'.rtrim(strip_tags(_UDDEMODULE_NEWMESSAGES), ': ').'">').'&nbsp;';
+	$uddout .= '<span>'.rtrim(_UDDEMODULE_NEWMESSAGES, ': ').': <b>'.$uddnew.'</b></span>';
 	$uddout .= "</p>";
 }
 
-if ( $uddshowarchive && $uddconfig->allowarchive) {
-	$uddsql="SELECT count(a.id) FROM `#__uddeim` AS a WHERE a.totrash=0 AND archived=1 AND a.toid=".(int)$udduserid;
-
-	$udddatabase->setQuery($uddsql);
-	$uddresult=(int)$udddatabase->loadResult();
-
-	$uddout .= "<p class='uddeim-module-body'>";
-	$uddout .= $uddshowicons ? ($fa_archive ?? "<img src='".$iconpath."/menu_archive.gif' alt='"._UDDEIM_ARCHIVE."' /> ") : ""; 
-	$uddout .= '<a href="'.uddeIMsefRelToAbs( "index.php?option=com_uddeim&task=archive".($udditem_id ? "&Itemid=".$udditem_id : "") ).'" title="'._UDDEIM_ARCHIVE.'">';
-	$uddout .= _UDDEIM_ARCHIVE.": ".$uddresult;
-	$uddout .= '</a>';
-	$uddout .= "</p>";
-}
-
-if( ($uddconfig->enablelists==1) ||                                                            //war $config
-	($uddconfig->enablelists==2 && (uddeIMisSpecial($uddmy_gid) || uddeIMisSpecial2($uddmy_gid, $uddconfig))) ||
-	($uddconfig->enablelists==3 && (uddeIMisAdmin($uddmy_gid) || uddeIMisAdmin2($uddmy_gid, $uddconfig))) ) {
-	// ok contact lists are enabled
-	if ( $uddshowcontacts ) {
-		$uddout .= "<p class='uddeim-module-body'>";
-		$uddout .= $uddshowicons ? ($fa_contact ?? "<img src='".$iconpath."/menu_book.gif' alt='"._UDDEIM_LISTS."' /> ") : "";
-		$uddout .= '<a href="'.uddeIMsefRelToAbs( "index.php?option=com_uddeim&task=showlists".($udditem_id ? "&Itemid=".$udditem_id : "") ).'" title="'._UDDEIM_LISTS.'">';
-		$uddout .= _UDDEIM_LISTS;
-		$uddout .= '</a>';
-		$uddout .= "</p>";
+foreach ($uddlinks as $uddtask => [$uddlabel, $uddnumber, $uddfa, $uddgif]) {
+	$uddicon = '';
+	if ($uddshowicons && $uddfa) {
+		$uddicon = $uddfa;
+	} elseif ($uddshowicons && $uddtask == 'postbox') {
+		$uddicon = "<img src='".$iconpath."/menu_postbox.gif' alt='".$uddlabel."' style='margin-left:-3px;' /> ";
+	} elseif ($uddshowicons) {
+		$uddicon = "<img src='".$iconpath."/".$uddgif."' alt='".$uddlabel."' />".(in_array($uddtask, ['inbox', 'outbox']) ? '' : ' ');
 	}
-}
 
-if ( $uddshowsettings ) {
-	$uddout .= "<p class='uddeim-module-body'>";
-	$uddout .= $uddshowicons ? ($fa_setting ?? "<img src='".$iconpath."/menu_settings.gif' alt='"._UDDEIM_SETTINGS."' /> ") : ""; 
-	$uddout .= '<a href="'.uddeIMsefRelToAbs( "index.php?option=com_uddeim&task=settings".($udditem_id ? "&Itemid=".$udditem_id : "") ).'" title="'._UDDEIM_SETTINGS.'">';
-	$uddout .= _UDDEIM_SETTINGS;
-	$uddout .= '</a>';
-	$uddout .= "</p>";
-}
-
-if ( $uddshowcompose ) {
-	$uddout .= "<p class='uddeim-module-body'>";
-	$uddout .= $uddshowicons ? ($fa_compose ?? "<img src='".$iconpath."/menu_new.gif' alt='"._UDDEIM_COMPOSE."' /> ") : "";  
-	$uddout .= '<a href="'.uddeIMsefRelToAbs( "index.php?option=com_uddeim&task=new".($udditem_id ? "&Itemid=".$udditem_id : "") ).'" title="'._UDDEIM_COMPOSE.'">';
-	$uddout .= _UDDEIM_COMPOSE;
-	$uddout .= '</a>';
-	$uddout .= "</p>";
+	$uddout .= "<p class='uddeim-module-body'>".$uddicon;
+	$uddout .= '<a href="'.$uddlink($uddtask).'" title="'.$uddlabel.'">'.$uddlabel.($uddnumber === null ? '' : ': '.$uddnumber);
+	if ($uddtask == 'postbox') {
+		$uddout .= "<span style='display: block;font-variant-position:super;text-align:center;margin-bottom:-8px;'>".($uddshowicons==1 ? $iconin : '&darr;')."&thinsp;".$uddin."&ensp;".($uddshowicons==1 ? $iconout : '&uarr;')."&thinsp;".$uddsent."</span>";
+	}
+	$uddout .= "</a></p>";
 }
 
 $uddout .= "</div>";
 
 echo $uddout;
-

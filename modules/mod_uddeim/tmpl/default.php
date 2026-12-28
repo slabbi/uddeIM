@@ -12,7 +12,18 @@ defined('_JEXEC') or die;
  * @var object[] $messages     from, text, link
  * @var string   $containerId
  * @var string   $envelope     icon
+ * @var object   $config       settings of uddeIM
  */
+
+// A uddeIM style can have its own HTML for this module, as "modern" does.
+$html = uddeIMrenderModule('notifier', ['state' => $state, 'show' => $show, 'messages' => $messages], $config);
+
+if ($html !== null) {
+    // The script refreshes the content of this element.
+    echo '<div class="uddeim-notifier" data-uddeim-notifier="' . (int) $module->id . '">' . $html . '</div>';
+
+    return;
+}
 
 $escape = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 ?>

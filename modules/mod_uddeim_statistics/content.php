@@ -43,86 +43,46 @@ $uddshow7		= $params->get( 'uddshow7', 1 );
 $uddshow30		= $params->get( 'uddshow30', 1 );
 $uddshow365		= $params->get( 'uddshow365', 1 );
 
-if (file_exists($uddpathtouser.'/templates/'.$uddconfig->templatedir.'/css/uddemodule.css')) {
-	$css = $uddpathtosite."/components/com_uddeim/templates/".$uddconfig->templatedir."/css/uddemodule.css"; 
-	uddeIMaddCSS($css);
-} elseif(file_exists($uddpathtouser.'/templates/default/css/uddemodule.css')) {
-	$css = $uddpathtosite."/components/com_uddeim/templates/default/css/uddemodule.css"; 
-	uddeIMaddCSS($css);
-}
+uddeIMaddModuleStyle($uddconfig);
 
 $timezone = new \DateTimeZone(uddeIMgetOffset());
 $uddrightnow = time() + $timezone->getOffset(new \DateTime) + (int)$uddconfig->timezone * 3600;
 
+$max = (int)$udddatabase->setQuery("SELECT max(id) FROM `#__uddeim`")->loadResult();
+$uddcounts = [];		// days (0 = all messages) => number of messages
+
+if ($uddshowall) {
+	$uddcounts[0] = $max;
+}
+
+foreach ([7 => $uddshow7, 30 => $uddshow30, 365 => $uddshow365] as $udddays => $uddshow) {
+	if (!$uddshow) {
+		continue;
+	}
+
+	$uddtimeframe = $uddrightnow - 86400 * $udddays;
+	$uddfirst = (int)$udddatabase->setQuery("SELECT min(datum) FROM `#__uddeim` WHERE datum>=".(int)$uddtimeframe)->loadResult();
+
+	if ($uddfirst) {
+		$uddfirst = $max - (int)$udddatabase->setQuery("SELECT id FROM `#__uddeim` WHERE datum=".$uddfirst." LIMIT 1")->loadResult() + 1;
+	}
+	$uddcounts[$udddays] = $uddfirst;
+}
+
+// A uddeIM style can have its own HTML for this module, as "modern" does.
+$uddhtml = uddeIMrenderModule('statistics', ['counts' => $uddcounts], $uddconfig);
+
+if ($uddhtml !== null) {
+	echo $uddhtml;
+	return;
+}
+
+$uddtexts = [0 => _UDDEMODULE_ALLDAYS, 7 => _UDDEMODULE_7DAYS, 30 => _UDDEMODULE_30DAYS, 365 => _UDDEMODULE_365DAYS];
 $uddout = "<div id='uddeim-module'>";
 
-$uddsql="SELECT max(id) FROM `#__uddeim`";
-$udddatabase->setQuery($uddsql);
-$uddresult=(int)$udddatabase->loadResult();
-$max = $uddresult;
-if ( $uddshowall ) {
+foreach ($uddcounts as $udddays => $uddresult) {
 	$uddout .= "<p class='uddeim-module-body'>";
-	$uddout .= $uddresult._UDDEMODULE_ALLDAYS;
-	$uddout .= "</p>";
-}
-
-if ( $uddshow7 ) {
-	$uddtimeframe=$uddrightnow-(86400*7);
-
-	$uddsql="SELECT min(datum) FROM `#__uddeim` WHERE datum>=".(int)$uddtimeframe;
-	$udddatabase->setQuery($uddsql);
-	$uddresult=(int)$udddatabase->loadResult();
-	
-	if (!$uddresult) {
-		$uddresult = 0;
-	} else {
-		$uddsql="SELECT id FROM `#__uddeim` WHERE datum=".(int)$uddresult." LIMIT 1";
-		$udddatabase->setQuery($uddsql);
-		$uddresult=(int)$udddatabase->loadResult();
-		$uddresult = $max - $uddresult + 1;
-	}
-	$uddout .= "<p class='uddeim-module-body'>";
-	$uddout .= $uddresult._UDDEMODULE_7DAYS;
-	$uddout .= "</p>";
-}
-
-if ( $uddshow30 ) {
-	$uddtimeframe=$uddrightnow-(86400*30);
-
-	$uddsql="SELECT min(datum) FROM `#__uddeim` WHERE datum>=".(int)$uddtimeframe;
-	$udddatabase->setQuery($uddsql);
-	$uddresult=(int)$udddatabase->loadResult();
-	
-	if (!$uddresult) {
-		$uddresult = 0;
-	} else {
-		$uddsql="SELECT id FROM `#__uddeim` WHERE datum=".(int)$uddresult." LIMIT 1";
-		$udddatabase->setQuery($uddsql);
-		$uddresult=(int)$udddatabase->loadResult();
-		$uddresult = $max - $uddresult + 1;
-	}
-	$uddout .= "<p class='uddeim-module-body'>";
-	$uddout .= $uddresult._UDDEMODULE_30DAYS;
-	$uddout .= "</p>";
-}
-
-if ( $uddshow365 ) {
-	$uddtimeframe=$uddrightnow-(86400*365);
-
-	$uddsql="SELECT min(datum) FROM `#__uddeim` WHERE datum>=".(int)$uddtimeframe;
-	$udddatabase->setQuery($uddsql);
-	$uddresult=(int)$udddatabase->loadResult();
-	
-	if (!$uddresult) {
-		$uddresult = 0;
-	} else {
-		$uddsql="SELECT id FROM `#__uddeim` WHERE datum=".(int)$uddresult." LIMIT 1";
-		$udddatabase->setQuery($uddsql);
-		$uddresult=(int)$udddatabase->loadResult();
-		$uddresult = $max - $uddresult + 1;
-	}
-	$uddout .= "<p class='uddeim-module-body'>";
-	$uddout .= $uddresult._UDDEMODULE_365DAYS;
+	$uddout .= $uddresult.$uddtexts[$udddays];
 	$uddout .= "</p>";
 }
 

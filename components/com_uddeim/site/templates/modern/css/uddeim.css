@@ -5,7 +5,7 @@
  * The HTML is in templates/modern/html. The pages for a report and a password use the normal HTML.
  *
  * Colours: the style follows the Joomla template. Set your own colour in the CSS of the Joomla template:
- *     #uddeim { --uddeim-accent: #0b6e4f; }
+ *     :root { --uddeim-accent: #0b6e4f; }
  */
 
 /* ---------- Colours and base ---------- */

@@ -71,6 +71,10 @@ The settings on a phone:
 
 <a href="modern-settings-phone.png"><img src="modern-settings-phone.png" alt="The list of settings and the autoresponder in the template modern on a phone" width="500"></a>
 
+The modules, here the mailbox, the notifier, the simple notifier and the statistics:
+
+<a href="modern-modules.png"><img src="modern-modules.png" alt="The modules in the template modern, with the folders and the number of messages, the newest messages, a small counter and the statistics, in light and dark" width="700"></a>
+
 ### Other templates
 
 Four of the other included templates:
