@@ -490,6 +490,9 @@ New - add-ons, separate downloads that are not in pkg_uddeim:
      on Joomla 5.4 and 6.2.
 130.) Add-on for JoomGallery: a button at each image to write to its
      owner. Tested with JoomGallery 4.5.0 on Joomla 5.4 and 6.2.
+131.) Add-on for HikaShop: a button at each product to ask a question,
+     and notices about new orders and about the status of an order.
+     Tested with HikaShop Starter 6.8.6 on Joomla 5.4 and 6.2.
 
 
 Changes in 5.6.3:

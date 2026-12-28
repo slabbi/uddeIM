@@ -9,6 +9,7 @@ An add-on connects uddeIM to another extension. The other extension does not hav
 | --- | --- | --- |
 | [JoomCCK](#joomcck) | At each record, to its author | Yes |
 | [JoomGallery](#joomgallery) | At each image, to its owner | No |
+| [HikaShop](#hikashop) | At each product, to the shop | Yes |
 
 The pictures show the development version on Joomla 6, with invented names and messages. Select a picture to see it in full size.
 
@@ -56,3 +57,25 @@ The message can be written in a window, without leaving the image:
 <a href="screenshots/joomgallery-form.png"><img src="screenshots/joomgallery-form.png" alt="The short form for a message to the owner, in a window above the image" width="700"></a>
 
 File: `plug_uddeim_joomgallery_j50.zip` · Plugin: "uddeIM JoomGallery" · [More about this add-on](../integrations/joomgallery/README.md)
+
+---
+
+## HikaShop
+
+[HikaShop](https://www.hikashop.com/) is a web shop for Joomla.
+
+**What the add-on adds:**
+
+- The button "Ask a question about this product" on the page of each product. The message goes to the contact person of the shop and starts with the name of the product, as a link.
+- A notice for the contact person about each new order.
+- A notice for the customer when the status of an order changes, for example to "shipped".
+
+After installation, choose the contact person of the shop in the options of the plugin.
+
+<a href="screenshots/hikashop.png"><img src="screenshots/hikashop.png" alt="A product in HikaShop with the button Ask a question about this product" width="700"></a>
+
+The contact person sees the question and the new order in the inbox:
+
+<a href="screenshots/hikashop-inbox.png"><img src="screenshots/hikashop-inbox.png" alt="The uddeIM inbox of the shop with a notice about a new order and a question about a product" width="700"></a>
+
+File: `plug_uddeim_hikashop_j50.zip` · Plugin: "uddeIM HikaShop" · [More about this add-on](../integrations/hikashop/README.md)

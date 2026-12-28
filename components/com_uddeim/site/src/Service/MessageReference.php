@@ -18,7 +18,7 @@ use Joomla\Event\Event;
 final class MessageReference
 {
     /** A page of this site that shows one item. No tasks, because a user can also type this code. */
-    private const ADDRESS = 'index\.php\?option=com_[a-z0-9_]+(?:&(?:amp;)?(?:view=[a-z]+|[a-z]*id=\d+))+(?:#[a-z0-9_-]+)?';
+    private const ADDRESS = 'index\.php\?option=com_[a-z0-9_]+(?:&(?:amp;)?(?:view=[a-z]+|layout=show|[a-z]*id=\d+))+(?:#[a-z0-9_-]+)?';
 
     private const CODE = '~\A\[topurl=(' . self::ADDRESS . ')\](\[b\][^\r\n]*?\[/b\])\[/topurl\]~i';
 
