@@ -5,7 +5,9 @@
 	overflow-wrap: anywhere;
 }
 
-.uddeim-notifier .uddeim-notifier-notice {
+/* The id is needed: the styles of uddeIM keep the first line on one line. */
+.uddeim-notifier .uddeim-notifier-notice,
+#uddeim-module.uddeim-notifier p.uddeim-notifier-notice {
 	white-space: normal;
 }
 
