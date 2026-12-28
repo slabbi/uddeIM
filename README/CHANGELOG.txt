@@ -156,6 +156,9 @@ Fixed - messages and mailboxes:
 43.) Reminders by e-mail about unread messages also reach users who never
      opened uddeIM.
      The links in the e-mails open the message instead of the home page.
+     The users who waited longest get a reminder first. The scheduled
+     task sends up to 100 reminders per run, the inbox at most 25 per
+     hour. Before, some users never got one on a site with many users.
 44.) A copy to yourself is also stored when the name of the recipient
      contains an apostrophe or is longer than 60 characters. The same
      goes for a system message of a user with such a long name.

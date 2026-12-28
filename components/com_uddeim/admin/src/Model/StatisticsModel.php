@@ -195,7 +195,8 @@ class StatisticsModel extends ListModel
             ->bind(':start', $start, ParameterType::INTEGER)
             ->bind(':due', $due, ParameterType::INTEGER)
             ->group($db->quoteName('a.toid'))
-            ->order($db->quoteName('a.toid'));
+            // the same order as the e-mails
+            ->order($db->quoteName(['remindersent', 'mid']));
 
         return $db->setQuery($query)->loadObjectList();
     }

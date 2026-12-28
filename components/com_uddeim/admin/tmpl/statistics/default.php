@@ -37,7 +37,10 @@ $sort = fn (string $title, string $column): string => HTMLHelper::_(
     $this->state->get('list.ordering')
 );
 
+// With many users, a complete list would be several megabytes.
 $reminderTable = function (array $rows, string $caption) use ($label, $date): void {
+    $total = \count($rows);
+    $rows  = \array_slice($rows, 0, 50);
     ?>
     <div class="card mb-3">
         <div class="card-body">
@@ -72,6 +75,9 @@ $reminderTable = function (array $rows, string $caption) use ($label, $date): vo
                     </tbody>
                 </table>
             </div>
+            <?php if ($total > \count($rows)) : ?>
+                <p class="mt-2 mb-0 text-body-secondary"><?php echo Text::sprintf('COM_UDDEIM_STATISTICS_FIRST_REMINDERS', \count($rows), $total); ?></p>
+            <?php endif; ?>
             <?php endif; ?>
         </div>
     </div>

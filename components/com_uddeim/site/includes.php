@@ -941,9 +941,11 @@ function uddeIMpruneMessages($myself, $item_id, $my_gid, $task, $config) {
 			return;
 		}
 	}
-	if ($task=="prune" || uddeIMisCleanupDue("messages"))
+	// Finding the reminders takes long with many messages, so not at every visit to the inbox.
+	if ($task=="prune" || uddeIMisCleanupDue("messages")) {
 		uddeIMdoPrune($config);
-	uddeIMreminderDispatch($item_id, $config);		// process forgetmenot emails
+		uddeIMreminderDispatch($item_id, $config);		// process forgetmenot emails
+	}
 
 	if ($task=="prune") {
 		$mosmsg=_UDDEIM_PRUNED;
@@ -970,64 +972,54 @@ function uddeIMpruneFiles($myself, $item_id, $my_gid, $task, $config) {
 
 // *****************************************************************************************
 
-function uddeIMreminderDispatch($item_id, $config) {
-	$database = uddeIMgetDatabase();
-	// send reminder if forgetmenot is activated
-	if ($config->emailtrafficenabled && $config->longwaitingemail && $config->longwaitingdays>0) {
-		if(!$config->forgetmenotstart) {
-			$config->forgetmenotstart=0;
-		}
-		$rightnow=uddetime($config->timezone);
-		$sincewhen=$rightnow-($config->longwaitingdays*86400);
-		// $sql="SELECT * FROM `#__uddeim` WHERE toread=0 AND totrash=0 AND datum<".$sincewhen;
-		// $sql="SELECT * FROM `#__uddeim` WHERE toread=0 AND totrash=0 AND datum<".$sincewhen. " AND datum>".$config->forgetmenotstart;
-		// select only messages from users which still exist in the database (public users and deleted users have no inbox and so we do not send forgetmenot mails)
-		// only messages before "$sincewhen" can be forgetmenot messages
-		// $sql = "SELECT a.* FROM `#__uddeim` AS a, `#__users` AS b WHERE a.fromid=b.id AND a.toread=0 AND a.totrash=0 AND a.datum<".$sincewhen." AND a.datum>".$config->forgetmenotstart;
-		$sql = "SELECT a.* FROM `#__uddeim` AS a, `#__users` AS b WHERE a.toid=b.id AND a.toread=0 AND a.totrash=0 AND a.datum<".$sincewhen." AND a.datum>".$config->forgetmenotstart;
+/**
+ * Sends the forgetmenot e-mails, not too many at once. The users who waited longest come first, so that the others
+ * get their e-mail in the next runs.
+ *
+ * @param int $max most e-mails in one run
+ */
+function uddeIMreminderDispatch($item_id, $config, int $max = 25) {
+	if (!$config->emailtrafficenabled || !$config->longwaitingemail || $config->longwaitingdays<=0)
+		return;
 
-		$next = (int)$config->longwaitingdays*86400;
-		// a user who never opened uddeIM may have no record in #__uddeim_emn yet, so no reminder was sent
-		$sql = "SELECT min(a.id) AS mid, a.toid, b.name, a.cryptmode "
-			 . "FROM `#__uddeim` AS a "
-			 . "INNER JOIN `#__users` AS b ON a.toid=b.id "
-			 . "LEFT JOIN `#__uddeim_emn` AS c ON a.toid=c.userid "
-			 . "WHERE "
-			 . "a.toread=0 AND a.totrash=0 AND a.`delayed`=0 AND b.block=0".uddeIMnotExpired('a.')." AND "
-			 // automatic messages, such as the notices of the forum: nobody waits for an answer
-			 . "NOT (a.fromid=0 AND a.systemflag=1) AND "
-			 . "a.datum<".$sincewhen." AND a.datum>".$config->forgetmenotstart." AND "
-			 . "COALESCE(c.remindersent,0)+".$next."<".$rightnow." "
-			 . "GROUP BY a.toid";
-		$database->setQuery($sql);
-		$castaways=$database->loadObjectList();
-		if (!$castaways)
-			$castaways = Array();
-		
-		$loopcounter=0;
-		foreach($castaways as $castaway) {
-			// has this user already received a reminder?
-//			$var_remindersent = uddeIMgetEMNremindersent($castaway->toid);
-			
-//			$next_remindersent=$var_remindersent+($config->longwaitingdays*86400);
-//			if ($next_remindersent < $rightnow) { // send only if no reminder has already been sent
-				// =1 means: send forgetmenot message, fromid=0 uses sysmessage as sender name
-				$var_message="";
-				$mailed = uddeIMdispatchEMN($castaway->mid, $item_id, $castaway->cryptmode, 0, $castaway->toid, $var_message, 1, $config);
-				// Try a failed address again after a day. Without this, the same users would come first
-				// every time, and the others would never get a reminder.
-				if (!intval($mailed)) {
-					if (!uddeIMexistsEMN($castaway->toid))
-						uddeIMinsertEMNdefaults($castaway->toid, $config);
-					uddeIMupdateEMNreminder($castaway->toid, $rightnow - $next + 86400);
-				}
-				$loopcounter++;
-//			}
-			// new: never send more than 25 forgetmenot e-mails in one script call to avoid too many mails to be sent out at once
-			if ($loopcounter>=25) {
-				break;
-			}
+	$database = uddeIMgetDatabase();
+	$rightnow = uddetime($config->timezone);
+	$next = (int)$config->longwaitingdays*86400;
+	// Only messages before "$sincewhen", to users that still exist. A user who never opened uddeIM may have
+	// no record in #__uddeim_emn yet, so no reminder was sent.
+	$sincewhen = $rightnow-$next;
+	$sql = "SELECT r.mid, r.toid, m.cryptmode FROM ("
+		 . "SELECT min(a.id) AS mid, a.toid, COALESCE(min(c.remindersent),0) AS remindersent "
+		 . "FROM `#__uddeim` AS a "
+		 . "INNER JOIN `#__users` AS b ON a.toid=b.id "
+		 . "LEFT JOIN `#__uddeim_emn` AS c ON a.toid=c.userid "
+		 . "WHERE "
+		 . "a.toread=0 AND a.totrash=0 AND a.`delayed`=0 AND b.block=0".uddeIMnotExpired('a.')." AND "
+		 // automatic messages, such as the notices of the forum: nobody waits for an answer
+		 . "NOT (a.fromid=0 AND a.systemflag=1) AND "
+		 . "a.datum<".$sincewhen." AND a.datum>".(int)$config->forgetmenotstart." AND "
+		 . "COALESCE(c.remindersent,0)<".$sincewhen." "
+		 . "GROUP BY a.toid) AS r "
+		 // the link in the e-mail depends on the encryption of this message
+		 . "INNER JOIN `#__uddeim` AS m ON m.id=r.mid "
+		 . "ORDER BY r.remindersent, r.mid";
+	$database->setQuery($sql, 0, $max);
+	$castaways = $database->loadObjectList() ?: [];
+
+	// A slow mail server must not keep a visitor waiting, or stop the scheduled task halfway.
+	$stop = microtime(true)+15;
+	foreach($castaways as $castaway) {
+		// =1 means: send forgetmenot message, fromid=0 uses sysmessage as sender name
+		$mailed = uddeIMdispatchEMN($castaway->mid, $item_id, $castaway->cryptmode, 0, $castaway->toid, "", 1, $config);
+		// Try a failed address again after a day. Without this, the same users would come first
+		// every time, and the others would never get a reminder.
+		if (!intval($mailed)) {
+			if (!uddeIMexistsEMN($castaway->toid))
+				uddeIMinsertEMNdefaults($castaway->toid, $config);
+			uddeIMupdateEMNreminder($castaway->toid, $rightnow - $next + 86400);
 		}
+		if (microtime(true)>$stop)
+			break;
 	}
 }
 
