@@ -12,9 +12,11 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\Event\EventInterface;
 use Joomla\Event\SubscriberInterface;
+use Joomla\Registry\Registry;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
 use Uddeim\Plugin\System\Modern\ForumPage;
 use Uddeim\Plugin\System\Modern\MessageButton;
@@ -210,6 +212,26 @@ final class Modern extends CMSPlugin implements SubscriberInterface
             $link = $api ? ' ' . HTMLHelper::_('link', Route::_('index.php?option=com_uddeim&view=settings'), Text::_('PLG_SYSTEM_UDDEIMMODERN_OPEN_SETTINGS')) : '';
             $app->enqueueMessage(Text::_('PLG_SYSTEM_UDDEIMMODERN_INCOMPLETE') . '<ul><li>' . implode('</li><li>', $missing) . '</li></ul>' . $link, 'warning');
         }
+
+        if ($api && ComponentHelper::isEnabled('com_kunena')) {
+            $this->warnAboutSecondMailbox($app);
+        }
+    }
+
+    /** Kunena 8 has a mailbox of its own, in the plugin "Kunena - Inbox". It is separate from uddeIM, so members would have two. */
+    private function warnAboutSecondMailbox(CMSApplicationInterface $app): void
+    {
+        $inbox = PluginHelper::getPlugin('kunena', 'inbox');
+        if (!$inbox || !(new Registry($inbox->params))->get('private', 1)) {
+            return;
+        }
+
+        $url = Route::_('index.php?option=com_plugins&task=plugin.edit&extension_id=' . (int) $inbox->id);
+        $app->enqueueMessage(
+            Text::_('PLG_SYSTEM_UDDEIMMODERN_TWO_MAILBOXES') . ' '
+                . HTMLHelper::_('link', $url, Text::_('PLG_SYSTEM_UDDEIMMODERN_OPEN_INBOX_PLUGIN')),
+            'warning'
+        );
     }
 
     /** The API of uddeIM, or null when uddeIM is disabled or too old. */

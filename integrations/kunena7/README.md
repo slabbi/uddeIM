@@ -40,6 +40,8 @@ The plugin "System - Page Cache" of Joomla can stay on. It only stores pages for
 
 While something is missing, a warning in the Joomla administration names it, with a link to the settings of uddeIM.
 
+Kunena 8 has a mailbox of its own in the plugin "Kunena - Inbox", which is off by default. It is separate from uddeIM: messages in one do not appear in the other. While both are on, a warning in the administration says so. This plugin does not switch it off.
+
 The options of the plugin switch the pages inside the forum, the button and the panel on or off. The mailbox keeps its own look, also in a dark theme. For the avatars of the forum in it, set "Show thumbnails" to "Kunena 6.0+" in the settings of uddeIM.
 
 While the forum is offline, or when the user may not see its menu item, the pages of uddeIM keep their normal place on the site.
