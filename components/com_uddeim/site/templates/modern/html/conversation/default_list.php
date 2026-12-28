@@ -50,7 +50,7 @@ $answer = $latest->incoming ? $latest->open : $latest->compose;
                         <?php echo $item->files; ?>
                     </div>
                     <div class="uim-under">
-                        <span class="uim-date"><?php echo $item->date; ?></span>
+                        <span class="uim-date"><?php echo $item->origin . $item->date; ?></span>
                         <?php if ($item->attachments) : ?><span class="uim-i uim-i-clip" role="img" aria-label="<?php echo _UDDEIM_ATTACHMENT; ?>" title="<?php echo _UDDEIM_ATTACHMENT; ?>"></span><?php endif; ?>
                         <?php if ($item->reported) : ?><span class="uim-reported"><?php echo _UDDEIM_SPAMCONTROL_MARKED; ?></span><?php endif; ?>
                         <span class="uim-star"><?php echo $item->flagStatus; ?></span>

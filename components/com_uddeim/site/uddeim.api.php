@@ -281,7 +281,8 @@ class uddeIMAPI {
 	// $sendnotification: 0 = no e-mail notification for this message
 	// $checkdelay:       0 = do not check the pause between two messages. Only for the second and later recipients
 	//                    of one message: the form also checks the pause once, however many recipients there are.
-	function sendUserMessage($fromid, $toid, $message, $replyid=0, &$reason=null, $sendnotification=1, $checkdelay=1, $reference='') {
+	// $origin: short name of the extension where the user wrote the message, see onUddeimGetOrigin in DEVELOPER/API.md.
+	function sendUserMessage($fromid, $toid, $message, $replyid=0, &$reason=null, $sendnotification=1, $checkdelay=1, $reference='', $origin='') {
 		$fromid = (int)$fromid;
 		$toid = (int)$toid;
 		$replyid = (int)$replyid;
@@ -326,7 +327,7 @@ class uddeIMAPI {
 		// 1 = held, the autoresponder answers after the approval
 		$signals = \Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter::check($message, $fromid, [$toid], $this->config);
 		$held = uddeIMgetEMNmoderated($fromid) || $signals ? 1 : 0;
-		return $this->storeMessage($config, $fromid, $toid, $savemessage, $sendnotification ? 1 : 0, 1, $held, $replyid, true, $signals);
+		return $this->storeMessage($config, $fromid, $toid, $savemessage, $sendnotification ? 1 : 0, 1, $held, $replyid, true, $signals, preg_match('/\A[a-z][a-z0-9_]{0,29}\z/', (string)$origin) ? $origin : null);
 	}
 
 	private function canReply(int $fromid, int $toid, int $replyid): bool {
@@ -517,10 +518,10 @@ class uddeIMAPI {
 	}
 
 	// $delayed: 0 = deliver, 1 = hold, 2 = hold without an automatic reply. $asuser: follow all rules for messages of users.
-	private function storeMessage($config, $fromid, $toid, $savemessage, $sendnotification, $updatelastsent, $delayed, $replyid=0, $asuser=false, $signals=0) {
+	private function storeMessage($config, $fromid, $toid, $savemessage, $sendnotification, $updatelastsent, $delayed, $replyid=0, $asuser=false, $signals=0, ?string $origin=null) {
 		$item_id = (int) uddeIMgetItemid($config);		// https://github.com/slabbi/uddeIM/issues/134
 		$date  = uddetime($config->timezone);
-		$insID = uddeIMstoreMessage(array('fromid' => (int)$fromid, 'toid' => (int)$toid, 'replyid' => (int)$replyid, 'datum' => $date), $savemessage, $config, "", $storedCryptmode);
+		$insID = uddeIMstoreMessage(array('fromid' => (int)$fromid, 'toid' => (int)$toid, 'replyid' => (int)$replyid, 'datum' => $date, 'origin' => $origin), $savemessage, $config, "", $storedCryptmode);
 		if ($delayed)
 			uddeIMupdateDelayed($fromid, $insID, $delayed);
 		if ($signals)
@@ -565,7 +566,7 @@ class uddeIMAPI {
 						else
 							$forwardheader="\n\n("._UDDEIM_THISISAFORWARD.$temp.")";
 						$savemessagecopy = $savemessage.$forwardheader;
-						$insIDforward = uddeIMstoreMessage(array('fromid' => (int)$fromid, 'toid' => (int)$autoforwardid, 'replyid' => 0, 'datum' => $date), $savemessagecopy, $config);
+						$insIDforward = uddeIMstoreMessage(array('fromid' => (int)$fromid, 'toid' => (int)$autoforwardid, 'replyid' => 0, 'datum' => $date, 'origin' => $origin), $savemessagecopy, $config);
 						if ($delayed)
 							uddeIMupdateDelayed($fromid, $insIDforward, 2);
 						if ($signals)

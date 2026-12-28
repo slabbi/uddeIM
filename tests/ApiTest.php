@@ -188,7 +188,7 @@ try {
         'getLinkToCompose' => 'toid,sef?',
         'getQuickMessageAttributes' => 'toid,display?',
         'getConfiguration' => '',
-        'sendUserMessage' => 'fromid,toid,message,replyid?,reason?,sendnotification?,checkdelay?,reference?',
+        'sendUserMessage' => 'fromid,toid,message,replyid?,reason?,sendnotification?,checkdelay?,reference?,origin?',
         'sendNewMessage' => 'fromid,toid,message,sendnotification?,updatelastsent?,delayed?',
         'sendNewMessageDelayed' => 'fromid,toid,message,sendnotification?,updatelastsent?',
         'sendNewSysMessage' => 'fromid,recipients,message,systemmsg?,validfor?,sendnotification?,forceembedded?,onerecipient?',
@@ -316,6 +316,12 @@ try {
     $check('reference: title above the text', [str_contains($text, 'My page'), str_ends_with($text, "\n\nHello")], [true, true]);
     $check('unknown reference: only the text', $uddeim->getMessage($bram, $uddeim->sendUserMessage($anna, $bram, 'Hello', reference: 'apitest:13'))->text, 'Hello');
     $app->getDispatcher()->removeListener('onUddeimGetReference', $about);
+
+    // ------------------------------------------------------------ sendUserMessage: where the user wrote the message
+    $origin = static fn (int $id): string => (string) $db->setQuery('SELECT origin FROM #__uddeim WHERE id = ' . $id)->loadResult();
+    $check('origin is stored', $origin($uddeim->sendUserMessage($anna, $bram, 'Hello', origin: 'apitest')), 'apitest');
+    $check('no origin', $origin($uddeim->sendUserMessage($anna, $bram, 'Hello')), '');
+    $check('wrong name: no origin', $origin($uddeim->sendUserMessage($anna, $bram, 'Hello', origin: 'Api test')), '');
 
     // ------------------------------------------------------------ sendUserMessage: pause, several recipients, e-mail
     $forget();
