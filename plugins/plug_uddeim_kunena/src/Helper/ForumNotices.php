@@ -68,7 +68,12 @@ final class ForumNotices
         $sent  = [];
 
         foreach (array_unique(array_map('intval', $userIds)) as $userId) {
-            if ($userId < 1 || $userId === $causedBy || !self::wantsNotices($userId, $type) || !self::mayRead($message, $userId)) {
+            if (
+                $userId < 1 || $userId === $causedBy
+                // A post can mention a deleted user. Kunena stops with an error when it looks for the rights of this user.
+                || !\uddeIMgetUserExists($userId)
+                || !self::wantsNotices($userId, $type) || !self::mayRead($message, $userId)
+            ) {
                 continue;
             }
 
