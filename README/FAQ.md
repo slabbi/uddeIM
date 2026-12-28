@@ -522,6 +522,13 @@ See [Community Builder integration](../README.md#community-builder-integration) 
 
 Enable the plugin "uddeIM Kunena". It is part of the installation package of uddeIM. It replaces the plugin "Kunena - UddeIM Integration", which came with Kunena up to version 7.1 and is no longer developed by the Kunena team. There is no link for guests, for yourself, and for disabled or deleted accounts.
 
+### Kunena tells me to download "Kunena - UddeIM Integration". Do I need it?
+
+No. After an update from Kunena 7.1 or 8.0 BETA1 to 8.0 RC1, the administrator shows this notice: "The plugin 'Kunena - UddeIM Integration' no longer comes with Kunena: it is now an add-on. Download the new version". You can ignore it. The plugin "uddeIM Kunena", which comes with uddeIM, replaces the older plugin.
+
+1. Check at **System > Plugins** that "uddeIM Kunena" is enabled.
+2. After the update to Kunena 8, you can uninstall "Kunena - UddeIM Integration" at **System > Manage Extensions**. Your messages stay.
+
 ### Why is there no button "Private message" in a locked topic?
 
 This is on purpose. In a locked topic, Kunena shows a notice instead of the buttons below a post, and the button of uddeIM stays away too. Administrators and the moderators of the category still see it, because Kunena shows them all buttons there. Users can still write to the author from the profile.
