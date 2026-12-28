@@ -44,6 +44,8 @@
 .udde-forum #uddeim .uim-main:has(.uddeim-messagebody) #uddeim-writeform{padding-top:1rem;border-top:1px solid var(--uim-line)}
 .udde-forum #uddeim #uddeim-pagenav{margin:0;padding:.5rem;border-top:1px solid var(--uim-line)}
 .udde-forum #uddeim #uddeim-pagenav:empty{display:none}
+/* The filter that is repeated below the list. The one above it is in .uim-choices. */
+.udde-forum #uddeim .uim-list>.uim-filter{padding:.5rem .75rem .75rem}
 .udde-forum #uddeim #uddeim-bottomborder{margin-top:1rem;padding:.5rem 1rem;border:1px solid var(--uim-line);border-radius:var(--udde-radius);background:var(--uim-paper)}
 
 @media(max-width:36rem){.udde-forum{padding:0}}

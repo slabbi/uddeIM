@@ -41,7 +41,7 @@ Kunena avatars in the uddeIM inbox.
 
 ## uddeIM inside the forum
 
-With the plugin "uddeIM Modern for Kunena" (in development), the pages of uddeIM are part of the forum. These pictures show Kunena 8.0.0-RC1. See [the settings of the plugin](../../integrations/kunena7/README.md#settings).
+With the plugin "uddeIM Modern for Kunena" (in development), the pages of uddeIM are part of the forum. These pictures show Kunena 8.0.0-RC1 and the default choice of "Look in the forum": the messages look like the other pages of the forum. See [the settings of the plugin](../../integrations/kunena7/README.md#settings).
 
 The inbox has the menu of the forum, with the number of unread messages:
 
