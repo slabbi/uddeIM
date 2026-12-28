@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+	<name>uddeIM JoomCCK</name>
+	<creationDate>2026-12-28</creationDate>
+	<author>Stephan Slabihoud</author>
+	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt.</copyright>
+	<license>GNU/GPL version 3</license>
+	<authorEmail>ssl@gmx.de</authorEmail>
+	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
+	<version>6.0.0-dev1</version>
+	<description>PLG_SYSTEM_UDDEIM_JOOMCCK_DESC</description>
+	<namespace path="src">Uddeim\Plugin\System\UddeimJoomcck</namespace>
+	<files>
+		<folder plugin="uddeim_joomcck">services</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
+		<folder>language</folder>
+	</files>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field name="button" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="PLG_SYSTEM_UDDEIM_JOOMCCK_BUTTON_LABEL" description="PLG_SYSTEM_UDDEIM_JOOMCCK_BUTTON_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="display" type="list" default="window" validate="options" showon="button:1" label="PLG_SYSTEM_UDDEIM_JOOMCCK_DISPLAY_LABEL">
+					<option value="window">PLG_SYSTEM_UDDEIM_JOOMCCK_DISPLAY_WINDOW</option>
+					<option value="inline">PLG_SYSTEM_UDDEIM_JOOMCCK_DISPLAY_INLINE</option>
+					<option value="link">PLG_SYSTEM_UDDEIM_JOOMCCK_DISPLAY_LINK</option>
+				</field>
+				<field name="notices" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="PLG_SYSTEM_UDDEIM_JOOMCCK_NOTICES_LABEL" description="PLG_SYSTEM_UDDEIM_JOOMCCK_NOTICES_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="notice_types" type="list" layout="joomla.form.field.list-fancy-select" multiple="true" hint="PLG_SYSTEM_UDDEIM_JOOMCCK_TYPES_ALL" validate="options" showon="notices:1" label="PLG_SYSTEM_UDDEIM_JOOMCCK_TYPES_LABEL" description="PLG_SYSTEM_UDDEIM_JOOMCCK_TYPES_DESC">
+					<option value="comment_new">PLG_SYSTEM_UDDEIM_JOOMCCK_TYPES_COMMENT_NEW</option>
+					<option value="comment_reply">PLG_SYSTEM_UDDEIM_JOOMCCK_TYPES_COMMENT_REPLY</option>
+					<option value="comment_approved">PLG_SYSTEM_UDDEIM_JOOMCCK_TYPES_COMMENT_APPROVED</option>
+					<option value="record_new">PLG_SYSTEM_UDDEIM_JOOMCCK_TYPES_RECORD_NEW</option>
+					<option value="record_approved">PLG_SYSTEM_UDDEIM_JOOMCCK_TYPES_RECORD_APPROVED</option>
+					<option value="record_unpublished">PLG_SYSTEM_UDDEIM_JOOMCCK_TYPES_RECORD_UNPUBLISHED</option>
+					<option value="record_expired">PLG_SYSTEM_UDDEIM_JOOMCCK_TYPES_RECORD_EXPIRED</option>
+				</field>
+				<field name="notice_days" type="number" default="30" min="0" max="3650" filter="uint" showon="notices:1" label="PLG_SYSTEM_UDDEIM_JOOMCCK_DAYS_LABEL" description="PLG_SYSTEM_UDDEIM_JOOMCCK_DAYS_DESC" />
+			</fieldset>
+		</fields>
+	</config>
+</extension>

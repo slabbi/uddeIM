@@ -30,6 +30,7 @@ cb2_plug_pms_uddeim_j50           Community Builder: messages
 cb2_plug_pms_uddeim_inbox_j50         "     inbox tab
 cb2_plug_pms_uddeim_blocking_j50      "     blocking tab
 cb2_plug_pms_uddeim_profilelink_j50   "     link on the profile page
+plug_uddeim_joomcck_j50           add-on for the extension JoomCCK
 
 Install the "cb2_" packages with the plugin installer of Community
 Builder, all other packages with the Joomla extension installer.
@@ -132,6 +133,14 @@ mod_uddeimmodern                                         (MODULE)
 ------------------------------------------------------------------
 A link to the inbox with the number of unread messages, also outside
 the forum (in development).
+
+
+plug_uddeim_joomcck                                      (PLUGIN)
+------------------------------------------------------------------
+Add-on, not part of pkg_uddeim. A button at each record of JoomCCK to
+write to its author, and the notices of JoomCCK in the uddeIM inbox.
+Update uddeIM itself before this plugin, and enable the plugin after
+installation.
 
 
 plug_uddeim_task                                         (PLUGIN)

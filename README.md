@@ -146,6 +146,16 @@ Tested with JEM 5.0.2 and 5.1.0 beta 9 on Joomla 5 and 6.
 
 [Screenshot of the button at an event](docs/screenshots/contentlink-jem.png)
 
+## Add-ons
+
+Add-ons connect uddeIM to other extensions. They are not part of `pkg_uddeim_<version>.zip`, so install only the ones you need. They are separate files in the unzip-first download.
+
+| Add-on | Purpose |
+| --- | --- |
+| `plug_uddeim_joomcck_j50.zip` | A button at each record of [JoomCCK](https://github.com/JoomCoder-com/JoomCCK) to write to its author, and the notices of JoomCCK in the uddeIM inbox |
+
+**JoomCCK** lets an administrator build sections such as a marketplace or a business directory. See [the page about this add-on](integrations/joomcck/README.md).
+
 ## Templates
 
 uddeIM supports message interface templates. The core component includes a templates directory. Its template `modern` has a layout like a mail app, with the list next to the message, avatars and a layout for phones. Select it with **Display > uddeIM Template**, or see the [screenshots](docs/screenshots/README.md#the-template-modern) first. Historical distributions also documented additional template packs; check availability and compatibility before using them. Back up custom templates before upgrading.
