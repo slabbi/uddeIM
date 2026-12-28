@@ -612,7 +612,7 @@ You can add the values: `nouserlist=7` does all three.
 | `[topurl]`, `[topurl=...]` | Link in the same window |
 | `[img]https://example.com/a.png[/img]`, `[img size=120]` | Image, optionally with a width of 10 to 999 pixels |
 
-Links and images need "Allow BB code tags" on "yes". They always work in a system message without a user (`$fromid` is 0) and in a [notice](#sendnotice).
+Links and images need "Allow BB code tags" on "yes". They always work in a system or general message and in a [notice](#sendnotice).
 
 ## Database tables
 

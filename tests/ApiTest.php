@@ -440,9 +440,9 @@ try {
     $check('new lines', str_contains($html("a\nb", 1), '<br'), true);
     $check('BB code', [$html('[b]a[/b]', 1), $html('[b]a[/b]', 0)], ['<span style="font-weight: bold">a</span>', '[b]a[/b]']);
 
-    // A notice from the site can have links, whatever users may do.
+    // A system or general message can have links, whatever users may do.
     $notice = static fn (int $from): string => $api(['allowbb' => 1])->getMessageHtml((object) ['text' => '[topurl=http://localhost/]a[/topurl]', 'type' => 'system', 'fromid' => $from]);
-    $check('links in system messages', [$notice(0), $notice($anna)], ['<a href="http://localhost/">a</a>', '[topurl=http://localhost/]a[/topurl]']);
+    $check('links in system messages', [$notice(0), $notice($anna)], array_fill(0, 2, '<a href="http://localhost/">a</a>'));
 
     // ------------------------------------------------------------ Notices
     foreach ([0, 1, 3] as $mode) {

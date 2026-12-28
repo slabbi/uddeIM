@@ -419,7 +419,7 @@ class uddeIMAPI {
 		$html = nl2br(htmlspecialchars((string)$message->text, ENT_QUOTES, 'UTF-8'));
 		$html = str_replace("&amp;#", "&#", $html);		// as on the pages of uddeIM
 		if ($message->type != 'message' || $this->config->allowbb)
-			$html = uddeIMbbcode_replace($html, $this->config, $message->type == 'system' && empty($message->fromid));
+			$html = uddeIMbbcode_replace($html, $this->config, $message->type == 'system');
 		if ($this->config->allowsmile)
 			$html = uddeIMsmile_replace($html, $this->config);
 		return $html;

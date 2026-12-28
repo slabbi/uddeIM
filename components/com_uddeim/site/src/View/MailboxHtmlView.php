@@ -187,8 +187,8 @@ abstract class MailboxHtmlView extends BaseHtmlView
         $text   = str_replace('&amp;#', '&#', $text);
 
         if ($row->systemflag || $config->allowbb) {
-            // A system message without a user comes from the site itself and can have links.
-            $text = \uddeIMbbcode_replace($text, $config, (int) $row->systemflag === 1 && !$row->fromid);
+            // Only administrators and extensions can write a system or general message. It can always have links.
+            $text = \uddeIMbbcode_replace($text, $config, (int) $row->systemflag === 1);
         }
         if ($config->allowsmile) {
             $text = \uddeIMsmile_replace($text, $config);
