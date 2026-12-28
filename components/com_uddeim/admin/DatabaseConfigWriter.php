@@ -77,7 +77,7 @@ final class DatabaseConfigWriter
             $valid = match ($kind) {
                 'choice', 'integer', 'cryptmode' => is_int($defaults[$name]),
                 'decimal' => is_int($defaults[$name]) || is_float($defaults[$name]),
-                'textchoice', 'idlist', 'legacytext', 'recaptcha', 'text', 'colour', 'image' => is_string($defaults[$name]),
+                'textchoice', 'idlist', 'legacytext', 'recaptcha', 'text', 'colour', 'image', 'mailtexts' => is_string($defaults[$name]),
                 default => false,
             };
             if (!$valid) throw new DomainException('Invalid field policy type: '.$name);
@@ -220,8 +220,11 @@ final class DatabaseConfigWriter
                 case 'image':
                     // Joomla adds the size and the folder of the image after the path.
                     $value = explode('#', $value, 2)[0];
-                    if ($value !== '' && !\Uddeim\Component\Uddeim\Site\Service\MailLayout::imageSize($value)) throw new ConfigFieldRuleException('image');
+                    if ($value !== '' && $value !== 'site' && !\Uddeim\Component\Uddeim\Site\Service\MailLayout::imageSize($value)) throw new ConfigFieldRuleException('image');
                     $next[$name] = $value;
+                    break;
+                case 'mailtexts':
+                    try { $next[$name] = \Uddeim\Component\Uddeim\Site\Service\MailTexts::normalise($value); } catch (DomainException $e) { throw new ConfigFieldRuleException('mailtexts'); }
                     break;
                 default: throw new LogicException('Unknown field rule.');
             }
@@ -340,7 +343,7 @@ final class DatabaseConfigWriter
 /** Review prototype: map trusted rule codes to Joomla translation keys. */
 final class UddeimValidationMessages
 {
-    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','idlist','colour','image','cryptmode','recaptcha','keyfile_lost','keyfile_write','oldkey_unused'];
+    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','idlist','colour','image','mailtexts','cryptmode','recaptcha','keyfile_lost','keyfile_write','oldkey_unused'];
     public static function key(string $code): string
     {
         return 'COM_UDDEIM_CONFIG_ERROR_' . strtoupper(in_array($code, self::CODES, true) ? $code : 'unknown');

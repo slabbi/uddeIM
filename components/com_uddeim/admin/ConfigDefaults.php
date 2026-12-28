@@ -34,7 +34,7 @@ class UddeimConfigDefaults extends stdClass {
    * Migration values are fixed independently of future factory defaults.
    * Only historical import/update paths use this list, never normal reads.
    */
-  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0, 'enablesearch' => 1, 'attachmentfolder' => '', 'attachmentuploader' => 1, 'pubtimedelay' => 30, 'pubmaxperhour' => 10, 'reportreasons' => 'SPAM; INAPPROPRIATE; THREAT; OTHER', 'reportlifespan' => 30, 'showheldtext' => 1, 'badwordshold' => 0, 'badwordswhole' => 0, 'holdlinks' => 0, 'holdsame' => 0, 'holdreports' => 0, 'mailhtml' => 0, 'mailcolour' => '#112855', 'maillogo' => ''];
+  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0, 'enablesearch' => 1, 'attachmentfolder' => '', 'attachmentuploader' => 1, 'pubtimedelay' => 30, 'pubmaxperhour' => 10, 'reportreasons' => 'SPAM; INAPPROPRIATE; THREAT; OTHER', 'reportlifespan' => 30, 'showheldtext' => 1, 'badwordshold' => 0, 'badwordswhole' => 0, 'holdlinks' => 0, 'holdsame' => 0, 'holdreports' => 0, 'mailhtml' => 0, 'mailcolour' => '#112855', 'mailback' => '#eef1f5', 'mailcorners' => 2, 'mailfont' => 'arial', 'maillogo' => 'site', 'mailtexts' => ''];
   /** Importable legacy formats, each with the settings it does not have yet.
    * uddeIM 5.3 to 5.5 wrote format 2.8, uddeIM 5.6.x wrote format 2.9.
    */
@@ -222,10 +222,16 @@ class UddeimConfigDefaults extends stdClass {
   var $connex_listbox = 1;
   var $forgetmenotstart = 0;
   var $emailtrafficenabled = 0;
-  // e-mails with a layout, their colour (#rrggbb) and an image of the site
+  // e-mails: 0 = plain text, 1 = layout in the style of the website, 2 = layout with the own colours, corners and font below
   var $mailhtml = 1;
   var $mailcolour = '#112855';
-  var $maillogo = '';
+  var $mailback = '#eef1f5';
+  var $mailcorners = 2;
+  var $mailfont = 'arial';
+  // 'site' = logo of the website, '' = no logo, otherwise the path of an image
+  var $maillogo = 'site';
+  // own texts as JSON, see MailTexts
+  var $mailtexts = '';
   var $getpiclink = 0;
   var $realnames = 0;
   var $cryptmode = 0;

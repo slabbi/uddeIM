@@ -6,8 +6,6 @@ namespace Uddeim\Component\Uddeim\Site\Service;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\Language\LanguageHelper;
-use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseInterface;
@@ -20,212 +18,316 @@ use Joomla\Database\DatabaseInterface;
  */
 final class MailLayout
 {
-    /** The text of each e-mail. An administrator can change it with a language override of Joomla. */
-    private const TEXTS = [
-        'message'  => 'COM_UDDEIM_EMN_BODY_WITHMESSAGE',
-        'notice'   => 'COM_UDDEIM_EMN_BODY_NOMESSAGE',
-        'reminder' => 'COM_UDDEIM_EMN_FORGETMENOT',
-        'guest'    => 'COM_UDDEIM_EMN_BODY_PUBLICWITHMESSAGE',
-        'report'   => 'COM_UDDEIM_BODY_SPAMREPORT',
-    ];
-
-    private const BUTTONS = [
-        'message'  => 'COM_UDDEIM_MAIL_BUTTON_REPLY',
-        'notice'   => 'COM_UDDEIM_MAIL_BUTTON_READ',
-        'reminder' => 'COM_UDDEIM_MAIL_BUTTON_INBOX',
-        'report'   => 'COM_UDDEIM_MAIL_BUTTON_REPORTS',
-        'test'     => 'COM_UDDEIM_MAIL_BUTTON_SITE',
-    ];
+    /** Values of the setting mailhtml. */
+    public const PLAIN = 0;
+    public const SITE  = 1;
+    public const OWN   = 2;
 
     /** Why someone gets the e-mail. The others are the notifications that a user can switch off. */
     private const FOOTERS = [
         'reminder' => 'COM_UDDEIM_MAIL_FOOTER_REMINDER',
         'guest'    => 'COM_UDDEIM_MAIL_FOOTER_GUEST',
         'report'   => 'COM_UDDEIM_MAIL_FOOTER_REPORT',
-        'test'     => 'COM_UDDEIM_MAIL_FOOTER_TEST',
+    ];
+
+    private const REPORT_ROWS = [
+        '%touser%'   => 'COM_UDDEIM_MAIL_REPORT_BY',
+        '%fromuser%' => 'COM_UDDEIM_MAIL_REPORT_FROM',
+        '%reason%'   => 'COM_UDDEIM_MAIL_REPORT_REASON',
     ];
 
     public const COLOUR = '#112855';
 
+    public const BACK = '#eef1f5';
+
     private const INK = '#1c2127';
+
+    private const MUTED = '#56606b';
+
+    private const FONTS = [
+        'arial'   => 'Arial, Helvetica, sans-serif',
+        'georgia' => "Georgia, 'Times New Roman', serif",
+        'verdana' => 'Verdana, Geneva, sans-serif',
+    ];
+
+    /** Setting mailcorners: radius of the card, the message and the button. */
+    private const CORNERS = [0 => [0, 0, 0], 1 => [6, 6, 5], 2 => [16, 14, 10]];
 
     /** The colours of the initials in the style "modern". */
     private const AVATARS = ['#5b6abf', '#a8553a', '#3b7d6b', '#8a5a9e', '#55708a'];
 
     /**
-     * The HTML of an e-mail, or an empty text when e-mails have no layout.
+     * The complete e-mail: subject, plain text and HTML (empty without layout).
      *
-     * @param  string  $type    One of the types in TEXTS, or "test"
-     * @param  array   $values  Placeholders of the text, such as %you%, with their value (plain text)
-     * @param  array   $extra   url of the button, userId of the sender (0 for a guest) and itemId
+     * @param  string  $type     One of the types in MailTexts
+     * @param  array   $values   Placeholders of the text, such as %you%, with their value (plain text)
+     * @param  array   $extra    url of the button, userId of the sender (0 for a guest) and itemId
+     * @param  string  $subject  The subject and the text from the language files, for an e-mail without layout
+     *
+     * @return  string[]
      */
-    public static function render(string $type, array $values, array $extra, object $config): string
+    public static function compose(string $type, array $values, array $extra, string $subject, string $body, object $config): array
     {
-        if (!$config->mailhtml) {
-            return '';
+        $tag     = MailTexts::currentTag();
+        $own     = MailTexts::own($type, $tag, $config);
+        $values += self::emptyValues($extra);
+        $layout  = (int) $config->mailhtml !== self::PLAIN;
+        $html    = '';
+
+        if ($layout) {
+            try {
+                $texts = $own + MailTexts::defaults($type, $tag);
+                $html  = self::render($type, $tag, $texts, $values, $extra, $config);
+                $subject = self::line($texts['subject'], $values);
+
+                if (array_intersect_key($own, ['heading' => 1, 'intro' => 1, 'outro' => 1])) {
+                    return [$subject, self::plain($type, $tag, $texts, $values), $html];
+                }
+            } catch (\Throwable $e) {
+                // The e-mail is still sent as plain text.
+                Fault::log($e, 'e-mail');
+            }
+        } elseif (isset($own['subject'])) {
+            $subject = self::line($own['subject'], $values);
         }
 
-        try {
-            return self::layout()->render(self::data($type, $values, $extra, $config));
-        } catch (\Throwable $e) {
-            // The e-mail is still sent as plain text.
-            Fault::log($e, 'e-mail');
-
-            return '';
-        }
+        return [$subject, isset($own['text']) ? strtr($own['text'], $values) : $body, $html];
     }
 
-    /** The subject says who wrote the message, unless the administrator uses an own subject. */
-    public static function subject(string $type, array $values, string $subject, object $config): string
+    /**
+     * An example in this language, for the administrator.
+     *
+     * @param  bool  $edit  Mark the texts that can be changed, for the page "E-mails"
+     *
+     * @return  string[]  subject, plain text and HTML (empty without layout)
+     */
+    public static function example(string $type, string $tag, string $recipient, object $config, bool $edit = false): array
     {
-        $key = ['message' => 'COM_UDDEIM_MAIL_SUBJECT_MESSAGE', 'notice' => 'COM_UDDEIM_MAIL_SUBJECT_MESSAGE', 'guest' => 'COM_UDDEIM_MAIL_SUBJECT_GUEST'][$type] ?? '';
+        $own    = MailTexts::own($type, $tag, $config);
+        $texts  = $own + MailTexts::defaults($type, $tag);
+        $extra  = ['url' => uddeIMgetPath('live_site') . '/', 'userId' => 3, 'edit' => $edit];
+        $sender = MailTexts::get('COM_UDDEIM_MAIL_SAMPLE_SENDER', $tag);
+        $values = [
+            '%you%'      => $recipient,
+            '%user%'     => $sender,
+            '%fromuser%' => $sender,
+            '%touser%'   => MailTexts::get('COM_UDDEIM_MAIL_SAMPLE_REPORTER', $tag),
+            '%reason%'   => MailTexts::get('COM_UDDEIM_MAIL_SAMPLE_REASON', $tag),
+            '%site%'     => uddeIMgetSitename(),
+            '%pmessage%' => MailTexts::get('COM_UDDEIM_MAIL_SAMPLE_MESSAGE', $tag),
+        ] + self::emptyValues($extra);
 
-        if (!$config->mailhtml || $key === '' || !self::isStandardText('COM_UDDEIM_EMN_SUBJECT')) {
-            return $subject;
+        if ((int) $config->mailhtml === self::PLAIN) {
+            return [self::line($own['subject'] ?? MailTexts::plainSubject($type, $tag), $values), strtr($texts['text'], $values), ''];
         }
 
-        return trim(preg_replace('/[\x00-\x1f\x7f]+/', ' ', strtr(Text::_($key), $values)));
+        return [self::line($texts['subject'], $values), self::plain($type, $tag, $texts, $values), self::render($type, $tag, $texts, $values, $extra, $config)];
     }
 
-    /** Sends an example to this user, with the stored settings. */
-    public static function sendTest(object $user, object $config): bool
+    /**
+     * What an e-mail can take over from the website: the colour and the logo of Cassiopeia and its child templates.
+     * Every other template stores its colours in its own way. A logo in a parameter logoFile is used from any template.
+     *
+     * @return  array{name: string, colour: string, logo: string}  colour and logo are empty when they are not known
+     */
+    public static function siteStyle(): array
     {
-        $site   = uddeIMgetSitename();
-        $url    = uddeIMgetPath('live_site') . '/';
-        $values = ['%you%' => $user->name, '%user%' => $user->name, '%site%' => $site, '%pmessage%' => Text::_('COM_UDDEIM_MAIL_TEST_TEXT')];
-        $html   = self::render('test', $values, ['userId' => (int) $user->id, 'url' => $url], $config);
-        $sent   = uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $user->name, $user->email, strtr(Text::_('COM_UDDEIM_MAIL_TEST_SUBJECT'), $values),
-            Text::_('COM_UDDEIM_MAIL_TEST_TEXT') . "\n\n" . $url, $user->email, '', '', $config, $html);
+        static $result = null;
 
-        return (int) $sent === 1;
+        if ($result !== null) {
+            return $result;
+        }
+
+        $style  = self::siteTemplate();
+        $result = ['name' => $style->template ?? '', 'colour' => '', 'logo' => ''];
+        $params = json_decode($style->params ?? '', true) ?: [];
+        $logo   = explode('#', (string) ($params['logoFile'] ?? ''), 2)[0];
+
+        if (($params['brand'] ?? 1) && self::imageSize($logo)) {
+            $result['logo'] = $logo;
+        }
+
+        $folders = array_filter([$style->template ?? '', $style->parent ?? '']);
+
+        if (\in_array('cassiopeia', $folders, true)) {
+            $name = preg_replace('/[^\w-]/', '', (string) ($params['colorName'] ?? 'colors_standard'));
+
+            // The own style of the administrator goes first.
+            foreach (['css/user.css', 'css/global/' . $name . '.css'] as $file) {
+                foreach ($folders as $folder) {
+                    $path = JPATH_SITE . '/media/templates/site/' . $folder . '/' . $file;
+
+                    if ($result['colour'] === '' && is_file($path)
+                        && preg_match('/--cassiopeia-color-primary\s*:\s*#([0-9a-f]{6}|[0-9a-f]{3})\b/i', (string) file_get_contents($path), $match)) {
+                        $hex = \strlen($match[1]) === 3 ? preg_replace('/./', '$0$0', $match[1]) : $match[1];
+                        $result['colour'] = '#' . strtolower($hex);
+                    }
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    private static function emptyValues(array $extra): array
+    {
+        return ['%livesite%' => uddeIMgetPath('live_site'), '%msglink%' => $extra['url'] ?? '', '%you%' => '', '%user%' => '', '%site%' => '', '%pmessage%' => ''];
+    }
+
+    private static function render(string $type, string $tag, array $texts, array $values, array $extra, object $config): string
+    {
+        return self::layout()->render(self::data($type, $tag, $texts, $values, $extra, $config));
     }
 
     /** The values for the layout. All texts are safe HTML. */
-    private static function data(string $type, array $values, array $extra, object $config): array
+    private static function data(string $type, string $tag, array $texts, array $values, array $extra, object $config): array
     {
-        $values += ['%livesite%' => uddeIMgetPath('live_site'), '%you%' => '', '%user%' => '', '%site%' => '', '%pmessage%' => ''];
+        $own  = (int) $config->mailhtml === self::OWN;
+        $site = self::siteStyle();
         $data = [
             'site'       => self::escape($values['%site%']),
-            'logo'       => self::logo((string) $config->maillogo),
-            'colours'    => self::colours((string) $config->mailcolour),
-            'heading'    => '',
+            'logo'       => self::logo($config->maillogo === 'site' ? $site['logo'] : (string) $config->maillogo),
+            'colours'    => $own ? self::colours((string) $config->mailcolour, (string) $config->mailback) : self::colours($site['colour'], self::BACK),
+            'font'       => self::FONTS[$own ? $config->mailfont : 'arial'] ?? self::FONTS['arial'],
+            'corners'    => self::CORNERS[$own ? (int) $config->mailcorners : 2] ?? self::CORNERS[2],
+            'heading'    => self::escape(self::line($texts['heading'] ?? '', $values)),
             'sender'     => null,
-            'paragraphs' => [],
-            'quote'      => '',
+            'paragraphs' => self::paragraphs($texts['intro'], $values),
+            'quote'      => self::hasMessage($type) ? self::textToHtml($values['%pmessage%']) : '',
             'rows'       => [],
-            'after'      => [],
+            'after'      => self::paragraphs($texts['outro'] ?? '', $values),
             'button'     => null,
-            'footer'     => self::text('COM_UDDEIM_MAIL_FOOTER'),
+            'footer'     => self::escape(strtr(MailTexts::get(self::FOOTERS[$type] ?? 'COM_UDDEIM_MAIL_FOOTER', $tag), $values)),
             'settings'   => null,
+            'edit'       => !empty($extra['edit']),
         ];
 
-        if (!empty($extra['url']) && isset(self::BUTTONS[$type])) {
+        if (!isset(self::FOOTERS[$type])) {
+            $data['settings'] = [
+                'url'  => self::escape(self::pageUrl('settings', (int) ($extra['itemId'] ?? 0), $config)),
+                'text' => self::escape(MailTexts::get('COM_UDDEIM_MAIL_SETTINGS', $tag)),
+            ];
+        }
+
+        if (!empty($extra['url']) && isset($texts['button'])) {
+            $text = $texts['button'];
+
             // Not every guest can get an answer, and nobody answers a system message.
-            $button         = $type === 'message' && empty($extra['userId']) ? 'notice' : $type;
+            if ($type === 'message' && empty($extra['userId']) && $text === MailTexts::get('COM_UDDEIM_MAIL_BUTTON_REPLY', $tag)) {
+                $text = MailTexts::get('COM_UDDEIM_MAIL_BUTTON_READ', $tag);
+            }
+
             $url            = $type === 'reminder' ? self::pageUrl('inbox', (int) ($extra['itemId'] ?? 0), $config) : $extra['url'];
-            $data['button'] = ['url' => self::escape($url), 'text' => self::text(self::BUTTONS[$button])];
+            $data['button'] = ['url' => self::escape($url), 'text' => self::escape(self::line($text, $values))];
         }
 
-        if (isset(self::FOOTERS[$type])) {
-            $data['footer'] = self::text(self::FOOTERS[$type], $values);
-        } else {
-            $data['settings'] = ['url' => self::escape(self::pageUrl('settings', (int) ($extra['itemId'] ?? 0), $config)), 'text' => self::text('COM_UDDEIM_MAIL_SETTINGS')];
+        foreach (self::reportRows($type, $tag, $texts, $values) as $label => $value) {
+            $data['rows'][] = [self::escape($label), self::escape($value)];
         }
 
-        if (isset(self::TEXTS[$type]) && !self::isStandardText(self::TEXTS[$type])) {
-            return self::ownText(self::current(self::TEXTS[$type]), $values, $extra) + $data;
-        }
-
-        switch ($type) {
-            case 'reminder':
-                $data['heading']    = self::text('COM_UDDEIM_MAIL_REMINDER_HEADING');
-                $data['paragraphs'] = [self::text('COM_UDDEIM_MAIL_REMINDER_TEXT', $values)];
-                break;
-
-            case 'report':
-                $data['heading'] = self::text('COM_UDDEIM_MAIL_REPORT_HEADING');
-                $data['rows']    = [
-                    [self::text('COM_UDDEIM_MAIL_REPORT_BY'), self::escape($values['%touser%'])],
-                    [self::text('COM_UDDEIM_MAIL_REPORT_FROM'), self::escape($values['%fromuser%'])],
-                    [self::text('COM_UDDEIM_MAIL_REPORT_REASON'), self::escape($values['%reason%'])],
-                ];
-                break;
-
-            default:
-                $userId         = (int) ($extra['userId'] ?? 0);
-                $data['sender'] = [
-                    'name'     => self::escape($values['%user%']),
-                    'initials' => self::escape(self::initials($values['%user%'])),
-                    'colour'   => $userId ? self::AVATARS[$userId % 5] : '#5f6b78',
-                    'line'     => self::text($type === 'guest' ? 'COM_UDDEIM_MAIL_ANSWERED' : 'COM_UDDEIM_MAIL_WROTE'),
-                ];
-
-                if ($type === 'notice') {
-                    $data['paragraphs'] = [self::text('COM_UDDEIM_MAIL_NOTICE_TEXT', $values)];
-                } else {
-                    $data['quote'] = self::textToHtml($values['%pmessage%']);
-                }
+        if (!isset($texts['heading'])) {
+            $userId         = (int) ($extra['userId'] ?? 0);
+            $data['sender'] = [
+                'name'     => self::escape($values['%user%']),
+                'initials' => self::escape(self::initials($values['%user%'])),
+                'colour'   => $userId ? self::AVATARS[$userId % 5] : '#5f6b78',
+                'line'     => self::escape(self::senderLine($type, $tag)),
+            ];
         }
 
         return $data;
     }
 
-    /**
-     * The own text of the administrator. The message goes in its box, and the button replaces a line with only the
-     * address or a drawn line.
-     */
-    private static function ownText(string $text, array $values, array $extra): array
+    /** The same e-mail as plain text. */
+    private static function plain(string $type, string $tag, array $texts, array $values): string
     {
-        $text  = preg_replace('/^[ \t]*(?:%msglink%|%livesite%(?:\/administrator)?|[_=-]{3,})[ \t]*$/m', '', str_replace("\r\n", "\n", $text));
-        $parts = explode('%pmessage%', $text, 2);
-        $quote = isset($parts[1]) ? self::textToHtml($values['%pmessage%']) : '';
+        $parts = [self::line($texts['heading'] ?? '', $values)];
 
-        // Before the replacement: a name can have the text of a placeholder.
-        $paragraphs = static fn(string $part): array => array_values(array_filter(array_map(
-            static fn(string $paragraph): string => self::textToHtml(strtr(trim($paragraph), $values + ['%msglink%' => $extra['url'] ?? ''])),
-            preg_split('/\n[ \t]*\n/', $part)
+        if (!isset($texts['heading']) && !str_contains($texts['intro'], '%user%')) {
+            $parts[] = $values['%user%'] . ' ' . self::senderLine($type, $tag) . '.';
+        }
+
+        $parts[] = strtr($texts['intro'], $values);
+        $rows    = self::reportRows($type, $tag, $texts, $values);
+        $parts[] = implode("\n", array_map(static fn(string $label, string $value): string => $label . ': ' . $value, array_keys($rows), $rows));
+
+        if (self::hasMessage($type)) {
+            $parts[] = "__________________\n" . $values['%pmessage%'] . "\n__________________";
+        }
+
+        $parts[] = strtr($texts['outro'] ?? '', $values);
+
+        if (isset($texts['button'])) {
+            $parts[] = $values['%msglink%'];
+        }
+
+        return implode("\n\n", array_filter($parts, 'strlen'));
+    }
+
+    private static function hasMessage(string $type): bool
+    {
+        return \in_array($type, ['message', 'guest'], true);
+    }
+
+    private static function senderLine(string $type, string $tag): string
+    {
+        return MailTexts::get($type === 'guest' ? 'COM_UDDEIM_MAIL_ANSWERED' : 'COM_UDDEIM_MAIL_WROTE', $tag);
+    }
+
+    /** Who reported which message: label => value, without what the text already says. */
+    private static function reportRows(string $type, string $tag, array $texts, array $values): array
+    {
+        $rows = [];
+
+        foreach ($type === 'report' ? self::REPORT_ROWS : [] as $placeholder => $key) {
+            if (!str_contains($texts['intro'], $placeholder)) {
+                $rows[MailTexts::get($key, $tag)] = $values[$placeholder] ?? '';
+            }
+        }
+
+        return $rows;
+    }
+
+    /** One line of text, such as the subject. */
+    private static function line(string $text, array $values): string
+    {
+        return trim(preg_replace('/[\x00-\x1f\x7f]+/', ' ', strtr($text, $values)));
+    }
+
+    /** Splits before the replacement: a name can have the text of a placeholder. */
+    private static function paragraphs(string $text, array $values): array
+    {
+        return array_values(array_filter(array_map(
+            static fn(string $paragraph): string => self::textToHtml(strtr(trim($paragraph), $values)),
+            preg_split('/\n[ \t]*\n/', $text)
         ), 'strlen'));
-
-        return ['paragraphs' => $paragraphs($parts[0]), 'quote' => $quote, 'after' => $paragraphs($parts[1] ?? '')];
     }
 
-    /** The text that is in use now. An older translation is a file with constants, see uddeIMloadLanguage(). */
-    private static function current(string $key): string
+    /** Colours for a light and a dark mail program, from the main colour and the background. */
+    private static function colours(string $colour, string $back): array
     {
-        $constant = '_UDDEIM_' . substr($key, \strlen('COM_UDDEIM_'));
+        $colour = preg_match('/^#[0-9a-f]{6}$/iD', $colour) ? $colour : self::COLOUR;
+        $back   = preg_match('/^#[0-9a-f]{6}$/iD', $back) ? $back : self::BACK;
+        $light  = self::mix($colour, '#ffffff', .25);
 
-        return \defined($constant) ? \constant($constant) : Text::_($key);
-    }
+        // The first colour that is easy to read on the background.
+        $readable = static function (string $background, string ...$colours): string {
+            foreach ($colours as $text) {
+                if (self::contrast($text, $background) >= 4.5) {
+                    return $text;
+                }
+            }
 
-    /** False when the administrator or another translation changed this text of uddeIM. */
-    private static function isStandardText(string $key): bool
-    {
-        static $texts = null;
-
-        if ($texts === null) {
-            $tag      = Factory::getApplication()->getLanguage()->getTag();
-            $language = ['de' => 'de-DE', 'fr' => 'fr-FR', 'nl' => 'nl-NL'][substr($tag, 0, 2)] ?? 'en-GB';
-            $folder   = JPATH_SITE . '/components/com_uddeim/language/';
-            $texts    = LanguageHelper::parseIniFile($folder . $language . '/com_uddeim.ini') + LanguageHelper::parseIniFile($folder . 'en-GB/com_uddeim.ini');
-        }
-
-        return isset($texts[$key]) && str_replace('\n', "\n", $texts[$key]) === self::current($key);
-    }
-
-    /** Colours for a light and a dark mail program, all from one colour. */
-    private static function colours(string $colour): array
-    {
-        if (!preg_match('/^#[0-9a-f]{6}$/iD', $colour)) {
-            $colour = self::COLOUR;
-        }
-
-        $light = self::mix($colour, '#ffffff', .25);
+            return self::contrast('#ffffff', $background) > self::contrast(self::INK, $background) ? '#ffffff' : self::INK;
+        };
 
         return [
             'accent'       => $colour,
-            'onAccent'     => self::contrast($colour, '#ffffff') >= 4.5 ? '#ffffff' : self::INK,
-            // The name of the site is on the light background.
-            'site'         => self::contrast($colour, '#eef1f5') >= 4.5 ? $colour : self::INK,
+            'onAccent'     => $readable($colour, '#ffffff'),
+            'back'         => $back,
+            // The name of the site and the last lines are on the background.
+            'site'         => $readable($back, $colour),
+            'footer'       => $readable($back, self::MUTED),
             'darkAccent'   => $light,
             'darkOnAccent' => self::INK,
         ];
@@ -325,11 +427,6 @@ final class MailLayout
         return str_replace("\n", '<br>', $html);
     }
 
-    private static function text(string $key, array $values = []): string
-    {
-        return self::escape(strtr(Text::_($key), $values));
-    }
-
     private static function escape(string $text): string
     {
         return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -341,12 +438,7 @@ final class MailLayout
         $layout = new FileLayout('mail.message', null, ['component' => 'com_uddeim', 'client' => 0]);
 
         if (!Factory::getApplication()->isClient('site')) {
-            $db    = Factory::getContainer()->get(DatabaseInterface::class);
-            $query = $db->getQuery(true)
-                ->select($db->quoteName(['template', 'parent']))
-                ->from($db->quoteName('#__template_styles'))
-                ->where([$db->quoteName('client_id') . ' = 0', $db->quoteName('home') . ' = ' . $db->quote('1')]);
-            $style = $db->setQuery($query)->loadObject();
+            $style = self::siteTemplate();
             $paths = [JPATH_SITE . '/components/com_uddeim/layouts'];
 
             foreach (array_filter([$style->parent ?? '', $style->template ?? '']) as $template) {
@@ -357,5 +449,17 @@ final class MailLayout
         }
 
         return $layout;
+    }
+
+    /** The standard template of the site: template, parent and params. */
+    private static function siteTemplate(): ?object
+    {
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['template', 'parent', 'params']))
+            ->from($db->quoteName('#__template_styles'))
+            ->where([$db->quoteName('client_id') . ' = 0', $db->quoteName('home') . ' = ' . $db->quote('1')]);
+
+        return $db->setQuery($query)->loadObject();
     }
 }

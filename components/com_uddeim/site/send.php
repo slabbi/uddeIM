@@ -793,8 +793,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		$replyto = $var_tomail;
 		$replytoname = "";
 		$values = ['%you%' => $var_toname, '%user%' => $var_fromname, '%site%' => $mosConfig_sitename, '%pmessage%' => uddeIMgetPlainMailText($var_message)];
-		$html = MailLayout::render('guest', $values, ['userId' => $myself], $config);
-		$subject = MailLayout::subject('guest', $values, $subject, $config);
+		[$subject, $var_body, $html] = MailLayout::compose('guest', $values, ['userId' => $myself], $subject, $var_body, $config);
 		$notify = uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config, $html);
 
 		//if(uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config)) {

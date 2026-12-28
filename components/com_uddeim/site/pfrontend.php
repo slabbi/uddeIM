@@ -394,8 +394,7 @@ function uddeIMpublicDispatchEMN($var_msgid, $item_id, $var_fromname, $var_toid,
 	$replyto = $var_tomail;
 	$replytoname = "";
 
-	$html = MailLayout::render($mailtype, $values, ['url' => $msglink, 'itemId' => $item_id], $config);
-	$subject = MailLayout::subject($mailtype, $values, $subject, $config);
+	[$subject, $var_body, $html] = MailLayout::compose($mailtype, $values, ['url' => $msglink, 'itemId' => $item_id], $subject, $var_body, $config);
 
 	if(intval(uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config, $html))) {
 		// set the remindersent status of this user to true

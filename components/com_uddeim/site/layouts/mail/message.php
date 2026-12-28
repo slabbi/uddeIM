@@ -15,7 +15,9 @@ defined('_JEXEC') or die;
  * @var array       $displayData
  * @var string      $site        Name of the site
  * @var array|null  $logo        url, width and height
- * @var array       $colours     accent, onAccent, site, darkAccent and darkOnAccent
+ * @var array       $colours     accent, onAccent, back, site, footer, darkAccent and darkOnAccent
+ * @var string      $font        Names of the fonts
+ * @var int[]       $corners     Radius of the card, the message and the button
  * @var string      $heading
  * @var array|null  $sender      name, initials, colour and line
  * @var string[]    $paragraphs
@@ -25,14 +27,16 @@ defined('_JEXEC') or die;
  * @var array|null  $button      url and text
  * @var string      $footer
  * @var array|null  $settings    url and text
+ * @var bool        $edit        Mark the texts that can be changed, for the example in the administrator
  */
 extract($displayData);
 
 $table = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
-$font  = 'font-family: Arial, Helvetica, sans-serif; mso-line-height-rule: exactly;';
+$font  = 'font-family: ' . $font . '; mso-line-height-rule: exactly;';
 $space = static fn(int $height): string => '<div style="height: ' . $height . 'px; font-size: 1px; line-height: ' . $height . 'px">&nbsp;</div>';
 $body  = $font . ' font-size: 17px; line-height: 27px; color: #1c2127';
 $first = $heading === '' && !$sender;
+$field = static fn(string $name): string => $edit ? ' data-uddeim-field="' . $name . '"' : '';
 ?>
 <!DOCTYPE html>
 <html>
@@ -42,6 +46,7 @@ $first = $heading === '' && !$sender;
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
 <title><?php echo $site; ?></title>
+<?php if (!$edit) : ?>
 <style>
 @media (prefers-color-scheme: dark) {
 .uim-back { background: #14171b !important; }
@@ -55,9 +60,10 @@ $first = $heading === '' && !$sender;
 .uim-button a { color: <?php echo $colours['darkOnAccent']; ?> !important; }
 }
 </style>
+<?php endif; ?>
 </head>
-<body class="uim-back" style="margin: 0; padding: 0; background: #eef1f5">
-<table <?php echo $table; ?> width="100%" bgcolor="#eef1f5" class="uim-back" style="background: #eef1f5"><tr><td align="center" style="padding: 28px 12px 40px">
+<body class="uim-back" style="margin: 0; padding: 0; background: <?php echo $colours['back']; ?>">
+<table <?php echo $table; ?> width="100%" bgcolor="<?php echo $colours['back']; ?>" class="uim-back" style="background: <?php echo $colours['back']; ?>"><tr><td align="center" style="padding: 28px 12px 40px">
 <!--[if mso]><table <?php echo $table; ?> width="600"><tr><td><![endif]-->
 <table <?php echo $table; ?> width="100%" style="max-width: 600px; margin: 0 auto; text-align: left">
 <tr><td style="padding: 0 4px 16px">
@@ -68,7 +74,7 @@ $first = $heading === '' && !$sender;
         <td valign="middle" class="uim-site" style="<?php echo $font; ?> font-size: 18px; line-height: 26px; font-weight: bold; color: <?php echo $colours['site']; ?>"><?php echo $site; ?></td>
     </tr></table>
 </td></tr>
-<tr><td bgcolor="#ffffff" class="uim-card" style="padding: 28px; border: 1px solid #dfe3e8; border-radius: 16px; background: #ffffff">
+<tr><td bgcolor="#ffffff" class="uim-card" style="padding: 28px; border: 1px solid #dfe3e8; border-radius: <?php echo $corners[0]; ?>px; background: #ffffff">
 <?php if ($sender) : ?>
     <table <?php echo $table; ?>><tr>
         <td width="48" height="48" align="center" valign="middle" bgcolor="<?php echo $sender['colour']; ?>" style="width: 48px; height: 48px; border-radius: 24px; background: <?php echo $sender['colour']; ?>; <?php echo $font; ?> font-size: 17px; line-height: 20px; font-weight: bold; color: #ffffff"><?php echo $sender['initials']; ?></td>
@@ -78,10 +84,10 @@ $first = $heading === '' && !$sender;
         </td>
     </tr></table>
 <?php elseif ($heading !== '') : ?>
-    <h1 class="uim-ink" style="margin: 0; <?php echo $font; ?> font-size: 24px; line-height: 31px; color: #1c2127"><?php echo $heading; ?></h1>
+    <h1<?php echo $field('heading'); ?> class="uim-ink" style="margin: 0; <?php echo $font; ?> font-size: 24px; line-height: 31px; color: #1c2127"><?php echo $heading; ?></h1>
 <?php endif; ?>
 <?php foreach ($paragraphs as $i => $paragraph) : ?>
-    <p class="uim-ink" style="margin: <?php echo $i || !$first ? 16 : 0; ?>px 0 0; <?php echo $body; ?>"><?php echo $paragraph; ?></p>
+    <p<?php echo $field('intro'); ?> class="uim-ink" style="margin: <?php echo $i || !$first ? 16 : 0; ?>px 0 0; <?php echo $body; ?>"><?php echo $paragraph; ?></p>
 <?php endforeach; ?>
 <?php if ($rows) : ?>
     <?php echo $space(18); ?>
@@ -96,17 +102,17 @@ $first = $heading === '' && !$sender;
 <?php endif; ?>
 <?php if ($quote !== '') : ?>
     <?php echo $space(22); ?>
-    <table <?php echo $table; ?> width="100%"><tr><td bgcolor="#f3f5f8" class="uim-quote uim-ink" style="padding: 20px 22px; border-radius: 14px; background: #f3f5f8; <?php echo $body; ?>; word-break: break-word"><?php echo $quote; ?></td></tr></table>
+    <table <?php echo $table; ?> width="100%"><tr><td bgcolor="#f3f5f8" class="uim-quote uim-ink" style="padding: 20px 22px; border-radius: <?php echo $corners[1]; ?>px; background: #f3f5f8; <?php echo $body; ?>; word-break: break-word"><?php echo $quote; ?></td></tr></table>
 <?php endif; ?>
 <?php foreach ($after as $paragraph) : ?>
-    <p class="uim-ink" style="margin: 16px 0 0; <?php echo $body; ?>"><?php echo $paragraph; ?></p>
+    <p<?php echo $field('outro'); ?> class="uim-ink" style="margin: 16px 0 0; <?php echo $body; ?>"><?php echo $paragraph; ?></p>
 <?php endforeach; ?>
 <?php if ($button) : ?>
     <?php echo $space(24); ?>
-    <table <?php echo $table; ?>><tr><td bgcolor="<?php echo $colours['accent']; ?>" class="uim-button" style="padding: 14px 26px; border-radius: 10px; background: <?php echo $colours['accent']; ?>"><a href="<?php echo $button['url']; ?>" style="<?php echo $font; ?> font-size: 16px; line-height: 20px; font-weight: bold; color: <?php echo $colours['onAccent']; ?>; text-decoration: none"><?php echo $button['text']; ?></a></td></tr></table>
+    <table <?php echo $table; ?>><tr><td<?php echo $field('button'); ?> bgcolor="<?php echo $colours['accent']; ?>" class="uim-button" style="padding: 14px 26px; border-radius: <?php echo $corners[2]; ?>px; background: <?php echo $colours['accent']; ?>"><a href="<?php echo $button['url']; ?>" style="<?php echo $font; ?> font-size: 16px; line-height: 20px; font-weight: bold; color: <?php echo $colours['onAccent']; ?>; text-decoration: none"><?php echo $button['text']; ?></a></td></tr></table>
 <?php endif; ?>
 </td></tr>
-<tr><td class="uim-muted" style="padding: 18px 4px 0; <?php echo $font; ?> font-size: 13px; line-height: 20px; color: #56606b"><?php echo $footer; ?><?php if ($settings) : ?> <a href="<?php echo $settings['url']; ?>" class="uim-muted" style="color: #56606b"><?php echo $settings['text']; ?></a><?php endif; ?></td></tr>
+<tr><td class="uim-muted" style="padding: 18px 4px 0; <?php echo $font; ?> font-size: 13px; line-height: 20px; color: <?php echo $colours['footer']; ?>"><?php echo $footer; ?><?php if ($settings) : ?> <a href="<?php echo $settings['url']; ?>" class="uim-muted" style="color: <?php echo $colours['footer']; ?>"><?php echo $settings['text']; ?></a><?php endif; ?></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table>

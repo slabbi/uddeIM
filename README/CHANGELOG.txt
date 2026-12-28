@@ -412,11 +412,17 @@ installation; works with every uddeIM template):
      their settings page in uddeIM.
 
 New - e-mails with a layout:
-121.) E-mails can have a layout in the style of the template "modern",
-     with a button to the message, your own colour and a logo. The plain
-     text is always sent along. New settings on the tab E-mail; a new
-     installation starts with the layout, an update keeps plain text.
-122.) New button "Send test e-mail" on the tab E-mail of the settings.
+122.) E-mails can have a layout in the style of the template "modern",
+     with a button to the message. The plain text is always sent along.
+     A new installation starts with the layout, an update keeps plain
+     text.
+123.) New page "E-mails" in the administrator, with a live example. The
+     e-mails follow the colour and the logo of the website (Cassiopeia
+     and its child templates), or have your own colours, corners, font
+     and logo.
+124.) Own texts for each e-mail and language on the same page, with
+     placeholders to click. Language overrides keep working.
+125.) New button "Send test e-mail" on that page.
 
 
 Changes in 5.6.3:

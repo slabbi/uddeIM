@@ -48,6 +48,11 @@ class SettingsModel extends FormModel
     {
         $form = $this->getForm();
 
+        // These have their own page.
+        foreach ($form->getFieldset('mails') as $field) {
+            $form->removeField($field->fieldname);
+        }
+
         // Settings of features that are not installed are not shown, and so not sent:
         // the writer keeps their stored values. Same as the former page.
         if (!$publicPlugin) {

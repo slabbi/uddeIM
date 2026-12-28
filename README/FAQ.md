@@ -64,7 +64,7 @@ Check these points in this order:
 5. **System > Mailsystem**: choose "use Joomla Mail" if Joomla sends its mail through SMTP. New installations start with this choice. Test the mail settings of Joomla itself in System > Global Configuration > Server.
 6. Look in the spam folder of the recipient.
 
-With **E-mail > Send test e-mail** you send an example to yourself. It uses the stored settings, and also works while **Stop e-mail** is on. If it fails, the reason is in `uddeim.errors.php` in the log folder of Joomla.
+With **Components > uddeIM > E-mails > Send test e-mail** you send the e-mail on that page to yourself. This also works while **Stop e-mail** is on. If it fails, the reason is in `uddeim.errors.php` in the log folder of Joomla.
 
 ![The E-mail tab of the settings, with Stop e-mail turned on](../docs/screenshots/faq-email-settings.png)
 
@@ -86,9 +86,15 @@ uddeIM does not disclose the e-mail address of the sender. The reply address is 
 
 ### How do I change the look of the e-mails?
 
-With **E-mail > E-mails with layout** the e-mails look like the template `modern`, with a button to the message. You can choose your own colour, and a logo that is shown next to the name of the site. After a new installation the layout is on. An update keeps plain text until you turn the layout on.
+Open **Components > uddeIM > E-mails**. The example in the middle is the real e-mail, and shows every change at once. Choose a style:
 
-![A notification with layout: the sender, the message and a button to reply](../docs/screenshots/faq-email-layout.png)
+- **Follow the website**: the colour and the logo come from the template of your website. This works with Cassiopeia and its child templates. Other templates store their colours in their own way, so choose **Own style** for those.
+- **Own style**: your own colours, corners and font.
+- **Plain text**: without layout, as in earlier versions.
+
+After a new installation the e-mails follow the website. An update keeps plain text until you choose another style.
+
+![The page E-mails: the kinds of e-mail, a live example, and the style](../docs/screenshots/faq-email-look.png)
 
 - Every e-mail also contains the plain text, for mail programs that do not show HTML.
 - Use a PNG, JPG or GIF image as logo. Many mail programs do not show SVG.
@@ -97,7 +103,13 @@ With **E-mail > E-mails with layout** the e-mails look like the template `modern
 
 ### Can I change the text of the e-mails?
 
-Yes. Go in Joomla to **System > Language Overrides**, choose your language with **Site**, and click **New**. Fill in one of the constants below and your text, with `\n` for a new line. An update keeps your overrides. You can change the other texts of uddeIM in the same way.
+Yes. Open **Components > uddeIM > E-mails** and click a text in the example, or open the tab **Texts**. Choose the language, type your text, and click a placeholder to insert it, such as the name of the sender. **Restore standard texts** brings back the texts of uddeIM. An update keeps your texts.
+
+![The tab Texts, with placeholders to click](../docs/screenshots/faq-email-texts.png)
+
+uddeIM uses the texts of the language in which the website is shown to the person who causes the e-mail, so change the texts for every language of your website. E-mails with layout and plain text e-mails have their own texts. Only the subject is shared.
+
+**Language overrides** of Joomla keep working too, for the client **Site**. The page E-mails shows them as the standard text. These are the constants, with `\n` for a new line:
 
 | Text | Used for |
 | --- | --- |
@@ -108,9 +120,7 @@ Yes. Go in Joomla to **System > Language Overrides**, choose your language with 
 | `COM_UDDEIM_EMN_BODY_PUBLICWITHMESSAGE` | Answer to a guest |
 | `COM_UDDEIM_BODY_SPAMREPORT` | Reported message, to the administrators |
 
-An e-mail with layout has its own short texts, which start with `COM_UDDEIM_MAIL_`. When you change a text of the table, the e-mail with layout shows your text instead, with the message in its box. The button stays, so a line with only `%msglink%` is left out there.
-
-You can use these placeholders: `%you%` (recipient), `%user%` (sender, not in the reminder), `%site%` (name of the site) and `%livesite%` (address of the site). The three body texts also accept `%msglink%` (link to the message; the standard texts use it), and the notification with the message accepts `%pmessage%` (the message).
+They can contain `%you%` (recipient), `%user%` (sender, not in the reminder), `%site%` (name of the site) and `%livesite%` (address of the site). The three body texts also accept `%msglink%` (link to the message; the standard texts use it), and the notification with the message accepts `%pmessage%` (the message). In an e-mail with layout the message gets its own box, and the button replaces a line with only `%msglink%`.
 
 ### How does the RSS feed work?
 

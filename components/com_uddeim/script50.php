@@ -441,7 +441,11 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->emailtrafficenabled = 0;
 	$config->mailhtml = 1;
 	$config->mailcolour = '#112855';
-	$config->maillogo = '';
+	$config->mailback = '#eef1f5';
+	$config->mailcorners = 2;
+	$config->mailfont = 'arial';
+	$config->maillogo = 'site';
+	$config->mailtexts = '';
 	$config->getpiclink = 0;
 	$config->realnames = 0;
 	$config->cryptmode = 0;

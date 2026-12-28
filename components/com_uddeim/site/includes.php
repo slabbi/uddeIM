@@ -405,8 +405,7 @@ function uddeIMautorespondPublic($savetoid, $mailname, $mailaddress, $config) {
 	$subject = str_replace("%user%", $var_fromname, $subject);
 
 	$values = ['%you%' => $mailname, '%user%' => $var_fromname, '%site%' => $mosConfig_sitename, '%pmessage%' => uddeIMgetPlainMailText($autorespondertext)];
-	$html = MailLayout::render('guest', $values, ['userId' => $savetoid], $config);
-	$subject = MailLayout::subject('guest', $values, $subject, $config);
+	[$subject, $var_body, $html] = MailLayout::compose('guest', $values, ['userId' => $savetoid], $subject, $var_body, $config);
 
 	uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $mailname, $mailaddress, $subject, $var_body, $mailaddress, "", "", $config, $html);
 }
@@ -805,8 +804,8 @@ function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config, $publicnam
 		$replyto = $var_tomail;
 		$replytoname = "";
 
-		$html = MailLayout::render('report', ['%you%' => $var_toname, '%fromuser%' => (string)$sname, '%touser%' => (string)$dname, '%reason%' => (string)$reasontext, '%site%' => $mosConfig_sitename],
-			['url' => $pathtosite."/administrator/index.php?option=com_uddeim&view=reports"], $config);
+		$values = ['%you%' => $var_toname, '%fromuser%' => (string)$sname, '%touser%' => (string)$dname, '%reason%' => (string)$reasontext, '%site%' => $mosConfig_sitename];
+		[$subject, $var_body, $html] = MailLayout::compose('report', $values, ['url' => $pathtosite."/administrator/index.php?option=com_uddeim&view=reports"], $subject, $var_body, $config);
 
 		if(uddeIMsendmail($config->emn_sendername, $config->emn_sendermail, $var_toname, $var_tomail, $subject, $var_body, $replyto, $replytoname, "", $config, $html)) {
 			//
@@ -1101,8 +1100,7 @@ function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_t
 	$replyto = $var_tomail;
 	$replytoname = "";
 
-	$html = MailLayout::render($mailtype, $values, ['url' => $msglink, 'userId' => $var_fromid, 'itemId' => $item_id], $config);
-	$subject = MailLayout::subject($mailtype, $values, $subject, $config);
+	[$subject, $var_body, $html] = MailLayout::compose($mailtype, $values, ['url' => $msglink, 'userId' => $var_fromid, 'itemId' => $item_id], $subject, $var_body, $config);
 
     $mailphp=uddeIMsendmail($config->emn_sendername,$config->emn_sendermail,$var_toname,$var_tomail,$subject,$var_body,$replyto,$replytoname,"", $config, $html);
 

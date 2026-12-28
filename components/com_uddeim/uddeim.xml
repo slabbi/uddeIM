@@ -77,6 +77,7 @@
         <submenu>
             <menu link="option=com_uddeim">COM_UDDEIM_SUBMENU_DASHBOARD</menu>
             <menu link="option=com_uddeim&amp;view=settings">COM_UDDEIM_SUBMENU_SETTINGS</menu>
+            <menu link="option=com_uddeim&amp;view=mails">COM_UDDEIM_SUBMENU_MAILS</menu>
             <menu link="option=com_uddeim&amp;view=usersettings">COM_UDDEIM_SUBMENU_USERSETTINGS</menu>
             <menu link="option=com_uddeim&amp;view=mcp">COM_UDDEIM_SUBMENU_MCP</menu>
             <menu link="option=com_uddeim&amp;view=reports">COM_UDDEIM_SUBMENU_REPORTS</menu>
