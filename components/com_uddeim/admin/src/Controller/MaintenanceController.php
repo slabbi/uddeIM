@@ -15,7 +15,7 @@ use Uddeim\Component\Uddeim\Administrator\View\Maintenance\HtmlView;
 
 /**
  * Actions of the Maintenance page. POST only, with a token, for users with
- * core.admin; each one returns to the Maintenance page, or its check report, with a message.
+ * core.manage; each one returns to the Maintenance page, or its check report, with a message.
  */
 class MaintenanceController extends BaseController
 {
@@ -138,7 +138,7 @@ class MaintenanceController extends BaseController
         $this->setRedirect(ReturnUrl::keep(self::PAGE_URL));
         $this->checkToken();
 
-        if (!$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+        if (!$this->app->getIdentity()->authorise('core.manage', 'com_uddeim')) {
             throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 

@@ -25,7 +25,7 @@ class MailsController extends BaseController
     {
         $this->setRedirect(ReturnUrl::keep('index.php?option=com_uddeim&view=mails'));
 
-        if (!$this->checkToken('post', false) || !$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+        if (!$this->checkToken('post', false) || !$this->app->getIdentity()->authorise('core.manage', 'com_uddeim')) {
             $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_REFUSED'), 'warning');
 
             return;
@@ -96,7 +96,7 @@ class MailsController extends BaseController
     {
         $result = null;
 
-        if (!$this->checkToken('post', false) || !$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+        if (!$this->checkToken('post', false) || !$this->app->getIdentity()->authorise('core.manage', 'com_uddeim')) {
             $result = new JsonResponse(null, Text::_('COM_UDDEIM_CONFIG_SAVE_REFUSED'), true);
         } else {
             require JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.bootstrap.php';

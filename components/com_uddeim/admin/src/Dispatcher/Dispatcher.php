@@ -112,12 +112,6 @@ class Dispatcher extends ComponentDispatcher
         // The old entry point defaulted a missing task to "settings".
         $legacyTask = $task === '' ? 'settings' : $task;
 
-        if ($legacyTask === 'settings' && !$identity->authorise('core.admin', 'com_uddeim')) {
-            $this->app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
-
-            return;
-        }
-
         if ($legacyTask === 'settings' && $this->input->getMethod() === 'POST'
             && isset($this->input->post->getArray()['backup_action'])) {
             $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_MAINTENANCE_REFUSED'), 'warning');

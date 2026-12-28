@@ -37,7 +37,11 @@ class HtmlView extends BaseHtmlView
         );
 
         ToolbarHelper::title($this->pageTitle(), 'envelope');
-        ToolbarHelper::preferences('com_uddeim');
+
+        // The Options hold the permissions, so they need more than access to these pages.
+        if ($this->getCurrentUser()->authorise('core.admin', 'com_uddeim')) {
+            ToolbarHelper::preferences('com_uddeim');
+        }
 
         parent::display($tpl);
     }

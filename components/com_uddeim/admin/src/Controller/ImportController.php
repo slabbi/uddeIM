@@ -13,7 +13,7 @@ use Uddeim\Component\Uddeim\Administrator\Model\ImportModel;
 
 /**
  * Imports messages from another private message component (was task=importpms).
- * POST only, with a token, for users with core.admin.
+ * POST only, with a token, for users with core.manage.
  */
 class ImportController extends BaseController
 {
@@ -23,7 +23,7 @@ class ImportController extends BaseController
         $this->setRedirect(ReturnUrl::keep('index.php?option=com_uddeim&view=import'));
         $this->checkToken();
 
-        if (!$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+        if (!$this->app->getIdentity()->authorise('core.manage', 'com_uddeim')) {
             throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 

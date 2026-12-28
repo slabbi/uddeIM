@@ -122,13 +122,13 @@ class ReportsController extends BaseController
 
     private function checkAccess(): void
     {
-        if (!$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+        if (!$this->app->getIdentity()->authorise('core.manage', 'com_uddeim')) {
             throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
     }
 
     /**
-     * Checks shared by all actions: POST with a valid token, core.admin, and
+     * Checks shared by all actions: POST with a valid token, core.manage, and
      * every posted id is an existing report.
      *
      * @return int[]

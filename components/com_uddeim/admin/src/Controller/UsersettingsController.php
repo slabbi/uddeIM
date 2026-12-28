@@ -39,7 +39,7 @@ class UsersettingsController extends BaseController
 
         $this->checkToken();
 
-        if (!$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+        if (!$this->app->getIdentity()->authorise('core.manage', 'com_uddeim')) {
             throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -110,7 +110,7 @@ class UsersettingsController extends BaseController
         $this->setRedirect(ReturnUrl::keep(self::LIST_URL));
         $this->checkToken();
 
-        if (!$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+        if (!$this->app->getIdentity()->authorise('core.manage', 'com_uddeim')) {
             throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 

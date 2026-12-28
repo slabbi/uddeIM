@@ -143,6 +143,10 @@ class HtmlView extends LegacyHtmlView
 
         ToolbarHelper::link($this->pageUrl('maintenance'), Text::_('COM_UDDEIM_ADM_MAINTENANCE'), 'wrench');
         ToolbarHelper::link($this->pageUrl('about'), Text::_('COM_UDDEIM_ADM_ABOUT'), 'info-circle');
-        ToolbarHelper::preferences('com_uddeim');
+
+        // The Options hold the permissions, so they need more than access to these pages.
+        if ($this->getCurrentUser()->authorise('core.admin', 'com_uddeim')) {
+            ToolbarHelper::preferences('com_uddeim');
+        }
     }
 }

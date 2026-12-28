@@ -10,7 +10,7 @@ use Joomla\CMS\MVC\Controller\BaseController;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
-/** The action of the page "Check one user": POST only, with a token, for users with core.admin. */
+/** The action of the page "Check one user": POST only, with a token, for users with core.manage. */
 class UsercheckController extends BaseController
 {
     /** Restore the messages that the user trashed on the selected days. */
@@ -20,7 +20,7 @@ class UsercheckController extends BaseController
         $this->setRedirect(ReturnUrl::keep('index.php?option=com_uddeim&view=usercheck' . ($userId > 0 ? '&userid=' . $userId : '')));
         $this->checkToken();
 
-        if (!$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+        if (!$this->app->getIdentity()->authorise('core.manage', 'com_uddeim')) {
             throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
