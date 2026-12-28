@@ -415,7 +415,7 @@ installation; works with every uddeIM template):
      write to its creator or contact persons.
 
 Removed - code that uddeIM no longer used:
-123.) The library of the first reCAPTCHA and five more files of reCAPTCHA
+122.) The library of the first reCAPTCHA and five more files of reCAPTCHA
      that were never loaded, the code for Joomla 1.5 and for writing
      files with FTP, and these functions: uddeIMisWritable,
      uddeIMisFtpLayer, uddeIMchmod, uddeIM_utf8_check, uddeIMgetMailFrom,
