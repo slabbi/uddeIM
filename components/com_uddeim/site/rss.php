@@ -118,20 +118,25 @@ function uddeIMrssFeedPlugin($versionstring, $userid, $config) {
 			$title = uddeIMrssText($fromname.": ".mb_substr($cm, 0, 30, 'UTF-8'));
 			$pubdate = date("r",$row->datum-(int)($config->timezone*3600));
 			$desc = uddeIMrssText(mb_substr($cm, 0, 500, 'UTF-8'));
-			uddeIMrssOutputItem(0, "", $title, $desc, $pms_show, $pubdate);
+			uddeIMrssOutputItem(0, "", $title, $desc, $pms_show, $pubdate, "uddeim-".$row->id);
 		}
 	}
 	uddeIMrssOutputFooter();
 }
 
 
-/** Text for the XML of the feed; a complete character code such as &#8364; stays. */
+/** Text for the XML of the feed, without characters that XML does not allow; a complete character code such as &#8364; stays. */
 function uddeIMrssText($text) {
-	$text = htmlspecialchars((string)$text, ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-	return preg_replace('/&amp;(#[0-9]+;)/', '&$1', $text);
+	$text = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xEF\xBF[\xBE\xBF]/', '', (string)$text);
+	$text = htmlspecialchars($text, ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+	return preg_replace_callback('/&amp;#([0-9]+);/', static function ($match) {
+		$allowed = mb_chr((int)$match[1], 'UTF-8') !== false && !in_array((int)$match[1], array(0xFFFE, 0xFFFF), true)
+			&& ((int)$match[1] >= 32 || in_array((int)$match[1], array(9, 10, 13), true));
+		return $allowed ? '&#'.$match[1].';' : $match[0];
+	}, $text);
 }
 
-function uddeIMrssOutputItem($type, $code, $title, $desc, $link=null, $pdate=null) {
+function uddeIMrssOutputItem($type, $code, $title, $desc, $link=null, $pdate=null, $guid=null) {
 	echo "<item>\n";
 	if ($type) {
 		if (!is_null($code))	echo "<title>".$code."</title>\n";
@@ -141,6 +146,7 @@ function uddeIMrssOutputItem($type, $code, $title, $desc, $link=null, $pdate=nul
 	if (!is_null($link))	echo "<link>".$link."</link>\n";
 	if (!is_null($desc))	echo "<description>".$desc."</description>\n";
 	if (!is_null($pdate))	echo "<pubDate>".$pdate."</pubDate>\n";
+	if (!is_null($guid))	echo "<guid isPermaLink=\"false\">".$guid."</guid>\n";
 	echo "</item>\n";
 }
 
@@ -151,15 +157,13 @@ function uddeIMrssOutputHeader($versionstring) {
 	$encoding = "utf-8";
 	header('Content-type: application/xml');
 	echo "<?xml version=\"1.0\" encoding=\"".$encoding."\"?>\n";
-	echo "<!DOCTYPE rss PUBLIC \"-//Netscape Communications//DTD RSS 0.91//EN\"\n";
-	echo "   \"http://my.netscape.com/publish/formats/rss-0.91.dtd\">\n";
 	echo "<!-- ".$versionstring." -->\n";
-	echo "<rss version=\"0.91\">\n";
+	echo "<rss version=\"2.0\">\n";
 	echo "<channel>\n";
 	echo "<title>".stripslashes(htmlspecialchars($sitename ?? ''))."</title>\n";
 	echo "<link>".$live_site."</link>\n";
 	echo "<description>".uddeIMrssText(uddeIMgetMetaDesc())."</description>\n";
-	echo "<language>en-us</language>\n";
+	echo "<language>".strtolower(uddeIMgetLocale())."</language>\n";
 	echo "<lastBuildDate>".date("r")."</lastBuildDate>\n";
 	echo "<image>\n";
 	echo "<title>Powered by uddeIM</title>\n";
