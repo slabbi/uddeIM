@@ -49,13 +49,17 @@ The inbox has the menu of the forum, with the number of unread messages:
 
 <a href="kunena8-inbox.png"><img src="kunena8-inbox.png" alt="The uddeIM inbox and an open message inside a Kunena 8 forum, with an Inbox item in the forum menu" width="700"></a>
 
-Notices of the forum are in the same inbox, with the topic first. The sender is "Forum":
+Notices of the forum are in the same inbox, with the topic first. The sender is "Forum". Above the list, users choose to see all messages, only private messages or only the notices:
 
-<a href="kunena8-notices.png"><img src="kunena8-notices.png" alt="The uddeIM inbox inside a Kunena 8 forum with notices of a thank you, a reply and a mention" width="700"></a>
+<a href="kunena8-notices.png"><img src="kunena8-notices.png" alt="The uddeIM inbox inside a Kunena 8 forum with the choice All, Private or Forum, and notices of a thank you, a reply and a mention" width="700"></a>
 
-The button "Private message" below a post opens a short form:
+The button "Private message" below a post opens a short form, with a checkbox to add a link to the topic:
 
 <a href="kunena8-topic.png"><img src="kunena8-topic.png" alt="A Kunena 8 topic with the button Private message below the post and the short form for a message to the author" width="700"></a>
+
+The recipient sees at once which topic the message is about. The title is a link to the post:
+
+<a href="kunena8-message.png"><img src="kunena8-message.png" alt="A private message inside a Kunena 8 forum that starts with the title of the topic, as a link to the post" width="700"></a>
 
 On a phone, the list and the message each have their own page:
 
@@ -73,9 +77,9 @@ The button "Private message" below a post, with the short form:
 
 ### Notices of the forum on or off
 
-This is the same in Kunena 7.1 and 8. On the settings page in uddeIM, users choose for themselves whether they get these notices:
+This is the same in Kunena 7.1 and 8. On the settings page in uddeIM, users choose for themselves whether they get these notices, and which kinds:
 
-<a href="kunena8-notices-user.png"><img src="kunena8-notices-user.png" alt="The part Forum notices on the settings page of a user, with a switch to show notices of the forum in the inbox" width="700"></a>
+<a href="kunena8-notices-user.png"><img src="kunena8-notices-user.png" alt="The part Forum notices on the settings page of a user, with a switch to show notices of the forum in the inbox and one for each kind of notice" width="700"></a>
 
 The administrator decides for the whole site, in the plugin "uddeIM Kunena". With "Forum notices in the inbox" off, nobody gets notices and users do not see the choice:
 

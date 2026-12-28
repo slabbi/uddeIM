@@ -92,6 +92,9 @@ The Kunena forum works together with uddeIM:
 - uddeIM inside the forum (in development): enable the plugin "System -
   uddeIM Modern for Kunena". Then open the settings of uddeIM and set
   "Other extensions may read messages" to "Only of the logged in user".
+- notices of the forum in the uddeIM inbox (Kunena 7.1 and 8) are on as soon
+  as the plugin "uddeIM Kunena" is enabled. Its options switch them off or
+  choose the kinds. Users can do the same for themselves in uddeIM.
 - Kunena 8 has its own mailbox, the plugin "Kunena - Inbox". Leave it off
   when you use uddeIM.
 More information: https://github.com/slabbi/uddeIM#kunena-integration

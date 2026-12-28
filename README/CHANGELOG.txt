@@ -418,7 +418,7 @@ installation; works with every uddeIM template):
      write to its creator or contact persons.
 
 Removed - code that uddeIM no longer used:
-122.) The library of the first reCAPTCHA and five more files of reCAPTCHA
+123.) The library of the first reCAPTCHA and five more files of reCAPTCHA
      that were never loaded, the code for Joomla 1.5 and for writing
      files with FTP, and these functions: uddeIMisWritable,
      uddeIMisFtpLayer, uddeIMchmod, uddeIM_utf8_check, uddeIMgetMailFrom,
@@ -429,17 +429,17 @@ Removed - code that uddeIM no longer used:
      one of them has to be changed.
 
 New - e-mails with a layout:
-123.) E-mails can have a layout in the style of the template "modern",
+124.) E-mails can have a layout in the style of the template "modern",
      with a button to the message. The plain text is always sent along.
      A new installation starts with the layout, an update keeps plain
      text.
-124.) New page "E-mail templates" on the dashboard of uddeIM, with a live
+125.) New page "E-mail templates" on the dashboard of uddeIM, with a live
      example. The e-mails follow the colour and the logo of the website
      (Cassiopeia and its child templates), or have your own colours,
      corners, font and logo.
-125.) Own texts for each e-mail and language on the same page, with
+126.) Own texts for each e-mail and language on the same page, with
      placeholders to click. Language overrides keep working.
-126.) New button "Send test e-mail" on that page.
+127.) New button "Send test e-mail" on that page.
 
 
 Changes in 5.6.3:
