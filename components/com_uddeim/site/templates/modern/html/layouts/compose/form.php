@@ -37,6 +37,10 @@ $labels = [
             <p class="uim-note"><?php echo _UDDEIM_MCP_MODERATED; ?></p>
         <?php endif; ?>
 
+        <?php if ($dayNote) : ?>
+            <p class="uim-note"><?php echo $dayNote; ?></p>
+        <?php endif; ?>
+
         <?php if ($isSystem) : ?>
             <?php echo $this->sublayout('system', $displayData); ?>
         <?php elseif ($isReply) : ?>

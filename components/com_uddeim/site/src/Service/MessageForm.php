@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
 
 /**
  * The form to write a message, an answer or a system message. The page to write a message and the page
@@ -22,7 +23,7 @@ class MessageForm
     public const EXPIRED = 25;
 
     /** Errors in the name of the recipient or in the attachments, these mark the field of the recipient. */
-    protected const RECIPIENT_ERRORS = [2, 3, 5, 6, 9, 10, 11, 17, 18, 19, 20, 22];
+    protected const RECIPIENT_ERRORS = [2, 3, 5, 6, 9, 10, 11, 17, 18, 19, 20, 22, GroupRules::TOO_MANY];
 
     /** @var string name(s) of the recipient, for an answer the user id (empty for a public user) */
     public $recipient = '';
@@ -86,6 +87,14 @@ class MessageForm
                 : sprintf('%0.1f', $days * 24) . _UDDEIM_WAITDAYS2H)];
         }
 
+        $rules = new GroupRules($config, $this->userId, $config->usergid);
+        $left  = $this->isSystem ? null : $rules->getRemaining();
+
+        // Do not let the user write a message that cannot be sent. After an error the form keeps the text.
+        if ($left === 0 && !$this->error && !$this->isRecalled) {
+            return ['wait' => $this->escape(\uddeIMgetDayLimitText($this->userId, $config))];
+        }
+
         // The scripts are loaded in the order of the fields.
         return [
             'wait'       => '',
@@ -95,6 +104,7 @@ class MessageForm
             'isSystem'   => $this->isSystem,
             'isReply'    => $this->isReply,
             'moderated'  => !$this->isSystem && \uddeIMgetEMNmoderated($this->userId),
+            'dayNote'    => !$left ? '' : $this->escape(Text::sprintf('COM_UDDEIM_DAYLIMIT_LEFT', $left)),
             'returnUrl'  => !$this->error && $this->returnUrl ? base64_encode($this->returnUrl) : '',
             'error'      => $this->getErrorText(),
             'messageId'  => (int) $this->messageId,
@@ -230,6 +240,8 @@ class MessageForm
             27 => Text::sprintf('COM_UDDEIM_ATTACHMENT_TOO_MANY', (int) $this->config->maxattachments),
             self::BAD_WORD => _UDDEIM_BADWORD,
             22 => _UDDEIM_AMBIGUOUSNAME,
+            GroupRules::MAXIMUM => \uddeIMgetDayLimitText($this->userId, $this->config),
+            GroupRules::TOO_MANY => Text::sprintf('COM_UDDEIM_DAYLIMIT_RECIPIENTS', (new GroupRules($this->config, $this->userId))->getRemaining()),
             23 => _UDDEIM_HELDPASSWORD,
             self::EXPIRED => _UDDEIM_EXPIRED_MESSAGE,
             default => '',

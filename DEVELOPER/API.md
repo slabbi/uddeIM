@@ -168,11 +168,12 @@ if (!$id && $reason === 'toosoon') {
 | `locked` | The sender cannot use uddeIM |
 | `newmember` | The sender has to wait after registration |
 | `full` | The mailbox of the sender is full |
+| `daylimit` | The sender has sent the maximum number of messages for today, see the setting "Rules per user group" |
 | `recipient` | The recipient does not exist or is disabled |
 | `self` | Sender and recipient are the same user |
 | `banned` | The recipient is banned in Community Builder |
 | `blocked` | The recipient blocks the sender |
-| `group` | The sender may not write to the group of the recipient |
+| `group` | The sender may not write to the group of the recipient. With the setting "Always allow replies", a message with a valid `$replyid` is not refused by the rules per user group |
 | `empty` | There is no text |
 | `toosoon` | The pause between two messages is not over |
 | `badword` | The text contains a word of the badwords list |
@@ -206,7 +207,7 @@ foreach ($recipients as $toid) {
 
 All other rules still apply to every recipient. The API does not limit the number of recipients, so do that in your extension.
 
-`canSendMessage()` checks the reasons up to `group`.
+`canSendMessage()` checks the reasons up to `group`. It does not know about a reply, so it can return `false` for a user who may only answer.
 
 #### When the recipient blocks the sender
 
@@ -421,7 +422,7 @@ if (!$id) {
         'empty'   => 'Write a message first.',
         'toosoon' => 'Wait a moment before you send another message.',
         'badword' => 'Your message contains a word that is not allowed.',
-        'sender', 'locked', 'newmember', 'full' => 'You cannot send messages now.',
+        'sender', 'locked', 'newmember', 'full', 'daylimit' => 'You cannot send messages now.',
         default   => 'This user cannot receive your message.',
     };
 }
@@ -662,6 +663,7 @@ One record in `#__uddeim` is the message for both the sender and the recipient. 
 | `forumnotices` | 1 = notices of the Kunena forum come in the inbox |
 | `forumnoticesoff` | Kinds of these notices that the user switched off, with commas, such as `thanks,follow` |
 | `remindersent`, `lastsent` | Date of the last visit to the inbox or reminder, and of the last message sent |
+| `sentday`, `daycount` | Day of the last counted message, such as 20261228, and the number of messages on that day. Only used for users with a maximum per day |
 
 ## Test the API
 

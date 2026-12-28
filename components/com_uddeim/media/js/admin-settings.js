@@ -64,6 +64,18 @@
 
         // Restore only representable values into controls, never into the stored config.
         for (const [key, value] of Object.entries(Joomla.getOptions('uddeim.validationDraft', {}))) {
+            if (key === 'grouprules') {
+                for (const [id, rule] of Object.entries(value)) {
+                    const name = 'config_grouprules[' + id + ']';
+                    const mode = form.elements[name + '[mode]'], max = form.elements[name + '[max]'];
+                    if (!mode || !max) continue;
+                    if ([...mode.options].some(o => o.value === rule.mode)) mode.value = rule.mode;
+                    max.value = rule.max;
+                    for (const box of form.querySelectorAll('[name="' + CSS.escape(name) + '[to][]"]')) box.checked = rule.to.includes(box.value);
+                    mode.dispatchEvent(new Event('change', {bubbles:true}));
+                }
+                continue;
+            }
             if (Array.isArray(value)) {
                 for (const box of [...form.elements].filter(e => e.type === 'checkbox' && e.name === 'config_' + key + '[]')) box.checked = value.includes(box.value);
                 continue;

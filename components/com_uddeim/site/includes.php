@@ -30,6 +30,7 @@ use Joomla\Registry\Registry;
 use Joomla\Utilities\IpHelper;
 use Kunena\Forum\Libraries\Access\KunenaAccess;
 use Kunena\Forum\Libraries\User\KunenaUserHelper;
+use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
 use Uddeim\Component\Uddeim\Site\Service\MailLayout;
@@ -460,7 +461,12 @@ function uddeIMisRecipientBlockedPublic($toid, $config) {
 	return $blocked;
 }
 
-function uddeIMisRecipientBlockedReg($myself, $toid, $config) {
+/**
+ * May this user not write to the group of the recipient? See the settings "Blocked groups" and "Rules per user group".
+ *
+ * @param int $replyid message that this one answers, 0 for a new message
+ */
+function uddeIMisRecipientBlockedReg($myself, $toid, $config, $replyid=0) {
 	$database = uddeIMgetDatabase();
 	$togid = Array(-1);		// default group (uddeim intern) for public users
 	if ($toid)				// we have an id, so get group for this user
@@ -475,6 +481,8 @@ function uddeIMisRecipientBlockedReg($myself, $toid, $config) {
 	$new = array_intersect($togid, $acl);	// either we have a recipient GID or recipient is a Public user (GID=-1), so we check if this user is blocked
 	if (!empty($new))
 		$blocked = 1;				// yes, it is
+	elseif (!(new GroupRules($config, (int)$myself))->allows($togid) && !($config->groupreplies && uddeIMisReplyTo($myself, $toid, $replyid)))
+		$blocked = 1;
 
 	if ($blocked && $config->unblockCBconnections) {	// unblock CB connections?
 		if (uddeIMcheckCB()) {							// do we have CB installed?
@@ -500,6 +508,20 @@ function uddeIMisRecipientBlockedReg($myself, $toid, $config) {
 		}
 	}
 	return $blocked;
+}
+
+/** Tells a user that the maximum number of messages for today has been sent. */
+function uddeIMgetDayLimitText($userid, $config): string {
+	return Text::sprintf('COM_UDDEIM_DAYLIMIT_REACHED', (new GroupRules($config, (int)$userid))->getMaximum());
+}
+
+/** Did this user get the message to answer from the recipient? The number comes from the form, so it can be any message. */
+function uddeIMisReplyTo($myself, $toid, $replyid): bool {
+	if (!$replyid || !$toid)
+		return false;
+	$database = uddeIMgetDatabase();
+	$database->setQuery("SELECT COUNT(*) FROM `#__uddeim` WHERE id=".(int)$replyid." AND fromid=".(int)$toid." AND toid=".(int)$myself." AND `delayed`=0 AND disablereply=0");
+	return (bool)$database->loadResult();
 }
 
 function uddeIMisAttachmentAllowed($mygid, $config) {
@@ -1238,6 +1260,10 @@ function uddeIMcompleteUserName($myself, $config, string $term): array {
 
 		if ($config->blockgroups && uddeIMisReggedOnly($my_gid, $config))
 			$where .= " AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMquoteSmart($config->blockgroups)."))";
+
+		$rule = (new GroupRules($config, (int)$myself, $my_gid))->condition('u.id');
+		if ($rule)
+			$where .= " AND ".$rule;
 
 		$sql = "SELECT DISTINCT u.id, ".$name." AS displayname FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
 				INNER JOIN `#__usergroups` AS g ON um.group_id=g.id

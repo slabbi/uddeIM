@@ -45,6 +45,11 @@ final class UddeimConfigForm
                 if (!$field || $field->type !== 'Uddeimgroups') {
                     throw new \DomainException('Expected group checkboxes');
                 }
+            } elseif ($key === 'grouprules') {
+                $field = $form->getField($name);
+                if (!$field || $field->type !== 'Uddeimgrouprules') {
+                    throw new \DomainException('Expected rules per group');
+                }
             } elseif ($key === 'oldcryptkeys') {
                 $field = $form->getField($name);
                 if (!$field || $field->type !== 'Uddeimoldkeys') {

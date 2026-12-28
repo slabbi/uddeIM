@@ -27,7 +27,7 @@ final class DatabaseConfigWriter
 {
     public const GROUP_TEXT_FIELDS = ['groupsadmin', 'groupsspecial'];
     /** Form fields with their own write route: provider lists, group checkboxes and the message key. */
-    public const SPECIAL_FORM_FIELDS = ['showcblink', 'showcbpic', 'showmenulink', 'blockgroups', 'pubblockgroups', 'attachmentgroups', 'cryptkey', 'oldcryptkeys'];
+    public const SPECIAL_FORM_FIELDS = ['showcblink', 'showcbpic', 'showmenulink', 'blockgroups', 'pubblockgroups', 'attachmentgroups', 'grouprules', 'cryptkey', 'oldcryptkeys'];
     public function __construct(private \Joomla\Database\DatabaseInterface $db, private DatabaseConfigReader $reader) {}
 
     public static function policy(): array
@@ -108,7 +108,7 @@ final class DatabaseConfigWriter
             array_keys(self::policy()), array_keys(ConfigContextPolicy::choices()),
             ConfigContextPolicy::LIFECYCLE_FIELDS, self::GROUP_TEXT_FIELDS,
             ['cryptkey', 'oldcryptkeys', 'blockgroups', 'pubblockgroups', 'attachmentgroups',
-             'blockgroups_present', 'pubblockgroups_present', 'attachmentgroups_present',
+             'blockgroups_present', 'pubblockgroups_present', 'attachmentgroups_present', 'grouprules',
              // Historical hidden metadata: accepted but never written by this form.
              'version', 'quotedivider', 'forgetmenotstart']
         )), true);
@@ -278,6 +278,19 @@ final class DatabaseConfigWriter
         return $next;
     }
 
+    /** Rules per user group: a table with an entry for each group. */
+    private static function groupRuleChanges(array $next, array $input, array $known): array
+    {
+        if (!array_key_exists('config_grouprules', $input)) return $next;
+        if (!is_array($input['config_grouprules'])) throw new DomainException('Invalid group rules.');
+        try {
+            $next['grouprules'] = \Uddeim\Component\Uddeim\Administrator\Helper\GroupRules::encode($input['config_grouprules'], $next['grouprules'], array_map('intval', $known));
+        } catch (UnexpectedValueException $e) {
+            throw new ConfigFieldValidationException(['grouprules' => 'daymaximum']);
+        }
+        return $next;
+    }
+
     /**
      * The key file for message mode 5. A new key is only made while no message
      * needs an earlier one: a lost file has to be put back, not replaced.
@@ -317,7 +330,8 @@ final class DatabaseConfigWriter
             $next = ConfigContextPolicy::apply($active, self::changes($active, $input), $input);
             $next = $this->addOldKey($next, $input['config_oldcryptkeys'] ?? null);
             $known=$this->db->setQuery('SELECT id FROM #__usergroups ORDER BY id')->loadColumn();
-            $next = $this->reader->validate(self::groupChanges($active,$next,$input,$known));
+            $next = self::groupRuleChanges(self::groupChanges($active,$next,$input,$known),$input,$known);
+            $next = $this->reader->validate($next);
             if ($next['cryptmode'] === 5) {
                 try { $this->prepareSiteKey(); } catch (ConfigFieldValidationException $e) {
                     // The settings page warns about a missing key file; other settings can still be saved.
@@ -343,7 +357,7 @@ final class DatabaseConfigWriter
 /** Review prototype: map trusted rule codes to Joomla translation keys. */
 final class UddeimValidationMessages
 {
-    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','idlist','colour','image','mailtexts','cryptmode','recaptcha','keyfile_lost','keyfile_write','oldkey_unused'];
+    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','idlist','colour','image','mailtexts','cryptmode','recaptcha','keyfile_lost','keyfile_write','oldkey_unused','daymaximum'];
     public static function key(string $code): string
     {
         return 'COM_UDDEIM_CONFIG_ERROR_' . strtoupper(in_array($code, self::CODES, true) ? $code : 'unknown');
@@ -351,7 +365,7 @@ final class UddeimValidationMessages
     public static function translate(array $errors, \Joomla\CMS\Language\Language $language): array
     {
         $result = [];
-        $policy = DatabaseConfigWriter::policy() + ['oldcryptkeys' => true];
+        $policy = DatabaseConfigWriter::policy() + ['oldcryptkeys' => true, 'grouprules' => true];
         foreach ($errors as $field => $code) {
             if (!is_string($field) || !isset($policy[$field]) || !is_string($code)) {
                 throw new LogicException('Invalid validation error contract.');
