@@ -1,4 +1,6 @@
 <?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Extension\Service\Provider\Module;
