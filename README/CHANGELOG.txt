@@ -319,6 +319,8 @@ Fixed - messages and lists:
 87.) A reply that is shown again after an error, such as an empty text
      or a wrong captcha, keeps its recipient and its link to the
      original message.
+     A message that was deleted on another tab or device can no longer
+     be moved to the archive, because it disappeared from the trash.
 88.) The RSS address on the settings page also works for usernames with
      "+" or "#". The feed follows the same access rules as the mailbox.
      It is RSS 2.0 now, in the language of the site, and control characters
