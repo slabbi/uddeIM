@@ -43,12 +43,12 @@ $packageParts = @(
     @('integrations/kunena7-module',           'mod_uddeimmodern.xml',           'mod_uddeimmodern')
 )
 
-# Extensions that are only available as separate downloads
+# Extensions that are only available as separate downloads: source directory, manifest, name of the ZIP
 $separateParts = @(
-    @('integrations/community-builder/cb2_plug_pms_uddeim',             'cb2_plug_pms_uddeim'),
-    @('integrations/community-builder/cb2_plug_pms_uddeim_blocking',    'cb2_plug_pms_uddeim_blocking'),
-    @('integrations/community-builder/cb2_plug_pms_uddeim_inbox',       'cb2_plug_pms_uddeim_inbox'),
-    @('integrations/community-builder/cb2_plug_pms_uddeim_profilelink', 'cb2_plug_pms_uddeim_profilelink')
+    @('integrations/community-builder/cb2_plug_pms_uddeim',             'pms.uddeim.xml',             'cb2_plug_pms_uddeim'),
+    @('integrations/community-builder/cb2_plug_pms_uddeim_blocking',    'blocking.uddeim.xml',        'cb2_plug_pms_uddeim_blocking'),
+    @('integrations/community-builder/cb2_plug_pms_uddeim_inbox',       'pms.showinbox.xml',          'cb2_plug_pms_uddeim_inbox'),
+    @('integrations/community-builder/cb2_plug_pms_uddeim_profilelink', 'pms.uddeim.profilelink.xml', 'cb2_plug_pms_uddeim_profilelink')
 )
 $documentation = @('DEVELOPER', 'LICENSES', 'README')
 
@@ -56,6 +56,9 @@ $packageManifest = 'packages/pkg_uddeim/pkg_uddeim.xml'
 $versionFile     = 'components/com_uddeim/admin/admin.shared.php'
 $versionPattern  = '(?m)^(\$checkversion\s*=\s*")([^"]*)(")'
 $xmlPattern      = '(<version>)([^<]*)(</version>)'
+# In a Community Builder plugin, <release> is the version of the plugin. <version> is the version of
+# Community Builder: it refuses a plugin with a number higher than its own.
+$cbPattern       = '(<release>)([^<]*)(</release>)'
 # Reads and writes every byte unchanged
 $bytes = [Text.Encoding]::GetEncoding(28591)
 
@@ -72,6 +75,7 @@ function Find-Git {
 
 function Get-VersionFiles {
     foreach ($part in $packageParts) { , @(($part[0] + '/' + $part[1]), $xmlPattern) }
+    foreach ($part in $separateParts) { , @(($part[0] + '/' + $part[1]), $cbPattern) }
     , @($packageManifest, $xmlPattern)
     , @($versionFile, $versionPattern)
 }
@@ -153,9 +157,9 @@ try {
         $archiveEntries += , @(($archiveName + '/' + $part[2] + '_j50.zip'), $content)
     }
     foreach ($part in $separateParts) {
-        $path = Join-Path $temp ($part[1] + '.zip')
+        $path = Join-Path $temp ($part[2] + '.zip')
         New-SourceZip $part[0] $path
-        $archiveEntries += , @(($archiveName + '/' + $part[1] + '_j50.zip'), [IO.File]::ReadAllBytes($path))
+        $archiveEntries += , @(($archiveName + '/' + $part[2] + '_j50.zip'), [IO.File]::ReadAllBytes($path))
     }
     foreach ($directory in $documentation) {
         $path = Join-Path $temp ($directory + '.zip')
