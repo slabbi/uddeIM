@@ -32,6 +32,11 @@
 					<option value="title">PLG_CONTENT_UDDEIM_CONTENTLINK_AUTHORBUTTON_TITLE</option>
 					<option value="article">PLG_CONTENT_UDDEIM_CONTENTLINK_AUTHORBUTTON_ARTICLE</option>
 				</field>
+				<field name="contactbutton" type="list" default="" validate="options" label="PLG_CONTENT_UDDEIM_CONTENTLINK_CONTACTBUTTON_LABEL" description="PLG_CONTENT_UDDEIM_CONTENTLINK_CONTACTBUTTON_DESC">
+					<option value="">JNO</option>
+					<option value="title">PLG_CONTENT_UDDEIM_CONTENTLINK_CONTACTBUTTON_TITLE</option>
+					<option value="contact">PLG_CONTENT_UDDEIM_CONTENTLINK_CONTACTBUTTON_CONTACT</option>
+				</field>
 				<field name="eventbutton" type="list" default="" validate="options" label="PLG_CONTENT_UDDEIM_CONTENTLINK_EVENTBUTTON_LABEL" description="PLG_CONTENT_UDDEIM_CONTENTLINK_EVENTBUTTON_DESC">
 					<option value="">JNO</option>
 					<option value="creator">PLG_CONTENT_UDDEIM_CONTENTLINK_EVENTBUTTON_CREATOR</option>

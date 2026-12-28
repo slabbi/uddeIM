@@ -197,6 +197,16 @@ There is no button when the article does not show its author or has an author al
 
 A template can replace the button with the file `html/plg_content_uddeim_contentlink/author.php`.
 
+### How do I show a button to write to a contact of Joomla?
+
+Set **Button at contacts of Joomla** in the options of the plugin `plug_uddeim_contentlink`. The button appears below the name or at the end of the page, on the page of each contact.
+
+There is no button when the contact is not linked to a user, when this user is disabled, when the visitor may not write to this person because of the groups, or when the visitor is this person. Visitors who are not logged in only see the button if the public frontend is on and this person accepts messages from visitors. The contact form of Joomla, which sends an e-mail, does not change.
+
+![The page of a contact with the button Send a message below the name](../docs/screenshots/contentlink-contact.png)
+
+A template can replace the button with the file `html/plg_content_uddeim_contentlink/contact.php`.
+
 ### How do I show a button to write to the organiser of an event in JEM?
 
 Set **Button at events of JEM** in the options of the plugin `plug_uddeim_contentlink`. The button appears at the end of the page of each event, for example "Send Jane a message". You do not have to change JEM. Choose who receives the message:

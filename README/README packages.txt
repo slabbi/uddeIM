@@ -35,6 +35,8 @@ mod_uddeimmodern_j50              link to the inbox, also outside the forum
 plug_uddeim_joomcck_j50           add-on for the extension JoomCCK
 plug_uddeim_joomgallery_j50       add-on for the extension JoomGallery
 plug_uddeim_hikashop_j50          add-on for the extension HikaShop
+plug_uddeim_jem_j50               add-on for the extension JEM
+plug_uddeim_jcomments_j50         add-on for the extension JComments
 
 Install the "cb2_" packages with the plugin installer of Community
 Builder, all other packages with the Joomla extension installer.
@@ -95,7 +97,8 @@ plug_uddeim_contentlink                           (MAMBOT/PLUGIN)
 ------------------------------------------------------------------
 A content mambot/plugin which creates a simple link allowing to 
 compose a message to a certain user. A short form opens on the same
-page. A button in the Joomla editor inserts the link. Update
+page. A button in the Joomla editor inserts the link. It can also
+show a button at articles, contacts and events of JEM. Update
 uddeIM itself before this plugin. See "How do I link to a user from
 an article?" in FAQ.md.
 
@@ -160,6 +163,22 @@ Add-on, not part of pkg_uddeim. A button at each product of HikaShop
 to ask the shop a question, and notices about orders in the uddeIM
 inbox. Update uddeIM itself before this plugin, enable the plugin
 after installation and choose the contact person of the shop.
+
+
+plug_uddeim_jem                                          (PLUGIN)
+------------------------------------------------------------------
+Add-on, not part of pkg_uddeim. Notices in the uddeIM inbox about
+registrations, cancellations and the waiting list of events in JEM.
+Update uddeIM itself before this plugin, and enable the plugin after
+installation.
+
+
+plug_uddeim_jcomments                                    (PLUGIN)
+------------------------------------------------------------------
+Add-on, not part of pkg_uddeim. Notices in the uddeIM inbox when
+someone replies to your comment in JComments. Update uddeIM itself
+before this plugin, enable the plugin after installation and set the
+layout "Tree" in JComments.
 
 
 plug_uddeim_task                                         (PLUGIN)
