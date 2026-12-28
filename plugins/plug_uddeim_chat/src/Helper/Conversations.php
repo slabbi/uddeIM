@@ -326,12 +326,17 @@ final class Conversations
             return '';
         }
 
+        // If the site shows warnings of PHP, one from the source of the pictures would make the answer unreadable.
+        ob_start();
+
         try {
             require_once JPATH_SITE . '/components/com_uddeim/getpiclink.php';
 
             return (string) $action($config);
         } catch (\Throwable $e) {
             return '';
+        } finally {
+            ob_end_clean();
         }
     }
 
