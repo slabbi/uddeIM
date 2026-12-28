@@ -629,7 +629,7 @@ class uddeIMAPI {
 
 	private function hasNotice(int $toid, string $sender, string $message, string $once): bool {
 		$database = uddeIMgetDatabase();
-		$name = $database->quote(uddeIMcolumnText($sender, '#__uddeim', 'systemmessage'));
+		$name = $database->quote(uddeIMsystemName($sender));
 		$database->setQuery("SELECT message, cryptmode, crypthash, toread, totrash FROM `#__uddeim` WHERE toid=".$toid." AND fromid=0 AND systemflag=1 AND systemmessage=".$name." ORDER BY id DESC", 0, 200);
 
 		$message = uddeIMstripTags($message);
@@ -647,12 +647,12 @@ class uddeIMAPI {
 
 		if ($systemmsg) {		// system message
 			$sendername = $this->config->sysm_username;
-			$savesysflag = addslashes(uddeIMcolumnText($sendername, '#__uddeim', 'systemmessage')); 			// system message
+			$savesysflag = addslashes(uddeIMsystemName($sendername)); 			// system message
 			$savedisablereply = 1; 								// and users can't reply to them
 			$emn_fromid = 0;									// for email notifications set userid 0
 		} else {
 			$sendername = uddeIMgetNameFromID($fromid, $this->config);
-			$savesysflag = addslashes(uddeIMcolumnText($sendername, '#__uddeim', 'systemmessage'));
+			$savesysflag = addslashes(uddeIMsystemName($sendername));
 			$savedisablereply = 0;
 			$emn_fromid = $fromid;
 		}

@@ -432,7 +432,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 				$copyheader="\n\n("._UDDEIM_THISISACOPY.$temp.")";
 
 			$savemessagecopy = $savemessage.$copyheader;
-			$copyname = _UDDEIM_TO_SMALL." ".addslashes(uddeIMcolumnText($to_name, '#__uddeim', 'systemmessage'));		// "to username" in systemmsg
+			$copyname = addslashes(uddeIMsystemName(_UDDEIM_TO_SMALL." ".$to_name));		// "to username" in systemmsg
 			// if($config->allowarchive) { $archiveflag=1; }
 
 			// it is a copy to myself, so assume that the message has already been trashed in the senders outbox (remember: system messages are not shown in the outbox)
@@ -718,7 +718,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		// also copy2me messages can be replies
 		$replyid = $messageid;
 		$savemessagecopy = $savemessage.$copyheader;
-		$copyname = _UDDEIM_TO_SMALL." ".addslashes($var_toname);			// "to username" in systemmsg
+		$copyname = addslashes(uddeIMsystemName(_UDDEIM_TO_SMALL." ".$var_toname));			// "to username" in systemmsg
 		// if($config->allowarchive) { $archiveflag=1; }
 
 		// it is a copy to myself, so assume that the message has already been trashed in the senders outbox (remember: system messages are not shown in the outbox)
@@ -998,10 +998,10 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 		$savedisablereply=0;
 		$savesysflag="";
 		if($sysgm_sys) {
-			$savesysflag=addslashes(uddeIMcolumnText($config->sysm_username, '#__uddeim', 'systemmessage')); 	// system message
+			$savesysflag=addslashes(uddeIMsystemName($config->sysm_username)); 	// system message
 			$savedisablereply=1; 								// and users can't reply to them
 		} else {
-			$savesysflag=addslashes(uddeIMcolumnText($sendername, '#__uddeim', 'systemmessage'));
+			$savesysflag=addslashes(uddeIMsystemName($sendername));
 			$savedisablereply=0;
 		}
 

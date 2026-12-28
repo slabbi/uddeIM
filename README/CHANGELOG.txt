@@ -151,7 +151,8 @@ Fixed - messages and mailboxes:
      opened uddeIM.
      The links in the e-mails open the message instead of the home page.
 44.) A copy to yourself is also stored when the name of the recipient
-     contains an apostrophe.
+     contains an apostrophe or is longer than 60 characters. The same
+     goes for a system message of a user with such a long name.
 
 Fixed - public frontend, moderation and autoresponder:
 45.) Moderated messages from the public frontend were forwarded and
