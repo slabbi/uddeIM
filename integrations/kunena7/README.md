@@ -48,16 +48,24 @@ While the forum is offline, or when the user may not see its menu item, the page
 
 Guests, blocked users and users who are locked or banned in uddeIM do not see the inbox. Faults are written to the uddeIM log.
 
-## Notices of the forum in the inbox (Kunena 8)
+## Notices of the forum in the inbox
 
-Kunena 8 offers its notices to the extension for private messages. The plugin "uddeIM Kunena" puts them in the uddeIM inbox, so Kunena's own plugin "Kunena - Inbox" can stay off:
+The plugin "uddeIM Kunena" puts notices of the forum in the uddeIM inbox:
 
-- a mention, a thank you, a new post in a topic or category that the user subscribed to, and a new post of a followed member;
-- for moderators: a new or reported post.
+| Notice | Kunena 7.1 | Kunena 8 |
+| --- | --- | --- |
+| A mention (`@name`) | Yes | Yes |
+| A thank you | Yes | Yes |
+| A new post in a topic or category that the user subscribed to | Yes | Yes |
+| A new post of a followed member | No, Kunena 7 has no followed members | Yes |
+| For moderators: a new post | Yes, but a post that waits for approval only after it is approved | Yes |
+| For moderators: a reported post | No, only the e-mail of the forum | Yes |
+
+Kunena 8 offers these notices to the extension for private messages, so its own plugin "Kunena - Inbox" can stay off. In Kunena 7, the plugin uses the activity integration of the forum, next to that of other extensions. There, moderators get notices of new posts when the settings of Kunena also send them an e-mail for these.
 
 The sender is "Forum", replies are not possible and a link opens the post. Users only get notices about posts that they may read. A mention, thank you or other notice caused by a user whom the recipient blocks in uddeIM is left out. While a notice about a topic is unread, more replies in that topic do not give another one. A full inbox gets no notices.
 
-The options of the plugin "uddeIM Kunena" switch the notices on or off, choose the kinds and set after how many days unread notices are deleted. The e-mails of the forum do not change. Kunena 7 has no such notices.
+The options of the plugin "uddeIM Kunena" switch the notices on or off, choose the kinds and set after how many days unread notices are deleted. The e-mails of the forum do not change.
 
 ## Two Forum links after a menu repair
 

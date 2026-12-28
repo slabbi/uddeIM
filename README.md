@@ -113,7 +113,7 @@ uddeIM works together with the [Kunena](https://www.kunena.org) forum. Enable th
 | --- | --- |
 | Links in topics and profiles to send a private message, a link to the uddeIM inbox and the number of unread messages | Plugin "uddeIM Kunena" |
 | Short form for the message in the forum page, in a window, or a link to the full form | Plugin "uddeIM Kunena" > "When a user clicks a private message link" |
-| Kunena 8: notices of the forum in the uddeIM inbox, such as a mention, a thank you or a reply in a topic that the user subscribed to | Plugin "uddeIM Kunena" > "Forum notices in the inbox" |
+| Kunena 7.1 and 8: notices of the forum in the uddeIM inbox, such as a mention, a thank you or a reply in a topic that the user subscribed to | Plugin "uddeIM Kunena" > "Forum notices in the inbox" |
 | Names in uddeIM link to the Kunena profile | uddeIM: Settings > Integration > "Use profile links": Kunena 6.0+ |
 | Kunena avatars in uddeIM | uddeIM: Settings > Integration > "Show thumbnails": Kunena 6.0+ |
 | Link to the forum in the uddeIM menu | uddeIM: Settings > Integration > "Show menu entry": Kunena 6.0+ |
