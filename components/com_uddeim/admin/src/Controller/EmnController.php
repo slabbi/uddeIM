@@ -31,7 +31,7 @@ class EmnController extends FormController
     {
         $id = (int) ($data[$key] ?? 0);
 
-        return $this->app->getIdentity()->authorise('core.admin', 'com_uddeim')
+        return $this->app->getIdentity()->authorise('core.manage', 'com_uddeim')
             && $id > 0 && $this->getModel()->rowExists($id);
     }
 

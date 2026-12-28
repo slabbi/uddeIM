@@ -18,7 +18,7 @@ class DisplayController extends BaseController
     public function display($cachable = false, $urlparams = [])
     {
         // Same permission as the global settings these pages belonged to.
-        if (!$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+        if (!$this->app->getIdentity()->authorise('core.manage', 'com_uddeim')) {
             throw new \Joomla\CMS\Access\Exception\NotAllowed($this->app->getLanguage()->_('JERROR_ALERTNOAUTHOR'), 403);
         }
 

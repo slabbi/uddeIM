@@ -25,7 +25,7 @@ class SettingsController extends BaseController
     {
         $this->setRedirect(self::SETTINGS_URL);
 
-        if (!$this->checkToken('post', false) || !$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')) {
+        if (!$this->checkToken('post', false) || !$this->app->getIdentity()->authorise('core.manage', 'com_uddeim')) {
             $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_REFUSED'), 'warning');
 
             return;
@@ -77,7 +77,7 @@ class SettingsController extends BaseController
         $session  = $this->app->getSession();
         $decision = $this->input->post->getCmd('archive_decision', '');
 
-        if (!$this->checkToken('post', false) || !$this->app->getIdentity()->authorise('core.admin', 'com_uddeim')
+        if (!$this->checkToken('post', false) || !$this->app->getIdentity()->authorise('core.manage', 'com_uddeim')
             || !$session->get('com_uddeim.archive_decision') || !\in_array($decision, ['leave', 'inbox'], true)) {
             $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_ARCHIVE_REFUSED'), 'warning');
 
