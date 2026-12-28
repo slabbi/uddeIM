@@ -90,6 +90,8 @@ New and improved:
      database has not been updated for emoji yet.
      Users with the same real name can be addressed individually, as
      "real name (username)".
+     Pages open much faster on large sites with MySQL 8. An update
+     replaces two indexes of the table with messages.
 17.) API: sendNewMessage() can hold a message for approval with the new
      optional parameter $delayed.
      Joomla plugins can react to uddeIM with Joomla events, for example
@@ -441,9 +443,6 @@ New - e-mails with a layout:
 125.) Own texts for each e-mail and language on the same page, with
      placeholders to click. Language overrides keep working.
 126.) New button "Send test e-mail" on that page.
-New - speed:
-127.) Much faster pages on large sites with MySQL 8. An update replaces two
-     indexes of the table with messages.
 
 
 Changes in 5.6.3:
