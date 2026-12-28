@@ -17,6 +17,8 @@
 	</files>
 	<languages>
 		<language tag="en-GB">language/en-GB/en-GB.mod_uddeim_statistics.ini</language>
+		<language tag="de-DE">language/de-DE/de-DE.mod_uddeim_statistics.ini</language>
+		<language tag="fr-FR">language/fr-FR/fr-FR.mod_uddeim_statistics.ini</language>
 		<language tag="nl-NL">language/nl-NL/nl-NL.mod_uddeim_statistics.ini</language>
 	</languages>
 	<config>
