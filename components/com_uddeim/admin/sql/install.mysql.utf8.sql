@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS `#__uddeim` (
   `message` text NOT NULL,
   `datum` int(11) default NULL,
   `toread` int(1) NOT NULL default '0',
+  `toreaddate` int(11) NOT NULL default '0',
   `totrash` int(1) NOT NULL default '0',
   `totrashdate` int(11) default NULL,
   `totrashoutbox` int(1) NOT NULL default '0',

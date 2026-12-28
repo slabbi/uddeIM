@@ -420,7 +420,12 @@ try {
     $check('mark as read', [$uddeim->markAsRead($bram, $four), $uddeim->getMessage($bram, $four)->read], [true, true]);
     $check('unread', $ids($uddeim->getMessages($bram, 'inbox', 20, 0, true)), [$three, $one]);
     $check('numbers', [$uddeim->getInboxTotalMessages($bram), $uddeim->getInboxUnreadMessages($bram), $uddeim->getInboxUnreadMessages($bram, $anna)], [3, 2, 1]);
-    $check('mark as unread', [$uddeim->markAsRead($bram, $four, false), $uddeim->getMessage($bram, $four)->read], [true, false]);
+    $readDate = static fn (): int => (int) $db->setQuery("SELECT toreaddate FROM #__uddeim WHERE id = $four")->loadResult();
+    $check('date of reading', abs($readDate() - uddetime($uddeim->getConfiguration()->timezone)) < 60, true);
+    $sql("UPDATE #__uddeim SET toreaddate = 5 WHERE id = $four");
+    $uddeim->markAsRead($bram, $four);
+    $check('reading again keeps the date', $readDate(), 5);
+    $check('mark as unread', [$uddeim->markAsRead($bram, $four, false), $uddeim->getMessage($bram, $four)->read, $readDate()], [true, false, 0]);
     foreach ([0, 1, 3] as $mode) {
         $notices = $api(['cryptmode' => $mode, 'apiread' => 0]);
         $notices->sendNotice($bram, "Test's", "It's \\ [url=http://localhost/?id=1#1]x[/url] $mode");
