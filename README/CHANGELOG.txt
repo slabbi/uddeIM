@@ -516,9 +516,12 @@ New - add-ons, separate downloads that are not in pkg_uddeim:
 135.) Add-on for JEM: notices about registrations, cancellations and
      the waiting list of an event, for the attendee and the organiser.
      Tested with JEM 5.0.2 on Joomla 5.4 and 6.2.
+136.) Add-on for JComments: a notice when someone replies to your
+     comment, and optionally for the author of the article. Tested with
+     JComments 5.0.7 on Joomla 5.4 and 6.2.
 
 New - the plugin plug_uddeim_contentlink:
-136.) Button at each contact of Joomla to write to the linked user. Off
+137.) Button at each contact of Joomla to write to the linked user. Off
      by default.
 
 

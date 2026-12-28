@@ -56,6 +56,7 @@ $addonParts = @(
     , @('integrations/joomgallery', 'uddeim_joomgallery.xml', 'plug_uddeim_joomgallery')
     , @('integrations/hikashop', 'uddeim_hikashop.xml', 'plug_uddeim_hikashop')
     , @('integrations/jem', 'uddeim_jem.xml', 'plug_uddeim_jem')
+    , @('integrations/jcomments', 'uddeim_jcomments.xml', 'plug_uddeim_jcomments')
 )
 $documentation = @('DEVELOPER', 'LICENSES', 'README')
 

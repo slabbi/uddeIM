@@ -36,6 +36,7 @@ plug_uddeim_joomcck_j50           add-on for the extension JoomCCK
 plug_uddeim_joomgallery_j50       add-on for the extension JoomGallery
 plug_uddeim_hikashop_j50          add-on for the extension HikaShop
 plug_uddeim_jem_j50               add-on for the extension JEM
+plug_uddeim_jcomments_j50         add-on for the extension JComments
 
 Install the "cb2_" packages with the plugin installer of Community
 Builder, all other packages with the Joomla extension installer.
@@ -170,6 +171,14 @@ Add-on, not part of pkg_uddeim. Notices in the uddeIM inbox about
 registrations, cancellations and the waiting list of events in JEM.
 Update uddeIM itself before this plugin, and enable the plugin after
 installation.
+
+
+plug_uddeim_jcomments                                    (PLUGIN)
+------------------------------------------------------------------
+Add-on, not part of pkg_uddeim. Notices in the uddeIM inbox when
+someone replies to your comment in JComments. Update uddeIM itself
+before this plugin, enable the plugin after installation and set the
+layout "Tree" in JComments.
 
 
 plug_uddeim_task                                         (PLUGIN)

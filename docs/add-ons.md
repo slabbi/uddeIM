@@ -11,6 +11,7 @@ An add-on connects uddeIM to another extension. The other extension does not hav
 | [JoomGallery](#joomgallery) | At each image, to its owner | No |
 | [HikaShop](#hikashop) | At each product, to the shop | Yes |
 | [JEM](#jem) | Already in uddeIM itself | Yes |
+| [JComments](#jcomments) | No | Yes |
 
 The pictures show the development version on Joomla 6, with invented names and messages. Select a picture to see it in full size.
 
@@ -103,3 +104,26 @@ The organiser sees who registered:
 <a href="screenshots/jem-organiser.png"><img src="screenshots/jem-organiser.png" alt="The uddeIM inbox of the organiser with notices of JEM about two attendees" width="700"></a>
 
 File: `plug_uddeim_jem_j50.zip` · Plugin: "uddeIM JEM" · [More about this add-on](../integrations/jem/README.md)
+
+---
+
+## JComments
+
+[JComments](https://github.com/exstreme/Jcomments-4) adds comments to articles and to items of many other extensions.
+
+**What the add-on adds:**
+
+- A notice when someone replies to your comment, with the start of the reply and a link to it.
+- Optionally, a notice for the author of the article about each new comment.
+
+There is only a button to reply when JComments shows the comments in a tree. Set **Layout** to "Tree" in the options of JComments.
+
+Mark replies to the comment of Lotte:
+
+<a href="screenshots/jcomments-reply.png"><img src="screenshots/jcomments-reply.png" alt="Two comments below an article, the second is a reply to the first" width="700"></a>
+
+Lotte sees it in the inbox:
+
+<a href="screenshots/jcomments-notice.png"><img src="screenshots/jcomments-notice.png" alt="A notice of JComments in uddeIM: Mark Visser replied to your comment, with the text and a link" width="700"></a>
+
+File: `plug_uddeim_jcomments_j50.zip` · Plugin: "uddeIM JComments" · [More about this add-on](../integrations/jcomments/README.md)

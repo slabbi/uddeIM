@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+	<name>uddeIM JComments</name>
+	<creationDate>2026-12-28</creationDate>
+	<author>Stephan Slabihoud</author>
+	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt.</copyright>
+	<license>GNU/GPL version 3</license>
+	<authorEmail>ssl@gmx.de</authorEmail>
+	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
+	<version>6.0.0-dev1</version>
+	<description>PLG_SYSTEM_UDDEIM_JCOMMENTS_DESC</description>
+	<namespace path="src">Uddeim\Plugin\System\UddeimJcomments</namespace>
+	<files>
+		<folder plugin="uddeim_jcomments">services</folder>
+		<folder>src</folder>
+		<folder>language</folder>
+	</files>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field name="replies" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="PLG_SYSTEM_UDDEIM_JCOMMENTS_REPLIES_LABEL" description="PLG_SYSTEM_UDDEIM_JCOMMENTS_REPLIES_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="owner" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="PLG_SYSTEM_UDDEIM_JCOMMENTS_OWNER_LABEL" description="PLG_SYSTEM_UDDEIM_JCOMMENTS_OWNER_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="notice_days" type="number" default="30" min="0" max="3650" filter="uint" label="PLG_SYSTEM_UDDEIM_JCOMMENTS_DAYS_LABEL" description="PLG_SYSTEM_UDDEIM_JCOMMENTS_DAYS_DESC" />
+			</fieldset>
+		</fields>
+	</config>
+</extension>
