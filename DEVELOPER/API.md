@@ -337,7 +337,7 @@ $uddeim->sendNewSysMessage(0, 'one', 'The event has moved to Friday.', systemmsg
 ### sendNotice
 
 ```php
-sendNotice($toid, $sender, $message, $causedby = 0, $validfor = 0, $once = '')
+sendNotice($toid, $sender, $message, $causedby = 0, $validfor = 0, $once = '', $isuseful = null)
 ```
 
 | Parameter | Meaning |
@@ -348,6 +348,7 @@ sendNotice($toid, $sender, $message, $causedby = 0, $validfor = 0, $once = '')
 | `$causedby` | User ID of the user who is the reason for the notice. Nothing is sent if the recipient blocks this user |
 | `$validfor` | Number of hours before the unread notice expires, `0` = does not expire |
 | `$once` | Part of the text, such as an address. Nothing is sent while an unread notice with this text is in the inbox |
+| `$isuseful` | `Closure` that gets the text of such an unread notice, for example to check that its link still works. If it returns `false`, the notice does not count |
 
 A notice is a system message: replies are not possible, and uddeIM sends no e-mail.
 

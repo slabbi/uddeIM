@@ -12,7 +12,9 @@ use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Registry\Registry;
+use Kunena\Forum\Libraries\Forum\KunenaForum;
 use Kunena\Forum\Libraries\Forum\Message\KunenaMessage;
+use Kunena\Forum\Libraries\Forum\Message\KunenaMessageHelper;
 use Kunena\Forum\Libraries\User\KunenaUserHelper;
 
 /**
@@ -80,7 +82,7 @@ final class ForumNotices
                 '[b]' . self::plain((string) $topic->subject) . '[/b]'
             ) . "\n\n[topurl=" . $link . ']' . $language->_('PLG_KUNENA_UDDEIM_KUNENA_NOTICE_OPEN') . '[/topurl]';
 
-            if ($this->api->sendNotice($userId, self::SENDER, $text, $causedBy, $hours, $once)) {
+            if ($this->api->sendNotice($userId, self::SENDER, $text, $causedBy, $hours, $once, self::isPostVisible(...))) {
                 $sent[] = $userId;
             }
         }
@@ -108,6 +110,14 @@ final class ForumNotices
 
         // Kunena 7 answers isAuthorised() for every user with the categories of the first user in the request.
         return isset($user->getAllowedCategories()[(int) $message->catid]) && $message->isAuthorised('read', $user);
+    }
+
+    /** Does the notice lead to a post that is still there? If not, the user has to hear about the next reply. */
+    private static function isPostVisible(string $notice): bool
+    {
+        return preg_match('/&mesid=(\d+)#/', $notice, $post)
+            && KunenaMessageHelper::get((int) $post[1])->exists()
+            && (int) KunenaMessageHelper::get((int) $post[1])->hold === KunenaForum::PUBLISHED;
     }
 
     /** A name or title on one line, without BB code. */

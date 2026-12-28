@@ -596,14 +596,16 @@ class uddeIMAPI {
 	// $causedby: the user who is the reason for the notice. If the recipient blocks this user, there is no notice.
 	// $validfor: number of hours before the unread notice expires, 0 = does not expire
 	// $once: part of the text. If an unread notice from this sender has it already, there is no second one.
+	// $isuseful: function that gets the text of such an unread notice. If it returns false, the notice does not count,
+	// for example because its link leads to a page that is gone.
 	// The same text is never stored twice. Returns true if the user has the notice.
-	function sendNotice($toid, $sender, $message, $causedby=0, $validfor=0, $once='') {
+	function sendNotice($toid, $sender, $message, $causedby=0, $validfor=0, $once='', ?\Closure $isuseful=null) {
 		$toid = (int)$toid;
 		if (!uddeIMgetUserExists($toid) || uddeIMgetUserBlock($toid) || $this->isInboxLimitReached($toid))
 			return false;
 		if ($causedby && $this->config->blocksystem && uddeIMcheckBlockerBlocked($toid, (int)$causedby))
 			return false;
-		if ($this->hasNotice($toid, (string)$sender, (string)$message, (string)$once))
+		if ($this->hasNotice($toid, (string)$sender, (string)$message, (string)$once, $isuseful))
 			return true;
 
 		$api = clone $this;
@@ -612,7 +614,7 @@ class uddeIMAPI {
 		return $api->sendNewSysMessage(0, 'one', $message, 1, (int)$validfor, 0, 0, $toid) === 0;
 	}
 
-	private function hasNotice(int $toid, string $sender, string $message, string $once): bool {
+	private function hasNotice(int $toid, string $sender, string $message, string $once, ?\Closure $isuseful=null): bool {
 		$database = uddeIMgetDatabase();
 		$name = $database->quote(uddeIMsystemName($sender));
 		$database->setQuery("SELECT message, cryptmode, crypthash, toread, totrash FROM `#__uddeim` WHERE toid=".$toid." AND fromid=0 AND systemflag=1 AND systemmessage=".$name.uddeIMnotExpired()." ORDER BY id DESC", 0, 200);
@@ -620,7 +622,7 @@ class uddeIMAPI {
 		$message = uddeIMstripTags($message);
 		foreach ($database->loadObjectList() as $row) {
 			$text = stripslashes((string)uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $this->config->cryptkey));
-			if ($text === $message || ($once !== '' && !$row->toread && !$row->totrash && str_contains($text, $once)))
+			if ($text === $message || ($once !== '' && !$row->toread && !$row->totrash && str_contains($text, $once) && (!$isuseful || $isuseful($text))))
 				return true;
 		}
 		return false;

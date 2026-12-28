@@ -190,7 +190,7 @@ try {
         'sendNewMessage' => 'fromid,toid,message,sendnotification?,updatelastsent?,delayed?',
         'sendNewMessageDelayed' => 'fromid,toid,message,sendnotification?,updatelastsent?',
         'sendNewSysMessage' => 'fromid,recipients,message,systemmsg?,validfor?,sendnotification?,forceembedded?,onerecipient?',
-        'sendNotice' => 'toid,sender,message,causedby?,validfor?,once?',
+        'sendNotice' => 'toid,sender,message,causedby?,validfor?,once?,isuseful?',
         'isAttachmentAvailable' => '',
         'appendAttachment' => 'messageID,filename,originalname,id',
         'registerHook' => 'event,callback',
@@ -454,6 +454,8 @@ try {
         $check("mode $mode: the same notice", [$uddeim->sendNotice($bram, "Test's", $text), $count() - $before], [true, 1]);
         $check("mode $mode: once", [$uddeim->sendNotice($bram, "Test's", "Other $text", once: "?id=$mode#"), $count() - $before], [true, 1]);
         $check("mode $mode: another notice", [$uddeim->sendNotice($bram, "Test's", "Other $text"), $count() - $before], [true, 2]);
+        $check("mode $mode: once, still useful", [$uddeim->sendNotice($bram, "Test's", "Third $text", once: "?id=$mode#", isuseful: static fn (string $notice): bool => str_contains($notice, "It's")), $count() - $before], [true, 2]);
+        $check("mode $mode: once, not useful anymore", [$uddeim->sendNotice($bram, "Test's", "Third $text", once: "?id=$mode#", isuseful: static fn (): bool => false), $count() - $before], [true, 3]);
     }
     $sql("UPDATE #__uddeim SET toread = 1, totrash = 1, totrashdate = datum WHERE toid = $bram AND systemflag = 1");
     $before = $count();
