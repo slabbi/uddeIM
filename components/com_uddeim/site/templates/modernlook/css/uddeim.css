@@ -225,14 +225,19 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim #uddeim-overview table td:nth-child(6) {
-  /*width: 70px !important;*/
+  min-width: 60px;
 }
 
 #uddeim #uddeim-overview table td:nth-child(3) {
   color: #666;
-  font-size: 12px;
   font-weight: bold;
   text-align: left !important;
+}
+
+/* Trash can: the third column is the text */
+#uddeim #uddeim-overview table td.uddeim-teaser {
+  font-weight: normal;
+  text-indent: 0;
 }
 
 #uddeim #uddeim-overview table td:nth-child(5) {
@@ -634,7 +639,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
     display: none;
   }
   
-  #uddeim #uddeim-overview table tr:last-child {
+  #uddeim #uddeim-overview table tr:not([class]):last-child {
     background: #f6f6f6;
     height: 40px;
   }
@@ -695,6 +700,40 @@ img[src*="icon_down"], img[src*="icon_up"] {
     bottom: 5px;
     left: 60px;
     width: auto !important;
+  }
+
+  /* Trash can: no checkboxes, so every column is one place further to the left */
+  #uddeim #uddeim-overview table td:has(+ td.uddeim-teaser) {
+    bottom: auto;
+    left: 30px;
+    top: 5px;
+  }
+
+  #uddeim #uddeim-overview table td.uddeim-teaser {
+    border-top: 1px solid #ddd;
+    left: 0;
+    line-height: 1.5;
+    overflow: hidden;
+    padding: 5px 10px;
+    right: 0;
+    text-overflow: ellipsis;
+    top: 40px;
+  }
+
+  #uddeim #uddeim-overview table td.uddeim-teaser + td {
+    border-top: 0;
+    font-size: 11px;
+    left: auto;
+    padding: 0;
+    right: 10px;
+    top: 5px;
+  }
+
+  #uddeim #uddeim-overview table td.uddeim-teaser + td + td {
+    bottom: 5px;
+    left: 10px;
+    right: auto;
+    top: auto;
   }
 
   #uddeim #uddeim-overview table th.sectiontablefooter {
