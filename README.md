@@ -189,6 +189,8 @@ Historical source is retained for reference. This table is not a promise of ongo
 
 To report bugs or propose contributions, use the [issue tracker](https://github.com/slabbi/uddeIM/issues) and [pull requests](https://github.com/slabbi/uddeIM/pulls). Keep changes focused, describe how they were tested and preserve existing attribution and licence notices.
 
+Do not report a security problem in a public issue. See the [security policy](SECURITY.md).
+
 ## Licence and credits
 
 The core component declares the [GNU General Public License, version 3](https://github.com/slabbi/uddeIM/blob/main/LICENSES/gpl-3.0.txt), with source headers permitting version 3 or later where stated. Several bundled modules and plugins declare GPL version 2. Other extensions, assets and historical documents may have their own licence and copyright notices. Consult the [LICENSES directory](https://github.com/slabbi/uddeIM/tree/main/LICENSES) and the corresponding source files, and preserve their notices.
