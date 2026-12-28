@@ -27,6 +27,11 @@
 	line-height: 1;
 }
 
+/* The header of Cassiopeia has a dark background, with white text. */
+.container-header .uddeim-notifier-icon a {
+	color: #fff;
+}
+
 .uddeim-notifier-icon .uddeim-notifier-envelope {
 	width: 1.5em;
 	height: 1.5em;
