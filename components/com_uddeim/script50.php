@@ -244,7 +244,7 @@ class com_uddeimInstallerScript extends \stdClass
             // Joomla reads the address of the Help button in the options from this parameter.
             $this->setParams(['helpURL' => 'components/com_uddeim/help/{keyref}.html']);
             $this->setDefaultAccess();
-            $this->addReportColumns();
+            $this->addNewColumns();
             $this->replaceSlowIndexes();
             $this->rememberOldKey();
             $this->makeSettingsUnique();
@@ -316,12 +316,18 @@ class com_uddeimInstallerScript extends \stdClass
     }
 
     // The SQL files of an update add these columns. A table that was kept after uninstalling an older version still needs them.
-    private function addReportColumns(): void {
+    private function addNewColumns(): void {
         $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
-        $present = $db->getTableColumns('#__uddeim_spam');
-        foreach (['reason' => "varchar(100) NOT NULL DEFAULT ''", 'status' => 'tinyint unsigned NOT NULL DEFAULT 0', 'changed' => 'int unsigned NOT NULL DEFAULT 0', 'changedby' => 'int unsigned NOT NULL DEFAULT 0', 'signals' => 'tinyint unsigned NOT NULL DEFAULT 0'] as $name => $type) {
-            if (!isset($present[$name])) {
-                $db->setQuery('ALTER TABLE ' . $db->quoteName('#__uddeim_spam') . ' ADD COLUMN ' . $db->quoteName($name) . ' ' . $type)->execute();
+        $columns = [
+            '#__uddeim_spam' => ['reason' => "varchar(100) NOT NULL DEFAULT ''", 'status' => 'tinyint unsigned NOT NULL DEFAULT 0', 'changed' => 'int unsigned NOT NULL DEFAULT 0', 'changedby' => 'int unsigned NOT NULL DEFAULT 0', 'signals' => 'tinyint unsigned NOT NULL DEFAULT 0'],
+            '#__uddeim_emn' => ['forumnotices' => 'int(1) NOT NULL DEFAULT 1', 'forumnoticesoff' => "varchar(255) NOT NULL DEFAULT ''", 'sentday' => 'int(11) NOT NULL DEFAULT 0', 'daycount' => 'int(11) NOT NULL DEFAULT 0'],
+        ];
+        foreach ($columns as $table => $names) {
+            $present = $db->getTableColumns($table);
+            foreach ($names as $name => $type) {
+                if (!isset($present[$name])) {
+                    $db->setQuery('ALTER TABLE ' . $db->quoteName($table) . ' ADD COLUMN ' . $db->quoteName($name) . ' ' . $type)->execute();
+                }
             }
         }
     }
