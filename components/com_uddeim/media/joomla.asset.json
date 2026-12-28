@@ -56,6 +56,12 @@
       "version": "auto"
     },
     {
+      "name": "com_uddeim.admin-pages",
+      "type": "style",
+      "uri": "com_uddeim/admin-pages.css",
+      "version": "auto"
+    },
+    {
       "name": "com_uddeim.admin-check",
       "type": "script",
       "uri": "com_uddeim/admin-check.js",

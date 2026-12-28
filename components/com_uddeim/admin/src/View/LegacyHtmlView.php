@@ -5,7 +5,6 @@ namespace Uddeim\Component\Uddeim\Administrator\View;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -50,18 +49,5 @@ abstract class LegacyHtmlView extends BaseHtmlView
     protected function pageIcon(): string
     {
         return 'envelope';
-    }
-
-    /** True when the Import page has something to offer: a supported source exists and no import was done. */
-    protected function importAvailable(): bool
-    {
-        if ((int) $this->config->pmsimportdone > 1) {
-            return false;
-        }
-
-        $model = Factory::getApplication()->bootComponent('com_uddeim')->getMVCFactory()
-            ->createModel('Import', 'Administrator', ['ignore_request' => true]);
-
-        return $model->getSources() !== [];
     }
 }

@@ -6,6 +6,7 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Dashboard;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Uri\Uri;
@@ -13,33 +14,41 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
 use Uddeim\Component\Uddeim\Administrator\Model\DashboardModel;
 
-/** uddeIM start page with grouped administrator shortcuts. */
+/** uddeIM start page: what needs attention, the messages of the last days and the other pages. */
 class HtmlView extends BaseHtmlView
 {
-    /** @var string uddeIM administrator logo URL */
-    public $logoUrl = '';
+    /** Number of days in the chart. */
+    private const DAYS = 30;
 
-    /** @var array<int, array{title: string, buttons: array<int, array{link: string, image: string, name: string, waiting: string}>}> */
-    public $groups = [];
+    /** @var array<int, array{badge: string, icon: string, type: string, title: string, text: string, link: string, action: string}> */
+    public $tasks = [];
 
-    /** @var bool Whether the settings wait for a scheduled task that is not there */
-    public $cleanupStopped = false;
+    /** @var array<string, int> Date (Y-m-d) => number of messages */
+    public $days = [];
 
-    /** @var string Language key of a problem with the folder of the attachments, or '' */
-    public $folderProblem = '';
+    /** @var array<int, array{link: string, icon: string, title: string, text: string}> */
+    public $pages = [];
+
+    /** @var bool Pages of features that are installed */
+    private $hasHeld;
+    private $hasReports;
 
     public function display($tpl = null)
     {
-        $this->logoUrl = Uri::root() . 'administrator/components/com_uddeim/uddeim-logo.svg';
-        $this->prepareGroups();
-        $this->cleanupStopped = $this->getModel()->isCleanupStopped();
-        $this->folderProblem = Attachments::problem();
+        $app = Factory::getApplication();
 
-        $document = Factory::getApplication()->getDocument();
-        $document->getWebAssetManager()->registerAndUseStyle(
-            'com_uddeim.dashboard',
-            Uri::root() . 'administrator/components/com_uddeim/admin.uddeim5.css'
-        );
+        // The pages for held and for reported messages only exist when their feature files are installed.
+        $this->hasHeld    = is_file(JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.mcp.php');
+        $this->hasReports = is_file(JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.spamcontrol.php');
+
+        $this->prepareTasks();
+        $this->preparePages();
+        $this->days = $this->getModel()->getMessagesPerDay(self::DAYS);
+
+        $wa = $app->getDocument()->getWebAssetManager();
+        $wa->registerAndUseStyle('com_uddeim.dashboard', Uri::root() . 'administrator/components/com_uddeim/admin.uddeim5.css');
+        $wa->getRegistry()->addExtensionRegistryFile('com_uddeim');
+        $wa->useStyle('com_uddeim.admin-pages');
 
         ToolbarHelper::title($this->pageTitle(), 'envelope');
 
@@ -51,60 +60,108 @@ class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
-    private function prepareGroups(): void
+    /** What the administrator can do now, the messages of users first. */
+    private function prepareTasks(): void
     {
         /** @var DashboardModel $model */
-        $model = $this->getModel();
+        $model  = $this->getModel();
+        $config = $model->getConfig();
+        $held   = $this->hasHeld ? $model->getHeldCount() : 0;
+        $spam   = $this->hasReports ? $model->getReportedCount() : 0;
 
-        // Like Joomla's own quick icons, all icons use the administrator template colour.
-        $button = static fn (string $key, string $link, string $icon, string $waiting = ''): array => [
-            'link'    => $link,
-            'image'   => 'icon-' . $icon,
-            'name'    => 'COM_UDDEIM_DASHBOARD_' . strtoupper($key),
-            'waiting' => $waiting,
-        ];
-        $view = static fn (string $name): string => 'index.php?option=com_uddeim&view=' . $name;
-
-        $configuration = [
-            $button('settings', $view('settings'), 'cog'),
-            $button('mails', $view('mails'), 'paint-brush'),
-            $button('usersettings', $view('usersettings'), 'users'),
-        ];
-        $tools = [];
-
-        // The pages for held and for reported messages only exist when their feature files are installed.
-        if (is_file(JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.mcp.php')) {
-            $tools[] = $button('mcp', $view('mcp'), 'envelope', $this->waiting('COM_UDDEIM_DASHBOARD_HELD', $model->getHeldCount()));
+        if ($held) {
+            $since = $model->getOldestHeld();
+            $this->addTask('held', $this->pageUrl('mcp'), 'REVIEW', $since ? $this->dateText($since) : '', (string) $held);
         }
 
-        if (is_file(JPATH_ADMINISTRATOR . '/components/com_uddeim/admin.spamcontrol.php')) {
-            $tools[] = $button('reports', $view('reports'), 'flag', $this->waiting('COM_UDDEIM_DASHBOARD_REPORTED', $model->getReportedCount()));
+        if ($spam) {
+            $this->addTask('reported', $this->pageUrl('reports'), 'OPEN', '', (string) $spam);
         }
 
-        // Only when a supported component was found and nothing was imported yet.
-        if ($model->isImportAvailable()) {
-            $tools[] = $button('import', $view('import'), 'upload');
+        if ($model->isCleanupStopped()) {
+            $this->addTask('cleanup', $this->pageUrl('maintenance'), 'SOLVE', '', '', 'wrench');
         }
 
-        $tools[] = $button('maintenance', $view('maintenance'), 'wrench');
-        $tools[] = $button('modules', $view('modules'), 'cube');
+        if ($problem = Attachments::problem()) {
+            $this->addTask('folder', $this->pageUrl('maintenance'), 'SOLVE', Text::_($problem), '', 'folder-open');
+        }
 
-        $overview = [
-            $button('statistics', $view('statistics'), 'chart'),
-            $button('about', $view('about'), 'info-circle'),
-        ];
+        if (!$config->emailtrafficenabled) {
+            $this->addTask('email', $this->pageUrl('settings') . '#uddeim-email', 'SETUP', Text::_('COM_UDDEIM_SETTING_EMAILTRAFFICENABLED_LABEL'), '', 'envelope');
+        }
 
-        $this->groups = [
-            ['title' => 'COM_UDDEIM_DASHBOARD_GROUP_CONFIGURATION', 'buttons' => $configuration],
-            ['title' => 'COM_UDDEIM_DASHBOARD_GROUP_TOOLS', 'buttons' => $tools],
-            ['title' => 'COM_UDDEIM_DASHBOARD_GROUP_OVERVIEW', 'buttons' => $overview],
+        if ((int) $config->enableattachment === 1 && trim((string) $config->attachmentgroups) === '') {
+            $this->addTask('attachments', $this->pageUrl('settings') . '#uddeim-group-files', 'SETUP', '', '', 'paperclip');
+        }
+
+        if ((int) $config->pubfrontend === 1 && !$config->usecaptcha) {
+            $this->addTask('captcha', $this->pageUrl('settings') . '#uddeim-group-spam', 'SETUP', '', '', 'shield-alt');
+        }
+
+        if (!$this->tasks) {
+            $this->addTask('none', '', '', '', '', 'check', 'fine');
+        }
+
+        if ($last = $model->getLastCleanup()) {
+            $this->addTask('cleaned', '', '', $this->dateText($last), '', 'check', 'fine');
+        }
+    }
+
+    /**
+     * @param   string  $name    COM_UDDEIM_DASHBOARD_TASK_<NAME> and _DESC
+     * @param   string  $value   Inserted in the second line
+     * @param   string  $number  Shown in place of the icon
+     */
+    private function addTask(string $name, string $link, string $action, string $value, string $number, string $icon = '', string $type = 'alert'): void
+    {
+        $key = 'COM_UDDEIM_DASHBOARD_TASK_' . strtoupper($name);
+
+        $this->tasks[] = [
+            'badge'  => $number,
+            'icon'   => $icon,
+            'type'   => $number === '' ? $type : '',
+            'title'  => $number === '1' ? Text::_($key . '_1') : Text::_($key),
+            'text'   => Text::sprintf($key . '_DESC', $value),
+            'link'   => $link,
+            'action' => $action === '' ? '' : Text::_('COM_UDDEIM_DASHBOARD_ACTION_' . $action),
         ];
     }
 
-    /** Text with the number of rows that wait for the administrator, or '' when there are none. */
-    private function waiting(string $text, int $count): string
+    private function preparePages(): void
     {
-        return $count ? Text::sprintf($text, $count) : '';
+        $pages = ['settings' => 'cog', 'mails' => 'paint-brush', 'usersettings' => 'users'];
+
+        if ($this->hasHeld) {
+            $pages['mcp'] = 'envelope';
+        }
+
+        if ($this->hasReports) {
+            $pages['reports'] = 'flag';
+        }
+
+        $pages += ['maintenance' => 'wrench', 'modules' => 'cube', 'statistics' => 'chart'];
+
+        // Only when a supported component was found and nothing was imported yet.
+        if ($this->getModel()->isImportAvailable()) {
+            $pages['import'] = 'upload';
+        }
+
+        // Like Joomla's own quick icons, all icons use the administrator template colour.
+        foreach ($pages + ['about' => 'info-circle'] as $view => $icon) {
+            $key           = 'COM_UDDEIM_DASHBOARD_' . strtoupper($view);
+            $this->pages[] = ['link' => $this->pageUrl($view), 'icon' => $icon, 'title' => Text::_($key), 'text' => Text::_($key . '_DESC')];
+        }
+    }
+
+    private function pageUrl(string $view): string
+    {
+        return 'index.php?option=com_uddeim&view=' . $view;
+    }
+
+    /** Date and time; the model gives them in the time zone of the administrator. */
+    private function dateText(\DateTimeInterface $date): string
+    {
+        return HTMLHelper::_('date', $date->format('Y-m-d H:i:s'), Text::_('DATE_FORMAT_LC5'), null);
     }
 
     private function pageTitle(): string

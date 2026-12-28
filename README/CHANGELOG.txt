@@ -468,9 +468,24 @@ New - e-mails with a layout:
      of a group may write, and how many messages they may send per day.
      Replies to received messages can always be allowed. Without rules
      nothing changes.
+129.) New layout for the settings: the ten tabs have groups with a title,
+     and each setting has one line of explanation, with the rest behind
+     "more". 48 settings moved to a tab where they fit better, for
+     example the captcha from "System" to "Blocking". There is a search
+     in all settings (also with the name of the old tab), a filter for
+     the settings that differ from a new installation, and a link to
+     restore the default value. The number of changes that are not saved
+     yet is shown, with a button to undo them. All stored settings keep
+     their value.
+130.) "Stop e-mail" is now "Send e-mail": on means that uddeIM sends
+     e-mails. The periods for messages have the choice "Always keep"
+     instead of 36524 days.
+131.) New dashboard: what needs attention, with a button to solve it,
+     the messages of the last 30 days, a search for settings, and a
+     short description of each page.
 
 New - add-ons, separate downloads that are not in pkg_uddeim:
-129.) Add-on for JoomCCK: a button at each record to write to its author,
+132.) Add-on for JoomCCK: a button at each record to write to its author,
      and the notices of JoomCCK in the inbox. Tested with JoomCCK 6.4.10
      on Joomla 5.4 and 6.2.
 130.) Add-on for JoomGallery: a button at each image to write to its
