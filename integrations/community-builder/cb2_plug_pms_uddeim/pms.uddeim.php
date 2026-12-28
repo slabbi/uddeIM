@@ -424,17 +424,27 @@ class getuddeimTab extends cbPMSHandler {
 							.$this->_unHtmlspecialchars($this->_getLangDefinition($tab->title)).(($showSubject && $capabilities["subject"])?"" : ":")."</div>\n";
 		$return .= $this->_writeTabDescription( $tab, $user );
 
+		// uddeIM cuts a message that is too long. The browser stops the user before that, with room for the subject.
+		$maxsub = $maxmsg = '';
+		$maxlength = (int)$this->config->maxlength;
+		if ($maxlength > 0) {
+			$cs = $this->config->languagecharset;
+			$subjectlength = max(min(100, intdiv($maxlength, 4)), uddeIM_utf8_strlen($cs, _UDDEIM_PM_PROFILEMSG));
+			$maxsub = ' maxlength="'.$subjectlength.'"';
+			$maxmsg = ' maxlength="'.max(1, $maxlength - $subjectlength - strlen("[b][/b]\n\n")).'"';
+		}
+
 		$base_url = $this->_getAbsURLwithParam(array());
 		$return .= '<form method="post" action="'.$base_url.'">';
 		$return .= '<table cellspacing="0" cellpadding="5" class="contentpane" style="border:0px;align:left;width:90%;">';
 		if ($showSubject && $capabilities["subject"]) {
 			$return .= '<tr><td><b>'._UDDEIM_PM_EMAILFORMSUBJECT.'</b></td>';
 			$return .= '<td><input type="text" class="inputbox" name="'.$this->_getPagingParamName("newsub")
-					.'" size="'.($width-8).'" value="'.htmlspecialchars($newsub ?? '', ENT_QUOTES, 'UTF-8').'" /></td></tr>';
+					.'" size="'.($width-8).'" value="'.htmlspecialchars($newsub ?? '', ENT_QUOTES, 'UTF-8').'"'.$maxsub.' /></td></tr>';
 			$return .= '<tr><td colspan="2"><b>'._UDDEIM_PM_EMAILFORMMESSAGE.'</b></td></tr>';
 		}
 		$return .= '<tr><td colspan="2"><textarea name="'.$this->_getPagingParamName("newmsg")
-				.'" class="inputbox" rows="'.$height.'" cols="'.$width.'">'.htmlspecialchars($newmsg ?? '', ENT_QUOTES, 'UTF-8').'</textarea></td></tr>';
+				.'" class="inputbox" rows="'.$height.'" cols="'.$width.'"'.$maxmsg.'>'.htmlspecialchars($newmsg ?? '', ENT_QUOTES, 'UTF-8').'</textarea></td></tr>';
 		if (uddeIMneedsCAPTCHA($groups, $this->config)) {
 			ob_start();
 			uddeIMshowCAPTCHA($groups, $this->config);
