@@ -286,7 +286,9 @@ If the installer stops
 ----------------------
 "uddeIM configuration installation stopped" means that the installer could
 not read the existing settings or tables safely. No settings have been
-reset and the old version keeps working. Check the table above. If your
+reset and the old version keeps working. If an earlier upgrade was cut
+off, for example by a time limit of the server, install the same package
+again: it normally continues where it stopped. Check the table above. If your
 version should work, report it with your uddeIM, Joomla and PHP versions:
 https://github.com/slabbi/uddeIM/issues
 
