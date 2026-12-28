@@ -17,7 +17,7 @@
 #kunena .udde-forum #uddeim :is(.uim-btn,.uim-link,.uim-preview,.page-link){color:var(--uim-ink)}
 #kunena .udde-forum #uddeim :is(.uim-more>div a,.uim-tabs a){color:var(--uim-ink)}
 #kunena .udde-forum #uddeim :is(.uim-iconbtn,.uim-chip,.uim-star a,.uim-status a,.uim-tabs a:not(:hover,.uim-active)){color:var(--uim-muted)}
-#kunena .udde-forum #uddeim .uim-chip[aria-pressed="true"]{color:var(--uim-link)}
+#kunena .udde-forum #uddeim .uim-chip:is([aria-pressed="true"],[aria-current]){color:var(--uim-link)}
 #kunena .udde-forum #uddeim :is(.uim-primary,.btn-primary,input.button){color:#fff}
 #kunena .udde-forum #uddeim .uim-danger.uim-danger,#kunena .udde-forum #uddeim .uim-more>div .uim-danger{color:var(--uim-danger)}
 #kunena .udde-forum #uddeim .uim-star a:has(img[src*="staron"]){color:var(--uim-star)}

@@ -32,6 +32,9 @@ abstract class MessageListHtmlView extends MailboxHtmlView
     /** @var string HTML of the filter above the list */
     public $filterTop = '';
 
+    /** @var string HTML of the choice between private messages and notices of the forum, only in the inbox */
+    public $kindFilter = '';
+
     /** @var string HTML of the filter below the list */
     public $filterBottom = '';
 
@@ -95,14 +98,19 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         $sort   = (int) $state->get('list.sort');
         $filter = [$state->get('filter.user'), $state->get('filter.unread'), $state->get('filter.flagged')];
 
-        $filterQuery = \uddeIMmailboxListQuery(array_combine(['filter_user', 'filter_unread', 'filter_flagged'], $filter));
+        $kind   = $page === 'inbox' ? (int) $state->get('filter.kind') : 0;
+
+        $filterQuery = \uddeIMmailboxListQuery(
+            array_combine(['filter_user', 'filter_unread', 'filter_flagged'], $filter) + ['filter_kind' => $kind]
+        );
         $listQuery   = $filterQuery . \uddeIMmailboxListQuery(['sort_mode' => $sort]);
 
         $status = $this->describeStorage();
         $rows   = $model->getItems($config);
 
-        $printFilter = fn () => $this->renderFilter($page, $filter, (int) $total, $sort);
+        $printFilter = fn () => $this->renderFilter($page, $filter, (int) $total, $sort, $kind);
         $this->filterTop = in_array($config->enablefilter, [1, 3]) ? $printFilter() : '';
+        $this->kindFilter = $page === 'inbox' ? $this->renderKindFilter($filter, $sort, $kind) : '';
 
         $search = $model->getSearch($config);
         $this->searchBar = $this->capture(
@@ -111,7 +119,7 @@ abstract class MessageListHtmlView extends MailboxHtmlView
 
         if (!$rows) {
             $this->emptyMessage = $this->capture(
-                'uddeIMshowNoMessage', $page, $filter[0] || $search?->isActive(), $filter[1], $filter[2]
+                'uddeIMshowNoMessage', $page, $filter[0] || $kind || $search?->isActive(), $filter[1], $filter[2]
             );
 
             return 'none';

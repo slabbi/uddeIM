@@ -105,3 +105,20 @@
 #uddeim-overview .uddeim-report-reasons .form-check-input {
 	border: 1px solid #6c757d;
 }
+
+/* The choice between private messages and notices of the forum, above the inbox. */
+#uddeim .uddeim-kinds {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1em;
+	margin: 0.5em 0;
+}
+#uddeim .uddeim-kinds a {
+	display: inline-block;
+}
+#uddeim .uddeim-kinds a::first-letter {
+	text-transform: uppercase;
+}
+#uddeim .uddeim-kinds a[aria-current] {
+	font-weight: bold;
+}

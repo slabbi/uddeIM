@@ -182,7 +182,7 @@
 #uddeim button.uim-chip { display: inline-block; }
 #uddeim .uim-chip:hover { background: var(--uim-soft); text-decoration: none; }
 #uddeim .uim-chip .uim-i { width: 1rem; height: 1rem; }
-#uddeim .uim-chip[aria-pressed="true"] { color: var(--uim-link); font-weight: 650; }
+#uddeim .uim-chip:is([aria-pressed="true"], [aria-current]) { color: var(--uim-link); font-weight: 650; }
 
 /* ---------- Title and tabs ---------- */
 
@@ -227,6 +227,8 @@
 #uddeim .uim-choices { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: .25rem; }
 #uddeim .uim-filter { flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: center; }
 #uddeim .uim-filter select { max-width: 9rem; min-height: 2.5rem; padding: 0 .4rem; border: 1px solid var(--uim-line); border-radius: .5rem; background: var(--uim-paper); color: var(--uim-ink); font-size: .9rem; }
+#uddeim .uddeim-kinds { flex: 0 0 100%; gap: 0; margin: 0; }
+#uddeim .uddeim-kinds .uim-chip { line-height: 2.75rem; }
 #uddeim .uim-select { margin: 0 0 0 auto; }
 #uddeim .uim-select-toggle:checked ~ .uim-choices .uim-select { color: var(--uim-link); font-weight: 650; }
 #uddeim .uim-select-toggle:focus-visible ~ .uim-choices .uim-select { outline: 2px solid var(--uim-link); }

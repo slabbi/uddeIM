@@ -812,7 +812,15 @@ function uddeIMgetArchiveCount($myself, $filter_user=0, $filter_unread=0, $filte
 	return $total;
 }
 
-function uddeIMgetInboxCount($myself, $filter_user=0, $filter_unread=0, $filter_flagged=0, $search=null) {
+// Condition for the kind of messages in the inbox: 0 = all, 1 = without the notices of the forum, 2 = only these notices.
+// They come from the plugin "uddeIM Kunena" as system messages of the sender "Forum".
+function uddeIMkindFilterSQL(int $kind): string {
+	if (!$kind)
+		return "";
+	return " AND ".($kind == 1 ? "NOT " : "")."(a.fromid=0 AND a.systemflag<>0 AND a.systemmessage='Forum')";
+}
+
+function uddeIMgetInboxCount($myself, $filter_user=0, $filter_unread=0, $filter_flagged=0, $search=null, $filter_kind=0) {
 	$database = uddeIMgetDatabase();
 //	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=0";
 // OPT
@@ -821,6 +829,7 @@ function uddeIMgetInboxCount($myself, $filter_user=0, $filter_unread=0, $filter_
 	if ($filter_user==-1) $filter = " AND a.fromid=0";
 	if ($filter_unread) $filter .= " AND a.toread=0";
 	if ($filter_flagged) $filter .= " AND a.flagged<>0";
+	$filter .= uddeIMkindFilterSQL((int)$filter_kind);
 	if ($search) $filter .= $search->condition('inbox');
 	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=0 AND `a`.`delayed`=0".uddeIMnotExpired('a.').$filter;
 	$database->setQuery($sql);
@@ -1150,7 +1159,7 @@ function uddeIMsenderSortSQL($config): string {
 		." ELSE COALESCE(".$text($config->realnames ? "b.name" : "b.username").", ".$text("a.publicname").", '') END";
 }
 
-function uddeIMselectInbox($myself, $limitstart, $limit, $config, $filter_user=0, $filter_unread=0, $filter_flagged=0, $sort_mode=0, $search=null) {
+function uddeIMselectInbox($myself, $limitstart, $limit, $config, $filter_user=0, $filter_unread=0, $filter_flagged=0, $sort_mode=0, $search=null, $filter_kind=0) {
 	$database = uddeIMgetDatabase();
 //	$sql = "SELECT a.*, b.".($config->realnames ? "name" : "username")." AS fromname FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0 AND archived=0 ORDER BY datum DESC LIMIT ".(int)$limitstart.", ".(int)$limit;
 // OPT
@@ -1159,6 +1168,7 @@ function uddeIMselectInbox($myself, $limitstart, $limit, $config, $filter_user=0
 	if ($filter_user==-1) $filter = " AND a.fromid=0";
 	if ($filter_unread) $filter .= " AND a.toread=0";
 	if ($filter_flagged) $filter .= " AND a.flagged<>0";
+	$filter .= uddeIMkindFilterSQL((int)$filter_kind);
 	if ($search) $filter .= $search->condition('inbox');
 	$filter .= uddeIMnotExpired('a.');
 

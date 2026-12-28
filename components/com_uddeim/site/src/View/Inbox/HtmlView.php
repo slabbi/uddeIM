@@ -42,6 +42,9 @@ class HtmlView extends MessageListHtmlView
         $isUser = $row->fromid && $row->fromname && (!$row->systemflag || $row->systemmessage == $name);
         $sender = $this->escapeName($row->systemflag ? $row->systemmessage : $name);
 
+        // The list beside the open message shows the same kind of messages.
+        $kind = \uddeIMmailboxListQuery(['filter_kind' => (int) $this->getModel()->getState('filter.kind')]);
+
         $actions = [];
         if ($config->allowforwards) {
             $actions['forward'] = [
@@ -71,7 +74,7 @@ class HtmlView extends MessageListHtmlView
             'flagged'     => (bool) $row->flagged,
             'encrypted'   => $encrypted,
             'attachments' => $this->countAttachments($row),
-            'url'         => $this->link($encrypted ? 'showpass' : 'show', $message),
+            'url'         => $this->link($encrypted ? 'showpass' : 'show', $message . $kind),
             'text'        => $this->firstWords($row),
             'date'        => $this->formatDate($row->datum),
             'user'        => $isUser ? $this->linkUser($row->fromid, $sender) : $sender,

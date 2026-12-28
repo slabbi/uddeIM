@@ -56,22 +56,26 @@ abstract class MessageListModel extends BaseDatabaseModel
         return (int) ($this->getState('list.limit') ?: $config->perpage);
     }
 
-    /** Result of a function that counts the messages of a user with the filter and the search. */
-    protected function countWith(callable $count, $config): int
+    /**
+     * Result of a function that counts the messages of a user with the filter and the search.
+     *
+     * @param mixed ...$more further arguments, for a filter that only this box has
+     */
+    protected function countWith(callable $count, $config, ...$more): int
     {
         return $count(
             $this->getState('user.id'), $this->getState('filter.user'), $this->getState('filter.unread'),
-            $this->getState('filter.flagged'), $this->getSearch($config)
+            $this->getState('filter.flagged'), $this->getSearch($config), ...$more
         );
     }
 
     /** Result of a function that selects one page of the messages of a user with the filter and the search. */
-    protected function selectWith(callable $select, $config): array
+    protected function selectWith(callable $select, $config, ...$more): array
     {
         return $select(
             $this->getState('user.id'), $this->getStart($config), $this->getLimit($config), $config,
             $this->getState('filter.user'), $this->getState('filter.unread'), $this->getState('filter.flagged'),
-            $this->getState('list.sort'), $this->getSearch($config)
+            $this->getState('list.sort'), $this->getSearch($config), ...$more
         );
     }
 }
