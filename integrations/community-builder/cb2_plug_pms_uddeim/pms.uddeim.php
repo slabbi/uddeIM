@@ -43,6 +43,7 @@ class getuddeimTab extends cbPMSHandler {
 	var $myuserid;
 	var $mygroupid;
 	var $api = null;
+	var $recipients = array();
 
 	function __construct() {
 		if (method_exists($this, "cbPMSHandler"))
@@ -210,11 +211,28 @@ class getuddeimTab extends cbPMSHandler {
 
 		if ($subject)
 			$message = "[b]".$subject."[/b]\n\n".$message;
-		if ($api->sendUserMessage($fromid, $toid, $message, 0, $reason))
+		// Without the setting "blockalert", the sender does not hear about a block, as in uddeIM.
+		if ($api->sendUserMessage($fromid, $toid, $message, 0, $reason) || ($reason == 'blocked' && !$this->config->blockalert))
 			return true;
 		$this->_setErrorMSG($this->_reasonText($reason, $fromid));
 		return false;
 	}
+	/**
+	* Is there any point in a link to write to this user? For the reasons that have to do with the sender, uddeIM tells the user why.
+	*/
+	function _canWriteTo($toid, $fromid) {
+		if (!$fromid || !$toid)
+			return true;
+		if ($fromid === $toid)
+			return false;
+		if (!isset($this->recipients[$fromid][$toid])) {
+			$api = $this->_getApi();
+			$this->recipients[$fromid][$toid] = !$api || $api->canSendMessage($fromid, $toid, $reason)
+				|| !(in_array($reason, array('recipient', 'banned', 'group'), true) || ($reason == 'blocked' && $this->config->blockalert));
+		}
+		return $this->recipients[$fromid][$toid];
+	}
+
 	/**
 	* returns all the parameters needed for a hyperlink or a menu entry to do a pms action
 	* @param int userId of receiver
@@ -243,6 +261,12 @@ class getuddeimTab extends cbPMSHandler {
 
 		switch( $kind ) {
 			case 1: // Send PM
+				try {
+					if (!$this->_canWriteTo((int) $toid, (int) $fromid))
+						return false;
+				} catch (\Throwable $e) {
+					$this->_logFault($e);
+				}
 				return array(	'caption'	=>	_UDDEIM_PM_USER,
 								'url'		=>	$pmsurlBase . '&amp;task=new&amp;recip=' . (int) $toid . $urlItemId,
 								'tooltip'	=>	_UDDEIM_PM_USER_DESC
@@ -375,7 +399,9 @@ class getuddeimTab extends cbPMSHandler {
 		}
 		// after a refused message the form comes back with the text, also at the maximum for today
 		$sending = cbGetParam($_POST, $this->_getPagingParamName("sndnewmsg")) == _UDDEIM_PM_SENDMESSAGE;
-		if (!$api->canSendMessage($myself, (int)$user->id, $reason) && !($reason == 'daylimit' && $sending)) {
+		// a form that is missing would give a block away
+		if (!$api->canSendMessage($myself, (int)$user->id, $reason) && !($reason == 'daylimit' && $sending)
+			&& !($reason == 'blocked' && !$this->config->blockalert)) {
 			if ($reason == 'newmember' || $reason == 'full' || $reason == 'daylimit')
 				return "<div class=\"tab_Description\">".$this->_reasonText($reason, $myself)."</div>";
 			return null;

@@ -20,6 +20,9 @@ use Uddeim\Component\Uddeim\Site\Service\Fault;
  */
 class PrivateMessages extends KunenaPrivate
 {
+    /** @var array<int, bool> can the user write to these members? */
+    private array $recipients = [];
+
     /** @param string $display inline, window or link: what happens after a click on "write a message" */
     public function __construct(private \uddeIMAPI $api, private string $display, private ForumNotices $notices)
     {
@@ -86,7 +89,18 @@ class PrivateMessages extends KunenaPrivate
         // Kunena has already loaded the authors of a page.
         $user = KunenaUserHelper::get($userid);
 
-        return $user->exists() && !$user->isBlocked() ? Route::_($this->api->getLinkToCompose($userid)) : '';
+        return $user->exists() && !$user->isBlocked() && $this->canWriteTo($userid) ? Route::_($this->api->getLinkToCompose($userid)) : '';
+    }
+
+    /** Is there any point in a link? For the other reasons the form tells the user why. */
+    private function canWriteTo(int $userid): bool
+    {
+        $myId = (int) Factory::getApplication()->getIdentity()?->id;
+
+        return $this->recipients[$userid] ??= (bool) $this->ask(
+            fn () => (int) ($this->api->canSendMessage($myId, $userid, $reason) || !\in_array($reason, ['banned', 'group'], true)),
+            1
+        );
     }
 
     /** Kunena puts this text in the tag of the link. */

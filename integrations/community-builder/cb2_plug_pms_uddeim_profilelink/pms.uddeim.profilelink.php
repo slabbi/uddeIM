@@ -117,9 +117,9 @@ class getuddeimLinkTab extends cbTabHandler {
 			}
 		}
 
-		// now check blocking
+		// now check blocking, only when the user may know about it
 		$isblocked = uddeIMcheckBlockerBlocked((int)$user->id, $myself);
-		if ($isblocked && $this->config->blocksystem) {
+		if ($isblocked && $this->config->blocksystem && $this->config->blockalert) {
 			return null;
 		}
 
