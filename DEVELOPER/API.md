@@ -83,6 +83,7 @@ The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>
 | `sendNewMessageDelayed(...)` | The same as `sendNewMessage()` | 4 |
 | `sendNewSysMessage(...)` | `0` = sent, `1` = no recipients found | 1 |
 | `sendNotice(...)` | `true` if the user has the notice | 7 |
+| `sendNotices(...)` | Array with the IDs of the users who have the notice | 7 |
 | `isAttachmentAvailable()` | `1` if attachments are available in this version. It does not tell whether they are turned on | 2 |
 | `appendAttachment(...)` | `false` if the message or the file does not exist (since 7) | 2 |
 | `registerHook($event, $callback)` | `true` if the hook was registered | 5 |
@@ -358,6 +359,12 @@ BB code for links and images always works in a notice, whatever the setting "All
 
 ```php
 $uddeim->sendNotice(97, 'Calendar', 'The event has moved to [url=https://example.com/event/5]Friday[/url].', once: '/event/5]');
+```
+
+To tell many users the same, use `sendNotices()`. It handles all users together, so it is much faster than `sendNotice()` in a loop. The parameters are the same, but the first one is an array of user IDs:
+
+```php
+$told = $uddeim->sendNotices([97, 98, 99], 'Calendar', 'The event has moved to [url=https://example.com/event/5]Friday[/url].', once: '/event/5]');
 ```
 
 ### Attachments
