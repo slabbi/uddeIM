@@ -78,7 +78,7 @@ function uddeIMstoreMessage(array $fields, $text, $config, $pass="", &$storedCry
 		throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
 	}
 
-	return $database->insertid();
+	return (int) $database->insertid();		// PDO gives a string
 }
 
 /**
@@ -843,15 +843,20 @@ function uddeIMgetInboxCount($myself, $filter_user=0, $filter_unread=0, $filter_
 	return $total;
 }
 
-// Condition that leaves out unread system messages after their expiry date. The clean-up deletes them later,
-// so a number of new messages must not count them.
-function uddeIMnotExpired(string $alias = ''): string {
+// The time as uddeIM stores it, for functions that do not get the settings
+function uddeIMstoredTime(): int {
 	static $timezone = null;
 	if ($timezone === null) {
 		require_once(uddeIMgetPath('admin')."/config.class.php");
 		$timezone = (new uddeimconfigclass())->timezone;
 	}
-	return " AND NOT (".$alias."toread=0 AND ".$alias."expires>0 AND ".$alias."expires<".(int)uddetime($timezone).")";
+	return (int)uddetime($timezone);
+}
+
+// Condition that leaves out unread system messages after their expiry date. The clean-up deletes them later,
+// so a number of new messages must not count them.
+function uddeIMnotExpired(string $alias = ''): string {
+	return " AND NOT (".$alias."toread=0 AND ".$alias."expires>0 AND ".$alias."expires<".uddeIMstoredTime().")";
 }
 
 function uddeIMgetUnreadMessageCount($myself): int {
@@ -976,7 +981,9 @@ function uddeIMgetReadStatus(int $userId, int $messageId): ?bool {
 function uddeIMupdateToread($myself, $messageid, $value) {
 	$database = uddeIMgetDatabase();
 //	$sql="UPDATE `#__uddeim` SET toread=".(int)$value." WHERE toid=".(int)$myself." AND archived=0 AND id=".(int)$messageid;
-	$sql="UPDATE `#__uddeim` SET toread=".(int)$value." WHERE toid=".(int)$myself." AND `delayed`=0 AND id=".(int)$messageid;
+	// The date of the first time counts. The database sets the columns from left to right, so the date has to come before toread.
+	$readdate = $value ? "CASE WHEN toread=0 THEN ".uddeIMstoredTime()." ELSE toreaddate END" : "0";
+	$sql="UPDATE `#__uddeim` SET toreaddate=".$readdate.", toread=".(int)$value." WHERE toid=".(int)$myself." AND `delayed`=0 AND id=".(int)$messageid;
 	$database->setQuery($sql);
 	try {
 		$database->execute();

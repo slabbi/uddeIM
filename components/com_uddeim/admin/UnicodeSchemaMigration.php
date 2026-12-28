@@ -10,7 +10,7 @@ final class UddeimUnicodeSchemaMigration
 {
     // [type, nullable, empty-string default]; other defaults must be absent/NULL.
     private const TABLES = [
-        'uddeim' => ['message'=>['text',false,false], 'systemmessage'=>['varchar(60)',true,false], 'crypthash'=>['varchar(32)',true,false], 'publicname'=>['text',true,false], 'publicemail'=>['text',true,false]],
+        'uddeim' => ['message'=>['text',false,false], 'systemmessage'=>['varchar(60)',true,false], 'crypthash'=>['varchar(32)',true,false], 'publicname'=>['text',true,false], 'publicemail'=>['text',true,false], 'origin'=>['varchar(30)',false,true]],
         'uddeim_blocks' => [],
         'uddeim_emn' => ['autorespondertext'=>['text',false,false], 'forumnoticesoff'=>['varchar(255)',false,true]],
         'uddeim_userlists' => ['name'=>['varchar(40)',false,true], 'description'=>['text',false,false], 'userids'=>['text',false,false]],
@@ -18,7 +18,7 @@ final class UddeimUnicodeSchemaMigration
         'uddeim_attachments' => ['tempname'=>['text',false,false], 'filename'=>['text',false,false], 'fileid'=>['varchar(32)',false,false]],
     ];
     // Columns that an update adds: an older table does not have them yet.
-    private const NEW_COLUMNS = ['uddeim_emn' => ['forumnoticesoff'], 'uddeim_spam' => ['reason']];
+    private const NEW_COLUMNS = ['uddeim' => ['origin'], 'uddeim_emn' => ['forumnoticesoff'], 'uddeim_spam' => ['reason']];
 
     private static function target(DatabaseInterface $db, string $collation): string
     {

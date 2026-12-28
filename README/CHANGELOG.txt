@@ -11,6 +11,7 @@ Please note before upgrading:
      older versions to 5.6.3 first.
  2.) The settings are stored in the database and are kept during
      updates. config.class.php no longer contains settings.
+     A choice for an older Kunena becomes "Kunena 6.0+".
  3.) Removed: the settings "CSRF protection" and "Show About link", the
      frontend pages About and Version, the hook event onAbout, the
      backup and restore buttons for the settings, the importers for old
@@ -102,6 +103,7 @@ New and improved:
      Joomla plugins can react to uddeIM with Joomla events, for example
      when a message has been stored. See DEVELOPER/API.md.
      A plugin can also choose the uddeIM template of a page.
+     The ID of a new message is a number with every database type.
      API version 7: extensions can send a message with the rules of the
      uddeIM form, read messages and conversations, and get links to a
      message or to the form for a new message. sendNewMessage() returns
@@ -133,7 +135,8 @@ New and improved - administrator tools:
      lets you choose what to repair and for which users. The report opens
      much faster on large sites.
 27.) Maintenance shows what a clean-up will delete before you start it.
-     New setting to delete read forum notices sooner than messages.
+     New setting to delete read forum notices sooner than messages,
+     counted from the moment of reading.
 28.) Statistics: "Messages per user" can be searched and sorted.
 29.) New optional user plugin that removes the uddeIM data of a user when
      the Joomla account is deleted.
@@ -453,10 +456,12 @@ installation; works with every uddeIM template):
      messages and guests. A page past the end shows the last page. With
      notices of the forum, the inbox has a choice: all, private or forum.
 120.) No reminder e-mail for unread system messages, such as the notices
-     of the forum.
+     of the forum. With Kunena 8, users can choose whether they also get
+     the e-mail of the forum.
 121.) Users can switch the notices of the forum off for themselves, or
      choose which kinds of notices they want to get in their inbox, on
-     their settings page in uddeIM.
+     their settings page in uddeIM. Blocking a user stops only the
+     notices of mentions and thanks.
 122.) Content Link plugin: an optional button at each article to send
      the author a message, and at each event of the calendar JEM to
      write to its creator or contact persons.
@@ -503,6 +508,20 @@ New - e-mails with a layout:
 131.) New dashboard: what needs attention, with a button to solve it,
      the messages of the last 30 days, a search for settings, and a
      short description of each page.
+     The settings page fits on a phone, the search for a setting finds
+     "email" and "e-mail", and changes that were not saved are also
+     counted after the Back button of the browser.
+132.) The other administrator pages have the same look. User settings starts
+     with a search and with the users who need attention, so it also works
+     with very many users. A click on a user opens one page with all
+     settings, also for a user without own settings.
+133.) Check and repair the database: every user in the list has an ID and a
+     link, and can be unchecked.
+134.) Statistics shows charts per day and per month.
+135.) Statistics: choose which parts you see and the period they are about,
+     also with your own dates. New parts: busiest times, most active
+     users, read and unread, who writes, attachments, reports per reason
+     and the use of functions. Every administrator has an own choice.
 
 New - add-ons, separate downloads that are not in pkg_uddeim:
 132.) Add-on for JoomCCK: a button at each record to write to its author,
@@ -513,6 +532,16 @@ New - add-ons, separate downloads that are not in pkg_uddeim:
 134.) Add-on for HikaShop: a button at each product to ask a question,
      and notices about new orders and about the status of an order.
      Tested with HikaShop Starter 6.8.6 on Joomla 5.4 and 6.2.
+135.) Add-on for JEM: notices about registrations, cancellations and
+     the waiting list of an event, for the attendee and the organiser.
+     Tested with JEM 5.0.2 on Joomla 5.4 and 6.2.
+136.) Add-on for JComments: a notice when someone replies to your
+     comment, and optionally for the author of the article. Tested with
+     JComments 5.0.7 on Joomla 5.4 and 6.2.
+
+New - the plugin plug_uddeim_contentlink:
+137.) Button at each contact of Joomla to write to the linked user. Off
+     by default.
 
 
 Changes in 5.6.3:

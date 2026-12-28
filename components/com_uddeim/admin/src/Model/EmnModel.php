@@ -6,72 +6,88 @@ namespace Uddeim\Component\Uddeim\Administrator\Model;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\CMS\MVC\Model\FormModel;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
+use Uddeim\Component\Uddeim\Administrator\Table\EmnTable;
 
-/**
- * Autoresponder and autoforward of one user (one #__uddeim_emn row).
- * Rows are only created by "Create settings" in the list, never here.
- */
-class EmnModel extends AdminModel
+/** The settings of one user (one #__uddeim_emn row). */
+class EmnModel extends FormModel
 {
-    public $typeAlias = 'com_uddeim.emn';
+    /** User state with what was typed when saving failed. */
+    public const TYPED = 'com_uddeim.edit.emn.data';
 
-    /** Only these columns are changed by the edit form. */
-    private const EDIT_FIELDS = ['id', 'autoresponder', 'autorespondertext', 'autoforward', 'autoforwardid'];
+    /** Only these columns are changed by the form. */
+    private const FIELDS = ['status', 'popup', 'public', 'moderated', 'locked', 'autoresponder', 'autorespondertext', 'autoforward', 'autoforwardid'];
 
     public function getForm($data = [], $loadData = true)
     {
-        $form = $this->loadForm('com_uddeim.emn', 'emn', ['control' => 'jform', 'load_data' => $loadData]);
-
-        return $form ?: false;
+        return $this->loadForm('com_uddeim.emn', 'emn', ['control' => 'jform', 'load_data' => false]);
     }
 
-    protected function loadFormData()
+    /** The form with the settings of a user; without settings of their own these are the defaults of the site. */
+    public function getUserForm(int $userId): Form
     {
-        $data = Factory::getApplication()->getUserState('com_uddeim.edit.emn.data', []);
+        $app   = Factory::getApplication();
+        $form  = $this->getForm();
+        $typed = (array) $app->getUserState(self::TYPED, []);
+        $app->setUserState(self::TYPED, null);
 
-        if (empty($data)) {
-            $data = $this->getItem();
+        if ((int) ($typed['userid'] ?? 0) === $userId) {
+            $form->bind($typed);
 
-            if (!$data || !$data->id) {
-                return [];
-            }
-
-            // As before: an empty autoresponder text shows the default text.
-            if ($data && trim((string) $data->autorespondertext) === '') {
-                LegacyBootstrap::load();
-                $data->autorespondertext = Text::_('COM_UDDEIM_AUTORESPONDER_DEFAULT');
-            }
+            return $form;
         }
 
-        $this->preprocessData('com_uddeim.emn', $data);
+        $row  = $this->loadRow($userId);
+        $data = $row ? array_intersect_key(get_object_vars($row), array_flip(self::FIELDS)) : $this->defaults($userId);
 
-        return $data;
+        // As on the site: an empty text shows the default text.
+        if (trim((string) $data['autorespondertext']) === '') {
+            $data['autorespondertext'] = Text::_('COM_UDDEIM_AUTORESPONDER_DEFAULT');
+        }
+
+        $form->bind($data);
+
+        return $form;
     }
 
-    public function save($data)
+    /**
+     * Save the settings of an existing user. Without a row of their own, the user gets one.
+     *
+     * @param array $data The posted form; getErrors() tells what is wrong with it
+     */
+    public function saveUser(int $userId, array $data): bool
     {
-        $id = (int) ($data['id'] ?? 0);
-
-        // Editing only: the row must exist and belong to an existing user.
-        if ($id <= 0 || !$this->rowExists($id)) {
-            $this->setError(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'));
+        if ($userId <= 0 || !$this->userExists($userId)) {
+            $this->setError(Text::_('JERROR_ALERTNOAUTHOR'));
 
             return false;
         }
 
-        $data = array_intersect_key($data, array_flip(self::EDIT_FIELDS));
-        $item = $this->getItem($id);
+        $data = $this->validate($this->getForm(), $data);
 
-        // As before: switching a feature off keeps the stored text or forward target.
+        if ($data === false) {
+            return false;
+        }
+
+        $config = LegacyBootstrap::load()['config'];
+        $row    = $this->loadRow($userId);
+        $isNew  = $row === null;
+
+        if ($isNew) {
+            uddeIMinsertEMNdefaults($userId, $config);
+            $row = $this->loadRow($userId);
+        }
+
+        $data = array_intersect_key($data, array_flip(self::FIELDS));
+
+        // Switching a feature off keeps the stored text or forward target.
         if (empty($data['autoresponder'])) {
-            $data['autorespondertext'] = (string) $item->autorespondertext;
+            unset($data['autorespondertext']);
         } else {
-            $legacy = LegacyBootstrap::load();
-            $config = $legacy['config'];
-            $text   = strip_tags((string) ($data['autorespondertext'] ?? ''));
+            $text = strip_tags((string) ($data['autorespondertext'] ?? ''));
 
             if ((int) $config->maxlength > 0) {
                 $text = uddeIM_utf8_substr($config->languagecharset, $text, 0, (int) $config->maxlength);
@@ -81,37 +97,61 @@ class EmnModel extends AdminModel
         }
 
         if (empty($data['autoforward'])) {
-            $data['autoforwardid'] = (int) $item->autoforwardid;
+            unset($data['autoforwardid']);
         }
 
-        return parent::save($data);
+        if ($row->save($data)) {
+            return true;
+        }
+
+        $this->setError($row->getError());
+
+        if ($isNew) {
+            $row->delete($row->id);
+        }
+
+        return false;
     }
 
-    /** True when the settings row exists and its user still exists. */
-    public function rowExists(int $id): bool
+    /** The oldest row, the one that uddeIM reads; null when the user has no settings. */
+    private function loadRow(int $userId): ?EmnTable
     {
         $db    = $this->getDatabase();
         $query = $db->getQuery(true)
-            ->select('COUNT(*)')
-            ->from($db->quoteName('#__uddeim_emn', 'e'))
-            ->join('INNER', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = ' . $db->quoteName('e.userid'))
-            ->where($db->quoteName('e.id') . ' = :id')
-            ->bind(':id', $id, \Joomla\Database\ParameterType::INTEGER);
+            ->select('MIN(' . $db->quoteName('id') . ')')
+            ->from($db->quoteName('#__uddeim_emn'))
+            ->where($db->quoteName('userid') . ' = ' . $userId);
+        $id = (int) $db->setQuery($query)->loadResult();
+
+        /** @var EmnTable $row */
+        $row = $this->getTable('Emn');
+
+        return $id && $row->load($id) ? $row : null;
+    }
+
+    /** What applies to a user without settings, the same as in uddeIMinsertEMNdefaults(). */
+    private function defaults(int $userId): array
+    {
+        $config = LegacyBootstrap::load()['config'];
+
+        return [
+            'status'            => (int) $config->notifydefault,
+            'popup'             => (int) $config->popupdefault,
+            'public'            => (int) $config->pubfrontenddefault,
+            'moderated'         => uddeIMisReggedOnly(uddeIMgetGID($userId), $config) ? (int) $config->modnewusers : 0,
+            'locked'            => 0,
+            'autoresponder'     => 0,
+            'autorespondertext' => '',
+            'autoforward'       => 0,
+            'autoforwardid'     => 0,
+        ];
+    }
+
+    private function userExists(int $userId): bool
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)->select('COUNT(*)')->from($db->quoteName('#__users'))->where($db->quoteName('id') . ' = ' . $userId);
 
         return (int) $db->setQuery($query)->loadResult() === 1;
-    }
-
-    /** The user this row belongs to, for the page heading. */
-    public function getOwner(int $id): ?object
-    {
-        $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
-            ->select($db->quoteName(['u.name', 'u.username']))
-            ->from($db->quoteName('#__uddeim_emn', 'e'))
-            ->join('INNER', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = ' . $db->quoteName('e.userid'))
-            ->where($db->quoteName('e.id') . ' = :id')
-            ->bind(':id', $id, \Joomla\Database\ParameterType::INTEGER);
-
-        return $db->setQuery($query)->loadObject() ?: null;
     }
 }

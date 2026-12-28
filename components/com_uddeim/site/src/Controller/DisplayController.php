@@ -1096,7 +1096,7 @@ class DisplayController extends BaseController
             ),
             'saveforumnoticesemn' => \uddeIMsaveForumNoticesEMN(
                 $userId, $itemId, $post->getInt('forumnoticescheck', 0),
-                (array) $post->get('forumnoticekinds', [], 'array'), $config
+                (array) $post->get('forumnoticekinds', [], 'array'), $config, $post->getInt('forumnoticesemail', -1)
             ),
             'blockuser' => \uddeIMblockUserUdde(
                 $userId, $itemId, $this->input->getInt('recip'), \uddeIMinputString($this->input, 'ret'), $config

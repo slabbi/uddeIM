@@ -37,7 +37,7 @@ $name    = $item->userId ? ($config->showcblink ? uddeIMgetLinkOnly($item->userI
     <?php echo uddeIMrenderLayout('mailbox.avatar', ['item' => $item, 'config' => $config], $config); ?>
     <div>
         <h3><?php echo $name ? ($item->sent ? '<span class="uim-to">' . _UDDEIM_TO . ':</span> ' : '') . $name : $item->user; ?></h3>
-        <span class="uim-date"><?php echo $item->date; ?></span>
+        <span class="uim-date"><?php echo $item->origin . $item->date; ?></span>
     </div>
     <?php if ($item->reported) : ?>
         <span class="uim-reported"><?php echo _UDDEIM_SPAMCONTROL_MARKED; ?></span>

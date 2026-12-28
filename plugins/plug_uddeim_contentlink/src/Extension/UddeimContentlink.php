@@ -28,8 +28,8 @@ use Uddeim\Component\Uddeim\Site\Service\Fault;
  * {pmslink:id=123}, {pmslink:username=jane} and {pmslink:realname=Jane Doe},
  * with an optional text for the link: {pmslink:id=123,Write to Jane}
  * A button in the editor inserts these codes.
- * The plugin can also show a button at each article to write to its author,
- * and buttons at each event of JEM to write to its creator or contact persons.
+ * The plugin can also show a button at each article to write to its author, a button at each contact of
+ * Joomla to write to the linked user, and buttons at each event of JEM to write to its creator or contact persons.
  */
 final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
 {
@@ -47,7 +47,7 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
         return [
             'onContentPrepare'         => 'replaceCodes',
             'onContentAfterTitle'      => 'afterTitle',
-            'onContentAfterDisplay'    => 'addAuthorButton',
+            'onContentAfterDisplay'    => 'afterDisplay',
             'onEventEnd'               => 'addEventButtons',
             'onEditorButtonsSetup'     => 'addEditorButton',
             'onAjaxUddeim_contentlink' => 'searchUsers',
@@ -102,10 +102,17 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
         }
 
         $this->addAuthorButton($event);
+        $this->addContactButton($event);
+    }
+
+    public function afterDisplay(AfterDisplayEvent $event): void
+    {
+        $this->addAuthorButton($event);
+        $this->addContactButton($event);
     }
 
     /** The button to write to the author, only on the page of the article itself. */
-    public function addAuthorButton(AfterTitleEvent|AfterDisplayEvent $event): void
+    private function addAuthorButton(AfterTitleEvent|AfterDisplayEvent $event): void
     {
         $position = $event instanceof AfterTitleEvent ? 'title' : 'article';
 
@@ -121,6 +128,38 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
                 Fault::log($e, 'plg_content_uddeim_contentlink');
             }
         }
+    }
+
+    /** The button to write to the user who is linked to a contact, only on the page of the contact itself. */
+    private function addContactButton(AfterTitleEvent|AfterDisplayEvent $event): void
+    {
+        $position = $event instanceof AfterTitleEvent ? 'title' : 'contact';
+
+        if ($event->getContext() !== 'com_contact.contact' || $this->params->get('contactbutton', '') !== $position) {
+            return;
+        }
+
+        try {
+            $event->addResult($this->createContactButton($event->getItem()));
+        } catch (\Throwable $e) {
+            // The visitor can still see the contact, without the button.
+            if (class_exists(Fault::class)) {
+                Fault::log($e, 'plg_content_uddeim_contentlink');
+            }
+        }
+    }
+
+    private function createContactButton(object $contact): string
+    {
+        $userId = (int) ($contact->user_id ?? 0);
+
+        if (!$userId || $this->getApplication()->getInput()->getBool('print') || !$this->canWriteTo($userId)) {
+            return '';
+        }
+
+        [$link, $attributes] = $this->getLink($userId);
+
+        return $this->render('contact', ['link' => $link, 'attributes' => $attributes]);
     }
 
     private function createAuthorButton(object $article): string

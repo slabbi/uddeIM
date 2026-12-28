@@ -99,7 +99,7 @@ class HtmlView extends MailboxHtmlView
     /**
      * id, userId (of the other user, 0 for a guest or the system), name (escaped), sent, encrypted, reported (as
      * spam), user (HTML, "Message from ..." or "Message to ..."), picture (HTML, can be
-     * empty), date, body and files (HTML, whole message and attachments), actions (forward, archive, delete, block, spam,
+     * empty), date, origin (HTML, an icon or empty), body and files (HTML, whole message and attachments), actions (forward, archive, delete, block, spam,
      * recall: url, label, class), original (the message this one answers: url, empty when it is deleted; null when
      * this is no answer) and replies (answers to this message: url, copy).
      */
@@ -134,6 +134,7 @@ class HtmlView extends MailboxHtmlView
             'picture'   => $isUser && ($config->showcbpic && $hasName || $config->gravatar)
                 ? (string) \uddeIMgetPicOnly($otherId, $config) : '',
             'date'      => (string) \uddeLdate($row->datum, $config, \uddeIMgetUserTZ()),
+            'origin'    => $this->describeOrigin($row),
             'body'      => (string) \uddeIMreplyquoteMarkup($body, $config->quotedivider),
             'files'     => $config->enableattachment ? $this->capture(
                 'uddeIMshowAttachments', $sent ? 'outbox' : 'inbox', $this->itemId, $row->id, $config

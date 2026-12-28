@@ -48,7 +48,7 @@ class ModulesModel extends BaseDatabaseModel
     /**
      * Every type of uddeIM module with the modules made of it.
      *
-     * @return object[] name, id (0 = not installed), enabled, items (id, title, position, published, publish_up, publish_down)
+     * @return object[] name, text, id (0 = not installed), enabled, items (id, title, position, published, publish_up, publish_down)
      */
     public function getModules(): array
     {
@@ -56,7 +56,7 @@ class ModulesModel extends BaseDatabaseModel
         $types = [];
 
         foreach (self::MODULES as $element => $name) {
-            $types[$element] = (object) ['name' => $name, 'id' => 0, 'enabled' => false, 'items' => []];
+            $types[$element] = (object) ['name' => $name, 'text' => Text::_('COM_UDDEIM_MODULES_DESC_' . strtoupper($element)), 'id' => 0, 'enabled' => false, 'items' => []];
         }
 
         foreach ($this->getInstalled('module', array_keys(self::MODULES)) as $row) {
@@ -93,7 +93,7 @@ class ModulesModel extends BaseDatabaseModel
     /**
      * Every uddeIM plugin for Joomla.
      *
-     * @return object[] name, group, id (0 = not installed), enabled
+     * @return object[] name, text, group, id (0 = not installed), enabled
      */
     public function getPlugins(): array
     {
@@ -101,7 +101,7 @@ class ModulesModel extends BaseDatabaseModel
 
         foreach (self::PLUGINS as $key => $name) {
             [$group] = explode('/', $key);
-            $plugins[$key] = (object) ['name' => $name, 'group' => $group, 'id' => 0, 'enabled' => false];
+            $plugins[$key] = (object) ['name' => $name, 'text' => Text::_('COM_UDDEIM_MODULES_DESC_' . strtoupper(str_replace('/', '_', $key))), 'group' => $group, 'id' => 0, 'enabled' => false];
         }
 
         $elements = array_map(static fn (string $key): string => explode('/', $key)[1], array_keys(self::PLUGINS));

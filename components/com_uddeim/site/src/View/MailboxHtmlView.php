@@ -6,6 +6,7 @@ namespace Uddeim\Component\Uddeim\Site\View;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Uddeim\Component\Uddeim\Site\Service\MessageOrigin;
 
 /**
  * Shared base for the pages of the mailbox. The templates in tmpl/<page> can be
@@ -195,6 +196,22 @@ abstract class MailboxHtmlView extends BaseHtmlView
         }
 
         return (string) $text;
+    }
+
+    /** An icon for a message that the user wrote in another extension, such as a chat window. Empty for other messages. */
+    protected function describeOrigin(object $row): string
+    {
+        $label = MessageOrigin::getLabel((string) ($row->origin ?? ''));
+
+        if ($label === '') {
+            return '';
+        }
+
+        $label = $this->escapeText($label);
+
+        return '<span class="uddeim-origin" role="img" title="' . $label . '" aria-label="' . $label . '">'
+            . '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"'
+            . ' style="vertical-align:-.125em" aria-hidden="true"><path d="M12 4a8 8 0 0 1 0 16H4l1.8-3A8 8 0 0 1 12 4z"/></svg></span> ';
     }
 
     /** A system message shows its own sender, that can be the user. */

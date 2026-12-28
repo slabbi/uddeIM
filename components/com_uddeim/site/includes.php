@@ -172,7 +172,8 @@ function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $confi
 	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=options", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
 }
 
-function uddeIMsaveForumNoticesEMN($myself, $item_id, $forumnotices, array $kinds, $config) {
+// $email: 1 or 0, or -1 when the page did not ask, for example in an older override of the template
+function uddeIMsaveForumNoticesEMN($myself, $item_id, $forumnotices, array $kinds, $config, int $email = -1) {
 	if (uddeIMhasForumNotices()) {
 		if (!uddeIMexistsEMN($myself))
 			uddeIMinsertEMNdefaults($myself, $config);
@@ -186,6 +187,11 @@ function uddeIMsaveForumNoticesEMN($myself, $item_id, $forumnotices, array $kind
 			uddeIMupdateEMNforumnoticesoff($myself, array_merge($hidden, array_diff($shown, $kinds)));
 		}
 		uddeIMupdateEMNforumnotices($myself, $isOn ? 1 : 0);
+
+		// Without a change, the user keeps following the default of the administrator.
+		$wants = uddeIMwantsForumEmail((int)$myself);
+		if ($email >= 0 && $wants !== null && $wants !== (bool)$email)
+			KunenaUserHelper::setJoomlaParam((int)$myself, 'kunena_inbox_email', $email ? 1 : 0);
 	}
 
 	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=forumnotices", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
@@ -198,6 +204,15 @@ function uddeIMhasForumNotices(): bool {
 		return false;
 
 	return version_compare(uddeIMgetKunenaVersion(), '7.0', '>=');
+}
+
+/** Does the user want the e-mail of Kunena as well as the notice? Null before Kunena 8, which does not ask. "Kunena - Inbox" has the same choice. */
+function uddeIMwantsForumEmail(int $userid): ?bool {
+	if (!uddeIMhasForumNotices() || !class_exists(KunenaUserHelper::class) || !method_exists(KunenaUserHelper::class, 'setJoomlaParam'))
+		return null;
+
+	$default = (new Registry(PluginHelper::getPlugin('kunena', 'uddeim_kunena')->params))->get('email_default', 1);
+	return (int)KunenaUserHelper::getJoomlaParam($userid, 'kunena_inbox_email', (int)$default) === 1;
 }
 
 /** The installed version of Kunena, 0 without Kunena. */

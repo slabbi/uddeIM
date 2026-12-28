@@ -30,10 +30,11 @@ class EmnTable extends Table
      */
     public function check()
     {
-        foreach (['autoresponder', 'autoforward'] as $switch) {
+        foreach (['autoresponder', 'autoforward', 'popup', 'public', 'moderated', 'locked'] as $switch) {
             $this->$switch = (int) $this->$switch ? 1 : 0;
         }
 
+        $this->status            = (int) $this->status;
         $this->autorespondertext = strip_tags((string) $this->autorespondertext);
         $this->autoforwardid     = (int) $this->autoforwardid;
 

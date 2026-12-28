@@ -1,16 +1,78 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form>
-	<fieldset name="autoresponder">
+	<fieldset name="notifications">
 		<field
-			name="id"
-			type="hidden"
+			name="status"
+			type="list"
+			label="COM_UDDEIM_USERCHECK_NOTIFICATION"
+			description="COM_UDDEIM_USERCHECK_NOTIFICATION_DESC"
 			filter="integer"
-		/>
+			validate="options"
+			>
+			<option value="0">COM_UDDEIM_ADM_USERSET_NONOTIFICATION</option>
+			<option value="1">COM_UDDEIM_ADM_USERSET_ALWAYS</option>
+			<option value="2">COM_UDDEIM_ADM_USERSET_WHENOFFLINE</option>
+			<option value="10">COM_UDDEIM_ADM_USERSET_ALWAYSEXCEPT</option>
+			<option value="20">COM_UDDEIM_ADM_USERSET_WHENOFFLINEEXCEPT</option>
+		</field>
+		<field
+			name="popup"
+			type="radio"
+			layout="joomla.form.field.radio.switcher"
+			label="COM_UDDEIM_USERCHECK_POPUP"
+			description="COM_UDDEIM_USERCHECK_POPUP_DESC"
+			default="0"
+			filter="integer"
+			>
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+	</fieldset>
+	<fieldset name="access">
+		<field
+			name="public"
+			type="radio"
+			layout="joomla.form.field.radio.switcher"
+			label="COM_UDDEIM_USERCHECK_PUBLIC"
+			description="COM_UDDEIM_USERCHECK_PUBLIC_DESC"
+			default="0"
+			filter="integer"
+			>
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+		<field
+			name="moderated"
+			type="radio"
+			layout="joomla.form.field.radio.switcher"
+			label="COM_UDDEIM_USERSET_MODERATED"
+			description="COM_UDDEIM_USERCHECK_MODERATED_DESC"
+			default="0"
+			filter="integer"
+			>
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+		<field
+			name="locked"
+			type="radio"
+			layout="joomla.form.field.radio.switcher"
+			label="COM_UDDEIM_ADM_USERSET_LOCKED"
+			description="COM_UDDEIM_USERCHECK_LOCKED_DESC"
+			default="0"
+			filter="integer"
+			>
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+	</fieldset>
+	<fieldset name="automatic">
 		<field
 			name="autoresponder"
 			type="radio"
 			layout="joomla.form.field.radio.switcher"
-			label="COM_UDDEIM_EMN_AUTORESPONDER_LABEL"
+			label="COM_UDDEIM_USERCHECK_AUTORESPONDER"
+			description="COM_UDDEIM_USERCHECK_AUTORESPONDER_DESC"
 			default="0"
 			filter="integer"
 			>
@@ -26,13 +88,12 @@
 			filter="string"
 			showon="autoresponder:1"
 		/>
-	</fieldset>
-	<fieldset name="autoforward">
 		<field
 			name="autoforward"
 			type="radio"
 			layout="joomla.form.field.radio.switcher"
-			label="COM_UDDEIM_EMN_AUTOFORWARD_LABEL"
+			label="COM_UDDEIM_USERCHECK_AUTOFORWARD"
+			description="COM_UDDEIM_USERCHECK_AUTOFORWARD_DESC"
 			default="0"
 			filter="integer"
 			>

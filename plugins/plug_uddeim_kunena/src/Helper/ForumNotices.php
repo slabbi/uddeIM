@@ -31,6 +31,9 @@ final class ForumNotices
     /** @var Language[] */
     private array $languages = [];
 
+    /** @var array<int, bool> do these users want the e-mail of Kunena as well? See getReaders(). */
+    private array $emailChoices = [];
+
     public function __construct(private \uddeIMAPI $api, private Registry $params)
     {
     }
@@ -76,6 +79,9 @@ final class ForumNotices
             }
         }
 
+        // As in the inbox of Kunena 8: a blocked user stops mentions and thanks, not a subscription or the work of a moderator.
+        $isBlockable = \in_array($type, ['mention', 'thanks'], true) && $causedBy && !KunenaUserHelper::get($causedBy)->isModerator();
+
         $sent = [];
 
         foreach ($byLanguage as $tag => $ids) {
@@ -86,10 +92,50 @@ final class ForumNotices
                 // uddeIM has no subjects. The topic comes first, so that the list of messages shows it.
                 '[b]' . self::plain((string) $topic->subject) . '[/b]'
             ) . "\n\n[topurl=" . $link . ']' . $language->_('PLG_KUNENA_UDDEIM_KUNENA_NOTICE_OPEN') . '[/topurl]';
-            $sent     = array_merge($sent, $this->api->sendNotices($ids, self::SENDER, $text, $causedBy, $hours, $once, self::isPostVisible(...)));
+            $sent     = array_merge($sent, $this->api->sendNotices($ids, self::SENDER, $text, $isBlockable ? $causedBy : 0, $hours, $once, self::isPostVisible(...)));
         }
 
         return $sent;
+    }
+
+    /**
+     * The users who get no e-mail from Kunena 8, by the same rules as in its own inbox. The others keep the e-mail,
+     * also when they have no notice, for example because their mailbox is full.
+     *
+     * @param int[] $userIds  the users whom Kunena wants to send an e-mail
+     * @param int[] $told     those of them who have a notice, see send()
+     *
+     * @return int[]
+     */
+    public function getUsersWithoutEmail(KunenaMessage $message, string $type, array $userIds, array $told): array
+    {
+        $ids = array_filter(array_unique($told), fn (int $id): bool => !($this->emailChoices[$id] ?? true));
+
+        // Nobody hears about a mention by a user whom he blocked.
+        if ($type === 'mention' && $this->params->get('notices', 1)) {
+            $ids = array_merge($ids, $this->getUsersWhoBlock((int) $message->userid, array_diff($userIds, $told)));
+        }
+
+        return array_values($ids);
+    }
+
+    /** A moderator of the forum cannot be blocked there. */
+    private function getUsersWhoBlock(int $authorId, array $userIds): array
+    {
+        $userIds = array_filter(array_map('intval', $userIds));
+
+        if (!$authorId || !$userIds || !$this->api->getConfiguration()->blocksystem || KunenaUserHelper::get($authorId)->isModerator()) {
+            return [];
+        }
+
+        $database = Factory::getContainer()->get(DatabaseInterface::class);
+        $query    = $database->getQuery(true)
+            ->select($database->quoteName('blocker'))
+            ->from($database->quoteName('#__uddeim_blocks'))
+            ->where($database->quoteName('blocked') . ' = ' . $authorId)
+            ->whereIn($database->quoteName('blocker'), $userIds);
+
+        return array_map('intval', $database->setQuery($query)->loadColumn());
     }
 
     /**
@@ -114,7 +160,10 @@ final class ForumNotices
             foreach ($database->setQuery($query)->loadObjectList() as $user) {
                 // Without a row the user has not changed the settings.
                 if ((int) ($user->forumnotices ?? 1) === 1 && !\in_array($type, explode(',', (string) $user->forumnoticesoff), true)) {
-                    $readers[(int) $user->id] = (new Registry($user->params))->get('language') ?: $default;
+                    $params = new Registry($user->params);
+                    $readers[(int) $user->id] = $params->get('language') ?: $default;
+                    // The same place as in the plugin "Kunena - Inbox", so a site can change from one inbox to the other.
+                    $this->emailChoices[(int) $user->id] = (int) $params->get('kunena_inbox_email', $this->params->get('email_default', 1)) === 1;
                 }
             }
         }

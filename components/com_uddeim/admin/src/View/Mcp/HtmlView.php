@@ -16,6 +16,9 @@ class HtmlView extends LegacyHtmlView
     /** @var array */
     public $items = [];
 
+    /** @var int[] Message id => why uddeIM held it, see MessageFilter */
+    public $signals = [];
+
     /** @var \Joomla\CMS\Pagination\Pagination */
     public $pagination;
 
@@ -33,6 +36,7 @@ class HtmlView extends LegacyHtmlView
         $model = $this->getModel();
 
         $this->items         = $model->getItems() ?: [];
+        $this->signals       = $model->getSignals(array_column($this->items, 'id'));
         $this->pagination    = $model->getPagination();
         $this->state         = $model->getState();
         $this->filterForm    = $model->getFilterForm();
