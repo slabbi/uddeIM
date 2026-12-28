@@ -156,6 +156,7 @@ Add-ons connect uddeIM to other extensions. They are not part of `pkg_uddeim_<ve
 | --- | --- |
 | `plug_uddeim_joomcck_j50.zip` | A button at each record of [JoomCCK](https://github.com/JoomCoder-com/JoomCCK) to write to its author, and the notices of JoomCCK in the uddeIM inbox |
 | `plug_uddeim_joomgallery_j50.zip` | A button at each image of [JoomGallery](https://github.com/JoomGalleryfriends/JoomGallery) to write to its owner |
+| `plug_uddeim_hikashop_j50.zip` | A button at each product of [HikaShop](https://www.hikashop.com/) to ask a question, and notices about orders in the uddeIM inbox |
 
 See [what each add-on adds, with screenshots](docs/add-ons.md).
 

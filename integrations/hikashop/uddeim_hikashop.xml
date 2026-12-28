@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+	<name>uddeIM HikaShop</name>
+	<creationDate>2026-12-28</creationDate>
+	<author>Stephan Slabihoud</author>
+	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt.</copyright>
+	<license>GNU/GPL version 3</license>
+	<authorEmail>ssl@gmx.de</authorEmail>
+	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
+	<version>6.0.0-dev1</version>
+	<description>PLG_SYSTEM_UDDEIM_HIKASHOP_DESC</description>
+	<namespace path="src">Uddeim\Plugin\System\UddeimHikashop</namespace>
+	<files>
+		<folder plugin="uddeim_hikashop">services</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
+		<folder>language</folder>
+	</files>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field name="shop_user" type="user" default="0" filter="integer" label="PLG_SYSTEM_UDDEIM_HIKASHOP_SHOP_USER_LABEL" description="PLG_SYSTEM_UDDEIM_HIKASHOP_SHOP_USER_DESC" />
+				<field name="button" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="PLG_SYSTEM_UDDEIM_HIKASHOP_BUTTON_LABEL" description="PLG_SYSTEM_UDDEIM_HIKASHOP_BUTTON_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="display" type="list" default="window" validate="options" showon="button:1" label="PLG_SYSTEM_UDDEIM_HIKASHOP_DISPLAY_LABEL">
+					<option value="window">PLG_SYSTEM_UDDEIM_HIKASHOP_DISPLAY_WINDOW</option>
+					<option value="inline">PLG_SYSTEM_UDDEIM_HIKASHOP_DISPLAY_INLINE</option>
+					<option value="link">PLG_SYSTEM_UDDEIM_HIKASHOP_DISPLAY_LINK</option>
+				</field>
+				<field name="new_orders" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="PLG_SYSTEM_UDDEIM_HIKASHOP_NEW_ORDERS_LABEL" description="PLG_SYSTEM_UDDEIM_HIKASHOP_NEW_ORDERS_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="status_changes" type="list" default="hikashop" validate="options" label="PLG_SYSTEM_UDDEIM_HIKASHOP_STATUS_CHANGES_LABEL" description="PLG_SYSTEM_UDDEIM_HIKASHOP_STATUS_CHANGES_DESC">
+					<option value="hikashop">PLG_SYSTEM_UDDEIM_HIKASHOP_STATUS_CHANGES_HIKASHOP</option>
+					<option value="always">PLG_SYSTEM_UDDEIM_HIKASHOP_STATUS_CHANGES_ALWAYS</option>
+					<option value="never">PLG_SYSTEM_UDDEIM_HIKASHOP_STATUS_CHANGES_NEVER</option>
+				</field>
+				<field name="notice_days" type="number" default="30" min="0" max="3650" filter="uint" label="PLG_SYSTEM_UDDEIM_HIKASHOP_DAYS_LABEL" description="PLG_SYSTEM_UDDEIM_HIKASHOP_DAYS_DESC" />
+			</fieldset>
+		</fields>
+	</config>
+</extension>

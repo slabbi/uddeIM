@@ -538,7 +538,7 @@ A user writes a message about something on your pages, such as a post in the for
 | --- | --- |
 | `reference` | The reference from the form: letters, a colon and a number, such as `kunena:12`. Ignore the references of other extensions |
 | `title` | Set the title as plain text |
-| `link` | Set the internal address, such as `index.php?option=com_kunena&view=topic&catid=2&id=3`. uddeIM ignores other addresses |
+| `link` | Set the internal address, such as `index.php?option=com_kunena&view=topic&catid=2&id=3`. It has a `view`, the IDs and, if needed, `layout=show`. uddeIM ignores other addresses |
 
 The reference comes from the browser. Only set the title when the current user may read the page. Without a title, the message is sent without a link.
 
