@@ -100,7 +100,7 @@ class Dispatcher extends ComponentDispatcher
         $task = $this->input->getRaw('task');
         $task = is_string($task) ? trim($task) : $task;
 
-        if ($task === 'ajaxGetNewMessages' || ($authenticated && in_array($task, ['downloadInbox', 'downloadOutbox'], true))) {
+        if (in_array($task, ['ajaxGetNewMessages', 'autocomplete'], true) || ($authenticated && in_array($task, ['downloadInbox', 'downloadOutbox'], true))) {
             $this->input->set('controller', 'display');
             parent::dispatch();
 
