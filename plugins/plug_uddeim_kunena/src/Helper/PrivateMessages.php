@@ -52,8 +52,9 @@ class PrivateMessages extends KunenaPrivate
      */
     public function notify(KunenaMessage $message, string $type, array $userids, int $senderId = 0): array
     {
-        // Kunena leaves out a mentioned user who already hears about the new post. A mention says more than a reply.
-        if (\in_array($type, ['subscription', 'moderation', 'follow'], true)) {
+        // Kunena leaves out a mentioned user who already hears about the new post. A mention says more than a reply,
+        // but not to the moderators of a post that waits for approval. They hear about the mention after the approval.
+        if (!($type === 'moderation' && $message->hold) && \in_array($type, ['subscription', 'moderation', 'follow'], true)) {
             $mentioned = array_intersect($userids, ForumActivity::getMentionedUserIds((string) $message->message));
             $told = $mentioned ? $this->ask(fn () => $this->notices->send($message, 'mention', $mentioned, $senderId), []) : [];
             $userids = array_diff($userids, $told);
