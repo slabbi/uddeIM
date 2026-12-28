@@ -18,6 +18,13 @@ use Joomla\CMS\Language\Text;
         </div>
     </section>
 
+    <?php if ($this->cleanupStopped) : ?>
+        <div class="alert alert-warning">
+            <?php echo $this->escape(Text::_('COM_UDDEIM_TASKS_WARNING')); ?>
+            <a class="alert-link" href="index.php?option=com_uddeim&amp;view=maintenance"><?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_MAINTENANCE')); ?></a>
+        </div>
+    <?php endif; ?>
+
     <div class="row g-3">
         <?php foreach ($this->groups as $index => $group) : ?>
             <?php if ($group['buttons'] === []) { continue; } ?>

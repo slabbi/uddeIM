@@ -5,6 +5,8 @@ namespace Uddeim\Component\Uddeim\Administrator\Model;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
@@ -559,5 +561,86 @@ class MaintenanceModel extends BaseDatabaseModel
         }
 
         return $result;
+    }
+
+    /**
+     * True when the settings leave a clean-up to a scheduled task, but no
+     * enabled task does it. The inbox does not take over then.
+     */
+    public function isCleanupStopped(object $config): bool
+    {
+        $waits = [
+            'messages' => (int) $config->adminignitiononly === 3,
+            'files'    => (int) $config->fileadminignitiononly === 3 && (int) $config->enableattachment === 1,
+        ];
+
+        if (!array_filter($waits)) {
+            return false;
+        }
+
+        $sched = $this->getScheduledTasks();
+
+        foreach (array_keys(array_filter($waits)) as $routine) {
+            $enabled = array_filter($sched['tasks'][$routine], static fn (object $task): bool => (int) $task->state === 1);
+
+            if ($sched['plugin'] !== 1 || !$enabled) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Enable the task plugin and create the tasks that are missing, once a day.
+     * Existing tasks stay as they are, also when they are disabled.
+     *
+     * @throws \RuntimeException When the plugin is not installed or a task cannot be saved
+     */
+    public function setupScheduledTasks(): void
+    {
+        $sched = $this->getScheduledTasks();
+
+        if ($sched['plugin'] === null) {
+            throw new \RuntimeException(Text::_('COM_UDDEIM_TASKS_NOPLUGIN'));
+        }
+
+        if ($sched['plugin'] === 0) {
+            $db    = $this->getDatabase();
+            $query = $db->getQuery(true)
+                ->update($db->quoteName('#__extensions'))
+                ->set($db->quoteName('enabled') . ' = 1')
+                ->where($db->quoteName('extension_id') . ' = ' . $sched['pluginId']);
+            $db->setQuery($query)->execute();
+            $this->cleanCache('com_plugins');
+        }
+
+        $app = Factory::getApplication();
+        $app->getLanguage()->load('plg_task_uddeim', JPATH_PLUGINS . '/task/uddeim');
+        $factory = $app->bootComponent('com_scheduler')->getMVCFactory();
+
+        foreach (['messages' => '01:00', 'files' => '01:30'] as $routine => $time) {
+            if ($sched['tasks'][$routine]) {
+                continue;
+            }
+
+            $model = $factory->createModel('Task', 'Administrator', ['ignore_request' => true]);
+            $saved = $model->save([
+                'id'              => 0,
+                'title'           => Text::_('PLG_TASK_UDDEIM_' . strtoupper($routine) . '_TITLE'),
+                'type'            => self::TASK_TYPES[$routine],
+                'state'           => 1,
+                'execution_rules' => ['rule-type' => 'interval-days', 'interval-days' => 1, 'exec-day' => 1, 'exec-time' => $time],
+                'params'          => [
+                    'individual_log' => false,
+                    'log_file'       => '',
+                    'notifications'  => ['success_mail' => 0, 'failure_mail' => 1, 'fatal_failure_mail' => 1, 'orphan_mail' => 1],
+                ],
+            ]);
+
+            if (!$saved) {
+                throw new \RuntimeException((string) $model->getError());
+            }
+        }
     }
 }

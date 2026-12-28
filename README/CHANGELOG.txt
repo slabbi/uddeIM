@@ -267,7 +267,10 @@ New and improved - attachments:
      clean up messages, send the reminder e-mails and remove unused
      attachments. New choice "by a Joomla scheduled task" for "Deletions
      invoked" and "File deletions invoked". Maintenance shows when the
-     tasks ran.
+     tasks ran, and one button there enables the plugin and creates the
+     tasks. New sites have them after the installation. The inbox only
+     cleans up when no task works, and then at most once an hour. The
+     start page of uddeIM warns when nothing cleans up.
 
 Fixed - messages and lists:
 84.) Deleting the conversation with guests from the postbox overview

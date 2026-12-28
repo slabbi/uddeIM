@@ -21,10 +21,14 @@ class HtmlView extends BaseHtmlView
     /** @var array<int, array{title: string, buttons: array<int, array{link: string, image: string, name: string, waiting: string}>}> */
     public $groups = [];
 
+    /** @var bool Whether the settings wait for a scheduled task that is not there */
+    public $cleanupStopped = false;
+
     public function display($tpl = null)
     {
         $this->logoUrl = Uri::root() . 'administrator/components/com_uddeim/uddeim-logo.svg';
         $this->prepareGroups();
+        $this->cleanupStopped = $this->getModel()->isCleanupStopped();
 
         $document = Factory::getApplication()->getDocument();
         $document->getWebAssetManager()->registerAndUseStyle(

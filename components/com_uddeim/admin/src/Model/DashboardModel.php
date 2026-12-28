@@ -35,16 +35,19 @@ class DashboardModel extends BaseDatabaseModel
         return (int) $db->setQuery($query)->loadResult();
     }
 
+    /** True when the settings leave the clean-up to a scheduled task that is not there. */
+    public function isCleanupStopped(): bool
+    {
+        /** @var MaintenanceModel $model */
+        $model = $this->getMVCFactory()->createModel('Maintenance', 'Administrator', ['ignore_request' => true]);
+
+        return $model->isCleanupStopped($this->getConfig());
+    }
+
     /** True when a supported source exists and no import has already been ruled out. */
     public function isImportAvailable(): bool
     {
-        require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/ConfigDefaults.php';
-        require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/DatabaseConfigReader.php';
-
-        $defaults = new \UddeimConfigDefaults();
-        $config   = (new \DatabaseConfigReader($this->getDatabase(), $defaults))->read($defaults);
-
-        if ((int) $config->pmsimportdone > 1) {
+        if ((int) $this->getConfig()->pmsimportdone > 1) {
             return false;
         }
 
@@ -52,5 +55,16 @@ class DashboardModel extends BaseDatabaseModel
         $model = $this->getMVCFactory()->createModel('Import', 'Administrator', ['ignore_request' => true]);
 
         return $model->getSources() !== [];
+    }
+
+    /** The uddeIM settings. */
+    private function getConfig(): object
+    {
+        require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/ConfigDefaults.php';
+        require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/DatabaseConfigReader.php';
+
+        $defaults = new \UddeimConfigDefaults();
+
+        return (new \DatabaseConfigReader($this->getDatabase(), $defaults))->read($defaults);
     }
 }

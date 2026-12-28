@@ -5,6 +5,7 @@ namespace Uddeim\Component\Uddeim\Administrator\View\Maintenance;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -37,8 +38,11 @@ class HtmlView extends LegacyHtmlView
     /** @var array Folder of the attachments: path, standard (bool), files (number) */
     public $attachmentFolder;
 
-    /** @var array Scheduled tasks: plugin, pluginId, tasks, and per routine whether the settings wait for a task */
+    /** @var array Scheduled tasks: plugin, pluginId, tasks */
     public $scheduledTasks;
+
+    /** @var bool Whether the settings wait for a scheduled task that is not there */
+    public $cleanupStopped;
 
     protected function prepare(array $legacy): void
     {
@@ -76,11 +80,26 @@ class HtmlView extends LegacyHtmlView
             'reports' => $config->reportlifespan,
         ];
         $this->pruneStart = [0 => 'USERS', 1 => 'ADMINS', 3 => 'TASK'][(int) $config->adminignitiononly] ?? 'MANUAL';
-        $this->scheduledTasks = $this->getModel()->getScheduledTasks() + ['waits' => [
-            'messages' => (int) $config->adminignitiononly === 3,
-            'files'    => (int) $config->fileadminignitiononly === 3 && (int) $config->enableattachment === 1,
-        ]];
+        $this->scheduledTasks = $this->getModel()->getScheduledTasks();
+        $this->cleanupStopped = $this->getModel()->isCleanupStopped($config);
         $this->archiveEnabled = (bool) $config->allowarchive;
+    }
+
+    /** Setting up the tasks enables a plugin and creates tasks, so it needs the rights for both. */
+    public static function maySetupTasks(): bool
+    {
+        $user = Factory::getApplication()->getIdentity();
+
+        return $user->authorise('core.manage', 'com_plugins') && $user->authorise('core.edit.state', 'com_plugins')
+            && $user->authorise('core.manage', 'com_scheduler') && $user->authorise('core.create', 'com_scheduler');
+    }
+
+    /** A button that runs a task at once: POST with a token. */
+    protected function postButton(string $task, string $label): string
+    {
+        return '<form action="' . Route::_(ReturnUrl::keep('index.php?option=com_uddeim')) . '" method="post">'
+            . '<input type="hidden" name="task" value="' . $this->escape($task) . '">' . HTMLHelper::_('form.token')
+            . '<button type="submit" class="btn btn-primary">' . $this->escape(Text::_($label)) . '</button></form>';
     }
 
     /**
