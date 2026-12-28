@@ -240,6 +240,16 @@ try {
     $check('blocked by the recipient', $send($uddeim, $anna, $bram), 'blocked');
     $check('the recipient can write', $send($uddeim, $bram, $anna), 'sent');
     $check('blocking turned off', $send($api(['blocksystem' => 0]), $anna, $bram), 'sent');
+    // Without "blockalert" the sender gets the same answer as for a recipient who does not block.
+    $hidden = ['blockalert' => 0, 'badwords' => 'hello', 'blockgroups' => (string) $group];
+    $check('hidden block: forbidden word and empty text', [$send($api($hidden), $anna, $bram), $send($api($hidden), $anna, $bram, '  ')], ['badword', 'empty']);
+    $sql("INSERT INTO #__uddeim_blocks (blocker, blocked) VALUES ($member, $anna)");
+    $check('hidden block: group first', $send($api($hidden), $anna, $member), 'group');
+    $check('block that the sender may know first', $send($api(['blockalert' => 1] + $hidden), $anna, $member), 'blocked');
+    $sql("DELETE FROM #__uddeim_blocks WHERE blocker = $member");
+    $forget();
+    $check('hidden block: pause', [$send($api(['blockalert' => 0, 'timedelay' => 3600]), $anna, $bram), $send($api(['blockalert' => 0, 'timedelay' => 3600]), $anna, $carla)], ['blocked', 'toosoon']);
+    $sql("UPDATE #__uddeim_emn SET lastsent = 0 WHERE userid = $anna");
     $sql("DELETE FROM #__uddeim_blocks WHERE blocker = $bram");
 
     $sql("UPDATE #__uddeim_emn SET locked = 1 WHERE userid = $anna");

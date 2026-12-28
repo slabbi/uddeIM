@@ -315,6 +315,8 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	// stay like this when every recipient blocks the sender
 	$messagesaved = false;
 	$notifications = array();
+	// The pause before the next message must not tell that a recipient blocks the sender.
+	uddeIMupdateEMNlastsent($myself, uddetime($config->timezone));
 	foreach ($anames as $value) {
 
 		$to_name = trim($value);
@@ -358,9 +360,6 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		uddeIMemit("onSaveMessage", Array( "fromid" => $savefromid, "toid" => $savetoid, "replyid" => $messageid ) );
 		$insID = uddeIMstoreMessage(array('fromid' => (int)$savefromid, 'toid' => (int)$savetoid, 'replyid' => (int)$messageid, 'datum' => $savedatum), $savemessage, $config, $cryptpass, $storedCryptmode);
 		$messagesaved = true;
-
-		// update lastsent field (record already exists since we check this at the very beginning of this component)
-		uddeIMupdateEMNlastsent($myself, uddetime($config->timezone));
 
 		// When the account is moderated, delay the message
 		$ismoderated = uddeIMgetEMNmoderated($myself) || $signals;

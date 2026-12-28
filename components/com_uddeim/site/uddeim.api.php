@@ -252,11 +252,13 @@ class uddeIMAPI {
 			return 'self';
 		if (!$isadmin && uddeIMisBanned($toid, $this->config))
 			return 'banned';
-		if ($this->config->blocksystem && uddeIMcheckBlockerBlocked($toid, $fromid))
+		$blocked = $this->config->blocksystem && uddeIMcheckBlockerBlocked($toid, $fromid);
+		if ($blocked && $this->config->blockalert)
 			return 'blocked';
 		if ($isregistered && uddeIMisRecipientBlockedReg($fromid, $toid, $this->config, $replyid))
 			return 'group';
-		return '';
+		// The sender must not notice this block, so every other reason comes first.
+		return $blocked ? 'blocked' : '';
 	}
 
 	// Send a message as if the user wrote it in uddeIM. Returns the ID of the message, or 0 when it was refused.
@@ -275,12 +277,12 @@ class uddeIMAPI {
 		$replyid = (int)$replyid;
 
 		$reason = $this->whyNotSend($fromid, $toid, $replyid);
-		if ($reason !== '') {
-			// The number of messages that is left must not tell that the recipient blocks the sender.
-			if ($reason === 'blocked' && !$this->config->blockalert)
-				(new GroupRules($this->config, $fromid))->add();
+		// A block that the sender must not notice: the checks below give the same answer as for other recipients.
+		$hiddenblock = $reason === 'blocked' && !$this->config->blockalert;
+		if ($hiddenblock)
+			$reason = '';
+		if ($reason !== '')
 			return 0;
-		}
 
 		if (!uddeIMexistsEMN($fromid))
 			uddeIMinsertEMNdefaults($fromid, $this->config);
@@ -300,6 +302,12 @@ class uddeIMAPI {
 			$reason = 'daylimit';
 		if ($reason !== '')
 			return 0;
+
+		if ($hiddenblock) {
+			$reason = 'blocked';
+			uddeIMupdateEMNlastsent($fromid, uddetime($this->config->timezone));
+			return 0;
+		}
 
 		$about = $reference === '' ? null : \Uddeim\Component\Uddeim\Site\Service\MessageReference::find(\Joomla\CMS\Factory::getApplication(), (string)$reference);
 		$heading = $about ? $about->toText($this->config) : '';
