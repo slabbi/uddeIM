@@ -17,7 +17,7 @@ use Kunena\Forum\Libraries\User\KunenaUserHelper;
 
 /**
  * Puts the notices of the forum in the inbox of uddeIM: a mention, a thank you, a reply in a topic that the user follows.
- * Kunena 8 chooses who gets a notice, each user is checked again here.
+ * Kunena 8 (see PrivateMessages) or ForumActivity chooses who gets a notice, each user is checked again here.
  */
 final class ForumNotices
 {
@@ -68,7 +68,7 @@ final class ForumNotices
         $sent  = [];
 
         foreach (array_unique(array_map('intval', $userIds)) as $userId) {
-            if ($userId < 1 || $userId === $causedBy || !$message->isAuthorised('read', KunenaUserHelper::get($userId))) {
+            if ($userId < 1 || $userId === $causedBy || !self::mayRead($message, $userId)) {
                 continue;
             }
 
@@ -86,6 +86,18 @@ final class ForumNotices
         }
 
         return $sent;
+    }
+
+    /** Kunena keeps the rights of other users in the session of the user who writes, also after the rights change. Look again. */
+    private static function mayRead(KunenaMessage $message, int $userId): bool
+    {
+        $app = Factory::getApplication();
+
+        if (method_exists($app, 'setUserState')) {
+            $app->setUserState('com_kunena.user' . $userId . '_read', null);
+        }
+
+        return $message->isAuthorised('read', KunenaUserHelper::get($userId));
     }
 
     /** A name or title on one line, without BB code. */

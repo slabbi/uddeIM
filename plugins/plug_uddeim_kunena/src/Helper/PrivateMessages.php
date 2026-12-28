@@ -41,7 +41,7 @@ class PrivateMessages extends KunenaPrivate
     }
 
     /**
-     * Kunena 8 calls this for each notice of the forum, also when its own plugin "Kunena - Inbox" is off. Older versions do not.
+     * Kunena 8 calls this for each notice of the forum, also when its own plugin "Kunena - Inbox" is off. For Kunena 7, see ForumActivity.
      *
      * @param string $type subscription, moderation, follow, mention, thanks or report
      *
