@@ -68,6 +68,7 @@ class HtmlView extends LegacyHtmlView
         $this->prunePreview = $this->getModel()->getPrunePreview($config);
         $this->pruneDays = [
             'read'   => $config->ReadMessagesLifespan,
+            'notices' => $config->noticelifespan,
             'unread' => $config->UnreadMessagesLifespan,
             'sent'   => $config->SentMessagesLifespan,
             'trash'  => $config->TrashLifespan,

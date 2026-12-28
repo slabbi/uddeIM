@@ -62,6 +62,7 @@ The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>
 | `version()` | API version, now 7 | 1 |
 | `mainVersion()` | Array with `version`, `hotfix` and `text` of uddeIM | 3 |
 | `canSendMessage($fromid, $toid, &$reason)` | `true` if the user may write to the other user | 7 |
+| `canShowMessageLink($fromid, $toid)` | `true` if a page should show a link to write to the other user. Fast on pages with many links | 7 |
 | `isInboxLimitReached($userid)` | `true` if the mailbox is full | 1 |
 | `getInboxUnreadMessages($userid, $fromid = 0)` | Number of unread messages in the inbox. `$fromid`: only from this user (since 7) | 2 |
 | `getInboxTotalMessages($userid)` | Number of messages in the inbox | 2 |
@@ -72,6 +73,7 @@ The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>
 | `getConversation($userid, $partnerid, $limit, $start)` | List of the messages between two users | 7 |
 | `getMessageHtml($message)` | Text of a message as safe HTML | 7 |
 | `markAsRead($userid, $messageid, $read = true)` | `true` if the message was marked as read or unread | 7 |
+| `markNoticesAsRead($userid, $sender, array $texts)` | Number of unread notices of this sender that are now read | 7 |
 | `getItemid()` | ID of the uddeIM menu item, or `null` | 2 |
 | `getLinkToBox($box, $sef = 0)` | Address of a page. `$box`: `inbox`, `outbox`, `archive`, `trashcan`, `settings`, `compose` or `contacts` | 1 |
 | `getLinkToMessage($messageid, $sef = 0)` | Address of a received message | 7 |
@@ -83,6 +85,7 @@ The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>
 | `sendNewMessageDelayed(...)` | The same as `sendNewMessage()` | 4 |
 | `sendNewSysMessage(...)` | `0` = sent, `1` = no recipients found | 1 |
 | `sendNotice(...)` | `true` if the user has the notice | 7 |
+| `sendNotices(...)` | Array with the IDs of the users who have the notice | 7 |
 | `isAttachmentAvailable()` | `1` if attachments are available in this version. It does not tell whether they are turned on | 2 |
 | `appendAttachment(...)` | `false` if the message or the file does not exist (since 7) | 2 |
 | `registerHook($event, $callback)` | `true` if the hook was registered | 5 |
@@ -209,6 +212,8 @@ All other rules still apply to every recipient. The API does not limit the numbe
 
 `canSendMessage()` checks the reasons up to `group`. It does not know about a reply, so it can return `false` for a user who may only answer.
 
+On a page with links to many users, such as a forum topic, use `canShowMessageLink($fromid, $toid)`. It returns `false` only for `banned` and `group`. For the other reasons, the uddeIM form tells the user why the message cannot be sent, and a hidden block stays hidden. It remembers the answers until the page is ready, so do not use it to decide whether a message can be sent.
+
 #### When the recipient blocks the sender
 
 Only tell a user about `blocked` if the setting "Blocked user information" (`blockalert`) is on. If it is off, uddeIM shows the form and the text "Message sent", although nothing is sent. An error message, or a button that is missing for one user only, would give the block away. To do the same as uddeIM:
@@ -271,6 +276,12 @@ foreach ($uddeim->getMessages($user->id, 'inbox', 5, 0, true) as $message) {
 ```
 
 Reading a message with the API does not mark it as read. Use `markAsRead()` for that.
+
+When the user has seen on your own page what a notice of `sendNotice()` is about, use `markNoticesAsRead()`. It marks the unread notices that contain one of the texts, such as the end of a link. It works without permission to read messages:
+
+```php
+$uddeim->markNoticesAsRead($user->id, 'Calendar', ['/event/5]']);
+```
 
 #### Inbox summary
 
@@ -358,6 +369,12 @@ BB code for links and images always works in a notice, whatever the setting "All
 
 ```php
 $uddeim->sendNotice(97, 'Calendar', 'The event has moved to [url=https://example.com/event/5]Friday[/url].', once: '/event/5]');
+```
+
+To tell many users the same, use `sendNotices()`. It handles all users together, so it is much faster than `sendNotice()` in a loop. The parameters are the same, but the first one is an array of user IDs:
+
+```php
+$told = $uddeim->sendNotices([97, 98, 99], 'Calendar', 'The event has moved to [url=https://example.com/event/5]Friday[/url].', once: '/event/5]');
 ```
 
 ### Attachments

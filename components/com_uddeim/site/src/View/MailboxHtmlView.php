@@ -96,7 +96,7 @@ abstract class MailboxHtmlView extends BaseHtmlView
             return '';
         }
 
-        $stored = $config->allowarchive ? \uddeIMgetInboxArchiveCount($this->userId) : \uddeIMgetInboxCount($this->userId);
+        $stored = \uddeIMgetLimitCount($this->userId, $config);
 
         return $stored <= $config->maxarchive ? '' : _UDDEIM_INBOX_LIMIT_1 . ' ' . $stored . ' '
             . ($stored == 1 ? _UDDEIM_INBOX_LIMIT_2_SINGULAR : _UDDEIM_INBOX_LIMIT_2) . ' '

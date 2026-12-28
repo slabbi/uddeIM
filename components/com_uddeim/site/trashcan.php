@@ -41,15 +41,8 @@ function uddeIMrestoreMessage($myself, $messageid, $limit, $limitstart, $item_id
 	$isarchived = uddeIMgetArchivedFromTrashedMessage($myself, $messageid);
 	// Only a received message can take space. Without the archive it always goes to the inbox.
 	$toarchive = $isarchived && $config->allowarchive;
-	$checkquota = uddeIMgetTotrash($myself, $messageid) && ($toarchive || $config->inboxlimit);
-	if (!$config->allowarchive) {
-		$total = uddeIMgetInboxCount($myself);
-	} elseif ($config->inboxlimit) {		// inbox + archive
-		$total = uddeIMgetInboxArchiveCount($myself);
-	} else {
-		$total = uddeIMgetArchiveCount($myself);
-	}
-	if ($checkquota && $total >= $config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
+	$checkquota = uddeIMgetTotrash($myself, $messageid) && ($toarchive || ($config->inboxlimit && !uddeIMisForumNotice($messageid)));
+	if ($checkquota && uddeIMgetLimitCount($myself, $config) >= $config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
 //		echo "<p>"._UDDEIM_ARC_SAVED_1.$total._UDDEIM_ARC_SAVED_2."</p>\n";
 //		echo "<p>"._UDDEIM_ARC_SAVED_3."</p>\n";
 		$mosmsg = _UDDEIM_LIMITREACHED;

@@ -734,6 +734,11 @@
       "1"
     ]
   },
+  "noticelifespan": {
+    "kind": "integer",
+    "min": 0,
+    "max": 60000
+  },
   "reportlifespan": {
     "kind": "integer",
     "min": 0,

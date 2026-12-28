@@ -448,6 +448,8 @@ function uddeIMcheckConfig($pathtouser, $pathtoadmin, &$config) {
 	if ((int)$config->holdlinks<0)		 			{ $config->holdlinks = 0; }
 	if ((int)$config->holdreports<0)		 		{ $config->holdreports = 0; }
 	if ((int)$config->holdsame<0)		 			{ $config->holdsame = 0; }
+	if ((int)$config->noticelifespan<0)		 		{ $config->noticelifespan = 0; }
+	if ((int)$config->noticelifespan>60000)		 	{ $config->noticelifespan = 60000; }
 	if ((int)$config->reportlifespan<0)		 		{ $config->reportlifespan = 0; }
 	if ((int)$config->reportlifespan>60000)		 	{ $config->reportlifespan = 60000; }
 
@@ -623,11 +625,14 @@ function uddeIMpruneConditions($config, $rightnow) {
 	$read=$rightnow-$config->ReadMessagesLifespan*86400;
 	$unread=$rightnow-$config->UnreadMessagesLifespan*86400;
 	$sent=$rightnow-$config->SentMessagesLifespan*86400;
+	$notices=$rightnow-$config->noticelifespan*86400;
 	$trash=$rightnow-((float)$config->TrashLifespan)*86400;
 
 	return Array(
 		// read messages in the inbox
 		'read' => "archived=0 AND toread=1 AND totrash=0 AND datum<".$read,
+		// read forum notices in the inbox, when they have their own period
+		'notices' => $config->noticelifespan>0 ? "archived=0 AND toread=1 AND totrash=0 AND fromid=0 AND systemflag<>0 AND systemmessage='Forum' AND datum<".$notices : "1=0",
 		// unread messages in the inbox; messages that wait for approval stay, the recipient has not seen them yet
 		'unread' => "archived=0 AND toread=0 AND totrash=0 AND `delayed`=0 AND datum<".$unread,
 		// sent messages in the outbox
@@ -656,6 +661,10 @@ function uddeIMdoPrune($config) {
 	// move to the trash
 	$database->setQuery("UPDATE `#__uddeim` SET totrash=1, totrashdate=".$rightnow." WHERE ".$where['read']);
 	$database->execute();
+	if ($config->noticelifespan>0) {
+		$database->setQuery("UPDATE `#__uddeim` SET totrash=1, totrashdate=".$rightnow." WHERE ".$where['notices']);
+		$database->execute();
+	}
 	$database->setQuery("UPDATE `#__uddeim` SET totrash=1, totrashdate=".$rightnow." WHERE ".$where['unread']);
 	$database->execute();
 	$database->setQuery("UPDATE `#__uddeim` SET totrashoutbox=1, totrashdateoutbox=".$rightnow." WHERE ".$where['sent']);

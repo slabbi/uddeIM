@@ -562,6 +562,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->reportspam = 1;
 	$config->reportreasons = 'SPAM; INAPPROPRIATE; THREAT; OTHER';
 	$config->reportlifespan = 30;
+	$config->noticelifespan = 0;
 	$config->badwordshold = 0;
 	$config->badwordswhole = 0;
 	$config->holdlinks = 0;

@@ -10,7 +10,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Language;
 use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Uri\Uri;
-use Joomla\CMS\User\UserFactoryInterface;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Registry\Registry;
 use Kunena\Forum\Libraries\Forum\KunenaForum;
 use Kunena\Forum\Libraries\Forum\Message\KunenaMessage;
@@ -47,7 +47,7 @@ final class ForumNotices
         if (
             !$this->params->get('notices', 1) || !\in_array($type, self::TYPES, true)
             || !\in_array($type, (array) $this->params->get('notice_types') ?: self::TYPES, true)
-            || !method_exists($this->api, 'sendNotice')
+            || !method_exists($this->api, 'sendNotices')
         ) {
             return [];
         }
@@ -67,39 +67,59 @@ final class ForumNotices
             default                  => '',
         };
         $key   = strtoupper($type) . ($type === 'subscription' && !$message->parent ? '_TOPIC' : '');
-        $sent  = [];
+        $byLanguage = [];
 
-        foreach (array_unique(array_map('intval', $userIds)) as $userId) {
-            if (
-                $userId < 1 || $userId === $causedBy
-                // A post can mention a deleted user. Kunena stops with an error when it looks for the rights of this user.
-                || !\uddeIMgetUserExists($userId)
-                || !self::wantsNotices($userId, $type) || !self::mayRead($message, $userId)
-            ) {
-                continue;
+        foreach ($this->getReaders(array_diff($userIds, [$causedBy]), $type) as $userId => $tag) {
+            // Kunena has just checked all users who follow the topic or category together. For many users, once more takes long.
+            if ($type === 'subscription' || self::mayRead($message, $userId)) {
+                $byLanguage[$tag][] = $userId;
             }
+        }
 
-            $language = $this->getLanguage($userId);
+        $sent = [];
+
+        foreach ($byLanguage as $tag => $ids) {
+            $language = $this->getLanguage($tag);
             $text     = \sprintf(
                 $language->_('PLG_KUNENA_UDDEIM_KUNENA_NOTICE_' . $key),
                 self::plain($name),
                 // uddeIM has no subjects. The topic comes first, so that the list of messages shows it.
                 '[b]' . self::plain((string) $topic->subject) . '[/b]'
             ) . "\n\n[topurl=" . $link . ']' . $language->_('PLG_KUNENA_UDDEIM_KUNENA_NOTICE_OPEN') . '[/topurl]';
-
-            if ($this->api->sendNotice($userId, self::SENDER, $text, $causedBy, $hours, $once, self::isPostVisible(...))) {
-                $sent[] = $userId;
-            }
+            $sent     = array_merge($sent, $this->api->sendNotices($ids, self::SENDER, $text, $causedBy, $hours, $once, self::isPostVisible(...)));
         }
 
         return $sent;
     }
 
-    /** The choice of the user in the settings of uddeIM. An older uddeIM does not have it. */
-    private static function wantsNotices(int $userId, string $type): bool
+    /**
+     * The users who want this kind of notice, by their settings of uddeIM. A post can mention a deleted user, who is left out:
+     * Kunena stops with an error when it looks for the rights of this user.
+     *
+     * @return array<int, string> the language of each user
+     */
+    private function getReaders(array $userIds, string $type): array
     {
-        return (!\function_exists('uddeIMgetEMNforumnotices') || \uddeIMgetEMNforumnotices($userId))
-            && (!\function_exists('uddeIMgetEMNforumnoticesoff') || !\in_array($type, \uddeIMgetEMNforumnoticesoff($userId), true));
+        $database = Factory::getContainer()->get(DatabaseInterface::class);
+        $default  = ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
+        $readers  = [];
+
+        foreach (array_chunk(array_filter(array_unique(array_map('intval', $userIds))), 500) as $ids) {
+            $query = $database->getQuery(true)
+                ->select($database->quoteName(['u.id', 'u.params', 'e.forumnotices', 'e.forumnoticesoff']))
+                ->from($database->quoteName('#__users', 'u'))
+                ->leftJoin($database->quoteName('#__uddeim_emn', 'e'), $database->quoteName('e.userid') . ' = ' . $database->quoteName('u.id'))
+                ->whereIn($database->quoteName('u.id'), $ids);
+
+            foreach ($database->setQuery($query)->loadObjectList() as $user) {
+                // Without a row the user has not changed the settings.
+                if ((int) ($user->forumnotices ?? 1) === 1 && !\in_array($type, explode(',', (string) $user->forumnoticesoff), true)) {
+                    $readers[(int) $user->id] = (new Registry($user->params))->get('language') ?: $default;
+                }
+            }
+        }
+
+        return $readers;
     }
 
     /** Kunena keeps the rights of other users in the session of the user who writes, also after the rights change. Look again. */
@@ -117,6 +137,16 @@ final class ForumNotices
         return isset($user->getAllowedCategories()[(int) $message->catid]) && $message->isAuthorised('read', $user);
     }
 
+    /** The user has these posts on the screen, so the notices about them are no longer news. */
+    public function markAsRead(int $userId, array $messageIds): void
+    {
+        // An older uddeIM does not have this.
+        if (method_exists($this->api, 'markNoticesAsRead')) {
+            // The end of the link of a notice, see send(). The rest changes when a topic moves to another category.
+            $this->api->markNoticesAsRead($userId, self::SENDER, array_map(static fn (int $id): string => '&mesid=' . $id . '#' . $id . ']', $messageIds));
+        }
+    }
+
     /** Does the notice lead to a post that is still there? If not, the user has to hear about the next reply. */
     private static function isPostVisible(string $notice): bool
     {
@@ -132,11 +162,8 @@ final class ForumNotices
     }
 
     /** The language of the reader, not of the user who writes in the forum. */
-    private function getLanguage(int $userId): Language
+    private function getLanguage(string $tag): Language
     {
-        $user = Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($userId);
-        $tag  = $user->getParam('language') ?: ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
-
         if (!isset($this->languages[$tag])) {
             $language = Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage($tag);
             // English first, for a language without a translation.

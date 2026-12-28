@@ -162,7 +162,7 @@ class SettingsModel extends FormModel
         return [
             'maxlength' => Text::_('COM_UDDEIM_SETTING_UNIT_CHARS'), 'width' => 'px', 'longwaitingdays' => $days,
             'ReadMessagesLifespan' => $days, 'UnreadMessagesLifespan' => $days,
-            'SentMessagesLifespan' => $days, 'TrashLifespan' => $days, 'reportlifespan' => $days,
+            'SentMessagesLifespan' => $days, 'TrashLifespan' => $days, 'reportlifespan' => $days, 'noticelifespan' => $days,
             'timezone' => Text::_('COM_UDDEIM_SETTING_UNIT_HOURS'), 'avatarw' => 'px', 'avatarh' => 'px', 'waitdays' => $days,
             'timedelay' => Text::_('COM_UDDEIM_SETTING_UNIT_SECONDS'), 'pubtimedelay' => Text::_('COM_UDDEIM_SETTING_UNIT_SECONDS'), 'maxsizeattachment' => 'bytes',
         ];

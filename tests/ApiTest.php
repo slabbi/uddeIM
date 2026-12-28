@@ -170,6 +170,7 @@ try {
 
     $signatures = [
         'canSendMessage' => 'fromid,toid,reason?',
+        'canShowMessageLink' => 'fromid,toid',
         'isInboxLimitReached' => 'userid',
         'getInboxUnreadMessages' => 'userid,fromid?',
         'getInboxTotalMessages' => 'userid',
@@ -180,6 +181,7 @@ try {
         'getMessageHtml' => 'message',
         'getInboxSummary' => 'limit?',
         'markAsRead' => 'userid,messageid,read?',
+        'markNoticesAsRead' => 'userid,sender,texts',
         'getItemid' => '',
         'getLinkToBox' => 'box,sef?',
         'getLinkToMessage' => 'messageid,sef?',
@@ -191,6 +193,7 @@ try {
         'sendNewMessageDelayed' => 'fromid,toid,message,sendnotification?,updatelastsent?',
         'sendNewSysMessage' => 'fromid,recipients,message,systemmsg?,validfor?,sendnotification?,forceembedded?,onerecipient?',
         'sendNotice' => 'toid,sender,message,causedby?,validfor?,once?,isuseful?',
+        'sendNotices' => 'toids,sender,message,causedby?,validfor?,once?,isuseful?',
         'isAttachmentAvailable' => '',
         'appendAttachment' => 'messageID,filename,originalname,id',
         'registerHook' => 'event,callback',
@@ -262,6 +265,7 @@ try {
     $uddeim = $api(['grouprules' => $rules]);
     $check('rule: allowed group', $send($uddeim, $anna, $bram), 'sent');
     $check('rule: other group', [$send($uddeim, $anna, $member), $uddeim->canSendMessage($anna, $member, $reason), $reason], ['group', false, 'group']);
+    $check('link: only to users of an allowed group', [$uddeim->canShowMessageLink($anna, $bram), $uddeim->canShowMessageLink($anna, $member)], [true, false]);
     $received = $api()->sendNewMessage($member, $anna, 'Question');
     $check('rule: a reply is allowed', $send($uddeim, $anna, $member, 'Answer', $received), 'sent');
     $check('rule: only a reply to this user', $send($uddeim, $anna, $member, 'Answer', $uddeim->sendUserMessage($bram, $anna, 'Hello')), 'group');
@@ -283,6 +287,12 @@ try {
     $uddeim = $api(['inboxlimit' => 1, 'maxarchive' => 1]);
     $check('mailbox not full', [$send($uddeim, $anna, $bram), $send($uddeim, $anna, $bram), $uddeim->isInboxLimitReached($anna)], ['sent', 'sent', false]);
     $check('mailbox full', [$uddeim->isInboxLimitReached($bram), $send($uddeim, $bram, $anna)], [true, 'full']);
+    $sql("UPDATE #__uddeim SET fromid = 0, systemflag = 1, systemmessage = 'Forum' WHERE toid = $bram");
+    $check('mailbox: forum notices do not count', [$uddeim->isInboxLimitReached($bram), $send($uddeim, $bram, $anna)], [false, 'sent']);
+    $sql("UPDATE #__uddeim SET archived = 1 WHERE toid = $bram");
+    $check('mailbox: forum notices in the archive count', $uddeim->isInboxLimitReached($bram), true);
+    $sql("UPDATE #__uddeim SET archived = 0, systemmessage = 'Test' WHERE toid = $bram");
+    $check('mailbox: other system messages count', $uddeim->isInboxLimitReached($bram), true);
 
     $forget();
     $uddeim = $api();
@@ -411,6 +421,19 @@ try {
     $check('unread', $ids($uddeim->getMessages($bram, 'inbox', 20, 0, true)), [$three, $one]);
     $check('numbers', [$uddeim->getInboxTotalMessages($bram), $uddeim->getInboxUnreadMessages($bram), $uddeim->getInboxUnreadMessages($bram, $anna)], [3, 2, 1]);
     $check('mark as unread', [$uddeim->markAsRead($bram, $four, false), $uddeim->getMessage($bram, $four)->read], [true, false]);
+    foreach ([0, 1, 3] as $mode) {
+        $notices = $api(['cryptmode' => $mode, 'apiread' => 0]);
+        $notices->sendNotice($bram, "Test's", "It's \\ [url=http://localhost/?id=1#1]x[/url] $mode");
+        $notices->sendNotice($bram, "Test's", "Other [url=http://localhost/?id=11#11]x[/url] $mode");
+        $notices->sendNotice($carla, "Test's", "Hers [url=http://localhost/?id=1#1]x[/url] $mode");
+        $marked = [
+            $notices->markNoticesAsRead($bram, "Test's", []), $notices->markNoticesAsRead($bram, 'Another', ['?id=1#1]']),
+            $notices->markNoticesAsRead($anna, "Test's", ['?id=1#1]']), $notices->markNoticesAsRead($bram, "Test's", ['', '\\ [url', '?id=1#1]']),
+            $notices->markNoticesAsRead($bram, "Test's", ['?id=1#1]']), $notices->getInboxUnreadMessages($carla), $notices->markNoticesAsRead($bram, "Test's", ['?id=11#11]']),
+        ];
+        $check("mode $mode: mark notices as read", $marked, [0, 0, 0, 1, 0, 1, 1]);
+        $sql("DELETE FROM #__uddeim WHERE systemflag = 1 AND toid IN ($bram, $carla)");
+    }
     $check('date is Unix time', abs($uddeim->getMessage($bram, $four)->date - time()) < 60, true);
     $check('date with another time zone', abs($api(['timezone' => 3])->getMessage($bram, $four)->date - (time() - 10800)) < 60, true);
 
@@ -471,6 +494,26 @@ try {
     $before = $count();
     $check('the same notice after deleting it', [$uddeim->sendNotice($bram, "Test's", $text), $count() - $before], [true, 0]);
     $check('no notice for an unknown user', $uddeim->sendNotice(999999999, "Test's", 'x'), false);
+
+    foreach ([0, 1, 3] as $mode) {
+        $uddeim = $api(['cryptmode' => $mode, 'blocksystem' => 1, 'inboxlimit' => 0]);
+        $tell = static function (array $users, string $text, ...$options) use ($uddeim): array {
+            $told = $uddeim->sendNotices($users, "Test's", $text, ...$options);
+            sort($told);
+
+            return $told;
+        };
+        $two = [min($bram, $carla), max($bram, $carla)];
+        $before = $count();
+        $check("mode $mode: notice for more users", [$tell([$bram, $carla, $bram, 0, 999999999], "All \\ $mode"), $count() - $before], [$two, 1]);
+        $check("mode $mode: only new for one of them", [$uddeim->sendNotice($carla, "Test's", "Some $mode"), $tell([$bram, $carla], "Some $mode"), $count() - $before], [true, $two, 2]);
+        $check("mode $mode: the same notice for more users", [$tell([$bram, $carla], "All \\ $mode"), $count() - $before], [$two, 2]);
+        $check("mode $mode: once for more users", [$tell([$bram, $carla], "More $mode", once: "All \\ $mode"), $count() - $before], [$two, 2]);
+        $sql("INSERT INTO #__uddeim_blocks (blocker, blocked) VALUES ($bram, $anna)");
+        $check("mode $mode: not for a user who blocks the cause", $tell([$bram, $carla], "Block $mode", causedby: $anna), [$carla]);
+        $sql("DELETE FROM #__uddeim_blocks WHERE blocker = $bram");
+    }
+    $check('notice for nobody', $uddeim->sendNotices([], "Test's", 'x'), []);
 
     // ------------------------------------------------------------ Links
     $check('link inside Joomla', str_starts_with($uddeim->getLinkToCompose($bram), "index.php?option=com_uddeim&task=new&recip=$bram"), true);

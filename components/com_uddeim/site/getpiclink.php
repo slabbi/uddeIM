@@ -69,9 +69,23 @@ function uddeIMgetPicLink($ofanid, $ofaname, $config) {	// PICTURE + LINK
 }
 
 
+// Loads the users of a list together. After that, the names and pictures of Kunena and Community Builder need fewer queries.
+function uddeIMpreloadPics(array $ids, $config): void {
+	$ids = array_values(array_unique(array_filter(array_map('intval', $ids), fn($id) => $id > 0)));
+	if (!$ids)
+		return;
+	if (($config->showcblink==16 || $config->showcbpic==16) && uddeIMgetKunena6User((int)uddeIMgetUserID()))
+		\Kunena\Forum\Libraries\User\KunenaUserHelper::loadUsers($ids);
+	if (($config->showcblink==13 || $config->showcbpic==13) && file_exists(JPATH_ADMINISTRATOR.'/components/com_comprofiler/plugin.foundation.php')) {
+		include_once(JPATH_ADMINISTRATOR.'/components/com_comprofiler/plugin.foundation.php');
+		CBuser::advanceNoticeOfUsersNeeded($ids);
+	}
+}
+
 // Kunena 6+ uses namespaced classes; keep the older providers unchanged.
 function uddeIMgetKunena6User($userid) {
-	if ((int)$userid <= 0 || !uddeIMgetUserExists((int)$userid)
+	static $exists = [];
+	if ((int)$userid <= 0 || !($exists[(int)$userid] ??= uddeIMgetUserExists((int)$userid))
 		|| !\Joomla\CMS\Component\ComponentHelper::isEnabled('com_kunena')
 		|| !class_exists(\Kunena\Forum\Libraries\Forum\KunenaForum::class)
 		|| !class_exists(\Kunena\Forum\Libraries\User\KunenaUserHelper::class)) {

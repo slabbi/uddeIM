@@ -78,6 +78,7 @@ New and improved:
      neither do users to whom the member may not write.
      With Kunena 7.1 and 8, notices of the forum come in the uddeIM inbox,
      such as a mention, a thank you or a reply in a followed topic.
+     A reply stays fast when many users follow the topic.
 15.) New choice "Secure" in "Use encryption": new messages are stored
      encrypted, with the key in a file outside the database. Passwords
      for encrypted messages are masked while typing. If you change the
@@ -95,6 +96,7 @@ New and improved:
      "real name (username)".
      Pages open much faster on large sites with MySQL 8. An update
      replaces two indexes of the table with messages.
+     Forum topics with many posts open faster for logged-in users.
 17.) API: sendNewMessage() can hold a message for approval with the new
      optional parameter $delayed.
      Joomla plugins can react to uddeIM with Joomla events, for example
@@ -131,6 +133,7 @@ New and improved - administrator tools:
      lets you choose what to repair and for which users. The report opens
      much faster on large sites.
 27.) Maintenance shows what a clean-up will delete before you start it.
+     New setting to delete read forum notices sooner than messages.
 28.) Statistics: "Messages per user" can be searched and sorted.
 29.) New optional user plugin that removes the uddeIM data of a user when
      the Joomla account is deleted.
@@ -141,12 +144,15 @@ Fixed - messages and mailboxes:
      the postbox.
 32.) Restoring messages from the trash respects the folder limits.
 33.) Messages stay unread when a wrong password was entered.
+     A forum notice becomes read when the user reads the post in the
+     forum.
 34.) Names with an apostrophe, quotation marks or a backslash are shown
      and filled in completely in the recipient lists.
 35.) The recipients are kept when a message is refused, for example
      because of an attachment.
      The text is kept too when the session has ended, or when the own
      mailbox became full while writing.
+     Forum notices in the inbox no longer count for the message limit.
 36.) An empty entry or a special character in the badwords list no
      longer blocks normal messages.
 37.) Smiley codes are no longer replaced inside links and words.

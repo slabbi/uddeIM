@@ -145,6 +145,7 @@
       <option value="1">JYES</option>
     </field>
     <field name="config_ReadMessagesLifespan" label="COM_UDDEIM_SETTING_READMESSAGESLIFESPAN_LABEL" description="COM_UDDEIM_SETTING_READMESSAGESLIFESPAN_DESC" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
+    <field name="config_noticelifespan" label="COM_UDDEIM_SETTING_NOTICELIFESPAN_LABEL" description="COM_UDDEIM_SETTING_NOTICELIFESPAN_DESC" type="number" class="form-control validate-uddeim-number" step="1" required="true" />
     <field name="config_UnreadMessagesLifespanNote" label="COM_UDDEIM_SETTING_UNREADMESSAGESLIFESPANNOTE_LABEL" description="COM_UDDEIM_SETTING_UNREADMESSAGESLIFESPANNOTE_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>

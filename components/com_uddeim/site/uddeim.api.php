@@ -21,7 +21,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 // v6: 	function sendNewSysMessage($fromid, $recipients, $message, $systemmsg=0, $validfor=0, $sendnotification=0, $forceembedded=0, $onerecipient=0)
 //			new parameter "$onerecipient", used when $recipients=="one" 
 // v7:	canSendMessage, sendUserMessage, canReadMessages, getMessage, getMessages, getConversation, getMessageHtml, markAsRead,
-//			getLinkToMessage, getLinkToCompose, getQuickMessageAttributes, sendNotice
+//			getLinkToMessage, getLinkToCompose, getQuickMessageAttributes, sendNotice, sendNotices
 //			sendNewMessage() returns 0 when the recipient does not exist, appendAttachment() returns true or false
 
 use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
@@ -160,8 +160,10 @@ class uddeIMAPI {
 		}
 		if (!$this->quickmessage)
 			return '';
+		static $names = [];
+		$name = $names[$toid] ??= (string)uddeIMgetNameFromID($toid, $this->config);
 		return ' data-uddeim-quick="'.$toid.'" data-uddeim-quick-display="'.($display === 'inline' ? 'inline' : 'window').'"'.
-			' data-uddeim-quick-name="'.htmlspecialchars((string)uddeIMgetNameFromID($toid, $this->config), ENT_QUOTES, 'UTF-8').'"';
+			' data-uddeim-quick-name="'.htmlspecialchars($name, ENT_QUOTES, 'UTF-8').'"';
 	}
 
 	// $sef: 0 = internal Joomla link, 1 = full address for HTML, 2 = full address for redirects and e-mails.
@@ -174,11 +176,7 @@ class uddeIMAPI {
 
 	function isInboxLimitReached($userid) {
 		if($this->config->inboxlimit) {
-			if ($this->config->allowarchive) {
-				$total = uddeIMgetInboxArchiveCount($userid);
-			} else {
-				$total = uddeIMgetInboxCount($userid);
-			}
+			$total = uddeIMgetLimitCount($userid, $this->config);
 			$gid=uddeIMgetGID((int)$userid);
 			if($total>$this->config->maxarchive && !uddeIMisAdmin($gid) && !uddeIMisAdmin2($gid, $this->config)) {
 				return true;
@@ -220,6 +218,17 @@ class uddeIMAPI {
 		return $reason === '';
 	}
 
+	// Is there any point in a link to write to this user? For the reasons that have to do with the sender, the form tells the
+	// user why. Only for pages with many links: the answers stay the same for the whole page. To send, use canSendMessage().
+	function canShowMessageLink($fromid, $toid): bool {
+		static $senders = [], $answers = [];
+		$fromid = (int)$fromid;
+		$toid = (int)$toid;
+		$senders[$fromid] ??= $this->whyNotWrite($fromid);
+		return $senders[$fromid] !== ''
+			|| ($answers[$fromid][$toid] ??= !in_array($this->whyNotSendTo($fromid, $toid), ['banned', 'group'], true));
+	}
+
 	// Why the sender may not write to anybody, or an empty string.
 	private function whyNotWrite(int $fromid): string {
 		if (!uddeIMgetUserExists($fromid) || uddeIMgetUserBlock($fromid))
@@ -238,10 +247,11 @@ class uddeIMAPI {
 	}
 
 	private function whyNotSend(int $fromid, int $toid, int $replyid = 0): string {
-		$reason = $this->whyNotWrite($fromid);
-		if ($reason !== '')
-			return $reason;
+		return $this->whyNotWrite($fromid) ?: $this->whyNotSendTo($fromid, $toid, $replyid);
+	}
 
+	// Why the sender may not write to this user, when he may write to others.
+	private function whyNotSendTo(int $fromid, int $toid, int $replyid = 0): string {
 		$gid = uddeIMgetGID($fromid);
 		$isadmin = uddeIMisAdmin($gid) || uddeIMisAdmin2($gid, $this->config);
 		$isregistered = uddeIMisReggedOnly($gid, $this->config);
@@ -420,6 +430,31 @@ class uddeIMAPI {
 			return false;
 		uddeIMupdateToread($userid, $messageid, $read ? 1 : 0);
 		return true;
+	}
+
+	// Mark the unread notices of this sender as read that contain one of these texts, for example the end of a link. See sendNotice().
+	// It returns no texts, so the setting that lets extensions read messages does not matter. Returns the number of notices.
+	function markNoticesAsRead($userid, $sender, array $texts): int {
+		$texts = array_filter(array_map('strval', $texts), static fn(string $text): bool => $text !== '');
+		if (!$texts)
+			return 0;
+		$database = uddeIMgetDatabase();
+		// The database skips other notices, but it cannot read encrypted ones. Backslashes are stored twice, see uddeIMprepareMessage().
+		$like = implode(' OR ', array_map(static fn(string $text): string => "LOCATE(".$database->quote(str_replace('\\', '\\\\', $text)).", message)>0", $texts));
+		$database->setQuery("SELECT id, message, cryptmode, crypthash FROM `#__uddeim` WHERE toid=".(int)$userid." AND toread=0 AND totrash=0 AND `delayed`=0".
+			" AND fromid=0 AND systemflag=1 AND systemmessage=".$database->quote(uddeIMsystemName((string)$sender))." AND (cryptmode<>0 OR ".$like.")");
+		$count = 0;
+		foreach ($database->loadObjectList() as $row) {
+			$message = stripslashes((string)uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $this->config->cryptkey));
+			foreach ($texts as $text) {
+				if (str_contains($message, $text)) {
+					uddeIMupdateToread((int)$userid, (int)$row->id, 1);
+					$count++;
+					break;
+				}
+			}
+		}
+		return $count;
 	}
 
 	// The text of a message from getMessage(), getMessages() or getConversation() as safe HTML, with BB codes and smileys.
@@ -608,32 +643,73 @@ class uddeIMAPI {
 	// for example because its link leads to a page that is gone.
 	// The same text is never stored twice. Returns true if the user has the notice.
 	function sendNotice($toid, $sender, $message, $causedby=0, $validfor=0, $once='', ?\Closure $isuseful=null) {
-		$toid = (int)$toid;
-		if (!uddeIMgetUserExists($toid) || uddeIMgetUserBlock($toid) || $this->isInboxLimitReached($toid))
-			return false;
-		if ($causedby && $this->config->blocksystem && uddeIMcheckBlockerBlocked($toid, (int)$causedby))
-			return false;
-		if ($this->hasNotice($toid, (string)$sender, (string)$message, (string)$once, $isuseful))
-			return true;
-
-		$api = clone $this;
-		$api->config = clone $this->config;
-		$api->config->sysm_username = $sender;
-		return $api->sendNewSysMessage(0, 'one', $message, 1, (int)$validfor, 0, 0, $toid) === 0;
+		return (bool)$this->sendNotices([$toid], $sender, $message, $causedby, $validfor, $once, $isuseful);
 	}
 
-	private function hasNotice(int $toid, string $sender, string $message, string $once, ?\Closure $isuseful=null): bool {
+	// The same notice for many users, see sendNotice(). They are handled together, so this needs only a few queries more than
+	// for one user. Returns the IDs of the users who have the notice.
+	function sendNotices(array $toids, $sender, $message, $causedby=0, $validfor=0, $once='', ?\Closure $isuseful=null): array {
 		$database = uddeIMgetDatabase();
-		$name = $database->quote(uddeIMsystemName($sender));
-		$database->setQuery("SELECT message, cryptmode, crypthash, toread, totrash FROM `#__uddeim` WHERE toid=".$toid." AND fromid=0 AND systemflag=1 AND systemmessage=".$name.uddeIMnotExpired()." ORDER BY id DESC", 0, 200);
+		$sender = (string)$sender;
+		$message = (string)$message;
+		$config = uddeIMstorageConfig($this->config, $message);
+		$savemessage = uddeIMprepareMessage($message, $config);
+		$now = uddetime($this->config->timezone);
+		$blocks = $causedby && $this->config->blocksystem
+			? " AND NOT EXISTS (SELECT 1 FROM `#__uddeim_blocks` AS b WHERE b.blocker=u.id AND b.blocked=".(int)$causedby.")" : "";
+		$told = [];
 
+		foreach (array_chunk(array_filter(array_unique(array_map('intval', $toids))), 500) as $ids) {
+			$database->setQuery("SELECT u.id FROM `#__users` AS u WHERE u.block=0 AND u.id IN (".implode(',', $ids).")".$blocks);
+			$ids = array_filter(array_map('intval', $database->loadColumn()), fn(int $id): bool => !$this->isInboxLimitReached($id));
+			if (!$ids)
+				continue;
+			$having = $this->findNotices($ids, $sender, $message, (string)$once, $isuseful);
+			$stored = [];
+
+			// One transaction for all users: InnoDB writes to the disk after each one.
+			$database->transactionStart(true);
+			try {
+				foreach (array_diff($ids, $having) as $id)
+					$stored[$id] = uddeIMstoreMessage(array(
+						'fromid' => 0, 'toid' => $id, 'datum' => $now, 'expires' => $validfor > 0 ? $now + (int)$validfor*3600 : 0,
+						'systemmessage' => $sender, 'systemflag' => 1, 'disablereply' => 1, 'totrashoutbox' => 1, 'totrashdateoutbox' => $now
+					), $savemessage, $config);
+				$database->transactionCommit(true);
+			} catch (\Throwable $e) {
+				$database->transactionRollback(true);
+				throw $e;
+			}
+
+			foreach ($stored as $id => $messageid)
+				uddeIMemitAfterSave($messageid, 0, $id, 0, false, true);
+			$told = array_merge($told, $having, array_keys($stored));
+		}
+		return $told;
+	}
+
+	// The users who have this notice, see sendNotice(). The database skips the other messages, but it cannot read encrypted ones.
+	private function findNotices(array $ids, string $sender, string $message, string $once, ?\Closure $isuseful): array {
+		$database = uddeIMgetDatabase();
 		$message = uddeIMstripTags($message);
+		$stored = static fn(string $text): string => $database->quote(str_replace('\\', '\\\\', $text));	// as uddeIMprepareMessage() does
+		$same = "message=".$stored($message);
+		if ($once !== '')
+			$same .= " OR (toread=0 AND totrash=0 AND LOCATE(".$stored($once).", message)>0)";
+		$database->setQuery("SELECT toid, message, cryptmode, crypthash, toread, totrash FROM `#__uddeim` WHERE toid IN (".implode(',', $ids).")"
+			." AND fromid=0 AND systemflag=1 AND systemmessage=".$database->quote(uddeIMsystemName($sender)).uddeIMnotExpired()
+			." AND (cryptmode<>0 OR ".$same.")");
+
+		$found = [];
 		foreach ($database->loadObjectList() as $row) {
+			$toid = (int)$row->toid;
+			if (isset($found[$toid]))
+				continue;
 			$text = stripslashes((string)uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $this->config->cryptkey));
 			if ($text === $message || ($once !== '' && !$row->toread && !$row->totrash && str_contains($text, $once) && (!$isuseful || $isuseful($text))))
-				return true;
+				$found[$toid] = $toid;
 		}
-		return false;
+		return array_values($found);
 	}
 
 	function sendNewSysMessage($fromid, $recipients, $message, $systemmsg=0, $validfor=0, $sendnotification=0, $forceembedded=0, $onerecipient=0) {

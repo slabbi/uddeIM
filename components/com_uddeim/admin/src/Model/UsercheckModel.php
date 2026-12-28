@@ -104,6 +104,7 @@ class UsercheckModel extends BaseDatabaseModel
 
         $where['received'] += [
             'unread'        => $where['received']['inbox'] . ' AND toread = 0',
+            'forumNotices'  => $where['received']['inbox'] . " AND fromid = 0 AND systemflag <> 0 AND systemmessage = 'Forum'",
             'receivedDates' => 'totrash = 0 AND totrashdate IS NOT NULL',
             'receivedKey'   => 'totrash = 0 AND ' . $key,
         ];
@@ -180,8 +181,10 @@ class UsercheckModel extends BaseDatabaseModel
         // The same periods as in uddeIMpruneConditions(), for a message that is no longer in the trash.
         $older    = static fn ($days): string => 'datum < ' . (int) ($now - (float) $days * 86400);
         $archived = $config->allowarchive ? 'archived = 0 AND ' : '';
+        $notices  = (int) $config->noticelifespan > 0
+            ? " OR (toread = 1 AND fromid = 0 AND systemflag <> 0 AND systemmessage = 'Forum' AND " . $older($config->noticelifespan) . ')' : '';
         $old      = [
-            'received' => $archived . '((toread = 1 AND ' . $older($config->ReadMessagesLifespan) . ') OR (toread = 0 AND `delayed` = 0 AND ' . $older($config->UnreadMessagesLifespan) . '))',
+            'received' => $archived . '((toread = 1 AND ' . $older($config->ReadMessagesLifespan) . ') OR (toread = 0 AND `delayed` = 0 AND ' . $older($config->UnreadMessagesLifespan) . ')' . $notices . ')',
             'sent'     => $older($config->SentMessagesLifespan),
         ];
         $days = [];
@@ -356,7 +359,8 @@ class UsercheckModel extends BaseDatabaseModel
         }
 
         // Without the archive only the inbox counts, without a limit for the inbox only the archive.
-        $used = ($config->allowarchive ? $messages->archive : 0) + ($config->inboxlimit ? $messages->inbox : 0);
+        // Forum notices in the inbox do not count, see uddeIMgetLimitCount().
+        $used = ($config->allowarchive ? $messages->archive : 0) + ($config->inboxlimit ? $messages->inbox - $messages->forumNotices : 0);
 
         return [$used, (int) $config->maxarchive];
     }

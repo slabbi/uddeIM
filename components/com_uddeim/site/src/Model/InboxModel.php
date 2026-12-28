@@ -18,13 +18,11 @@ class InboxModel extends MessageListModel
         return $this->selectWith('uddeIMselectInbox', $config, (int) $this->getState('filter.kind'));
     }
 
-    /** Number of stored messages that count for the message limit. */
+    /** Number of stored messages that count for the message limit. Without a limit for the inbox: all messages in the inbox. */
     public function getStored($config): int
     {
         $userId = $this->getState('user.id');
 
-        return $config->inboxlimit && $config->allowarchive
-            ? \uddeIMgetInboxArchiveCount($userId)
-            : \uddeIMgetInboxCount($userId);
+        return $config->inboxlimit ? \uddeIMgetLimitCount($userId, $config) : \uddeIMgetInboxCount($userId);
     }
 }

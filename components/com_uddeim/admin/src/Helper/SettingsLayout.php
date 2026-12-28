@@ -33,7 +33,7 @@ final class SettingsLayout
             'field'         => ['cols', 'rows', 'width'],
         ],
         'deletion' => [
-            'lifespan'      => ['ReadMessagesLifespan', 'ReadMessagesLifespanNote', 'UnreadMessagesLifespan', 'UnreadMessagesLifespanNote', 'SentMessagesLifespan', 'SentMessagesLifespanNote', 'reportlifespan'],
+            'lifespan'      => ['ReadMessagesLifespan', 'ReadMessagesLifespanNote', 'noticelifespan', 'UnreadMessagesLifespan', 'UnreadMessagesLifespanNote', 'SentMessagesLifespan', 'SentMessagesLifespanNote', 'reportlifespan'],
             'trash'         => ['TrashLifespan', 'TrashLifespanNote', 'trashrestriction'],
             'cleanup'       => ['adminignitiononly'],
         ],
