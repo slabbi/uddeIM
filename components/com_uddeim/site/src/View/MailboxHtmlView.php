@@ -180,14 +180,15 @@ abstract class MailboxHtmlView extends BaseHtmlView
     }
 
     /** The text of a message, escaped for output, with smileys and BB code when these are switched on. */
-    protected function formatText(string $text, bool $withCode): string
+    protected function formatText(string $text, object $row): string
     {
         $config = $this->config;
         $text   = nl2br(htmlspecialchars(stripslashes($text), ENT_QUOTES, $config->charset));
         $text   = str_replace('&amp;#', '&#', $text);
 
-        if ($withCode) {
-            $text = \uddeIMbbcode_replace($text, $config);
+        if ($row->systemflag || $config->allowbb) {
+            // A system message without a user comes from the site itself and can have links.
+            $text = \uddeIMbbcode_replace($text, $config, (int) $row->systemflag === 1 && !$row->fromid);
         }
         if ($config->allowsmile) {
             $text = \uddeIMsmile_replace($text, $config);

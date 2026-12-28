@@ -51,6 +51,7 @@ The API does not check who is logged in. Use the ID of the current user where th
 | `sendUserMessage()` | A user writes to another user through your extension | The same as in the uddeIM form |
 | `sendNewMessage()` | Your extension writes in the name of a user | Only checks that the recipient exists |
 | `sendNewSysMessage()` | Your site informs one user, a group or everybody | None |
+| `sendNotice()` | Your extension tells one user that something happened | Not if the mailbox is full or the recipient blocks the user who caused it |
 
 The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>`, so make new lines of them first.
 
@@ -81,6 +82,7 @@ The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>
 | `sendNewMessage(...)` | ID of the message, or 0 if the recipient does not exist (0 since 7) | 1 |
 | `sendNewMessageDelayed(...)` | The same as `sendNewMessage()` | 4 |
 | `sendNewSysMessage(...)` | `0` = sent, `1` = no recipients found | 1 |
+| `sendNotice(...)` | `true` if the user has the notice | 7 |
 | `isAttachmentAvailable()` | `1` if attachments are available in this version. It does not tell whether they are turned on | 2 |
 | `appendAttachment(...)` | `false` if the message or the file does not exist (since 7) | 2 |
 | `registerHook($event, $callback)` | `true` if the hook was registered | 5 |
@@ -326,6 +328,27 @@ For example, your site tells one user that an event has moved, with an e-mail no
 
 ```php
 $uddeim->sendNewSysMessage(0, 'one', 'The event has moved to Friday.', systemmsg: 1, sendnotification: 1, onerecipient: 97);
+```
+
+### sendNotice
+
+```php
+sendNotice($toid, $sender, $message, $causedby = 0, $validfor = 0, $once = '')
+```
+
+| Parameter | Meaning |
+| --- | --- |
+| `$toid` | User ID of the recipient |
+| `$sender` | Name that uddeIM shows as the sender, for example the name of your extension. Always use the same name |
+| `$message` | Text, may contain BB code |
+| `$causedby` | User ID of the user who is the reason for the notice. Nothing is sent if the recipient blocks this user |
+| `$validfor` | Number of hours before the unread notice expires, `0` = does not expire |
+| `$once` | Part of the text, such as an address. Nothing is sent while an unread notice with this text is in the inbox |
+
+A notice is a system message: replies are not possible, and uddeIM sends no e-mail. The same text is not stored twice.
+
+```php
+$uddeim->sendNotice(97, 'Calendar', 'The event has moved to [url=https://example.com/event/5]Friday[/url].', once: '/event/5]');
 ```
 
 ### Attachments

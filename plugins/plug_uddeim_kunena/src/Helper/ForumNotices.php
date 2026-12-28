@@ -1,0 +1,113 @@
+<?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+
+namespace Uddeim\Plugin\Kunena\UddeimKunena\Helper;
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Language;
+use Joomla\CMS\Language\LanguageFactoryInterface;
+use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\User\UserFactoryInterface;
+use Joomla\Registry\Registry;
+use Kunena\Forum\Libraries\Forum\Message\KunenaMessage;
+use Kunena\Forum\Libraries\User\KunenaUserHelper;
+
+/**
+ * Puts the notices of the forum in the inbox of uddeIM: a mention, a thank you, a reply in a topic that the user follows.
+ * Kunena 8 chooses who gets a notice, each user is checked again here.
+ */
+final class ForumNotices
+{
+    /** The sender in the inbox. The same for all languages, so that uddeIM recognises earlier notices. */
+    private const SENDER = 'Forum';
+
+    private const TYPES = ['mention', 'thanks', 'subscription', 'follow', 'moderation', 'report'];
+
+    /** @var Language[] */
+    private array $languages = [];
+
+    public function __construct(private \uddeIMAPI $api, private Registry $params)
+    {
+    }
+
+    /**
+     * @param int[] $userIds  the users who should know
+     * @param int   $senderId the user who caused the notice, 0 = the author of the forum post
+     *
+     * @return int[] the users with a notice in their inbox
+     */
+    public function send(KunenaMessage $message, string $type, array $userIds, int $senderId = 0): array
+    {
+        // An older uddeIM has no notices.
+        if (
+            !$this->params->get('notices', 1) || !\in_array($type, self::TYPES, true)
+            || !\in_array($type, (array) $this->params->get('notice_types') ?: self::TYPES, true)
+            || !method_exists($this->api, 'sendNotice')
+        ) {
+            return [];
+        }
+
+        $causedBy = $senderId ?: (int) $message->userid;
+        // An anonymous post has no user, only the name that everybody sees.
+        $name  = $causedBy ? KunenaUserHelper::get($causedBy)->getName('', false) : (string) $message->name;
+        $topic = $message->getTopic();
+        // Without a menu item: Kunena finds the page, also after the menu has changed.
+        $address = Uri::root() . 'index.php?option=com_kunena&view=topic&catid=' . (int) $message->catid . '&id=' . (int) $message->thread;
+        $link    = $address . '&mesid=' . (int) $message->id . '#' . (int) $message->id;
+        $hours   = 24 * max(0, (int) $this->params->get('notice_days', 30));
+        // One unread notice is enough for more replies in a topic, or more thanks for a post.
+        $once  = match ($type) {
+            'thanks'                 => $link,
+            'subscription', 'follow' => $address . '&mesid=',
+            default                  => '',
+        };
+        $key   = strtoupper($type) . ($type === 'subscription' && !$message->parent ? '_TOPIC' : '');
+        $sent  = [];
+
+        foreach (array_unique(array_map('intval', $userIds)) as $userId) {
+            if ($userId < 1 || $userId === $causedBy || !$message->isAuthorised('read', KunenaUserHelper::get($userId))) {
+                continue;
+            }
+
+            $language = $this->getLanguage($userId);
+            $text     = \sprintf(
+                $language->_('PLG_KUNENA_UDDEIM_KUNENA_NOTICE_' . $key),
+                self::plain($name),
+                self::plain((string) $topic->subject)
+            ) . "\n\n[topurl=" . $link . ']' . $language->_('PLG_KUNENA_UDDEIM_KUNENA_NOTICE_OPEN') . '[/topurl]';
+
+            if ($this->api->sendNotice($userId, self::SENDER, $text, $causedBy, $hours, $once)) {
+                $sent[] = $userId;
+            }
+        }
+
+        return $sent;
+    }
+
+    /** A name or title on one line, without BB code. */
+    private static function plain(string $text): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', strtr($text, '[]', '()')));
+    }
+
+    /** The language of the reader, not of the user who writes in the forum. */
+    private function getLanguage(int $userId): Language
+    {
+        $user = Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($userId);
+        $tag  = $user->getParam('language') ?: ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
+
+        if (!isset($this->languages[$tag])) {
+            $language = Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage($tag);
+            // English first, for a language without a translation.
+            foreach (array_unique(['en-GB', $tag]) as $name) {
+                $language->load('plg_kunena_uddeim_kunena', \dirname(__DIR__, 2), $name, true, false);
+            }
+            $this->languages[$tag] = $language;
+        }
+
+        return $this->languages[$tag];
+    }
+}

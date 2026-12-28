@@ -70,6 +70,8 @@ New and improved:
      short form in the page. It replaces the plugin that came with Kunena
      up to version 7.1 and that the Kunena team no longer develops.
      Disabled and deleted accounts no longer get a message link.
+     With Kunena 8, the notices of the forum come in the uddeIM inbox,
+     such as a mention, a thank you or a reply in a followed topic.
 15.) New choice "Secure" in "Use encryption": new messages are stored
      encrypted, with the key in a file outside the database. Passwords
      for encrypted messages are masked while typing. If you change the

@@ -57,6 +57,15 @@ function uddeIMselectPostbox($myself, $limitstart, $limit, $config, $filter_user
 	return $value;
 }
 
+// Messages without a user are one conversation. If all of them are system messages with the same sender,
+// such as the notices of the forum, the conversation gets this name. Otherwise the result is null.
+function uddeIMgetSystemSenderName($myself) {
+	$database = uddeIMgetDatabase();
+	$database->setQuery("SELECT DISTINCT IF(systemflag=1, systemmessage, '') FROM `#__uddeim` WHERE toid=".(int)$myself." AND fromid=0 AND totrash=0 AND archived=0 AND `delayed`=0", 0, 2);
+	$names = $database->loadColumn();
+	return count($names) === 1 && $names[0] !== '' && $names[0] !== null ? $names[0] : null;
+}
+
 // Conversations with at least one message that matches the search. The search only selects
 // conversations, so the number of messages and the unread status still cover all their messages.
 function uddeIMpostboxSearchCondition($myself, $search) {

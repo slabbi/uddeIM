@@ -23,6 +23,19 @@
 					<option value="window">PLG_KUNENA_UDDEIM_KUNENA_DISPLAY_WINDOW</option>
 					<option value="link">PLG_KUNENA_UDDEIM_KUNENA_DISPLAY_LINK</option>
 				</field>
+				<field name="notices" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="PLG_KUNENA_UDDEIM_KUNENA_NOTICES_LABEL" description="PLG_KUNENA_UDDEIM_KUNENA_NOTICES_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="notice_types" type="list" layout="joomla.form.field.list-fancy-select" multiple="true" hint="PLG_KUNENA_UDDEIM_KUNENA_NOTICE_TYPES_ALL" validate="options" showon="notices:1" label="PLG_KUNENA_UDDEIM_KUNENA_NOTICE_TYPES_LABEL" description="PLG_KUNENA_UDDEIM_KUNENA_NOTICE_TYPES_DESC">
+					<option value="mention">PLG_KUNENA_UDDEIM_KUNENA_NOTICE_TYPES_MENTION</option>
+					<option value="thanks">PLG_KUNENA_UDDEIM_KUNENA_NOTICE_TYPES_THANKS</option>
+					<option value="subscription">PLG_KUNENA_UDDEIM_KUNENA_NOTICE_TYPES_SUBSCRIPTION</option>
+					<option value="follow">PLG_KUNENA_UDDEIM_KUNENA_NOTICE_TYPES_FOLLOW</option>
+					<option value="moderation">PLG_KUNENA_UDDEIM_KUNENA_NOTICE_TYPES_MODERATION</option>
+					<option value="report">PLG_KUNENA_UDDEIM_KUNENA_NOTICE_TYPES_REPORT</option>
+				</field>
+				<field name="notice_days" type="number" default="30" min="0" max="3650" filter="uint" showon="notices:1" label="PLG_KUNENA_UDDEIM_KUNENA_NOTICE_DAYS_LABEL" description="PLG_KUNENA_UDDEIM_KUNENA_NOTICE_DAYS_DESC" />
 			</fieldset>
 		</fields>
 	</config>

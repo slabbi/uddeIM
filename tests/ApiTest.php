@@ -179,6 +179,7 @@ try {
         'sendNewMessage' => 'fromid,toid,message,sendnotification?,updatelastsent?,delayed?',
         'sendNewMessageDelayed' => 'fromid,toid,message,sendnotification?,updatelastsent?',
         'sendNewSysMessage' => 'fromid,recipients,message,systemmsg?,validfor?,sendnotification?,forceembedded?,onerecipient?',
+        'sendNotice' => 'toid,sender,message,causedby?,validfor?,once?',
         'isAttachmentAvailable' => '',
         'appendAttachment' => 'messageID,filename,originalname,id',
         'registerHook' => 'event,callback',
@@ -392,6 +393,23 @@ try {
     $check('HTML is escaped', $html('<b onclick="x">a</b> & b', 1), '&lt;b onclick=&quot;x&quot;&gt;a&lt;/b&gt; &amp; b');
     $check('new lines', str_contains($html("a\nb", 1), '<br'), true);
     $check('BB code', [$html('[b]a[/b]', 1), $html('[b]a[/b]', 0)], ['<span style="font-weight: bold">a</span>', '[b]a[/b]']);
+
+    // A notice from the site can have links, whatever users may do.
+    $notice = static fn (int $from): string => $api(['allowbb' => 1])->getMessageHtml((object) ['text' => '[topurl=http://localhost/]a[/topurl]', 'type' => 'system', 'fromid' => $from]);
+    $check('links in system messages', [$notice(0), $notice($anna)], ['<a href="http://localhost/">a</a>', '[topurl=http://localhost/]a[/topurl]']);
+
+    // ------------------------------------------------------------ Notices
+    foreach ([0, 1, 3] as $mode) {
+        $uddeim = $api(['cryptmode' => $mode, 'blocksystem' => 1, 'inboxlimit' => 0]);
+        $count = static fn (): int => count(array_filter($uddeim->getMessages($bram, 'inbox', 100), static fn (object $message): bool => $message->fromname === "Test's"));
+        $before = $count();
+        $text = "It's \\ [b]new[/b] $mode [url=http://localhost/?id=$mode#]x[/url]";
+        $check("mode $mode: notice", [$uddeim->sendNotice($bram, "Test's", $text), $count() - $before], [true, 1]);
+        $check("mode $mode: the same notice", [$uddeim->sendNotice($bram, "Test's", $text), $count() - $before], [true, 1]);
+        $check("mode $mode: once", [$uddeim->sendNotice($bram, "Test's", "Other $text", once: "?id=$mode#"), $count() - $before], [true, 1]);
+        $check("mode $mode: another notice", [$uddeim->sendNotice($bram, "Test's", "Other $text"), $count() - $before], [true, 2]);
+    }
+    $check('no notice for an unknown user', $uddeim->sendNotice(999999999, "Test's", 'x'), false);
 
     // ------------------------------------------------------------ Links
     $check('link inside Joomla', str_starts_with($uddeim->getLinkToCompose($bram), "index.php?option=com_uddeim&task=new&recip=$bram"), true);

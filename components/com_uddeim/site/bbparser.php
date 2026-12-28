@@ -43,10 +43,12 @@ function uddeIMbbcode_image($address, $attributes, $original) {
 	return $address === null ? $original : '<img src="'.$address.'" border="0"'.$attributes.' />';
 }
 
-function uddeIMbbcode_replace($string, $config) {
+// $all: also replace the BB code that the settings do not allow to users, for a text from the site itself
+function uddeIMbbcode_replace($string, $config, $all = false) {
     if (strlen($string ?? '')) {
 
-	if($config->allowbb > 0) {
+	$allowbb = $all ? 2 : $config->allowbb;
+	if($allowbb > 0) {
 	
 		// replace font formatting [b] [i] [u] [color= [size=
 		// bold
@@ -90,7 +92,7 @@ function uddeIMbbcode_replace($string, $config) {
 		}
 	}
 
-	if($config->allowbb > 1) {
+	if($allowbb > 1) {
 
 		// http, https, ftp, mailto
 		$passes = Array();

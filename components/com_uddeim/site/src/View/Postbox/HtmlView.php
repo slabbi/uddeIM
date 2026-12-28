@@ -41,7 +41,10 @@ class HtmlView extends MessageListHtmlView
         $config  = $this->config;
         $partner = '&recip=' . $row->id;
         $isUser  = $row->id && $row->displayname;
-        $name    = $this->escapeName(\uddeIMevaluateUsername($row->displayname, $row->id, null));
+        $name    = $this->escapeName(
+            (!$row->id ? \uddeIMgetSystemSenderName($this->userId) : null)
+            ?? \uddeIMevaluateUsername($row->displayname, $row->id, null)
+        );
         // Opens the conversation at one message.
         $linkTo = fn ($messageId, string $icon): string
             => '<a href="' . $this->link('postboxuser', $partner . '&ret=postboxuser#m' . $messageId) . '">' . $GLOBALS[$icon] . '</a>';

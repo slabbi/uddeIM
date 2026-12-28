@@ -11,6 +11,7 @@ use Joomla\Event\EventInterface;
 use Joomla\Event\Priority;
 use Joomla\Event\SubscriberInterface;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
+use Uddeim\Plugin\Kunena\UddeimKunena\Helper\ForumNotices;
 use Uddeim\Plugin\Kunena\UddeimKunena\Helper\PrivateMessages;
 
 /**
@@ -44,7 +45,11 @@ final class UddeimKunena extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $private = new PrivateMessages($api, (string) $this->params->get('display', 'inline'));
+        $private = new PrivateMessages(
+            $api,
+            (string) $this->params->get('display', 'inline'),
+            new ForumNotices($api, $this->params)
+        );
 
         if (method_exists($event, 'setPrivate')) {
             $event->setPrivate($private);
