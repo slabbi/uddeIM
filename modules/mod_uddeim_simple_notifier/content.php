@@ -34,7 +34,7 @@ $moduleclass_sfx = htmlspecialchars($params->get('moduleclass_sfx',''));
 
 // get the no of messages to display from the helper but only for logged users
 $user = Factory::getApplication()->getIdentity();
-$id = $user->get('id');
+$id = $user->id;
 if ($id) $nomessages = ModUddeimSimpleNotifierHelper::getNoMessages($id);
 	else $nomessages = -1;
 
