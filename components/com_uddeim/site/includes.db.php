@@ -24,63 +24,74 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
 
-function uddeIMsaveRAWmessage($fromid, $toid, $replyid, $message, $date, $config, $cryptmode=0, $pass="", &$storedCryptmode = null) {
+/**
+ * Encrypt a message as set in the configuration ("cryptmode"). Without a password, the types that need one
+ * (2 and 4) become 1. Returns the type that was used, the text and the hash for the database.
+ */
+function uddeIMencodeMessage($text, $config, $pass=""): array {
+	$cryptmode = (int)$config->cryptmode;
+	$pass = (string)$pass;
+	if (($cryptmode==2 || $cryptmode==4) && $pass === '')
+		$cryptmode = 1;
+
+	switch ($cryptmode) {
+		case 1:
+			return array(1, uddeIMencrypt($text, $config->cryptkey, CRYPT_MODE_BASE64), md5($config->cryptkey));
+		case 2:
+			return array(2, uddeIMencrypt($text, $pass, CRYPT_MODE_BASE64), md5($pass));
+		case 3:
+			return array(3, uddeIMencrypt($text, "", CRYPT_MODE_STOREBASE64), null);
+		case 4:
+			return array(4, uddeIMencrypt($text, $pass, CRYPT_MODE_OSSL_AES_256), md5($pass));
+		case 5:
+			return array(5, uddeIMsiteKeyEncrypt($text), uddeIMsiteKeyId());
+	}
+	return array(0, $text, null);
+}
+
+/**
+ * Store a message, and return its id. All messages that are sent are stored here.
+ *
+ * $text is the text of uddeIMprepareMessage(), $fields has the other columns of #__uddeim. No value needs slashes
+ * for SQL. Give a password only for a message that a user writes to a user, or as an answer to a guest: nobody can
+ * enter one for messages of guests and automatic messages. $storedCryptmode tells how the text was encrypted.
+ */
+function uddeIMstoreMessage(array $fields, $text, $config, $pass="", &$storedCryptmode = null) {
 	$database = uddeIMgetDatabase();
 
-	$themode = 0;
-	if ($cryptmode==1) {
-		$themode = 1;
-		$cm = uddeIMencrypt($message,$config->cryptkey,CRYPT_MODE_BASE64);
-		$sql  = "INSERT INTO `#__uddeim` (fromid, toid, replyid, message, datum, cryptmode, crypthash) VALUES (".
-				(int)$fromid.", ".(int)$toid.", ".(int)$replyid.", '".$cm."', ".$date.", 1, '".md5($config->cryptkey)."')";
-	} elseif ($cryptmode==5) {
-		$themode = 5;
-		$cm = uddeIMsiteKeyEncrypt($message);
-		$sql  = "INSERT INTO `#__uddeim` (fromid, toid, replyid, message, datum, cryptmode, crypthash) VALUES (".
-				(int)$fromid.", ".(int)$toid.", ".(int)$replyid.", '".$cm."', ".$date.", 5, '".uddeIMsiteKeyId()."')";
-	} elseif ($cryptmode==2) {
-		$themode = 2;
-		$thepass=$pass;
-		if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
-			$themode = 1;
-			$thepass=$config->cryptkey;
-		}
-		$cm = uddeIMencrypt($message,$thepass,CRYPT_MODE_BASE64);
-		$sql  = "INSERT INTO `#__uddeim` (fromid, toid, replyid, message, datum, cryptmode, crypthash) VALUES (".
-				(int)$fromid.", ".(int)$toid.", ".(int)$replyid.", '".$cm."', ".$date.", ".$themode.", '".md5($thepass)."')";
-	} elseif ($cryptmode==3) {
-		$themode = 3;
-		$cm = uddeIMencrypt($message,"",CRYPT_MODE_STOREBASE64);
-		$sql  = "INSERT INTO `#__uddeim` (fromid, toid, replyid, message, datum, cryptmode) VALUES (".
-				(int)$fromid.", ".(int)$toid.", ".(int)$replyid.", '".$cm."', ".$date.", 3)";
-	} elseif ($cryptmode==4) {
-		$themode = 4;
-		$thepass=$pass;
-		$cipher = CRYPT_MODE_OSSL_AES_256;
-		if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
-			$themode = 1;
-			$thepass=$config->cryptkey;
-			$cipher = CRYPT_MODE_BASE64;
-		}
+	list($storedCryptmode, $fields['message'], $fields['crypthash']) = uddeIMencodeMessage($text, $config, $pass);
+	$fields['cryptmode'] = $storedCryptmode;
+	if (array_key_exists('systemmessage', $fields))
+		$fields['systemmessage'] = uddeIMsystemName($fields['systemmessage']);
+	if (array_key_exists('publicname', $fields))
+		$fields['publicname'] = uddeIMcolumnText($fields['publicname'], '#__uddeim', 'publicname');
+	$fields = array_filter($fields, static function ($value) { return $value !== null; });
 
-		$cm = uddeIMencrypt($message,$thepass,$cipher);
-        
-        $sql  = "INSERT INTO `#__uddeim` (fromid, toid, replyid, message, datum, cryptmode, crypthash) VALUES (".
-				(int)$fromid.", ".(int)$toid.", ".(int)$replyid.", '".$cm."', ".$date.", ".$themode.", '".md5($thepass)."')";
-	} else {
-		$sql  = "INSERT INTO `#__uddeim` (fromid, toid, replyid, message, datum) VALUES (".
-				(int)$fromid.", ".(int)$toid.", ".(int)$replyid.", '".$message."', ".$date.")";
-	}
-	$database->setQuery($sql);
+	// not insertObject(): that reads the columns of the table again for every message
+	$query = $database->getQuery(true)
+		->insert($database->quoteName('#__uddeim'))
+		->columns($database->quoteName(array_keys($fields)))
+		->values(implode(', ', array_map(array($database, 'quote'), $fields)));
 	try {
-		$database->execute();
+		$database->setQuery($query)->execute();
 	} catch(Exception $e) {
 		throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
 	}
-	$insID = $database->insertid();
-	$storedCryptmode = $themode;
 
-	return $insID;
+	return $database->insertid();
+}
+
+/**
+ * For other extensions, uddeIM itself uses uddeIMstoreMessage(). As in earlier versions, the text of a message that is
+ * not encrypted ($cryptmode 0) must be escaped for SQL.
+ */
+function uddeIMsaveRAWmessage($fromid, $toid, $replyid, $message, $date, $config, $cryptmode=0, $pass="", &$storedCryptmode = null) {
+	$config = clone $config;
+	$config->cryptmode = in_array((int)$cryptmode, array(1, 2, 3, 4, 5)) ? (int)$cryptmode : 0;
+	if (!$config->cryptmode)
+		$message = strtr((string)$message, array('\\\\' => '\\', "\\'" => "'", '\\"' => '"', '\\n' => "\n", '\\r' => "\r", '\\0' => "\0", '\\Z' => "\x1a"));
+
+	return uddeIMstoreMessage(array('fromid' => (int)$fromid, 'toid' => (int)$toid, 'replyid' => (int)$replyid, 'datum' => (int)$date), $message, $config, $pass, $storedCryptmode);
 }
 
 // ===================================================================================================================

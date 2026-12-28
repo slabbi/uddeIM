@@ -441,8 +441,7 @@ function uddeIMinputMessage(\Joomla\Input\Input $input, string $name, string $de
 /**
  * Prepare a message text for storage: no HTML tags, at most $maxlength characters (0 = no limit).
  *
- * Backslashes are doubled because every view removes one level of slashes. Messages that are
- * stored as plain text also get slashes for the SQL statement, after shortening the text.
+ * Backslashes are doubled because every view removes one level of slashes. uddeIMstoreMessage() stores the text.
  */
 function uddeIMprepareMessage($text, $config, bool $stripBbcode = false, int $maxlength = 0): string {
     $text = uddeIMstripTags($text);
@@ -452,8 +451,7 @@ function uddeIMprepareMessage($text, $config, bool $stripBbcode = false, int $ma
     if ($maxlength > 0) {
         $text = uddeIM_utf8_substr($config->languagecharset, $text, 0, $maxlength);
     }
-    $text = str_replace('\\', '\\\\', $text);
-    return $config->cryptmode >= 1 ? $text : addslashes($text);
+    return str_replace('\\', '\\\\', $text);
 }
 
 /** Can this column store emoji? Not on an older site, until the administrator updates the database in Maintenance. */

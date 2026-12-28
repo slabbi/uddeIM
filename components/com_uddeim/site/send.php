@@ -54,8 +54,6 @@ function uddeIMgetReplyForm($myself, $item_id, $to_id, $messageid, $pmessage, $e
 
 /** Sends the message and shows another page, or returns the form when something is wrong. */
 function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $tobedeletedsent, $forceembedded, $item_id, $messageid, $copytome, $addccinfo, $sendeform_showallusers, $cryptpass, $backto, $config) {
-	$database = uddeIMgetDatabase();
-
 	$to_name = stripslashes($to_name ?? '');
 
 	// a new member has to wait: the form shows how long
@@ -330,9 +328,9 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		if ($config->allowmultipleuser && $addccinfo && count($anames)>1) {
 			$ccinfo = implode(", ", $anames);
 			if ($config->allowbb)
-				$ccheader = "\n\n[i]"._UDDEIM_CC." ".(($config->cryptmode>=1) ? $ccinfo : addslashes($ccinfo))."[/i]";
+				$ccheader = "\n\n[i]"._UDDEIM_CC." ".$ccinfo."[/i]";
 			else
-				$ccheader = "\n\n"._UDDEIM_CC." ".(($config->cryptmode>=1) ? $ccinfo : addslashes($ccinfo))."";
+				$ccheader = "\n\n"._UDDEIM_CC." ".$ccinfo;
 			$savemessage .= $ccheader;
 		}
 
@@ -341,7 +339,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		// ##################################################################################################
 
 		uddeIMemit("onSaveMessage", Array( "fromid" => $savefromid, "toid" => $savetoid, "replyid" => $messageid ) );
-		$insID = uddeIMsaveRAWmessage($savefromid, $savetoid, $messageid, $savemessage, $savedatum, $config, $config->cryptmode, $cryptpass, $storedCryptmode);
+		$insID = uddeIMstoreMessage(array('fromid' => (int)$savefromid, 'toid' => (int)$savetoid, 'replyid' => (int)$messageid, 'datum' => $savedatum), $savemessage, $config, $cryptpass, $storedCryptmode);
 		$messagesaved = true;
 
 		// update lastsent field (record already exists since we check this at the very beginning of this component)
@@ -392,14 +390,13 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 					// not to a user who blocks the sender
 					if (!uddeIMgetUserBlock($autoforwardid) && !($config->blocksystem && uddeIMcheckBlockerBlocked($autoforwardid, $myself))) {
 						$temp = uddeIMgetNameFromID($savetoid, $config);
-						$temp = (($config->cryptmode>=1) ? $temp : addslashes($temp));
 						if ($config->allowbb)
 							$forwardheader="\n\n[i]("._UDDEIM_THISISAFORWARD.$temp.")[/i]";
 						else
 							$forwardheader="\n\n("._UDDEIM_THISISAFORWARD.$temp.")";
 						$savemessagecopy = $savemessage.$forwardheader;
 
-						$insIDforward = uddeIMsaveRAWmessage($savefromid, $autoforwardid, 0, $savemessagecopy, $savedatum, $config, $config->cryptmode, $cryptpass);
+						$insIDforward = uddeIMstoreMessage(array('fromid' => (int)$savefromid, 'toid' => (int)$autoforwardid, 'replyid' => 0, 'datum' => $savedatum), $savemessagecopy, $config, $cryptpass);
 
 						// When the account is moderated, delay also the forwarded message
 						if ($ismoderated) { // && uddeIMisReggedOnly($my_gid)) {
@@ -425,61 +422,23 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 			// set reply id if necessary (also copy2me messages might be replies)
 			$replyid = $messageid;
 
-			$temp = (($config->cryptmode>=1) ? $to_name : addslashes($to_name));
 			if ($config->allowbb)
-				$copyheader="\n\n[i]("._UDDEIM_THISISACOPY.$temp.")[/i]";
+				$copyheader="\n\n[i]("._UDDEIM_THISISACOPY.$to_name.")[/i]";
 			else
-				$copyheader="\n\n("._UDDEIM_THISISACOPY.$temp.")";
+				$copyheader="\n\n("._UDDEIM_THISISACOPY.$to_name.")";
 
 			$savemessagecopy = $savemessage.$copyheader;
-			$copyname = addslashes(uddeIMsystemName(_UDDEIM_TO_SMALL." ".$to_name));		// "to username" in systemmsg
 			// if($config->allowarchive) { $archiveflag=1; }
 
 			// it is a copy to myself, so assume that the message has already been trashed in the senders outbox (remember: system messages are not shown in the outbox)
 			// so set totrashoutbox=1, totrashdateoutbox=uddetime($config->timezone)
-			// CRYPT
-			$themode=0;
-			if ($config->cryptmode==1) {
-				$cm = uddeIMencrypt($savemessagecopy,$config->cryptkey,CRYPT_MODE_BASE64);
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savefromid.", ".(int)$replyid.", 1, '".$cm."', ".$savedatum.", 1, 2, '".$copyname."', 1,".$savedatum.",1,'".md5($config->cryptkey)."')";
-			} elseif ($config->cryptmode==5) {
-				$cm = uddeIMsiteKeyEncrypt($savemessagecopy);
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savefromid.", ".(int)$replyid.", 1, '".$cm."', ".$savedatum.", 1, 2, '".$copyname."', 1,".$savedatum.",5,'".uddeIMsiteKeyId()."')";
-			} elseif ($config->cryptmode==2) {
-				$themode=2;
-				$thepass=$cryptpass;
-				if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
-					$themode=1;
-					$thepass=$config->cryptkey;
-				}
-				$cm = uddeIMencrypt($savemessagecopy,$thepass,CRYPT_MODE_BASE64);
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savefromid.", ".(int)$replyid.", 1, '".$cm.             "', ".$savedatum.", 1, 2, '".$copyname."', 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
-			} elseif ($config->cryptmode==3) {
-				$cm = uddeIMencrypt($savemessagecopy,"",CRYPT_MODE_STOREBASE64);
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, totrashoutbox, totrashdateoutbox, cryptmode) VALUES (".(int)$savefromid.", ".(int)$savefromid.", ".(int)$replyid.", 1, '".$cm."', ".$savedatum.", 1, 2, '".$copyname."', 1,".$savedatum.",3)";
-			} elseif ($config->cryptmode==4) {
-				$themode=4;
-				$thepass=$cryptpass;
-				$cipher = CRYPT_MODE_OSSL_AES_256;
-				if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
-					$themode=1;
-					$thepass=$config->cryptkey;
-					$cipher = CRYPT_MODE_BASE64;
-				}
-				$cm = uddeIMencrypt($savemessagecopy,$thepass,$cipher);
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savefromid.", ".(int)$replyid.", 1, '".$cm.             "', ".$savedatum.", 1, 2, '".$copyname."', 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
-			} else {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, totrashoutbox, totrashdateoutbox) VALUES (".(int)$savefromid.", ".(int)$savefromid.", ".(int)$replyid.", 1, '".$savemessagecopy."', ".$savedatum.", 1, 2, '".$copyname."', 1,".$savedatum.")";
-			}
-			$database->setQuery($sql);
-			try {
-				$database->execute();
-			} catch(Exception $e) {
-				throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
-			}
+			$insCopyID = uddeIMstoreMessage(array(
+				'fromid' => (int)$savefromid, 'toid' => (int)$savefromid, 'replyid' => (int)$replyid, 'toread' => 1, 'datum' => $savedatum,
+				'disablereply' => 1, 'systemflag' => 2, 'systemmessage' => _UDDEIM_TO_SMALL." ".$to_name,		// "to username" in systemmsg
+				'totrashoutbox' => 1, 'totrashdateoutbox' => $savedatum
+			), $savemessagecopy, $config, $cryptpass);
 			
 			// UDDEIMFILE
-			$insCopyID = $database->insertid();
 			if( $config->enableattachment && uddeIMisAttachmentAllowed($my_gid, $config))
 				uddeIMsaveAttachments($insCopyID, $uploadfile_temppathname, $uploadfile_original, $uploadfile_id, $uploadfile_size, $savedatum, $config);
 			
@@ -500,11 +459,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		// is the receiver currently online?
 		$currentlyonline = uddeIMisOnline($savetoid);
 
-		if ($config->cryptmode>=1) {
-			$email=stripslashes($savemessage);
-		} else {
-			$email=stripslashes(stripslashes($savemessage));	// without encoding remove the safety slashes
-		}
+		$email=stripslashes($savemessage);
 
 		if ($config->emailwithmessage==2 && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config) ||
 			$config->emailwithmessage==1 ||
@@ -586,7 +541,6 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 	$mosConfig_sitename = uddeIMgetSitename();
 	$pathtosite  = uddeIMgetPath('live_site');
 
-	$database = uddeIMgetDatabase();
 	$my_gid = $config->usergid;
 
 	if($config->inboxlimit) {
@@ -659,48 +613,11 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 
 	uddeIMemit("onSavePublicMessage", Array( "fromid" => $myself, "toid" => $savetoid, "replyid" => $replyid ) );
 	// we have all we need, now save it
-	// CRYPT
-	$fromname=addslashes(strip_tags($var_toname));
-	$fromemail=addslashes(strip_tags($var_tomail));
-	if ($config->cryptmode==1) {
-		$cm = uddeIMencrypt($savemessage,$config->cryptkey,CRYPT_MODE_BASE64);
-		$sql="INSERT INTO `#__uddeim` (publicname, publicemail, fromid, toid, replyid, message, datum, totrash, totrashdate, toread, cryptmode, crypthash) VALUES ('".$fromname."', '".$fromemail."', ".(int)$myself.", ".(int)$savetoid.", ".(int)$replyid.", '".$cm."', ".$savedatum.",1,".$savedatum.",1,1,'".md5($config->cryptkey)."')";
-	} elseif ($config->cryptmode==5) {
-		$cm = uddeIMsiteKeyEncrypt($savemessage);
-		$sql="INSERT INTO `#__uddeim` (publicname, publicemail, fromid, toid, replyid, message, datum, totrash, totrashdate, toread, cryptmode, crypthash) VALUES ('".$fromname."', '".$fromemail."', ".(int)$myself.", ".(int)$savetoid.", ".(int)$replyid.", '".$cm."', ".$savedatum.",1,".$savedatum.",1,5,'".uddeIMsiteKeyId()."')";
-	} elseif ($config->cryptmode==2) {
-		$themode=2;
-		$thepass=$cryptpass;
-		if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
-			$themode=1;
-			$thepass=$config->cryptkey;
-		}
-		$cm = uddeIMencrypt($savemessage,$thepass,CRYPT_MODE_BASE64);
-		$sql="INSERT INTO `#__uddeim` (publicname, publicemail, fromid, toid, replyid, message, datum, totrash, totrashdate, toread, cryptmode, crypthash) VALUES ('".$fromname."', '".$fromemail."', ".(int)$myself.", ".(int)$savetoid.", ".(int)$replyid.", '".$cm."', ".$savedatum.",1,".$savedatum.",1,".$themode.",'".md5($thepass)."')";
-	} elseif ($config->cryptmode==3) {
-		$cm = uddeIMencrypt($savemessage,"",CRYPT_MODE_STOREBASE64);
-		$sql="INSERT INTO `#__uddeim` (publicname, publicemail, fromid, toid, replyid, message, datum, totrash, totrashdate, toread, cryptmode) VALUES ('".$fromname."', '".$fromemail."', ".(int)$myself.", ".(int)$savetoid.", ".(int)$replyid.", '".$cm."', ".$savedatum.",1,".$savedatum.",1,3)";
-	} elseif ($config->cryptmode==4) {
-		$themode=4;
-		$thepass=$cryptpass;
-		$cipher = CRYPT_MODE_OSSL_AES_256;
-		if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
-			$themode=1;
-			$thepass=$config->cryptkey;
-			$cipher = CRYPT_MODE_BASE64;
-		}
-		$cm = uddeIMencrypt($savemessage,$thepass,$cipher);
-		$sql="INSERT INTO `#__uddeim` (publicname, publicemail, fromid, toid, replyid, message, datum, totrash, totrashdate, toread, cryptmode, crypthash) VALUES ('".$fromname."', '".$fromemail."', ".(int)$myself.", ".(int)$savetoid.", ".(int)$replyid.", '".$cm."', ".$savedatum.",1,".$savedatum.",1,".$themode.",'".md5($thepass)."')";
-	} else {
-		$sql="INSERT INTO `#__uddeim` (publicname, publicemail, fromid, toid, replyid, message, datum, totrash, totrashdate, toread) VALUES ('".$fromname."', '".$fromemail."', ".(int)$myself.", ".(int)$savetoid.", ".(int)$replyid.", '".$savemessage."', ".$savedatum.",1,".$savedatum.",1)";
-	}
-	$database->setQuery($sql);
-	try {
-		$database->execute();
-	} catch(Exception $e) {
-		throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
-	}
-	$insID = $database->insertid();
+	$insID = uddeIMstoreMessage(array(
+		'publicname' => strip_tags($var_toname), 'publicemail' => strip_tags($var_tomail),
+		'fromid' => (int)$myself, 'toid' => (int)$savetoid, 'replyid' => (int)$replyid, 'toread' => 1, 'datum' => $savedatum,
+		'totrash' => 1, 'totrashdate' => $savedatum
+	), $savemessage, $config, $cryptpass);
 	uddeIMemitAfterSave($insID, $myself, $savetoid, $replyid);
 
 	// update lastsent field (record already exists since we check this at the very beginning of this component)
@@ -708,60 +625,23 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 
 	// copy to myself?
 	if($copytome && $config->allowcopytome) {
-
-		$temp = (($config->cryptmode>=1) ? $var_toname : addslashes($var_toname));
 		if ($config->allowbb)
-			$copyheader="\n\n[i]("._UDDEIM_THISISACOPY.$temp.")[/i]";
+			$copyheader="\n\n[i]("._UDDEIM_THISISACOPY.$var_toname.")[/i]";
 		else
-			$copyheader="\n\n("._UDDEIM_THISISACOPY.$temp.")";
+			$copyheader="\n\n("._UDDEIM_THISISACOPY.$var_toname.")";
 
 		// also copy2me messages can be replies
 		$replyid = $messageid;
 		$savemessagecopy = $savemessage.$copyheader;
-		$copyname = addslashes(uddeIMsystemName(_UDDEIM_TO_SMALL." ".$var_toname));			// "to username" in systemmsg
 		// if($config->allowarchive) { $archiveflag=1; }
 
 		// it is a copy to myself, so assume that the message has already been trashed in the senders outbox (remember: system messages are not shown in the outbox)
 		// so set totrashoutbox=1, totrashdateoutbox=uddetime($config->timezone)
-		// CRYPT
-		if ($config->cryptmode==1) {
-			$cm = uddeIMencrypt($savemessagecopy,$config->cryptkey,CRYPT_MODE_BASE64);
-			$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, archived, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$myself.", ".(int)$myself.", ".(int)$replyid.", 1, '".$cm."', ".$savedatum.", 1, 2, '".$copyname."', 0, 1,".$savedatum.",1,'".md5($config->cryptkey)."')";
-		} elseif ($config->cryptmode==5) {
-			$cm = uddeIMsiteKeyEncrypt($savemessagecopy);
-			$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, archived, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$myself.", ".(int)$myself.", ".(int)$replyid.", 1, '".$cm."', ".$savedatum.", 1, 2, '".$copyname."', 0, 1,".$savedatum.",5,'".uddeIMsiteKeyId()."')";
-		} elseif ($config->cryptmode==2) {
-			$themode=2;
-			$thepass=$cryptpass;
-			if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
-				$themode=1;
-				$thepass=$config->cryptkey;
-			}
-			$cm = uddeIMencrypt($savemessagecopy,$thepass,CRYPT_MODE_BASE64);
-			$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, archived, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$myself.", ".(int)$myself.", ".(int)$replyid.", 1, '".$cm.             "', ".$savedatum.", 1, 2, '".$copyname."', 0, 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
-		} elseif ($config->cryptmode==3) {
-			$cm = uddeIMencrypt($savemessagecopy,"",CRYPT_MODE_STOREBASE64);
-			$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, archived, totrashoutbox, totrashdateoutbox, cryptmode) VALUES (".(int)$myself.", ".(int)$myself.", ".(int)$replyid.", 1, '".$cm."', ".$savedatum.", 1, 2, '".$copyname."', 0, 1,".$savedatum.",3)";
-		} elseif ($config->cryptmode==4) {
-			$themode=4;
-			$thepass=$cryptpass;
-			$cipher = CRYPT_MODE_OSSL_AES_256;
-			if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
-				$themode=1;
-				$thepass=$config->cryptkey;
-				$cipher = CRYPT_MODE_BASE64;
-			}
-			$cm = uddeIMencrypt($savemessagecopy,$thepass,$cipher);
-			$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, archived, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$myself.", ".(int)$myself.", ".(int)$replyid.", 1, '".$cm.             "', ".$savedatum.", 1, 2, '".$copyname."', 0, 1,".$savedatum.",".$themode.",'".md5($thepass)."')";
-		} else {
-			$sql="INSERT INTO `#__uddeim` (fromid, toid, replyid, toread, message, datum, disablereply, systemflag, systemmessage, archived, totrashoutbox, totrashdateoutbox) VALUES (".(int)$myself.", ".(int)$myself.", ".(int)$replyid.", 1, '".$savemessagecopy."', ".$savedatum.", 1, 2, '".$copyname."', 0, 1,".$savedatum.")";
-		}
-		$database->setQuery($sql);
-		try {
-			$database->execute();
-		} catch(Exception $e) {
-			throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
-		}
+		uddeIMstoreMessage(array(
+			'fromid' => (int)$myself, 'toid' => (int)$myself, 'replyid' => (int)$replyid, 'toread' => 1, 'datum' => $savedatum,
+			'disablereply' => 1, 'systemflag' => 2, 'systemmessage' => _UDDEIM_TO_SMALL." ".$var_toname,		// "to username" in systemmsg
+			'totrashoutbox' => 1, 'totrashdateoutbox' => $savedatum
+		), $savemessagecopy, $config, $cryptpass);
 	}
 
 	// send notification (message) to public user
@@ -780,7 +660,7 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		$var_body = str_replace("%you%", $var_toname, $var_body);
 		$var_body = str_replace("%site%", $mosConfig_sitename, $var_body);
 		$var_body = str_replace("%user%", $var_fromname, $var_body);
-		$var_message = $config->cryptmode>=1 ? stripslashes($savemessage) : stripslashes(stripslashes($savemessage));
+		$var_message = stripslashes($savemessage);
 		$var_body = str_replace("%pmessage%", uddeIMgetPlainMailText($var_message), $var_body);
 
 		$subject = _UDDEIM_EMN_SUBJECT;
@@ -996,10 +876,10 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 		$savedisablereply=0;
 		$savesysflag="";
 		if($sysgm_sys) {
-			$savesysflag=addslashes(uddeIMsystemName($config->sysm_username)); 	// system message
+			$savesysflag=$config->sysm_username; 				// system message
 			$savedisablereply=1; 								// and users can't reply to them
 		} else {
-			$savesysflag=addslashes(uddeIMsystemName($sendername));
+			$savesysflag=$sendername;
 			$savedisablereply=0;
 		}
 
@@ -1048,50 +928,11 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 
 			// it is a systemmsg to "toid", so assume that the message has already been trashed in the senders outbox (remember: system messages are not shown in the outbox)
 			// so set totrashoutbox=1, totrashdateoutbox=uddetime($config->timezone)
-			// CRYPT
-			$themode = 0;
-			if ($config->cryptmode==1) {
-				$themode = 1;
-				$cm = uddeIMencrypt($savemessage,$config->cryptkey,CRYPT_MODE_BASE64);
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savetoid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.",1,'".md5($config->cryptkey)."')";
-			} elseif ($config->cryptmode==5) {
-				$themode = 5;
-				$cm = uddeIMsiteKeyEncrypt($savemessage);
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savetoid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.",5,'".uddeIMsiteKeyId()."')";
-			} elseif ($config->cryptmode==2) {
-				$themode = 2;
-				$thepass=$cryptpass;
-				if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
-					$themode = 1;
-					$thepass=$config->cryptkey;
-				}
-				$cm = uddeIMencrypt($savemessage,$thepass,CRYPT_MODE_BASE64);
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savetoid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.", ".$themode.",'".md5($thepass)."')";
-			} elseif ($config->cryptmode==3) {
-				$themode = 3;
-				$cm = uddeIMencrypt($savemessage,"",CRYPT_MODE_STOREBASE64);
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode) VALUES (".(int)$savefromid.", ".(int)$savetoid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.",3)";
-			} elseif ($config->cryptmode==4) {
-				$themode = 4;
-				$thepass=$cryptpass;
-				$cipher = CRYPT_MODE_OSSL_AES_256;
-				if ((string) $thepass === '') {	// no password entered, then fallback to obfuscating
-					$themode = 1;
-					$thepass=$config->cryptkey;
-					$cipher = CRYPT_MODE_BASE64;
-				}
-				$cm = uddeIMencrypt($savemessage,$thepass,$cipher);
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$savefromid.", ".(int)$savetoid.", '".$cm."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1, ".$savedatum.", ".$themode.",'".md5($thepass)."')";
-			} else {
-				$sql="INSERT INTO `#__uddeim` (fromid, toid, message, datum, expires, systemmessage, systemflag, disablereply, totrashoutbox, totrashdateoutbox) VALUES (".(int)$savefromid.", ".(int)$savetoid.", '".$savemessage."', ".$savedatum.", ".$validuntil.", '".$savesysflag."', 1,".$savedisablereply.", 1,".$savedatum.")";
-			}
-			$database->setQuery($sql);
-			try {
-				$database->execute();
-			} catch(Exception $e) {
-				throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
-			}
-			$insID = $database->insertid();
+			$insID = uddeIMstoreMessage(array(
+				'fromid' => (int)$savefromid, 'toid' => (int)$savetoid, 'datum' => $savedatum, 'expires' => $validuntil,
+				'systemmessage' => $savesysflag, 'systemflag' => 1, 'disablereply' => $savedisablereply,
+				'totrashoutbox' => 1, 'totrashdateoutbox' => $savedatum
+			), $savemessage, $config, $cryptpass, $themode);
 
 
 
@@ -1115,11 +956,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 				// is the receiver currently online?
 				$currentlyonline = uddeIMisOnline($savetoid);
 
-				if ($config->cryptmode>=1) {
-					$email=stripslashes($savemessage);
-				} else {
-					$email=stripslashes(stripslashes($savemessage));	// without encoding remove the safety slashes
-				}
+				$email=stripslashes($savemessage);
 
 				$type = 0; 			// 0=normal message, 1=forgetmenot, 2=admin forces text
 				if ($forceembedded)
