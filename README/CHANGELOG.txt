@@ -149,6 +149,7 @@ Fixed - messages and mailboxes:
      group of the recipient instead of the sender.
 43.) Reminders by e-mail about unread messages also reach users who never
      opened uddeIM.
+     The links in the e-mails open the message instead of the home page.
 44.) A copy to yourself is also stored when the name of the recipient
      contains an apostrophe.
 
