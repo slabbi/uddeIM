@@ -122,7 +122,7 @@ uddeIM works together with the [Kunena](https://www.kunena.org) forum. Enable th
 
 The plugin shows no link for a disabled or deleted account.
 
-**The older plugin of Kunena:** up to version 7.1, Kunena came with its own plugin "Kunena - UddeIM Integration", made by the Kunena team. In the development version of Kunena 8, the Kunena team [states](https://github.com/Kunena/Kunena-Forum/blob/K8.0/docs/development/upgrading-to-8.0.md) that this plugin is no longer developed. uddeIM now supplies the plugin itself. You can disable the older plugin. If both are enabled, Kunena uses the one of uddeIM.
+**The older plugin of Kunena:** up to version 7.1, Kunena came with its own plugin "Kunena - UddeIM Integration", made by the Kunena team. In the development version of Kunena 8, the Kunena team [states](https://github.com/Kunena/Kunena-Forum/blob/K8.0/docs/development/upgrading-to-8.0.md) that this plugin is no longer developed. uddeIM now supplies the plugin itself. You can disable the older plugin. If both are enabled, Kunena uses the one of uddeIM. After an update to Kunena 8, a notice can advise you to download a new version of the older plugin. [You do not need it](README/FAQ.md#kunena-tells-me-to-download-kunena---uddeim-integration-do-i-need-it).
 
 **Kunena and Community Builder together:** the plugin "Kunena - Community Builder Integration" can stay enabled. The private message links in the forum then still go to uddeIM.
 

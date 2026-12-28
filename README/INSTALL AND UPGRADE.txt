@@ -85,7 +85,9 @@ The Kunena forum works together with uddeIM:
 - the older plugin "Kunena - UddeIM Integration" came with Kunena up to
   version 7.1. The Kunena team no longer develops it. After you have enabled
   "uddeIM Kunena" you can disable the older plugin. If both are enabled,
-  Kunena uses the one of uddeIM.
+  Kunena uses the one of uddeIM. After an update to Kunena 8, a notice can
+  advise you to download a new version of the older plugin. You do not need
+  it, and you can uninstall the older plugin then.
 - Kunena profile links, avatars and a link to the forum in uddeIM: open the
   settings of uddeIM, tab Integration, and choose "Kunena 6.0+" for "Use
   profile links", "Show thumbnails" and "Show menu entry".
