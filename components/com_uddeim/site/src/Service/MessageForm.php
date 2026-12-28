@@ -275,6 +275,8 @@ class MessageForm
         $path   = \uddeIMgetPath('live_site') . '/components/com_uddeim/js/';
         $html   = '';
 
+        \uddeIMaddScript($path . 'sendonce.js');
+
         if (($config->showtextcounter && $config->maxlength) || $this->hasPassword()) {
             \uddeIMaddScript($path . 'uddeimtools.js');
         }
