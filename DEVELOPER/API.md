@@ -70,7 +70,7 @@ The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>
 | `getMessage($userid, $messageid)` | One message, or `null` | 7 |
 | `getMessages($userid, $box, $limit, $start, $unread)` | List of messages | 7 |
 | `getInboxSummary($limit = 10)` | Newest messages of the logged-in user without their text, or `null`, see [Inbox summary](#inbox-summary) | 7 |
-| `getConversation($userid, $partnerid, $limit, $start)` | List of the messages between two users | 7 |
+| `getConversation($userid, $partnerid, $limit, $start, $origin = '')` | List of the messages between two users. `$origin`: only the messages with this origin | 7 |
 | `getMessageHtml($message)` | Text of a message as safe HTML | 7 |
 | `markAsRead($userid, $messageid, $read = true)` | `true` if the message was marked as read or unread | 7 |
 | `markNoticesAsRead($userid, $sender, array $texts)` | Number of unread notices of this sender that are now read | 7 |
@@ -266,6 +266,7 @@ Each message is an object:
 | `date` | Unix time |
 | `text` | Text with BB code, or `null` if the message needs a password or cannot be decrypted |
 | `read`, `archived`, `held` | `true` or `false`. `held`: waits for approval |
+| `origin` | Short name of the extension where the user wrote it, or empty, see [onUddeimGetOrigin](#onuddeimgetorigin) |
 
 Names and texts come from users. Use `htmlspecialchars()` for the names and `getMessageHtml()` for the text:
 

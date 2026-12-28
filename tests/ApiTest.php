@@ -177,7 +177,7 @@ try {
         'canReadMessages' => 'userid',
         'getMessage' => 'userid,messageid',
         'getMessages' => 'userid,box?,limit?,start?,unread?',
-        'getConversation' => 'userid,partnerid,limit?,start?',
+        'getConversation' => 'userid,partnerid,limit?,start?,origin?',
         'getMessageHtml' => 'message',
         'getInboxSummary' => 'limit?',
         'markAsRead' => 'userid,messageid,read?',
@@ -423,6 +423,9 @@ try {
     $check('unknown box', $uddeim->getMessages($bram, "inbox' OR 1=1"), []);
     $check('limit and start', $ids($uddeim->getMessages($bram, 'inbox', 1, 1)), [$three]);
     $check('conversation', $ids($uddeim->getConversation($bram, $anna)), [$four, $two, $one]);
+    $sql('UPDATE #__uddeim SET origin = ' . $db->quote('apitest') . " WHERE id IN ($two, $four)");
+    $check('conversation: only of one origin', $ids($uddeim->getConversation($bram, $anna, origin: 'apitest')), [$four, $two]);
+    $check('origin of a message', [$uddeim->getMessage($bram, $two)->origin, $uddeim->getMessage($bram, $one)->origin], ['apitest', '']);
     $check('mark as read', [$uddeim->markAsRead($bram, $four), $uddeim->getMessage($bram, $four)->read], [true, true]);
     $check('unread', $ids($uddeim->getMessages($bram, 'inbox', 20, 0, true)), [$three, $one]);
     $check('numbers', [$uddeim->getInboxTotalMessages($bram), $uddeim->getInboxUnreadMessages($bram), $uddeim->getInboxUnreadMessages($bram, $anna)], [3, 2, 1]);

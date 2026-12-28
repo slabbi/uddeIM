@@ -418,11 +418,12 @@ class uddeIMAPI {
 	}
 
 	// Messages between a user and a partner that the user can see on the Postbox page, newest first.
-	function getConversation($userid, $partnerid, $limit=20, $start=0) {
+	function getConversation($userid, $partnerid, $limit=20, $start=0, $origin='') {
 		if (!$this->canReadMessages($userid))
 			return [];
-		return $this->loadMessages("(a.toid=".(int)$userid." AND a.fromid=".(int)$partnerid." AND a.totrash=0 AND a.archived=0 AND a.delayed=0)".
-			" OR (a.fromid=".(int)$userid." AND a.toid=".(int)$partnerid." AND a.totrashoutbox=0)", $limit, $start);
+		$filter = $origin === '' ? '' : "a.origin=".uddeIMgetDatabase()->quote((string)$origin)." AND ";
+		return $this->loadMessages($filter."((a.toid=".(int)$userid." AND a.fromid=".(int)$partnerid." AND a.totrash=0 AND a.archived=0 AND a.delayed=0)".
+			" OR (a.fromid=".(int)$userid." AND a.toid=".(int)$partnerid." AND a.totrashoutbox=0))", $limit, $start);
 	}
 
 	// Mark a received message as read or unread. Returns false when this user did not receive the message.
@@ -493,6 +494,7 @@ class uddeIMAPI {
 				'read'     => (bool)$row->toread,
 				'archived' => (bool)$row->archived,
 				'held'     => (bool)$row->delayed,
+				'origin'   => (string)$row->origin,
 			];
 		}
 		return $messages;
