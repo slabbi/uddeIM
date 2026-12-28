@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
 use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
 
 /**
@@ -72,6 +73,7 @@ class MessageForm
     public function render(): string
     {
         $this->keepSession();
+        $this->checkSession();
 
         return \uddeIMrenderLayout('compose.form', $this->prepare(), $this->config);
     }
@@ -252,6 +254,18 @@ class MessageForm
     protected function keepSession(): void
     {
         HTMLHelper::_('behavior.keepalive');
+    }
+
+    /** The session can still end, for example on another tab or when the computer sleeps. Then the form is not sent. */
+    private function checkSession(): void
+    {
+        Text::script('COM_UDDEIM_LOGGEDOUT');
+        // Without the menu item: Joomla would send a visitor to the login page.
+        Factory::getApplication()->getDocument()->addScriptOptions('com_uddeim.sessioncheck', [
+            'url'    => Uri::root(true) . '/index.php?option=com_uddeim&task=ajaxGetNewMessages&format=raw',
+            'answer' => trim(_UDDEIM_NOTLOGGEDIN),
+        ]);
+        \uddeIMaddScript(\uddeIMgetPath('live_site') . '/components/com_uddeim/js/sessioncheck.js');
     }
 
     /** Buttons for BB code, smileys and emoji. */
