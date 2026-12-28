@@ -252,10 +252,9 @@ function uddeIMcheckCAPTCHA($my_gid, $config) {
 				$securityCode = (string) $session->get('security_code', '');
 				$submittedCode = strtolower(Factory::getApplication()->getInput()->post->getString('security_code', ''));
 
-			if ($securityCode !== '' && $securityCode === $submittedCode) {
-				// CAPTCHA is correct, so unset security code
-				$session->set('security_code', null);				
-			} else {
+			// A code can be used once, also when the answer is wrong. The form loads a new image.
+			$session->set('security_code', null);
+			if ($securityCode === '' || $securityCode !== $submittedCode) {
 				return false;
 			}
 		} 
@@ -1701,6 +1700,16 @@ function uddeIMshowCAPTCHA($my_gid, $config, $dwf_errorcode = 0) {
 	}
 }
 
+/** The code of the language for reCAPTCHA, see https://docs.cloud.google.com/recaptcha/docs/language */
+function uddeIMgetReCaptchaLang(): string {
+	$tag = Factory::getApplication()->getLanguage()->getTag();
+	if (in_array($tag, ['de-AT', 'de-CH', 'en-GB', 'fr-CA', 'pt-BR', 'pt-PT', 'zh-CN', 'zh-HK', 'zh-TW'], true))
+		return $tag;
+
+	$code = explode('-', $tag)[0];
+	return ['nb' => 'no', 'nn' => 'no', 'he' => 'iw'][$code] ?? $code;
+}
+
 // also used by the form for guests
 function uddeIMprintCaptcha($config, $dwf_errorcode = 0) {
 	// CAPTCHA
@@ -1732,7 +1741,7 @@ function uddeIMprintCaptcha($config, $dwf_errorcode = 0) {
 		echo "<div class='uddeim-captcha'>";
             echo '<div class="g-recaptcha" data-sitekey="'. $config->recaptchapub .'"></div>';
             echo '<script type="text/javascript"';
-            echo ' src="https://www.google.com/recaptcha/api.js?hl='.  uddeIMgetLang()   .'">';
+            echo ' src="https://www.google.com/recaptcha/api.js?hl='. uddeIMgetReCaptchaLang() .'">';
             echo '</script>';
 		echo "</div>";
 	}

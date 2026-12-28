@@ -141,12 +141,12 @@ function uddeIMisPublicCaptchaCorrect($config): bool {
 	if ($config->captchatype==0) {
 		$session = Factory::getApplication()->getSession();
 		$securityCode = (string) $session->get('security_code', '');
+		// a code can be used once, also when the answer is wrong
+		$session->set('security_code', null);
 
 		if ($securityCode === '' || $securityCode !== strtolower($input->post->getString('security_code', ''))) {
 			return false;
 		}
-		// a code can be used once
-		$session->set('security_code', null);
 	} elseif ($config->captchatype==1) {
 		return (bool) CheckCaptcha($input->get('eccl', '', 'RAW'), 0);
 	} elseif ($config->captchatype==2) {

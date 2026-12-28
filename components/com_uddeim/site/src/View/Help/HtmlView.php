@@ -29,7 +29,7 @@ class HtmlView extends MailboxHtmlView
         $this->topic = Factory::getApplication()->getInput()->getCmd('topic', '');
 
         if ($config->enablepostbox) {
-            $this->addSection('postbox', _UDDEIM_POSTBOX, 'menu_postbox.png', _UDDEIM_HELP_POSTBOX, [
+            $this->addSection('postbox', _UDDEIM_POSTBOX, 'menu_postbox.gif', _UDDEIM_HELP_POSTBOX, [
                 ...$this->explainStatus(_UDDEIM_HELP_IREAD, _UDDEIM_HELP_IUNREAD),
                 ...$this->explainActions(['delete', 'forward', 'archive', 'recall']),
             ]);

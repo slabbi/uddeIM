@@ -394,7 +394,7 @@ Yes. A suspicious message is not delivered yet. It waits on the page Reported me
 
 - **Hold messages with unwanted words**: words of the badwords filter. When this is off, such a message is refused.
 - **Hold messages with many links**: more links than the number you enter.
-- **Hold the same text to many users**: the same text to more users than the number you enter, within one hour.
+- **Hold the same text to many users**: the same text to more users than the number you enter, within one hour. Texts of fewer than 20 characters are not checked.
 - **Hold messages of a reported sender**: when the number of different users you enter have reported this sender. It ends when you mark the reports as handled.
 
 Good numbers to start with are 3 links, 10 users with the same text and 3 reports. Messages of administrators are never held. A message with a password cannot be read by an administrator, so uddeIM asks the sender to send it without a password. The checks run on your own site, no text is sent to another service.
@@ -493,6 +493,7 @@ Yes. Your changes are then part of your Joomla template, and an update of uddeIM
 | Lists of messages | `inbox`, `outbox`, `archive`, `trashcan` |
 | Conversations | `postbox`, `conversation` |
 | Read a message, enter its password | `message`, `password` |
+| Report a message | `report` |
 | Write a message or a system message | `compose`, `systemmessage` |
 | Settings and help | `settings`, `help` |
 | Contact lists | `userlists`, `userlist` |
