@@ -596,7 +596,7 @@ No. "System - Page Cache" only stores pages for guests, and the pages with an in
 
 ### Community Builder shows two links, or messages arrive twice. Why?
 
-Two private message plugins are active in Community Builder. Keep only one of them enabled: the one of uddeIM or Community Builder's own.
+Two private message plugins are active in Community Builder. Keep the one of uddeIM, and unpublish Community Builder's own plugin "Private Message System" in **Components > Community Builder > Plugins**. That plugin stores messages without the rules of uddeIM: a user can then write to somebody who blocks them, and the rules per user group do not apply.
 
 ## Problems
 

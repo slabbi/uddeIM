@@ -103,6 +103,8 @@ Four optional Community Builder plugins are available in the j50 package family:
 
 Install Community Builder plugins using Community Builder's plugin installer. Configure and publish the relevant tabs where required. Check the specific plugin's requirements before enabling it. Messages sent from a profile follow the same rules as the main message form, such as blocked users, the waiting period, the badwords filter and the captcha.
 
+Unpublish Community Builder's own plugin "Private Message System". It can also send messages through uddeIM, but it does not follow these rules.
+
 [Screenshots with Community Builder](docs/screenshots/community-builder.md)
 
 ## Kunena integration
