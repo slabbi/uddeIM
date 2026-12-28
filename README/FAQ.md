@@ -468,6 +468,36 @@ See [Community Builder integration](../README.md#community-builder-integration) 
 
 Enable the plugin "uddeIM Kunena". It is part of the installation package of uddeIM. It replaces the plugin "Kunena - UddeIM Integration", which came with Kunena up to version 7.1 and is no longer developed by the Kunena team. There is no link for guests, for yourself, and for disabled or deleted accounts.
 
+### What works in which version of Kunena?
+
+| Function | Kunena 6.4 | Kunena 7.1 | Kunena 8 |
+| --- | --- | --- | --- |
+| Links and short form for private messages in topics and profiles | Yes | Yes | Yes |
+| uddeIM inside the forum, with an Inbox item in the forum menu | Yes | Yes | Yes |
+| Notices of the forum in the uddeIM inbox | No | Yes | Yes |
+
+Kunena 8 has a few more kinds of notices than Kunena 7.1. See [the list](../integrations/kunena7/README.md).
+
+### Can users read their messages inside the forum?
+
+Yes. Enable the plugin "System - uddeIM Modern for Kunena" and set "Other extensions may read messages" to "Only of the logged in user" in the settings of uddeIM. It works with every uddeIM template. With the option "Look in the forum" of the plugin, the messages look like the forum or like the template `modern`. See [the settings](../integrations/kunena7/README.md#settings).
+
+![The uddeIM inbox inside a Kunena 8 forum, with notices of the forum in the list](../docs/screenshots/kunena8-notices.png)
+
+### Users get messages from "Forum". What are these?
+
+Notices of Kunena, for example when somebody mentions or thanks the user, or replies in a topic that the user subscribed to. Users cannot reply to them. They only get notices about posts that they may read.
+
+In the plugin "uddeIM Kunena" you can switch them off with "Forum notices in the inbox", or choose which notices users get. The e-mails of the forum do not change.
+
+### Kunena 8 has its own inbox. Do I need it?
+
+No. Leave the plugin "Kunena - Inbox" off when you use uddeIM. If both are on, users have two separate mailboxes, and a warning in the administrator tells you so. uddeIM does not switch the plugin of Kunena off, and does not copy its messages.
+
+### Do I have to turn off the page cache of Joomla?
+
+No. "System - Page Cache" only stores pages for guests, and the pages with an inbox in the forum are kept out of it. Another page cache, for example of a web server, a CDN or another extension, must not store pages of logged-in users.
+
 ### Community Builder shows two links, or messages arrive twice. Why?
 
 Two private message plugins are active in Community Builder. Keep only one of them enabled: the one of uddeIM or Community Builder's own.

@@ -47,6 +47,10 @@ The inbox has the menu of the forum, with the number of unread messages:
 
 <a href="kunena8-inbox.png"><img src="kunena8-inbox.png" alt="The uddeIM inbox and an open message inside a Kunena 8 forum, with an Inbox item in the forum menu" width="700"></a>
 
+Notices of the forum are in the same inbox, with the topic first. The sender is "Forum":
+
+<a href="kunena8-notices.png"><img src="kunena8-notices.png" alt="The uddeIM inbox inside a Kunena 8 forum with notices of a thank you, a reply and a mention" width="700"></a>
+
 The button "Private message" below a post opens a short form:
 
 <a href="kunena8-topic.png"><img src="kunena8-topic.png" alt="A Kunena 8 topic with the button Private message below the post and the short form for a message to the author" width="700"></a>

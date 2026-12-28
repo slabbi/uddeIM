@@ -385,6 +385,10 @@ installation; works with every uddeIM template):
      of unread messages, also outside the forum.
 116.) The short form for a message says that the message goes to a
      mailbox and does not appear publicly on the site.
+117.) The plugin "System - Page Cache" of Joomla can stay on. Pages with
+     an inbox are kept out of it.
+118.) A warning in the administrator when the plugin "Kunena - Inbox" of
+     Kunena 8 is on as well, because users then have two mailboxes.
 
 
 Changes in 5.6.3:
