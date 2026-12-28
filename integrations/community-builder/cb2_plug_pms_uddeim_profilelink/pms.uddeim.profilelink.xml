@@ -2,14 +2,14 @@
 <cbinstall version="1.0" type="plugin" group="user">
 	<name>uddeIM Profilelink</name>
 	<author>Stephan Slabihoud</author>
-	<creationDate>2017-10-01</creationDate>
+	<creationDate>2026-12-28</creationDate>
 	<copyright>(C) Stephan Slabihoud</copyright>
 	<license>* @license http://www.gnu.org/licenses/old-licenses/gpl-2.0.html GNU/GPL version 2</license>
 	<authorEmail>ssl@gmx.de</authorEmail>
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
 	<version>2.9</version>
-    <release>5.0</release>
-	<description>v5.0 - Displays a link to uddeIM compose message page in the profile. When the plugin is &quot;public&quot; it calls the public frontend (when enabled).</description>
+    <release>6.0.0-dev1</release>
+	<description>Displays a link to uddeIM compose message page in the profile. When the plugin is &quot;public&quot; it calls the public frontend (when enabled).</description>
 	<files>
 		<filename plugin="pms.uddeim.profilelink">pms.uddeim.profilelink.php</filename>
 		<filename>index.html</filename>

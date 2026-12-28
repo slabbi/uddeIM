@@ -26,7 +26,8 @@ Please note before upgrading:
  6.) The new package pkg_uddeim installs and updates the component with
      its modules and plugins in one step, also through Joomla's updater.
      Modules and plugins that are new on a site stay off. Update the
-     Community Builder plugins separately.
+     Community Builder plugins separately. They now have the same version
+     number as uddeIM; it was 5.0.
  7.) Repair in Maintenance no longer deletes messages from the mailboxes
      of other users, unless you select this.
  8.) Community Builder plugin: the options "Unescape '\n'" and "Double
