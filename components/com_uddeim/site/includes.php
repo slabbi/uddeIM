@@ -18,12 +18,15 @@
 
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Registry\Registry;
 use Joomla\Utilities\IpHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
@@ -162,6 +165,27 @@ function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $confi
 	uddeIMupdateEMNpublic($myself, $valuepublic);
 
 	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=options", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
+}
+
+function uddeIMsaveForumNoticesEMN($myself, $item_id, $forumnotices, $config) {
+	if (uddeIMhasForumNotices()) {
+		if (!uddeIMexistsEMN($myself))
+			uddeIMinsertEMNdefaults($myself, $config);
+		uddeIMupdateEMNforumnotices($myself, $forumnotices ? 1 : 0);
+	}
+
+	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=forumnotices", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
+}
+
+/** Does the plugin "uddeIM Kunena" put notices of the forum in the inbox? Kunena has them since version 7. */
+function uddeIMhasForumNotices(): bool {
+	$plugin = PluginHelper::getPlugin('kunena', 'uddeim_kunena');
+	if (!$plugin || !(new Registry($plugin->params))->get('notices', 1) || !ComponentHelper::isEnabled('com_kunena'))
+		return false;
+
+	$manifest = JPATH_ADMINISTRATOR.'/components/com_kunena/kunena.xml';
+	$kunena   = is_file($manifest) ? simplexml_load_file($manifest) : false;
+	return $kunena && version_compare((string)$kunena->version, '7.0', '>=');
 }
 
 // Does a user of this group have to solve a CAPTCHA for a new message?

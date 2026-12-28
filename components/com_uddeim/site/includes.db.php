@@ -677,6 +677,20 @@ function uddeIMgetEMNmoderated($myself) {
 	return $value;
 }
 
+/** Does this user want notices of the forum in the inbox? Yes, until the user switches them off. */
+function uddeIMgetEMNforumnotices($myself): bool {
+	$database = uddeIMgetDatabase();
+	$database->setQuery("SELECT forumnotices FROM `#__uddeim_emn` WHERE userid=".(int)$myself);
+	$value = $database->loadResult();
+	return $value === null || (int)$value === 1;
+}
+
+function uddeIMupdateEMNforumnotices($myself, $forumnotices) {
+	$database = uddeIMgetDatabase();
+	$database->setQuery("UPDATE `#__uddeim_emn` SET forumnotices=".(int)$forumnotices." WHERE userid=".(int)$myself);
+	$database->execute();
+}
+
 function uddeIMupdateEMNstatus($myself, $status) {
 	$database = uddeIMgetDatabase();
 	$sql="UPDATE `#__uddeim_emn` SET status=".(int)$status." WHERE userid=".(int)$myself;

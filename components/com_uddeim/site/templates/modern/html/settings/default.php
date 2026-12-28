@@ -19,6 +19,8 @@ $rows  = array_filter([
         ? [_UDDEIM_AUTOFORWARD, _UDDEIM_AUTOFORWARD_EXP, 'forward', $state($this->forward->active), $this->forward->active] : null,
     'blocked'      => $this->blocked
         ? [_UDDEIM_BLOCKSYSTEM, $this->blocked->users ? _UDDEIM_BLOCKS_EXP : _UDDEIM_NOBODYBLOCKED, 'block', (string) count($this->blocked->users), false] : null,
+    'forumnotices' => $this->forumNotices
+        ? [Text::_('COM_UDDEIM_FORUM_NOTICES'), Text::_('COM_UDDEIM_FORUM_NOTICES_EXP'), 'people', $state($this->forumNotices->active), $this->forumNotices->active] : null,
     'options'      => $this->options ? [_UDDEIM_OPTIONS, _UDDEIM_OPTIONS_EXP, 'settings', '', false] : null,
     'feed'         => $this->feedUrl ? [_UDDEIM_RSS_FEED, _UDDEIM_RSS_INTRO1, 'rss', '', false] : null,
 ]);

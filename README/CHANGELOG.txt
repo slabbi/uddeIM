@@ -406,6 +406,8 @@ installation; works with every uddeIM template):
      messages and guests. A page past the end shows the last page.
 120.) No reminder e-mail for unread system messages, such as the notices
      of the forum.
+121.) Users can switch the notices of the forum off for themselves, on
+     their settings page in uddeIM.
 
 
 Changes in 5.6.3:

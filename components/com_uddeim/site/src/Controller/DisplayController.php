@@ -168,6 +168,11 @@ class DisplayController extends BaseController
         $this->runMailboxAction('saveuseremn');
     }
 
+    public function saveforumnoticesemn(): void
+    {
+        $this->runMailboxAction('saveforumnoticesemn');
+    }
+
     public function blockuser(): void
     {
         $this->runMailboxAction('blockuser');
@@ -1073,6 +1078,9 @@ class DisplayController extends BaseController
             ),
             'saveuseremn' => \uddeIMsaveUserEMN(
                 $userId, $itemId, $post->getInt('popupcheck', 0), $post->getInt('publiccheck', 0), $config
+            ),
+            'saveforumnoticesemn' => \uddeIMsaveForumNoticesEMN(
+                $userId, $itemId, $post->getInt('forumnoticescheck', 0), $config
             ),
             'blockuser' => \uddeIMblockUserUdde(
                 $userId, $itemId, $this->input->getInt('recip'), \uddeIMinputString($this->input, 'ret'), $config
