@@ -513,6 +513,10 @@ New - e-mails with a layout:
 133.) Check and repair the database: every user in the list has an ID and a
      link, and can be unchecked.
 134.) Statistics shows charts per day and per month.
+135.) Statistics: choose which parts you see and the period they are about,
+     also with your own dates. New parts: busiest times, most active
+     users, read and unread, who writes, attachments, reports per reason
+     and the use of functions. Every administrator has an own choice.
 
 New - add-ons, separate downloads that are not in pkg_uddeim:
 132.) Add-on for JoomCCK: a button at each record to write to its author,
