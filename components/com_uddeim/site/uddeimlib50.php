@@ -28,6 +28,7 @@ use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Client\ClientHelper;
 use Joomla\CMS\Client\FtpClient;
+use Joomla\CMS\Mail\MailerFactoryInterface;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 
@@ -472,7 +473,7 @@ function uddeJSEFredirect($url, $msg='', $avoid='', $type='message') {			// REMO
 }
 
 function uddeIMmosMail($from, $fromname, $recipient, $subject, $body, $mode=0, $cc=NULL, $bcc=NULL, $attachment=NULL, $replyto=NULL, $replytoname=NULL ) {
-    $mailer = Factory::getMailer();
+    $mailer = Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer();
 
     if (!empty($replyto) && !empty($replytoname))
         $mailer-> addReplyTo($replyto, $replytoname);
@@ -671,7 +672,7 @@ function uddeIMgetGroupID2($config) {	// 1=public, 2=registered, 3=special
 
 function uddeIMgetMy() {
     $user = Factory::getApplication()->getIdentity();
-    $my = (object)$user->getProperties();
+    $my = (object) get_object_vars($user);
     $my->gid = uddeIMgetGroupID();
     return $my;
 }
