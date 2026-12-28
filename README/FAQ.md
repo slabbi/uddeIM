@@ -93,7 +93,7 @@ Yes. Go in Joomla to **System > Language Overrides**, choose your language with 
 | `COM_UDDEIM_EMN_BODY_WITHMESSAGE` | Notification with the message |
 | `COM_UDDEIM_EMN_FORGETMENOT` | Reminder about unread messages |
 
-You can use these placeholders: `%you%` (recipient), `%user%` (sender, not in the reminder), `%site%` (name of the site) and `%livesite%` (address of the site). The three body texts also accept `%msglink%` (link to the message), and the notification with the message accepts `%pmessage%` (the message).
+You can use these placeholders: `%you%` (recipient), `%user%` (sender, not in the reminder), `%site%` (name of the site) and `%livesite%` (address of the site). The three body texts also accept `%msglink%` (link to the message; the standard texts use it), and the notification with the message accepts `%pmessage%` (the message).
 
 ### How does the RSS feed work?
 
