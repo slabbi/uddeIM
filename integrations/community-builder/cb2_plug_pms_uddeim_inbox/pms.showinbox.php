@@ -34,7 +34,7 @@ class getInboxTab extends cbTabHandler {
 	
 	function __construct() {
 		$this->cbTabHandler();
-		if (!file_exists(JPATH_SITE.'/components/com_uddeim/uddeim.php'))
+		if (!file_exists(JPATH_SITE.'/components/com_uddeim/uddeim.php') || !\Joomla\CMS\Component\ComponentHelper::isEnabled('com_uddeim'))
 			return;
 		require_once(JPATH_SITE.'/components/com_uddeim/uddeimlib50.php');
 
