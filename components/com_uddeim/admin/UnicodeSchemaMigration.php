@@ -1,5 +1,9 @@
 <?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+
 /** Plan and apply the Unicode upgrade for the six active data tables. */
+defined('_JEXEC') or die;
+
 use Joomla\Database\DatabaseInterface;
 
 final class UddeimUnicodeSchemaMigration

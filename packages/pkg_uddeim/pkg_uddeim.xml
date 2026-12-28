@@ -23,4 +23,7 @@
 		<file type="plugin" id="uddeimmodern" group="system">plg_system_uddeimmodern.zip</file>
 		<file type="module" id="mod_uddeimmodern" client="site">mod_uddeimmodern.zip</file>
 	</files>
+	<updateservers>
+		<server type="extension" priority="1" name="Uddeim Update Site">https://raw.githubusercontent.com/slabbi/uddeIM/main/uddeim_update.xml</server>
+	</updateservers>
 </extension>

@@ -1,4 +1,6 @@
 <?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+
 namespace Uddeim\Module\ModernInbox\Site\Dispatcher;
 
 defined('_JEXEC') or die;

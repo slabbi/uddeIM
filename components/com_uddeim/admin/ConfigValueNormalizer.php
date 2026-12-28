@@ -8,6 +8,8 @@
  * @license GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
  * Original project copyright notices: see config.class.php.
  */
+defined('_JEXEC') or die;
+
 final class UddeimConfigValueNormalizer
 {
     /** Yes/no settings. The site reads them as "non-zero means on". */

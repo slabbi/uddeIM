@@ -1,4 +1,6 @@
 <?php
+// uddeIM - GNU/GPLv3, see LICENSES folder.
+
 /** uddeIM — native Unicode emoji picker. GPL-3.0-or-later; see uddeIM copyright notices. */
 defined('_JEXEC') or die('Direct Access');
 
