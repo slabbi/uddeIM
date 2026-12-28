@@ -23,6 +23,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Filter\InputFilter;
+use Joomla\CMS\Helper\UserGroupsHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\Layout\LayoutHelper;
@@ -60,19 +61,41 @@ function uddetime($timezone = 0) {
     return $rightnow;
 }
 
+// What a user is depends on the groups of the user and on their parent groups, as in Joomla. The settings with a list
+// of groups, such as the blocked groups, only look at the groups that are assigned to the user.
+
+/** The groups of a user and all their parent groups, except Public: that is a parent of every group. */
+function uddeIMwithParentGroups($my_gid): array {
+    $groups = is_array($my_gid) ? $my_gid : array();
+    foreach ($groups as $gid) {
+        $group = UserGroupsHelper::getInstance()->get((int)$gid);
+        if ($group)
+            $groups = array_merge($groups, array_diff($group->path, array(1)));
+    }
+    return array_unique(array_map('intval', $groups));
+}
+
+/** For a query: a list of group IDs, such as "7,8", and the IDs of all groups below them. */
+function uddeIMwithSubGroups(string $groups): string {
+    $ids = array_filter(array_map('intval', explode(',', $groups)));
+    $all = $ids;
+    foreach (UserGroupsHelper::getInstance()->getAll() as $group) {
+        if (array_intersect(array_diff($group->path, array(1)), $ids))
+            $all[] = (int)$group->id;
+    }
+    return implode(',', array_unique($all));
+}
+
 function uddeIMisAdmin($my_gid) {
-    $new = is_array($my_gid) ? array_intersect($my_gid, array(7,8)) : 0;
-    return !empty($new);
+    return (bool)array_intersect(uddeIMwithParentGroups($my_gid), array(7,8));
 }
 
 function uddeIMisManager($my_gid) {
-    $new = is_array($my_gid) ? array_intersect($my_gid, array(6,7,8)) : 0;
-    return !empty($new);
+    return (bool)array_intersect(uddeIMwithParentGroups($my_gid), array(6,7,8));
 }
 
 function uddeIMisSpecial($my_gid) {
-    $new = is_array($my_gid) ? array_intersect($my_gid, array(3,4,5,6,7,8)) : 0;
-    return !empty($new);
+    return (bool)array_intersect(uddeIMwithParentGroups($my_gid), array(3,4,5,6,7,8));
 }
 
 function uddeIMisAllNotAdmin($my_gid) {
@@ -81,9 +104,11 @@ function uddeIMisAllNotAdmin($my_gid) {
     return !uddeIMisAdmin($my_gid);
 }
 
-function uddeIMisReggedOnly($my_gid) {
-    $new = is_array($my_gid) ? array_intersect($my_gid, array(2)) : 0;
-    return !empty($new);
+/** A registered user who is not a special user or an administrator. Without $config, the additional groups do not count. */
+function uddeIMisReggedOnly($my_gid, $config = null) {
+    if (uddeIMisSpecial($my_gid) || ($config && (uddeIMisSpecial2($my_gid, $config) || uddeIMisAdmin2($my_gid, $config))))
+        return false;
+    return in_array(2, uddeIMwithParentGroups($my_gid), true);
 }
 
 function uddeIMaddScript($value) {

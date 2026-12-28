@@ -160,7 +160,7 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
             }
 
             // The list of users is not for this user: only find a complete name.
-            if ($config->restrictallusers == 2 || ($config->restrictallusers == 1 && \uddeIMisReggedOnly(\uddeIMgetGID($user->id)))) {
+            if ($config->restrictallusers == 2 || ($config->restrictallusers == 1 && \uddeIMisReggedOnly(\uddeIMgetGID($user->id), $config))) {
                 $like = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
             }
         }

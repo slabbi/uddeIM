@@ -87,7 +87,7 @@ class UserListsModel extends BaseDatabaseModel
         if ($config->hideusers && !$this->withShared($config)) {
             $conditions[] = 'id NOT IN (' . \uddeIMquoteSmart($config->hideusers) . ')';
         }
-        if ($config->blockgroups && \uddeIMisReggedOnly($config->usergid)) {
+        if ($config->blockgroups && \uddeIMisReggedOnly($config->usergid, $config)) {
             $conditions[] = 'id NOT IN (SELECT x.user_id FROM #__user_usergroup_map AS x WHERE x.group_id IN ('
                 . \uddeIMquoteSmart($config->blockgroups) . '))';
         }

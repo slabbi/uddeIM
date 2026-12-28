@@ -110,7 +110,7 @@ class getuddeimLinkTab extends cbTabHandler {
 		$textLink = $params->get('textLinkPL', "Send Private Message");
 
 		// now check banning
-		if (uddeIMisReggedOnly($my_gid)) {	// I am a registered user, so check if the recipient has been banned
+		if (uddeIMisReggedOnly($my_gid, $this->config)) {	// I am a registered user, so check if the recipient has been banned
 			$is_banned = uddeIMisBanned((int)$user->id, $this->config);
 			if ($is_banned) {
 				return null;
@@ -124,7 +124,7 @@ class getuddeimLinkTab extends cbTabHandler {
 		}
 
 		// now check group blocking
-		if (uddeIMisReggedOnly($my_gid)) {	// I am a registered user, so check if I am allowed to send to this group
+		if (uddeIMisReggedOnly($my_gid, $this->config)) {	// I am a registered user, so check if I am allowed to send to this group
 			$is_group_blocked = uddeIMisRecipientBlockedReg($myself, $user->id, $this->config);
 			if ($is_group_blocked) {
 				return null;

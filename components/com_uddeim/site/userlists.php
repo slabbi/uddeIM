@@ -110,7 +110,7 @@ function uddeIMsaveLists($myself, $item_id, $listid, $listname, $listdesc, $list
 
 // Returns true when this user may only choose connections for a contact list (restrictcon).
 function uddeIMisListRestricted($my_gid, $config) {
-	return ($config->restrictcon==1 && uddeIMisReggedOnly($my_gid)) ||
+	return ($config->restrictcon==1 && uddeIMisReggedOnly($my_gid, $config)) ||
 		($config->restrictcon==2 && uddeIMisAllNotAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) ||
 		($config->restrictcon==3);
 }

@@ -52,7 +52,7 @@ function uddeIMcheckMailboxAccess($userid, $config): ?string {
 	if (!$userid)
 		return _UDDEIM_NOTLOGGEDIN;
 
-	if (uddeIMisReggedOnly($config->usergid) && uddeIMisBanned($userid, $config))
+	if (uddeIMisReggedOnly($config->usergid, $config) && uddeIMisBanned($userid, $config))
 		return _UDDEIM_YOUAREBANNED;
 
 	if (!uddeIMexistsEMN((int)$userid))
@@ -469,7 +469,7 @@ function uddeIMisAttachmentAllowed($mygid, $config) {
 
 /** The number of days that a new member still has to wait before sending messages, or 0. */
 function uddeIMgetWaitingDays($userid, $gid, $config): float {
-	if (!$config->waitdays || !uddeIMisReggedOnly($gid))
+	if (!$config->waitdays || !uddeIMisReggedOnly($gid, $config))
 		return 0;
 	$end = uddeIMgetRegisterDate($userid, $config) + (float)$config->waitdays * 86400;
 	return max(0, ($end - uddetime()) / 86400);
@@ -717,7 +717,7 @@ function uddeIMnotifySpam($myself, $item_id, $fromid, $toid, $config, $publicnam
 	if (uddeIMcheckJversion()>=2) {		// J1.6
 		$sql="SELECT DISTINCT u.id FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
 				INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
-				WHERE u.block=0 AND g.id IN (7,8".$add_admin.")";
+				WHERE u.block=0 AND g.id IN (".uddeIMwithSubGroups("7,8".$add_admin).")";
 	} else {
 		$sql="SELECT id FROM `#__users` WHERE block=0 AND gid IN (24,25".$add_admin.")";
 	}
@@ -1183,7 +1183,7 @@ function uddeIMcompleteUserName($myself, $config, string $term): array {
 		if ($config->hideusers && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config))
 			$where .= " AND u.id NOT IN (".uddeIMquoteSmart($config->hideusers).")";
 
-		if ($config->blockgroups && uddeIMisReggedOnly($my_gid))
+		if ($config->blockgroups && uddeIMisReggedOnly($my_gid, $config))
 			$where .= " AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMquoteSmart($config->blockgroups)."))";
 
 		$sql = "SELECT DISTINCT u.id, ".$name." AS displayname FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)

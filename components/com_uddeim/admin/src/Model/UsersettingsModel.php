@@ -216,7 +216,7 @@ class UsersettingsModel extends ListModel
                 'status'            => (int) $config->notifydefault,
                 'popup'             => (int) $config->popupdefault,
                 'public'            => (int) $config->pubfrontenddefault,
-                'moderated'         => uddeIMisReggedOnly(uddeIMgetGID((int) $userId)) ? (int) $config->modnewusers : 0,
+                'moderated'         => uddeIMisReggedOnly(uddeIMgetGID((int) $userId), $config) ? (int) $config->modnewusers : 0,
                 'autorespondertext' => '',
             ];
             $db->insertObject('#__uddeim_emn', $row);

@@ -412,13 +412,13 @@ function uddeIMgetPublicUserNames($config): array {
 	// Use the same Joomla group categories as the registered user list.
 	switch ($config->pubhideallusers) {
 		case 3: // special users
-			$hide2 .= uddeIMpublicGroupExclusion('3,4,5,6,7,8,'.$config->groupsadmin.','.$config->groupsspecial);
+			$hide2 .= uddeIMpublicGroupExclusion(uddeIMwithSubGroups('3,4,5,6,7,8,'.$config->groupsadmin.','.$config->groupsspecial));
 			break;
 		case 2: // admins
-			$hide2 .= uddeIMpublicGroupExclusion('7,8,'.$config->groupsadmin);
+			$hide2 .= uddeIMpublicGroupExclusion(uddeIMwithSubGroups('7,8,'.$config->groupsadmin));
 			break;
 		case 1: // superadmins
-			$hide2 .= uddeIMpublicGroupExclusion('8');
+			$hide2 .= uddeIMpublicGroupExclusion(uddeIMwithSubGroups('8'));
 			break;
 	}
 
