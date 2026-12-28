@@ -168,7 +168,7 @@ final class MailTexts
                 $defaults = self::defaults($type, $tag);
 
                 foreach ($fields as $field => $text) {
-                    if (!isset($defaults[$field]) || !\is_string($text) || \strlen($text) > self::MAX_LENGTH) {
+                    if (!isset($defaults[$field]) || !\is_string($text) || mb_strlen($text) > self::MAX_LENGTH) {
                         throw new \DomainException('Invalid text.');
                     }
 
