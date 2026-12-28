@@ -75,7 +75,7 @@ $total = (int) $this->pagination->total;
                             <?php echo $row->trashinbox ? $this->chip(Text::_('COM_UDDEIM_MCP_TRASHED_RECIPIENT'), 'plain') : ''; ?>
                         </span>
                     </header>
-                    <div class="uim-body"><?php echo $config->showheldtext
+                    <div class="uim-body" tabindex="0" role="group" aria-label="<?php echo $this->escape(Text::_('COM_UDDEIM_MAILS_TAG_PMESSAGE')); ?>"><?php echo $config->showheldtext
                         ? nl2br($this->escape(stripslashes((string) uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $config->cryptkey))))
                         : '<em>' . $this->escape(Text::_('COM_UDDEIM_MCP_TEXT_HIDDEN')) . '</em>'; ?></div>
                     <div class="uim-actions">

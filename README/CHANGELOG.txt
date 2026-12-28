@@ -510,6 +510,8 @@ New - e-mails with a layout:
      with a search and with the users who need attention, so it also works
      with very many users. A click on a user opens one page with all
      settings, also for a user without own settings.
+     A very long name stays within the page, and a long message can be
+     read with the keyboard.
 133.) Check and repair the database: every user in the list has an ID and a
      link, and can be unchecked.
 134.) Statistics shows charts per day and per month.
