@@ -615,7 +615,7 @@ class uddeIMAPI {
 	private function hasNotice(int $toid, string $sender, string $message, string $once): bool {
 		$database = uddeIMgetDatabase();
 		$name = $database->quote(uddeIMsystemName($sender));
-		$database->setQuery("SELECT message, cryptmode, crypthash, toread, totrash FROM `#__uddeim` WHERE toid=".$toid." AND fromid=0 AND systemflag=1 AND systemmessage=".$name." ORDER BY id DESC", 0, 200);
+		$database->setQuery("SELECT message, cryptmode, crypthash, toread, totrash FROM `#__uddeim` WHERE toid=".$toid." AND fromid=0 AND systemflag=1 AND systemmessage=".$name.uddeIMnotExpired()." ORDER BY id DESC", 0, 200);
 
 		$message = uddeIMstripTags($message);
 		foreach ($database->loadObjectList() as $row) {
