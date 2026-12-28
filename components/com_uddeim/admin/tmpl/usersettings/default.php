@@ -62,7 +62,7 @@ $tabs    = ['special' => 'COM_UDDEIM_USERSET_SPECIAL', 'locked' => 'COM_UDDEIM_A
         <?php elseif ($search === '' && $this->group === 'special') : ?>
             <p><?php echo $this->escape(Text::_('COM_UDDEIM_USERSET_SPECIAL_EXP')); ?></p>
         <?php endif; ?>
-        <div class="uim-order"><label for="list_fullordering"><?php echo Text::_('JGLOBAL_SORT_BY'); ?></label><?php echo $input('fullordering', 'list'), $input('limit', 'list'); ?></div>
+        <div class="uim-order"><label for="list_fullordering"><?php echo Text::_('JGLOBAL_SORT_BY'); ?></label><?php echo $input('fullordering', 'list'); ?><label for="list_limit" class="visually-hidden"><?php echo Text::_('JGLOBAL_LIST_LIMIT'); ?></label><?php echo $input('limit', 'list'); ?></div>
     </div>
 
     <?php if (!$this->items) : ?>

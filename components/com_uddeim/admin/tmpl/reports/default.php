@@ -100,7 +100,7 @@ foreach (array_reverse(Reports::STATUSES, true) as $status => $key) {
                         <?php echo $row->trashinbox ? $this->chip(Text::_('COM_UDDEIM_MCP_TRASHED_RECIPIENT'), 'plain') : ''; ?>
                     </span>
                 </header>
-                <div class="uim-body"><?php echo $hidden ? '<em>' . $this->escape(Text::_('COM_UDDEIM_MCP_TEXT_HIDDEN')) . '</em>' : $text($row->message); ?></div>
+                <div class="uim-body" tabindex="0" role="group" aria-label="<?php echo $this->escape(Text::_('COM_UDDEIM_MAILS_TAG_PMESSAGE')); ?>"><?php echo $hidden ? '<em>' . $this->escape(Text::_('COM_UDDEIM_MCP_TEXT_HIDDEN')) . '</em>' : $text($row->message); ?></div>
                 <?php foreach ($files as $file) : ?>
                     <p class="uim-file">
                         <span class="icon-paperclip" aria-hidden="true"></span>
