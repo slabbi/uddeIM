@@ -316,6 +316,9 @@ Fixed - messages and lists:
      alphabets.
 86.) The RSS feed stays valid with accents, quotes and "&", and links in
      the outbox to encrypted answers open the password page.
+     A contact list always gets a name, also before the database can
+     store emoji. The settings can be saved when the archive was switched
+     on and off again with "Allow download" on.
 87.) A reply that is shown again after an error, such as an empty text
      or a wrong captcha, keeps its recipient and its link to the
      original message.
