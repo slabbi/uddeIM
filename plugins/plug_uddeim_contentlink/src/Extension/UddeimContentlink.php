@@ -7,11 +7,14 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Editor\Button\Button;
+use Joomla\CMS\Event\Content\AfterDisplayEvent;
+use Joomla\CMS\Event\Content\AfterTitleEvent;
 use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\Event\Editor\EditorButtonsSetupEvent;
 use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
@@ -24,6 +27,7 @@ use Uddeim\Component\Uddeim\Site\Service\Fault;
  * {pmslink:id=123}, {pmslink:username=jane} and {pmslink:realname=Jane Doe},
  * with an optional text for the link: {pmslink:id=123,Write to Jane}
  * A button in the editor inserts these codes.
+ * The plugin can also show a button at each article to write to its author.
  */
 final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
 {
@@ -37,6 +41,8 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
     {
         return [
             'onContentPrepare'         => 'replaceCodes',
+            'onContentAfterTitle'      => 'addAuthorButton',
+            'onContentAfterDisplay'    => 'addAuthorButton',
             'onEditorButtonsSetup'     => 'addEditorButton',
             'onAjaxUddeim_contentlink' => 'searchUsers',
         ];
@@ -81,6 +87,74 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
             ),
             $text
         ) ?? $text;
+    }
+
+    /** The button to write to the author, only on the page of the article itself. */
+    public function addAuthorButton(AfterTitleEvent|AfterDisplayEvent $event): void
+    {
+        $position = $event instanceof AfterTitleEvent ? 'title' : 'article';
+
+        if ($event->getContext() !== 'com_content.article' || $this->params->get('authorbutton', '') !== $position) {
+            return;
+        }
+
+        try {
+            $event->addResult($this->createAuthorButton($event->getItem()));
+        } catch (\Throwable $e) {
+            // The visitor can still read the article, without the button.
+            if (class_exists(Fault::class)) {
+                Fault::log($e, 'plg_content_uddeim_contentlink');
+            }
+        }
+    }
+
+    private function createAuthorButton(object $article): string
+    {
+        $author = (int) ($article->created_by ?? 0);
+
+        // The button must not tell who wrote the article when the article itself does not, or shows another name.
+        if (
+            !$author || trim((string) ($article->created_by_alias ?? '')) !== '' || !$article->params->get('show_author', 1)
+            || $this->getApplication()->getInput()->getBool('print') || !$this->canWriteTo($author)
+        ) {
+            return '';
+        }
+
+        $this->loadLanguage();
+
+        [$link, $attributes] = $this->getLink($author);
+
+        ob_start();
+
+        try {
+            include PluginHelper::getLayoutPath('content', 'uddeim_contentlink', 'author');
+
+            return ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+    }
+
+    /** Is there any point in a button for this visitor? */
+    private function canWriteTo(int $author): bool
+    {
+        $api = $this->getApi();
+
+        if (!$api || !$this->findUser('id', (string) $author)) {
+            return false;
+        }
+
+        $config = $api->getConfiguration();
+        $userId = (int) $this->getApplication()->getIdentity()?->id;
+
+        if (!$userId) {
+            return $config->pubfrontend && !\uddeIMisRecipientBlockedPublic($author, $config)
+                && (\uddeIMexistsEMN($author) ? \uddeIMgetEMNpublic($author) : $config->pubfrontenddefault);
+        }
+
+        // For the other reasons the form tells the user why. Without the button, a user would know about being blocked.
+        return $userId !== $author
+            && ($api->canSendMessage($userId, $author, $reason) || !\in_array($reason, ['banned', 'group'], true));
     }
 
     /**
@@ -225,13 +299,22 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
             $text  = '<img src="' . $image . '" alt="' . $label . '" title="' . $label . '">';
         }
 
-        $display = $this->params->get('display', 'window');
-        $quick   = $display === 'link' ? '' : $api->getQuickMessageAttributes($userId, $display);
-
-        // The recipient is fixed in the normal form (nouserlist=7).
-        $link = Route::link('site', $api->getLinkToCompose($userId) . '&nouserlist=7', true, Route::TLS_IGNORE, true);
+        [$link, $quick] = $this->getLink($userId);
 
         return '<a href="' . $link . '"' . $quick . '>' . $text . '</a>';
+    }
+
+    /** @return string[] the address of the normal form and the attributes that open the short form, both ready for HTML */
+    private function getLink(int $userId): array
+    {
+        $api     = $this->getApi();
+        $display = $this->params->get('display', 'window');
+
+        return [
+            // The recipient is fixed in the normal form (nouserlist=7).
+            Route::link('site', $api->getLinkToCompose($userId) . '&nouserlist=7', true, Route::TLS_IGNORE, true),
+            $display === 'link' ? '' : $api->getQuickMessageAttributes($userId, $display),
+        ];
     }
 
     private function findUser(string $type, string $value): int

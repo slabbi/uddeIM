@@ -410,6 +410,8 @@ installation; works with every uddeIM template):
      of the forum.
 121.) Users can switch the notices of the forum off for themselves, on
      their settings page in uddeIM.
+122.) Content Link plugin: an optional button at each article to send
+     the author a message.
 
 
 Changes in 5.6.3:

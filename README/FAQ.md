@@ -155,6 +155,14 @@ If the user does not exist or is disabled, only the text appears, without a link
 
 Without a text, an envelope icon appears. Visitors who are not logged in see nothing, unless the public frontend is on. If several users have the same real name, use the ID or username.
 
+### How do I show a button to write to the author of an article?
+
+Set **Button to write to the author** in the options of the plugin `plug_uddeim_contentlink`. The button appears below the title or below the article, on the page of each article. You do not have to change the articles.
+
+There is no button when the article does not show its author or has an author alias, when the author is disabled, or when the visitor is the author. To leave out the button for one article, a category or a menu item, hide the author there. Visitors who are not logged in only see the button if the public frontend is on and the author accepts messages from visitors.
+
+A template can replace the button with the file `html/plg_content_uddeim_contentlink/author.php`.
+
 ## Settings per user
 
 ### What can users set themselves?
