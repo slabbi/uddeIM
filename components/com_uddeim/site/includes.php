@@ -1403,7 +1403,10 @@ function uddeIMdoSmileysEx($config) {
 
 function uddeIMdoBB($config) {
 	if ($config->allowbb) {
-		Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('com_uddeim.formatting')->useStyle('com_uddeim.formatting');
+		$wa = Factory::getApplication()->getDocument()->getWebAssetManager();
+		// Joomla registers the assets of a component only for pages in the format html.
+		$wa->getRegistry()->addExtensionRegistryFile('com_uddeim');
+		$wa->useScript('com_uddeim.formatting')->useStyle('com_uddeim.formatting');
 		echo LayoutHelper::render('compose.formatting', [
 			'links'     => $config->allowbb > 1,
 			'maxLength' => max(0, (int) $config->maxlength),
