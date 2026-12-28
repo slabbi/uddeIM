@@ -22,6 +22,7 @@ With the field "Access" of the plugin you choose which users have the window.
 - The rules of uddeIM apply: blocks, groups, badwords, approval, the maximum per day and the pause between two messages. During that pause, 10 seconds by default, the window keeps the message and sends it afterwards.
 - The recipient gets no second e-mail while an earlier message of the same sender is unread.
 - Attachments and messages with a password open in uddeIM. Users who have to solve a CAPTCHA write with the full form.
+- With the option **Messages in the window** you can show only the messages that were written in the chat window. Messages from the mailbox are then only in uddeIM, also an answer that somebody writes there to a chat message. Notices, such as those of the forum, are never in the window.
 - System messages, messages of visitors and archived messages are only in uddeIM. The window is not on the pages of uddeIM itself.
 - If a user is blocked and the setting "Blocked user information" is off, the message disappears from the window on the next page, as it is not in the outbox either.
 

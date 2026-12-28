@@ -22,7 +22,8 @@ final class Conversations
     /** uddeIM keeps this name with each message from the window, and asks for its text with onUddeimGetOrigin. */
     public const ORIGIN = 'chat';
 
-    public function __construct(private \uddeIMAPI $api, private DatabaseInterface $db, private int $userId)
+    /** @param string $origin Only show messages with this origin. Empty: all messages of users */
+    public function __construct(private \uddeIMAPI $api, private DatabaseInterface $db, private int $userId, private string $origin = '')
     {
     }
 
@@ -39,7 +40,7 @@ final class Conversations
     /** Unread messages of other users. */
     public function countUnread(): int
     {
-        $query = 'SELECT COUNT(*) FROM ' . $this->db->quoteName('#__uddeim', 'a') . ' WHERE ' . $this->received() . ' AND a.toread = 0';
+        $query = 'SELECT COUNT(*) FROM ' . $this->db->quoteName('#__uddeim', 'a') . ' WHERE ' . $this->received() . $this->ofOrigin() . ' AND a.toread = 0';
 
         return (int) $this->db->setQuery($query)->loadResult();
     }
@@ -51,10 +52,10 @@ final class Conversations
         $table = $this->db->quoteName('#__uddeim', 'a');
         $query = 'SELECT partner, MAX(id) AS id, SUM(unread) AS unread FROM ('
             . 'SELECT a.fromid AS partner, a.id, CASE WHEN a.toread = 0 THEN 1 ELSE 0 END AS unread FROM ' . $table
-            . ' WHERE ' . $this->received()
+            . ' WHERE ' . $this->received() . $this->ofOrigin()
             . ' UNION ALL SELECT a.toid AS partner, a.id, 0 AS unread FROM ' . $table
             . ' WHERE a.fromid = ' . $this->userId . ' AND a.toid > 0 AND a.toid <> ' . $this->userId
-            . ' AND a.totrashoutbox = 0 AND a.systemflag = 0'
+            . ' AND a.totrashoutbox = 0 AND a.systemflag = 0' . $this->ofOrigin()
             . ') AS m GROUP BY partner ORDER BY id DESC';
         $rows  = $this->db->setQuery($query, 0, $limit + 1)->loadObjectList();
         $more  = \count($rows) > $limit && $limit < self::MAX_CONVERSATIONS;
@@ -128,7 +129,7 @@ final class Conversations
 
         // All unread messages are on the first page, so that none stays unread without the user knowing.
         $limit    = $start ? self::PAGE : min(self::MAX_PAGE, max(self::PAGE, (int) $this->api->getInboxUnreadMessages($this->userId, $partner)));
-        $found    = $this->api->getConversation($this->userId, $partner, $limit, $start);
+        $found    = $this->api->getConversation($this->userId, $partner, $limit, $start, $this->origin);
         $messages = array_filter($found, static fn (object $message): bool => $message->type === 'message');
         $files    = $this->countAttachments(array_column($messages, 'id'));
         $result   = [];
@@ -361,5 +362,10 @@ final class Conversations
     {
         return 'a.toid = ' . $this->userId . ' AND a.fromid > 0 AND a.fromid <> ' . $this->userId
             . ' AND a.totrash = 0 AND a.archived = 0 AND a.' . $this->db->quoteName('delayed') . ' = 0 AND a.systemflag = 0' . \uddeIMnotExpired('a.');
+    }
+
+    private function ofOrigin(): string
+    {
+        return $this->origin === '' ? '' : ' AND a.origin = ' . $this->db->quote($this->origin);
     }
 }

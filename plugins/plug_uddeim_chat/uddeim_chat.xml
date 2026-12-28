@@ -28,6 +28,10 @@
 					<option value="end">PLG_SYSTEM_UDDEIM_CHAT_POSITION_END</option>
 					<option value="start">PLG_SYSTEM_UDDEIM_CHAT_POSITION_START</option>
 				</field>
+				<field name="messages" type="list" default="all" validate="options" label="PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_DESC">
+					<option value="all">PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_ALL</option>
+					<option value="chat">PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_CHAT</option>
+				</field>
 				<field name="openinterval" type="number" default="5" min="3" max="60" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_OPENINTERVAL_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_OPENINTERVAL_DESC" />
 				<field name="closedinterval" type="number" default="60" min="15" max="600" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_CLOSEDINTERVAL_LABEL" />
 			</fieldset>

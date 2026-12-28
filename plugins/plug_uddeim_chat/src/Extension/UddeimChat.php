@@ -18,6 +18,7 @@ use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\EventInterface;
 use Joomla\Event\SubscriberInterface;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
+use Uddeim\Component\Uddeim\Site\Service\MessageOrigin;
 use Uddeim\Plugin\System\UddeimChat\Helper\Choice;
 use Uddeim\Plugin\System\UddeimChat\Helper\Conversations;
 
@@ -203,7 +204,10 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
             return null;
         }
 
-        return new Conversations($api, $this->getDatabase(), (int) $user->id);
+        // Older versions of uddeIM do not know where a message was written.
+        $chatOnly = $this->params->get('messages') === 'chat' && class_exists(MessageOrigin::class);
+
+        return new Conversations($api, $this->getDatabase(), (int) $user->id, $chatOnly ? Conversations::ORIGIN : '');
     }
 
     /** After a fault the page goes on without the window, the reason is in the log of Joomla. */
