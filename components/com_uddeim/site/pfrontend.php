@@ -167,7 +167,6 @@ function uddeIMisPublicCaptchaCorrect($config): bool {
 
 /** Send the message of a guest and go to the next page. Returns only after a fault, the form then contains it. */
 function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_id, $config): void {
-	$database = uddeIMgetDatabase();
 	$to_id = uddeIMcheckPublicMessage($form, $to_id, $showallusers, $config);
 	if (!$to_id) {
 		return;
@@ -201,11 +200,6 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 
 	$fromname=strip_tags($fromname);
 	$fromemail=strip_tags($fromemail);
-	// The e-mails need the values without SQL escaping
-	$mailname=$fromname;
-	$mailaddress=$fromemail;
-	$fromname=addslashes(uddeIMcolumnText($fromname, '#__uddeim', 'publicname'));
-	$fromemail=addslashes($fromemail);
 
 	$delayed = 0;
 	if ($config->modpubusers || $signals)
@@ -213,22 +207,11 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 	
 	// we have all we need, now save it
 	// no replyid can be set here, since public users cannot reply to a message, replyid = 0
-	// CRYPT
-	if ($config->cryptmode==1 || $config->cryptmode==2 || $config->cryptmode==4) {		// do not allow individual encryption
-		$cm = uddeIMencrypt($savemessage,$config->cryptkey,CRYPT_MODE_BASE64);
-		$sql="INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$delayed.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$savetoid.", '".$cm."', ".$savedatum.",1,".$savedatum.",1,'".md5($config->cryptkey)."')";
-	} elseif ($config->cryptmode==5) {
-		$cm = uddeIMsiteKeyEncrypt($savemessage);
-		$sql="INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$delayed.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$savetoid.", '".$cm."', ".$savedatum.",1,".$savedatum.",5,'".uddeIMsiteKeyId()."')";
-	} elseif ($config->cryptmode==3) {
-		$cm = uddeIMencrypt($savemessage,"",CRYPT_MODE_STOREBASE64);
-		$sql="INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode) VALUES (".(int)$delayed.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$savetoid.", '".$cm."', ".$savedatum.",1,".$savedatum.",3)";
-	} else {
-		$sql="INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox) VALUES (".(int)$delayed.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$savetoid.", ".$database->quote($savemessage).", ".$savedatum.",1,".$savedatum.")";
-	}
-	$database->setQuery($sql);
-	$database->execute();
-	$insID = $database->insertid();
+	// no password, individual encryption is not allowed here
+	$insID = uddeIMstoreMessage(array(
+		'delayed' => $delayed, 'publicname' => $fromname, 'publicemail' => $fromemail,
+		'fromid' => (int)$savefromid, 'toid' => (int)$savetoid, 'datum' => $savedatum, 'totrashoutbox' => 1, 'totrashdateoutbox' => $savedatum
+	), $savemessage, $config);
 	if ($signals)
 		MessageFilter::report((int) $insID, $signals, $config);
 	uddeIMemitAfterSave($insID, $savefromid, $savetoid, 0, $delayed);
@@ -264,27 +247,12 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 			else
 				$forwardheader = "\n\n(".$forwardheader.")";
 			$savemessagecopy = $savemessage.$forwardheader;
-			$themode = 0;
 			// When public users are moderated, hold the forwarded copy like the original (2 = held copy)
 			$delayedcopy = $delayed ? 2 : 0;
-			if ($config->cryptmode==1 || $config->cryptmode==2 || $config->cryptmode==4) {		// do not allow individual encryption
-				$themode = 1;
-				$cm = uddeIMencrypt($savemessagecopy,$config->cryptkey,CRYPT_MODE_BASE64);
-				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$delayedcopy.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",1,".$savedatum.",1,'".md5($config->cryptkey)."')";
-			} elseif ($config->cryptmode==5) {
-				$themode = 5;
-				$cm = uddeIMsiteKeyEncrypt($savemessagecopy);
-				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode, crypthash) VALUES (".(int)$delayedcopy.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",1,".$savedatum.",5,'".uddeIMsiteKeyId()."')";
-			} elseif ($config->cryptmode==3) {
-				$themode = 3;
-				$cm = uddeIMencrypt($savemessagecopy,"",CRYPT_MODE_STOREBASE64);
-				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox, cryptmode) VALUES (".(int)$delayedcopy.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", '".$cm."', ".$savedatum.",1,".$savedatum.",3)";
-			} else {
-				$sql  = "INSERT INTO `#__uddeim` (`delayed`, publicname, publicemail, fromid, toid, message, datum, totrashoutbox, totrashdateoutbox) VALUES (".(int)$delayedcopy.", '".$fromname."', '".$fromemail."', ".(int)$savefromid.", ".(int)$autoforwardid.", ".$database->quote($savemessagecopy).", ".$savedatum.",1,".$savedatum.")";
-			}
-			$database->setQuery($sql);
-			$database->execute();
-			$insIDforward = $database->insertid();
+			$insIDforward = uddeIMstoreMessage(array(
+				'delayed' => $delayedcopy, 'publicname' => $fromname, 'publicemail' => $fromemail,
+				'fromid' => (int)$savefromid, 'toid' => (int)$autoforwardid, 'datum' => $savedatum, 'totrashoutbox' => 1, 'totrashdateoutbox' => $savedatum
+			), $savemessagecopy, $config);
 			if ($signals)
 				MessageFilter::report((int) $insIDforward, $signals, $config);
 		}
@@ -295,7 +263,7 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 	// ##################################################################################################
 	// When the message waits for approval, the reply is sent when it is delivered.
 	if (!$delayed)
-		uddeIMautorespondPublic($savetoid, $mailname, $mailaddress, $config);
+		uddeIMautorespondPublic($savetoid, $fromname, $fromemail, $config);
 
 	// ##################################################################################################
 	// email notification
@@ -309,7 +277,7 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 	} elseif($config->allowemailnotify==1) {
 		$ison = uddeIMgetEMNstatus($savetoid);
 		if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10) || ($ison==20 && !$currentlyonline))  {
-			uddeIMpublicDispatchEMN($insID, $item_id, $mailname, $savetoid, $email, 0, $config);
+			uddeIMpublicDispatchEMN($insID, $item_id, $fromname, $savetoid, $email, 0, $config);
 			// 0 stands for normal (not forgetmenot)
 		}
 	} elseif($config->allowemailnotify==2) {
@@ -317,7 +285,7 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 		if (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config)) {
 			$ison = uddeIMgetEMNstatus($savetoid);
 			if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10) || ($ison==20 && !$currentlyonline))  {
-				uddeIMpublicDispatchEMN($insID, $item_id, $mailname, $savetoid, $email, 0, $config);
+				uddeIMpublicDispatchEMN($insID, $item_id, $fromname, $savetoid, $email, 0, $config);
 				// 0 stands for normal (not forgetmenot)
 			}
 		}
@@ -342,7 +310,6 @@ function uddeIMpublicDispatchEMN($var_msgid, $item_id, $var_fromname, $var_toid,
 	if (!$fromname)
 		$fromname = _UDDEIM_PUBLICUSER;
 
-//	$ret = uddeIMgetNameEmailFromID($var_toid, $var_toname, $var_tomail, $config);
 	$var_toname = uddeIMgetNameFromID($var_toid, $config);
 	$var_tomail = uddeIMgetEMailFromID($var_toid, $config);
 

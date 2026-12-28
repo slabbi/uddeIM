@@ -411,18 +411,29 @@ installation; works with every uddeIM template):
 121.) Users can switch the notices of the forum off for themselves, on
      their settings page in uddeIM.
 
+Removed - code that uddeIM no longer used:
+122.) The library of the first reCAPTCHA and five more files of reCAPTCHA
+     that were never loaded, the code for Joomla 1.5 and for writing
+     files with FTP, and these functions: uddeIMisWritable,
+     uddeIMisFtpLayer, uddeIMchmod, uddeIM_utf8_check, uddeIMgetMailFrom,
+     uddeIMgetMetaKeys, uddeIMgetDBprefix, uddeIMmosMakePassword,
+     uddeIMmosFormatDate, uddeIMgetNameFromUsername,
+     uddeIMgetNameEmailFromID, uddeIMgetFlagged, uddeIMgetToread and
+     uddeIMgetTotrashoutbox. Only an extension of somebody else that calls
+     one of them has to be changed.
+
 New - e-mails with a layout:
-122.) E-mails can have a layout in the style of the template "modern",
+123.) E-mails can have a layout in the style of the template "modern",
      with a button to the message. The plain text is always sent along.
      A new installation starts with the layout, an update keeps plain
      text.
-123.) New page "E-mail templates" on the dashboard of uddeIM, with a live
+124.) New page "E-mail templates" on the dashboard of uddeIM, with a live
      example. The e-mails follow the colour and the logo of the website
      (Cassiopeia and its child templates), or have your own colours,
      corners, font and logo.
-124.) Own texts for each e-mail and language on the same page, with
+125.) Own texts for each e-mail and language on the same page, with
      placeholders to click. Language overrides keep working.
-125.) New button "Send test e-mail" on that page.
+126.) New button "Send test e-mail" on that page.
 
 
 Changes in 5.6.3:

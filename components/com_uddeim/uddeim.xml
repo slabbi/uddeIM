@@ -36,7 +36,6 @@
 		<filename>outbox.php</filename>
         <filename>pfrontend.php</filename>
         <filename>postbox.php</filename>
-		<filename>recaptchalib.php</filename>
         <filename>rss.php</filename>
 		<filename>send.php</filename>
 		<filename>trashcan.php</filename>
