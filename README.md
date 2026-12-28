@@ -146,7 +146,12 @@ Enable the plugin `plug_uddeim_contentlink` and set **Button at events of JEM** 
 
 Tested with JEM 5.0.2 and 5.1.0 beta 9 on Joomla 5 and 6.
 
-[Screenshot of the button at an event](docs/screenshots/contentlink-jem.png)
+<a href="docs/screenshots/contentlink-jem.png"><img src="docs/screenshots/contentlink-jem.png" alt="An event in JEM with the contact person and the button Send Sophie Turner a message" width="400"></a>
+<a href="docs/screenshots/contentlink-jem-quick.png"><img src="docs/screenshots/contentlink-jem-quick.png" alt="The short form for a message to the contact person, in a window above the event" width="400"></a>
+
+The button at an event, and the short form that opens without leaving the page. Select a picture to see it in full size.
+
+[Screenshot of the options](docs/screenshots/README.md#buttons-at-articles-and-events)
 
 ## Add-ons
 
