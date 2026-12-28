@@ -108,7 +108,7 @@
 .uim-changes { display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; margin-inline-start: .5rem; color: var(--body-color); }
 
 @container (min-width: 620px) {
-    .uim-row { grid-template-columns: minmax(0, 1fr) 280px; }
+    .uim-row { grid-template-columns: minmax(0, 1fr) 340px; }
     .uim-control, .uim-field .checkboxes { align-items: flex-end; justify-content: flex-end; }
     .uim-control { justify-content: flex-start; }
     .uim-field:has(> input[type="number"]) { justify-content: flex-end; }
@@ -234,6 +234,8 @@
 [data-bs-theme="dark"] .uim-page .uim-actions .uim-delete:not(:hover, :focus, [aria-expanded="true"]) { color: #ff9a91; }
 
 /* Tables */
+/* Keeps the hidden texts for screen readers inside the scrolling table; otherwise the page itself gets wider. */
+.uim-page .table-responsive { position: relative; }
 .uim-table { width: 100%; }
 .uim-table :is(th, td) { padding: .7rem .6rem; font-weight: 400; vertical-align: middle; }
 .uim-table thead :is(th, td) { color: var(--uim-muted); font-size: .88rem; font-weight: 500; vertical-align: bottom; }
