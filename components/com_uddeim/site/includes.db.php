@@ -861,14 +861,22 @@ function uddeIMgetUnreadMessageCount($myself): int {
 	return (int)$database->loadResult();
 }
 
-function uddeIMgetInboxArchiveCount($myself) {
+// Messages that count for the limit of the mailbox. Forum notices in the inbox do not count: they come without the user
+// doing anything. In the archive they do, because the user chose to keep them.
+function uddeIMgetLimitCount($myself, $config): int {
+	if (!$config->inboxlimit)
+		return uddeIMgetArchiveCount($myself);
 	$database = uddeIMgetDatabase();
-//	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a LEFT JOIN `#__users` AS b ON a.fromid=b.id WHERE a.toid=".(int)$myself." AND a.totrash=0";
-// OPT
-	$sql = "SELECT count(a.id) FROM `#__uddeim` AS a WHERE a.toid=".(int)$myself." AND a.totrash=0 AND `a`.`delayed`=0".uddeIMnotExpired('a.');
-	$database->setQuery($sql);
-	$total = (int)$database->loadResult();
-	return $total;
+	$database->setQuery("SELECT COUNT(a.id) FROM `#__uddeim` AS a WHERE a.toid=".(int)$myself." AND a.totrash=0 AND a.`delayed`=0".uddeIMnotExpired('a.').
+		" AND (".($config->allowarchive ? "a.archived=1 OR " : "")."(a.archived=0".uddeIMkindFilterSQL(1)."))");
+	return (int)$database->loadResult();
+}
+
+// Is this a notice of the forum?
+function uddeIMisForumNotice($messageid): bool {
+	$database = uddeIMgetDatabase();
+	$database->setQuery("SELECT COUNT(a.id) FROM `#__uddeim` AS a WHERE a.id=".(int)$messageid.uddeIMkindFilterSQL(2));
+	return (bool)$database->loadResult();
 }
 
 function uddeIMgetOutboxCount($myself, $filter_user=0, $filter_unread=0, $filter_flagged=0, $search=null) {

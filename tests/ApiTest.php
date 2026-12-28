@@ -286,6 +286,12 @@ try {
     $uddeim = $api(['inboxlimit' => 1, 'maxarchive' => 1]);
     $check('mailbox not full', [$send($uddeim, $anna, $bram), $send($uddeim, $anna, $bram), $uddeim->isInboxLimitReached($anna)], ['sent', 'sent', false]);
     $check('mailbox full', [$uddeim->isInboxLimitReached($bram), $send($uddeim, $bram, $anna)], [true, 'full']);
+    $sql("UPDATE #__uddeim SET fromid = 0, systemflag = 1, systemmessage = 'Forum' WHERE toid = $bram");
+    $check('mailbox: forum notices do not count', [$uddeim->isInboxLimitReached($bram), $send($uddeim, $bram, $anna)], [false, 'sent']);
+    $sql("UPDATE #__uddeim SET archived = 1 WHERE toid = $bram");
+    $check('mailbox: forum notices in the archive count', $uddeim->isInboxLimitReached($bram), true);
+    $sql("UPDATE #__uddeim SET archived = 0, systemmessage = 'Test' WHERE toid = $bram");
+    $check('mailbox: other system messages count', $uddeim->isInboxLimitReached($bram), true);
 
     $forget();
     $uddeim = $api();

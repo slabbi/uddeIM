@@ -104,6 +104,7 @@ class UsercheckModel extends BaseDatabaseModel
 
         $where['received'] += [
             'unread'        => $where['received']['inbox'] . ' AND toread = 0',
+            'forumNotices'  => $where['received']['inbox'] . " AND fromid = 0 AND systemflag <> 0 AND systemmessage = 'Forum'",
             'receivedDates' => 'totrash = 0 AND totrashdate IS NOT NULL',
             'receivedKey'   => 'totrash = 0 AND ' . $key,
         ];
@@ -356,7 +357,8 @@ class UsercheckModel extends BaseDatabaseModel
         }
 
         // Without the archive only the inbox counts, without a limit for the inbox only the archive.
-        $used = ($config->allowarchive ? $messages->archive : 0) + ($config->inboxlimit ? $messages->inbox : 0);
+        // Forum notices in the inbox do not count, see uddeIMgetLimitCount().
+        $used = ($config->allowarchive ? $messages->archive : 0) + ($config->inboxlimit ? $messages->inbox - $messages->forumNotices : 0);
 
         return [$used, (int) $config->maxarchive];
     }
