@@ -5,12 +5,16 @@ namespace Uddeim\Component\Uddeim\Administrator\Model;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 
 /** Numbers and choices for the uddeIM start page. */
 class DashboardModel extends BaseDatabaseModel
 {
+    /** The uddeIM settings, read once. */
+    private ?object $config = null;
+
     /** Messages that wait for approval. */
     public function getHeldCount(): int
     {
@@ -21,6 +25,73 @@ class DashboardModel extends BaseDatabaseModel
             ->where($db->quoteName('delayed') . ' <> 0');
 
         return (int) $db->setQuery($query)->loadResult();
+    }
+
+    /** When the oldest message that waits for approval was sent, or null when there is none. */
+    public function getOldestHeld(): ?\DateTimeInterface
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select('MIN(' . $db->quoteName('datum') . ')')
+            ->from($db->quoteName('#__uddeim'))
+            ->where($db->quoteName('delayed') . ' <> 0');
+        $sent  = (int) $db->setQuery($query)->loadResult();
+
+        return $sent ? $this->localDate($sent - $this->getClockOffset()) : null;
+    }
+
+    /**
+     * The number of stored messages per day, in the time zone of the administrator.
+     *
+     * @param   int  $days  Number of days, today included
+     *
+     * @return  array<string, int>  Date (Y-m-d) => number, the oldest day first
+     */
+    public function getMessagesPerDay(int $days): array
+    {
+        $first  = $this->localDate(time())->setTime(0, 0)->modify('-' . ($days - 1) . ' days');
+        $offset = $this->getClockOffset();
+        $result = [];
+
+        for ($day = 0; $day < $days; $day++) {
+            $result[$first->modify('+' . $day . ' days')->format('Y-m-d')] = 0;
+        }
+
+        // Per quarter of an hour: that fits every time zone and the change to summer time.
+        $db    = $this->getDatabase();
+        $slot  = 'FLOOR((' . $db->quoteName('datum') . ' - ' . $offset . ') / 900)';
+        $query = $db->getQuery(true)
+            ->select([$slot . ' AS ' . $db->quoteName('slot'), 'COUNT(*) AS ' . $db->quoteName('number')])
+            ->from($db->quoteName('#__uddeim'))
+            ->where($db->quoteName('datum') . ' >= ' . ($first->getTimestamp() + $offset))
+            ->group($slot);
+
+        foreach ($db->setQuery($query)->loadObjectList() as $row) {
+            $date = $this->localDate((int) $row->slot * 900)->format('Y-m-d');
+
+            if (isset($result[$date])) {
+                $result[$date] += (int) $row->number;
+            }
+        }
+
+        return $result;
+    }
+
+    /** When the scheduled task last cleaned up the messages, or null when it did not work. */
+    public function getLastCleanup(): ?\DateTimeInterface
+    {
+        /** @var MaintenanceModel $model */
+        $model = $this->getMVCFactory()->createModel('Maintenance', 'Administrator', ['ignore_request' => true]);
+        $sched = $model->getScheduledTasks();
+        $last  = null;
+
+        foreach ($sched['plugin'] === 1 ? $sched['tasks']['messages'] : [] as $task) {
+            if ((int) $task->state === 1 && $task->last_execution && (int) $task->last_exit_code === 0) {
+                $last = max($last ?? '', $task->last_execution);
+            }
+        }
+
+        return $last ? $this->localDate((new \DateTimeImmutable($last, new \DateTimeZone('UTC')))->getTimestamp()) : null;
     }
 
     /** Reported messages that are not handled yet. */
@@ -57,14 +128,30 @@ class DashboardModel extends BaseDatabaseModel
         return $model->getSources() !== [];
     }
 
-    /** The uddeIM settings. */
-    private function getConfig(): object
+    /** A time in the time zone of the administrator. */
+    private function localDate(int $time): \DateTimeImmutable
     {
+        return (new \DateTimeImmutable('@' . $time))->setTimezone(Factory::getApplication()->getIdentity()->getTimezone());
+    }
+
+    /** Seconds that uddeIM adds to the time of a message: the setting "Adjust timezone", see uddetime(). */
+    private function getClockOffset(): int
+    {
+        return (int) ((float) $this->getConfig()->timezone * 3600);
+    }
+
+    /** The uddeIM settings. */
+    public function getConfig(): object
+    {
+        if ($this->config !== null) {
+            return $this->config;
+        }
+
         require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/ConfigDefaults.php';
         require_once JPATH_ADMINISTRATOR . '/components/com_uddeim/DatabaseConfigReader.php';
 
         $defaults = new \UddeimConfigDefaults();
 
-        return (new \DatabaseConfigReader($this->getDatabase(), $defaults))->read($defaults);
+        return $this->config = (new \DatabaseConfigReader($this->getDatabase(), $defaults))->read($defaults);
     }
 }

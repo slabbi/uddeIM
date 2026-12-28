@@ -4,7 +4,7 @@
 
 This FAQ is for uddeIM on Joomla 5 and 6. It describes the next release, which is still in development; uddeIM 5.6.3 differs in places. It replaces the FAQ of 2017 for Joomla 1.0 to 3. That version is still available as a historical document: [FAQ of 2017 (PDF)](../legacy/MANUALS/FAQ.pdf).
 
-Names of settings are given as **tab > setting**. You find them in the Joomla administrator under Components > uddeIM > Settings.
+Names of settings are given as **tab > setting**. You find them in the Joomla administrator under Components > uddeIM > Settings. The search field there finds a setting by its name or description, also by the name of the tab that it was on before.
 
 **Contents**
 
@@ -43,7 +43,7 @@ No. Public frontend, RSS, attachments, postbox, reported messages and message co
 
 ### What is the postbox?
 
-An alternative to the separate inbox and outbox. It shows the conversations per user. Turn it on with **System > Enable Postbox**.
+An alternative to the separate inbox and outbox. It shows the conversations per user. Turn it on with **Display > Enable Postbox**.
 
 ### How do I search in my messages?
 
@@ -57,16 +57,16 @@ The text of a message that is encrypted with a password cannot be searched; such
 
 Check these points in this order:
 
-1. **E-mail > Stop e-mail** must be off. It is on after a new installation, so that you can test first.
+1. **E-mail > Send e-mail** must be on. It is off after a new installation, so that you can test first.
 2. **E-mail > Allow e-mail notification** must be on.
 3. The user must have turned on notifications. See [Settings per user](#settings-per-user).
 4. **E-mail > E-mail sender address** must be a complete, existing address, such as `messages@example.com`. New installations start with the address of the Global Configuration of Joomla. Older installations can still have `webmaster`, which is not complete.
-5. **System > Mailsystem**: choose "use Joomla Mail" if Joomla sends its mail through SMTP. New installations start with this choice. Test the mail settings of Joomla itself in System > Global Configuration > Server.
+5. **E-mail > Mailsystem**: choose "use Joomla Mail" if Joomla sends its mail through SMTP. New installations start with this choice. Test the mail settings of Joomla itself in System > Global Configuration > Server.
 6. Look in the spam folder of the recipient.
 
-With **Components > uddeIM > Dashboard > E-mail templates > Send test e-mail** you send the e-mail on that page to yourself. This also works while **Stop e-mail** is on. If it fails, the reason is in `uddeim.errors.php` in the log folder of Joomla.
+With **Components > uddeIM > Dashboard > E-mail templates > Send test e-mail** you send the e-mail on that page to yourself. This also works while **Send e-mail** is off. If it fails, the reason is in `uddeim.errors.php` in the log folder of Joomla.
 
-![The E-mail tab of the settings, with Stop e-mail turned on](../docs/screenshots/faq-email-settings.png)
+![The E-mail tab of the settings, with Send e-mail turned off](../docs/screenshots/faq-email-settings.png)
 
 ### How do I turn on notifications for all users?
 
@@ -136,10 +136,10 @@ The feed shows unread messages. Add `&showall=1` to the address for all messages
 
 ### How do I show a pop-up for new messages?
 
-1. Turn on **Integration > Popup notification**.
+1. Turn on **E-mail > Popup notification**.
 2. Install and publish the module `mod_uddeim`.
 3. In the module, set **Notification > Notify of new messages** to Yes.
-4. The user must have turned on pop-ups. **Integration > Popup notification by default** sets this for users without settings of their own.
+4. The user must have turned on pop-ups. **E-mail > Popup notification by default** sets this for users without settings of their own.
 
 A new message is announced once. The browser remembers this, so the pop-up does not come back on every page. It does not appear on the pages of uddeIM itself. With **Not in these extensions** in the module, you can also switch it off for other extensions, such as a shop.
 
@@ -237,7 +237,7 @@ No. uddeIM messages have no subject.
 
 ### Two users have the same name. How do I choose the right one?
 
-uddeIM asks for the name with the username, for example `Jane Doe (jane2)`. You can also show usernames instead of real names with **Messages > Show realnames**.
+uddeIM asks for the name with the username, for example `Jane Doe (jane2)`. You can also show usernames instead of real names with **Display > Show realnames**.
 
 ### How do I hide users from the list?
 
@@ -278,7 +278,7 @@ Only administrators can create global and restricted lists. **Messages > Enable 
 
 ### How do I send a message to all users or to a group?
 
-Turn on **System > Allow sending system messages**. Then choose "[Create system or general message]" on the compose page. Users cannot reply to a system message; they can reply to a general message.
+Turn on **Messages > Allow sending system messages**. Then choose "[Create system or general message]" on the compose page. Users cannot reply to a system message; they can reply to a general message.
 
 These messages do not appear in your outbox, because uddeIM stores one copy per recipient. On a large site, sending can take longer than PHP allows. In that case, send to smaller groups or raise `max_execution_time`.
 
@@ -310,7 +310,7 @@ Use the table **Blocking > Rules per user group**. For each group of registered 
 
 ### Why can nobody send attachments?
 
-Turn on **System > Enable file attachments** and select at least one group in **Allowed groups**. Also check **Extensions allowed** and **Max. file size**. The size is in bytes and the default is 16384 (16 KB), which is too small for most photos. For example, 2097152 is 2 MB. The limits of PHP apply too.
+Turn on **Messages > Enable file attachments** and select at least one group in **Allowed groups**. Also check **Extensions allowed** and **Max. file size**. The size is in bytes and the default is 16384 (16 KB), which is too small for most photos. For example, 2097152 is 2 MB. The limits of PHP apply too.
 
 ![The settings for file attachments](../docs/screenshots/faq-attachments.png)
 
@@ -338,7 +338,7 @@ Yes:
 2. Set the access of the uddeIM menu item to Public.
 3. Each user decides on the uddeIM settings page to receive messages from visitors. **Public > Public frontend default** sets this for users without settings of their own.
 
-Also turn on the captcha (**System > Captcha spam protection**), and consider **Public > Moderate public users**. The settings page warns when the captcha is off for visitors.
+Also turn on the captcha (**Blocking > Captcha spam protection**), and consider **Public > Moderate public users**. The settings page warns when the captcha is off for visitors.
 
 ### How many messages can a visitor send?
 
@@ -358,13 +358,13 @@ Yes, if **Public > Allow replies** is on and the visitor entered an e-mail addre
 
 ### How do I check messages before they are delivered?
 
-Turn on moderation for new users (**System > Moderate new users**), for visitors (**Public > Moderate public users**) or for one user on the page User settings. The messages wait in Components > uddeIM > Message Control Center until you deliver or delete them.
+Turn on moderation for new users (**Blocking > Moderate new users**), for visitors (**Public > Moderate public users**) or for one user on the page User settings. The messages wait in Components > uddeIM > Message Control Center until you deliver or delete them.
 
 ![The Message Control Center with two waiting messages](../docs/screenshots/faq-message-control.png)
 
 ### How do users report a message?
 
-With the link "Report message" (**Messages > Report message link**). The user chooses a reason: spam, inappropriate, threat or something else. You find the reports in Components > uddeIM > Reported messages, with the text and the attachments of the message. The sender does not see that a message was reported.
+With the link "Report message" (**Blocking > Report message link**). The user chooses a reason: spam, inappropriate, threat or something else. You find the reports in Components > uddeIM > Reported messages, with the text and the attachments of the message. The sender does not see that a message was reported.
 
 ![The page Reported messages with a new report, a report in progress and a handled report](../docs/screenshots/faq-reported-messages.png)
 
@@ -376,11 +376,11 @@ Attachments are always downloaded, never opened in the browser. Programs, script
 
 ### Can I change the reasons for a report?
 
-Yes, with **Messages > Reasons to report a message**. Separate the reasons with a semicolon. `SPAM`, `INAPPROPRIATE`, `THREAT` and `OTHER` are translated into the language of the user. Remove the ones you do not need and add your own, for example `SPAM; THREAT; Fake profile`. Your own reasons are shown exactly as you type them, in every language.
+Yes, with **Blocking > Reasons to report a message**. Separate the reasons with a semicolon. `SPAM`, `INAPPROPRIATE`, `THREAT` and `OTHER` are translated into the language of the user. Remove the ones you do not need and add your own, for example `SPAM; THREAT; Fake profile`. Your own reasons are shown exactly as you type them, in every language.
 
 ### Can administrators read all messages?
 
-Not in uddeIM. In the administrator they see the text of two kinds of messages: messages that a user reported, and messages that wait for approval. Turn off **System > Administrators can read held messages** to hide the text of the second kind.
+Not in uddeIM. In the administrator they see the text of two kinds of messages: messages that a user reported, and messages that wait for approval. Turn off **Blocking > Administrators can read held messages** to hide the text of the second kind.
 
 Somebody with access to the database can read messages that are stored without a password.
 
@@ -401,13 +401,13 @@ Good numbers to start with are 3 links, 10 users with the same text and 3 report
 
 ### What else helps against spam?
 
-- a captcha, on the tab System
-- a pause between two messages: **System > Timedelay**, and for visitors **Public > Pause between messages**
+- a captcha, on the tab Blocking
+- a pause between two messages: **Blocking > Timedelay**, and for visitors **Public > Pause between messages**
 - a maximum for visitors: **Public > Maximum messages per hour**
-- a waiting period for new accounts: **System > Days to wait**
+- a waiting period for new accounts: **Blocking > Days to wait**
 - a maximum number of messages per day for a user group: **Blocking > Rules per user group**
 - a maximum number of recipients: **Messages > Max. recipients**
-- a list of words that are not allowed: **Messages > Badwords filter**
+- a list of words that are not allowed: **Blocking > Badwords filter**
 
 The captcha also applies to the Quick Message form of the Community Builder plugin. The badwords filter applies to visitors too. Their pause and their maximum per hour are on the tab Public.
 
@@ -421,7 +421,7 @@ The form was sent within five seconds, or a hidden field that only robots use wa
 
 The periods are on the tab Deletion. Messages in the archive are not deleted automatically. After the period, messages disappear from the trash; the clean-up then removes them from the database. A Joomla scheduled task does this once a day. New sites have this task; on other sites, choose **Set up the scheduled tasks** in Components > uddeIM > Maintenance. It needs the plugin `plug_uddeim_task`.
 
-When there is no working task, the inbox takes over, at most once an hour. **System > Deletions invoked** decides who starts that: an administrator or any user who opens the inbox. With "by a Joomla scheduled task" or "manually" the inbox never cleans up. In Maintenance you can always clean up at once.
+When there is no working task, the inbox takes over, at most once an hour. **Deletion > Deletions invoked** decides who starts that: an administrator or any user who opens the inbox. With "by a Joomla scheduled task" or "manually" the inbox never cleans up. In Maintenance you can always clean up at once.
 
 ### A user deleted messages by mistake. Can I restore them?
 
@@ -443,7 +443,7 @@ uddeIM has no page to browse the mailboxes of users. An administrator does see r
 
 ### Which encryption should I choose?
 
-| Messages > Use encryption | Meaning |
+| System > Use encryption | Meaning |
 | --- | --- |
 | None | Messages are readable in the database |
 | Obfuscate messages, Base64 encoded | Only prevents reading by accident; no real protection |
@@ -456,7 +456,7 @@ None of these choices is end-to-end encryption. A change applies to new messages
 
 ### Old messages show unreadable text. What can I do?
 
-They were probably stored with another key. Enter that key at **Messages > Add an old key**.
+They were probably stored with another key. Enter that key at **System > Add an old key**.
 
 ### Does uddeIM contact other servers?
 
@@ -616,7 +616,7 @@ Refresh the page without the browser cache (Ctrl+F5). The package updates the mo
 
 ### The captcha shows no picture
 
-PHP needs the GD extension with FreeType. Ask your hosting provider, or choose another service at **System > Captcha service**.
+PHP needs the GD extension with FreeType. Ask your hosting provider, or choose another service at **Blocking > Captcha service**.
 
 ### Name suggestions do not work while typing
 

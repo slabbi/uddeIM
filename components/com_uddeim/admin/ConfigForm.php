@@ -14,10 +14,9 @@ final class UddeimConfigForm
      * only the parts that depend on the site are added here.
      *
      * @param array $optionLabels option texts per list setting
-     * @param array $units        unit shown after the label of number settings
      * @param array $extra        text added after the description, per setting
      */
-    public static function prepare(\Joomla\CMS\Form\Form $form, object $config, array $optionLabels = [], array $units = [], array $extra = []): \Joomla\CMS\Form\Form
+    public static function prepare(\Joomla\CMS\Form\Form $form, object $config, array $optionLabels = [], array $extra = []): \Joomla\CMS\Form\Form
     {
         $values = [];
         foreach ($form->getFieldsets() as $fieldset) {
@@ -32,10 +31,6 @@ final class UddeimConfigForm
             // No 'default' attribute: Joomla's Registry treats an empty stored
             // string as missing and would render the factory default instead.
             $attributes = [];
-            if (isset($units[$key]) && $units[$key] !== '') {
-                $attributes['label'] = Text::_((string) $form->getFieldAttribute($name, 'label')) . ' (' . $units[$key] . ')';
-                $attributes['translateLabel'] = 'false';
-            }
             if (isset($extra[$key])) {
                 $attributes['description'] = Text::_((string) $form->getFieldAttribute($name, 'description')) . $extra[$key];
                 $attributes['translateDescription'] = 'false';
@@ -164,6 +159,13 @@ final class UddeimConfigForm
         }
         $xml = $form->getFieldXml('config_' . $key);
         if (!$xml || (string)$xml['type'] !== 'list' || count($xml->option)) throw new \DomainException('Expected empty provider list');
+        // Only yes and no: a switch, like the other settings with these two choices.
+        if ($values === [0, 1] && in_array((string)$value, ['0', '1'], true)) {
+            $xml['type'] = 'radio';
+            $xml['layout'] = 'joomla.form.field.radio.switcher';
+            $xml['class'] = 'btn-group';
+            $labels = [0 => Text::_('JNO'), 1 => Text::_('JYES')];
+        }
         $append = static function(string $value, string $label) use ($xml): void {
             $option = $xml->addChild('option');
             $option->addAttribute('value', $value);

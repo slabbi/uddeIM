@@ -3,60 +3,74 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
 /** @var \Uddeim\Component\Uddeim\Administrator\View\Dashboard\HtmlView $this */
+$day     = static fn (string $date): string => HTMLHelper::_('date', $date, Text::_('COM_UDDEIM_DASHBOARD_DAY'), null);
+$highest = max(1, ...array_values($this->days));
+$figures = ['TODAY' => array_sum(\array_slice($this->days, -1)), 'WEEK' => array_sum(\array_slice($this->days, -7)), 'MONTH' => array_sum($this->days)];
+$dates   = array_keys($this->days);
 ?>
-<div class="container-fluid px-0">
-    <section class="card shadow-sm mb-4" aria-label="<?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_TITLE')); ?>">
-        <div class="card-body d-flex align-items-center gap-3">
-            <img src="<?php echo $this->escape($this->logoUrl); ?>" alt="" width="48" height="48" class="flex-shrink-0">
-            <div>
-                <p class="h4 mb-1">uddeIM</p>
-                <p class="mb-0 text-body-secondary"><?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_INTRO')); ?></p>
-            </div>
-        </div>
-    </section>
-
-    <?php if ($this->cleanupStopped) : ?>
-        <div class="alert alert-warning">
-            <?php echo $this->escape(Text::_('COM_UDDEIM_TASKS_WARNING')); ?>
-            <a class="alert-link" href="index.php?option=com_uddeim&amp;view=maintenance"><?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_MAINTENANCE')); ?></a>
-        </div>
-    <?php endif; ?>
-
-    <?php if ($this->folderProblem !== '') : ?>
-        <div class="alert alert-warning">
-            <?php echo $this->escape(Text::_($this->folderProblem)); ?>
-            <a class="alert-link" href="index.php?option=com_uddeim&amp;view=maintenance"><?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_MAINTENANCE')); ?></a>
-        </div>
-    <?php endif; ?>
-
-    <div class="row g-3">
-        <?php foreach ($this->groups as $index => $group) : ?>
-            <?php if ($group['buttons'] === []) { continue; } ?>
-            <?php $headingId = 'uddeim-dashboard-group-' . $index; ?>
-            <div class="col-12 col-lg-6 col-xxl-4">
-                <section class="card h-100" aria-labelledby="<?php echo $this->escape($headingId); ?>">
-                    <div class="card-body">
-                        <h2 class="h4 card-title" id="<?php echo $this->escape($headingId); ?>">
-                            <?php echo $this->escape(Text::_($group['title'])); ?>
-                        </h2>
-                        <div class="list-group list-group-flush">
-                            <?php foreach ($group['buttons'] as $button) : ?>
-                                <a class="list-group-item list-group-item-action bg-transparent text-body d-flex align-items-center gap-3 px-2 py-3"
-                                   href="<?php echo $this->escape($button['link']); ?>">
-                                    <span class="<?php echo $this->escape($button['image']); ?> fs-4 fa-fw flex-shrink-0 text-primary" aria-hidden="true"></span>
-                                    <span class="fw-semibold"><?php echo $this->escape(Text::_($button['name'])); ?></span>
-                                    <?php if ($button['waiting'] !== '') : ?>
-                                        <span class="badge bg-warning text-dark ms-auto"><?php echo $this->escape($button['waiting']); ?></span>
-                                    <?php endif; ?>
-                                </a>
-                            <?php endforeach; ?>
+<div class="uim-dashboard">
+    <div class="uim-top">
+        <section class="uim-card" aria-labelledby="uddeim-dashboard-tasks">
+            <h2 id="uddeim-dashboard-tasks"><?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_TASKS')); ?></h2>
+            <ul class="uim-todo">
+                <?php foreach ($this->tasks as $task) : ?>
+                    <li>
+                        <span class="uim-round<?php echo $task['type'] !== '' ? ' uim-' . $task['type'] : ''; ?>">
+                            <?php if ($task['badge'] !== '') : ?>
+                                <?php echo $this->escape($task['badge']); ?>
+                            <?php else : ?>
+                                <span class="icon-<?php echo $task['icon']; ?>" aria-hidden="true"></span>
+                            <?php endif; ?>
+                        </span>
+                        <div>
+                            <strong><?php echo $this->escape($task['title']); ?></strong>
+                            <small><?php echo $this->escape($task['text']); ?></small>
                         </div>
-                    </div>
-                </section>
+                        <?php if ($task['link'] !== '') : ?>
+                            <a class="btn btn-secondary" href="<?php echo $this->escape($task['link']); ?>"><?php echo $this->escape($task['action']); ?><span class="visually-hidden">: <?php echo $this->escape($task['title']); ?></span></a>
+                        <?php endif; ?>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </section>
+
+        <section class="uim-card uim-chart" aria-labelledby="uddeim-dashboard-chart">
+            <h2 id="uddeim-dashboard-chart"><?php echo $this->escape(Text::sprintf('COM_UDDEIM_DASHBOARD_CHART', \count($this->days))); ?></h2>
+            <div class="uim-figures">
+                <?php foreach ($figures as $period => $number) : ?>
+                    <div><strong><?php echo $number; ?></strong><span><?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_PERIOD_' . $period)); ?></span></div>
+                <?php endforeach; ?>
             </div>
-        <?php endforeach; ?>
+            <div class="uim-bars" aria-hidden="true">
+                <?php foreach ($this->days as $date => $number) : ?>
+                    <span style="height: <?php echo round($number / $highest * 100, 1); ?>%" title="<?php echo $this->escape($day($date) . ': ' . $number); ?>"></span>
+                <?php endforeach; ?>
+            </div>
+            <div class="uim-axis"><span><?php echo $this->escape($day($dates[0])); ?></span><span><?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_PERIOD_TODAY')); ?></span></div>
+            <p class="uim-note"><?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_CHART_NOTE')); ?></p>
+        </section>
     </div>
+
+    <form class="uim-card uim-lookup" action="index.php" method="get">
+        <h2><label for="uddeim-dashboard-search"><?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_FIND')); ?></label></h2>
+        <div class="uim-search">
+            <span class="icon-search" aria-hidden="true"></span>
+            <input type="search" class="form-control" id="uddeim-dashboard-search" name="search" required placeholder="<?php echo $this->escape(Text::_('COM_UDDEIM_DASHBOARD_FIND_HINT')); ?>">
+        </div>
+        <input type="hidden" name="option" value="com_uddeim">
+        <input type="hidden" name="view" value="settings">
+    </form>
+
+    <nav class="uim-pages" aria-label="uddeIM">
+        <?php foreach ($this->pages as $page) : ?>
+            <a class="uim-card" href="<?php echo $this->escape($page['link']); ?>">
+                <span class="icon-<?php echo $page['icon']; ?>" aria-hidden="true"></span>
+                <span><strong><?php echo $this->escape($page['title']); ?></strong><small><?php echo $this->escape($page['text']); ?></small></span>
+            </a>
+        <?php endforeach; ?>
+    </nav>
 </div>

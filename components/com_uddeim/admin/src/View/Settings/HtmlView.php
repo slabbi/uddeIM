@@ -10,6 +10,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
+use Uddeim\Component\Uddeim\Administrator\Helper\SettingsLayout;
 use Uddeim\Component\Uddeim\Administrator\Model\SettingsModel;
 use Uddeim\Component\Uddeim\Administrator\View\LegacyHtmlView;
 
@@ -25,8 +26,20 @@ class HtmlView extends LegacyHtmlView
     /** @var Form */
     public $form;
 
-    /** @var array<string, string> fieldset name => tab title */
+    /** @var array<string, array<string, string[]>> tab => group => settings, see SettingsLayout */
     public $tabs = [];
+
+    /** @var array<string, string> Unit shown after the field, per setting */
+    public $units = [];
+
+    /** @var array<string, string> Name of the tab each setting had in earlier versions, to find it again */
+    public $formerTabs = [];
+
+    /** @var string[] Groups that need an extension that is not installed */
+    public $unavailable = [];
+
+    /** @var string Text to search for, from the search field on the dashboard */
+    public $search = '';
 
     /** @var string Form stamp: Save is refused when the settings changed in between */
     public $stamp;
@@ -83,9 +96,20 @@ class HtmlView extends LegacyHtmlView
         $model      = $this->getModel();
         $this->form = $model->getSettingsForm($config, $publicPlugin, (bool) uddeIMcheckVersionPlugin('attachment'));
 
-        foreach (SettingsModel::TABS as $fieldset) {
-            if ($fieldset !== 'public' || $publicPlugin) {
-                $this->tabs[$fieldset] = Text::_('COM_UDDEIM_SETTING_TAB_' . strtoupper($fieldset));
+        foreach ($this->form->getFieldsets() as $fieldset) {
+            foreach ($this->form->getFieldset($fieldset->name) as $field) {
+                $this->formerTabs[substr($field->fieldname, 7)] = Text::_($fieldset->label);
+            }
+        }
+
+        $this->tabs     = SettingsLayout::groups(array_keys($this->formerTabs));
+        $this->units    = $model->getUnits();
+        $this->search   = $app->getInput()->getString('search', '');
+        $choices        = \ConfigContextPolicy::choices();
+
+        foreach (SettingsLayout::NEEDS as $group => $name) {
+            if ($choices[$name] === [0]) {
+                $this->unavailable[] = $group;
             }
         }
 
@@ -139,20 +163,12 @@ class HtmlView extends LegacyHtmlView
         return 'cog';
     }
 
-    /** Save and Close first, then the other uddeIM pages; Options is on the right, as on other Joomla pages. */
+    /** The other uddeIM pages are in the menu and on the dashboard. */
     protected function addToolbar(): void
     {
         ToolbarHelper::title(Text::_('COM_UDDEIM_ADM_UDDEIM') . ': ' . $this->pageTitle(), $this->pageIcon());
         ToolbarHelper::save('settings.save', Text::_('COM_UDDEIM_TOOLBAR_SAVE'));
         ToolbarHelper::cancel('settings.cancel', 'JTOOLBAR_CLOSE');
-        ToolbarHelper::link($this->pageUrl('usersettings'), Text::_('COM_UDDEIM_TOOLBAR_USERSETTINGS'), 'edit');
-
-        if ($this->importAvailable()) {
-            ToolbarHelper::link($this->pageUrl('import'), Text::_('COM_UDDEIM_ADM_IMPORT'), 'upload');
-        }
-
-        ToolbarHelper::link($this->pageUrl('maintenance'), Text::_('COM_UDDEIM_ADM_MAINTENANCE'), 'wrench');
-        ToolbarHelper::link($this->pageUrl('about'), Text::_('COM_UDDEIM_ADM_ABOUT'), 'info-circle');
 
         // The Options hold the permissions, so they need more than access to these pages.
         if ($this->getCurrentUser()->authorise('core.admin', 'com_uddeim')) {

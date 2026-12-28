@@ -13,16 +13,14 @@ use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 /**
  * Global settings form.
  *
- * The form is forms/settings.xml with one fieldset per tab; labels and
- * descriptions are language keys (COM_UDDEIM_SETTING_*). Saving stays in
+ * The form is forms/settings.xml; labels and descriptions are language keys
+ * (COM_UDDEIM_SETTING_*). Helper\SettingsLayout tells where each setting is on
+ * the page. Saving stays in
  * SettingsController with DatabaseConfigWriter, which validates and stores
  * every value.
  */
 class SettingsModel extends FormModel
 {
-    /** Tabs in page order: the fieldsets of forms/settings.xml. */
-    public const TABS = ['messages', 'display', 'deletion', 'integration', 'email', 'blocking', 'archive', 'datetime', 'public', 'system'];
-
     /**
      * The bare form definition, without values.
      *
@@ -41,7 +39,7 @@ class SettingsModel extends FormModel
      * The settings form with options and the stored values.
      *
      * @param   object  $config         Configuration to show (stored values for editable fields)
-     * @param   bool    $publicPlugin   Public frontend installed: show its tab and group list
+     * @param   bool    $publicPlugin   Public frontend installed: show its settings and group list
      * @param   bool    $attachPlugin   Attachments installed: show the attachment group list
      */
     public function getSettingsForm(object $config, bool $publicPlugin, bool $attachPlugin): Form
@@ -66,7 +64,7 @@ class SettingsModel extends FormModel
             $form->removeField('config_attachmentgroups');
         }
 
-        return \UddeimConfigForm::prepare($form, $config, $this->optionLabels(), $this->units(), $this->siteDescriptions($config));
+        return \UddeimConfigForm::prepare($form, $config, $this->optionLabels(), $this->siteDescriptions($config));
     }
 
     /** Move all archived messages back to the inbox, after archiving was switched off. */
@@ -121,7 +119,6 @@ class SettingsModel extends FormModel
             'usecaptcha' => ['4'=>Text::_('COM_UDDEIM_ADM_CAPTCHAF4'), '3'=>Text::_('COM_UDDEIM_ADM_CAPTCHAF3'), '2'=>Text::_('COM_UDDEIM_ADM_CAPTCHAF2'), '1'=>Text::_('COM_UDDEIM_ADM_CAPTCHAF1'), '0'=>Text::_('COM_UDDEIM_ADM_CAPTCHAF0')],
             'fileadminignitiononly' => ['1' => Text::_('COM_UDDEIM_ADM_FILEADMINIGNITIONONLY_YES'), '0' => Text::_('COM_UDDEIM_ADM_FILEADMINIGNITIONONLY_NO'), '2' => Text::_('COM_UDDEIM_ADM_FILEADMINIGNITIONONLY_MANUALLY'), '3' => Text::_('COM_UDDEIM_SETTING_IGNITION_TASK')],
             'adminignitiononly' => ['1' => Text::_('COM_UDDEIM_ADM_ADMINIGNITIONONLY_YES'), '0' => Text::_('COM_UDDEIM_ADM_ADMINIGNITIONONLY_NO'), '2' => Text::_('COM_UDDEIM_ADM_ADMINIGNITIONONLY_MANUALLY'), '3' => Text::_('COM_UDDEIM_SETTING_IGNITION_TASK')],
-            'emailtrafficenabled' => ['0' => Text::_('COM_UDDEIM_ADM_YES'), '1' => Text::_('COM_UDDEIM_ADM_NO')],
             'pubrealnames' => ['1' => Text::_('COM_UDDEIM_ADM_REALNAMES'), '0' => Text::_('COM_UDDEIM_ADM_USERNAMES')],
             'pubmodeshowallusers' => ['2' => Text::_('COM_UDDEIM_ADM_MODESHOWALLUSERS_2'), '1' => Text::_('COM_UDDEIM_ADM_MODESHOWALLUSERS_1'), '0' => Text::_('COM_UDDEIM_ADM_MODESHOWALLUSERS_0')],
             'pubhideallusers' => ['3' => Text::_('COM_UDDEIM_ADM_HIDEALLUSERS_3'), '2' => Text::_('COM_UDDEIM_ADM_HIDEALLUSERS_2'), '1' => Text::_('COM_UDDEIM_ADM_HIDEALLUSERS_1'), '0' => Text::_('COM_UDDEIM_ADM_HIDEALLUSERS_0')],
@@ -157,8 +154,8 @@ class SettingsModel extends FormModel
         ];
     }
 
-    /** Units, shown after the label. */
-    private function units(): array
+    /** Units, shown after the field. */
+    public function getUnits(): array
     {
         $days = Text::_('COM_UDDEIM_SETTING_UNIT_DAYS');
 
@@ -166,8 +163,8 @@ class SettingsModel extends FormModel
             'maxlength' => Text::_('COM_UDDEIM_SETTING_UNIT_CHARS'), 'width' => 'px', 'longwaitingdays' => $days,
             'ReadMessagesLifespan' => $days, 'UnreadMessagesLifespan' => $days,
             'SentMessagesLifespan' => $days, 'TrashLifespan' => $days, 'reportlifespan' => $days,
-            'timezone' => Text::_('COM_UDDEIM_SETTING_UNIT_HOURS'), 'pubhideusers' => 'ID',
-            'timedelay' => Text::_('COM_UDDEIM_SETTING_UNIT_SECONDS'), 'pubtimedelay' => Text::_('COM_UDDEIM_SETTING_UNIT_SECONDS'), 'useitemid' => 'ID uddeIM', 'maxsizeattachment' => 'bytes',
+            'timezone' => Text::_('COM_UDDEIM_SETTING_UNIT_HOURS'), 'avatarw' => 'px', 'avatarh' => 'px', 'waitdays' => $days,
+            'timedelay' => Text::_('COM_UDDEIM_SETTING_UNIT_SECONDS'), 'pubtimedelay' => Text::_('COM_UDDEIM_SETTING_UNIT_SECONDS'), 'maxsizeattachment' => 'bytes',
         ];
     }
 }
