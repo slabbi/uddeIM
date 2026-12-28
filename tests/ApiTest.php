@@ -170,6 +170,7 @@ try {
 
     $signatures = [
         'canSendMessage' => 'fromid,toid,reason?',
+        'canShowMessageLink' => 'fromid,toid',
         'isInboxLimitReached' => 'userid',
         'getInboxUnreadMessages' => 'userid,fromid?',
         'getInboxTotalMessages' => 'userid',
@@ -263,6 +264,7 @@ try {
     $uddeim = $api(['grouprules' => $rules]);
     $check('rule: allowed group', $send($uddeim, $anna, $bram), 'sent');
     $check('rule: other group', [$send($uddeim, $anna, $member), $uddeim->canSendMessage($anna, $member, $reason), $reason], ['group', false, 'group']);
+    $check('link: only to users of an allowed group', [$uddeim->canShowMessageLink($anna, $bram), $uddeim->canShowMessageLink($anna, $member)], [true, false]);
     $received = $api()->sendNewMessage($member, $anna, 'Question');
     $check('rule: a reply is allowed', $send($uddeim, $anna, $member, 'Answer', $received), 'sent');
     $check('rule: only a reply to this user', $send($uddeim, $anna, $member, 'Answer', $uddeim->sendUserMessage($bram, $anna, 'Hello')), 'group');

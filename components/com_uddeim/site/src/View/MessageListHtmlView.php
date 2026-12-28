@@ -196,6 +196,8 @@ abstract class MessageListHtmlView extends MailboxHtmlView
     /** Get what every row needs at once, instead of with a query for each row. */
     protected function preload(array $rows): void
     {
+        \uddeIMpreloadPics(array_merge(array_column($rows, 'fromid'), array_column($rows, 'toid')), $this->config);
+
         if ($this->config->showonline) {
             \uddeIMpreloadOnline(array_merge(array_column($rows, 'fromid'), array_column($rows, 'toid')));
         }

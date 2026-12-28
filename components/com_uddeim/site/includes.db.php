@@ -328,6 +328,15 @@ function uddeIMgetItemid($config) {
 }
 
 function uddeIMgetItemidComponent($component, $config) {
+	static $found = [];		// a page can have many links, and the menu does not change in between
+	$app = Factory::getApplication();
+	$key = $component.'|'.uddeIMgetUserID().'|'.$app->getLanguage()->getTag();
+	if (!array_key_exists($key, $found))
+		$found[$key] = uddeIMfindItemidComponent($component, $config);
+	return $found[$key];
+}
+
+function uddeIMfindItemidComponent($component, $config) {
 	$database = uddeIMgetDatabase();
 	$gid = uddeIMgetGroupID2($config);  //1=public  2=reg_only  3=special
     $lang = Factory::getApplication()->getLanguage();

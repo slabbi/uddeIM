@@ -106,7 +106,7 @@ class PrivateMessages extends KunenaPrivate
         $myId = (int) Factory::getApplication()->getIdentity()?->id;
 
         return $this->recipients[$userid] ??= (bool) $this->ask(
-            fn () => (int) ($this->api->canSendMessage($myId, $userid, $reason) || !\in_array($reason, ['banned', 'group'], true)),
+            fn () => (int) $this->api->canShowMessageLink($myId, $userid),
             1
         );
     }
