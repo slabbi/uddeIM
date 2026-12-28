@@ -314,6 +314,7 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 
 	// stay like this when every recipient blocks the sender
 	$messagesaved = false;
+	$notifications = array();
 	foreach ($anames as $value) {
 
 		$to_name = trim($value);
@@ -475,8 +476,6 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		// is the receiver currently online?
 		$currentlyonline = uddeIMisOnline($savetoid);
 
-		$email=stripslashes($savemessage);
-
 		if ($config->emailwithmessage==2 && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config) ||
 			$config->emailwithmessage==1 ||
 			$config->emailwithmessage==0)
@@ -493,13 +492,17 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		if ($emailallowed && !$ismoderated &&
 			($config->allowemailnotify==1 ||
 			($config->allowemailnotify==2 && (uddeIMisAdmin($rec_gid) || uddeIMisAdmin2($rec_gid, $config)))))
-			uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $savefromid, $savetoid, $email, $type, $config);
+			$notifications[] = array($insID, $savetoid, $storedCryptmode, $type);
 
 		if ($tobedeletedsent) {
 			$deletetime=uddetime($config->timezone);
 			uddeIMdeleteMessageFromOutbox($myself, $insID, $deletetime);
 		}
 	}
+
+	// E-mails go last: a slow mail server must not keep the message from the other recipients.
+	foreach ($notifications as list($insID, $savetoid, $storedCryptmode, $type))
+		uddeIMdispatchEMN($insID, $item_id, $storedCryptmode, $savefromid, $savetoid, stripslashes($savemessage), $type, $config);
 
 	// nobody received the message, so the uploaded files are not needed
 	if (!$messagesaved && $uploadfile_temppathname)
@@ -928,6 +931,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 			uddeIMpreSaveAttachmentsFinish($uploadfile_id, $config);
 
 
+		$notifications = array();
 		foreach($receivers as $receiver) {
 			$savetoid=$receiver->id;
 
@@ -961,8 +965,6 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 				// is the receiver currently online?
 				$currentlyonline = uddeIMisOnline($savetoid);
 
-				$email=stripslashes($savemessage);
-
 				$type = 0; 			// 0=normal message, 1=forgetmenot, 2=admin forces text
 				if ($forceembedded)
 					$type = 2;		// admin forces
@@ -974,7 +976,7 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 						$emn_fromid = $savefromid;
 					}
 					if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10) || ($ison==20 && !$currentlyonline))  {
-						uddeIMdispatchEMN($insID, $item_id, $themode, $emn_fromid, $savetoid, $email, $type, $config);
+						$notifications[] = array($insID, $emn_fromid, $savetoid, $type);
 						// 0 stands for normal (not forgetmenot)
 					}
 				} elseif($config->allowemailnotify==2) {
@@ -987,13 +989,17 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 							$emn_fromid = $savefromid;
 						}
 						if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10) || ($ison==20 && !$currentlyonline))  {
-							uddeIMdispatchEMN($insID, $item_id, $themode, $emn_fromid, $savetoid, $email, $type, $config);
+							$notifications[] = array($insID, $emn_fromid, $savetoid, $type);
 							// 0 stands for normal (not forgetmenot)
 						}
 					}
 				}
 			}
 		}
+		// E-mails go last: a slow mail server must not keep the message from the other recipients.
+		foreach ($notifications as list($insID, $emn_fromid, $savetoid, $type))
+			uddeIMdispatchEMN($insID, $item_id, $themode, $emn_fromid, $savetoid, stripslashes($savemessage), $type, $config);
+
 		$mosmsg=_UDDEIM_MESSAGE_SENT;
 		uddeJSEFredirect("index.php?option=com_uddeim&task=inbox&Itemid=".$item_id, $mosmsg);
 	}

@@ -148,7 +148,9 @@ Fixed - messages and mailboxes:
 36.) An empty entry or a special character in the badwords list no
      longer blocks normal messages.
 37.) Smiley codes are no longer replaced inside links and words.
-38.) System messages to online users are sent once per user.
+38.) System messages to online users are sent once per user. A slow mail
+     server no longer keeps a message from some of the recipients, and a
+     second click on Send no longer sends the message twice.
 39.) The newdark template is readable on a light site template.
 40.) Text after a "<" and backslashes are kept in messages.
      Images with an https address in [img] tags are shown.
