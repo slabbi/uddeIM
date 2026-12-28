@@ -41,6 +41,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
             'onAfterDispatch'   => 'addWindow',
             'onAjaxUddeimChat'  => 'answer',
             'onUserAfterDelete' => 'forgetUser',
+            'onUddeimGetOrigin' => 'describeOrigin',
         ];
     }
 
@@ -124,6 +125,15 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         include PluginHelper::getLayoutPath('system', 'uddeim_chat', 'setting');
         $document = $app->getDocument();
         $document->setBuffer($document->getBuffer('component') . ob_get_clean(), ['type' => 'component']);
+    }
+
+    /** Text of the icon that uddeIM shows in the mailbox at messages from the window. */
+    public function describeOrigin(EventInterface $event): void
+    {
+        if ($event->getArgument('origin') === Conversations::ORIGIN) {
+            $this->loadLanguage('plg_system_uddeim_chat', \dirname(__DIR__, 2));
+            $event->setArgument('label', Text::_('PLG_SYSTEM_UDDEIM_CHAT_MARK'));
+        }
     }
 
     public function forgetUser(EventInterface $event): void

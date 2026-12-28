@@ -19,6 +19,9 @@ final class Conversations
     private const PAGE              = 20;
     private const MAX_PAGE          = 100;
 
+    /** uddeIM keeps this name with each message from the window, and asks for its text with onUddeimGetOrigin. */
+    public const ORIGIN = 'chat';
+
     public function __construct(private \uddeIMAPI $api, private DatabaseInterface $db, private int $userId)
     {
     }
@@ -176,7 +179,7 @@ final class Conversations
         // One e-mail is enough while the recipient has not read the earlier messages.
         $notify = $this->api->getInboxUnreadMessages($partner, $this->userId) ? 0 : 1;
         $reason = '';
-        $id     = $this->api->sendUserMessage($this->userId, $partner, $message, $this->findReplyId($partner), $reason, $notify, 1, $about);
+        $id     = $this->api->sendUserMessage($this->userId, $partner, $message, $this->findReplyId($partner), $reason, $notify, 1, $about, self::ORIGIN);
 
         if ($reason === 'toosoon') {
             $passed = \uddetime($config->timezone) - (int) \uddeIMgetEMNlastsent($this->userId);
