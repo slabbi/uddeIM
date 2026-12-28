@@ -153,8 +153,8 @@ function uddeIMbbcode_replace($string, $config, $all = false) {
         // make regular HTML URL links targets _blank, bbCode URL translation
 		// this is very bad: since when we have two links (a link without comprofiler and a link with comprofiler) this matches both
 		// but it is even worse when we do not remove javascript links...
-        $string = preg_replace('/\[(top)?url\](.*?)javascript(.*?)\[\/\\1url\]/si','<span style=\'text-decoration: line-through\'>javascript link</span>',$string);
-        $string = preg_replace('/\[(top)?url=(.*?)javascript(.*?)\](.*?)\[\/\\1url\]/si','<span style=\'text-decoration: line-through\'>javascript link</span>',$string);
+        $string = preg_replace('/\[(top|)url\](?:http:\/\/)?\s*javascript:[^\[]*\[\/\\1url\]/si','<span style=\'text-decoration: line-through\'>javascript link</span>',$string);
+        $string = preg_replace('/\[(top|)url=(?:http:\/\/)?\s*javascript:[^\]]*\](.*?)\[\/\\1url\]/si','<span style=\'text-decoration: line-through\'>javascript link</span>',$string);
 
 		// if comprofiler in link, make link to top instead of blank
 		// this is very bad: since when we have two links (a link without comprofiler and a link with comprofiler) this matches both
@@ -172,7 +172,7 @@ function uddeIMbbcode_replace($string, $config, $all = false) {
 		// img replacement
         $string = preg_replace_callback("/\[img size=([0-9][0-9][0-9]?)\](.*?)\[\/img\]/si", static fn($match) => uddeIMbbcode_image($match[2], ' width="'.$match[1].'"', $match[0]), $string);
         $string = preg_replace_callback("/\[img\](.*?)\[\/img\]/si", static fn($match) => uddeIMbbcode_image($match[1], '', $match[0]), $string);
-        $string = preg_replace("/<img(.*?)javascript(.*?)>/si", '<span style=\'text-decoration: line-through\'>javascript link</span>', $string);
+        $string = preg_replace("/<img src=\"(?:http:\/\/)?\s*javascript:[^>]*>/si", '<span style=\'text-decoration: line-through\'>javascript link</span>', $string);
 
 	}
     }
@@ -277,8 +277,8 @@ function uddeIMbbcode_strip($string) {
 	$string = preg_replace("/(\[li\])(.*?)(\[\/li\])/si", "\\2\n", $string);
 	
 	// sanitize javascript
-	$string = preg_replace("/\[(top)?url\](.*?)javascript(.*?)\[\/\\1url\]/si", "", $string);
-	$string = preg_replace("/\[(top)?url=(.*?)javascript(.*?)\](.*?)\[\/\\1url\]/si", "", $string);
+	$string = preg_replace("/\[(top|)url\](?:http:\/\/)?\s*javascript:[^\[]*\[\/\\1url\]/si", "", $string);
+	$string = preg_replace("/\[(top|)url=(?:http:\/\/)?\s*javascript:[^\]]*\](.*?)\[\/\\1url\]/si", "", $string);
 
 	// convert urls
 	$string = preg_replace("/\[(top)?url\](.*?)\[\/\\1url\]/si", "\\2", $string);
@@ -291,7 +291,7 @@ function uddeIMbbcode_strip($string) {
 	$string = preg_replace("/\[img size=([0-9][0-9][0-9])\](.*?)\[\/img\]/si", "", $string);
 	$string = preg_replace("/\[img size=([0-9][0-9])\](.*?)\[\/img\]/si", "", $string);
 	$string = preg_replace("/\[img\](.*?)\[\/img\]/si", "", $string);
-	$string = preg_replace("/<img(.*?)javascript(.*?)>/si", '', $string);	
+	$string = preg_replace("/<img src=\"(?:http:\/\/)?\s*javascript:[^>]*>/si", '', $string);	
 
 	// only front tag present
 	$string = preg_replace("/\[img size=([0-9][0-9][0-9])\]]/si", "", $string);
@@ -311,7 +311,7 @@ function uddeIMbbcode_strip($string) {
 	$string = str_replace("[li]", "", $string);
 	$string = str_replace("[/li]", "", $string);
 
-    $string = preg_replace("/\[(top)?url=(.*?)javascript(.*?)\]/si", "", $string);	
+    $string = preg_replace("/\[(top|)url=(?:http:\/\/)?\s*javascript:[^\]]*\]/si", "", $string);	
     $string = preg_replace("/\[img size=([0-9][0-9][0-9])\]/si", "", $string);
     $string = preg_replace("/\[img size=([0-9][0-9])\]/si", "", $string);
     $string = preg_replace("/\[size=([1-7])\]/si", "", $string);
