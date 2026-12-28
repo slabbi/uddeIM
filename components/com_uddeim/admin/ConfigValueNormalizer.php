@@ -29,6 +29,13 @@ final class UddeimConfigValueNormalizer
     /** Choices with more than two values: the nearest offered value is used. */
     public const RANGE = ['restrictcon' => [0, 3], 'maxattachments' => [1, 3]];
 
+    /**
+     * Choices for forums that do not run on Joomla 5: Kunena before version 6 becomes "Kunena 6.0+",
+     * FireBoard and Ninjaboard are turned off.
+     */
+    public const INTEGRATIONS = ['showcblink', 'showcbpic', 'showmenulink'];
+    public const OLD_INTEGRATIONS = [2 => 0, 5 => 16, 9 => 16, 10 => 0, 11 => 16, 12 => 16, 15 => 16];
+
     /** Numbers: same bounds as ConfigFieldPolicy.json, which the settings save already applies. */
     public const NUMERIC = [
         'ReadMessagesLifespan', 'SentMessagesLifespan', 'TrashLifespan', 'UnreadMessagesLifespan', 'avatarh',
@@ -61,6 +68,11 @@ final class UddeimConfigValueNormalizer
             if (is_scalar($old) && in_array((string) $old, array_map('strval', range($min, $max)), true)) continue;
             $new = is_numeric($old) ? (int) round((float) $old) : (int) $defaults[$name];
             $changes[$name] = [$old, max($min, min($max, $new))];
+        }
+        foreach (self::INTEGRATIONS as $name) {
+            $old = $values[$name] ?? 0;
+            if (!is_numeric($old) || !isset(self::OLD_INTEGRATIONS[(int) $old])) continue;
+            $changes[$name] = [$old, self::OLD_INTEGRATIONS[(int) $old]];
         }
         foreach (self::NUMERIC as $name) {
             if (!array_key_exists($name, $values) || !isset($policy[$name])) continue;

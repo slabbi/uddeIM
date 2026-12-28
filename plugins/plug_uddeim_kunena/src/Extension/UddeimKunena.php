@@ -13,6 +13,7 @@ use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 use Kunena\Forum\Libraries\Forum\Message\KunenaMessage;
 use Kunena\Forum\Libraries\Integration\KunenaPrivate;
+use Kunena\Forum\Libraries\User\KunenaUserHelper;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
 use Uddeim\Plugin\Kunena\UddeimKunena\Helper\ForumActivity;
 use Uddeim\Plugin\Kunena\UddeimKunena\Helper\ForumNotices;
@@ -105,10 +106,33 @@ final class UddeimKunena extends CMSPlugin implements SubscriberInterface
         $api = $this->findApi();
 
         try {
-            $api && (new ForumNotices($api, $this->params))->markAsRead($userId, $this->shownPosts);
+            $api && (new ForumNotices($api, $this->params))->markAsRead($userId, $this->getOpenPosts());
         } catch (\Throwable $e) {
             Fault::log($e, 'plg_kunena_uddeim_kunena');
         }
+    }
+
+    /**
+     * The layout "Threaded" of Kunena 8 shows one post, and only links to the other posts of the page.
+     *
+     * @return int[]
+     */
+    private function getOpenPosts(): array
+    {
+        $user = KunenaUserHelper::getMyself();
+
+        if (!method_exists(KunenaPrivate::class, 'notify') || $user->getTopicLayout() !== 'threaded') {
+            return $this->shownPosts;
+        }
+
+        $chosen = $this->getApplication()->getInput()->getInt('mesid');
+
+        // Without a chosen post, Kunena shows the first one in the order of the user.
+        return [match (true) {
+            \in_array($chosen, $this->shownPosts, true) => $chosen,
+            $user->getMessageOrdering() === 'desc'      => max($this->shownPosts),
+            default                                     => min($this->shownPosts),
+        }];
     }
 
     /** Without uddeIM, the forum still works. */

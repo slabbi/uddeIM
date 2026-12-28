@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS `#__uddeim` (
   `crypthash` varchar(32) default NULL,
   `publicname` text default NULL,
   `publicemail` text default NULL,
+  `origin` varchar(30) NOT NULL default '',
   PRIMARY KEY  (`id`),
   KEY `toid_toread` (`toid`,`toread`),
   KEY `fromid` (`fromid`),

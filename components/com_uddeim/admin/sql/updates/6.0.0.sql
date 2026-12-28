@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS `#__uddeim_guests` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 ALTER TABLE `#__uddeim` ADD COLUMN `toreaddate` INT(11) NOT NULL DEFAULT '0' /** CAN FAIL **/;
+ALTER TABLE `#__uddeim` ADD COLUMN `origin` varchar(30) NOT NULL DEFAULT '' /** CAN FAIL **/;
 
 ALTER TABLE `#__uddeim_spam` ADD COLUMN `reason` varchar(100) NOT NULL DEFAULT '' /** CAN FAIL **/;
 ALTER TABLE `#__uddeim_spam` ADD COLUMN `status` tinyint unsigned NOT NULL DEFAULT 0 /** CAN FAIL **/;

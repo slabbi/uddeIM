@@ -11,6 +11,7 @@ Please note before upgrading:
      older versions to 5.6.3 first.
  2.) The settings are stored in the database and are kept during
      updates. config.class.php no longer contains settings.
+     A choice for an older Kunena becomes "Kunena 6.0+".
  3.) Removed: the settings "CSRF protection" and "Show About link", the
      frontend pages About and Version, the hook event onAbout, the
      backup and restore buttons for the settings, the importers for old
@@ -28,7 +29,8 @@ Please note before upgrading:
      Modules and plugins that are new on a site stay off. Update the
      Community Builder plugins separately. They now have the same version
      number as uddeIM; it was 5.0.
-     An upgrade from 5.6.3 or older that was cut off can be repeated.
+     An upgrade from 5.6.3 or older that was cut off can be repeated,
+     and so can a first installation.
  7.) Repair in Maintenance no longer deletes messages from the mailboxes
      of other users, unless you select this.
  8.) Community Builder plugin: the options "Unescape '\n'" and "Double
@@ -57,6 +59,8 @@ New and improved:
      look the same as before.
 11.) Emoji can be stored in messages. Existing installations can update
      the database in Maintenance. Optional emoji picker, off by default.
+     Tables that were converted to utf8mb4 before, and tables with the
+     engine Aria, no longer stop the update from 5.6.3.
      Before this update, messages with emoji can be sent too; emoji in
      other texts, such as names and file names, are left out until then.
      New formatting buttons above the message, with one button for the
@@ -102,6 +106,7 @@ New and improved:
      Joomla plugins can react to uddeIM with Joomla events, for example
      when a message has been stored. See DEVELOPER/API.md.
      A plugin can also choose the uddeIM template of a page.
+     The ID of a new message is a number with every database type.
      API version 7: extensions can send a message with the rules of the
      uddeIM form, read messages and conversations, and get links to a
      message or to the form for a new message. sendNewMessage() returns
@@ -506,6 +511,9 @@ New - e-mails with a layout:
 131.) New dashboard: what needs attention, with a button to solve it,
      the messages of the last 30 days, a search for settings, and a
      short description of each page.
+     The settings page fits on a phone, the search for a setting finds
+     "email" and "e-mail", and changes that were not saved are also
+     counted after the Back button of the browser.
 132.) The other administrator pages have the same look. User settings starts
      with a search and with the users who need attention, so it also works
      with very many users. A click on a user opens one page with all
