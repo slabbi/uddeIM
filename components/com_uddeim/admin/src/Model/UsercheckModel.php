@@ -180,8 +180,10 @@ class UsercheckModel extends BaseDatabaseModel
         // The same periods as in uddeIMpruneConditions(), for a message that is no longer in the trash.
         $older    = static fn ($days): string => 'datum < ' . (int) ($now - (float) $days * 86400);
         $archived = $config->allowarchive ? 'archived = 0 AND ' : '';
+        $notices  = (int) $config->noticelifespan > 0
+            ? " OR (toread = 1 AND fromid = 0 AND systemflag <> 0 AND systemmessage = 'Forum' AND " . $older($config->noticelifespan) . ')' : '';
         $old      = [
-            'received' => $archived . '((toread = 1 AND ' . $older($config->ReadMessagesLifespan) . ') OR (toread = 0 AND `delayed` = 0 AND ' . $older($config->UnreadMessagesLifespan) . '))',
+            'received' => $archived . '((toread = 1 AND ' . $older($config->ReadMessagesLifespan) . ') OR (toread = 0 AND `delayed` = 0 AND ' . $older($config->UnreadMessagesLifespan) . ')' . $notices . ')',
             'sent'     => $older($config->SentMessagesLifespan),
         ];
         $days = [];

@@ -34,7 +34,7 @@ class UddeimConfigDefaults extends stdClass {
    * Migration values are fixed independently of future factory defaults.
    * Only historical import/update paths use this list, never normal reads.
    */
-  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0, 'enablesearch' => 1, 'attachmentfolder' => '', 'attachmentuploader' => 1, 'pubtimedelay' => 30, 'pubmaxperhour' => 10, 'reportreasons' => 'SPAM; INAPPROPRIATE; THREAT; OTHER', 'reportlifespan' => 30, 'showheldtext' => 1, 'badwordshold' => 0, 'badwordswhole' => 0, 'holdlinks' => 0, 'holdsame' => 0, 'holdreports' => 0, 'mailhtml' => 0, 'mailcolour' => '#112855', 'mailback' => '#eef1f5', 'mailcorners' => 2, 'mailfont' => 'arial', 'maillogo' => 'site', 'mailtexts' => '', 'grouprules' => '', 'groupreplies' => 1];
+  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0, 'enablesearch' => 1, 'attachmentfolder' => '', 'attachmentuploader' => 1, 'pubtimedelay' => 30, 'pubmaxperhour' => 10, 'reportreasons' => 'SPAM; INAPPROPRIATE; THREAT; OTHER', 'reportlifespan' => 30, 'noticelifespan' => 0, 'showheldtext' => 1, 'badwordshold' => 0, 'badwordswhole' => 0, 'holdlinks' => 0, 'holdsame' => 0, 'holdreports' => 0, 'mailhtml' => 0, 'mailcolour' => '#112855', 'mailback' => '#eef1f5', 'mailcorners' => 2, 'mailfont' => 'arial', 'maillogo' => 'site', 'mailtexts' => '', 'grouprules' => '', 'groupreplies' => 1];
   /** Importable legacy formats, each with the settings it does not have yet.
    * uddeIM 5.3 to 5.5 wrote format 2.8, uddeIM 5.6.x wrote format 2.9.
    */
@@ -295,6 +295,8 @@ class UddeimConfigDefaults extends stdClass {
   var $reportreasons = 'SPAM; INAPPROPRIATE; THREAT; OTHER';
   // days that a handled report is kept, 0 = no limit
   var $reportlifespan = 30;
+  // days that a read forum notice is kept, 0 = like other read messages
+  var $noticelifespan = 0;
   // a message with a word of the badwords list: 0 = refuse, 1 = hold for approval
   var $badwordshold = 0;
   // 1 = only find whole words of the badwords list

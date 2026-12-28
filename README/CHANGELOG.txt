@@ -133,6 +133,7 @@ New and improved - administrator tools:
      lets you choose what to repair and for which users. The report opens
      much faster on large sites.
 27.) Maintenance shows what a clean-up will delete before you start it.
+     New setting to delete read forum notices sooner than messages.
 28.) Statistics: "Messages per user" can be searched and sorted.
 29.) New optional user plugin that removes the uddeIM data of a user when
      the Joomla account is deleted.
