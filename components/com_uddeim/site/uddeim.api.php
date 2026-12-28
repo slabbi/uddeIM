@@ -436,6 +436,31 @@ class uddeIMAPI {
 		return true;
 	}
 
+	// Mark the unread notices of this sender as read that contain one of these texts, for example the end of a link. See sendNotice().
+	// It returns no texts, so the setting that lets extensions read messages does not matter. Returns the number of notices.
+	function markNoticesAsRead($userid, $sender, array $texts): int {
+		$texts = array_filter(array_map('strval', $texts), static fn(string $text): bool => $text !== '');
+		if (!$texts)
+			return 0;
+		$database = uddeIMgetDatabase();
+		// The database skips other notices, but it cannot read encrypted ones. Backslashes are stored twice, see uddeIMprepareMessage().
+		$like = implode(' OR ', array_map(static fn(string $text): string => "LOCATE(".$database->quote(str_replace('\\', '\\\\', $text)).", message)>0", $texts));
+		$database->setQuery("SELECT id, message, cryptmode, crypthash FROM `#__uddeim` WHERE toid=".(int)$userid." AND toread=0 AND totrash=0 AND `delayed`=0".
+			" AND fromid=0 AND systemflag=1 AND systemmessage=".$database->quote(uddeIMsystemName((string)$sender))." AND (cryptmode<>0 OR ".$like.")");
+		$count = 0;
+		foreach ($database->loadObjectList() as $row) {
+			$message = stripslashes((string)uddeIMgetMessage($row->message, '', $row->cryptmode, $row->crypthash, $this->config->cryptkey));
+			foreach ($texts as $text) {
+				if (str_contains($message, $text)) {
+					uddeIMupdateToread((int)$userid, (int)$row->id, 1);
+					$count++;
+					break;
+				}
+			}
+		}
+		return $count;
+	}
+
 	// The text of a message from getMessage(), getMessages() or getConversation() as safe HTML, with BB codes and smileys.
 	function getMessageHtml($message) {
 		$html = nl2br(htmlspecialchars((string)$message->text, ENT_QUOTES, 'UTF-8'));

@@ -73,6 +73,7 @@ The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>
 | `getConversation($userid, $partnerid, $limit, $start)` | List of the messages between two users | 7 |
 | `getMessageHtml($message)` | Text of a message as safe HTML | 7 |
 | `markAsRead($userid, $messageid, $read = true)` | `true` if the message was marked as read or unread | 7 |
+| `markNoticesAsRead($userid, $sender, array $texts)` | Number of unread notices of this sender that are now read | 7 |
 | `getItemid()` | ID of the uddeIM menu item, or `null` | 2 |
 | `getLinkToBox($box, $sef = 0)` | Address of a page. `$box`: `inbox`, `outbox`, `archive`, `trashcan`, `settings`, `compose` or `contacts` | 1 |
 | `getLinkToMessage($messageid, $sef = 0)` | Address of a received message | 7 |
@@ -275,6 +276,12 @@ foreach ($uddeim->getMessages($user->id, 'inbox', 5, 0, true) as $message) {
 ```
 
 Reading a message with the API does not mark it as read. Use `markAsRead()` for that.
+
+When the user has seen on your own page what a notice of `sendNotice()` is about, use `markNoticesAsRead()`. It marks the unread notices that contain one of the texts, such as the end of a link. It works without permission to read messages:
+
+```php
+$uddeim->markNoticesAsRead($user->id, 'Calendar', ['/event/5]']);
+```
 
 #### Inbox summary
 

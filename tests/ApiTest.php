@@ -181,6 +181,7 @@ try {
         'getMessageHtml' => 'message',
         'getInboxSummary' => 'limit?',
         'markAsRead' => 'userid,messageid,read?',
+        'markNoticesAsRead' => 'userid,sender,texts',
         'getItemid' => '',
         'getLinkToBox' => 'box,sef?',
         'getLinkToMessage' => 'messageid,sef?',
@@ -414,6 +415,19 @@ try {
     $check('unread', $ids($uddeim->getMessages($bram, 'inbox', 20, 0, true)), [$three, $one]);
     $check('numbers', [$uddeim->getInboxTotalMessages($bram), $uddeim->getInboxUnreadMessages($bram), $uddeim->getInboxUnreadMessages($bram, $anna)], [3, 2, 1]);
     $check('mark as unread', [$uddeim->markAsRead($bram, $four, false), $uddeim->getMessage($bram, $four)->read], [true, false]);
+    foreach ([0, 1, 3] as $mode) {
+        $notices = $api(['cryptmode' => $mode, 'apiread' => 0]);
+        $notices->sendNotice($bram, "Test's", "It's \\ [url=http://localhost/?id=1#1]x[/url] $mode");
+        $notices->sendNotice($bram, "Test's", "Other [url=http://localhost/?id=11#11]x[/url] $mode");
+        $notices->sendNotice($carla, "Test's", "Hers [url=http://localhost/?id=1#1]x[/url] $mode");
+        $marked = [
+            $notices->markNoticesAsRead($bram, "Test's", []), $notices->markNoticesAsRead($bram, 'Another', ['?id=1#1]']),
+            $notices->markNoticesAsRead($anna, "Test's", ['?id=1#1]']), $notices->markNoticesAsRead($bram, "Test's", ['', '\\ [url', '?id=1#1]']),
+            $notices->markNoticesAsRead($bram, "Test's", ['?id=1#1]']), $notices->getInboxUnreadMessages($carla), $notices->markNoticesAsRead($bram, "Test's", ['?id=11#11]']),
+        ];
+        $check("mode $mode: mark notices as read", $marked, [0, 0, 0, 1, 0, 1, 1]);
+        $sql("DELETE FROM #__uddeim WHERE systemflag = 1 AND toid IN ($bram, $carla)");
+    }
     $check('date is Unix time', abs($uddeim->getMessage($bram, $four)->date - time()) < 60, true);
     $check('date with another time zone', abs($api(['timezone' => 3])->getMessage($bram, $four)->date - (time() - 10800)) < 60, true);
 

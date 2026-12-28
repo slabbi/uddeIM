@@ -137,6 +137,16 @@ final class ForumNotices
         return isset($user->getAllowedCategories()[(int) $message->catid]) && $message->isAuthorised('read', $user);
     }
 
+    /** The user has these posts on the screen, so the notices about them are no longer news. */
+    public function markAsRead(int $userId, array $messageIds): void
+    {
+        // An older uddeIM does not have this.
+        if (method_exists($this->api, 'markNoticesAsRead')) {
+            // The end of the link of a notice, see send(). The rest changes when a topic moves to another category.
+            $this->api->markNoticesAsRead($userId, self::SENDER, array_map(static fn (int $id): string => '&mesid=' . $id . '#' . $id . ']', $messageIds));
+        }
+    }
+
     /** Does the notice lead to a post that is still there? If not, the user has to hear about the next reply. */
     private static function isPostVisible(string $notice): bool
     {

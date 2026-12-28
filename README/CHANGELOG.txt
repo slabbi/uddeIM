@@ -143,6 +143,8 @@ Fixed - messages and mailboxes:
      the postbox.
 32.) Restoring messages from the trash respects the folder limits.
 33.) Messages stay unread when a wrong password was entered.
+     A forum notice becomes read when the user reads the post in the
+     forum.
 34.) Names with an apostrophe, quotation marks or a backslash are shown
      and filled in completely in the recipient lists.
 35.) The recipients are kept when a message is refused, for example

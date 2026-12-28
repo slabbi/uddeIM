@@ -10,6 +10,8 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\EventInterface;
 use Joomla\Event\Priority;
 use Joomla\Event\SubscriberInterface;
+use Joomla\Registry\Registry;
+use Kunena\Forum\Libraries\Forum\Message\KunenaMessage;
 use Kunena\Forum\Libraries\Integration\KunenaPrivate;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
 use Uddeim\Plugin\Kunena\UddeimKunena\Helper\ForumActivity;
@@ -21,6 +23,9 @@ use Uddeim\Plugin\Kunena\UddeimKunena\Helper\PrivateMessages;
  */
 final class UddeimKunena extends CMSPlugin implements SubscriberInterface
 {
+    /** @var int[] the posts on this page */
+    private array $shownPosts = [];
+
     /**
      * Kunena uses the first answer. The priority puts this plugin before other plugins for private
      * messages, also before the older plugin "Kunena - UddeIM Integration" that came with Kunena.
@@ -30,6 +35,8 @@ final class UddeimKunena extends CMSPlugin implements SubscriberInterface
         return [
             'onKunenaGetPrivate'  => ['usePrivateMessages', Priority::HIGH],
             'onKunenaGetActivity' => 'followActivity',
+            'onKunenaPrepare'     => 'rememberPost',
+            'onAfterDispatch'     => 'markNoticesAsRead',
         ];
     }
 
@@ -69,6 +76,38 @@ final class UddeimKunena extends CMSPlugin implements SubscriberInterface
 
         if ($api) {
             $event->addResult(new ForumActivity(new ForumNotices($api, $this->params)));
+        }
+    }
+
+    /** Kunena tells this for each post on a page. Only a topic shows whole posts, not the search or the reply form. */
+    public function rememberPost(EventInterface $event): void
+    {
+        $post   = $event->getArgument('subject');
+        $params = $event->getArgument('params');
+
+        if (
+            $event->getArgument('context') === 'kunena.messages' && $post instanceof KunenaMessage && $params instanceof Registry
+            && $params->get('kunena_view') === 'topic' && $params->get('kunena_layout') === 'default'
+        ) {
+            $this->shownPosts[] = (int) $post->id;
+        }
+    }
+
+    /** All posts of the page at once. The modules come after this, so they show the new number of unread messages. */
+    public function markNoticesAsRead(): void
+    {
+        $userId = (int) $this->getApplication()->getIdentity()?->id;
+
+        if (!$this->shownPosts || !$userId || !$this->params->get('notices', 1)) {
+            return;
+        }
+
+        $api = $this->findApi();
+
+        try {
+            $api && (new ForumNotices($api, $this->params))->markAsRead($userId, $this->shownPosts);
+        } catch (\Throwable $e) {
+            Fault::log($e, 'plg_kunena_uddeim_kunena');
         }
     }
 
