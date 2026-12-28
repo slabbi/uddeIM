@@ -481,8 +481,6 @@ function uddeIMisRecipientBlockedReg($myself, $toid, $config, $replyid=0) {
 	$new = array_intersect($togid, $acl);	// either we have a recipient GID or recipient is a Public user (GID=-1), so we check if this user is blocked
 	if (!empty($new))
 		$blocked = 1;				// yes, it is
-	elseif (!(new GroupRules($config, (int)$myself))->allows($togid) && !($config->groupreplies && uddeIMisReplyTo($myself, $toid, $replyid)))
-		$blocked = 1;
 
 	if ($blocked && $config->unblockCBconnections) {	// unblock CB connections?
 		if (uddeIMcheckCB()) {							// do we have CB installed?
@@ -507,6 +505,11 @@ function uddeIMisRecipientBlockedReg($myself, $toid, $config, $replyid=0) {
 				$blocked = 0;
 		}
 	}
+
+	// A connection does not lift the rules per user group: in Community Builder members can make one without approval.
+	if (!$blocked && !(new GroupRules($config, (int)$myself))->allows($togid) && !($config->groupreplies && uddeIMisReplyTo($myself, $toid, $replyid)))
+		$blocked = 1;
+
 	return $blocked;
 }
 
