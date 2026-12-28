@@ -11,15 +11,16 @@
 // ********************************************************************************************
 
 
-function autocomplete(inp, arr, seperror='', sep=',', start=0, instr=0) {
+function autocomplete(inp, find, seperror='', sep=',', start=1) {
     /*the autocomplete function takes these arguments,
-    the text field element, the optional start counter (letters) and inString setting
-    additional an array of possible autocompleted values and seperator error string*/
+    the text field element, a function find(text, show) that looks for names and calls show(names),
+    the seperator error string, the seperator and the start counter (letters).
+    Call find with an empty text to stop a search that is still running*/
     
     var currentFocus;
     /*execute a function when someone writes in the text field:*/
     inp.addEventListener("input", function(e) {
-            var a, b, i, val = this.value;
+            var val = this.value;
             var add = 0;
             /*close any already open lists of autocompleted values*/
             closeAllLists();
@@ -36,52 +37,40 @@ function autocomplete(inp, arr, seperror='', sep=',', start=0, instr=0) {
             /*a space after the separator is not a part of the name, but keep it in the field*/
             var space = add > 0 ? val.length - val.trimStart().length : 0;
             val = val.substr(space);
-            if (val.length >= start){
+            find(val.length >= start ? val : "", function(names) {
+                closeAllLists();
+                if (names.length) showNames(names, val, add, space);
+            });
+    });
+    function showNames(names, val, add, space) {
             /*create a DIV element that will contain the items (values):*/
-            a = document.createElement("DIV");
-            a.setAttribute("id", this.id + "_autocomplete-list");
+            var a = document.createElement("DIV");
+            a.setAttribute("id", inp.id + "_autocomplete-list");
             a.setAttribute("class", "autocomplete-items");
             /*append the DIV element as a child of the autocomplete container:*/
-            this.parentNode.appendChild(a);
-            /*for each item in the array...*/
-
-            for (i = 0; i < arr.length; i++) {
-                /*check if the item starts with the same letters as the text field value:*/
-
-                var lc = instr ? arr[i].toUpperCase().indexOf(val.toUpperCase()) : -1;  /*search in name*/
-
-                if (lc > -1 || arr[i].substr(0, val.length).toUpperCase() == val.toUpperCase()) {  /*search from start*/
+            inp.parentNode.appendChild(a);
+            names.forEach(function(name) {
                     /*create a DIV element for each matching element:*/
-                    b = document.createElement("DIV");
+                    var b = document.createElement("DIV");
 
-                    /*make the matching letters bold:*/
-                    var from = lc > -1 ? lc : 0;
+                    /*make the matching letters bold, the database can also find a letter with an accent:*/
+                    var from = Math.max(0, name.toUpperCase().indexOf(val.toUpperCase()));
+                    var length = name.substr(from, val.length).toUpperCase() == val.toUpperCase() ? val.length : 0;
                     var match = document.createElement("STRONG");
-                    match.textContent = arr[i].substr(from, val.length);
-                    b.append(arr[i].substr(0, from), match, arr[i].substr(from + val.length));
+                    match.textContent = name.substr(from, length);
+                    b.append(name.substr(0, from), match, name.substr(from + length));
 
-                    /*insert a input field that will hold the current array item's value:*/
-                    var item = document.createElement("INPUT");
-                    item.type = "hidden";
-                    item.value = arr[i];
-                    b.appendChild(item);
                     /*execute a function when someone clicks on the item value (DIV element):*/
-                            b.addEventListener("click", function(e) {
-                            /*insert the value for the autocomplete text field:*/
-                            if (add) {
-                            inp.value =  inp.value.substr(0,add+1+space)+this.getElementsByTagName("input")[0].value;
-                            }
-                            else {
-                            inp.value = this.getElementsByTagName("input")[0].value;
-                            }
+                    b.addEventListener("click", function() {
+                            /*insert the value for the autocomplete text field, after the names that are there already:*/
+                            inp.value = (add ? inp.value.substr(0, add+1+space) : "") + name;
                             /*close the list of autocompleted values,
                             (or any other open lists of autocompleted values:*/
                             closeAllLists();
                     });
                     a.appendChild(b);
-                }
-            }}
-    });
+            });
+    }
     /*execute a function presses a key on the keyboard:*/
     inp.addEventListener("keydown", function(e) {
             var x = document.getElementById(this.id + "_autocomplete-list");

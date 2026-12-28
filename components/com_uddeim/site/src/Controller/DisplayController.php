@@ -88,6 +88,29 @@ class DisplayController extends BaseController
         );
     }
 
+    /** Suggestions for the name of the recipient while typing: a JSON list, empty when the user may not write a message. */
+    public function autocomplete(): void
+    {
+        $context = $this->loadLegacyContext();
+        $config  = $context['config'];
+        $userId  = (int) $context['userid'];
+        $term    = $this->input->get('term', '', 'raw');
+        $term    = is_string($term) ? $term : '';
+
+        $isAllowed = $userId
+            ? $config->useautocomplete && \uddeIMcheckMailboxAccess($userId, $config) === null
+            : $config->pubuseautocomplete && $config->pubfrontend && \uddeIMcheckPlugin('pfrontend');
+
+        $this->app->getDocument()->setMimeEncoding('application/json');
+        $this->app->allowCache(false);
+
+        echo json_encode(
+            $isAllowed && mb_strlen($term) >= max(1, (int) $config->autocompletestart)
+                ? \uddeIMcompleteUserName($userId, $config, $term) : [],
+            JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
+        );
+    }
+
     /** Requests without the uddeIM page around the answer. */
     private function isRawRequest(): bool
     {

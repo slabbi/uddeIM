@@ -1159,140 +1159,126 @@ function uddeIMjsString($value) {
 }
 
 /**
- * returns userlist for autocomplete functionality
- * @since J!1.5 - uddeim 0.9b+ 2007-11-21
- * @author zenny
+ * Names for the suggestions while typing: at most 20 that contain, or start with, the typed text.
+ * Hidden users and members of blocked groups are left out.
+ *
+ * @param int $myself id of the user, 0 for a guest
  */
-function uddeIMcompleteUserName($myself, $config){
-
+function uddeIMcompleteUserName($myself, $config, string $term): array {
 	$db = uddeIMgetDatabase();
+	$inside = $myself ? $config->searchinstring : $config->pubsearchinstring;
+	// The "light" script is case sensitive.
+	$like = ($config->autocompleter==2 ? " COLLATE utf8mb4_bin" : "")
+		." LIKE ".$db->quote(($inside ? '%' : '').addcslashes($term, '\\%_').'%');
 
-        // $input = ''; not needed to filter, return full list
+	if ($myself) {
+		$my_gid = $config->usergid;
+		$name = uddeIMrecipientNameSQL('u', $config);
+		$where = " AND ".$name.$like;
 
-			if ($myself) {  // normal use, not public
-				$my_gid = $config->usergid;
+		// Looking for users with the same name is slow, so first leave out the users who cannot match.
+		if ($config->realnames)
+			$where = " AND CONCAT(u.name, ' (', u.username, ')')".$like.$where;
 
-				$hide = "";
-				if ($config->hideusers && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config))
-					$hide = " AND u.id NOT IN (".uddeIMquoteSmart($config->hideusers).")";
+		if ($config->hideusers && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config))
+			$where .= " AND u.id NOT IN (".uddeIMquoteSmart($config->hideusers).")";
 
-				$hide2 = "";
-				if ($config->blockgroups && uddeIMisReggedOnly($my_gid))
-					$hide2 = " AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMquoteSmart($config->blockgroups)."))";
+		if ($config->blockgroups && uddeIMisReggedOnly($my_gid))
+			$where .= " AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMquoteSmart($config->blockgroups)."))";
 
-				$query = sprintf( 'SELECT DISTINCT u.id,%1$s AS displayname FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
-								INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
-								WHERE u.block=0 AND u.id <> '.$myself.$hide.$hide2.' ORDER BY displayname', uddeIMrecipientNameSQL('u', $config));     // no limit to get full list
-                                //, $db->Quote( ($config->searchinstring ? '%' : '').$input.'%' )  AND u.%1$s LIKE %2$s   no more used
+		$sql = "SELECT DISTINCT u.id, ".$name." AS displayname FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
+				INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
+				WHERE u.block=0 AND u.id<>".(int)$myself.$where." ORDER BY displayname";
+	} else {
+		$name = "a.".$db->quoteName($config->pubrealnames ? 'name' : 'username');
+		$where = " AND ".$name.$like;
 
-			} else {  //public
-				$hide = "";
-				if ($config->pubhideusers)
-					$hide = " AND a.id NOT IN (".uddeIMquoteSmart($config->pubhideusers).")";
+		if ($config->pubhideusers)
+			$where .= " AND a.id NOT IN (".uddeIMquoteSmart($config->pubhideusers).")";
 
-				$hide2 = "";
-				if ($config->pubblockgroups)
-					$hide2 = uddeIMpublicGroupExclusion($config->pubblockgroups);
+		if ($config->pubblockgroups)
+			$where .= uddeIMpublicGroupExclusion($config->pubblockgroups);
 
-                $query = sprintf( 'SELECT a.%1$s AS displayname FROM `#__users` AS a LEFT JOIN `#__uddeim_emn` AS b ON a.id=b.userid
-                                   WHERE COALESCE(b.public, '.(int)$config->pubfrontenddefault.')=1 AND a.block=0'.$hide.$hide2.' ORDER BY a.%1$s'   // no limit to get full list
-								   , $db->quoteName( $config->pubrealnames ? 'name' : 'username' ) // ok
-									//, $db->Quote( ($config->pubsearchinstring ? '%' : '').$input.'%' )   AND a.%1$s LIKE %2$s  no mor used
-								);
-			}
-
-		$db->setQuery( $query );
-		$results = $db->loadObjectList();
-
-		$i = 0;
-        $users = array();
-		foreach ( $results as $item ) {
-			$temp = $item->displayname;
-			//$items[] = array( "id"=>($i+1) ,"value"=>rawurlencode($temp), "info"=>rawurlencode("") );
-            $users[] = uddeIMjsString($temp);   // simple list, skip the urlencode if called for list
-            $i++;
-		}
-
-        return implode(", ", $users);  // for javascript add brackets [...]
+		$sql = "SELECT a.id, ".$name." AS displayname FROM `#__users` AS a LEFT JOIN `#__uddeim_emn` AS b ON a.id=b.userid
+				WHERE COALESCE(b.public, ".(int)$config->pubfrontenddefault.")=1 AND a.block=0".$where." ORDER BY displayname";
 	}
+
+	$db->setQuery($sql, 0, 20);
+	return array_column($db->loadAssocList(), 'displayname');
+}
 
 function uddeIMdoAutocomplete($config,$myself) {
 	$pathtosite  = uddeIMgetPath('live_site');
-    $sep = $config->separator==1 ? ";" : ",";
+	$sep = $config->separator==1 ? ";" : ",";
+	$start = max(1, (int)$config->autocompletestart);
 
-    if ($config->autocompleter==0) {    // set to not use
-     return;
-    }
+	if ($config->autocompleter!=1 && $config->autocompleter!=2)    // set to not use
+		return;
 
-    $userJSlist = "[".uddeIMcompleteUserName($myself, $config)."]";
+	// The names are not in the page. The server looks for them while the user types.
+	?>
+	<script>
+	const uddeIMfindNames = (function () {
+		const input = document.getElementById("input_to_name");
+		const url = <?php echo uddeIMjsString($pathtosite."/index.php?option=com_uddeim&task=autocomplete&format=raw&term="); ?>;
+		let timer, latest = 0;
 
-    if ($config->autocompleter==1) {  // case insensitiv, multiple input, load js
-        uddeIMaddScript($pathtosite."/components/com_uddeim/js/autocompleterW3.js");
-    ?> <!--autocomplete here takes 6 arguments:
-       required: the input element and the array of possible autocompleted values,
-       optional: the multi-seperator, an errormessage on wrong seperator, start counter (letters), the option to look in namestr-->
-       <script>
-       const start = <?php echo $config->autocompletestart; ?>;
-       const instr = <?php echo ($myself ? $config->searchinstring : $config->pubsearchinstring); ?>;
-       const sep   = '<?php echo $sep; ?>';
-       const seperror = <?php echo json_encode(_UDDEADM_SEPERROR.$sep.($config->separator ? _UDDEADM_SEP1 : _UDDEADM_SEP), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?>;
-       autocomplete(document.getElementById("input_to_name"), <?php echo $userJSlist;?>, seperror, sep, start, instr);
-    </script>
+		// Calls show(names) after a short pause in typing, unless the text changed or the user left the field. An empty text stops the search.
+		return function (term, show) {
+			const current = ++latest;
+			clearTimeout(timer);
+			if (term === "") return;
+			timer = setTimeout(function () {
+				fetch(url + encodeURIComponent(term), {credentials: "same-origin"})
+					.then(response => response.ok ? response.json() : [])
+					.then(names => { if (current === latest && document.activeElement === input) show(names); })
+					.catch(() => {});
+			}, 200);
+		};
+	})();
+	</script>
+	<?php
 
-    <?php }
+	if ($config->autocompleter==1) {  // case insensitive, multiple input, load js
+		// The number makes the browser load the new file after an update.
+		uddeIMaddScript($pathtosite."/components/com_uddeim/js/autocompleterW3.js?2");
+	?>
+	<script>
+	autocomplete(document.getElementById("input_to_name"), uddeIMfindNames, <?php echo json_encode(_UDDEADM_SEPERROR.$sep.($config->separator ? _UDDEADM_SEP1 : _UDDEADM_SEP), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?>, '<?php echo $sep; ?>', <?php echo $start; ?>);
+	</script>
+	<?php }
 
-    if ($config->autocompleter==2) {   // light, but case sensitiv, complete js here
-    echo "<ul id='autocompleter-choices' class='autocompleter-choices' style='width: 200px; z-index: 42; display:none; '></ul>"; //visibility: hidden; opacity: 0;
-    ?>
+	if ($config->autocompleter==2) {   // light, but case sensitive, complete js here
+	?>
+	<ul id='autocompleter-choices' class='autocompleter-choices' style='width: 200px; z-index: 42; display:none; '></ul>
+	<script>
+	(function () {
+		const input = document.getElementById("input_to_name");
+		const list = document.getElementById("autocompleter-choices");
 
-    <script>
-    const start = <?php echo $config->autocompletestart; ?>;
-    const instr = <?php echo ($myself ? $config->searchinstring : $config->pubsearchinstring); ?>;
-    const autocomplete = document.getElementById("input_to_name");
-    const resultsHTML = document.getElementById("autocompleter-choices");
-    const data = <?php echo $userJSlist;?>;
+		function show(names) {
+			list.replaceChildren(...names.map(function (name) {
+				const item = document.createElement("li");
+				item.textContent = name;
+				return item;
+			}));
+			list.style.display = names.length ? "block" : "none";
+		}
 
-    autocomplete.oninput = function () {
-    let results = [];
-    const userInput = this.value;
-    resultsHTML.innerHTML = "";
-    if (userInput.length >= start) {
-        results = getResults(userInput);
-        resultsHTML.style.display = "block";
-        for (i = 0; i < results.length; i++) {
-            const item = document.createElement("li");
-            item.textContent = results[i];
-            resultsHTML.appendChild(item);
-        }
-    }
-    else {
-        resultsHTML.style.display = "none";
-    }
-
-    };
-
-    function getResults(input) {
-    const results = [];
-    for (i = 0; i < data.length; i++) {
-
-        if (instr && data[i].indexOf(input) > -1) {
-            results.push(data[i]);
-        } else if (input === data[i].slice(0, input.length)) {
-            results.push(data[i]);
-        }
-    }
-    return results;
-
-    }
-    resultsHTML.onclick = function (event) {
-    const setValue = event.target.innerText;
-    autocomplete.value = setValue;
-    this.innerHTML = "";
-    this.style.display = "none";
-    };
-    </script>
-
-    <?php }
+		input.addEventListener("input", function () {
+			show([]);
+			uddeIMfindNames(input.value.length >= <?php echo $start; ?> ? input.value : "", show);
+		});
+		list.addEventListener("click", function (event) {
+			const item = event.target.closest("li");
+			if (item) {
+				input.value = item.textContent;
+				show([]);
+			}
+		});
+	})();
+	</script>
+	<?php }
 }
 
 function uddeIMdoSmileysExHeight($config) {
