@@ -11,6 +11,7 @@ use Joomla\CMS\HTML\HTMLHelper;
  * @var array    $displayData
  * @var string   $action      Address the form is sent to
  * @var int      $sort        Sort order of the list
+ * @var int      $kind        Kind of messages: 0 = all, 1 = private messages, 2 = notices of the forum
  * @var string   $title       Explanation of the filter
  * @var string   $result      Number of messages the filter finds, empty when no filter is used
  * @var string[] $users       Names to choose from, user id => name (0 = all users, -1 = guests)
@@ -29,6 +30,7 @@ extract($displayData);
                 <form name="filterform" method="post" action="<?php echo $action; ?>">
                     <?php echo HTMLHelper::_('form.token'); ?>
                     <input type="hidden" name="sort_mode" value="<?php echo $sort; ?>" />
+                    <?php if ($kind) : ?><input type="hidden" name="filter_kind" value="<?php echo $kind; ?>" /><?php endif; ?>
                     <span title="<?php echo $title; ?>"><?php echo _UDDEIM_FILTER; ?></span>
                     <select name="filter_user" aria-label="<?php echo $title; ?>">
                         <?php foreach ($users as $id => $name) : ?>

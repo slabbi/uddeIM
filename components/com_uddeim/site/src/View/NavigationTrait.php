@@ -68,8 +68,9 @@ trait NavigationTrait
      *
      * @param array $filter user (id, -1 for guests, 0 for all users), unread and flagged
      * @param int   $total  number of messages, or conversations, that the filter finds
+     * @param int   $kind   kind of messages, see renderKindFilter()
      */
-    protected function renderFilter(string $page, array $filter, int $total, int $sort): string
+    protected function renderFilter(string $page, array $filter, int $total, int $sort, int $kind = 0): string
     {
         [$user, $unread, $flagged] = $filter;
         $config = $this->config;
@@ -89,18 +90,45 @@ trait NavigationTrait
         return $this->renderLayout('filter', [
             'action'      => $this->link($page),
             'sort'        => $sort,
+            'kind'        => $kind,
             'title'       => match ($page) {
                 'outbox'  => _UDDEIM_FILTER_TITLE_OUTBOX,
                 'postbox' => _UDDEIM_FILTER_TITLE_POSTBOX,
                 default   => _UDDEIM_FILTER_TITLE_INBOX,
             },
-            'result'      => $user || $unread || $flagged ? $total . ' ' . $found : '',
+            'result'      => $user || $unread || $flagged || $kind ? $total . ' ' . $found : '',
             'users'       => $users,
             'user'        => (int) $user,
             'unread'      => (bool) $unread,
             'flagged'     => (bool) $flagged,
             'showFlagged' => $config->allowflagged && $page !== 'outbox',
         ]);
+    }
+
+    /**
+     * The choice between all messages (0), private messages (1) and notices of the forum (2). The other filters and the
+     * order stay as they are. Empty when the site has no notices of the forum.
+     */
+    protected function renderKindFilter(array $filter, int $sort, int $kind): string
+    {
+        if (!$kind && !\uddeIMhasForumNotices()) {
+            return '';
+        }
+
+        $query = \uddeIMmailboxListQuery(
+            array_combine(['filter_user', 'filter_unread', 'filter_flagged'], $filter) + ['sort_mode' => $sort]
+        );
+        $kinds = [];
+
+        foreach ([trim(_UDDEIM_FILTER_ALL, ' -'), _UDDEIM_KIND_PRIVATE, _UDDEIM_KIND_FORUM] as $value => $label) {
+            $kinds[] = [
+                'url'    => $this->link('inbox', ($value ? '&filter_kind=' . $value : '') . $query),
+                'label'  => $label,
+                'active' => $value === $kind,
+            ];
+        }
+
+        return $this->renderLayout('kinds', ['kinds' => $kinds]);
     }
 
     /** The pages this user can open. The current page is always there. */

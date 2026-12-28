@@ -336,6 +336,7 @@ function uddeIMgetMailboxListState(\Joomla\Input\Input $input, $config): array {
         'filter_user' => $config->enablefilter ? (int) $input->getInt('filter_user') : 0,
         'filter_unread' => (int) ($config->enablefilter && uddeIMinputString($input, 'filter_unread')),
         'filter_flagged' => (int) ($config->enablefilter && uddeIMinputString($input, 'filter_flagged')),
+        'filter_kind' => max(0, min(2, (int) $input->getInt('filter_kind'))),
         'sort_mode' => $config->enablesort ? (int) $input->getInt('sort_mode', 0) : 0,
     ];
 }
@@ -754,7 +755,7 @@ if (!class_exists('uddeIMmosPageNav')) {
                 if (isset($query['task'])) {
                     $this->setAdditionalUrlParam('task', $query['task']);
                 }
-                foreach (['filter_user', 'filter_unread', 'filter_flagged', 'sort_mode'] as $key) {
+                foreach (['filter_user', 'filter_unread', 'filter_flagged', 'filter_kind', 'sort_mode'] as $key) {
                     if (isset($query[$key])) {
                         $this->setAdditionalUrlParam($key, (int) $query[$key]);
                     }

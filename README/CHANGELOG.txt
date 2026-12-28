@@ -406,7 +406,8 @@ installation; works with every uddeIM template):
 118.) A warning in the administrator when the plugin "Kunena - Inbox" of
      Kunena 8 is on as well, because users then have two mailboxes.
 119.) Sorting by sender uses the name in the list, also for system
-     messages and guests. A page past the end shows the last page.
+     messages and guests. A page past the end shows the last page. With
+     notices of the forum, the inbox has a choice: all, private or forum.
 120.) No reminder e-mail for unread system messages, such as the notices
      of the forum.
 121.) Users can switch the notices of the forum off for themselves, on

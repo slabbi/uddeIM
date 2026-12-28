@@ -26,6 +26,7 @@ $sortIcon = fn (string $icon): string => $icon === 'icon_up.gif' ? 'uim-i-up' : 
     <input type="checkbox" class="uim-select-toggle visually-hidden" id="uim-select" autocomplete="off">
 <?php endif; ?>
 <div class="uim-choices">
+    <?php echo $view->kindFilter ?? ''; ?>
     <?php echo $view->filterTop ?? ''; ?>
     <?php foreach ($view->sortLinks ?? [] as $column => $sort) : ?>
         <a class="uim-chip" href="<?php echo $sort['url']; ?>" title="<?php echo $sort['label']; ?>"><?php echo $column === 'date' ? _UDDEIM_DATE : ($page === 'outbox' ? _UDDEIM_TO : _UDDEIM_FROM); ?><span class="uim-i <?php echo $sortIcon($sort['icon']); ?>"></span></a>

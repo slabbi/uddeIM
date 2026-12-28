@@ -634,6 +634,7 @@ class DisplayController extends BaseController
             'filter.user'    => $list['filter_user'],
             'filter.unread'  => $list['filter_unread'],
             'filter.flagged' => $list['filter_flagged'],
+            'filter.kind'    => $list['filter_kind'],
             'list.sort'      => $list['sort_mode'],
             'list.start'     => $limitStart,
             'list.limit'     => $limit,
@@ -719,6 +720,7 @@ class DisplayController extends BaseController
         $view->itemId = $itemId;
         $view->listFactory = fn (string $page) => $this->createListView(ucfirst($page), $userId, $itemId, $config, [
             'filter.user' => 0, 'filter.unread' => 0, 'filter.flagged' => 0,
+            'filter.kind' => \uddeIMgetMailboxListState($this->input, $config)['filter_kind'],
             'list.sort' => 0, 'list.start' => 0, 'list.limit' => (int) $config->perpage,
         ]);
 

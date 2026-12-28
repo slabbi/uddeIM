@@ -529,6 +529,8 @@ Yes. Enable the plugin "System - uddeIM Modern for Kunena" and set "Other extens
 
 Notices of Kunena, for example when somebody mentions or thanks the user, or replies in a topic that the user subscribed to. Users cannot reply to them. They only get notices about posts that they may read.
 
+Above the inbox, users can choose to see all messages, only private messages or only the notices of the forum.
+
 In the plugin "uddeIM Kunena" you can switch them off with "Forum notices in the inbox", or choose which notices users get. The e-mails of the forum do not change.
 
 Users decide for themselves too: with **Forum notices** on their settings page in uddeIM, they can switch the notices off or on. This choice is only there when the notices are on in the plugin. See [the pictures](../docs/screenshots/kunena.md#notices-of-the-forum-on-or-off).

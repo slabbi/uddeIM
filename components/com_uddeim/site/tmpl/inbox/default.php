@@ -11,6 +11,7 @@ defined('_JEXEC') or die;
 ?>
 <?php echo $this->menu; ?>
 <div id="uddeim-m">
+<?php echo $this->kindFilter; ?>
 <?php echo $this->filterTop; ?>
 <?php echo $this->searchBar; ?>
 <?php if (!$this->items) : ?>

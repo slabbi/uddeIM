@@ -15,6 +15,7 @@ $button = fn (string $label, bool $active, string $name = ''): string => '<butto
 <form class="uim-filter" name="filterform" method="post" action="<?php echo $action; ?>" title="<?php echo $title; ?>">
     <?php echo HTMLHelper::_('form.token'); ?>
     <input type="hidden" name="sort_mode" value="<?php echo $sort; ?>">
+    <?php if ($kind) : ?><input type="hidden" name="filter_kind" value="<?php echo $kind; ?>"><?php endif; ?>
     <?php echo $button(trim(_UDDEIM_FILTER_ALL, ' -'), !$unread && !$flagged); ?>
     <?php echo $button(_UDDEIM_FILTER_UNREAD, $unread, 'filter_unread'); ?>
     <?php echo $showFlagged ? $button(_UDDEIM_FILTER_FLAGGED, $flagged, 'filter_flagged') : ''; ?>
