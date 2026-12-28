@@ -112,7 +112,8 @@ New and improved:
      all file types are allowed.
 20.) Administrator pages: a line in the colours of the logo, and a sharp
      logo on the dashboard and "About uddeIM".
-21.) The internal captcha uses a font with an open licence.
+21.) The internal captcha uses a font with an open licence. A code
+     works once, also after a wrong answer.
 22.) New FAQ for Joomla 5 and 6 with pictures (FAQ.md), and a page about
      the API, events and tables for developers (API.md). They replace the
      FAQ of 2017.
@@ -386,7 +387,7 @@ New and improved - corrections after the new Notifier module:
 108.) An unsupported captcha type is refused.
 109.) reCAPTCHA: no more deprecation messages with PHP 8.4 and 8.5, time
      limits for the connection, and correct handling of failed or
-     incomplete answers.
+     incomplete answers. It is shown in the language of the page.
 110.) Empty entries in the list of recipients are ignored.
 111.) The check for repeated messages also counts the recipient of a
      reply.
