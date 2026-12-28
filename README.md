@@ -1,12 +1,12 @@
 # uddeIM – Private Messaging for Joomla
 
-![uddeIM logo](https://raw.githubusercontent.com/slabbi/uddeIM/0dd9e9f7f415acf531b6f97975de8a0ed0ad77d6/com_uddeim_j50/site/templates/images/uddeim_logo.png)
+![uddeIM logo](components/com_uddeim/site/templates/images/uddeim_logo.png)
 
 <a href="docs/screenshots/README.md"><img src="docs/screenshots/inbox.png" alt="The uddeIM inbox on a Joomla site" width="300" align="right"></a>
 
-uddeIM (udde Instant Messages) is a private messaging extension for the Joomla content management system. It allows users to exchange messages directly within a website and offers optional modules and integrations with Community Builder and the Kunena forum.
+uddeIM (udde Instant Messages) is a private messaging extension for the Joomla content management system. It allows users to exchange messages directly within a website and offers optional modules and integrations with Community Builder, the Kunena forum and the event calendar JEM.
 
-[Download uddeIM](https://github.com/slabbi/uddeIM/releases) · [Screenshots](docs/screenshots/README.md) · [Documentation](https://github.com/slabbi/uddeIM/tree/main/README) · [FAQ](README/FAQ.md) · [Issue tracker](https://github.com/slabbi/uddeIM/issues)
+[Download uddeIM](https://github.com/slabbi/uddeIM/releases) · [Screenshots](docs/screenshots/README.md) · [Documentation](#documentation-and-support) · [FAQ](README/FAQ.md) · [Issue tracker](https://github.com/slabbi/uddeIM/issues)
 
 ## Features
 
@@ -16,13 +16,13 @@ uddeIM (udde Instant Messages) is a private messaging extension for the Joomla c
 - User blocking and configurable messaging options.
 - Optional email and on-site notifications, attachments and additional templates.
 - Optional modules.
-- Integrations with Community Builder and the Kunena forum.
+- Integrations with Community Builder, the Kunena forum and the event calendar JEM.
 
 Available features depend on the installed extensions, their versions and the site configuration.
 
 ## Requirements and compatibility
 
-For uddeIM 5.6.3, the [official update metadata](https://github.com/slabbi/uddeIM/blob/main/uddeim_update.xml) declares the following targets:
+For uddeIM 5.6.3, the [official update metadata](uddeim_update.xml) declares the following targets:
 
 | Requirement | Details |
 | --- | --- |
@@ -31,7 +31,7 @@ For uddeIM 5.6.3, the [official update metadata](https://github.com/slabbi/uddeI
 | Database | MySQL or MariaDB, meeting the requirements of your Joomla version; the component ships a MySQL-driver schema |
 | Component source | `components/com_uddeim` |
 
-The `j50` name identifies the package family, not a Joomla 5-only restriction. Check release notes before installing or updating, including the compatibility of optional extensions. Community Builder and Kunena are not required for the core messaging component.
+The `j50` name identifies the package family, not a Joomla 5-only restriction. Check release notes before installing or updating, including the compatibility of optional extensions. Community Builder, Kunena and JEM are not required for the core messaging component.
 
 ## Installation
 
@@ -46,7 +46,7 @@ The `main` branch contains the next version, which is still in development. Its 
 
 The former premium plugins (public frontend, RSS, attachments, postbox, report centre and message control centre) are part of the component since uddeIM 5.2. Do not copy the files from the historical `legacy/premium` folder over a current installation: they are older versions of files in the component.
 
-The modules and plugins in the package are off after a new installation. Publish or enable the ones you need. Public frontend messaging is a separate configuration choice; do not enable public access unintentionally.
+The modules and plugins in the package are off after a new installation, except the plugin "Task - uddeIM", which cleans up messages and attachments once a day. Publish or enable the ones you need. Public frontend messaging is a separate configuration choice; do not enable public access unintentionally.
 
 ## Updates
 
@@ -66,7 +66,7 @@ The next release stores the settings in the database and keeps them during updat
 
 To move a site from Joomla 5 to Joomla 6, upgrade uddeIM to that release first and update Joomla afterwards.
 
-See [Installation and upgrade](https://github.com/slabbi/uddeIM/blob/main/README/INSTALL%20AND%20UPGRADE.txt) for the steps and for what changes, and the [changelog](https://github.com/slabbi/uddeIM/blob/main/README/CHANGELOG.txt).
+See [Installation and upgrade](README/INSTALL%20AND%20UPGRADE.txt) for the steps and for what changes, and the [changelog](README/CHANGELOG.txt).
 
 ## Optional Joomla extensions
 
@@ -78,7 +78,7 @@ These modules and plugins are part of `pkg_uddeim_<version>.zip`. They are also 
 | `mod_uddeim_simple_notifier_j50.zip` | Legacy: icon with the number of new messages, use the layout "icon" of `mod_uddeim` |
 | `mod_uddeim_mailbox_j50.zip` | Mailbox navigation and message counters |
 | `mod_uddeim_statistics_j50.zip` | Aggregate messaging statistics |
-| `plug_uddeim_contentlink_j50.zip` | Links in content to write a message to a user, without leaving the page |
+| `plug_uddeim_contentlink_j50.zip` | Links and buttons in content to write a message to a user, without leaving the page. Also for events, see [JEM integration](#jem-integration) |
 | `plug_uddeim_kunena_j50.zip` | Private messages in the Kunena forum, see [Kunena integration](#kunena-integration) |
 | `plug_uddeim_hooks_j50.zip` | Legacy: only for older extensions that use the hooks of uddeIM |
 | `plug_uddeim_user_j50.zip` | Removes the uddeIM data of a user when the Joomla account is deleted |
@@ -86,7 +86,7 @@ These modules and plugins are part of `pkg_uddeim_<version>.zip`. They are also 
 | `plg_system_uddeimmodern_j50.zip` | In development: the pages of uddeIM inside the Kunena forum |
 | `mod_uddeimmodern_j50.zip` | In development: a link to the inbox with the number of unread messages |
 
-uddeIM has its own message search. The former package `pkg_uddeim_search_j50.zip` and plugin `plug_uddeim_searchbot_j50.zip` are no longer needed; see [Installation and upgrade](https://github.com/slabbi/uddeIM/blob/main/README/INSTALL%20AND%20UPGRADE.txt) for removing them.
+uddeIM has its own message search. The former package `pkg_uddeim_search_j50.zip` and plugin `plug_uddeim_searchbot_j50.zip` are no longer needed; see [Installation and upgrade](README/INSTALL%20AND%20UPGRADE.txt) for removing them.
 
 The mailbox and statistics modules perform additional database queries; consider their impact on busy sites.
 
@@ -136,6 +136,16 @@ The FAQ has [a table with what works in which version of Kunena](README/FAQ.md#w
 
 [Screenshots with Kunena](docs/screenshots/kunena.md)
 
+## JEM integration
+
+uddeIM can show a button at each event of the calendar [JEM](https://www.joomlaeventmanager.net), for example "Send Jane a message". The message goes to the creator of the event or to its contact persons. You do not have to change JEM.
+
+Enable the plugin `plug_uddeim_contentlink` and set **Button at events of JEM** in its options. The FAQ explains [who receives the message and when the button appears](README/FAQ.md#how-do-i-show-a-button-to-write-to-the-organiser-of-an-event-in-jem).
+
+Tested with JEM 5.0.2 and 5.1.0 beta 9 on Joomla 5 and 6.
+
+[Screenshot of the button at an event](docs/screenshots/contentlink-jem.png)
+
 ## Templates
 
 uddeIM supports message interface templates. The core component includes a templates directory. Its template `modern` has a layout like a mail app, with the list next to the message, avatars and a layout for phones. Select it with **Display > uddeIM Template**, or see the [screenshots](docs/screenshots/README.md#the-template-modern) first. Historical distributions also documented additional template packs; check availability and compatibility before using them. Back up custom templates before upgrading.
@@ -144,9 +154,9 @@ A Joomla template can also change the pages, colours and icons of uddeIM with no
 
 ## Documentation and support
 
-- [Installation and upgrade](https://github.com/slabbi/uddeIM/blob/main/README/INSTALL%20AND%20UPGRADE.txt)
-- [Changelog](https://github.com/slabbi/uddeIM/blob/main/README/CHANGELOG.txt)
-- [README and historical installation guides](https://github.com/slabbi/uddeIM/tree/main/README)
+- [Installation and upgrade](README/INSTALL%20AND%20UPGRADE.txt)
+- [Changelog](README/CHANGELOG.txt)
+- [README and historical installation guides](README)
 - [Frequently asked questions](README/FAQ.md)
 - [Information for developers](DEVELOPER/API.md): API, events, hooks and database tables
 - [Release downloads and notes](https://github.com/slabbi/uddeIM/releases)
@@ -168,6 +178,7 @@ When reporting a problem, include your Joomla, PHP and uddeIM versions, the affe
 | `build/` | Script that makes the release files, with instructions at the top of `build.ps1` |
 | `README/`, `DEVELOPER/` | Documentation |
 | `docs/screenshots/` | Screenshots |
+| `tests/` | Tests for developers, not part of the installation package |
 | `LICENSES/` | Licence texts |
 | `legacy/` | Historical source and the FAQ of 2017, kept for reference |
 
@@ -175,7 +186,7 @@ When reporting a problem, include your Joomla, PHP and uddeIM versions, the affe
 
 ## Historical source
 
-The repository preserves source from earlier generations of Mambo and Joomla in the [legacy](https://github.com/slabbi/uddeIM/tree/main/legacy) directory. The current source is described under [Repository structure](#repository-structure).
+The repository preserves source from earlier generations of Mambo and Joomla in the [legacy](legacy) directory. The current source is described under [Repository structure](#repository-structure).
 
 | Source family | Historical platform |
 | --- | --- |
@@ -195,6 +206,6 @@ Do not report a security problem in a public issue. See the [security policy](SE
 
 ## Licence and credits
 
-The core component declares the [GNU General Public License, version 3](https://github.com/slabbi/uddeIM/blob/main/LICENSES/gpl-3.0.txt), with source headers permitting version 3 or later where stated. Several bundled modules and plugins declare GPL version 2. Other extensions, assets and historical documents may have their own licence and copyright notices. Consult the [LICENSES directory](https://github.com/slabbi/uddeIM/tree/main/LICENSES) and the corresponding source files, and preserve their notices.
+The core component declares the [GNU General Public License, version 3](LICENSES/gpl-3.0.txt), with source headers permitting version 3 or later where stated. Several bundled modules and plugins declare GPL version 2. Other extensions, assets and historical documents may have their own licence and copyright notices. Consult the [LICENSES directory](LICENSES) and the corresponding source files, and preserve their notices.
 
 uddeIM is maintained by [Stephan Slabihoud](https://github.com/slabbi), building on the original work of Benjamin Zweifel (uddeIM 0.5b, 2006), with Joomla 5 and 6 contributions by joomod.de and Jaap Koelman. The Simple Notifier module credits Michał Prochaczek. Thanks to the translators, testers and contributors who have supported the project over the years.

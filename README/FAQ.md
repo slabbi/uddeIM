@@ -557,7 +557,7 @@ This is on purpose. In a locked topic, Kunena shows a notice instead of the butt
 | Choice between private messages and notices above the inbox | No | Yes | Yes |
 | Users choose which kinds of notices they want | No | Yes | Yes |
 
-Kunena 8 has a few more kinds of notices than Kunena 7.1. See [the list](../integrations/kunena7/README.md). There are [pictures of both versions](../docs/screenshots/kunena.md#uddeim-inside-the-forum).
+Kunena 8 has a few more kinds of notices than Kunena 7.1. See [the list](../integrations/kunena7/README.md#notices-of-the-forum-in-the-inbox). There are [pictures of both versions](../docs/screenshots/kunena.md#uddeim-inside-the-forum).
 
 ### Can users read their messages inside the forum?
 
