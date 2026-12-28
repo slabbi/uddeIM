@@ -21,8 +21,6 @@ class ArchiveModel extends MessageListModel
     /** Number of stored messages that count for the message limit. */
     public function getStored($config): int
     {
-        $userId = $this->getState('user.id');
-
-        return $config->inboxlimit ? \uddeIMgetInboxArchiveCount($userId) : \uddeIMgetArchiveCount($userId);
+        return \uddeIMgetLimitCount($this->getState('user.id'), $config);
     }
 }

@@ -149,6 +149,7 @@ Fixed - messages and mailboxes:
      because of an attachment.
      The text is kept too when the session has ended, or when the own
      mailbox became full while writing.
+     Forum notices in the inbox no longer count for the message limit.
 36.) An empty entry or a special character in the badwords list no
      longer blocks normal messages.
 37.) Smiley codes are no longer replaced inside links and words.

@@ -176,11 +176,7 @@ class uddeIMAPI {
 
 	function isInboxLimitReached($userid) {
 		if($this->config->inboxlimit) {
-			if ($this->config->allowarchive) {
-				$total = uddeIMgetInboxArchiveCount($userid);
-			} else {
-				$total = uddeIMgetInboxCount($userid);
-			}
+			$total = uddeIMgetLimitCount($userid, $this->config);
 			$gid=uddeIMgetGID((int)$userid);
 			if($total>$this->config->maxarchive && !uddeIMisAdmin($gid) && !uddeIMisAdmin2($gid, $this->config)) {
 				return true;
