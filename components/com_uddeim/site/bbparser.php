@@ -281,8 +281,8 @@ function uddeIMbbcode_strip($string) {
 	$string = preg_replace("/\[(top|)url=(?:http:\/\/)?\s*javascript:[^\]]*\](.*?)\[\/\\1url\]/si", "", $string);
 
 	// convert urls
-	$string = preg_replace("/\[(top)?url\](.*?)\[\/\\1url\]/si", "\\2", $string);
-	$string = preg_replace("/\[(top)?url=(.*?)\](.*?)\[\/\\1url\]/si", "\\3 (\\2)", $string);	
+	$string = preg_replace("/\[(top|)url\](.*?)\[\/\\1url\]/si", "\\2", $string);
+	$string = preg_replace("/\[(top|)url=(.*?)\](.*?)\[\/\\1url\]/si", "\\3 (\\2)", $string);	
 	
 	// only front tag present
 	$string = preg_replace("/\[(top)?url=(.*?)\]/si","",$string);	

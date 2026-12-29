@@ -337,6 +337,8 @@ Fixed - messages and lists:
      messages that wait for approval.
      Links in system and general messages work with every choice of
      "Allow BB code tags", as the form says.
+     The address of a link with its own text is kept when a message is
+     forwarded or sent by e-mail from the archive.
 85.) Contact lists keep line breaks, quotes and backslashes in their
      description. System messages accept every character in the password.
      Names of contact lists keep letters with accents and letters of other
