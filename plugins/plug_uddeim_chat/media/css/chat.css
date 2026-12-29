@@ -608,6 +608,10 @@
   background: rgba(128, 128, 128, .25);
 }
 
+.uddeim-chat-filter > span {
+  flex-basis: 100%;
+}
+
 .uddeim-chat-filter-hint {
   flex-basis: 100%;
   margin: 0;

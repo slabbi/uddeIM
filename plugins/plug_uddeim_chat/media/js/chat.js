@@ -125,6 +125,7 @@
   const blockButton = iconButton('uddeim-chat-block', text.BLOCK, 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM5.7 5.7l12.6 12.6');
   const question = element('div', 'uddeim-chat-question');
   const filter = element('div', 'uddeim-chat-filter');
+  const filterOpen = iconButton('uddeim-chat-filter-open', text.FILTER, 'M10.4 5.6L10.5 2.7L13.5 2.7L13.6 5.6L15.4 6.3L17.5 4.4L19.6 6.5L17.7 8.6L18.4 10.4L21.3 10.5L21.3 13.5L18.4 13.6L17.7 15.4L19.6 17.5L17.5 19.6L15.4 17.7L13.6 18.4L13.5 21.3L10.5 21.3L10.4 18.4L8.6 17.7L6.5 19.6L4.4 17.5L6.3 15.4L5.6 13.6L2.7 13.5L2.7 10.5L5.6 10.4L6.3 8.6L4.4 6.5L6.5 4.4L8.6 6.3ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z');
   const send = iconButton('uddeim-chat-send', text.SEND, 'M4 12l16-8-6 16-3-7-7-1Z');
   const log = element('div', 'uddeim-chat-log');
   const older = element('button', 'uddeim-chat-older', text.OLDER);
@@ -150,7 +151,7 @@
 
   launcher.append(badge);
   form.append(...(options.emoji ? [emoji] : []), input, send);
-  header.append(back, face, title, blockButton, renew, close);
+  header.append(back, face, title, blockButton, renew, filterOpen, close);
   renew.hidden = !options.refresh;
   blockButton.hidden = true;
   question.hidden = true;
@@ -385,9 +386,18 @@
     }
   };
 
+  const openFilter = (isOpen) => {
+    filter.hidden = !isOpen;
+    filterOpen.setAttribute('aria-expanded', String(isOpen));
+  };
+
+  filter.id = 'uddeim-chat-filter';
   filter.setAttribute('role', 'group');
   filter.setAttribute('aria-label', text.FILTER);
-  filter.append(...filterButtons, filterHint);
+  filterOpen.setAttribute('aria-controls', filter.id);
+  filterOpen.addEventListener('click', () => openFilter(filter.hidden));
+  filter.append(element('span', '', text.FILTER), ...filterButtons, filterHint);
+  openFilter(false);
   showFilter(options.chatonly);
 
   // ------------------------------------------------------------------ the list of conversations
@@ -1270,7 +1280,8 @@
     back.hidden = !single && !finding;
     form.hidden = !single;
     footer.hidden = single;
-    filter.hidden = !options.filter || single || finding;
+    filterOpen.hidden = !options.filter || single || finding;
+    openFilter(false);
     newButton.hidden = finding;
     inboxLink.hidden = finding;
     formLink.hidden = !finding;
