@@ -24,12 +24,14 @@
   const retryAfter = 3000;
   const page = 20; // conversations
   const claimTime = 30000; // longer than a request takes
+  const releaseTime = 3000; // for the next page in the same tab, before another tab goes on
+  const oldAfter = 600000; // a message that should have been sent this long ago is not sent without the user
   const keepClaims = 86400000; // a copy of a message that was sent can come back until then
   const lively = 60000; // after this time without news, the open window asks less often
 
   // about: what the next message is about, from a link of another extension (partner, reference, title)
-  // open, partner (0 = the list), finding (looking for somebody to write to), name, drafts (partner => text), waiting (messages that the server did not take yet)
-  const state = { open: false, partner: 0, finding: false, name: '', drafts: {}, about: null, waiting: [] };
+  // open, partner (0 = the list), finding (looking for somebody to write to), name, drafts (partner => text), waiting (messages that the server did not take yet), tab (the page that saved this)
+  const state = { open: false, partner: 0, finding: false, name: '', drafts: {}, about: null, waiting: [], tab: '' };
   let unread = options.unread;
   let lastCheck = Date.now();
   let lastActivity = Date.now();
@@ -580,63 +582,96 @@
     input.style.height = `${input.scrollHeight + 2}px`;
   };
 
-  // A tab that is opened from this one can get a copy of the waiting messages, and so has a page that comes back with the
-  // back button. So the tabs agree in localStorage who sends a message: id => { by, until, after }.
+  // The waiting messages are also in localStorage, because sessionStorage is gone when the user closes the tab. So all tabs
+  // of this user know them, and agree there who sends a message: id => { by, until, after, released }.
   // "by" is empty if nobody has to send it any more, "after" is there if somebody tried, see sendWaiting().
   const claimsKey = `${storageKey}.claims`;
+  const waitingKey = `${storageKey}.waiting`;
   const self = newId();
 
-  const readClaims = () => {
+  const readShared = (key) => {
     try {
-      const claims = Object.entries(JSON.parse(localStorage.getItem(claimsKey)) || {});
-
-      return Object.fromEntries(claims.filter(([, claim]) => claim.until > Date.now() - keepClaims));
+      return JSON.parse(localStorage.getItem(key)) || {};
     } catch (e) {
       return {};
     }
   };
 
-  const writeClaims = (claims) => {
+  const writeShared = (key, value) => {
     try {
-      localStorage.setItem(claimsKey, JSON.stringify(claims));
+      if (Object.keys(value).length) {
+        localStorage.setItem(key, JSON.stringify(value));
+      } else {
+        localStorage.removeItem(key);
+      }
     } catch (e) {
       // Without storage, every tab sends what it has.
     }
   };
 
+  const readClaims = () => Object.fromEntries(Object.entries(readShared(claimsKey)).filter(([, { until }]) => until > Date.now() - keepClaims));
   const isTaken = (claimed) => Boolean(claimed && claimed.by !== self && (!claimed.by || claimed.until > Date.now()));
 
-  /** Keeps the messages for this tab. If the tab disappears, another tab with the same messages goes on after this time. */
-  const claim = (time) => {
+  /** Keeps the messages for this tab. If the tab disappears, another tab or the next page goes on after this time. */
+  const claim = (time, released = false) => {
     const claims = readClaims();
+    const mine = state.waiting.filter(({ id }) => !isTaken(claims[id]));
 
-    state.waiting.forEach(({ id, after }) => {
-      if (!isTaken(claims[id])) {
-        claims[id] = { by: self, until: Date.now() + time, after };
-      }
-    });
-    writeClaims(claims);
+    if (!mine.length) {
+      return;
+    }
+
+    mine.forEach(({ id, after }) => { claims[id] = { by: self, until: Date.now() + time, after, released }; });
+    // First the claim, so that no tab finds a message that nobody has.
+    writeShared(claimsKey, claims);
+    writeShared(waitingKey, { ...readShared(waitingKey), ...Object.fromEntries(mine.map((item) => [item.id, item])) });
   };
 
   /** No tab may send these messages any more. */
   const settle = (items) => {
     const claims = readClaims();
+    const waiting = readShared(waitingKey);
 
-    items.forEach(({ id }) => { claims[id] = { by: '', until: Date.now() }; });
-    writeClaims(claims);
+    items.forEach(({ id }) => {
+      claims[id] = { by: '', until: Date.now() };
+      delete waiting[id];
+    });
+    writeShared(claimsKey, claims);
+    writeShared(waitingKey, waiting);
   };
 
-  /** Removes the messages that another tab has sent, or has given back to the user. */
-  const dropSettled = () => {
+  /** Takes over the messages of other tabs, and removes those that another tab has sent or has given back to the user. */
+  const syncWaiting = () => {
     const claims = readClaims();
-    const left = state.waiting.filter(({ id }) => claims[id]?.by !== '');
+    const isOpen = ({ id }) => claims[id]?.by !== '';
+    const left = state.waiting.filter(isOpen);
+    const added = Object.values(readShared(waitingKey)).filter((item) => isOpen(item) && !left.some(({ id }) => id === item.id))
+      .map((item) => ({ ...item, busy: false, tries: item.tries ? 1 : 0 }));
+    const isGone = left.length !== state.waiting.length;
 
-    if (left.length !== state.waiting.length) {
-      state.waiting = left;
+    if (isGone || added.length) {
+      state.waiting = [...left, ...added].sort((one, two) => one.at - two.at);
       store();
       showWaiting();
+    }
+
+    if (isGone) {
       refresh();
     }
+  };
+
+  /** Gives the user the text back, in the conversation where it belongs. */
+  const showReturned = (item, message) => {
+    if (ended) {
+      return;
+    }
+
+    if (!state.open || (!state.partner && !state.finding)) {
+      Object.assign(state, { open: true, partner: item.partner, name: item.name || '', finding: false });
+      render(false);
+    }
+
+    showStatus(state.partner === item.partner && !state.finding ? message : fill(text.RETURNED, item.name || ''));
   };
 
   /** Sends the waiting messages one by one. uddeIM can ask for a pause between two messages. */
@@ -645,7 +680,7 @@
       return;
     }
 
-    dropSettled();
+    syncWaiting();
 
     if (!state.waiting.length) {
       return;
@@ -666,28 +701,32 @@
     // The page or tab that had the message before can have sent it without getting the answer.
     const isInherited = Boolean(claimed && claimed.by !== self && claimed.after !== undefined);
     const again = Boolean(item.tries) || isInherited;
+    const old = Date.now() - item.due > oldAfter;
     let refused = '';
     let pause = 0;
     let held = false;
 
     item.busy = true;
     item.tries = (item.tries || 0) + 1;
-    item.after = (isInherited ? claimed.after : item.after) ?? lastId;
+    item.after = (isInherited ? claimed.after : item.after) ?? Math.max(lastId, item.base || 0);
     claim(claimTime);
     store();
     showWaiting();
 
     try {
       const answer = await ask('send', {
-        partner: item.partner, message: item.message, about: item.about || '', after: item.after, again: again ? 1 : 0,
+        partner: item.partner, message: item.message, about: item.about || '', after: item.after, again: again ? 1 : 0, old: old ? 1 : 0,
       });
 
       if (answer?.wait) {
         // The server refused it for now, so the next time is the first try.
         pause = answer.wait * 1000;
         item.tries = 0;
+        state.waiting.forEach((waiting) => { waiting.due = Date.now() + pause; });
       } else if (answer?.sent) {
         lastId = Math.max(lastId, answer.id || 0);
+        // The same text can wait another time, that is not the message that was sent now.
+        state.waiting.forEach((waiting) => { waiting.base = lastId; });
         held = Boolean(answer.held);
       } else if (answer?.refused) {
         refused = answer.refused;
@@ -722,13 +761,10 @@
       if (state.partner === item.partner) {
         input.value = state.drafts[item.partner];
         fitInput();
-
-        if (!ended) {
-          showStatus(refused);
-        }
-
         showAbout();
       }
+
+      showReturned(item, refused);
     } else if (!pause) {
       settle([item]);
       state.waiting = state.waiting.filter((waiting) => waiting !== item);
@@ -777,7 +813,7 @@
     delete state.drafts[state.partner];
     fitInput();
     showStatus('');
-    state.waiting.push({ id: newId(), partner: state.partner, message, about: about.hidden ? '' : state.about.reference, aboutTitle: about.hidden ? '' : state.about.title });
+    state.waiting.push({ id: newId(), at: Date.now(), due: Date.now(), base: lastId, partner: state.partner, name: state.name, message, about: about.hidden ? '' : state.about.reference, aboutTitle: about.hidden ? '' : state.about.title });
 
     if (!about.hidden) {
       state.about = null;
@@ -1011,15 +1047,29 @@
     document.body.append(root);
     showUnread(unread);
     render(false);
-    state.waiting.forEach((item) => { Object.assign(item, { busy: false, id: item.id || newId() }); });
+
+    // The messages of the page before this one in the same tab. A tab that is opened from another one has the same mark.
+    const claims = readClaims();
+    state.waiting.forEach((item) => {
+      Object.assign(item, { busy: false, id: item.id || newId(), at: item.at || Date.now(), due: item.due || Date.now() });
+
+      if (state.tab && claims[item.id]?.released && claims[item.id].by === state.tab) {
+        claims[item.id].by = self;
+      }
+    });
+    writeShared(claimsKey, claims);
+    state.tab = self;
+    claim(claimTime);
+    syncWaiting();
+    store();
     sendTimer = setTimeout(sendWaiting, state.waiting[0]?.tries ? retryAfter : 0);
     window.addEventListener('storage', (event) => {
-      if (event.key !== claimsKey || !state.waiting.length) {
+      if (event.key !== claimsKey) {
         return;
       }
 
       const [first] = state.waiting;
-      dropSettled();
+      syncWaiting();
 
       const [next] = state.waiting;
 
@@ -1028,12 +1078,7 @@
         sendWaiting();
       }
     });
-    // The next page in this tab does not have to wait for the claims of this one.
-    window.addEventListener('pagehide', () => {
-      if (state.waiting.length) {
-        claim(0);
-      }
-    });
+    window.addEventListener('pagehide', () => claim(releaseTime, true));
     ['pointerdown', 'pointermove', 'keydown', 'scroll', 'focus'].forEach((name) => {
       window.addEventListener(name, () => { lastActivity = Date.now(); }, { passive: true, capture: true });
     });

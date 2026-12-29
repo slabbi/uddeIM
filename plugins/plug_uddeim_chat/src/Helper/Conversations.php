@@ -199,15 +199,20 @@ final class Conversations
     /**
      * @param string $about Reference to the page that the message is about, see onUddeimGetReference in the API
      * @param ?int $after The browser got no answer to an earlier try. This was the newest message that it knew then.
+     * @param bool $old The message waited so long, for example in a closed browser, that the user has to decide
      *
      * @return array sent, id and held, or wait (seconds before another try), or refused (text for the user)
      */
-    public function send(int $partner, string $message, string $about = '', ?int $after = null): array
+    public function send(int $partner, string $message, string $about = '', ?int $after = null, bool $old = false): array
     {
         $earlier = $after === null ? 0 : $this->findSent($partner, $message, $after, $about !== '');
 
         if ($earlier) {
             return ['sent' => true, 'id' => $earlier];
+        }
+
+        if ($old) {
+            return ['refused' => $this->explain('old')];
         }
 
         $config = $this->api->getConfiguration();
@@ -286,6 +291,7 @@ final class Conversations
     {
         $key = match ($reason) {
             'captcha'                                            => 'CAPTCHA',
+            'old'                                                => 'OLD',
             'empty'                                              => 'EMPTYTEXT',
             'badword'                                            => 'BADWORD',
             'daylimit'                                           => 'DAYLIMIT',

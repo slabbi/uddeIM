@@ -35,7 +35,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
     private const TEXTS = [
         'TITLE', 'OPEN', 'OPEN_UNREAD', 'CLOSE', 'BACK', 'NEW', 'ALL', 'EMPTY', 'LOADING', 'WRITE', 'PLACEHOLDER', 'SEND', 'OLDER', 'READ', 'HELD',
         'WAITING', 'SENDING', 'QUOTE', 'LOCKED', 'ATTACHMENTS', 'FULLFORM', 'UNREAD', 'YOU', 'ERROR', 'EXPIRED',
-        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE', 'ABOUT', 'ABOUT_REMOVE', 'ONLINE', 'ONLINE_NOW', 'ONLINE_TOPIC', 'ONLINE_EVENT', 'ONLINE_MORE', 'ONLINE_MORE_EXACT', 'REFRESH', 'REFRESH_AUTO', 'REFRESH_FAILED',
+        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE', 'ABOUT', 'ABOUT_REMOVE', 'ONLINE', 'ONLINE_NOW', 'ONLINE_TOPIC', 'ONLINE_EVENT', 'ONLINE_MORE', 'ONLINE_MORE_EXACT', 'REFRESH', 'REFRESH_AUTO', 'REFRESH_FAILED', 'RETURNED',
     ];
 
     /** Seconds between two checks for news, with the window open and closed. 0: only when the user asks for it. */
@@ -198,7 +198,8 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                     $partner,
                     \uddeIMinputMessage($post, 'message'),
                     $post->getString('about', ''),
-                    $post->getBool('again', false) ? $post->getInt('after', 0) : null
+                    $post->getBool('again', false) ? $post->getInt('after', 0) : null,
+                    $post->getBool('old', false)
                 ),
                 'find'   => ['people' => $chat->find($post->getString('term', ''))],
                 'online' => $this->hasOnlineList() ? $chat->getOnline($post->getCmd('page', '')) : ['people' => []],
