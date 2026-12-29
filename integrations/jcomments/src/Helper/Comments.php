@@ -5,6 +5,7 @@ namespace Uddeim\Plugin\System\UddeimJcomments\Helper;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 
@@ -19,14 +20,16 @@ final class Comments
 
     /**
      * A comment that visitors can see, with the page it is on. parent_userid is empty without a visible parent on the
-     * same page: the ID of the parent comes from the browser. JComments does not store the access level of the category.
+     * same page: the ID of the parent comes from the browser. What JComments stores about an article can be out of date, and
+     * it does not store the category or whether the article is published, so this comes from Joomla.
      */
     public function get(int $id): ?object
     {
         $db    = $this->db;
+        $now   = Factory::getDate()->toSql();
         $query = $db->getQuery(true)
             ->select($db->quoteName(['c.id', 'c.userid', 'c.name', 'c.comment', 'o.title', 'o.link', 'o.access']))
-            ->select($db->quoteName(['p.userid', 'o.userid', 'k.access'], ['parent_userid', 'owner_userid', 'category_access']))
+            ->select($db->quoteName(['p.userid', 'o.userid', 'a.access', 'k.access'], ['parent_userid', 'owner_userid', 'article_access', 'category_access']))
             ->from($db->quoteName('#__jcomments', 'c'))
             ->join(
                 'INNER',
@@ -53,6 +56,13 @@ final class Comments
             ->where($db->quoteName('c.id') . ' = :id')
             ->where($db->quoteName('c.published') . ' = 1')
             ->where($db->quoteName('c.deleted') . ' = 0')
+            // Comments on an article that visitors cannot open, or that is deleted, give no notice.
+            ->where(
+                '(' . $db->quoteName('c.object_group') . ' <> ' . $db->quote('com_content')
+                . ' OR (' . $db->quoteName('a.state') . ' IN (1, 2) AND ' . $db->quoteName('k.published') . ' > 0'
+                . ' AND (' . $db->quoteName('a.publish_up') . ' IS NULL OR ' . $db->quoteName('a.publish_up') . ' <= ' . $db->quote($now) . ')'
+                . ' AND (' . $db->quoteName('a.publish_down') . ' IS NULL OR ' . $db->quoteName('a.publish_down') . ' >= ' . $db->quote($now) . ')))'
+            )
             ->bind(':id', $id, ParameterType::INTEGER);
 
         return $db->setQuery($query)->loadObject();

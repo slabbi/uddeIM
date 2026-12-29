@@ -22,7 +22,7 @@ Leave **Enable plugins** on in the options of JComments. Update this add-on sepa
 
 - A comment that waits for approval gives a notice when it is published, on the site or in the administrator. JComments does not tell plugins when it is published with the link in the e-mail to moderators ("Quick moderation"), so then there is no notice.
 - The button "Quote" makes a new comment, not a reply, so it gives no notice.
-- There is no notice about your own comments, when you block the author of the comment in uddeIM, or when you may not see the article.
+- There is no notice about your own comments, when you block the author of the comment in uddeIM, or when you may not see the article. That includes an article that is no longer published.
 - Guests have no inbox. A user gets a notice when a guest replies.
 
 Tested with JComments 5.0.7 on Joomla 5.4.12 and 6.2.2.
