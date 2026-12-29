@@ -7,7 +7,7 @@
 	<license>GNU/GPL version 3</license>
 	<authorEmail>ssl@gmx.de</authorEmail>
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
-	<version>6.1.0-beta2</version>
+	<version>6.1.0-beta3</version>
 	<description>PLG_SYSTEM_UDDEIM_CHAT_DESC</description>
 	<namespace path="src">Uddeim\Plugin\System\UddeimChat</namespace>
 	<files>
