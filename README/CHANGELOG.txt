@@ -564,6 +564,8 @@ New - add-ons, separate downloads that are not in pkg_uddeim:
 New - the plugin plug_uddeim_contentlink:
 137.) Button at each contact of Joomla to write to the linked user. Off
      by default.
+138.) Notice for the author when someone else publishes the article. Off
+     by default.
 
 
 Changes in 5.6.3:
