@@ -109,6 +109,8 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 'suggest'   => $chat->hasSuggestions(),
                 'inbox'     => $chat->getLink('inbox'),
                 'compose'   => $chat->getLink('compose'),
+                // The links of Community Builder to the form for a new message open the window.
+                'formlinks' => $input->getCmd('option') === 'com_comprofiler' && !$chat->needsForm(),
                 'text'      => $texts,
             ]);
         } catch (\Throwable $e) {

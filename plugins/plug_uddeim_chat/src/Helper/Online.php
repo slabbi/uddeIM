@@ -10,7 +10,8 @@ use Joomla\Database\DatabaseInterface;
 use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
 
 /**
- * Who is on the site now, for one user. Members who hide this in Kunena, and members who blocked the user, are not online here.
+ * Who is on the site now, for one user. Members who hide this in Kunena, members who blocked the user,
+ * and members whom the administrator hides, are not online here.
  */
 final class Online
 {
@@ -39,7 +40,9 @@ final class Online
             return [];
         }
 
-        return array_fill_keys($this->select(' AND s.userid IN (' . implode(',', $ids) . ')' . $this->notBlockedBy(), \count($ids)), true);
+        $where = ' AND s.userid IN (' . implode(',', $ids) . ')' . $this->notBlockedBy() . $this->notHidden();
+
+        return array_fill_keys($this->select($where, \count($ids)), true);
     }
 
     /**
@@ -57,15 +60,11 @@ final class Online
 
         $config = $this->config;
         $group  = \uddeIMgetGID($this->userId);
-        $where  = ' AND s.userid <> ' . $this->userId . $this->notBlockedBy();
+        $where  = ' AND s.userid <> ' . $this->userId . $this->notBlockedBy() . $this->notHidden();
 
         if ($config->blocksystem) {
             $where .= ' AND NOT EXISTS (SELECT 1 FROM ' . $this->db->quoteName('#__uddeim_blocks', 'mine')
                 . ' WHERE mine.blocker = ' . $this->userId . ' AND mine.blocked = s.userid)';
-        }
-
-        if ($config->hideusers && !\uddeIMisAdmin($group) && !\uddeIMisAdmin2($group, $config)) {
-            $where .= ' AND s.userid NOT IN (' . \uddeIMquoteSmart($config->hideusers) . ')';
         }
 
         if ($config->blockgroups && \uddeIMisReggedOnly($group, $config)) {
@@ -109,6 +108,20 @@ final class Online
             // An unknown version of Kunena: better show nobody than somebody who wants to be hidden.
             return [];
         }
+    }
+
+    /** Users whom the administrator hides from the lists of uddeIM. Administrators see them. */
+    private function notHidden(): string
+    {
+        $config = $this->config;
+
+        if (!$config->hideusers) {
+            return '';
+        }
+
+        $group = \uddeIMgetGID($this->userId);
+
+        return \uddeIMisAdmin($group) || \uddeIMisAdmin2($group, $config) ? '' : ' AND s.userid NOT IN (' . \uddeIMquoteSmart($config->hideusers) . ')';
     }
 
     private function notBlockedBy(): string

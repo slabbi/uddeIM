@@ -38,6 +38,12 @@ final class Conversations
         return $this->api->getLinkToBox($box, 2);
     }
 
+    /** The window has no CAPTCHA, so it is not for users who have to solve one. */
+    public function needsForm(): bool
+    {
+        return \uddeIMneedsCAPTCHA(\uddeIMgetGID($this->userId), $this->api->getConfiguration());
+    }
+
     /** Unread messages of other users. */
     public function countUnread(): int
     {
@@ -206,8 +212,7 @@ final class Conversations
 
         $config = $this->api->getConfiguration();
 
-        // The window has no CAPTCHA, so it is not for users who have to solve one.
-        if (\uddeIMneedsCAPTCHA(\uddeIMgetGID($this->userId), $config)) {
+        if ($this->needsForm()) {
             return ['refused' => $this->explain('captcha')];
         }
 
@@ -262,7 +267,7 @@ final class Conversations
     {
         $config = $this->api->getConfiguration();
 
-        if (\uddeIMneedsCAPTCHA(\uddeIMgetGID($this->userId), $config)) {
+        if ($this->needsForm()) {
             return $this->explain('captcha');
         }
 

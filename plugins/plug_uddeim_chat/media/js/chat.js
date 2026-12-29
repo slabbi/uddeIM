@@ -17,11 +17,14 @@
   const base = (Joomla.getOptions('system.paths') || {}).root || '';
   const storageKey = `uddeim.chat.${base}.${options.user}`;
   const language = document.documentElement.lang || undefined;
+  const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
   const fill = (sentence, value) => sentence.replace('%s', () => value);
 
   const maxTries = 4;
   const retryAfter = 3000;
   const page = 20; // conversations
+  const claimTime = 30000; // longer than a request takes
+  const keepClaims = 86400000; // a copy of a message that was sent can come back until then
   const lively = 60000; // after this time without news, the open window asks less often
 
   // about: what the next message is about, from a link of another extension (partner, reference, title)
@@ -33,6 +36,7 @@
   let ended = false;
   let busy = false;
   let sending = false;
+  let sendTimer;
   let view = 0; // changes when the user opens something else, so that a late answer is ignored
   let lastAnswer = 0;
   let known = ''; // mark of the last answer in this view, so that the server does not send the same again
@@ -576,23 +580,100 @@
     input.style.height = `${input.scrollHeight + 2}px`;
   };
 
+  // A tab that is opened from this one can get a copy of the waiting messages, and so has a page that comes back with the
+  // back button. So the tabs agree in localStorage who sends a message: id => { by, until, after }.
+  // "by" is empty if nobody has to send it any more, "after" is there if somebody tried, see sendWaiting().
+  const claimsKey = `${storageKey}.claims`;
+  const self = newId();
+
+  const readClaims = () => {
+    try {
+      const claims = Object.entries(JSON.parse(localStorage.getItem(claimsKey)) || {});
+
+      return Object.fromEntries(claims.filter(([, claim]) => claim.until > Date.now() - keepClaims));
+    } catch (e) {
+      return {};
+    }
+  };
+
+  const writeClaims = (claims) => {
+    try {
+      localStorage.setItem(claimsKey, JSON.stringify(claims));
+    } catch (e) {
+      // Without storage, every tab sends what it has.
+    }
+  };
+
+  const isTaken = (claimed) => Boolean(claimed && claimed.by !== self && (!claimed.by || claimed.until > Date.now()));
+
+  /** Keeps the messages for this tab. If the tab disappears, another tab with the same messages goes on after this time. */
+  const claim = (time) => {
+    const claims = readClaims();
+
+    state.waiting.forEach(({ id, after }) => {
+      if (!isTaken(claims[id])) {
+        claims[id] = { by: self, until: Date.now() + time, after };
+      }
+    });
+    writeClaims(claims);
+  };
+
+  /** No tab may send these messages any more. */
+  const settle = (items) => {
+    const claims = readClaims();
+
+    items.forEach(({ id }) => { claims[id] = { by: '', until: Date.now() }; });
+    writeClaims(claims);
+  };
+
+  /** Removes the messages that another tab has sent, or has given back to the user. */
+  const dropSettled = () => {
+    const claims = readClaims();
+    const left = state.waiting.filter(({ id }) => claims[id]?.by !== '');
+
+    if (left.length !== state.waiting.length) {
+      state.waiting = left;
+      store();
+      showWaiting();
+      refresh();
+    }
+  };
+
   /** Sends the waiting messages one by one. uddeIM can ask for a pause between two messages. */
   const sendWaiting = async () => {
-    if (sending || ended || !state.waiting.length) {
+    if (sending || ended) {
+      return;
+    }
+
+    dropSettled();
+
+    if (!state.waiting.length) {
+      return;
+    }
+
+    const item = state.waiting[0];
+    const claimed = readClaims()[item.id];
+
+    if (isTaken(claimed)) {
+      clearTimeout(sendTimer);
+      sendTimer = setTimeout(sendWaiting, claimed.until - Date.now() + 100);
+
       return;
     }
 
     sending = true;
 
-    const item = state.waiting[0];
-    const again = Boolean(item.tries);
+    // The page or tab that had the message before can have sent it without getting the answer.
+    const isInherited = Boolean(claimed && claimed.by !== self && claimed.after !== undefined);
+    const again = Boolean(item.tries) || isInherited;
     let refused = '';
     let pause = 0;
     let held = false;
 
     item.busy = true;
     item.tries = (item.tries || 0) + 1;
-    item.after ??= lastId;
+    item.after = (isInherited ? claimed.after : item.after) ?? lastId;
+    claim(claimTime);
     store();
     showWaiting();
 
@@ -626,13 +707,16 @@
 
     if (refused) {
       // The texts go back to the field, so nothing is lost and nothing is sent without the user.
-      const texts = state.waiting.filter((other) => other.partner === item.partner).map((other) => other.message);
+      const returned = state.waiting.filter((waiting) => waiting.partner === item.partner);
+      const texts = returned.map((waiting) => waiting.message);
+
+      settle(returned);
 
       if (item.about && !state.about) {
         state.about = { partner: item.partner, reference: item.about, title: item.aboutTitle };
       }
 
-      state.waiting = state.waiting.filter((other) => other.partner !== item.partner);
+      state.waiting = state.waiting.filter((waiting) => waiting.partner !== item.partner);
       state.drafts[item.partner] = [...texts, state.drafts[item.partner]].filter(Boolean).join('\n');
 
       if (state.partner === item.partner) {
@@ -646,7 +730,8 @@
         showAbout();
       }
     } else if (!pause) {
-      state.waiting.shift();
+      settle([item]);
+      state.waiting = state.waiting.filter((waiting) => waiting !== item);
 
       if (state.open && state.partner === item.partner) {
         const current = view;
@@ -673,7 +758,9 @@
     showWaiting();
 
     if (state.waiting.length) {
-      setTimeout(sendWaiting, pause);
+      claim(pause + claimTime);
+      clearTimeout(sendTimer);
+      sendTimer = setTimeout(sendWaiting, pause);
     }
   };
 
@@ -690,13 +777,14 @@
     delete state.drafts[state.partner];
     fitInput();
     showStatus('');
-    state.waiting.push({ partner: state.partner, message, about: about.hidden ? '' : state.about.reference, aboutTitle: about.hidden ? '' : state.about.title });
+    state.waiting.push({ id: newId(), partner: state.partner, message, about: about.hidden ? '' : state.about.reference, aboutTitle: about.hidden ? '' : state.about.title });
 
     if (!about.hidden) {
       state.about = null;
       showAbout();
     }
 
+    claim(claimTime);
     store();
     showWaiting();
     scrollToEnd();
@@ -790,20 +878,32 @@
     render(true);
   }
 
+  /** The user in a link to the form for a new message, or 0. With other data in the link, it is for the form. */
+  const findRecipient = (target) => {
+    const form = link(options.compose, '');
+    const [data, formData] = [target, form].map((item) => new URLSearchParams(item.search));
+    const names = ['option', 'task', 'view', 'Itemid', 'lang', 'recip', 'nouserlist'];
+    const isForm = target.origin === form.origin && target.pathname === form.pathname
+      && ['option', 'task', 'view'].every((name) => data.get(name) === formData.get(name))
+      && [...data.keys()].every((name) => names.includes(name));
+
+    return isForm ? Number(data.get('recip')) || 0 : 0;
+  };
+
   // A link with the short form of uddeIM, for example at an article or an event, opens the conversation instead.
   // This is before the script of the short form, which leaves a prevented click alone.
   document.addEventListener('click', (event) => {
-    const target = event.target instanceof Element ? event.target.closest('a[data-uddeim-quick]') : null;
+    const target = event.target instanceof Element ? event.target.closest('a[data-uddeim-quick], a[href]') : null;
+    const data = target?.dataset;
+    // Community Builder makes its own links, without the short form.
+    const partner = Number(data?.uddeimQuick) || (target && options.formlinks && !root.contains(target) ? findRecipient(target) : 0);
 
     // Leave "open in a new tab" to the browser.
-    if (!target || ended || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+    if (!partner || ended || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
       return;
     }
 
     event.preventDefault();
-
-    const data = target.dataset;
-    const partner = Number(data.uddeimQuick);
     state.about = data.uddeimQuickAbout
       ? { partner, reference: data.uddeimQuickAbout, title: data.uddeimQuickAboutTitle || '' } : null;
     openConversation(partner, data.uddeimQuickName || '');
@@ -911,8 +1011,29 @@
     document.body.append(root);
     showUnread(unread);
     render(false);
-    state.waiting.forEach((item) => { item.busy = false; });
-    setTimeout(sendWaiting, state.waiting[0]?.tries ? retryAfter : 0);
+    state.waiting.forEach((item) => { Object.assign(item, { busy: false, id: item.id || newId() }); });
+    sendTimer = setTimeout(sendWaiting, state.waiting[0]?.tries ? retryAfter : 0);
+    window.addEventListener('storage', (event) => {
+      if (event.key !== claimsKey || !state.waiting.length) {
+        return;
+      }
+
+      const [first] = state.waiting;
+      dropSettled();
+
+      const [next] = state.waiting;
+
+      // A message of this tab has its own timer, so that two tabs do not wake each other all the time.
+      if (next && (next !== first || readClaims()[next.id]?.by !== self)) {
+        sendWaiting();
+      }
+    });
+    // The next page in this tab does not have to wait for the claims of this one.
+    window.addEventListener('pagehide', () => {
+      if (state.waiting.length) {
+        claim(0);
+      }
+    });
     ['pointerdown', 'pointermove', 'keydown', 'scroll', 'focus'].forEach((name) => {
       window.addEventListener(name, () => { lastActivity = Date.now(); }, { passive: true, capture: true });
     });
