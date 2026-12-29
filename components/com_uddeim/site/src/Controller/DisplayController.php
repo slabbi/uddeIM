@@ -956,7 +956,7 @@ class DisplayController extends BaseController
         $form->checkRobot($getText('subject'), $getText('started'));
 
         // The page was open for too long. The form shows the message again.
-        if (!$this->checkToken('post', false)) {
+        if (!\uddeIMhasFormToken()) {
             $form->error = GuestForm::EXPIRED;
 
             return;
