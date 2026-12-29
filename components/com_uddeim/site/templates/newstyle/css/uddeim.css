@@ -397,7 +397,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
   text-decoration: none !important;
 }
 
-#uddeim #uddeim-m .uddeim-messageheader table.innermost td span {
+#uddeim #uddeim-m .uddeim-messageheader table.innermost td span:not(.uddeim-origin) {
   display: none;
 }
 

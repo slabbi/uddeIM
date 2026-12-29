@@ -321,7 +321,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
   background: url(../images/lock.gif) no-repeat 0px 0px;
 }
 
-#uddeim #uddeim-m .uddeim-messageheader table.innermost td span {
+#uddeim #uddeim-m .uddeim-messageheader table.innermost td span:not(.uddeim-origin) {
   display: none;
 }
 
