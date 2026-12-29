@@ -739,7 +739,7 @@ class DisplayController extends BaseController
         \uddeIMrequireFormToken($itemId);
 
         $post = $this->input->post;
-        $term = $post->exists('searchclear') ? '' : MessageSearch::cleanTerm($post->getString('searchterm', ''));
+        $term = $post->exists('searchclear') ? '' : MessageSearch::cleanTerm(\uddeIMinputMessage($post, 'searchterm'));
 
         if ($term !== '' && mb_strlen($term) < MessageSearch::MIN_LENGTH) {
             $this->app->getLanguage()->load('com_uddeim', JPATH_SITE . '/components/com_uddeim');
@@ -1273,7 +1273,7 @@ class DisplayController extends BaseController
             $itemId,
             $this->input->getInt('listid', 0),
             \uddeIMinputString($this->input, 'listname'),
-            \uddeIMinputString($this->input, 'listdesc'),
+            \uddeIMinputMessage($this->input, 'listdesc'),
             $this->input->post->getString('listids', ''),
             $this->input->getInt('listglobal', 0),
             $config
