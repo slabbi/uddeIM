@@ -28,6 +28,8 @@
   const oldAfter = 600000; // a message that should have been sent this long ago is not sent without the user
   const keepClaims = 86400000; // a copy of a message that was sent can come back until then
   const activeTime = 120000; // after this time without a sign of the user, the server sends e-mails again
+  const backgroundInterval = 180000; // between two checks of all tabs together, while the user looks at something else
+  const backgroundTime = 3600000; // after this time without a sign of the user, there are no checks in the background any more
   const lively = 60000; // after this time without news, the open window asks less often
 
   // about: what the next message is about, from a link of another extension (partner, reference, title)
@@ -118,6 +120,11 @@
   const footer = element('footer', 'uddeim-chat-footer');
   const form = element('form', 'uddeim-chat-form');
   const input = element('textarea', 'uddeim-chat-input');
+  const emoji = iconButton('uddeim-chat-emoji', text.EMOJI, 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5v.01M15 9.5v.01');
+  const emojiList = element('div', 'uddeim-chat-emojis');
+  const blockButton = iconButton('uddeim-chat-block', text.BLOCK, 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM5.7 5.7l12.6 12.6');
+  const question = element('div', 'uddeim-chat-question');
+  const sound = iconButton('uddeim-chat-sound', text.SOUND_ON, 'M4 9.5v5h3.5L12 19V5L7.5 9.5ZM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11');
   const send = iconButton('uddeim-chat-send', text.SEND, 'M4 12l16-8-6 16-3-7-7-1Z');
   const log = element('div', 'uddeim-chat-log');
   const older = element('button', 'uddeim-chat-older', text.OLDER);
@@ -142,10 +149,15 @@
   }
 
   launcher.append(badge);
-  form.append(input, send);
-  header.append(back, face, title, renew, close);
+  form.append(...(options.emoji ? [emoji] : []), input, send);
+  header.append(back, face, title, sound, blockButton, renew, close);
   renew.hidden = !options.refresh;
-  panel.append(header, body, status, form, footer);
+  sound.hidden = !options.notify;
+  blockButton.hidden = true;
+  question.hidden = true;
+  emojiList.hidden = true;
+  emoji.setAttribute('aria-expanded', 'false');
+  panel.append(header, question, body, status, emojiList, form, footer);
   root.append(panel, launcher);
 
   const newButton = element('button', 'uddeim-chat-new', text.NEW);
@@ -221,12 +233,100 @@
     }
   };
 
+  // ------------------------------------------------------------------ news for a user who looks at something else
+  // All tabs share { unread, at (of the last check), sign (of the user) }, so that one tab checks and one tab makes the sound.
+  const newsKey = `${storageKey}.news`;
+  const soundKey = `${storageKey}.sound`; // the choice of the user, for this browser
+  let audio;
+  let titleMark = '';
+
+  const readNews = () => {
+    try {
+      return JSON.parse(localStorage.getItem(newsKey)) || {};
+    } catch (e) {
+      return {};
+    }
+  };
+
+  const writeNews = (values) => {
+    try {
+      localStorage.setItem(newsKey, JSON.stringify({ ...readNews(), ...values }));
+    } catch (e) {
+      // Without storage, every tab is on its own.
+    }
+  };
+
+  const hasSound = () => {
+    try {
+      return options.notify && localStorage.getItem(soundKey) === '1';
+    } catch (e) {
+      return false;
+    }
+  };
+
+  /** Two short tones, made by the browser, so there is no file to load. Browsers allow it after a click on the page. */
+  const playSound = async () => {
+    try {
+      audio ??= new AudioContext();
+      await audio.resume();
+
+      [[660, 0], [880, .14]].forEach(([frequency, delay]) => {
+        const tone = audio.createOscillator();
+        const volume = audio.createGain();
+        const at = audio.currentTime + delay;
+        tone.frequency.value = frequency;
+        volume.gain.setValueAtTime(0, at);
+        volume.gain.linearRampToValueAtTime(.12, at + .02);
+        volume.gain.exponentialRampToValueAtTime(.001, at + .3);
+        tone.connect(volume).connect(audio.destination);
+        tone.start(at);
+        tone.stop(at + .32);
+      });
+    } catch (e) {
+      // No sound: the number is still in the title and at the button.
+    }
+  };
+
+  const showSound = () => {
+    const isOn = hasSound();
+    const label = isOn ? text.SOUND_OFF : text.SOUND_ON;
+    sound.classList.toggle('is-off', !isOn);
+    sound.title = label;
+    sound.setAttribute('aria-label', label);
+  };
+
+  /** The number of unread messages before the title of the page. */
+  const markTitle = (count) => {
+    if (!options.notify) {
+      return;
+    }
+
+    const plain = titleMark && document.title.startsWith(titleMark) ? document.title.slice(titleMark.length) : document.title;
+    titleMark = count ? `(${count > 99 ? '99+' : count}) ` : '';
+    document.title = titleMark + plain;
+  };
+
+  /** The server gave this number. */
+  const noteUnread = (count) => {
+    if (!options.notify) {
+      return;
+    }
+
+    const before = readNews().unread;
+    writeNews({ unread: count, at: Date.now() });
+
+    if (before !== undefined && count > before && hasSound()) {
+      playSound();
+    }
+  };
+
   const showUnread = (count) => {
     const label = count ? fill(text.OPEN_UNREAD, count) : text.OPEN;
 
     unread = count;
     badge.textContent = count > 99 ? '99+' : count;
     badge.hidden = !count;
+    markTitle(count);
     launcher.title = label;
     launcher.setAttribute('aria-label', label);
   };
@@ -277,6 +377,7 @@
     if (answer && 'unread' in answer) {
       lastAnswer = Date.now();
       showUnread(answer.unread);
+      noteUnread(answer.unread);
     }
 
     return answer && !answer.error ? answer : null;
@@ -422,6 +523,141 @@
     }
   });
 
+  // ------------------------------------------------------------------ what the user can do with a conversation or a message
+  const textButton = (label, action, className = '') => {
+    const node = element('button', `uddeim-chat-choice ${className}`, label);
+    node.type = 'button';
+    node.addEventListener('click', action);
+
+    return node;
+  };
+
+  /** Asks the server to do something. The user sees it if that did not work. */
+  const act = async (action, data) => {
+    const current = view;
+    let answer = null;
+
+    try {
+      answer = await ask(action, data);
+    } catch (e) {
+      // No connection.
+    }
+
+    if (!answer?.done && !ended && current === view) {
+      showStatus(text.NOT_DONE);
+    }
+
+    return Boolean(answer?.done);
+  };
+
+  let blockState = '';
+
+  const closeQuestion = () => {
+    question.hidden = true;
+    question.replaceChildren();
+  };
+
+  /** Above the messages: the user blocked the other one. */
+  const showBlock = (block) => {
+    blockState = block;
+    blockButton.hidden = block !== 'no';
+    closeQuestion();
+
+    if (block === 'yes') {
+      question.append(element('span', '', fill(text.BLOCKED, state.name)), textButton(text.UNBLOCK, async () => {
+        const current = view;
+
+        if (await act('unblock', { partner: state.partner }) && current === view) {
+          showBlock('no');
+          blockButton.focus();
+        }
+      }));
+      question.hidden = false;
+    }
+  };
+
+  blockButton.addEventListener('click', () => {
+    if (!question.hidden) {
+      closeQuestion();
+
+      return;
+    }
+
+    const cancel = textButton(text.CANCEL, () => {
+      closeQuestion();
+      blockButton.focus();
+    });
+    question.append(element('span', '', fill(text.BLOCK_ASK, state.name)), textButton(text.BLOCK, async () => {
+      const current = view;
+
+      if (await act('block', { partner: state.partner }) && current === view) {
+        showBlock('yes');
+        question.querySelector('button').focus();
+      }
+    }, 'is-serious'), cancel);
+    question.hidden = false;
+    cancel.focus();
+  });
+
+  const removed = new Set(); // an answer that was on its way can still have these messages
+
+  const removeBubble = (id) => {
+    removed.add(id);
+    shown.get(id)?.remove();
+    shown.delete(id);
+    loaded = Math.max(0, loaded - 1);
+    known = '';
+    addDays();
+  };
+
+  /** The choices below a message. */
+  const createActions = (message, bubble, more) => {
+    const actions = element('div', 'uddeim-chat-actions');
+    const finish = () => {
+      actions.remove();
+      more.setAttribute('aria-expanded', 'false');
+      more.focus();
+    };
+    const askFirst = (...nodes) => {
+      actions.replaceChildren(...nodes, textButton(text.CANCEL, finish));
+      actions.querySelector('select, button:last-child').focus();
+    };
+
+    actions.append(textButton(text.DELETE, () => askFirst(
+      element('span', '', text.DELETE_ASK),
+      textButton(text.DELETE, async () => {
+        const current = view;
+
+        if (await act('delete', { id: message.id }) && current === view) {
+          removeBubble(message.id);
+          (input.offsetParent ? input : body).focus();
+        }
+      }, 'is-serious'),
+    )));
+
+    if (!message.mine && options.reasons.length) {
+      const report = textButton(bubble.classList.contains('is-reported') ? text.REPORTED : text.REPORT, () => {
+        const label = element('label', '', text.REPORT_ASK);
+        const select = element('select', '');
+        select.append(...options.reasons.map(({ value, text: reason }) => new Option(reason, value)));
+        label.append(select);
+        askFirst(label, textButton(text.REPORT_SEND, async () => {
+          const current = view;
+
+          if (await act('report', { id: message.id, reason: select.value }) && current === view) {
+            bubble.classList.add('is-reported');
+            finish();
+            showStatus(text.REPORTED);
+          }
+        }, 'is-serious'));
+      });
+      report.disabled = bubble.classList.contains('is-reported');
+      actions.append(report);
+    }
+
+    return actions;
+  };
+
   // ------------------------------------------------------------------ one conversation
   const createBubble = (message) => {
     const bubble = element('div', `uddeim-chat-message ${message.mine ? 'is-mine' : 'is-other'}`);
@@ -447,7 +683,22 @@
       content.append(files);
     }
 
-    bubble.append(content, element('div', 'uddeim-chat-info'));
+    const line = element('div', 'uddeim-chat-line');
+    const more = iconButton('uddeim-chat-more', text.ACTIONS, 'M5 12v.01M12 12v.01M19 12v.01');
+    more.setAttribute('aria-expanded', 'false');
+    more.addEventListener('click', () => {
+      const open = bubble.querySelector('.uddeim-chat-actions');
+      more.setAttribute('aria-expanded', String(!open));
+
+      if (open) {
+        open.remove();
+      } else {
+        bubble.append(createActions(message, bubble, more));
+        bubble.scrollIntoView({ block: 'nearest' });
+      }
+    });
+    line.append(element('div', 'uddeim-chat-info'), more);
+    bubble.append(content, line);
 
     return bubble;
   };
@@ -461,6 +712,8 @@
     if (node.textContent !== info) {
       node.textContent = info;
     }
+
+    bubble.classList.toggle('is-reported', message.reported);
   };
 
   /** A line with the date above the first message of each day. */
@@ -497,7 +750,7 @@
     const follow = !shown.size || atEnd;
     let added = false;
 
-    messages.forEach((message) => {
+    messages.filter(({ id }) => !removed.has(id)).forEach((message) => {
       let bubble = shown.get(message.id);
 
       if (!bubble) {
@@ -564,6 +817,10 @@
     input.setAttribute('aria-label', fill(text.WRITE, state.name));
     form.hidden = Boolean(answer.closed);
     showAbout();
+
+    if (answer.block !== blockState) {
+      showBlock(answer.block);
+    }
 
     if (answer.closed !== closed) {
       closed = answer.closed;
@@ -830,6 +1087,86 @@
     }
   };
 
+  // ------------------------------------------------------------------ emojis: characters, no pictures. The list is the one of uddeIM.
+  const closeEmojis = () => {
+    emojiList.hidden = true;
+    emoji.setAttribute('aria-expanded', 'false');
+  };
+
+  const insertEmoji = (value) => {
+    if (input.maxLength > 0 && input.value.length - (input.selectionEnd - input.selectionStart) + value.length > input.maxLength) {
+      showStatus(text.EMOJI_LIMIT);
+
+      return;
+    }
+
+    input.setRangeText(value, input.selectionStart, input.selectionEnd, 'end');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  /** Loads the list the first time that the user wants it. */
+  const loadEmojis = async () => {
+    const response = await fetch(options.emoji);
+
+    if (!response.ok) {
+      throw new Error(response.status);
+    }
+
+    const catalog = await response.json();
+    const { groups } = catalog[(language || '').slice(0, 2)] || catalog.en;
+
+    emojiList.replaceChildren(...groups.map((group) => {
+      const set = element('div', 'uddeim-chat-emoji-group');
+      set.setAttribute('role', 'group');
+      set.setAttribute('aria-label', group.label);
+      set.append(...group.items.map((item) => {
+        const button = element('button', '', item.value);
+        button.type = 'button';
+        button.title = item.label;
+        button.setAttribute('aria-label', item.label);
+        button.addEventListener('click', () => insertEmoji(item.value));
+
+        return button;
+      }));
+
+      return set;
+    }));
+  };
+
+  emoji.addEventListener('click', async () => {
+    if (!emojiList.hidden) {
+      closeEmojis();
+      input.focus();
+
+      return;
+    }
+
+    const current = view;
+
+    try {
+      if (!emojiList.hasChildNodes()) {
+        await loadEmojis();
+      }
+    } catch (e) {
+      showStatus(text.NOT_DONE);
+
+      return;
+    }
+
+    if (current === view) {
+      emojiList.hidden = false;
+      emoji.setAttribute('aria-expanded', 'true');
+      emojiList.querySelector('button').focus();
+    }
+  });
+  emojiList.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      closeEmojis();
+      input.focus();
+    }
+  });
+
   const submit = (event) => {
     event.preventDefault();
 
@@ -842,6 +1179,7 @@
     input.value = '';
     delete state.drafts[state.partner];
     fitInput();
+    closeEmojis();
     showStatus('');
     const id = newId();
     written.add(id);
@@ -904,6 +1242,8 @@
     log.remove();
     lastNews = Date.now();
     panel.hidden = !state.open;
+    showBlock('');
+    closeEmojis();
     root.classList.toggle('is-open', state.open);
     launcher.setAttribute('aria-expanded', String(state.open));
     showStatus(ended ? text.EXPIRED : '');
@@ -922,6 +1262,7 @@
     back.hidden = !single && !finding;
     form.hidden = !single;
     footer.hidden = single;
+    sound.hidden = !options.notify || single;
     newButton.hidden = finding;
     inboxLink.hidden = finding;
     formLink.hidden = !finding;
@@ -1067,14 +1408,64 @@
     renew.setAttribute('aria-label', label);
   };
 
+  /** On a tab in the background, only if the administrator wants news there. One of the tabs asks, less often than a tab in use. */
+  const checkBackground = () => {
+    const isDue = () => {
+      const { at = 0, sign = 0 } = readNews();
+
+      return Date.now() - Math.max(sign, lastActivity) < backgroundTime && Date.now() - Math.max(at, lastCheck) >= backgroundInterval;
+    };
+
+    const askOnce = async () => {
+      if (!document.hidden || busy || !isDue()) {
+        return;
+      }
+
+      lastCheck = Date.now();
+      writeNews({ at: Date.now() });
+      await ask('count').catch(() => {});
+    };
+
+    if (!options.notify || !isDue()) {
+      return;
+    }
+
+    // The browser wakes its tabs in the background at the same moment. The lock is only there on https and localhost.
+    if (navigator.locks) {
+      navigator.locks.request(newsKey, { ifAvailable: true }, (lock) => (lock ? askOnce() : undefined)).catch(() => {});
+    } else {
+      askOnce();
+    }
+  };
+
   const check = () => {
+    if (document.hidden) {
+      checkBackground();
+
+      return;
+    }
+
     // Every request keeps the user logged in, so there are none while nobody uses the page.
     const idle = Date.now() - lastActivity > options.idle * 1000;
 
-    if (!document.hidden && !idle && Date.now() - lastCheck >= getInterval() * 1000) {
+    if (!idle && Date.now() - lastCheck >= getInterval() * 1000) {
       refresh();
     }
   };
+
+  sound.addEventListener('click', () => {
+    try {
+      localStorage.setItem(soundKey, hasSound() ? '0' : '1');
+    } catch (e) {
+      // Without storage there is no sound.
+    }
+
+    showSound();
+
+    if (hasSound()) {
+      playSound(); // so that the user knows it
+    }
+  });
 
   ['pointerenter', 'focus'].forEach((name) => renew.addEventListener(name, explainRenew));
 
@@ -1082,6 +1473,8 @@
     explainRenew();
     document.body.append(root);
     showUnread(unread);
+    noteUnread(unread);
+    showSound();
     render(false);
 
     // The messages of the page before this one in the same tab. A tab that is opened from another one has the same mark.
@@ -1100,6 +1493,16 @@
     store();
     sendTimer = setTimeout(sendWaiting, state.waiting[0]?.tries ? retryAfter : 0);
     window.addEventListener('storage', (event) => {
+      if (event.key === newsKey && options.notify) {
+        const news = readNews();
+
+        if (news.unread !== undefined && news.unread !== unread) {
+          showUnread(news.unread);
+        }
+      } else if (event.key === soundKey) {
+        showSound();
+      }
+
       if (event.key !== claimsKey) {
         return;
       }
@@ -1127,6 +1530,10 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         leave();
+
+        if (options.notify) {
+          writeNews({ sign: lastActivity });
+        }
       } else {
         check();
       }

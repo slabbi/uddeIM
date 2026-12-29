@@ -7,7 +7,7 @@
 	<license>GNU/GPL version 3</license>
 	<authorEmail>ssl@gmx.de</authorEmail>
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
-	<version>6.0.0-rc2</version>
+	<version>6.1.0-beta1</version>
 	<description>PLG_SYSTEM_UDDEIM_CHAT_DESC</description>
 	<namespace path="src">Uddeim\Plugin\System\UddeimChat</namespace>
 	<files>
@@ -47,6 +47,14 @@
 					<option value="saving">PLG_SYSTEM_UDDEIM_CHAT_SPEED_SAVING</option>
 					<option value="normal">PLG_SYSTEM_UDDEIM_CHAT_SPEED_NORMAL</option>
 					<option value="fast">PLG_SYSTEM_UDDEIM_CHAT_SPEED_FAST</option>
+				</field>
+				<field name="notify" type="radio" default="0" layout="joomla.form.field.radio.switcher" filter="integer" showon="speed:normal,fast" label="PLG_SYSTEM_UDDEIM_CHAT_NOTIFY_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_NOTIFY_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="emoji" type="radio" default="1" layout="joomla.form.field.radio.switcher" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_EMOJI_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_EMOJI_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
 				</field>
 				<field name="onlinelist" type="radio" default="1" layout="joomla.form.field.radio.switcher" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_ONLINELIST_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_ONLINELIST_DESC">
 					<option value="0">JNO</option>

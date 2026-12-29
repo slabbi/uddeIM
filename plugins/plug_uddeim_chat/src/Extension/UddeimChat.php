@@ -37,10 +37,18 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         'TITLE', 'OPEN', 'OPEN_UNREAD', 'CLOSE', 'BACK', 'NEW', 'ALL', 'EMPTY', 'LOADING', 'WRITE', 'PLACEHOLDER', 'SEND', 'OLDER', 'READ', 'HELD',
         'WAITING', 'SENDING', 'QUOTE', 'LOCKED', 'ATTACHMENTS', 'FULLFORM', 'UNREAD', 'YOU', 'ERROR', 'EXPIRED',
         'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE', 'ABOUT', 'ABOUT_REMOVE', 'ONLINE', 'ONLINE_NOW', 'ONLINE_TOPIC', 'ONLINE_EVENT', 'ONLINE_MORE', 'ONLINE_MORE_EXACT', 'REFRESH', 'REFRESH_AUTO', 'REFRESH_FAILED', 'RETURNED',
+        'ACTIONS', 'DELETE', 'DELETE_ASK', 'REPORT', 'REPORT_ASK', 'REPORT_SEND', 'REPORTED', 'CANCEL', 'BLOCK', 'BLOCK_ASK', 'BLOCKED', 'UNBLOCK', 'NOT_DONE',
+        'EMOJI', 'EMOJI_LIMIT', 'SOUND_ON', 'SOUND_OFF',
     ];
 
     /** Seconds between two checks for news, with the window open and closed. 0: only when the user asks for it. */
     private const SPEEDS = ['manual' => [0, 0], 'saving' => [15, 180], 'normal' => [5, 60], 'fast' => [3, 30]];
+
+    /** With these choices, the window also checks for news on a tab in the background, if the administrator wants that. */
+    private const NOTIFY_SPEEDS = ['normal', 'fast'];
+
+    /** With these choices, the window shows initials and no pictures, to save traffic. */
+    private const SPEEDS_WITHOUT_PICTURES = ['saving'];
 
     public static function getSubscribedEvents(): array
     {
@@ -105,6 +113,10 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 'refresh'   => \in_array($this->params->get('speed'), ['manual', 'saving'], true),
                 // On a small screen, the button would cover the buttons of the mailbox.
                 'mailbox'   => $input->getCmd('option') === 'com_uddeim',
+                // The title of the tab and, for users who want it, a sound.
+                'notify'    => $this->params->get('notify', 0) && \in_array($this->getSpeedName(), self::NOTIFY_SPEEDS, true),
+                'emoji'     => $this->params->get('emoji', 1) ? Uri::root(true) . '/components/com_uddeim/js/emoji-catalog.json' : '',
+                'reasons'   => $chat->getReportReasons(),
                 'online'    => $online,
                 'page'      => $online ? $this->getPagePeople()->getKey() : '',
                 'idle'      => max(1, (int) $app->get('lifetime', 15)) * 60,
@@ -167,7 +179,14 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
 
     private function getSpeed(): array
     {
-        return self::SPEEDS[(string) $this->params->get('speed')] ?? self::SPEEDS['normal'];
+        return self::SPEEDS[$this->getSpeedName()];
+    }
+
+    private function getSpeedName(): string
+    {
+        $speed = (string) $this->params->get('speed');
+
+        return isset(self::SPEEDS[$speed]) ? $speed : 'normal';
     }
 
     private function getPagePeople(): PagePeople
@@ -210,6 +229,10 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                     $post->getBool('again', false) ? $post->getInt('after', 0) : null,
                     $post->getBool('old', false)
                 ),
+                'delete'  => $chat->delete($post->getInt('id', 0)),
+                'report'  => $chat->report($post->getInt('id', 0), $post->getString('reason', '')),
+                'block'   => $chat->block($partner, true),
+                'unblock' => $chat->block($partner, false),
                 'find'   => ['people' => $chat->find($post->getString('term', ''))],
                 'online' => $this->hasOnlineList() ? $chat->getOnline($post->getCmd('page', '')) : ['people' => []],
                 default  => [],
@@ -257,7 +280,9 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         // Without news, the window asks three times less often, see getInterval() in chat.js.
         $presence = new Presence($api, $this->getDatabase(), $open ? min(3 * $open, $closed) + 5 : 0);
 
-        return new Conversations($api, $this->getDatabase(), (int) $user->id, $online, $presence, $chatOnly ? Conversations::ORIGIN : '');
+        $pictures = !\in_array($this->getSpeedName(), self::SPEEDS_WITHOUT_PICTURES, true);
+
+        return new Conversations($api, $this->getDatabase(), (int) $user->id, $online, $presence, $chatOnly ? Conversations::ORIGIN : '', $pictures);
     }
 
     /** After a fault the page goes on without the window, the reason is in the log of Joomla. */

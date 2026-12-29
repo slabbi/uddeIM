@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter;
+use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 
 /**
  * The conversations of one user with other users. Texts, rules and sending come from the API of uddeIM.
@@ -26,8 +27,11 @@ final class Conversations
     /** uddeIM keeps this name with each message from the window, and asks for its text with onUddeimGetOrigin. */
     public const ORIGIN = 'chat';
 
-    /** @param string $origin Only show messages with this origin. Empty: all messages of users */
-    public function __construct(private \uddeIMAPI $api, private DatabaseInterface $db, private int $userId, private Online $online, private Presence $presence, private string $origin = '')
+    /**
+     * @param string $origin Only show messages with this origin. Empty: all messages of users
+     * @param bool $pictures Without pictures, the window shows the initials
+     */
+    public function __construct(private \uddeIMAPI $api, private DatabaseInterface $db, private int $userId, private Online $online, private Presence $presence, private string $origin = '', private bool $pictures = true)
     {
     }
 
@@ -201,6 +205,7 @@ final class Conversations
         $found    = $this->api->getConversation($this->userId, $partner, $limit, $start, $this->origin);
         $messages = array_filter($found, static fn (object $message): bool => $message->type === 'message');
         $files    = $this->countAttachments(array_column($messages, 'id'));
+        $reported = $this->findReported(array_column($messages, 'id'));
         $result   = [];
 
         foreach ($messages as $message) {
@@ -211,7 +216,7 @@ final class Conversations
                 $message->read = true;
             }
 
-            $result[] = $this->describe($message, $mine, $files[$message->id] ?? 0);
+            $result[] = $this->describe($message, $mine, $files[$message->id] ?? 0) + ['reported' => isset($reported[$message->id])];
         }
 
         return [
@@ -222,8 +227,114 @@ final class Conversations
             'picture'  => $start ? '' : $this->getPicture($partner),
             'online'   => !$start && isset($this->online->filter([$partner])[$partner]),
             'closed'   => $start ? '' : $this->whyNotWrite($partner),
+            'block'    => $start ? '' : $this->getBlockState($partner),
             'compose'  => $this->api->getLinkToCompose($partner, 2),
         ];
+    }
+
+    /** Moves a message to the trash of this user. The other user keeps it, as with deleting in the mailbox. */
+    public function delete(int $id): array
+    {
+        $message = $this->findOwn($id);
+
+        if (!$message) {
+            return ['done' => false];
+        }
+
+        $now = \uddetime($this->api->getConfiguration()->timezone);
+
+        if ($message->fromid === $this->userId) {
+            \uddeIMdeleteMessageFromOutbox($this->userId, $id, $now);
+        } else {
+            \uddeIMdeleteMessageFromInbox($this->userId, $id, $now);
+        }
+
+        return ['done' => true];
+    }
+
+    /** The reasons that the user can choose, or an empty list if the administrator turned off reporting. */
+    public function getReportReasons(): array
+    {
+        $config = $this->api->getConfiguration();
+        $list   = [];
+
+        foreach ($config->reportspam ? Reports::reasons($config) : [] as $reason => $text) {
+            $list[] = ['value' => (string) $reason, 'text' => $text];
+        }
+
+        return $list;
+    }
+
+    /** Reports a received message to the administrators, in the same way as the mailbox. */
+    public function report(int $id, string $reason): array
+    {
+        $config  = $this->api->getConfiguration();
+        $message = $this->findOwn($id);
+
+        if (!$message || $message->toid !== $this->userId || !\in_array($reason, array_column($this->getReportReasons(), 'value'), true)) {
+            return ['done' => false];
+        }
+
+        $row = \uddeIMselectInboxMessage($this->userId, $id, $config, 0)[0] ?? null;
+
+        if ($row && !\uddeIMgetSpamStatus($id)) {
+            Reports::add($row, $reason, $config);
+            \uddeIMnotifySpam($this->userId, 0, $row->fromid, $row->toid, $config, $row->publicname, $reason);
+        }
+
+        return ['done' => (bool) $row];
+    }
+
+    public function block(int $partner, bool $isBlocked): array
+    {
+        $state = $this->getBlockState($partner);
+
+        if ($state === 'no' && $isBlocked) {
+            \uddeIMinsertBlockerBlocked($this->userId, $partner);
+        } elseif ($state === 'yes' && !$isBlocked) {
+            \uddeIMpurgeBlockerBlocked($this->userId, $partner);
+        }
+
+        return ['done' => $state !== ''];
+    }
+
+    /** Did this user block the other one? "yes", "no", or an empty string if that is not possible, as with administrators. */
+    private function getBlockState(int $partner): string
+    {
+        $config = $this->api->getConfiguration();
+
+        if (!$config->blocksystem || $partner < 1 || $partner === $this->userId || !\uddeIMgetUserExists($partner)) {
+            return '';
+        }
+
+        if (\uddeIMcheckBlockerBlocked($this->userId, $partner)) {
+            return 'yes';
+        }
+
+        $group = \uddeIMgetGID($partner);
+
+        return \uddeIMisAdmin($group) || \uddeIMisAdmin2($group, $config) ? '' : 'no';
+    }
+
+    /** A message that this user has in a conversation, or null. */
+    private function findOwn(int $id): ?object
+    {
+        $message = $id > 0 ? $this->api->getMessage($this->userId, $id) : null;
+
+        return $message && $message->type === 'message' && $message->fromid > 0 && $message->toid > 0 ? $message : null;
+    }
+
+    /** @return array<int, mixed> the messages that this user reported, as keys */
+    private function findReported(array $ids): array
+    {
+        if (!$ids || !$this->api->getConfiguration()->reportspam) {
+            return [];
+        }
+
+        $query = 'SELECT mid FROM ' . $this->db->quoteName('#__uddeim_spam') . ' WHERE toid = ' . $this->userId
+            . ' AND reason <> ' . $this->db->quote(Reports::AUTOMATIC) . ' AND mid IN (' . implode(',', array_map('intval', $ids)) . ')';
+
+        return array_flip(array_map('intval', $this->db->setQuery($query)->loadColumn()));
     }
 
     /**
@@ -430,7 +541,7 @@ final class Conversations
     {
         $config = $this->api->getConfiguration();
 
-        if (!$config->showcbpic && !$config->gravatar) {
+        if (!$this->pictures || (!$config->showcbpic && !$config->gravatar)) {
             return '';
         }
 
