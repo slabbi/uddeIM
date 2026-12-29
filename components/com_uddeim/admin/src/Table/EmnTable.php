@@ -35,7 +35,7 @@ class EmnTable extends Table
         }
 
         $this->status            = (int) $this->status;
-        $this->autorespondertext = strip_tags((string) $this->autorespondertext);
+        $this->autorespondertext = uddeIMstripTags($this->autorespondertext);
         $this->autoforwardid     = (int) $this->autoforwardid;
 
         if ($this->autoforward) {
