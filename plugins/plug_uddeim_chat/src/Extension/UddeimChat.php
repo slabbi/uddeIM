@@ -34,11 +34,11 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
     private const TEXTS = [
         'TITLE', 'OPEN', 'OPEN_UNREAD', 'CLOSE', 'BACK', 'NEW', 'ALL', 'EMPTY', 'LOADING', 'WRITE', 'PLACEHOLDER', 'SEND', 'OLDER', 'READ', 'HELD',
         'WAITING', 'SENDING', 'QUOTE', 'LOCKED', 'ATTACHMENTS', 'FULLFORM', 'UNREAD', 'YOU', 'ERROR', 'EXPIRED',
-        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE', 'ABOUT', 'ABOUT_REMOVE', 'ONLINE', 'ONLINE_NOW',
+        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE', 'ABOUT', 'ABOUT_REMOVE', 'ONLINE', 'ONLINE_NOW', 'REFRESH', 'REFRESH_FAILED',
     ];
 
-    /** Seconds between two checks for news, with the window open and closed. */
-    private const SPEEDS = ['saving' => [15, 180], 'normal' => [5, 60], 'fast' => [3, 30]];
+    /** Seconds between two checks for news, with the window open and closed. 0: only when the user asks for it. */
+    private const SPEEDS = ['manual' => [0, 0], 'saving' => [15, 180], 'normal' => [5, 60], 'fast' => [3, 30]];
 
     public static function getSubscribedEvents(): array
     {

@@ -192,6 +192,21 @@
   background: var(--uddeim-chat-back);
 }
 
+.uddeim-chat-renew.is-busy svg {
+  animation: uddeim-chat-turn .6s linear infinite;
+}
+
+@keyframes uddeim-chat-turn {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uddeim-chat-renew.is-busy svg {
+    opacity: .4;
+    animation: none;
+  }
+}
+
 .uddeim-chat-person {
   position: relative;
   flex: none;

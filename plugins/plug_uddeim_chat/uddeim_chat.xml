@@ -33,6 +33,7 @@
 					<option value="chat">PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_CHAT</option>
 				</field>
 				<field name="speed" type="list" default="normal" validate="options" label="PLG_SYSTEM_UDDEIM_CHAT_SPEED_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_SPEED_DESC">
+					<option value="manual">PLG_SYSTEM_UDDEIM_CHAT_SPEED_MANUAL</option>
 					<option value="saving">PLG_SYSTEM_UDDEIM_CHAT_SPEED_SAVING</option>
 					<option value="normal">PLG_SYSTEM_UDDEIM_CHAT_SPEED_NORMAL</option>
 					<option value="fast">PLG_SYSTEM_UDDEIM_CHAT_SPEED_FAST</option>

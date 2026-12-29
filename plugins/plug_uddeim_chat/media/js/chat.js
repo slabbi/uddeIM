@@ -34,6 +34,7 @@
   let busy = false;
   let sending = false;
   let view = 0; // changes when the user opens something else, so that a late answer is ignored
+  let lastAnswer = 0;
   let known = ''; // mark of the last answer in this view, so that the server does not send the same again
   let timer;
   let shown = new Map(); // id => element
@@ -101,6 +102,7 @@
   const face = element('span', 'uddeim-chat-face');
   const title = element('h2', 'uddeim-chat-title');
   const close = iconButton('uddeim-chat-close', text.CLOSE, 'M6 6l12 12M18 6L6 18');
+  const renew = iconButton('uddeim-chat-renew', text.REFRESH, 'M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5');
   const body = element('div', 'uddeim-chat-body');
   const status = element('div', 'uddeim-chat-status');
   const footer = element('footer', 'uddeim-chat-footer');
@@ -131,7 +133,8 @@
 
   launcher.append(badge);
   form.append(input, send);
-  header.append(back, face, title, close);
+  header.append(back, face, title, renew, close);
+  renew.hidden = options.open > 0;
   panel.append(header, body, status, form, footer);
   root.append(panel, launcher);
 
@@ -177,6 +180,7 @@
       const image = element('img', '');
       image.alt = '';
       image.addEventListener('error', () => image.remove());
+      image.loading = 'lazy';
       image.src = picture;
       avatar.append(image);
     }
@@ -248,6 +252,7 @@
     }
 
     if (answer && 'unread' in answer) {
+      lastAnswer = Date.now();
       showUnread(answer.unread);
     }
 
@@ -787,6 +792,23 @@
     state.open = !state.open;
     render(true);
   });
+  renew.addEventListener('click', async () => {
+    if (busy || ended) {
+      return;
+    }
+
+    const started = Date.now();
+    renew.classList.add('is-busy');
+    await (state.finding ? find() : refresh());
+    // Also without news, the user sees that something happened.
+    setTimeout(() => renew.classList.remove('is-busy'), 600);
+
+    if (lastAnswer < started) {
+      showStatus(text.REFRESH_FAILED);
+    } else if (status.textContent === text.REFRESH_FAILED) {
+      showStatus('');
+    }
+  });
   close.addEventListener('click', () => {
     state.open = false;
     render(false);
@@ -827,6 +849,10 @@
 
   /** Seconds between two requests. Most windows are open without a conversation going on. */
   const getInterval = () => {
+    if (!options.open) {
+      return Infinity;
+    }
+
     if (!state.open) {
       return options.closed;
     }
