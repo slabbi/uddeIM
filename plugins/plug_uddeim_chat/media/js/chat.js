@@ -124,7 +124,6 @@
   const emojiList = element('div', 'uddeim-chat-emojis');
   const blockButton = iconButton('uddeim-chat-block', text.BLOCK, 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM5.7 5.7l12.6 12.6');
   const question = element('div', 'uddeim-chat-question');
-  const sound = iconButton('uddeim-chat-sound', text.SOUND_ON, 'M4 9.5v5h3.5L12 19V5L7.5 9.5ZM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11');
   const send = iconButton('uddeim-chat-send', text.SEND, 'M4 12l16-8-6 16-3-7-7-1Z');
   const log = element('div', 'uddeim-chat-log');
   const older = element('button', 'uddeim-chat-older', text.OLDER);
@@ -150,9 +149,8 @@
 
   launcher.append(badge);
   form.append(...(options.emoji ? [emoji] : []), input, send);
-  header.append(back, face, title, sound, blockButton, renew, close);
+  header.append(back, face, title, blockButton, renew, close);
   renew.hidden = !options.refresh;
-  sound.hidden = !options.notify;
   blockButton.hidden = true;
   question.hidden = true;
   emojiList.hidden = true;
@@ -234,10 +232,8 @@
   };
 
   // ------------------------------------------------------------------ news for a user who looks at something else
-  // All tabs share { unread, at (of the last check), sign (of the user) }, so that one tab checks and one tab makes the sound.
+  // All tabs share { unread, at (of the last check), sign (of the user) }, so that one tab checks for all.
   const newsKey = `${storageKey}.news`;
-  const soundKey = `${storageKey}.sound`; // the choice of the user, for this browser
-  let audio;
   let titleMark = '';
 
   const readNews = () => {
@@ -254,45 +250,6 @@
     } catch (e) {
       // Without storage, every tab is on its own.
     }
-  };
-
-  const hasSound = () => {
-    try {
-      return options.notify && localStorage.getItem(soundKey) === '1';
-    } catch (e) {
-      return false;
-    }
-  };
-
-  /** Two short tones, made by the browser, so there is no file to load. Browsers allow it after a click on the page. */
-  const playSound = async () => {
-    try {
-      audio ??= new AudioContext();
-      await audio.resume();
-
-      [[660, 0], [880, .14]].forEach(([frequency, delay]) => {
-        const tone = audio.createOscillator();
-        const volume = audio.createGain();
-        const at = audio.currentTime + delay;
-        tone.frequency.value = frequency;
-        volume.gain.setValueAtTime(0, at);
-        volume.gain.linearRampToValueAtTime(.12, at + .02);
-        volume.gain.exponentialRampToValueAtTime(.001, at + .3);
-        tone.connect(volume).connect(audio.destination);
-        tone.start(at);
-        tone.stop(at + .32);
-      });
-    } catch (e) {
-      // No sound: the number is still in the title and at the button.
-    }
-  };
-
-  const showSound = () => {
-    const isOn = hasSound();
-    const label = isOn ? text.SOUND_OFF : text.SOUND_ON;
-    sound.classList.toggle('is-off', !isOn);
-    sound.title = label;
-    sound.setAttribute('aria-label', label);
   };
 
   /** The number of unread messages before the title of the page. */
@@ -312,12 +269,7 @@
       return;
     }
 
-    const before = readNews().unread;
     writeNews({ unread: count, at: Date.now() });
-
-    if (before !== undefined && count > before && hasSound()) {
-      playSound();
-    }
   };
 
   const showUnread = (count) => {
@@ -1262,7 +1214,6 @@
     back.hidden = !single && !finding;
     form.hidden = !single;
     footer.hidden = single;
-    sound.hidden = !options.notify || single;
     newButton.hidden = finding;
     inboxLink.hidden = finding;
     formLink.hidden = !finding;
@@ -1453,20 +1404,6 @@
     }
   };
 
-  sound.addEventListener('click', () => {
-    try {
-      localStorage.setItem(soundKey, hasSound() ? '0' : '1');
-    } catch (e) {
-      // Without storage there is no sound.
-    }
-
-    showSound();
-
-    if (hasSound()) {
-      playSound(); // so that the user knows it
-    }
-  });
-
   ['pointerenter', 'focus'].forEach((name) => renew.addEventListener(name, explainRenew));
 
   const start = () => {
@@ -1474,7 +1411,6 @@
     document.body.append(root);
     showUnread(unread);
     noteUnread(unread);
-    showSound();
     render(false);
 
     // The messages of the page before this one in the same tab. A tab that is opened from another one has the same mark.
@@ -1499,8 +1435,6 @@
         if (news.unread !== undefined && news.unread !== unread) {
           showUnread(news.unread);
         }
-      } else if (event.key === soundKey) {
-        showSound();
       }
 
       if (event.key !== claimsKey) {

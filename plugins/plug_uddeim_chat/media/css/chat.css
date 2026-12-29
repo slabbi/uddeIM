@@ -586,10 +586,6 @@
   border-color: #b3261e;
 }
 
-.uddeim-chat-sound.is-off svg {
-  opacity: .55;
-}
-
 .uddeim-chat-emoji {
   padding: .5rem 0;
   color: inherit;

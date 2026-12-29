@@ -38,7 +38,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         'WAITING', 'SENDING', 'QUOTE', 'LOCKED', 'ATTACHMENTS', 'FULLFORM', 'UNREAD', 'YOU', 'ERROR', 'EXPIRED',
         'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE', 'ABOUT', 'ABOUT_REMOVE', 'ONLINE', 'ONLINE_NOW', 'ONLINE_TOPIC', 'ONLINE_EVENT', 'ONLINE_MORE', 'ONLINE_MORE_EXACT', 'REFRESH', 'REFRESH_AUTO', 'REFRESH_FAILED', 'RETURNED',
         'ACTIONS', 'DELETE', 'DELETE_ASK', 'REPORT', 'REPORT_ASK', 'REPORT_SEND', 'REPORTED', 'CANCEL', 'BLOCK', 'BLOCK_ASK', 'BLOCKED', 'UNBLOCK', 'NOT_DONE',
-        'EMOJI', 'EMOJI_LIMIT', 'SOUND_ON', 'SOUND_OFF',
+        'EMOJI', 'EMOJI_LIMIT',
     ];
 
     /** Seconds between two checks for news, with the window open and closed. 0: only when the user asks for it. */
@@ -113,7 +113,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 'refresh'   => \in_array($this->params->get('speed'), ['manual', 'saving'], true),
                 // On a small screen, the button would cover the buttons of the mailbox.
                 'mailbox'   => $input->getCmd('option') === 'com_uddeim',
-                // The title of the tab and, for users who want it, a sound.
+                // The number of unread messages in the title of the tab.
                 'notify'    => $this->params->get('notify', 0) && \in_array($this->getSpeedName(), self::NOTIFY_SPEEDS, true),
                 'emoji'     => $this->params->get('emoji', 1) ? Uri::root(true) . '/components/com_uddeim/js/emoji-catalog.json' : '',
                 'reasons'   => $chat->getReportReasons(),
