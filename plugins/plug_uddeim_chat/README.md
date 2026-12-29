@@ -1,4 +1,4 @@
-# uddeIM Chat (trial version)
+# uddeIM Chat (release candidate)
 
 A chat window on every page of the site for users who are logged in. It shows the private messages of uddeIM as conversations. Every message is a normal uddeIM message, so it is also in the inbox and outbox.
 
@@ -17,7 +17,7 @@ With the field "Access" of the plugin you choose which users have the window.
 - In the mailbox, a small chat icon marks the messages that were written in the chat window, for the sender and the recipient. This needs a version of uddeIM with the field `origin`. Messages from before that version have no icon.
 - Pictures come from the source in the settings of uddeIM (**Integration > Show thumbnails**, or Gravatar). Without a picture the window shows the initials.
 - If **Show online status** is on in the settings of uddeIM (on by default), a green dot shows who is online, and "New message" starts with a list of at most 20 users who are online now. In a topic of Kunena, the users who wrote in that topic come first. At an event of JEM, the organizer and the attendees come first, if their names are on the page. You can turn the list off in the plugin. It has the same rules as the suggested names, and leaves out users who are blocked. Users who hide their online status in Kunena are not online here. This is not checked with Community Builder.
-- Users can turn the window off for themselves, below their settings in uddeIM. The buttons then open the short form as before. The choice is in the table `#__user_profiles` of Joomla.
+- Users can turn the window off for themselves, below their settings in uddeIM. The buttons then open the short form as before. The choice is in the table `#__user_profiles` of Joomla, and is removed when the plugin is uninstalled. The messages stay.
 - New messages do not arrive at once. The browser asks the server every 5 seconds while a conversation is going on, every 15 seconds after a minute without news, and every 60 seconds while the window is closed. There are no requests from tabs that are not visible. With **Check for new messages** you can choose Economical (15, 45 and 180 seconds) or Fast (3, 9 and 30 seconds). With Economical there is also a button to refresh at once. With Manual, the window asks nothing by itself: it is up to date when the user opens a page or a conversation, sends a message or clicks Refresh.
 - A check without news is about 1.5 KB, with the headers of the request and the answer. As an estimate, 1000 members online, of whom 100 have the window open, give about 27 checks per second and 140 MB per hour, or a third of that with Economical.
 - If the connection fails while a message is sent, the window tries again a few times. The server checks if it has the message already, so it is not stored twice.
@@ -28,4 +28,6 @@ With the field "Access" of the plugin you choose which users have the window.
 - System messages, messages of visitors and archived messages are only in uddeIM. The window is also on the pages of uddeIM itself, but the mailbox there only shows new messages when the page is loaded again. You can turn this off in the plugin.
 - If a user is blocked and the setting "Blocked user information" is off, the message disappears from the window on the next page, as it is not in the outbox either.
 
-Tested on Joomla 5.4.12 and 6.2.2.
+## Release candidate 1
+
+Tested on Joomla 5.4.12 with Kunena 7.1.3 and on Joomla 6.2.2 with Kunena 8.0.0-RC1, both with JEM 5.0.2 and the development version of uddeIM 6.0. Not tested: Community Builder, and a busy site with real members. The German and French texts were not proofread.

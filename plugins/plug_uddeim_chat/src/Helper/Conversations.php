@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
+use Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter;
 
 /**
  * The conversations of one user with other users. Texts, rules and sending come from the API of uddeIM.
@@ -193,7 +194,7 @@ final class Conversations
      * @param string $about Reference to the page that the message is about, see onUddeimGetReference in the API
      * @param ?int $after The browser got no answer to an earlier try. This was the newest message that it knew then.
      *
-     * @return array sent and id, or wait (seconds before another try), or refused (text for the user)
+     * @return array sent, id and held, or wait (seconds before another try), or refused (text for the user)
      */
     public function send(int $partner, string $message, string $about = '', ?int $after = null): array
     {
@@ -226,7 +227,14 @@ final class Conversations
             return ['refused' => $this->explain($reason)];
         }
 
-        return ['sent' => true, 'id' => (int) $id];
+        return ['sent' => true, 'id' => (int) $id, 'held' => !$id && $this->wouldBeHeld($partner, $message)];
+    }
+
+    /** A message to a user with a hidden block is not stored, but it must look the same as a message to other users. */
+    private function wouldBeHeld(int $partner, string $message): bool
+    {
+        return \uddeIMgetEMNmoderated($this->userId)
+            || MessageFilter::check(trim(\uddeIMstripTags($message)), $this->userId, [$partner], $this->api->getConfiguration());
     }
 
     /** The message with this text that the user sent after the given one, or 0. */

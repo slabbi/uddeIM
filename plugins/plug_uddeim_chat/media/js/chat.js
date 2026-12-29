@@ -43,6 +43,7 @@
   let lastId = 0; // the newest message that this page knows
   let lastNews = Date.now();
   let conversationLimit = page;
+  let closed = ''; // why the user cannot write in this conversation
 
   try {
     Object.assign(state, JSON.parse(sessionStorage.getItem(storageKey)) || {});
@@ -538,8 +539,9 @@
     form.hidden = Boolean(answer.closed);
     showAbout();
 
-    if (answer.closed) {
-      showStatus(answer.closed, answer.compose);
+    if (answer.closed !== closed) {
+      closed = answer.closed;
+      showStatus(closed, answer.compose);
     }
 
     showMessages(answer.messages);
@@ -586,6 +588,7 @@
     const again = Boolean(item.tries);
     let refused = '';
     let pause = 0;
+    let held = false;
 
     item.busy = true;
     item.tries = (item.tries || 0) + 1;
@@ -604,6 +607,7 @@
         item.tries = 0;
       } else if (answer?.sent) {
         lastId = Math.max(lastId, answer.id || 0);
+        held = Boolean(answer.held);
       } else if (answer?.refused) {
         refused = answer.refused;
       } else {
@@ -623,6 +627,11 @@
     if (refused) {
       // The texts go back to the field, so nothing is lost and nothing is sent without the user.
       const texts = state.waiting.filter((other) => other.partner === item.partner).map((other) => other.message);
+
+      if (item.about && !state.about) {
+        state.about = { partner: item.partner, reference: item.about, title: item.aboutTitle };
+      }
+
       state.waiting = state.waiting.filter((other) => other.partner !== item.partner);
       state.drafts[item.partner] = [...texts, state.drafts[item.partner]].filter(Boolean).join('\n');
 
@@ -633,6 +642,8 @@
         if (!ended) {
           showStatus(refused);
         }
+
+        showAbout();
       }
     } else if (!pause) {
       state.waiting.shift();
@@ -649,7 +660,7 @@
           bubble.dataset.date = Math.floor(Date.now() / 1000);
           bubble.dataset.id = 0;
           bubble.append(element('div', 'uddeim-chat-text', item.message), element('div', 'uddeim-chat-info'));
-          updateInfo(bubble, { date: bubble.dataset.date, mine: true });
+          updateInfo(bubble, { date: bubble.dataset.date, mine: true, held });
           log.append(bubble);
           addDays();
           scrollToEnd();
@@ -679,7 +690,7 @@
     delete state.drafts[state.partner];
     fitInput();
     showStatus('');
-    state.waiting.push({ partner: state.partner, message, about: about.hidden ? '' : state.about.reference });
+    state.waiting.push({ partner: state.partner, message, about: about.hidden ? '' : state.about.reference, aboutTitle: about.hidden ? '' : state.about.title });
 
     if (!about.hidden) {
       state.about = null;
@@ -731,6 +742,7 @@
   const render = (focus) => {
     view += 1;
     known = '';
+    closed = '';
     shown = new Map();
     log.replaceChildren();
     log.remove();

@@ -1,21 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="plugin" group="system" method="upgrade">
 	<name>uddeIM Chat</name>
-	<creationDate>2026-12-28</creationDate>
+	<creationDate>2026-12-29</creationDate>
 	<author>Stephan Slabihoud</author>
 	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt.</copyright>
 	<license>GNU/GPL version 3</license>
 	<authorEmail>ssl@gmx.de</authorEmail>
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
-	<version>6.0.0-dev1</version>
+	<version>6.0.0-rc1</version>
 	<description>PLG_SYSTEM_UDDEIM_CHAT_DESC</description>
 	<namespace path="src">Uddeim\Plugin\System\UddeimChat</namespace>
 	<files>
 		<folder plugin="uddeim_chat">services</folder>
+		<folder>sql</folder>
 		<folder>src</folder>
 		<folder>tmpl</folder>
 		<folder>language</folder>
 	</files>
+	<uninstall>
+		<sql>
+			<file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+		</sql>
+	</uninstall>
 	<media destination="plg_system_uddeim_chat" folder="media">
 		<filename>joomla.asset.json</filename>
 		<folder>css</folder>
