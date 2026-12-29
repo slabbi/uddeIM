@@ -40,7 +40,7 @@ function uddeIMsaveLists($myself, $item_id, $listid, $listname, $listdesc, $list
 	} while($exists);
 	
 	$listname=$uniquename;
-	$listdesc=strip_tags($listdesc ?? '');	// escaped when it is stored
+	$listdesc=uddeIMstripTags($listdesc ?? '');	// escaped when it is stored
 
 	$raw = is_string($listids) && $listids !== '' ? explode(',', $listids) : [];
 	$ar_ids2 = [];

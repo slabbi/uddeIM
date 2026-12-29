@@ -55,6 +55,15 @@ final class Notices
 
         $address   = Uri::root() . Records::getLink((int) $record->id);
         $commentId = (int) ($notice['comment_id'] ?? 0);
+
+        // Not every reader of the record sees each comment. The notice would tell who wrote a hidden one.
+        if (
+            $commentId && \in_array($type, ['comment_new', 'comment_reply'], true)
+            && !$this->records->mayReadComment($commentId, $record, $user, $type === 'comment_reply')
+        ) {
+            return false;
+        }
+
         $link      = $address . ($commentId ? '#comment' . $commentId . '-container' : '');
         $language  = $this->getLanguage($user);
         $name      = $causedBy ? Records::getUserName($record, $users->loadUserById($causedBy)) : '';

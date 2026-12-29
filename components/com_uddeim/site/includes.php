@@ -73,6 +73,11 @@ function uddeIMcheckMailboxAccess($userid, $config): ?string {
 	return null;
 }
 
+/** Is this user locked by an administrator, or banned in Community Builder? For any user, not only the current one. */
+function uddeIMisKeptOut(int $userid, $config): bool {
+	return uddeIMgetEMNlocked($userid) || (uddeIMisReggedOnly(uddeIMgetGID($userid), $config) && uddeIMisBanned($userid, $config));
+}
+
 function uddeIMinitMailboxIcons($task, $config) {
 	if ($task === 'postbox') {
 		$unflagtitle = _UDDEIM_STATUS_UNFLAGGED_POSTBOX;
@@ -1037,7 +1042,7 @@ function uddeIMreminderDispatch($item_id, $config, int $max = 25) {
 		 . "INNER JOIN `#__users` AS b ON a.toid=b.id "
 		 . "LEFT JOIN `#__uddeim_emn` AS c ON a.toid=c.userid "
 		 . "WHERE "
-		 . "a.toread=0 AND a.totrash=0 AND a.`delayed`=0 AND b.block=0".uddeIMnotExpired('a.')." AND "
+		 . "a.toread=0 AND a.totrash=0 AND a.`delayed`=0 AND b.block=0 AND COALESCE(c.locked,0)=0".uddeIMnotExpired('a.')." AND "
 		 // automatic messages, such as the notices of the forum: nobody waits for an answer
 		 . "NOT (a.fromid=0 AND a.systemflag=1) AND "
 		 . "a.datum<".$sincewhen." AND a.datum>".(int)$config->forgetmenotstart." AND "
@@ -1083,6 +1088,10 @@ function uddeIMdispatchEMN($var_msgid, $item_id, $cryptmode, $var_fromid, $var_t
 
 	// if e-mail traffic stopped, don't send.
 	if(!$config->emailtrafficenabled) {
+		return;
+	}
+	// This user cannot open the message, so no e-mail about it and certainly not its text.
+	if (uddeIMisKeptOut((int)$var_toid, $config)) {
 		return;
 	}
 

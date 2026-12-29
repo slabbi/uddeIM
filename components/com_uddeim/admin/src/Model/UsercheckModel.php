@@ -184,7 +184,7 @@ class UsercheckModel extends BaseDatabaseModel
         $notices  = (int) $config->noticelifespan > 0
             ? " OR (toread = 1 AND fromid = 0 AND systemflag <> 0 AND systemmessage = 'Forum' AND " . $older($config->noticelifespan) . ' AND ' . $older($config->noticelifespan, 'toreaddate') . ')' : '';
         $old      = [
-            'received' => $archived . '((toread = 1 AND ' . $older($config->ReadMessagesLifespan) . ') OR (toread = 0 AND `delayed` = 0 AND ' . $older($config->UnreadMessagesLifespan) . ')' . $notices . ')',
+            'received' => $archived . '((toread = 1 AND ' . $older($config->ReadMessagesLifespan) . ' AND ' . $older($config->ReadMessagesLifespan, 'toreaddate') . ') OR (toread = 0 AND `delayed` = 0 AND ' . $older($config->UnreadMessagesLifespan) . ')' . $notices . ')',
             'sent'     => $older($config->SentMessagesLifespan),
         ];
         $days = [];

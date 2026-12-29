@@ -85,7 +85,7 @@
 			label="COM_UDDEIM_EMN_AUTORESPONDER_TEXT_LABEL"
 			rows="4"
 			cols="60"
-			filter="string"
+			filter="raw"
 			showon="autoresponder:1"
 		/>
 		<field

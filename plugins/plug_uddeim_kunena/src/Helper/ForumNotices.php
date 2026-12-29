@@ -70,11 +70,13 @@ final class ForumNotices
             default                  => '',
         };
         $key   = strtoupper($type) . ($type === 'subscription' && !$message->parent ? '_TOPIC' : '');
-        $byLanguage = [];
+        $byLanguage  = [];
+        $isPublished = (int) $message->getCategory()->published === 1;
 
         foreach ($this->getReaders(array_diff($userIds, [$causedBy]), $type) as $userId => $tag) {
             // Kunena has just checked all users who follow the topic or category together. For many users, once more takes long.
-            if ($type === 'subscription' || self::mayRead($message, $userId)) {
+            // But Kunena 7 does not look if the category is published.
+            if (($type === 'subscription' && $isPublished) || self::mayRead($message, $userId)) {
                 $byLanguage[$tag][] = $userId;
             }
         }

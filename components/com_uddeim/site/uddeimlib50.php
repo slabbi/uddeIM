@@ -303,8 +303,13 @@ function uddeIMshowNoMessageAccess(int $itemId): void {
     uddeIMshowNotice(_UDDEIM_MESSAGENOACCESS, 'warning', 'index.php?option=com_uddeim&task=inbox&Itemid='.$itemId, _UDDEIM_INBOX);
 }
 
+/** Not Session::checkToken(): when the session has ended, that leaves the page and the text of the user is lost. */
 function uddeIMhasFormToken(): bool {
-    return Session::checkToken('post') || Session::checkToken('get');
+    $input = Factory::getApplication()->getInput();
+    $token = Session::getFormToken();
+
+    return $input->server->get('HTTP_X_CSRF_TOKEN', '', 'alnum') === $token
+        || $input->post->get($token, '', 'alnum') || $input->get->get($token, '', 'alnum');
 }
 
 function uddeIMrequireFormToken(int $itemId): void {
@@ -433,17 +438,19 @@ function uddeIMstripTags($text): string {
     return uddeIMkeepLessThan((string) $text, 'strip_tags');
 }
 
+/** A text that a user typed, without HTML tags. */
+function uddeIMcleanText(string $text): string {
+    // A browser sends a line break as two characters. The text counter counts one.
+    $text   = str_replace(["\r\n", "\r"], "\n", $text);
+    $filter = InputFilter::getInstance();
+    $text   = uddeIMkeepLessThan($text, static fn(string $part): string => (string) $filter->clean($part, 'STRING'));
+    return trim(uddeIMstripTags($text));
+}
+
 /** Read a message text from a Joomla input object, without HTML tags. */
 function uddeIMinputMessage(\Joomla\Input\Input $input, string $name, string $default = ''): string {
     $value = $input->get($name, $default, 'raw');
-    if (!is_string($value)) {
-        return $default;
-    }
-    // A browser sends a line break as two characters. The text counter counts one.
-    $value  = str_replace(["\r\n", "\r"], "\n", $value);
-    $filter = InputFilter::getInstance();
-    $value  = uddeIMkeepLessThan($value, static fn(string $text): string => (string) $filter->clean($text, 'STRING'));
-    return trim(uddeIMstripTags($value));
+    return is_string($value) ? uddeIMcleanText($value) : $default;
 }
 
 /**

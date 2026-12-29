@@ -33,8 +33,8 @@ final class Records
             $db    = $this->db;
             $query = $db->getQuery(true)
                 ->select($db->quoteName(
-                    ['r.id', 'r.title', 'r.user_id', 'r.published', 'r.hidden', 'r.access', 'r.ctime', 'r.extime', 'r.categories', 's.access', 's.published', 's.params', 't.published'],
-                    ['id', 'title', 'user_id', 'published', 'hidden', 'access', 'ctime', 'extime', 'categories', 'section_access', 'section_published', 'section_params', 'type_published']
+                    ['r.id', 'r.title', 'r.user_id', 'r.published', 'r.hidden', 'r.access', 'r.ctime', 'r.extime', 'r.categories', 's.access', 's.published', 's.params', 't.published', 't.params'],
+                    ['id', 'title', 'user_id', 'published', 'hidden', 'access', 'ctime', 'extime', 'categories', 'section_access', 'section_published', 'section_params', 'type_published', 'type_params']
                 ))
                 ->from($db->quoteName('#__js_res_record', 'r'))
                 ->join('INNER', $db->quoteName('#__js_res_sections', 's'), $db->quoteName('s.id') . ' = ' . $db->quoteName('r.section_id'))
@@ -61,6 +61,11 @@ final class Records
             return false;
         }
 
+        // The administrator can take a section offline for everyone.
+        if (!(new Registry((string) $record->section_params))->get('general.status', 1)) {
+            return false;
+        }
+
         if ($user->id && (int) $user->id === (int) $record->user_id) {
             return true;
         }
@@ -72,6 +77,38 @@ final class Records
             // Older versions of JoomCCK have a zero date for a record that does not expire.
             && (!$record->extime || str_starts_with($record->extime, '0000') || $record->extime > $now)
             && $this->mayReadCategories($record, $levels);
+    }
+
+    /**
+     * May this user read the comment? Its author can choose an access level, or make it private. The same rules as the page of
+     * JoomCCK, but stricter for moderators of one section.
+     *
+     * @param bool $isReply the ID is of the comment above it: JoomCCK does not tell the ID of the reply
+     */
+    public function mayReadComment(int $id, object $record, User $user, bool $isReply = false): bool
+    {
+        $db    = $this->db;
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['user_id', 'access', 'private']))
+            ->from($db->quoteName('#__js_res_comments'))
+            ->where($db->quoteName($isReply ? 'parent_id' : 'id') . ' = :id')
+            ->order($db->quoteName('id') . ' DESC')
+            ->bind(':id', $id, ParameterType::INTEGER);
+        $comment = $db->setQuery($query, 0, 1)->loadObject();
+
+        if (!$comment || (int) $comment->user_id === (int) $user->id) {
+            return (bool) $comment;
+        }
+
+        $levels      = $user->getAuthorisedViewLevels();
+        $params      = new Registry((string) $record->type_params);
+        $isAuthor    = (int) $user->id === (int) $record->user_id;
+        $isModerator = \in_array((int) $params->get('comments.comments_access_moderate'), $levels, true)
+            || ($isAuthor && $params->get('comments.comments_approve_author'));
+
+        return ($isModerator || \in_array((int) $comment->access, $levels, true))
+            && ((int) $comment->private !== 1 || \in_array((int) $params->get('comments.comments_hide_access'), $levels, true)
+                || ($isAuthor && $params->get('comments.comments_hide_access_author')));
     }
 
     /** The name as JoomCCK shows it in this section: the user name, or the real name when the section says so. */

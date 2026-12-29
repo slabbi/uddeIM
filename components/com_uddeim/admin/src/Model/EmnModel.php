@@ -87,7 +87,7 @@ class EmnModel extends FormModel
         if (empty($data['autoresponder'])) {
             unset($data['autorespondertext']);
         } else {
-            $text = strip_tags((string) ($data['autorespondertext'] ?? ''));
+            $text = uddeIMcleanText((string) ($data['autorespondertext'] ?? ''));
 
             if ((int) $config->maxlength > 0) {
                 $text = uddeIM_utf8_substr($config->languagecharset, $text, 0, (int) $config->maxlength);

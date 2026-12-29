@@ -79,7 +79,7 @@
 			</fieldset>
 			<fieldset name="advanced">
 				<field name="layout" type="modulelayout" default="_:default" label="JFIELD_ALT_LAYOUT_LABEL" description="MOD_UDDEIM_LAYOUT_DESC" class="form-select" validate="moduleLayout" />
-				<field name="moduleclass_sfx" type="textarea" rows="3" default="" validate="CssIdentifier" label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL" description="COM_MODULES_FIELD_MODULECLASS_SFX_DESC" />
+				<field name="moduleclass_sfx" type="textarea" rows="3" default="" validate="CssIdentifier" label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL" />
 			</fieldset>
 		</fields>
 	</config>

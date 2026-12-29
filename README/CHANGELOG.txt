@@ -140,6 +140,8 @@ New and improved - administrator tools:
 27.) Maintenance shows what a clean-up will delete before you start it.
      New setting to delete read forum notices sooner than messages,
      counted from the moment of reading.
+     The period for read messages starts at reading too. Before, it
+     started when the message was sent.
 28.) Statistics: "Messages per user" can be searched and sorted.
 29.) New optional user plugin that removes the uddeIM data of a user when
      the Joomla account is deleted.
@@ -167,6 +169,8 @@ Fixed - messages and mailboxes:
      second click on Send no longer sends the message twice.
 39.) The newdark template is readable on a light site template.
 40.) Text after a "<" and backslashes are kept in messages.
+     The same goes for a "<" in the autoresponder, in the description of
+     a contact list and in the search.
      Images with an https address in [img] tags are shown.
 41.) Pages fit on a phone in all uddeIM templates, and the tabs stay in
      one row in Helix Ultimate.
@@ -178,6 +182,8 @@ Fixed - messages and mailboxes:
      The users who waited longest get a reminder first. The scheduled
      task sends up to 100 reminders per run, the inbox at most 25 per
      hour. Before, some users never got one on a site with many users.
+     A locked member, or one who is banned in Community Builder, gets
+     no e-mails about messages.
 44.) A copy to yourself is also stored when the name of the recipient
      contains an apostrophe or is longer than 60 characters. The same
      goes for a system message of a user with such a long name.
@@ -194,6 +200,8 @@ Fixed - public frontend, moderation and autoresponder:
 49.) The autoresponder answers a moderated message after its approval.
 50.) Messages that wait for approval are left out of the automatic
      clean-up and of the reminders by e-mail.
+     They are not delivered when the recipient has blocked the sender
+     in the meantime. The administrator sees why.
 51.) The numeric captcha no longer stops with an error. The message
      form of the Community Builder plugin asks for the captcha too.
 52.) Guests can use e-mail addresses with newer domain names.
@@ -266,6 +274,8 @@ Fixed - administrator:
      button opens a help page of uddeIM.
      The group Administrator has access to uddeIM by default, as in
      Joomla's own components.
+     The permissions and the modules no longer show language keys
+     instead of a description.
      "Access Administration Interface" opens all pages of uddeIM, as in
      5.6.3. Only the options need "Configure ACL & Options".
 69.) Reported messages: administrators can delete a reported message for
@@ -329,6 +339,8 @@ Fixed - messages and lists:
      messages that wait for approval.
      Links in system and general messages work with every choice of
      "Allow BB code tags", as the form says.
+     The address of a link with its own text is kept when a message is
+     forwarded or sent by e-mail from the archive.
 85.) Contact lists keep line breaks, quotes and backslashes in their
      description. System messages accept every character in the password.
      Names of contact lists keep letters with accents and letters of other
@@ -415,6 +427,7 @@ New and improved - messages on the pages for visitors and members:
      language overrides keeps its own texts.
 104.) When the page was open for too long, a guest or member gets the
      form back with the text and can send it again.
+     For a guest this also works when the session has ended.
 105.) Visitors who are not logged in get a button to log in, and then
      return to the page they asked for.
 106.) A failed e-mail with an answer to a guest is reported. The values
