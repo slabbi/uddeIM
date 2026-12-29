@@ -26,6 +26,7 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Event\Event;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\IpHelper;
 use Kunena\Forum\Libraries\Access\KunenaAccess;
@@ -204,6 +205,29 @@ function uddeIMhasForumNotices(): bool {
 		return false;
 
 	return version_compare(uddeIMgetKunenaVersion(), '7.0', '>=');
+}
+
+/**
+ * The kind of messages that the inbox opens with, see uddeIMkindFilterSQL(). It is 1, without the notices of the forum,
+ * when the plugin "uddeIM Kunena" hides them outside the forum. The numbers of unread messages of uddeIM follow it.
+ */
+function uddeIMgetInboxKind(): int {
+	static $kind = null;
+	if ($kind !== null)
+		return $kind;
+
+	// Also the answer for a plugin that asks for it during the event below.
+	$kind = 0;
+	if (!uddeIMhasForumNotices() || !(new Registry(PluginHelper::getPlugin('kunena', 'uddeim_kunena')->params))->get('hide_outside', 0))
+		return $kind;
+
+	// In the list of conversations, all notices together are one line.
+	require_once(uddeIMgetPath('admin').'/config.class.php');
+	if ((new uddeimconfigclass())->enablepostbox)
+		return $kind;
+
+	$event = Factory::getApplication()->getDispatcher()->dispatch('onUddeimIsInForum', new Event('onUddeimIsInForum', ['inForum' => false]));
+	return $kind = $event->getArgument('inForum') ? 0 : 1;
 }
 
 /** Does the user want the e-mail of Kunena as well as the notice? Null before Kunena 8, which does not ask. "Kunena - Inbox" has the same choice. */

@@ -336,13 +336,20 @@ function uddeIMgetMailboxListState(\Joomla\Input\Input $input, $config): array {
         'filter_user' => $config->enablefilter ? (int) $input->getInt('filter_user') : 0,
         'filter_unread' => (int) ($config->enablefilter && uddeIMinputString($input, 'filter_unread')),
         'filter_flagged' => (int) ($config->enablefilter && uddeIMinputString($input, 'filter_flagged')),
-        'filter_kind' => max(0, min(2, (int) $input->getInt('filter_kind'))),
+        'filter_kind' => max(0, min(2, (int) $input->getInt('filter_kind', uddeIMgetInboxKind()))),
         'sort_mode' => $config->enablesort ? (int) $input->getInt('sort_mode', 0) : 0,
     ];
 }
 
 function uddeIMmailboxListQuery(array $listState): string {
-    $query = http_build_query(array_filter($listState), '', '&');
+    // The kind is only in the address when it is not the one that the inbox opens with. That can also be 0, all messages.
+    $kind  = $listState['filter_kind'] ?? null;
+    $query = http_build_query(
+        array_filter(['filter_kind' => 0] + $listState)
+            + ($kind !== null && (int) $kind !== uddeIMgetInboxKind() ? ['filter_kind' => (int) $kind] : []),
+        '',
+        '&'
+    );
 
     return $query !== '' ? '&' . $query : '';
 }

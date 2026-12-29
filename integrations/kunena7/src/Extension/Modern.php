@@ -41,6 +41,7 @@ final class Modern extends CMSPlugin implements SubscriberInterface
     {
         return [
             'onUddeimGetStyle'      => 'chooseStyle',
+            'onUddeimIsInForum'     => 'answerIsInForum',
             'onAfterDispatch'       => 'preparePage',
             'onAfterRender'         => 'insertHtml',
             'onKunenaGetButtons'    => 'addMessageButton',
@@ -59,13 +60,26 @@ final class Modern extends CMSPlugin implements SubscriberInterface
         $app = $this->getApplication();
 
         try {
-            $this->inForum = $app->isClient('site') && $this->params->get('forum_pages', 1) && $this->canShowInbox($app)
-                && ($api = $this->getApi()) && $api->getInboxSummary(1) && ForumPage::isOpen($app);
+            $this->inForum = $app->isClient('site') && $this->canShowInbox($app) && $this->hasInboxInForum($app);
             if ($this->inForum) {
                 $event->setArgument('style', 'modern');
             }
         } catch (\Throwable $error) {
             $this->inForum = false;
+            $this->log($error);
+        }
+    }
+
+    /** uddeIM asks whether its pages are in the forum for this user, also on other pages and for the refresh of a module. */
+    public function answerIsInForum(EventInterface $event): void
+    {
+        $app = $this->getApplication();
+
+        try {
+            if ($app->isClient('site') && ComponentHelper::isEnabled('com_kunena') && $this->hasInboxInForum($app)) {
+                $event->setArgument('inForum', true);
+            }
+        } catch (\Throwable $error) {
             $this->log($error);
         }
     }
@@ -190,6 +204,12 @@ final class Modern extends CMSPlugin implements SubscriberInterface
         }
         // The page shows messages of one user.
         $app->setHeader('Cache-Control', 'private, no-store, max-age=0', true);
+    }
+
+    /** The user has an inbox, and its pages get the frame of the forum. */
+    private function hasInboxInForum(CMSApplicationInterface $app): bool
+    {
+        return $this->params->get('forum_pages', 1) && ($api = $this->getApi()) && $api->getInboxSummary(1) && ForumPage::isOpen($app);
     }
 
     /** A normal page for a logged-in user, on a site with a forum. */

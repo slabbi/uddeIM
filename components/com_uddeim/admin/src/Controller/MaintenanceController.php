@@ -48,8 +48,8 @@ class MaintenanceController extends BaseController
 
         $this->setMessage(Text::sprintf('COM_UDDEIM_REPAIR_DONE', implode('; ', $lines)));
 
-        // The messages are gone, their attachments are left for that clean-up.
-        if (($done['mailbox'] ?? 0) + ($done['others'] ?? 0)) {
+        // The attachments of messages that are gone are left for that clean-up.
+        if (($done['mailbox'] ?? 0) + ($done['others'] ?? 0) && uddeIMgetUnusedFiles($config)) {
             $this->app->enqueueMessage(Text::sprintf('COM_UDDEIM_REPAIR_ATTACHMENTS', Text::_('COM_UDDEIM_MAINTENANCE_FILEPRUNE_HEAD')), 'notice');
         }
     }
