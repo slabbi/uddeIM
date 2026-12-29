@@ -28,6 +28,10 @@
 					<option value="end">PLG_SYSTEM_UDDEIM_CHAT_POSITION_END</option>
 					<option value="start">PLG_SYSTEM_UDDEIM_CHAT_POSITION_START</option>
 				</field>
+				<field name="uddeimpages" type="radio" default="1" layout="joomla.form.field.radio.switcher" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_UDDEIMPAGES_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_UDDEIMPAGES_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
 				<field name="messages" type="list" default="all" validate="options" label="PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_DESC">
 					<option value="all">PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_ALL</option>
 					<option value="chat">PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_CHAT</option>

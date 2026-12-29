@@ -60,13 +60,15 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         }
 
         try {
-            // The pages of uddeIM show the same messages already.
+            // The pages of uddeIM show the same messages, so the administrator can leave out the window there.
             if ($input->getCmd('option') === 'com_uddeim') {
                 if ('settings' === $input->getCmd('task', $input->getCmd('view', ''))) {
                     $this->addSetting();
                 }
 
-                return;
+                if (!$this->params->get('uddeimpages', 1)) {
+                    return;
+                }
             }
 
             $chat = $this->getConversations();
