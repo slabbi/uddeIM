@@ -23,6 +23,7 @@ use Uddeim\Plugin\System\UddeimChat\Helper\Choice;
 use Uddeim\Plugin\System\UddeimChat\Helper\Conversations;
 use Uddeim\Plugin\System\UddeimChat\Helper\Online;
 use Uddeim\Plugin\System\UddeimChat\Helper\PagePeople;
+use Uddeim\Plugin\System\UddeimChat\Helper\Presence;
 
 /**
  * A chat window on every page of the site, with the private messages of uddeIM.
@@ -85,9 +86,8 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
             $this->loadLanguage('plg_system_uddeim_chat', \dirname(__DIR__, 2));
 
             $online          = $this->hasOnlineList() && $chat->showsOnline();
-            $speed           = (string) $this->params->get('speed');
-            [$open, $closed] = self::SPEEDS[$speed] ?? self::SPEEDS['normal'];
-            $texts = [];
+            [$open, $closed] = $this->getSpeed();
+            $texts           = [];
 
             foreach (self::TEXTS as $key) {
                 $texts[$key] = Text::_('PLG_SYSTEM_UDDEIM_CHAT_' . $key);
@@ -101,7 +101,9 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 'position'  => $this->params->get('position') === 'start' ? 'start' : 'end',
                 'open'      => $open,
                 'closed'    => $closed,
-                'refresh'   => \in_array($speed, ['manual', 'saving'], true),
+                'refresh'   => \in_array($this->params->get('speed'), ['manual', 'saving'], true),
+                // On a small screen, the button would cover the buttons of the mailbox.
+                'mailbox'   => $input->getCmd('option') === 'com_uddeim',
                 'online'    => $online,
                 'page'      => $online ? $this->getPagePeople()->getKey() : '',
                 'idle'      => max(1, (int) $app->get('lifetime', 15)) * 60,
@@ -154,12 +156,17 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
 
     public function forgetUser(EventInterface $event): void
     {
-        $this->getChoice()->remove((int) ($event->getArgument('user', $event->getArgument('subject', []))['id'] ?? 0));
+        $this->getChoice()->forget((int) ($event->getArgument('user', $event->getArgument('subject', []))['id'] ?? 0));
     }
 
     private function hasOnlineList(): bool
     {
         return (bool) $this->params->get('onlinelist', 1);
+    }
+
+    private function getSpeed(): array
+    {
+        return self::SPEEDS[(string) $this->params->get('speed')] ?? self::SPEEDS['normal'];
     }
 
     private function getPagePeople(): PagePeople
@@ -193,7 +200,8 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
             $partner = $post->getInt('partner', 0);
             $result  = match ($post->getCmd('action')) {
                 'list'   => $chat->getList($post->getInt('limit', 0)),
-                'show'   => $chat->show($partner, max(0, $post->getInt('start', 0)), $post->getBool('read', false)),
+                'show'   => $chat->show($partner, max(0, $post->getInt('start', 0)), $post->getBool('read', false), $post->getBool('active', false)),
+                'leave'  => $chat->leave($partner),
                 'send'   => $chat->send(
                     $partner,
                     \uddeIMinputMessage($post, 'message'),
@@ -244,7 +252,11 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         $lifetime = max(1, (int) $this->getApplication()->get('lifetime', 15));
         $online   = new Online($api->getConfiguration(), $this->getDatabase(), (int) $user->id, $lifetime, $this->getPagePeople());
 
-        return new Conversations($api, $this->getDatabase(), (int) $user->id, $online, $chatOnly ? Conversations::ORIGIN : '');
+        [$open, $closed] = $this->getSpeed();
+        // Without news, the window asks three times less often, see getInterval() in chat.js.
+        $presence = new Presence($api, $this->getDatabase(), $open ? min(3 * $open, $closed) + 5 : 0);
+
+        return new Conversations($api, $this->getDatabase(), (int) $user->id, $online, $presence, $chatOnly ? Conversations::ORIGIN : '');
     }
 
     /** After a fault the page goes on without the window, the reason is in the log of Joomla. */

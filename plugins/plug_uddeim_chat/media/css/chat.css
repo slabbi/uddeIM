@@ -495,6 +495,13 @@
   }
 }
 
+/* On the pages of uddeIM the mailbox has buttons here, and one column up to this width. */
+@media (max-width: 61.99rem) {
+  .uddeim-chat-mailbox:not(.is-open) {
+    display: none;
+  }
+}
+
 @media print {
   .uddeim-chat {
     display: none;

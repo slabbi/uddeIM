@@ -24,7 +24,7 @@ final class Conversations
     public const ORIGIN = 'chat';
 
     /** @param string $origin Only show messages with this origin. Empty: all messages of users */
-    public function __construct(private \uddeIMAPI $api, private DatabaseInterface $db, private int $userId, private Online $online, private string $origin = '')
+    public function __construct(private \uddeIMAPI $api, private DatabaseInterface $db, private int $userId, private Online $online, private Presence $presence, private string $origin = '')
     {
     }
 
@@ -159,12 +159,31 @@ final class Conversations
         ], array_values($ids));
     }
 
-    /** One conversation, the oldest message first. $read: the user sees the messages now. */
-    public function show(int $partner, int $start, bool $read): array
+    /** The user closed the conversation or the page, or went to another one. */
+    public function leave(int $partner): array
+    {
+        $this->presence->leave($this->userId, $partner);
+
+        return [];
+    }
+
+    /**
+     * One conversation, the oldest message first.
+     *
+     * @param bool $read The messages are on the screen
+     * @param bool $active The user did something on the page a short time ago
+     */
+    public function show(int $partner, int $start, bool $read, bool $active = false): array
     {
         if ($partner < 1 || $partner === $this->userId) {
             return ['messages' => [], 'more' => false, 'closed' => '', 'name' => ''];
         }
+
+        if ($read && $active) {
+            $this->presence->see($this->userId, $partner);
+        }
+
+        $this->presence->check($partner, $this->userId);
 
         // All unread messages are on the first page, so that none stays unread without the user knowing.
         $limit    = $start ? self::PAGE : min(self::MAX_PAGE, max(self::PAGE, (int) $this->api->getInboxUnreadMessages($this->userId, $partner)));
@@ -221,8 +240,8 @@ final class Conversations
             return ['refused' => $this->explain('captcha')];
         }
 
-        // One e-mail is enough while the recipient has not read the earlier messages.
-        $notify = $this->api->getInboxUnreadMessages($partner, $this->userId) ? 0 : 1;
+        // No e-mail while the recipient looks at this conversation.
+        $notify = $this->presence->needsEmail($partner, $this->userId) ? 1 : 0;
         $reason = '';
         $id     = $this->api->sendUserMessage($this->userId, $partner, $message, $this->findReplyId($partner), $reason, $notify, 1, $about, self::ORIGIN);
 
@@ -235,6 +254,10 @@ final class Conversations
         // Without this setting, the sender may not notice the block. The form of uddeIM does the same.
         if (!$id && !($reason === 'blocked' && !$config->blockalert)) {
             return ['refused' => $this->explain($reason)];
+        }
+
+        if ($id) {
+            $this->presence->afterSending($partner, $this->userId, (int) $id);
         }
 
         return ['sent' => true, 'id' => (int) $id, 'held' => !$id && $this->wouldBeHeld($partner, $message)];

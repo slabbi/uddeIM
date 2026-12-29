@@ -34,7 +34,16 @@ final class Choice
         }
     }
 
-    public function remove(int $userId): void
+    /** Everything that the plugin keeps of this user, also of the open conversations, see Presence. */
+    public function forget(int $userId): void
+    {
+        $query = $this->db->getQuery(true)->delete($this->db->quoteName('#__user_profiles'))
+            ->where('(' . $this->db->quoteName('user_id') . ' = ' . $userId . ' AND ' . $this->db->quoteName('profile_key') . " LIKE 'uddeim\\_chat.%')"
+                . ' OR ' . $this->db->quoteName('profile_key') . ' = ' . $this->db->quote('uddeim_chat.open.' . $userId));
+        $this->db->setQuery($query)->execute();
+    }
+
+    private function remove(int $userId): void
     {
         $this->db->setQuery($this->where($this->db->getQuery(true)->delete($this->db->quoteName('#__user_profiles')), $userId))->execute();
     }

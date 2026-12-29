@@ -27,6 +27,7 @@
   const releaseTime = 3000; // for the next page in the same tab, before another tab goes on
   const oldAfter = 600000; // a message that should have been sent this long ago is not sent without the user
   const keepClaims = 86400000; // a copy of a message that was sent can come back until then
+  const activeTime = 120000; // after this time without a sign of the user, the server sends e-mails again
   const lively = 60000; // after this time without news, the open window asks less often
 
   // about: what the next message is about, from a link of another extension (partner, reference, title)
@@ -35,6 +36,7 @@
   let unread = options.unread;
   let lastCheck = Date.now();
   let lastActivity = Date.now();
+  let lastSign = Date.now(); // of the user, without scrolling, because a new message scrolls too
   let ended = false;
   let busy = false;
   let sending = false;
@@ -101,6 +103,7 @@
 
   // ------------------------------------------------------------------ the parts of the window
   const root = element('div', `uddeim-chat uddeim-chat-${options.position}`);
+  root.classList.toggle('uddeim-chat-mailbox', options.mailbox);
   const launcher = iconButton('uddeim-chat-launcher', text.OPEN, 'M21 12a8 8 0 0 1-8 8H4l2-3.5A8 8 0 1 1 21 12Z');
   const badge = element('span', 'uddeim-chat-badge');
   const panel = element('section', 'uddeim-chat-panel');
@@ -238,14 +241,27 @@
   // ------------------------------------------------------------------ requests
   const isSeen = () => state.open && !document.hidden;
 
+  const request = (action, data, keepalive = false) => fetch(options.url, {
+    method: 'POST',
+    credentials: 'same-origin',
+    keepalive,
+    headers: { 'X-CSRF-Token': Joomla.getOptions('csrf.token', ''), Accept: 'application/json' },
+    body: new URLSearchParams({ action, ...data }),
+  });
+
+  /** The conversation that the server knows as open: it sends no e-mail about messages there. */
+  let watched = 0;
+
+  const leave = () => {
+    if (watched) {
+      request('leave', { partner: watched }, true).catch(() => {});
+      watched = 0;
+    }
+  };
+
   /** The answer of the server, or null if there is none. */
   const ask = async (action, data = {}) => {
-    const response = await fetch(options.url, {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'X-CSRF-Token': Joomla.getOptions('csrf.token', ''), Accept: 'application/json' },
-      body: new URLSearchParams({ action, ...data }),
-    });
+    const response = await request(action, data);
     const answer = response.ok ? (await response.json()).data : null;
 
     if (answer?.end) {
@@ -519,7 +535,11 @@
 
   const loadConversation = async () => {
     const current = view;
-    const answer = await ask('show', { partner: state.partner, start: 0, read: isSeen() ? 1 : 0, known });
+    const isActive = isSeen() && Date.now() - lastSign < activeTime;
+
+    watched = isActive ? state.partner : 0;
+
+    const answer = await ask('show', { partner: state.partner, start: 0, read: isSeen() ? 1 : 0, active: isActive ? 1 : 0, known });
 
     if (!answer || current !== view || answer.same) {
       return;
@@ -877,6 +897,10 @@
     showStatus(ended ? text.EXPIRED : '');
     store();
 
+    if (!state.open || state.finding || state.partner !== watched) {
+      leave();
+    }
+
     if (!state.open) {
       return;
     }
@@ -1078,11 +1102,23 @@
         sendWaiting();
       }
     });
-    window.addEventListener('pagehide', () => claim(releaseTime, true));
+    window.addEventListener('pagehide', () => {
+      leave();
+      claim(releaseTime, true);
+    });
     ['pointerdown', 'pointermove', 'keydown', 'scroll', 'focus'].forEach((name) => {
       window.addEventListener(name, () => { lastActivity = Date.now(); }, { passive: true, capture: true });
     });
-    document.addEventListener('visibilitychange', check);
+    ['pointerdown', 'pointermove', 'keydown', 'wheel'].forEach((name) => {
+      window.addEventListener(name, () => { lastSign = Date.now(); }, { passive: true, capture: true });
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        leave();
+      } else {
+        check();
+      }
+    });
     timer = setInterval(check, 1000);
   };
 
