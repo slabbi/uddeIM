@@ -415,6 +415,7 @@ New and improved - messages on the pages for visitors and members:
      language overrides keeps its own texts.
 104.) When the page was open for too long, a guest or member gets the
      form back with the text and can send it again.
+     For a guest this also works when the session has ended.
 105.) Visitors who are not logged in get a button to log in, and then
      return to the page they asked for.
 106.) A failed e-mail with an answer to a guest is reported. The values

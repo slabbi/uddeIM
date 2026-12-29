@@ -303,8 +303,13 @@ function uddeIMshowNoMessageAccess(int $itemId): void {
     uddeIMshowNotice(_UDDEIM_MESSAGENOACCESS, 'warning', 'index.php?option=com_uddeim&task=inbox&Itemid='.$itemId, _UDDEIM_INBOX);
 }
 
+/** Not Session::checkToken(): when the session has ended, that leaves the page and the text of the user is lost. */
 function uddeIMhasFormToken(): bool {
-    return Session::checkToken('post') || Session::checkToken('get');
+    $input = Factory::getApplication()->getInput();
+    $token = Session::getFormToken();
+
+    return $input->server->get('HTTP_X_CSRF_TOKEN', '', 'alnum') === $token
+        || $input->post->get($token, '', 'alnum') || $input->get->get($token, '', 'alnum');
 }
 
 function uddeIMrequireFormToken(int $itemId): void {
