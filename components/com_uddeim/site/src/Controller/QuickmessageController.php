@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Session\Session;
+use Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter;
 
 /**
  * Sends a message from the short form, see getQuickMessageAttributes() in the API.
@@ -67,7 +68,12 @@ class QuickmessageController extends BaseController
             return [false, $this->explain($reason, $userId, $config)];
         }
 
-        return [true, _UDDEIM_MESSAGE_SENT . ($id && \uddeIMgetDelayed($id) ? '. ' . _UDDEIM_HELDFORAPPROVAL : '')];
+        // A message to a user with a hidden block is not stored, but the answer must be the same as for other recipients.
+        $held = $id
+            ? \uddeIMgetDelayed($id)
+            : \uddeIMgetEMNmoderated($userId) || MessageFilter::check(trim(\uddeIMstripTags($message)), $userId, [$this->input->post->getInt('recip')], $config);
+
+        return [true, _UDDEIM_MESSAGE_SENT . ($held ? '. ' . _UDDEIM_HELDFORAPPROVAL : '')];
     }
 
     /** The text for a reason of sendUserMessage(). */
