@@ -40,4 +40,4 @@ New since release candidate 1:
 - The links of Community Builder to write to somebody open the window.
 - On the pages of uddeIM, the button is not there on small screens.
 
-These changes were tested on Joomla 5.4.12 and 6.2.2 with the development version of uddeIM 6.0, and with Community Builder 2.12.0: the links in the profile, its menu, the connections and a list of users, the online status, the pictures and banned users. Release candidate 1 was tested with Kunena 7.1.3 and 8.0.0-RC1 and JEM 5.0.2. Not tested: a busy site with real members. The German and French texts were not proofread.
+These changes were tested on Joomla 5.4.12 and 6.2.2 with the development version of uddeIM 6.0, and with Community Builder 2.12.0: the links in the profile, its menu, the connections and a list of users, the online status, the pictures and banned users. The lists "Online from this topic" and "Online from this event" were tested with Kunena 7.1 on Joomla 5.4.12, with Kunena 8.0.0-RC1 on Joomla 6.2.2, and with JEM 5.0 on both. Not tested: a busy site with real members. The German and French texts were checked, but not by a native speaker.
