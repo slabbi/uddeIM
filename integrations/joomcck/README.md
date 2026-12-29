@@ -20,7 +20,7 @@ In the options you can switch the button and the notices on or off, and choose w
 ## Good to know
 
 - There is no button for guests, at your own records, when you may not write to the author because of the groups, and when the template of JoomCCK hides the author.
-- Users only get notices about records that they may read. Moderators with extra rights in JoomCCK may miss a notice about a record that is not public.
+- Users only get notices about records and comments that they may read. Moderators with extra rights in JoomCCK may miss a notice about a record that is not public.
 - One unread notice is enough for more comments on the same record.
 
 Tested with JoomCCK 6.4.10 on Joomla 5.4.12 and 6.2.2.
