@@ -30,6 +30,14 @@ With the field "Access" of the plugin you choose which users have the window.
 - System messages, messages of visitors and archived messages are only in uddeIM. The window is also on the pages of uddeIM itself, but on screens narrower than 992 pixels the button is not there, because it would cover the buttons of the mailbox. Also, the mailbox there only shows new messages when the page is loaded again. You can turn this off in the plugin.
 - If a user is blocked and the setting "Blocked user information" is off, the message disappears from the window on the next page, as it is not in the outbox either.
 
-## Release candidate 1
+## Release candidate 2
 
-Tested on Joomla 5.4.12 with Kunena 7.1.3 and on Joomla 6.2.2 with Kunena 8.0.0-RC1, both with JEM 5.0.2 and the development version of uddeIM 6.0. Not tested: Community Builder, and a busy site with real members. The German and French texts were not proofread.
+New since release candidate 1:
+
+- A message that waits for the pause is not lost when the user closes the tab, and is stored once if more tabs are open.
+- No e-mail while the recipient has the conversation open.
+- Hidden users of uddeIM have no online status, except for administrators.
+- The links of Community Builder to write to somebody open the window.
+- On the pages of uddeIM, the button is not there on small screens.
+
+These changes were tested on Joomla 5.4.12 and 6.2.2 with the development version of uddeIM 6.0, without other extensions. The links of Community Builder were only tested on an imitated page. Release candidate 1 was tested with Kunena 7.1.3 and 8.0.0-RC1 and JEM 5.0.2. Not tested: Community Builder itself, and a busy site with real members. The German and French texts were not proofread.
