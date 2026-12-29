@@ -602,6 +602,8 @@ Above the inbox, users can choose to see all messages, only private messages or 
 
 In the plugin "uddeIM Kunena" you can switch them off with "Forum notices in the inbox", or choose which notices users get. The e-mails of the forum do not change.
 
+With "Hide outside the forum" in the same plugin, users keep the notices, but the inbox of uddeIM opens with only the private messages. The unread messages in the menu and the modules of uddeIM then do not count the notices. The choice "Forum" above the inbox shows how many are new. The link to the inbox in the forum itself still opens all messages, and its number counts them all. The option does nothing when the pages of uddeIM are inside the forum, or when uddeIM shows conversations: there, all notices together are one line.
+
 Users decide for themselves too: with **Forum notices** on their settings page in uddeIM, they can switch the notices off or on, and choose which kinds they want, for example mentions but no thanks. This choice is only there when the notices are on in the plugin. See [the pictures](../docs/screenshots/kunena.md#notices-of-the-forum-on-or-off).
 
 ### Kunena 8 has its own inbox. Do I need it?

@@ -76,6 +76,10 @@ class uddeIMAPI {
 			case 'inbox':
 				$link = "index.php?option=com_uddeim&task=inbox".($Itemid ? "&Itemid=".$Itemid : "");
 				break;
+			case 'inboxall':
+				// Also the notices of the forum, when the inbox opens without them.
+				$link = "index.php?option=com_uddeim&task=inbox".uddeIMmailboxListQuery(['filter_kind' => 0]).($Itemid ? "&Itemid=".$Itemid : "");
+				break;
 			case 'outbox':
 				$link = "index.php?option=com_uddeim&task=outbox".($Itemid ? "&Itemid=".$Itemid : "");
 				break;
@@ -387,7 +391,7 @@ class uddeIMAPI {
 			];
 		}
 		return ['unread' => (int)$this->getInboxUnreadMessages($userid),
-			'inboxUrl' => $this->getLinkToBox('inbox', 2), 'items' => $items];
+			'inboxUrl' => $this->getLinkToBox('inboxall', 2), 'items' => $items];
 	}
 
 	// One message, or null when this user has no such message.

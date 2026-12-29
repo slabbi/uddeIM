@@ -249,10 +249,11 @@ class UddeimHelper
         return rtrim($space ? mb_substr($short, 0, $space) : $short) . '…';
     }
 
-    /** Unread messages of a user, without the trash and without messages that wait for approval. */
+    /** Unread messages of a user, without the trash, messages that wait for approval and notices of the forum that the inbox does not open with. */
     private function getUnreadCondition(int $userId, string $alias = ''): string
     {
-        return "{$alias}toid=" . $userId . " AND {$alias}toread=0 AND {$alias}totrash=0 AND {$alias}`delayed`=0" . \uddeIMnotExpired($alias);
+        return "{$alias}toid=" . $userId . " AND {$alias}toread=0 AND {$alias}totrash=0 AND {$alias}`delayed`=0" . \uddeIMnotExpired($alias)
+            . \uddeIMkindFilterSQL(\uddeIMgetInboxKind(), $alias);
     }
 
     private function getAssets(): \Joomla\CMS\WebAsset\WebAssetManager

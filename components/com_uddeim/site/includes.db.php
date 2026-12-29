@@ -820,10 +820,10 @@ function uddeIMgetArchiveCount($myself, $filter_user=0, $filter_unread=0, $filte
 
 // Condition for the kind of messages in the inbox: 0 = all, 1 = without the notices of the forum, 2 = only these notices.
 // They come from the plugin "uddeIM Kunena" as system messages of the sender "Forum".
-function uddeIMkindFilterSQL(int $kind): string {
+function uddeIMkindFilterSQL(int $kind, string $alias = 'a.'): string {
 	if (!$kind)
 		return "";
-	return " AND ".($kind == 1 ? "NOT " : "")."(a.fromid=0 AND a.systemflag<>0 AND a.systemmessage='Forum')";
+	return " AND ".($kind == 1 ? "NOT " : "")."(".$alias."fromid=0 AND ".$alias."systemflag<>0 AND ".$alias."systemmessage='Forum')";
 }
 
 function uddeIMgetInboxCount($myself, $filter_user=0, $filter_unread=0, $filter_flagged=0, $search=null, $filter_kind=0) {
@@ -859,9 +859,10 @@ function uddeIMnotExpired(string $alias = ''): string {
 	return " AND NOT (".$alias."toread=0 AND ".$alias."expires>0 AND ".$alias."expires<".uddeIMstoredTime().")";
 }
 
+// The number that uddeIM shows: without the notices of the forum when the inbox opens without them.
 function uddeIMgetUnreadMessageCount($myself): int {
 	$database = uddeIMgetDatabase();
-	$sql = "SELECT COUNT(id) FROM `#__uddeim` WHERE `delayed`=0 AND totrash=0 AND toread=0 AND toid=".(int)$myself.uddeIMnotExpired();
+	$sql = "SELECT COUNT(id) FROM `#__uddeim` WHERE `delayed`=0 AND totrash=0 AND toread=0 AND toid=".(int)$myself.uddeIMnotExpired().uddeIMkindFilterSQL(uddeIMgetInboxKind(), '');
 	$database->setQuery($sql);
 	return (int)$database->loadResult();
 }

@@ -339,7 +339,8 @@ class getuddeimTab extends cbPMSHandler {
 			if (function_exists('uddeIMcheckMailboxAccess') && uddeIMcheckMailboxAccess((int)$userid, $this->config) !== null)
 				return 0;
 
-			return uddeIMgetInboxCount( $userid, 0, 1 );
+			// The inbox can open without the notices of the Kunena forum. An older uddeIM does not have this function.
+			return uddeIMgetInboxCount( $userid, 0, 1, 0, null, function_exists('uddeIMgetInboxKind') ? uddeIMgetInboxKind() : 0 );
 		} catch (\Throwable $e) {
 			$this->_logFault($e);
 			return 0;

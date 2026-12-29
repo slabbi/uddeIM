@@ -75,7 +75,7 @@ The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>
 | `markAsRead($userid, $messageid, $read = true)` | `true` if the message was marked as read or unread | 7 |
 | `markNoticesAsRead($userid, $sender, array $texts)` | Number of unread notices of this sender that are now read | 7 |
 | `getItemid()` | ID of the uddeIM menu item, or `null` | 2 |
-| `getLinkToBox($box, $sef = 0)` | Address of a page. `$box`: `inbox`, `outbox`, `archive`, `trashcan`, `settings`, `compose` or `contacts` | 1 |
+| `getLinkToBox($box, $sef = 0)` | Address of a page. `$box`: `inbox`, `inboxall` (with the notices of the forum, also when the inbox opens without them), `outbox`, `archive`, `trashcan`, `settings`, `compose` or `contacts` | 1 |
 | `getLinkToMessage($messageid, $sef = 0)` | Address of a received message | 7 |
 | `getLinkToCompose($toid, $sef = 0)` | Address of the form for a new message to this user | 7 |
 | `getQuickMessageAttributes($toid, $display = 'window')` | Attributes that let a link open a short form on the same page | 7 |
@@ -549,6 +549,14 @@ uddeIM sends this event for each page of the frontend, before it makes the page.
 | Argument | Meaning |
 | --- | --- |
 | `style` | Name of a folder in `components/com_uddeim/templates`. uddeIM ignores a name that does not exist. |
+
+### onUddeimIsInForum
+
+uddeIM sends this event when the notices of the Kunena forum are hidden outside the forum. A plugin that shows the pages of uddeIM inside the forum answers it, on each page of the site. The inbox then opens with the notices.
+
+| Argument | Meaning |
+| --- | --- |
+| `inForum` | Set this to `true` when the inbox of the current user is inside the forum |
 
 ### onUddeimGetReference
 

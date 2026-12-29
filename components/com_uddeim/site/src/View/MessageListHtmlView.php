@@ -120,7 +120,7 @@ abstract class MessageListHtmlView extends MailboxHtmlView
 
         if (!$rows) {
             $this->emptyMessage = $this->capture(
-                'uddeIMshowNoMessage', $page, $filter[0] || $kind || $search?->isActive(), $filter[1], $filter[2]
+                'uddeIMshowNoMessage', $page, $filter[0] || ($kind && $kind !== \uddeIMgetInboxKind()) || $search?->isActive(), $filter[1], $filter[2]
             );
 
             return 'none';

@@ -30,7 +30,7 @@ extract($displayData);
                 <form name="filterform" method="post" action="<?php echo $action; ?>">
                     <?php echo HTMLHelper::_('form.token'); ?>
                     <input type="hidden" name="sort_mode" value="<?php echo $sort; ?>" />
-                    <?php if ($kind) : ?><input type="hidden" name="filter_kind" value="<?php echo $kind; ?>" /><?php endif; ?>
+                    <?php if ($kind || \uddeIMgetInboxKind()) : ?><input type="hidden" name="filter_kind" value="<?php echo $kind; ?>" /><?php endif; ?>
                     <span title="<?php echo $title; ?>"><?php echo _UDDEIM_FILTER; ?></span>
                     <select name="filter_user" aria-label="<?php echo $title; ?>">
                         <?php foreach ($users as $id => $name) : ?>
