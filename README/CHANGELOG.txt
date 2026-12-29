@@ -562,7 +562,7 @@ New - the plugin plug_uddeim_contentlink:
      by default.
 
 New - privacy requests of Joomla:
-138.) New optional plugin "Privacy - uddeIM": the messages and settings
+139.) New optional plugin "Privacy - uddeIM": the messages and settings
      of a user or guest are part of the export and the removal in
      Users > Privacy.
 
