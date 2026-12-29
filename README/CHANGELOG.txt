@@ -195,6 +195,8 @@ Fixed - public frontend, moderation and autoresponder:
      when such messages were forwarded.
 47.) Automatic forwarding of public messages follows the same rules as
      for registered users, and the copy keeps the name of the sender.
+     A copy is left out when the sender may not write to the user who
+     gets it.
 48.) The public form uses its own settings for real names and hidden
      users.
 49.) The autoresponder answers a moderated message after its approval.
@@ -202,6 +204,8 @@ Fixed - public frontend, moderation and autoresponder:
      clean-up and of the reminders by e-mail.
      They are not delivered when the recipient has blocked the sender
      in the meantime. The administrator sees why.
+     An answer to a guest that needs approval is not sent, because it
+     would be mailed at once.
 51.) The numeric captcha no longer stops with an error. The message
      form of the Community Builder plugin asks for the captcha too.
 52.) Guests can use e-mail addresses with newer domain names.

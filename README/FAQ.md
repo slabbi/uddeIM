@@ -317,6 +317,7 @@ Use the table **Blocking > Rules per user group**. For each group of registered 
 - A message to three users counts as three messages. Replies count too, a copy to yourself does not. The day starts at midnight in the time zone of the site.
 - A message that waits for approval counts, also when an administrator deletes it. Automatic replies, automatic forwarding, system messages and notices from the forum do not count.
 - The rules are for ordinary registered users. Special users and administrators can always write.
+- An automatically forwarded copy follows the same rules: it is left out when the sender may not write to the user who gets the copy.
 - **Blocked groups** still applies, whatever the table says. There is one exception, for sites with Community Builder: with **Unblock CB connections** on, a member can write to somebody in a blocked group who has this member as a connection. The exception does not apply to this table. If members can connect without approval (**Mutual Consent** off in Community Builder), they can give themselves this exception, so switch **Unblock CB connections** off then.
 
 ## Attachments
@@ -467,7 +468,7 @@ uddeIM has no page to browse the mailboxes of users. An administrator does see r
 
 "Secure" needs the file `uddeim-key.php`. Keep a copy of it: without this file nobody can read the messages. Read "Secure message storage" in [Installation and upgrade](INSTALL%20AND%20UPGRADE.txt) first.
 
-None of these choices is end-to-end encryption. A change applies to new messages only.
+None of these choices is end-to-end encryption. A change applies to new messages only. Attachments are never encrypted.
 
 ### Old messages show unreadable text. What can I do?
 
