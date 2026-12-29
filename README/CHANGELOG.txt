@@ -194,6 +194,8 @@ Fixed - public frontend, moderation and autoresponder:
 49.) The autoresponder answers a moderated message after its approval.
 50.) Messages that wait for approval are left out of the automatic
      clean-up and of the reminders by e-mail.
+     They are not delivered when the recipient has blocked the sender
+     in the meantime. The administrator sees why.
 51.) The numeric captcha no longer stops with an error. The message
      form of the Community Builder plugin asks for the captcha too.
 52.) Guests can use e-mail addresses with newer domain names.
