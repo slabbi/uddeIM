@@ -34,6 +34,7 @@ class ModulesModel extends BaseDatabaseModel
         'user/uddeim'                => 'User - uddeIM',
         'kunena/uddeim_kunena'       => 'uddeIM Kunena',
         'task/uddeim'                => 'Task - uddeIM',
+        'privacy/uddeim'             => 'Privacy - uddeIM',
         'system/uddeimmodern'        => 'uddeIM Modern for Kunena',
     ];
 

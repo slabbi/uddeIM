@@ -465,6 +465,17 @@ They stay in the database until you run a repair. The optional plugin `plug_udde
 
 uddeIM has no page to browse the mailboxes of users. An administrator does see reported messages and messages that wait for approval, except when they are encrypted with a password. Someone with access to the files and the database can read more; see the next question.
 
+### A user asks for a copy or the removal of personal data. What can I do?
+
+Joomla handles such requests at **Users > Privacy**. Enable the optional plugin "Privacy - uddeIM" (`plug_uddeim_privacy`), then uddeIM takes part:
+
+- **Export:** the file of Joomla also contains the messages that the user sent and received, the settings, the contact lists, the blocked users and the reports by the user. Attachments are listed by name. The text of messages that are encrypted with a password is not included, because uddeIM does not know the password.
+- **Removal:** the settings, contact lists and blocks are deleted and the mailbox is emptied. Messages that the user sent stay in the mailboxes of the recipients, with the text that Joomla puts in place of the name of the user.
+
+Joomla finds a guest by the e-mail address that the guest entered with a message. A removal deletes this name and address from the messages.
+
+The clean-up of messages deletes emptied messages from the database after the other user has deleted them too.
+
 ### Which encryption should I choose?
 
 | System > Use encryption | Meaning |

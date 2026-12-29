@@ -24,6 +24,8 @@ plug_uddeim_hooks_j50             legacy, only for older extensions that
                                   use the hooks of uddeIM
 plug_uddeim_user_j50              removes the uddeIM data of a user when
                                   the Joomla account is deleted
+plug_uddeim_privacy_j50           messages and settings of a user in the
+                                  privacy requests of Joomla
 plug_uddeim_task_j50              scheduled tasks: clean-up of messages
                                   and attachments, reminder e-mails
 cb2_plug_pms_uddeim_j50           Community Builder: messages
@@ -180,6 +182,15 @@ Add-on, not part of pkg_uddeim. Notices in the uddeIM inbox when
 someone replies to your comment in JComments. Update uddeIM itself
 before this plugin, enable the plugin after installation and set the
 layout "Tree" in JComments.
+
+
+plug_uddeim_privacy                                      (PLUGIN)
+------------------------------------------------------------------
+Adds the uddeIM data to the privacy requests of Joomla (Users >
+Privacy). An export contains the messages, settings, contact lists
+and blocks of the user. A removal deletes these, but messages stay
+in the mailboxes of other users. Works for guests too, by their
+e-mail address. Enable the plugin after installation.
 
 
 plug_uddeim_task                                         (PLUGIN)

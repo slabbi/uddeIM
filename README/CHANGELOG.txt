@@ -567,6 +567,11 @@ New - the plugin plug_uddeim_contentlink:
 138.) Notice for the author when someone else publishes the article. Off
      by default.
 
+New - privacy requests of Joomla:
+139.) New optional plugin "Privacy - uddeIM": the messages and settings
+     of a user or guest are part of the export and the removal in
+     Users > Privacy.
+
 
 Changes in 5.6.3:
 =================
