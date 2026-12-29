@@ -98,6 +98,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 'url'       => Route::_('index.php?option=com_ajax&group=system&plugin=uddeimChat&format=json', false),
                 'user'      => (int) $app->getIdentity()->id,
                 'unread'    => $chat->countUnread(),
+                'last'      => $chat->getLastSent(),
                 'position'  => $this->params->get('position') === 'start' ? 'start' : 'end',
                 'open'      => $open,
                 'closed'    => $closed,

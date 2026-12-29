@@ -20,6 +20,9 @@ final class Conversations
     private const PAGE              = 20;
     private const MAX_PAGE          = 100;
 
+    /** Seconds that a request waits for another one that is sending a message */
+    private const LOCK_TIME = 15;
+
     /** uddeIM keeps this name with each message from the window, and asks for its text with onUddeimGetOrigin. */
     public const ORIGIN = 'chat';
 
@@ -48,6 +51,14 @@ final class Conversations
     public function countUnread(): int
     {
         $query = 'SELECT COUNT(*) FROM ' . $this->db->quoteName('#__uddeim', 'a') . ' WHERE ' . $this->received() . $this->ofOrigin() . ' AND a.toread = 0';
+
+        return (int) $this->db->setQuery($query)->loadResult();
+    }
+
+    /** The newest message that the user sent, or 0. */
+    public function getLastSent(): int
+    {
+        $query = 'SELECT MAX(id) FROM ' . $this->db->quoteName('#__uddeim') . ' WHERE fromid = ' . $this->userId;
 
         return (int) $this->db->setQuery($query)->loadResult();
     }
@@ -217,12 +228,30 @@ final class Conversations
 
     /**
      * @param string $about Reference to the page that the message is about, see onUddeimGetReference in the API
-     * @param ?int $after The browser got no answer to an earlier try. This was the newest message that it knew then.
+     * @param ?int $after The message can have been sent already, by an earlier try or another tab. This was the newest message
+     *                    that the browser knew before
      * @param bool $old The message waited so long, for example in a closed browser, that the user has to decide
      *
      * @return array sent, id and held, or wait (seconds before another try), or refused (text for the user)
      */
     public function send(int $partner, string $message, string $about = '', ?int $after = null, bool $old = false): array
+    {
+        // Several tabs can send the same message at the same time. One by one, the second request finds the message of the first.
+        // The name is for the whole database server, where other sites can be.
+        $name = "CONCAT('uddeim_chat_', MD5(CONCAT(DATABASE(), " . $this->db->quote('|' . $this->db->getPrefix() . '|' . $this->userId) . ')))';
+
+        if (!$this->db->setQuery('SELECT GET_LOCK(' . $name . ', ' . self::LOCK_TIME . ')')->loadResult()) {
+            throw new \RuntimeException('Another request of this user is still sending a message.');     // the browser tries again
+        }
+
+        try {
+            return $this->sendNow($partner, $message, $about, $after, $old);
+        } finally {
+            $this->db->setQuery('SELECT RELEASE_LOCK(' . $name . ')')->loadResult();
+        }
+    }
+
+    private function sendNow(int $partner, string $message, string $about, ?int $after, bool $old): array
     {
         $earlier = $after === null ? 0 : $this->findSent($partner, $message, $after, $about !== '');
 

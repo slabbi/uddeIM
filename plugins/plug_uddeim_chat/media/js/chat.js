@@ -48,7 +48,7 @@
   let shown = new Map(); // id => element
   let loaded = 0; // number of messages that the server went through, for "older messages"
   let day = '';
-  let lastId = 0; // the newest message that this page knows
+  let lastId = options.last; // the newest message that this page knows
   let lastNews = Date.now();
   let conversationLimit = page;
   let closed = ''; // why the user cannot write in this conversation
@@ -608,6 +608,7 @@
   const claimsKey = `${storageKey}.claims`;
   const waitingKey = `${storageKey}.waiting`;
   const self = newId();
+  const written = new Set(); // the messages that the user wrote on this page
 
   const readShared = (key) => {
     try {
@@ -718,8 +719,8 @@
 
     sending = true;
 
-    // The page or tab that had the message before can have sent it without getting the answer.
-    const isInherited = Boolean(claimed && claimed.by !== self && claimed.after !== undefined);
+    // Another page or tab can have sent a message that it had before, or can do so right now. So the server has to look.
+    const isInherited = !written.has(item.id) || Boolean(claimed && claimed.by !== self);
     const again = Boolean(item.tries) || isInherited;
     const old = Date.now() - item.due > oldAfter;
     let refused = '';
@@ -728,7 +729,15 @@
 
     item.busy = true;
     item.tries = (item.tries || 0) + 1;
-    item.after = (isInherited ? claimed.after : item.after) ?? Math.max(lastId, item.base || 0);
+
+    if (isInherited) {
+      // Not the newest message of this page, that can be the same message from another tab.
+      const { base, after } = { ...item, ...readShared(waitingKey)[item.id] };
+      item.after = claimed?.after ?? after ?? base ?? lastId;
+    } else {
+      item.after ??= Math.max(lastId, item.base);
+    }
+
     claim(claimTime);
     store();
     showWaiting();
@@ -788,6 +797,7 @@
     } else if (!pause) {
       settle([item]);
       state.waiting = state.waiting.filter((waiting) => waiting !== item);
+      claim(claimTime);
 
       if (state.open && state.partner === item.partner) {
         const current = view;
@@ -833,7 +843,9 @@
     delete state.drafts[state.partner];
     fitInput();
     showStatus('');
-    state.waiting.push({ id: newId(), at: Date.now(), due: Date.now(), base: lastId, partner: state.partner, name: state.name, message, about: about.hidden ? '' : state.about.reference, aboutTitle: about.hidden ? '' : state.about.title });
+    const id = newId();
+    written.add(id);
+    state.waiting.push({ id, at: Date.now(), due: Date.now(), base: lastId, partner: state.partner, name: state.name, message, about: about.hidden ? '' : state.about.reference, aboutTitle: about.hidden ? '' : state.about.title });
 
     if (!about.hidden) {
       state.about = null;
