@@ -302,7 +302,7 @@ function uddeIMpublicDispatchEMN($var_msgid, $item_id, $var_fromname, $var_toid,
 	$pathtosite  = uddeIMgetPath('live_site');
 
 	// if e-mail traffic stopped, don't send.
-	if(!$config->emailtrafficenabled) {
+	if(!$config->emailtrafficenabled || uddeIMisKeptOut((int)$var_toid, $config)) {
 		return;
 	}
 
