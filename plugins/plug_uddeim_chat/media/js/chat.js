@@ -329,9 +329,12 @@
     }
 
     let people = null;
+    let more = false;
 
     try {
-      people = (await ask(term ? 'find' : 'online', term ? { term } : { page: options.page }))?.people;
+      const answer = await ask(term ? 'find' : 'online', term ? { term } : { page: options.page });
+      people = answer?.people;
+      more = !term && Boolean(answer?.more);
     } catch (e) {
       // See below.
     }
@@ -373,6 +376,7 @@
     found.replaceChildren(...(term ? createGroup('', people) : [
       ...createGroup(options.page.startsWith('topic') ? text.ONLINE_TOPIC : text.ONLINE_EVENT, people.filter((person) => person.here)),
       ...createGroup(text.ONLINE_NOW, people.filter((person) => !person.here)),
+      ...(more ? [element('p', 'uddeim-chat-found-more', options.suggest ? text.ONLINE_MORE : text.ONLINE_MORE_EXACT)] : []),
     ]));
   };
 

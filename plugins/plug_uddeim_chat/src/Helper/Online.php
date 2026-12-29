@@ -14,7 +14,7 @@ use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
  */
 final class Online
 {
-    private const MAX_PEOPLE = 20;
+    public const MAX_PEOPLE = 20;
 
     /** Of these, the users who belong to the page come first. */
     private const MAX_ONLINE = 2000;
@@ -44,6 +44,8 @@ final class Online
 
     /**
      * Users to write to, the last active first. The rules are those of the names that uddeIM suggests.
+     *
+     * There is one more than MAX_PEOPLE if the list is not complete.
      *
      * @return array<int, bool> user => true if the user belongs to the page, see PagePeople. They come before the others.
      */
@@ -76,13 +78,13 @@ final class Online
         $where .= $rule ? ' AND ' . $rule : '';
 
         if ($page === '') {
-            return array_fill_keys($this->select($where, self::MAX_PEOPLE), false);
+            return array_fill_keys($this->select($where, self::MAX_PEOPLE + 1), false);
         }
 
         $online = $this->select($where, self::MAX_ONLINE);
         $first  = array_fill_keys(array_intersect($online, $this->pagePeople->filter($page, $online)), true);
 
-        return \array_slice($first + array_fill_keys($online, false), 0, self::MAX_PEOPLE, true);
+        return \array_slice($first + array_fill_keys($online, false), 0, self::MAX_PEOPLE + 1, true);
     }
 
     private function select(string $where, int $limit): array

@@ -132,9 +132,11 @@ final class Conversations
     {
         $people = $this->online->getPeople($page);
         $ids    = array_filter(array_keys($people), fn (int $id): bool => $this->api->canShowMessageLink($this->userId, $id));
+        $more   = isset($ids[Online::MAX_PEOPLE]);  // the keys are still the places in the list
+        unset($ids[Online::MAX_PEOPLE]);
         $answer = $this->describePeople($ids, array_fill_keys($ids, true));
 
-        return array_map(static fn (array $person): array => $person + ['here' => $people[$person['id']]], $answer);
+        return ['people' => array_map(static fn (array $person): array => $person + ['here' => $people[$person['id']]], $answer), 'more' => $more];
     }
 
     private function describePeople(array $ids, array $online): array

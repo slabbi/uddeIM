@@ -224,6 +224,11 @@
   border-radius: 50%;
 }
 
+.uddeim-chat-found-more {
+  margin: .75rem 1rem;
+  font-size: .875rem;
+}
+
 .uddeim-chat-found-title {
   margin: .75rem 1rem .25rem;
   font-size: .875rem;
