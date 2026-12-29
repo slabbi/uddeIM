@@ -197,6 +197,14 @@ There is no button when the article does not show its author or has an author al
 
 A template can replace the button with the file `html/plg_content_uddeim_contentlink/author.php`.
 
+### Can authors get a notice when their article is published?
+
+Yes, set **Notice when an article is published** in the options of the plugin `plug_uddeim_contentlink`. It is off by default. The author then gets a notice in the inbox, in the own language and with a link to the article. This is useful on sites where members send in articles and somebody else checks them.
+
+It works in the list of articles, in the form of an article and with the workflows of Joomla. If the article starts on a later date, the notice tells that it is approved and when it appears. There is no notice about articles that you publish yourself, and an article that is published for the second time gives no new notice.
+
+![The inbox of an author with a notice about a published article and one about an approved article](../docs/screenshots/contentlink-article-notice.png)
+
 ### How do I show a button to write to a contact of Joomla?
 
 Set **Button at contacts of Joomla** in the options of the plugin `plug_uddeim_contentlink`. The button appears below the name or at the end of the page, on the page of each contact.
