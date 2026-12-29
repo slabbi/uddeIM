@@ -10,13 +10,27 @@
 
 	// Only a clear answer stops the message. After any other problem the server decides.
 	const isLoggedOut = async () => {
+		const controller = new AbortController();
+		const timer = setTimeout(() => controller.abort(), 5000);
+
 		try {
-			const response = await fetch(settings.url, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+			const response = await fetch(settings.url, { cache: 'no-store', signal: controller.signal });
 			const text = (await response.text()).trim();
 
 			return response.ok && (text === settings.answer || (response.redirected && !/^\d+$/.test(text)));
 		} catch (error) {
 			return false;
+		} finally {
+			clearTimeout(timer);
+		}
+	};
+
+	// Safari before version 16 has no requestSubmit().
+	const sendAgain = (form, button) => {
+		if (form.requestSubmit) {
+			form.requestSubmit(button);
+		} else {
+			(button || form.querySelector('[type="submit"]')).click();
 		}
 	};
 
@@ -58,6 +72,6 @@
 		}
 
 		checked.add(form);
-		form.requestSubmit(event.submitter);
+		sendAgain(form, event.submitter);
 	});
 })();
