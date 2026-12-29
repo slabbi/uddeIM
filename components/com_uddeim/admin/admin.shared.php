@@ -629,10 +629,10 @@ function uddeIMpruneConditions($config, $rightnow) {
 	$trash=$rightnow-((float)$config->TrashLifespan)*86400;
 
 	return Array(
-		// read messages in the inbox
-		'read' => "archived=0 AND toread=1 AND totrash=0 AND datum<".$read,
-		// read forum notices in the inbox, when they have their own period. It starts when the user reads the notice.
-		// Notices that were read before uddeIM 6.0 have no such date (0), for these the date of sending counts.
+		// read messages in the inbox. The period starts when the user reads the message.
+		// Messages that were read before uddeIM 6.0 have no such date (0), for these the date of sending counts.
+		'read' => "archived=0 AND toread=1 AND totrash=0 AND datum<".$read." AND toreaddate<".$read,
+		// read forum notices in the inbox, when they have their own period, it starts at the same moment
 		'notices' => $config->noticelifespan>0 ? "archived=0 AND toread=1 AND totrash=0 AND fromid=0 AND systemflag<>0 AND systemmessage='Forum' AND datum<".$notices." AND toreaddate<".$notices : "1=0",
 		// unread messages in the inbox; messages that wait for approval stay, the recipient has not seen them yet
 		'unread' => "archived=0 AND toread=0 AND totrash=0 AND `delayed`=0 AND datum<".$unread,
