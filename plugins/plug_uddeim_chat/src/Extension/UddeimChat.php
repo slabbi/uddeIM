@@ -38,7 +38,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         'WAITING', 'SENDING', 'QUOTE', 'LOCKED', 'ATTACHMENTS', 'FULLFORM', 'UNREAD', 'YOU', 'ERROR', 'EXPIRED',
         'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE', 'ABOUT', 'ABOUT_REMOVE', 'ONLINE', 'ONLINE_NOW', 'ONLINE_TOPIC', 'ONLINE_EVENT', 'ONLINE_MORE', 'ONLINE_MORE_EXACT', 'REFRESH', 'REFRESH_AUTO', 'REFRESH_FAILED', 'RETURNED',
         'ACTIONS', 'DELETE', 'DELETE_ASK', 'REPORT', 'REPORT_ASK', 'REPORT_SEND', 'REPORTED', 'CANCEL', 'BLOCK', 'BLOCK_ASK', 'BLOCKED', 'UNBLOCK', 'NOT_DONE',
-        'EMOJI', 'EMOJI_LIMIT',
+        'EMOJI', 'EMOJI_LIMIT', 'FILTER', 'FILTER_ALL', 'FILTER_CHAT', 'FILTER_HINT',
     ];
 
     /** Seconds between two checks for news, with the window open and closed. 0: only when the user asks for it. */
@@ -117,6 +117,9 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 'notify'    => $this->params->get('notify', 0) && \in_array($this->getSpeedName(), self::NOTIFY_SPEEDS, true),
                 'emoji'     => $this->params->get('emoji', 1) ? Uri::root(true) . '/components/com_uddeim/js/emoji-catalog.json' : '',
                 'reasons'   => $chat->getReportReasons(),
+                // The user chooses between all messages and those from the window.
+                'filter'    => class_exists(MessageOrigin::class),
+                'chatonly'  => $this->isChatOnly(),
                 'online'    => $online,
                 'page'      => $online ? $this->getPagePeople()->getKey() : '',
                 'idle'      => max(1, (int) $app->get('lifetime', 15)) * 60,
@@ -172,6 +175,19 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         $this->getChoice()->forget((int) ($event->getArgument('user', $event->getArgument('subject', []))['id'] ?? 0));
     }
 
+    /** Only messages from the window? The setting of the plugin counts until the user chooses. */
+    private function isChatOnly(): bool
+    {
+        // Older versions of uddeIM do not know where a message was written.
+        if (!class_exists(MessageOrigin::class)) {
+            return false;
+        }
+
+        $userId = (int) $this->getApplication()->getIdentity()->id;
+
+        return ($this->getChoice()->getMessages($userId) ?? $this->params->get('messages')) === 'chat';
+    }
+
     private function hasOnlineList(): bool
     {
         return (bool) $this->params->get('onlinelist', 1);
@@ -217,9 +233,14 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 return;
             }
 
+            if ($post->getCmd('action') === 'messages') {
+                $this->getChoice()->setMessages((int) $this->getApplication()->getIdentity()->id, $post->getBool('chatonly', false));
+                $chat = $this->getConversations();
+            }
+
             $partner = $post->getInt('partner', 0);
             $result  = match ($post->getCmd('action')) {
-                'list'   => $chat->getList($post->getInt('limit', 0)),
+                'list', 'messages' => $chat->getList($post->getInt('limit', 0)) + ['chatonly' => $this->isChatOnly()],
                 'show'   => $chat->show($partner, max(0, $post->getInt('start', 0)), $post->getBool('read', false), $post->getBool('active', false)),
                 'leave'  => $chat->leave($partner),
                 'send'   => $chat->send(
@@ -270,9 +291,6 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
             return null;
         }
 
-        // Older versions of uddeIM do not know where a message was written.
-        $chatOnly = $this->params->get('messages') === 'chat' && class_exists(MessageOrigin::class);
-
         $lifetime = max(1, (int) $this->getApplication()->get('lifetime', 15));
         $online   = new Online($api->getConfiguration(), $this->getDatabase(), (int) $user->id, $lifetime, $this->getPagePeople());
 
@@ -282,7 +300,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
 
         $pictures = !\in_array($this->getSpeedName(), self::SPEEDS_WITHOUT_PICTURES, true);
 
-        return new Conversations($api, $this->getDatabase(), (int) $user->id, $online, $presence, $chatOnly ? Conversations::ORIGIN : '', $pictures);
+        return new Conversations($api, $this->getDatabase(), (int) $user->id, $online, $presence, $this->isChatOnly() ? Conversations::ORIGIN : '', $pictures);
     }
 
     /** After a fault the page goes on without the window, the reason is in the log of Joomla. */

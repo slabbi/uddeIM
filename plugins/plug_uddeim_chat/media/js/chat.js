@@ -124,6 +124,7 @@
   const emojiList = element('div', 'uddeim-chat-emojis');
   const blockButton = iconButton('uddeim-chat-block', text.BLOCK, 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM5.7 5.7l12.6 12.6');
   const question = element('div', 'uddeim-chat-question');
+  const filter = element('div', 'uddeim-chat-filter');
   const send = iconButton('uddeim-chat-send', text.SEND, 'M4 12l16-8-6 16-3-7-7-1Z');
   const log = element('div', 'uddeim-chat-log');
   const older = element('button', 'uddeim-chat-older', text.OLDER);
@@ -155,7 +156,7 @@
   question.hidden = true;
   emojiList.hidden = true;
   emoji.setAttribute('aria-expanded', 'false');
-  panel.append(header, question, body, status, emojiList, form, footer);
+  panel.append(header, question, filter, body, status, emojiList, form, footer);
   root.append(panel, launcher);
 
   const newButton = element('button', 'uddeim-chat-new', text.NEW);
@@ -334,6 +335,60 @@
 
     return answer && !answer.error ? answer : null;
   };
+
+  // ------------------------------------------------------------------ which messages the user wants
+  const filterHint = element('p', 'uddeim-chat-filter-hint', text.FILTER_HINT);
+  const filterButtons = [[text.FILTER_ALL, false], [text.FILTER_CHAT, true]].map(([label, chatOnly]) => {
+    const node = element('button', '', label);
+    node.type = 'button';
+    node.addEventListener('click', () => chooseMessages(chatOnly));
+
+    return node;
+  });
+
+  const showFilter = (chatOnly) => {
+    filterButtons.forEach((node, i) => node.setAttribute('aria-pressed', String(chatOnly === Boolean(i))));
+    filterHint.hidden = !chatOnly;
+  };
+
+  const chooseMessages = async (chatOnly) => {
+    if (ended) {
+      return;
+    }
+
+    // An answer that is still on its way has the other messages.
+    view += 1;
+    known = '';
+
+    const current = view;
+    let answer = null;
+
+    showFilter(chatOnly);
+    showStatus('');
+
+    try {
+      answer = await ask('messages', { chatonly: chatOnly ? 1 : 0, limit: conversationLimit });
+    } catch (e) {
+      // See below.
+    }
+
+    if (current !== view) {
+      return;
+    }
+
+    if (answer) {
+      showFilter(answer.chatonly);
+      showList(answer.conversations, answer.more);
+    } else if (!ended) {
+      showFilter(!chatOnly);
+      showStatus(text.NOT_DONE);
+    }
+  };
+
+  filter.setAttribute('role', 'group');
+  filter.setAttribute('aria-label', text.FILTER);
+  filter.append(...filterButtons, filterHint);
+  showFilter(options.chatonly);
 
   // ------------------------------------------------------------------ the list of conversations
   const moreButton = element('button', 'uddeim-chat-older', text.MORE);
@@ -1170,6 +1225,7 @@
 
         if (answer && current === view && !answer.same) {
           known = answer.mark;
+          showFilter(answer.chatonly);
           showList(answer.conversations, answer.more);
         }
       }
@@ -1214,6 +1270,7 @@
     back.hidden = !single && !finding;
     form.hidden = !single;
     footer.hidden = single;
+    filter.hidden = !options.filter || single || finding;
     newButton.hidden = finding;
     inboxLink.hidden = finding;
     formLink.hidden = !finding;

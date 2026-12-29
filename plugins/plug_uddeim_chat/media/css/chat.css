@@ -586,6 +586,34 @@
   border-color: #b3261e;
 }
 
+.uddeim-chat-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  padding: .5rem 1rem;
+  font-size: .875rem;
+  border-bottom: 1px solid var(--uddeim-chat-line);
+}
+
+.uddeim-chat-filter button {
+  padding: .2rem .75rem;
+  color: inherit;
+  background: none;
+  border: 1px solid rgba(128, 128, 128, .8);
+  border-radius: 1rem;
+}
+
+.uddeim-chat-filter button[aria-pressed="true"] {
+  font-weight: 600;
+  background: rgba(128, 128, 128, .25);
+}
+
+.uddeim-chat-filter-hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: .8125rem;
+}
+
 .uddeim-chat-emoji {
   padding: .5rem 0;
   color: inherit;
