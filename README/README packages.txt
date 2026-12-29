@@ -120,7 +120,8 @@ plug_uddeim_user                                         (PLUGIN)
 ------------------------------------------------------------------
 Removes the uddeIM settings, blocks, contact lists and mailbox of
 a user when the account is deleted in Joomla. Messages stay in the
-mailboxes of other users. Enable the plugin after installation.
+mailboxes of other users. Optionally, new users get a welcome
+message. Enable the plugin after installation.
 
 
 plug_uddeim_kunena                                       (PLUGIN)

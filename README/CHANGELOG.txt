@@ -572,6 +572,9 @@ New - privacy requests of Joomla:
      of a user or guest are part of the export and the removal in
      Users > Privacy.
 
+New - the plugin plug_uddeim_user:
+140.) Welcome message for new users, with your own text. Off by default.
+
 
 Changes in 5.6.3:
 =================
