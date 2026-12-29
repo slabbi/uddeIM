@@ -272,6 +272,8 @@ Fixed - administrator:
      button opens a help page of uddeIM.
      The group Administrator has access to uddeIM by default, as in
      Joomla's own components.
+     The permissions and the modules no longer show language keys
+     instead of a description.
      "Access Administration Interface" opens all pages of uddeIM, as in
      5.6.3. Only the options need "Configure ACL & Options".
 69.) Reported messages: administrators can delete a reported message for
