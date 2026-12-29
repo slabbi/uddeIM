@@ -5,6 +5,8 @@ namespace Uddeim\Component\Uddeim\Administrator\Model;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
@@ -149,6 +151,7 @@ class McpModel extends ListModel
     /**
      * Release held messages to their recipients, send the e-mail notification
      * the same way as the original code and let the autoresponder answer.
+     * A message to a user who blocked the sender in the meantime stays held.
      *
      * @param  int[]   $ids     Held message ids
      * @param  object  $config  uddeIM configuration
@@ -157,10 +160,15 @@ class McpModel extends ListModel
      */
     public function deliver(array $ids, $config): int
     {
-        $db    = $this->getDatabase();
-        $count = 0;
+        $db      = $this->getDatabase();
+        $count   = 0;
+        $blocked = $this->blockedIds($ids, $config);
 
-        foreach ($ids as $id) {
+        if ($blocked) {
+            Factory::getApplication()->enqueueMessage(Text::sprintf('COM_UDDEIM_MCP_N_BLOCKED', \count($blocked)), 'warning');
+        }
+
+        foreach (array_diff($ids, $blocked) as $id) {
             $id    = (int) $id;
             $held  = uddeIMgetDelayed($id);
             $query = $db->getQuery(true)
@@ -187,6 +195,32 @@ class McpModel extends ListModel
         }
 
         return $count;
+    }
+
+    /**
+     * Held messages to a user who blocks the sender.
+     *
+     * @param  int[]   $ids     Held message ids
+     * @param  object  $config  uddeIM configuration
+     *
+     * @return int[]
+     */
+    private function blockedIds(array $ids, $config): array
+    {
+        if (!$ids || !$config->blocksystem) {
+            return [];
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select('DISTINCT ' . $db->quoteName('a.id'))
+            ->from($db->quoteName('#__uddeim', 'a'))
+            ->join('INNER', $db->quoteName('#__uddeim_blocks', 'b'), $db->quoteName('b.blocker') . ' = ' . $db->quoteName('a.toid')
+                . ' AND ' . $db->quoteName('b.blocked') . ' = ' . $db->quoteName('a.fromid'))
+            ->whereIn($db->quoteName('a.id'), array_map('intval', $ids))
+            ->where($db->quoteName('a.delayed') . ' <> 0');
+
+        return array_map('intval', $db->setQuery($query)->loadColumn());
     }
 
     /**
