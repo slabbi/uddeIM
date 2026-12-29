@@ -79,8 +79,9 @@ on:
 - take the file along when you move the site or restore a backup. If it is
   missing, uddeIM does not send messages and asks you to put it back.
 - uninstalling uddeIM keeps the messages and this file.
-- existing messages and attachments are not encrypted. An administrator
-  with access to the files and the database can still read the messages.
+- existing messages are not encrypted, and attachments never are. An
+  administrator with access to the files and the database can still
+  read the messages.
 - update the Community Builder plugin of uddeIM as well. An older plugin
   stores its messages without this encryption.
 

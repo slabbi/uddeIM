@@ -506,6 +506,22 @@ function uddeIMisRecipientBlockedPublic($toid, $config) {
 }
 
 /**
+ * May an automatically forwarded copy go to this user? The user must be allowed to get messages from the sender.
+ *
+ * @param int $fromid sender, 0 for a guest
+ */
+function uddeIMcanForward(int $toid, int $fromid, $config): bool {
+	if (!uddeIMgetUserExists($toid) || uddeIMgetUserBlock($toid))
+		return false;
+	if (!$fromid)
+		return !uddeIMisRecipientBlockedPublic($toid, $config)
+			&& (uddeIMexistsEMN($toid) ? uddeIMgetEMNpublic($toid) : $config->pubfrontenddefault);
+	if ($config->blocksystem && uddeIMcheckBlockerBlocked($toid, $fromid))
+		return false;
+	return !uddeIMisReggedOnly(uddeIMgetGID($fromid), $config) || !uddeIMisRecipientBlockedReg($fromid, $toid, $config);
+}
+
+/**
  * May this user not write to the group of the recipient? See the settings "Blocked groups" and "Rules per user group".
  *
  * @param int $replyid message that this one answers, 0 for a new message

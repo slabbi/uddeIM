@@ -5,6 +5,7 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
 use Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
@@ -353,14 +354,11 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 		// ##################################################################################################
 
 		uddeIMemit("onSaveMessage", Array( "fromid" => $savefromid, "toid" => $savetoid, "replyid" => $messageid ) );
-		$insID = uddeIMstoreMessage(array('fromid' => (int)$savefromid, 'toid' => (int)$savetoid, 'replyid' => (int)$messageid, 'datum' => $savedatum), $savemessage, $config, $cryptpass, $storedCryptmode);
-		$messagesaved = true;
-
 		// When the account is moderated, delay the message
 		$ismoderated = uddeIMgetEMNmoderated($myself) || $signals;
-		if ($ismoderated) { // && uddeIMisReggedOnly($my_gid)) {
-			uddeIMupdateDelayed($myself, $insID, 1);
-		}
+		$insID = uddeIMstoreMessage(array('delayed' => $ismoderated ? 1 : 0, 'fromid' => (int)$savefromid, 'toid' => (int)$savetoid, 'replyid' => (int)$messageid, 'datum' => $savedatum), $savemessage, $config, $cryptpass, $storedCryptmode);
+		$messagesaved = true;
+
 		if ($signals) {
 			MessageFilter::report((int) $insID, $signals, $config);
 		}
@@ -397,9 +395,9 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 			if ($ison==1) {
 				$autoforwardid = uddeIMgetEMNautoforwardid($savetoid);	// new recipient
 
-				if ($autoforwardid != $savetoid && uddeIMgetUserExists($autoforwardid)) {
-					// not to a user who blocks the sender
-					if (!uddeIMgetUserBlock($autoforwardid) && !($config->blocksystem && uddeIMcheckBlockerBlocked($autoforwardid, $myself))) {
+				if ($autoforwardid != $savetoid) {
+					// not to a user who cannot get messages from the sender
+					if (uddeIMcanForward((int) $autoforwardid, (int) $myself, $config)) {
 						$temp = uddeIMgetNameFromID($savetoid, $config);
 						if ($config->allowbb)
 							$forwardheader="\n\n[i]("._UDDEIM_THISISAFORWARD.$temp.")[/i]";
@@ -407,12 +405,8 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 							$forwardheader="\n\n("._UDDEIM_THISISAFORWARD.$temp.")";
 						$savemessagecopy = $savemessage.$forwardheader;
 
-						$insIDforward = uddeIMstoreMessage(array('fromid' => (int)$savefromid, 'toid' => (int)$autoforwardid, 'replyid' => 0, 'datum' => $savedatum), $savemessagecopy, $config, $cryptpass);
-
-						// When the account is moderated, delay also the forwarded message
-						if ($ismoderated) { // && uddeIMisReggedOnly($my_gid)) {
-							uddeIMupdateDelayed($myself, $insIDforward, 2);	// 2 = held copy
-						}
+						// When the account is moderated, delay also the forwarded message (2 = held copy)
+						$insIDforward = uddeIMstoreMessage(array('delayed' => $ismoderated ? 2 : 0, 'fromid' => (int)$savefromid, 'toid' => (int)$autoforwardid, 'replyid' => 0, 'datum' => $savedatum), $savemessagecopy, $config, $cryptpass);
 						if ($signals) {
 							MessageFilter::report((int) $insIDforward, $signals, $config);
 						}
@@ -539,6 +533,10 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 
 	$my_gid = $config->usergid;
 
+	// without this setting the page of the message has no form for an answer
+	if (!$config->pubreplies)
+		return uddeIMshowNotice(Text::_('COM_UDDEIM_GUEST_NOREPLIES'), 'warning', 'index.php?option=com_uddeim&task=inbox&Itemid='.$item_id, _UDDEIM_INBOX, $pmessage);
+
 	if($config->inboxlimit) {
 		if(uddeIMgetLimitCount($myself, $config)>$config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
 			// a message can arrive while the user is writing, so keep the text
@@ -585,6 +583,9 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 	$filtered = uddeIMreplaceBadwords($pmessage, $config);
 	if ($filtered !== $pmessage) {
 		return uddeIMgetReplyForm($myself, $item_id, '', $messageid, $filtered, 21, $config);
+	}
+	if (uddeIMgetEMNmoderated($myself) || MessageFilter::check($pmessage, (int) $myself, [], $config)) {
+		return uddeIMgetReplyForm($myself, $item_id, '', $messageid, $pmessage, MessageForm::NEEDS_APPROVAL, $config);
 	}
 
 	// CAPTCHA (first check for all other errors and then the CAPTCHA)
