@@ -127,12 +127,14 @@ final class Conversations
         return $this->online->isShown();
     }
 
-    /** Users who are online now and can get a message from this user. */
-    public function getOnline(): array
+    /** Users who are online now and can get a message from this user. Those who belong to the page come first, see PagePeople. */
+    public function getOnline(string $page = ''): array
     {
-        $ids = array_filter($this->online->getPeople(), fn (int $id): bool => $this->api->canShowMessageLink($this->userId, $id));
+        $people = $this->online->getPeople($page);
+        $ids    = array_filter(array_keys($people), fn (int $id): bool => $this->api->canShowMessageLink($this->userId, $id));
+        $answer = $this->describePeople($ids, array_fill_keys($ids, true));
 
-        return $this->describePeople($ids, array_fill_keys($ids, true));
+        return array_map(static fn (array $person): array => $person + ['here' => $people[$person['id']]], $answer);
     }
 
     private function describePeople(array $ids, array $online): array

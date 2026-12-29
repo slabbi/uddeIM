@@ -22,6 +22,7 @@ use Uddeim\Component\Uddeim\Site\Service\MessageOrigin;
 use Uddeim\Plugin\System\UddeimChat\Helper\Choice;
 use Uddeim\Plugin\System\UddeimChat\Helper\Conversations;
 use Uddeim\Plugin\System\UddeimChat\Helper\Online;
+use Uddeim\Plugin\System\UddeimChat\Helper\PagePeople;
 
 /**
  * A chat window on every page of the site, with the private messages of uddeIM.
@@ -34,7 +35,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
     private const TEXTS = [
         'TITLE', 'OPEN', 'OPEN_UNREAD', 'CLOSE', 'BACK', 'NEW', 'ALL', 'EMPTY', 'LOADING', 'WRITE', 'PLACEHOLDER', 'SEND', 'OLDER', 'READ', 'HELD',
         'WAITING', 'SENDING', 'QUOTE', 'LOCKED', 'ATTACHMENTS', 'FULLFORM', 'UNREAD', 'YOU', 'ERROR', 'EXPIRED',
-        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE', 'ABOUT', 'ABOUT_REMOVE', 'ONLINE', 'ONLINE_NOW', 'REFRESH', 'REFRESH_AUTO', 'REFRESH_FAILED',
+        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE', 'ABOUT', 'ABOUT_REMOVE', 'ONLINE', 'ONLINE_NOW', 'ONLINE_TOPIC', 'ONLINE_EVENT', 'REFRESH', 'REFRESH_AUTO', 'REFRESH_FAILED',
     ];
 
     /** Seconds between two checks for news, with the window open and closed. 0: only when the user asks for it. */
@@ -83,6 +84,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
             $assets->useScript('plg_system_uddeim_chat.chat')->useStyle('plg_system_uddeim_chat.chat');
             $this->loadLanguage('plg_system_uddeim_chat', \dirname(__DIR__, 2));
 
+            $online          = $this->hasOnlineList() && $chat->showsOnline();
             $speed           = (string) $this->params->get('speed');
             [$open, $closed] = self::SPEEDS[$speed] ?? self::SPEEDS['normal'];
             $texts = [];
@@ -100,7 +102,8 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 'open'      => $open,
                 'closed'    => $closed,
                 'refresh'   => \in_array($speed, ['manual', 'saving'], true),
-                'online'    => $this->hasOnlineList() && $chat->showsOnline(),
+                'online'    => $online,
+                'page'      => $online ? $this->getPagePeople()->getKey() : '',
                 'idle'      => max(1, (int) $app->get('lifetime', 15)) * 60,
                 'maxlength' => $chat->getMaxLength(),
                 'suggest'   => $chat->hasSuggestions(),
@@ -157,6 +160,11 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         return (bool) $this->params->get('onlinelist', 1);
     }
 
+    private function getPagePeople(): PagePeople
+    {
+        return new PagePeople($this->getApplication(), $this->getDatabase());
+    }
+
     private function getChoice(): Choice
     {
         return new Choice($this->getDatabase());
@@ -191,7 +199,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                     $post->getBool('again', false) ? $post->getInt('after', 0) : null
                 ),
                 'find'   => ['people' => $chat->find($post->getString('term', ''))],
-                'online' => ['people' => $this->hasOnlineList() ? $chat->getOnline() : []],
+                'online' => ['people' => $this->hasOnlineList() ? $chat->getOnline($post->getCmd('page', '')) : []],
                 default  => [],
             };
 
@@ -230,7 +238,8 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         // Older versions of uddeIM do not know where a message was written.
         $chatOnly = $this->params->get('messages') === 'chat' && class_exists(MessageOrigin::class);
 
-        $online = new Online($api->getConfiguration(), $this->getDatabase(), (int) $user->id, max(1, (int) $this->getApplication()->get('lifetime', 15)));
+        $lifetime = max(1, (int) $this->getApplication()->get('lifetime', 15));
+        $online   = new Online($api->getConfiguration(), $this->getDatabase(), (int) $user->id, $lifetime, $this->getPagePeople());
 
         return new Conversations($api, $this->getDatabase(), (int) $user->id, $online, $chatOnly ? Conversations::ORIGIN : '');
     }

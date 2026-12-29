@@ -16,8 +16,11 @@ final class Online
 {
     private const MAX_PEOPLE = 20;
 
+    /** Of these, the users who belong to the page come first. */
+    private const MAX_ONLINE = 2000;
+
     /** @param int $lifetime Minutes without a sign of life before somebody is not online any more */
-    public function __construct(private object $config, private DatabaseInterface $db, private int $userId, private int $lifetime)
+    public function __construct(private object $config, private DatabaseInterface $db, private int $userId, private int $lifetime, private PagePeople $pagePeople)
     {
     }
 
@@ -39,8 +42,12 @@ final class Online
         return array_fill_keys($this->select(' AND s.userid IN (' . implode(',', $ids) . ')' . $this->notBlockedBy(), \count($ids)), true);
     }
 
-    /** @return int[] users to write to, the last active first. The rules are those of the names that uddeIM suggests. */
-    public function getPeople(): array
+    /**
+     * Users to write to, the last active first. The rules are those of the names that uddeIM suggests.
+     *
+     * @return array<int, bool> user => true if the user belongs to the page, see PagePeople. They come before the others.
+     */
+    public function getPeople(string $page = ''): array
     {
         if (!$this->isShown()) {
             return [];
@@ -66,7 +73,16 @@ final class Online
 
         $rule = (new GroupRules($config, $this->userId, $group))->condition('s.userid');
 
-        return $this->select($where . ($rule ? ' AND ' . $rule : ''), self::MAX_PEOPLE);
+        $where .= $rule ? ' AND ' . $rule : '';
+
+        if ($page === '') {
+            return array_fill_keys($this->select($where, self::MAX_PEOPLE), false);
+        }
+
+        $online = $this->select($where, self::MAX_ONLINE);
+        $first  = array_fill_keys(array_intersect($online, $this->pagePeople->filter($page, $online)), true);
+
+        return \array_slice($first + array_fill_keys($online, false), 0, self::MAX_PEOPLE, true);
     }
 
     private function select(string $where, int $limit): array

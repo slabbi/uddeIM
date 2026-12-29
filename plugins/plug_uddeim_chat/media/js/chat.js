@@ -331,7 +331,7 @@
     let people = null;
 
     try {
-      people = (await ask(term ? 'find' : 'online', { term }))?.people;
+      people = (await ask(term ? 'find' : 'online', term ? { term } : { page: options.page }))?.people;
     } catch (e) {
       // See below.
     }
@@ -352,18 +352,28 @@
       return;
     }
 
-    const list = element('ul', 'uddeim-chat-list');
-
-    people.forEach((person) => {
+    const createRow = (person) => {
       const row = element('li', '');
       const open = element('button', 'uddeim-chat-row');
       open.type = 'button';
       open.append(createPerson(person.id, person.name, person.picture, person.online), element('span', 'uddeim-chat-row-name', person.name));
       open.addEventListener('click', () => openConversation(person.id, person.name));
       row.append(open);
-      list.append(row);
-    });
-    found.replaceChildren(...(term ? [] : [element('h3', 'uddeim-chat-found-title', text.ONLINE_NOW)]), list);
+
+      return row;
+    };
+
+    const createGroup = (title, persons) => {
+      const list = element('ul', 'uddeim-chat-list');
+      list.append(...persons.map(createRow));
+
+      return persons.length ? [...(title ? [element('h3', 'uddeim-chat-found-title', title)] : []), list] : [];
+    };
+
+    found.replaceChildren(...(term ? createGroup('', people) : [
+      ...createGroup(options.page.startsWith('topic') ? text.ONLINE_TOPIC : text.ONLINE_EVENT, people.filter((person) => person.here)),
+      ...createGroup(text.ONLINE_NOW, people.filter((person) => !person.here)),
+    ]));
   };
 
   findInput.addEventListener('input', () => {
