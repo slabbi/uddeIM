@@ -134,7 +134,7 @@
   launcher.append(badge);
   form.append(input, send);
   header.append(back, face, title, renew, close);
-  renew.hidden = options.open > 0;
+  renew.hidden = !options.refresh;
   panel.append(header, body, status, form, footer);
   root.append(panel, launcher);
 
@@ -862,6 +862,13 @@
     return isLively ? options.open : Math.min(options.open * 3, options.closed);
   };
 
+  /** The time is only an explanation at the button. It is longer while nothing happens. */
+  const explainRenew = () => {
+    const label = options.open ? fill(text.REFRESH_AUTO, getInterval()) : text.REFRESH;
+    renew.title = label;
+    renew.setAttribute('aria-label', label);
+  };
+
   const check = () => {
     // Every request keeps the user logged in, so there are none while nobody uses the page.
     const idle = Date.now() - lastActivity > options.idle * 1000;
@@ -871,7 +878,10 @@
     }
   };
 
+  ['pointerenter', 'focus'].forEach((name) => renew.addEventListener(name, explainRenew));
+
   const start = () => {
+    explainRenew();
     document.body.append(root);
     showUnread(unread);
     render(false);

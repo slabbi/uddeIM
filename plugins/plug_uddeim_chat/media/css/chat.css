@@ -209,6 +209,7 @@
 
 .uddeim-chat-person {
   position: relative;
+  display: block;
   flex: none;
 }
 

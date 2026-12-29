@@ -34,7 +34,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
     private const TEXTS = [
         'TITLE', 'OPEN', 'OPEN_UNREAD', 'CLOSE', 'BACK', 'NEW', 'ALL', 'EMPTY', 'LOADING', 'WRITE', 'PLACEHOLDER', 'SEND', 'OLDER', 'READ', 'HELD',
         'WAITING', 'SENDING', 'QUOTE', 'LOCKED', 'ATTACHMENTS', 'FULLFORM', 'UNREAD', 'YOU', 'ERROR', 'EXPIRED',
-        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE', 'ABOUT', 'ABOUT_REMOVE', 'ONLINE', 'ONLINE_NOW', 'REFRESH', 'REFRESH_FAILED',
+        'FIND', 'FIND_EXACT', 'NOBODY', 'FAILED', 'MORE', 'ABOUT', 'ABOUT_REMOVE', 'ONLINE', 'ONLINE_NOW', 'REFRESH', 'REFRESH_AUTO', 'REFRESH_FAILED',
     ];
 
     /** Seconds between two checks for news, with the window open and closed. 0: only when the user asks for it. */
@@ -83,7 +83,8 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
             $assets->useScript('plg_system_uddeim_chat.chat')->useStyle('plg_system_uddeim_chat.chat');
             $this->loadLanguage('plg_system_uddeim_chat', \dirname(__DIR__, 2));
 
-            [$open, $closed] = self::SPEEDS[$this->params->get('speed')] ?? self::SPEEDS['normal'];
+            $speed           = (string) $this->params->get('speed');
+            [$open, $closed] = self::SPEEDS[$speed] ?? self::SPEEDS['normal'];
             $texts = [];
 
             foreach (self::TEXTS as $key) {
@@ -98,6 +99,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 'position'  => $this->params->get('position') === 'start' ? 'start' : 'end',
                 'open'      => $open,
                 'closed'    => $closed,
+                'refresh'   => \in_array($speed, ['manual', 'saving'], true),
                 'online'    => $this->hasOnlineList() && $chat->showsOnline(),
                 'idle'      => max(1, (int) $app->get('lifetime', 15)) * 60,
                 'maxlength' => $chat->getMaxLength(),
