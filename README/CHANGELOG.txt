@@ -178,6 +178,8 @@ Fixed - messages and mailboxes:
      The users who waited longest get a reminder first. The scheduled
      task sends up to 100 reminders per run, the inbox at most 25 per
      hour. Before, some users never got one on a site with many users.
+     A locked member, or one who is banned in Community Builder, gets
+     no e-mails about messages.
 44.) A copy to yourself is also stored when the name of the recipient
      contains an apostrophe or is longer than 60 characters. The same
      goes for a system message of a user with such a long name.

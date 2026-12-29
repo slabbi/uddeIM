@@ -239,7 +239,7 @@ class uddeIMAPI {
 			return 'sender';
 
 		$gid = uddeIMgetGID($fromid);
-		if (uddeIMgetEMNlocked($fromid) || (uddeIMisReggedOnly($gid, $this->config) && uddeIMisBanned($fromid, $this->config)))
+		if (uddeIMisKeptOut($fromid, $this->config))
 			return 'locked';
 		if (uddeIMgetWaitingDays($fromid, $gid, $this->config)>0)
 			return 'newmember';
@@ -364,8 +364,7 @@ class uddeIMAPI {
 		$userid = (int)($user?->id ?? 0);
 		if (!$userid || $user->guest || $user->block || !$this->canReadMessages($userid))
 			return null;
-		if (uddeIMgetUserBlock($userid) || uddeIMgetEMNlocked($userid)
-			|| (uddeIMisReggedOnly(uddeIMgetGID($userid), $this->config) && uddeIMisBanned($userid, $this->config)))
+		if (uddeIMgetUserBlock($userid) || uddeIMisKeptOut($userid, $this->config))
 			return null;
 		$database = uddeIMgetDatabase();
 		$name = $this->config->realnames ? 'name' : 'username';
