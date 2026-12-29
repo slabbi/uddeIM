@@ -39,6 +39,7 @@ $packageParts = @(
     @('plugins/plug_uddeim_hooks',             'uddeim_hooks.xml',               'plug_uddeim_hooks'),
     @('plugins/plug_uddeim_user',              'uddeim.xml',                     'plug_uddeim_user'),
     @('plugins/plug_uddeim_task',              'uddeim.xml',                     'plug_uddeim_task'),
+    @('plugins/plug_uddeim_privacy',           'uddeim.xml',                     'plug_uddeim_privacy'),
     @('integrations/kunena7',                  'uddeimmodern.xml',               'plg_system_uddeimmodern'),
     @('integrations/kunena7-module',           'mod_uddeimmodern.xml',           'mod_uddeimmodern')
 )

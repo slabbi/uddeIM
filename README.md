@@ -80,6 +80,7 @@ These modules and plugins are part of `pkg_uddeim_<version>.zip`. They are also 
 | `mod_uddeim_statistics_j50.zip` | Aggregate messaging statistics |
 | `plug_uddeim_contentlink_j50.zip` | Links and buttons in content to write a message to a user, without leaving the page. Also for contacts of Joomla, and for events, see [JEM integration](#jem-integration). Optionally a notice for the author when an article is published |
 | `plug_uddeim_kunena_j50.zip` | Private messages in the Kunena forum, see [Kunena integration](#kunena-integration) |
+| `plug_uddeim_privacy_j50.zip` | Adds the messages and settings of a user to the privacy requests of Joomla (export and removal), see the [FAQ](README/FAQ.md#a-user-asks-for-a-copy-or-the-removal-of-personal-data-what-can-i-do) |
 | `plug_uddeim_hooks_j50.zip` | Legacy: only for older extensions that use the hooks of uddeIM |
 | `plug_uddeim_user_j50.zip` | Removes the uddeIM data of a user when the Joomla account is deleted. Optionally sends new users a [welcome message](README/FAQ.md#does-uddeim-send-a-welcome-message-to-new-users) |
 | `plug_uddeim_task_j50.zip` | Joomla scheduled tasks that clean up messages and attachments and send the reminder e-mails |
