@@ -567,6 +567,9 @@ New - the plugin plug_uddeim_contentlink:
 138.) Notice for the author when someone else publishes the article. Off
      by default.
 
+New - the plugin plug_uddeim_user:
+140.) Welcome message for new users, with your own text. Off by default.
+
 
 Changes in 5.6.3:
 =================

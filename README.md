@@ -81,7 +81,7 @@ These modules and plugins are part of `pkg_uddeim_<version>.zip`. They are also 
 | `plug_uddeim_contentlink_j50.zip` | Links and buttons in content to write a message to a user, without leaving the page. Also for contacts of Joomla, and for events, see [JEM integration](#jem-integration). Optionally a notice for the author when an article is published |
 | `plug_uddeim_kunena_j50.zip` | Private messages in the Kunena forum, see [Kunena integration](#kunena-integration) |
 | `plug_uddeim_hooks_j50.zip` | Legacy: only for older extensions that use the hooks of uddeIM |
-| `plug_uddeim_user_j50.zip` | Removes the uddeIM data of a user when the Joomla account is deleted |
+| `plug_uddeim_user_j50.zip` | Removes the uddeIM data of a user when the Joomla account is deleted. Optionally sends new users a [welcome message](README/FAQ.md#does-uddeim-send-a-welcome-message-to-new-users) |
 | `plug_uddeim_task_j50.zip` | Joomla scheduled tasks that clean up messages and attachments and send the reminder e-mails |
 | `plg_system_uddeimmodern_j50.zip` | In development: the pages of uddeIM inside the Kunena forum |
 | `mod_uddeimmodern_j50.zip` | In development: a link to the inbox with the number of unread messages |

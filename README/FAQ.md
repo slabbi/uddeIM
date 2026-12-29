@@ -305,7 +305,13 @@ These messages do not appear in your outbox, because uddeIM stores one copy per 
 
 ### Does uddeIM send a welcome message to new users?
 
-No. Another extension can do that, for example with the [uddeIM API](../DEVELOPER/API.md).
+Yes, if you want. Enable the plugin "User - uddeIM" (`plug_uddeim_user`) and turn on **Welcome message** in its options. A new user finds the message in the inbox at the first login. If the account must be activated first, the message comes after the activation. This also works for accounts that an administrator makes. Existing users get nothing.
+
+![The welcome message that a new user finds in the inbox](../docs/screenshots/welcome-message.png)
+
+The inbox shows the first line of the message. You can write your own text, with `{name}`, `{username}`, `{sitename}` and the formatting codes of uddeIM. Without a text, users get a standard text in their own language. The message comes from the system, so users cannot reply to it.
+
+The same plugin also cleans up the uddeIM data when you delete an account; see [What happens to the messages when I delete a user?](#what-happens-to-the-messages-when-i-delete-a-user)
 
 ### How does a user block someone?
 
