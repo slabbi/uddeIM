@@ -37,10 +37,11 @@ final class UserData
             $db->setQuery($query)->execute();
         }
 
-        // What uddeIM and its plugins keep in the profile, such as the choices for the page Statistics.
+        // What uddeIM and its plugins keep in the profile, such as the choices for the page Statistics and the chat window.
         $query = $db->getQuery(true)
             ->delete($db->quoteName('#__user_profiles'))
-            ->where([$db->quoteName('user_id') . ' = :userid', $db->quoteName('profile_key') . ' LIKE ' . $db->quote('uddeim.%')])
+            ->where([$db->quoteName('user_id') . ' = :userid', '(' . $db->quoteName('profile_key') . ' LIKE ' . $db->quote('uddeim.%')
+                . ' OR ' . $db->quoteName('profile_key') . ' LIKE ' . $db->quote('uddeim\_chat.%') . ')'])
             ->bind(':userid', $userId, ParameterType::INTEGER);
         $db->setQuery($query)->execute();
 

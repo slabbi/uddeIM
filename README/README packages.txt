@@ -40,6 +40,7 @@ plug_uddeim_hikashop_j50          add-on for the extension HikaShop
 plug_uddeim_jem_j50               add-on for the extension JEM
 plug_uddeim_jcomments_j50         add-on for the extension JComments
 plug_uddeim_ats_j50               add-on for Akeeba Ticket System
+plug_uddeim_chat_j50              chat window for private messages
 
 Install the "cb2_" packages with the plugin installer of Community
 Builder, all other packages with the Joomla extension installer.
@@ -192,6 +193,16 @@ Add-on, not part of pkg_uddeim. Notices in the uddeIM inbox about
 new tickets and replies in the helpdesk Akeeba Ticket System. Update
 uddeIM itself before this plugin, and enable the plugin after
 installation.
+
+
+plug_uddeim_chat                                         (PLUGIN)
+------------------------------------------------------------------
+Not part of pkg_uddeim. A chat window on every page of the site for
+users who are logged in, with their private messages as conversations.
+Update uddeIM itself before this plugin, and enable the plugin after
+installation. In the settings of uddeIM, set "Integration > Other
+extensions may read messages" to "Only of the logged in user". Without
+this setting there is no window. This is a beta version.
 
 
 plug_uddeim_privacy                                      (PLUGIN)
