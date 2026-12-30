@@ -296,6 +296,12 @@ img[src*="icon_down"], img[src*="icon_up"] {
   text-align: left !important;
 }
 
+/* Trash can: the third column is the text */
+#uddeim #uddeim-overview table td.uddeim-teaser {
+  font-size: inherit;
+  font-weight: normal;
+}
+
 #uddeim #uddeim-overview table td:nth-child(5) {
   color: #999;
 }
@@ -739,6 +745,91 @@ img[src*="icon_down"], img[src*="icon_up"] {
     border-radius: 2px;
     width: 24px;
   }
+  /* Trash can: no checkboxes, so every column is one place further to the left */
+  #uddeim #uddeim-overview table tr:has(> td.uddeim-teaser) {
+    height: 80px;
+  }
+
+  #uddeim #uddeim-overview table td:has(+ td + td.uddeim-teaser) {
+    bottom: auto;
+    left: 5px;
+    top: 5px;
+    width: auto !important;
+  }
+
+  #uddeim #uddeim-overview table td:has(+ td.uddeim-teaser) {
+    bottom: auto;
+    font-size: 12px;
+    font-weight: bold;
+    left: 30px;
+    top: 5px;
+    width: auto !important;
+  }
+
+  #uddeim #uddeim-overview table td.uddeim-teaser {
+    left: 30px;
+    line-height: 1.2;
+    min-width: 0;
+    overflow: hidden;
+    right: 10px;
+    text-overflow: ellipsis;
+    top: 32px;
+  }
+
+  #uddeim #uddeim-overview table td.uddeim-teaser + td {
+    border-top: 0;
+    font-size: 11px;
+    height: auto;
+    left: auto;
+    line-height: inherit;
+    padding: 0;
+    right: 10px;
+    top: 5px;
+  }
+
+  #uddeim #uddeim-overview table td.uddeim-teaser + td + td {
+    bottom: 5px;
+    left: 30px;
+    right: auto;
+    top: auto;
+  }
+
+  /* Contact lists: the name above the description, then the number of names and the buttons */
+  #uddeim #uddeim-overview table.uddeim-lists tr[class] {
+    align-items: center;
+    display: grid;
+    gap: 2px 10px;
+    grid-auto-columns: auto;
+    grid-template-columns: 20px 1fr;
+    height: auto;
+    padding: 10px;
+  }
+
+  #uddeim #uddeim-overview table.uddeim-lists tr[class] td:nth-child(n) {
+    border: 0;
+    font-size: inherit;
+    font-weight: normal;
+    grid-row: 1 / span 2;
+    height: auto;
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+    position: static;
+    text-indent: 0;
+    width: auto !important;
+  }
+
+  #uddeim #uddeim-overview table.uddeim-lists tr[class] td:nth-child(2) {
+    font-weight: bold;
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  #uddeim #uddeim-overview table.uddeim-lists tr[class] td:nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
   /* Conversation: one row with the sender and the date, one row with the text */
   #uddeim #uddeim-overview table tr.uddeim-messagebody2header,
   #uddeim #uddeim-overview table tr.uddeim-messagebody2body {

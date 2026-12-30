@@ -744,6 +744,42 @@ img[src*="icon_down"], img[src*="icon_up"] {
     border-radius: 2px;
     width: 24px;
   }
+  /* Contact lists: the name above the description, then the number of names and the buttons */
+  #uddeim #uddeim-overview table.uddeim-lists tr[class] {
+    align-items: center;
+    display: grid;
+    gap: 2px 10px;
+    grid-auto-columns: auto;
+    grid-template-columns: 20px 1fr;
+    height: auto;
+    padding: 10px;
+  }
+
+  #uddeim #uddeim-overview table.uddeim-lists tr[class] td:nth-child(n) {
+    border: 0;
+    font-size: inherit;
+    font-weight: normal;
+    grid-row: 1 / span 2;
+    height: auto;
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+    position: static;
+    text-indent: 0;
+    width: auto !important;
+  }
+
+  #uddeim #uddeim-overview table.uddeim-lists tr[class] td:nth-child(2) {
+    font-weight: bold;
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  #uddeim #uddeim-overview table.uddeim-lists tr[class] td:nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
   /* Conversation: one row with the sender and the date, one row with the text */
   #uddeim #uddeim-overview table tr.uddeim-messagebody2header,
   #uddeim #uddeim-overview table tr.uddeim-messagebody2body {
@@ -894,7 +930,8 @@ img[src*="icon_down"], img[src*="icon_up"] {
 
   #uddeim #uddeim-m table.innermost td ul li.uddeim-messageactionlink-forward a,
   #uddeim #uddeim-m table.innermost td ul li.uddeim-messageactionlink-archive a,
-  #uddeim #uddeim-m table.innermost td ul li.uddeim-messageactionlink-delete a   {
+  #uddeim #uddeim-m table.innermost td ul li.uddeim-messageactionlink-delete a,
+  #uddeim #uddeim-m table.innermost td ul li.uddeim-messageactionlink-block a {
     background-position: 0 8px;
   }
 
@@ -903,8 +940,10 @@ img[src*="icon_down"], img[src*="icon_up"] {
   }
 
   #uddeim #uddeim-m .uddeim-messageheader table.innermost td ul li a {
-    padding-top: 10px;
-    padding-bottom: 10px;
+    height: auto;
+    line-height: 16px;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
   
 }
