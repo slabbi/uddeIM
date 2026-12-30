@@ -35,6 +35,10 @@ With the field "Access" of the plugin you choose which users have the window.
 - System messages, messages of visitors and archived messages are only in uddeIM. The window is also on the pages of uddeIM itself, but on screens narrower than 992 pixels the button is not there, because it would cover the buttons of the mailbox. Also, the mailbox there only shows new messages when the page is loaded again. You can turn this off in the plugin.
 - If a user is blocked and the setting "Blocked user information" is off, the message disappears from the window on the next page, as it is not in the outbox either.
 
+## Release candidate 4
+
+New since release candidate 3: on a phone, a link in the window shows its page. Before, the window opened again over the inbox, the full form, or a message with an attachment or a password.
+
 ## Release candidate 3
 
 The versions 6.1.0-beta1 to 6.1.0-beta8 came before this one. The number now follows uddeIM 6.0.
