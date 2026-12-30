@@ -5,6 +5,7 @@ namespace Uddeim\Component\Uddeim\Site\View\Postbox;
 
 defined('_JEXEC') or die;
 
+use Uddeim\Component\Uddeim\Site\Service\OnlineStatus;
 use Uddeim\Component\Uddeim\Site\View\InboxStatusTrait;
 use Uddeim\Component\Uddeim\Site\View\MessageListHtmlView;
 
@@ -34,7 +35,7 @@ class HtmlView extends MessageListHtmlView
     protected function preload(array $rows): void
     {
         if ($this->config->showonline) {
-            \uddeIMpreloadOnline(array_column($rows, 'id'));
+            OnlineStatus::preload(array_column($rows, 'id'), $this->config);
         }
     }
 
@@ -70,7 +71,7 @@ class HtmlView extends MessageListHtmlView
             'picture'      => $isUser && $config->showcblink ? (string) \uddeIMgetPicOnly($row->id, $config, true) : '',
             'userStyle'    => \uddeIMgetStyleForThumb($config),
             'onlineStatus' => $isUser && $config->showonline
-                ? $GLOBALS[\uddeIMisOnline($row->id) ? 'uddeicons_onlinepic' : 'uddeicons_offlinepic'] : '',
+                ? $GLOBALS[OnlineStatus::isOnline((int) $row->id, $config) ? 'uddeicons_onlinepic' : 'uddeicons_offlinepic'] : '',
             'readStatus'   => $row->toread ? $GLOBALS['uddeicons_readpic'] : $linkTo($row->readid, 'uddeicons_unreadpic'),
             'flagStatus'   => !$config->allowflagged ? ''
                 : $linkTo($row->flagid, $row->flagged ? 'uddeicons_flagged' : 'uddeicons_unflagged') . '<br />',

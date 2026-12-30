@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
 use Uddeim\Component\Uddeim\Site\Service\MessageReference;
+use Uddeim\Component\Uddeim\Site\Service\OnlineStatus;
 
 /**
  * Shared base for the pages with a list of messages: inbox, outbox, archive, trash can and conversations.
@@ -199,7 +200,7 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         \uddeIMpreloadPics(array_merge(array_column($rows, 'fromid'), array_column($rows, 'toid')), $this->config);
 
         if ($this->config->showonline) {
-            \uddeIMpreloadOnline(array_merge(array_column($rows, 'fromid'), array_column($rows, 'toid')));
+            OnlineStatus::preload(array_merge(array_column($rows, 'fromid'), array_column($rows, 'toid')), $this->config);
         }
 
         if ($this->config->showlistattachment) {

@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Uddeim\Component\Uddeim\Site\Service\MessageOrigin;
+use Uddeim\Component\Uddeim\Site\Service\OnlineStatus;
 
 /**
  * Shared base for the pages of the mailbox. The templates in tmpl/<page> can be
@@ -242,6 +243,6 @@ abstract class MailboxHtmlView extends BaseHtmlView
 
     protected function describeOnline($userId): string
     {
-        return '&nbsp;' . $GLOBALS[\uddeIMisOnline($userId) ? 'uddeicons_onlinepic' : 'uddeicons_offlinepic'];
+        return '&nbsp;' . $GLOBALS[OnlineStatus::isOnline((int) $userId, $this->config) ? 'uddeicons_onlinepic' : 'uddeicons_offlinepic'];
     }
 }
