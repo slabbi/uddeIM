@@ -168,6 +168,7 @@ Add-ons connect uddeIM to other extensions. They are not part of `pkg_uddeim_<ve
 | `plug_uddeim_hikashop_j50.zip` | A button at each product of [HikaShop](https://www.hikashop.com/) to ask a question, and notices about orders in the uddeIM inbox |
 | `plug_uddeim_jem_j50.zip` | Notices in the uddeIM inbox about registrations, cancellations and the waiting list of events in [JEM](https://www.joomlaeventmanager.net) |
 | `plug_uddeim_jcomments_j50.zip` | Notices in the uddeIM inbox when someone replies to your comment in [JComments](https://github.com/exstreme/Jcomments-4) |
+| `plug_uddeim_ats_j50.zip` | Notices in the uddeIM inbox about new tickets and replies in the helpdesk [Akeeba Ticket System](https://www.akeeba.com/products/ats.html) |
 
 See [what each add-on adds, with screenshots](docs/add-ons.md).
 
