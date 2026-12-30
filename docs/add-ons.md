@@ -22,6 +22,8 @@ The pictures show the development version on Joomla 6, with invented names and m
 2. Install the file of the add-on with the Joomla extension installer. It is in the unzip-first download, not in `pkg_uddeim_<version>.zip`.
 3. Enable the plugin of the add-on.
 
+The page **Modules and plugins** of uddeIM shows which add-ons are installed and enabled. When you use one of the extensions above, it also shows the add-on that you do not have yet. The chat window is always in the list.
+
 Update an add-on separately when you update uddeIM.
 
 ---

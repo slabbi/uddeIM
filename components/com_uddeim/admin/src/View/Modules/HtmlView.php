@@ -17,6 +17,9 @@ class HtmlView extends LegacyHtmlView
     /** @var object[] */
     public $plugins = [];
 
+    /** @var object[] Add-ons that are installed or useful on this site */
+    public $addons = [];
+
     /** @var object[] Plugins for Community Builder, empty when it is not in use */
     public $communityBuilder = [];
 
@@ -27,6 +30,7 @@ class HtmlView extends LegacyHtmlView
 
         $this->modules          = $model->getModules();
         $this->plugins          = $model->getPlugins();
+        $this->addons           = $model->getAddons();
         $this->communityBuilder = $model->getCommunityBuilderPlugins();
     }
 

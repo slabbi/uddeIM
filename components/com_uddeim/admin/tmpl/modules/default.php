@@ -47,18 +47,21 @@ $pluginStatus = static fn (object $plugin): string => $plugin->id
     ? $chip($plugin->enabled ? 'JENABLED' : 'JDISABLED', $plugin->enabled ? 'good' : 'plain')
     : $chip('COM_UDDEIM_MODULES_NOT_INSTALLED');
 
-// Name with a link, text and status of the plugins of Joomla and Community Builder.
-$plugins = [];
+// Name with a link, text and status of a plugin of Joomla.
+$pluginRow = fn (object $plugin): array => [
+    $plugin->id && $editPlugins ? $link('index.php?option=com_plugins&task=plugin.edit&extension_id=' . $plugin->id, $plugin->name) : $this->escape($plugin->name),
+    $plugin->text, $pluginStatus($plugin)];
 
-foreach ($this->plugins as $plugin) {
-    $plugins[] = [$plugin->id && $editPlugins ? $link('index.php?option=com_plugins&task=plugin.edit&extension_id=' . $plugin->id, $plugin->name) : $this->escape($plugin->name),
-        $plugin->text, $pluginStatus($plugin)];
-}
+$plugins = array_map($pluginRow, $this->plugins);
+$addons  = array_map($pluginRow, $this->addons);
 
 foreach ($this->communityBuilder as $plugin) {
     $plugins[] = [$plugin->id && $editCommunity ? $link('index.php?option=com_comprofiler&view=editrow&table=pluginsbrowser&action=editrow&cid=' . $plugin->id, $plugin->name) : $this->escape($plugin->name),
         'Community Builder', $pluginStatus($plugin)];
 }
+
+// Part of the page: icon and rows.
+$parts = ['PLUGINS' => ['plug', $plugins], 'ADDONS' => ['puzzle-piece', $addons]];
 ?>
 <div class="uim-page">
     <p><?php echo $this->escape(Text::_('COM_UDDEIM_MODULES_INTRO')); ?></p>
@@ -98,13 +101,15 @@ foreach ($this->communityBuilder as $plugin) {
         <?php endforeach; ?>
     </section>
 
-    <section class="uim-group" id="uddeim-plugins">
-        <div class="uim-heading"><span class="fas fa-plug" aria-hidden="true"></span><div><h2><?php echo $this->escape(Text::_('COM_UDDEIM_MODULES_PLUGINS')); ?></h2><p><?php echo $this->escape(Text::_('COM_UDDEIM_MODULES_PLUGINS_DESC')); ?></p></div></div>
-        <?php foreach ($plugins as [$name, $text, $state]) : ?>
+    <?php foreach ($parts as $part => [$icon, $rows]) : ?>
+    <section class="uim-group" id="uddeim-<?php echo strtolower($part); ?>">
+        <div class="uim-heading"><span class="fas fa-<?php echo $icon; ?>" aria-hidden="true"></span><div><h2><?php echo $this->escape(Text::_('COM_UDDEIM_MODULES_' . $part)); ?></h2><p><?php echo $this->escape(Text::_('COM_UDDEIM_MODULES_' . $part . '_DESC')); ?></p></div></div>
+        <?php foreach ($rows as [$name, $text, $state]) : ?>
             <div class="uim-row uim-auto">
                 <div class="uim-text"><h3><?php echo $name; ?></h3><div class="uim-help"><?php echo $this->escape($text); ?></div></div>
                 <div class="uim-buttons"><?php echo $state; ?></div>
             </div>
         <?php endforeach; ?>
     </section>
+    <?php endforeach; ?>
 </div>
