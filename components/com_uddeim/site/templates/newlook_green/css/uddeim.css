@@ -261,7 +261,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim #uddeim-overview table th {
-  background: #16a085;
+  background: #0e7a65;
   color: #fff;
 }
 
@@ -270,7 +270,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim #uddeim-overview table th.sectiontablefooter a {
-  color: #16A085;
+  color: #0e7a65;
 }
 
 #uddeim #uddeim-overview table th a {
@@ -297,7 +297,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim #uddeim-overview table td:nth-child(5) {
-  color: #999;
+  color: #6b6b6b;
 }
 
 #uddeim #uddeim-overview table td a {
@@ -567,7 +567,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim-pagenav ul li span {
-  color: #16a085;
+  color: #0e7a65;
   font-weight: bold;
 }
 
@@ -584,7 +584,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim-pagenav ul li a:hover {
-  color: #16a085;
+  color: #0e7a65;
 }
 
 #uddeim #uddeim-bottomborder {

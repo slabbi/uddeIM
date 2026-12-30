@@ -437,7 +437,7 @@ div.uddeim-messageheader  li.uddeim-messageactionlink-recall {
 }
 
 #uddeim-m div.uddeim-messageheader li a {
-	color: #808080;
+	color: #404040;
 	border: medium none;
     font-weight: normal;
     text-decoration: none;
@@ -528,7 +528,7 @@ div.uddeim-replyquote {
 }
 
 #uddeim-writeform textarea {
-	font-size: 11px;
+	font-size: 16px;
 	width: 450px;
 	background: #ffffff;
 	color: #000000;
@@ -545,6 +545,7 @@ div.uddeim-replyquote {
 
 #uddeim-writeform input#input_to_name {
 	width: 200px;
+	font-size: 16px;
 }
 
 #uddeim-writeform input.button {
@@ -594,7 +595,7 @@ div.uddeim-attachmentbox {
 }
 
 .uddeim-sendoption {
-	font-size:		11px;
+	font-size: 13px;
 	padding: 3px;
 }
 
@@ -676,7 +677,7 @@ div.uddeim-attachmentbox {
 #uddeim-bottomlines {
 	font-size: 10px;
 	padding: 10px 8px 8px 8px;
-	color: #666666;
+	color: #444444;
 	line-height: 1.2em;
 }
 
@@ -707,19 +708,19 @@ div.uddeim-attachmentbox {
 .uddeim-bottomborder a {
 }
 #uddeim-bottomborder a {
-	color: #ffffff;
+	color: #222222;
 	font-weight: normal;
 	text-decoration: none;
 	margin-right: 5px;
 }
 #uddeim-bottomborder a:hover {
-	color: #ffffff;
+	color: #000000;
 	font-weight: normal;
 	text-decoration: underline;
 	background: transparent !important;
 }
 .uddeim-limit-bb {
-	color: #ffffff;
+	color: #222222;
 	text-align: right;
 	margin-left: 15px;
 }

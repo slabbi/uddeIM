@@ -169,7 +169,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim #uddeim-navbar2 ul li span {
-  background: #30C3DF;
+  background: #0f7d92;
   color: #fff;
 }
 
@@ -237,7 +237,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 #uddeim #uddeim-navbar2 ul li a:hover,
 #uddeim #uddeim-navbar2 ul li a:focus,
 #uddeim #uddeim-navbar2 ul li a:active {
-  background: #30C3DF;
+  background: #0f7d92;
   text-decoration: none !important;
 }
 
@@ -282,7 +282,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim #uddeim-overview table th.sectiontablefooter a {
-  color: #30C3DF;
+  color: #0f7d92;
 }
 
 #uddeim #uddeim-overview table th a {
@@ -309,7 +309,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim #uddeim-overview table td:nth-child(5) {
-  color: #999;
+  color: #6b6b6b;
 }
 
 #uddeim #uddeim-overview table td a {
@@ -380,7 +380,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 #uddeim #uddeim-m table.innermost td ul li a:hover,
 #uddeim #uddeim-m table.innermost td ul li a:focus,
 #uddeim #uddeim-m table.innermost td ul li a:active {
-  background: #30C3DF;
+  background: #0f7d92;
   text-decoration: none !important;
 }
 
@@ -432,7 +432,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim #uddeim-filter input.button:hover {
-  background: #30C3DF;
+  background: #0f7d92;
   cursor: pointer;
 }
 
@@ -547,7 +547,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim .uddeim-sendbutton .button:hover {
-  background: #30C3DF;
+  background: #0f7d92;
   color: #fff;
   cursor: pointer;
 }
@@ -628,7 +628,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim-writeform.user-list input[type="submit"]:hover {
-  background: #30C3DF;
+  background: #0f7d92;
   color: #fff;
   cursor: pointer;
 }

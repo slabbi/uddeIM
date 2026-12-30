@@ -103,6 +103,11 @@ img[src*="icon_down"], img[src*="icon_up"] {
 	background: none;
 }
 
+/* Names, messages and dates stay as they were written */
+#uddeim-overview td {
+	text-transform: none;
+}
+
 #uddeim img, #uddeim a img {
 	border: none;
 }
@@ -398,7 +403,7 @@ div.uddeim-messageheader  li.uddeim-messageactionlink-recall {
 }
 
 #uddeim-m div.uddeim-messageheader li a {
-	color: #808080;
+	color: #404040;
 	border: medium none;
     font-weight: normal;
     text-decoration: none;
@@ -489,7 +494,7 @@ div.uddeim-replyquote {
 }
 
 #uddeim-writeform textarea {
-	font-size: 11px;
+	font-size: 16px;
 	width: 450px;
 	background-color: #ffffff;
 	color: #000000;
@@ -506,6 +511,7 @@ div.uddeim-replyquote {
 
 #uddeim-writeform input#input_to_name {
 	width: 200px;
+	font-size: 16px;
 }
 
 #uddeim-writeform input.button {
@@ -558,7 +564,7 @@ div.uddeim-attachmentbox {
 }
 
 .uddeim-sendoption {
-	font-size:		11px;
+	font-size: 13px;
 	padding: 3px;
 }
 
@@ -642,7 +648,7 @@ div.uddeim-attachmentbox {
 	margin-top:	10px;
 	font-size: 10px;
 	padding: 0px 8px 8px 8px;
-	color: #666666;
+	color: #404040;
 	line-height: 1.2em;
 }
 
