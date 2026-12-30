@@ -82,11 +82,13 @@ foreach ($this->communityBuilder as $plugin) {
                                 </li>
                             <?php endforeach; ?>
                         </ul>
-                    <?php else : ?>
-                        <div class="uim-chips"><?php echo $chip($type->id ? 'COM_UDDEIM_MODULES_NO_MODULE' : 'COM_UDDEIM_MODULES_NOT_INSTALLED'); ?></div>
+                    <?php elseif ($type->id) : ?>
+                        <div class="uim-chips"><?php echo $chip('COM_UDDEIM_MODULES_NO_MODULE'); ?></div>
                     <?php endif; ?>
                 </div>
-                <?php if ($createModules && $type->id && $type->enabled) : ?>
+                <?php if (!$type->id) : ?>
+                    <div class="uim-buttons"><?php echo $chip('COM_UDDEIM_MODULES_NOT_INSTALLED'); ?></div>
+                <?php elseif ($createModules && $type->enabled) : ?>
                     <div class="uim-buttons">
                         <a class="btn btn-secondary" href="<?php echo Route::_(ReturnUrl::from('index.php?option=com_modules&task=module.add&client_id=0&eid=' . $type->id, $here)); ?>">
                             <span class="icon-plus" aria-hidden="true"></span> <?php echo $this->escape(Text::_('COM_UDDEIM_MODULES_NEW')); ?><span class="visually-hidden">: <?php echo $this->escape($type->name); ?></span></a>

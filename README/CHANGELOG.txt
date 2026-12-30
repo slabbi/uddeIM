@@ -540,9 +540,12 @@ New - e-mails with a layout:
      settings, also for a user without own settings.
      A very long name stays within the page, and a long message can be
      read with the keyboard.
+     E-mail templates has its own item in the administrator menu.
 133.) Check and repair the database: every user in the list has an ID and a
      link, and can be unchecked.
 134.) Statistics shows charts per day and per month.
+     The numbers for 7, 30 and 365 days are counted by date, the same
+     as on the dashboard.
 135.) Statistics: choose which parts you see and the period they are about,
      also with your own dates. New parts: busiest times, most active
      users, read and unread, who writes, attachments, reports per reason
