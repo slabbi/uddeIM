@@ -1,0 +1,668 @@
+/* uddeIM - chat window. The colours follow the site template. */
+.uddeim-chat {
+  --uddeim-chat-accent: var(--cassiopeia-color-primary, var(--bs-primary, #112855));
+  --uddeim-chat-back: var(--body-bg, var(--bs-body-bg, Canvas));
+  --uddeim-chat-line: rgba(128, 128, 128, .35);
+  position: fixed;
+  z-index: 1080;
+  inset-block-end: calc(var(--uddeim-chat-raise, 0px) + 1rem);
+  inset-inline-end: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .75rem;
+  color: var(--body-color, var(--bs-body-color, CanvasText));
+  font-size: 1rem;
+  text-align: start;
+  pointer-events: none;
+}
+
+.uddeim-chat-start {
+  inset-inline: 1rem auto;
+  align-items: flex-start;
+}
+
+.uddeim-chat > * {
+  pointer-events: auto;
+}
+
+.uddeim-chat [hidden] {
+  display: none !important;
+}
+
+.uddeim-chat button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.uddeim-chat :focus-visible {
+  outline: 2px solid var(--uddeim-chat-accent);
+  outline-offset: 2px;
+}
+
+.uddeim-chat-icon svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.uddeim-chat-launcher {
+  position: relative;
+  padding: .9rem;
+  color: #fff;
+  background: var(--uddeim-chat-accent);
+  border: 2px solid var(--uddeim-chat-back);
+  border-radius: 50%;
+  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .3);
+}
+
+.uddeim-chat-badge {
+  position: absolute;
+  inset-block-start: -.4rem;
+  inset-inline-end: -.4rem;
+  min-width: 1.6rem;
+  padding: .3rem .4rem;
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  background: #b3261e;
+  border-radius: 1rem;
+}
+
+.uddeim-chat-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(23rem, calc(100vw - 2rem));
+  height: min(32rem, calc(100vh - 7rem - var(--uddeim-chat-raise, 0px)));
+  overflow: hidden;
+  background: var(--uddeim-chat-back);
+  border: 1px solid var(--uddeim-chat-line);
+  border-radius: .75rem;
+  box-shadow: 0 .5rem 2rem rgba(0, 0, 0, .3);
+}
+
+.uddeim-chat-header {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .5rem;
+  color: #fff;
+  background: var(--uddeim-chat-accent);
+}
+
+.uddeim-chat-header button {
+  padding: .4rem;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: .4rem;
+}
+
+.uddeim-chat-header button:hover {
+  background: rgba(255, 255, 255, .2);
+}
+
+.uddeim-chat-header :focus-visible {
+  outline-color: #fff;
+  outline-offset: -2px;
+}
+
+.uddeim-chat-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-inline: .5rem;
+  overflow: hidden;
+  color: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uddeim-chat-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: 0;
+}
+
+.uddeim-chat-empty {
+  margin: 0;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.uddeim-chat-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.uddeim-chat-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  padding: .75rem 1rem;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--uddeim-chat-line);
+}
+
+.uddeim-chat-row:hover {
+  background: rgba(128, 128, 128, .12);
+}
+
+.uddeim-chat-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.uddeim-chat-row-lines {
+  flex: 1;
+  min-width: 0;
+}
+
+.uddeim-chat-avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 600;
+  border-radius: 50%;
+}
+
+.uddeim-chat-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--uddeim-chat-back);
+}
+
+.uddeim-chat-renew.is-busy svg {
+  animation: uddeim-chat-turn .6s linear infinite;
+}
+
+@keyframes uddeim-chat-turn {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uddeim-chat-renew.is-busy svg {
+    opacity: .4;
+    animation: none;
+  }
+}
+
+.uddeim-chat-person {
+  position: relative;
+  display: block;
+  flex: none;
+}
+
+.uddeim-chat-online {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: .75rem;
+  height: .75rem;
+  background: #1a7f37;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+
+.uddeim-chat-found-more {
+  margin: .75rem 1rem;
+  font-size: .875rem;
+}
+
+.uddeim-chat-found-title {
+  margin: .75rem 1rem .25rem;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+/* The same colours as in the style "modern" of uddeIM. */
+.uddeim-chat-colour0 { background: #5b6abf; }
+.uddeim-chat-colour1 { background: #a8553a; }
+.uddeim-chat-colour2 { background: #3b7d6b; }
+.uddeim-chat-colour3 { background: #8a5a9e; }
+.uddeim-chat-colour4 { background: #55708a; }
+
+.uddeim-chat-face .uddeim-chat-avatar {
+  width: 2rem;
+  height: 2rem;
+  font-size: .75rem;
+}
+
+.uddeim-chat-row-top,
+.uddeim-chat-row-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.uddeim-chat-row-name,
+.uddeim-chat-row-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uddeim-chat-row-name {
+  font-weight: 600;
+}
+
+.uddeim-chat-row-date,
+.uddeim-chat-row-text {
+  font-size: .875rem;
+}
+
+.uddeim-chat-row-date {
+  flex-shrink: 0;
+}
+
+.is-unread .uddeim-chat-row-text {
+  font-weight: 700;
+}
+
+.uddeim-chat-row-unread {
+  flex-shrink: 0;
+  min-width: 1.5rem;
+  padding: .3rem .4rem;
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  background: #b3261e;
+  border-radius: 1rem;
+}
+
+.uddeim-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: .75rem;
+}
+
+.uddeim-chat-older {
+  display: block;
+  margin: .75rem auto 0;
+  padding: .25rem .75rem;
+  color: inherit;
+  font-size: .875rem;
+  background: none;
+  border: 1px solid var(--uddeim-chat-line);
+  border-radius: 1rem;
+}
+
+.uddeim-chat-day {
+  margin-block: .5rem 0;
+  font-size: .8rem;
+  text-align: center;
+}
+
+.uddeim-chat-message {
+  align-self: flex-start;
+  position: relative;
+  max-width: 85%;
+}
+
+.uddeim-chat-message.is-mine {
+  align-self: flex-end;
+}
+
+.uddeim-chat-text {
+  width: fit-content;
+  max-width: 100%;
+  padding: .5rem .75rem;
+  overflow-wrap: anywhere;
+  background: rgba(128, 128, 128, .18);
+  border-radius: .9rem .9rem .9rem .2rem;
+}
+
+.is-mine .uddeim-chat-text {
+  margin-inline-start: auto;
+  color: #fff;
+  background: var(--uddeim-chat-accent);
+  border-radius: .9rem .9rem .2rem .9rem;
+}
+
+.is-mine .uddeim-chat-text a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.is-waiting .uddeim-chat-text {
+  white-space: pre-wrap;
+  opacity: .7;
+}
+
+.uddeim-chat-text img {
+  max-width: 100%;
+  height: auto;
+}
+
+.uddeim-chat-files {
+  margin: .4rem 0 0;
+}
+
+.uddeim-chat-quote {
+  margin-top: .4rem;
+  font-size: .875rem;
+}
+
+.uddeim-chat-info {
+  padding-inline: .25rem;
+  font-size: .75rem;
+}
+
+.is-mine .uddeim-chat-info {
+  text-align: end;
+}
+
+.uddeim-chat-status:not(:empty) {
+  padding: .6rem 1rem;
+  font-size: .9rem;
+  border-top: 1px solid var(--uddeim-chat-line);
+}
+
+.uddeim-chat-about {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .4rem .6rem .4rem 1rem;
+  font-size: .875rem;
+  border-top: 1px solid var(--uddeim-chat-line);
+}
+
+.uddeim-chat-about span:first-child {
+  overflow-wrap: anywhere;
+}
+
+.uddeim-chat-about button {
+  padding: .25rem;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+.uddeim-chat-about svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.uddeim-chat-form {
+  display: flex;
+  align-items: flex-end;
+  gap: .5rem;
+  margin: 0;
+  padding: .6rem;
+  border-top: 1px solid var(--uddeim-chat-line);
+}
+
+.uddeim-chat-input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  max-height: 8rem;
+  padding: .5rem .75rem;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  background: transparent;
+  border: 1px solid rgba(128, 128, 128, .8);
+  border-radius: 1.2rem;
+  resize: none;
+}
+
+.uddeim-chat-send {
+  padding: .5rem;
+  color: #fff;
+  background: var(--uddeim-chat-accent);
+  border: 0;
+  border-radius: 50%;
+}
+
+.uddeim-chat-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .7rem 1rem;
+  font-size: .9rem;
+  border-top: 1px solid var(--uddeim-chat-line);
+}
+
+.uddeim-chat-new {
+  padding: 0;
+  color: var(--link-color, var(--bs-link-color, LinkText));
+  text-decoration: underline;
+  background: none;
+  border: 0;
+}
+
+.uddeim-chat-finder {
+  padding-block-start: 1rem;
+}
+
+.uddeim-chat-finder label {
+  display: block;
+  padding-inline: 1rem;
+}
+
+.uddeim-chat-find {
+  box-sizing: border-box;
+  display: block;
+  width: calc(100% - 2rem);
+  margin: .4rem 1rem .75rem;
+  padding: .5rem .75rem;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 1px solid rgba(128, 128, 128, .8);
+  border-radius: .4rem;
+}
+
+/* On a phone the window fills the screen. */
+@media (max-width: 36rem) {
+  .uddeim-chat.is-open {
+    inset: 0;
+  }
+
+  .is-open .uddeim-chat-panel {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .is-open .uddeim-chat-launcher {
+    display: none;
+  }
+}
+
+/* The choices for a message and for a conversation */
+.uddeim-chat-message:not(.is-waiting) .uddeim-chat-text {
+  cursor: pointer;
+}
+
+/* The time is there for screen readers, and for everybody when the choices are open. */
+.is-joined:not(.is-chosen) .uddeim-chat-info,
+.uddeim-chat-more:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.uddeim-chat-more {
+  padding: .2rem .6rem;
+  color: inherit;
+  font-size: .8125rem;
+  background: none;
+  border: 1px solid rgba(128, 128, 128, .8);
+  border-radius: 1rem;
+}
+
+.is-joined:not(.is-chosen) {
+  margin-block-end: -.25rem;
+}
+
+.uddeim-chat-actions,
+.uddeim-chat-question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  font-size: .875rem;
+}
+
+.uddeim-chat-actions {
+  padding: .4rem 0;
+}
+
+.is-mine .uddeim-chat-actions {
+  justify-content: flex-end;
+}
+
+.uddeim-chat-question {
+  padding: .6rem 1rem;
+  border-bottom: 1px solid var(--uddeim-chat-line);
+}
+
+.uddeim-chat-actions > span,
+.uddeim-chat-actions > label,
+.uddeim-chat-question > span {
+  flex-basis: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.uddeim-chat-actions select {
+  display: block;
+  width: 100%;
+  margin-top: .3rem;
+  padding: .3rem;
+  color: inherit;
+  font: inherit;
+  background: var(--uddeim-chat-back);
+  border: 1px solid rgba(128, 128, 128, .8);
+  border-radius: .4rem;
+}
+
+.uddeim-chat-choice {
+  padding: .25rem .75rem;
+  color: inherit;
+  background: none;
+  border: 1px solid rgba(128, 128, 128, .8);
+  border-radius: 1rem;
+}
+
+.uddeim-chat-choice:disabled {
+  opacity: .6;
+}
+
+.uddeim-chat-choice.is-serious {
+  color: #fff;
+  background: #b3261e;
+  border-color: #b3261e;
+}
+
+.uddeim-chat-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  padding: .5rem 1rem;
+  font-size: .875rem;
+  border-bottom: 1px solid var(--uddeim-chat-line);
+}
+
+.uddeim-chat-filter button {
+  padding: .2rem .75rem;
+  color: inherit;
+  background: none;
+  border: 1px solid rgba(128, 128, 128, .8);
+  border-radius: 1rem;
+}
+
+.uddeim-chat-filter button[aria-pressed="true"] {
+  font-weight: 600;
+  background: rgba(128, 128, 128, .25);
+}
+
+.uddeim-chat-filter > span {
+  flex-basis: 100%;
+}
+
+.uddeim-chat-filter-hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: .8125rem;
+}
+
+.uddeim-chat-emoji {
+  margin-inline: -.5rem;
+  padding: .5rem;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+.uddeim-chat-emojis {
+  max-height: 11rem;
+  padding: .5rem;
+  overflow-y: auto;
+  border-top: 1px solid var(--uddeim-chat-line);
+}
+
+.uddeim-chat-emoji-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr));
+}
+
+.uddeim-chat-emoji-group button {
+  padding: .3rem 0;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  background: none;
+  border: 0;
+  border-radius: .4rem;
+}
+
+.uddeim-chat-emoji-group button:hover {
+  background: rgba(128, 128, 128, .25);
+}
+
+/* On the pages of uddeIM the mailbox has buttons here, and one column up to this width. */
+@media (max-width: 61.99rem) {
+  .uddeim-chat-mailbox:not(.is-open) {
+    display: none;
+  }
+}
+
+@media print {
+  .uddeim-chat {
+    display: none;
+  }
+}

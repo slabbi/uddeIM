@@ -3,7 +3,7 @@
 Screenshots: [uddeIM](screenshots/README.md) · [Community Builder](screenshots/community-builder.md) · [Kunena](screenshots/kunena.md) · **Add-ons**  
 [Back to the main page](../README.md)
 
-An add-on connects uddeIM to another extension. The other extension does not have to change.
+An add-on connects uddeIM to another extension. The other extension does not have to change. There is also a [chat window](#chat-window), which works without another extension.
 
 | Add-on for | Button to write a message | Notices in the inbox |
 | --- | --- | --- |
@@ -151,3 +151,23 @@ Lotte gets a notice about the answer:
 <a href="screenshots/ats-notice.png"><img src="screenshots/ats-notice.png" alt="A notice of the helpdesk in uddeIM: Sanne de Boer replied to the ticket, with a link" width="700"></a>
 
 File: `plug_uddeim_ats_j50.zip` · Plugin: "uddeIM Akeeba Ticket System" · [More about this add-on](../integrations/ats/README.md)
+
+---
+
+## Chat window
+
+A button in the corner of every page, for users who are logged in, opens a small window with their private messages as conversations. This is a beta version.
+
+**What it adds:**
+
+- Users read and answer messages without leaving the page. Every message is a normal uddeIM message, so it is also in the inbox and outbox, and the same rules apply.
+- Users can start a conversation, delete and report a message, block somebody and add emoji. They can turn the window off for themselves.
+- The buttons of uddeIM and its add-ons to write a message open the conversation in the window.
+
+New messages do not arrive at once: the browser asks the site for them. The administrator chooses how often.
+
+**Before you use it:** in the settings of uddeIM, set **Integration > Other extensions may read messages** to **Only of the logged in user**. Without this setting there is no window.
+
+<a href="screenshots/chat.png"><img src="screenshots/chat.png" alt="A topic in the forum with the chat window open, with a conversation between Laura and Tom" width="700"></a>
+
+File: `plug_uddeim_chat_j50.zip` · Plugin: "uddeIM Chat" · [More about the chat window](../plugins/plug_uddeim_chat/README.md)

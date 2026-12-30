@@ -51,7 +51,7 @@ $separateParts = @(
     @('integrations/community-builder/cb2_plug_pms_uddeim_inbox',       'pms.showinbox.xml',          'cb2_plug_pms_uddeim_inbox'),
     @('integrations/community-builder/cb2_plug_pms_uddeim_profilelink', 'pms.uddeim.profilelink.xml', 'cb2_plug_pms_uddeim_profilelink')
 )
-# Add-ons for other extensions, also only separate downloads. The Joomla installer installs them.
+# Add-ons for other extensions and the chat window, also only separate downloads. The Joomla installer installs them.
 $addonParts = @(
     , @('integrations/joomcck', 'uddeim_joomcck.xml', 'plug_uddeim_joomcck')
     , @('integrations/joomgallery', 'uddeim_joomgallery.xml', 'plug_uddeim_joomgallery')
@@ -59,6 +59,7 @@ $addonParts = @(
     , @('integrations/jem', 'uddeim_jem.xml', 'plug_uddeim_jem')
     , @('integrations/jcomments', 'uddeim_jcomments.xml', 'plug_uddeim_jcomments')
     , @('integrations/ats', 'uddeim_ats.xml', 'plug_uddeim_ats')
+    , @('plugins/plug_uddeim_chat', 'uddeim_chat.xml', 'plug_uddeim_chat')
 )
 $documentation = @('DEVELOPER', 'LICENSES', 'README')
 

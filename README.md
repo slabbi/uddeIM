@@ -159,7 +159,7 @@ For notices in the inbox about registrations and the waiting list, there is a se
 
 ## Add-ons
 
-Add-ons connect uddeIM to other extensions. They are not part of `pkg_uddeim_<version>.zip`, so install only the ones you need. They are separate files in the unzip-first download.
+Add-ons connect uddeIM to other extensions, or add something extra such as a chat window. They are not part of `pkg_uddeim_<version>.zip`, so install only the ones you need. They are separate files in the unzip-first download.
 
 | Add-on | Purpose |
 | --- | --- |
@@ -169,6 +169,7 @@ Add-ons connect uddeIM to other extensions. They are not part of `pkg_uddeim_<ve
 | `plug_uddeim_jem_j50.zip` | Notices in the uddeIM inbox about registrations, cancellations and the waiting list of events in [JEM](https://www.joomlaeventmanager.net) |
 | `plug_uddeim_jcomments_j50.zip` | Notices in the uddeIM inbox when someone replies to your comment in [JComments](https://github.com/exstreme/Jcomments-4) |
 | `plug_uddeim_ats_j50.zip` | Notices in the uddeIM inbox about new tickets and replies in the helpdesk [Akeeba Ticket System](https://www.akeeba.com/products/ats.html) |
+| `plug_uddeim_chat_j50.zip` | A [chat window](docs/add-ons.md#chat-window) on every page for users who are logged in, with their private messages as conversations (beta) |
 
 See [what each add-on adds, with screenshots](docs/add-ons.md).
 

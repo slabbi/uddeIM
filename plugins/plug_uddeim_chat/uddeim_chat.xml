@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+	<name>uddeIM Chat</name>
+	<creationDate>2026-12-30</creationDate>
+	<author>Stephan Slabihoud</author>
+	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt.</copyright>
+	<license>GNU/GPL version 3</license>
+	<authorEmail>ssl@gmx.de</authorEmail>
+	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
+	<version>6.0.0-dev1</version>
+	<description>PLG_SYSTEM_UDDEIM_CHAT_DESC</description>
+	<namespace path="src">Uddeim\Plugin\System\UddeimChat</namespace>
+	<files>
+		<folder plugin="uddeim_chat">services</folder>
+		<folder>sql</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
+		<folder>language</folder>
+	</files>
+	<uninstall>
+		<sql>
+			<file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+		</sql>
+	</uninstall>
+	<media destination="plg_system_uddeim_chat" folder="media">
+		<filename>joomla.asset.json</filename>
+		<folder>css</folder>
+		<folder>js</folder>
+	</media>
+	<config>
+		<fields name="params">
+			<fieldset name="basic" addfieldprefix="Uddeim\Plugin\System\UddeimChat\Field">
+				<field name="warning" type="warning" />
+				<field name="position" type="list" default="end" validate="options" label="PLG_SYSTEM_UDDEIM_CHAT_POSITION_LABEL">
+					<option value="end">PLG_SYSTEM_UDDEIM_CHAT_POSITION_END</option>
+					<option value="start">PLG_SYSTEM_UDDEIM_CHAT_POSITION_START</option>
+				</field>
+				<field name="uddeimpages" type="radio" default="1" layout="joomla.form.field.radio.switcher" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_UDDEIMPAGES_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_UDDEIMPAGES_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="messages" type="list" default="all" validate="options" label="PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_DESC">
+					<option value="all">PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_ALL</option>
+					<option value="chat">PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_CHAT</option>
+				</field>
+				<field name="messageschoice" type="radio" default="0" layout="joomla.form.field.radio.switcher" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_CHOICE_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_CHOICE_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="speed" type="list" default="normal" validate="options" label="PLG_SYSTEM_UDDEIM_CHAT_SPEED_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_SPEED_DESC">
+					<option value="manual">PLG_SYSTEM_UDDEIM_CHAT_SPEED_MANUAL</option>
+					<option value="saving">PLG_SYSTEM_UDDEIM_CHAT_SPEED_SAVING</option>
+					<option value="normal">PLG_SYSTEM_UDDEIM_CHAT_SPEED_NORMAL</option>
+					<option value="fast">PLG_SYSTEM_UDDEIM_CHAT_SPEED_FAST</option>
+				</field>
+				<field name="notify" type="radio" default="0" layout="joomla.form.field.radio.switcher" filter="integer" showon="speed:normal,fast" label="PLG_SYSTEM_UDDEIM_CHAT_NOTIFY_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_NOTIFY_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="emoji" type="radio" default="1" layout="joomla.form.field.radio.switcher" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_EMOJI_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_EMOJI_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="onlinelist" type="radio" default="1" layout="joomla.form.field.radio.switcher" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_ONLINELIST_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_ONLINELIST_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+			</fieldset>
+		</fields>
+	</config>
+</extension>
