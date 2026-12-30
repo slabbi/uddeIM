@@ -100,7 +100,7 @@ final class SettingsLayout
     /** Values of a new site that differ from ConfigDefaults: see uddeIM_com_install() in script50.php. */
     private const NEW_SITE = [
         'allowedextensions' => 'jpg;jpeg;png;gif;webp;pdf;txt;csv;docx;xlsx;pptx;odt;ods;odp', 'blocksystem' => 1, 'mailsystem' => 1,
-        'maxrecipients' => 10, 'replytext' => 1, 'reportspam' => 1, 'timedelay' => 10,
+        'maxrecipients' => 10, 'replytext' => 1, 'reportspam' => 1, 'templatedir' => 'modern', 'timedelay' => 10,
     ];
 
     /** Different on every site, so there is no default to compare with. */

@@ -175,7 +175,7 @@ See [what each add-on adds, with screenshots](docs/add-ons.md).
 
 ## Templates
 
-uddeIM supports message interface templates. The core component includes a templates directory. Its template `modern` has a layout like a mail app, with the list next to the message, avatars and a layout for phones. Select it with **Display > uddeIM Template**, or see the [screenshots](docs/screenshots/README.md#the-template-modern) first. Historical distributions also documented additional template packs; check availability and compatibility before using them. Back up custom templates before upgrading.
+uddeIM supports message interface templates. The core component includes a templates directory. Its template `modern` has a layout like a mail app, with the list next to the message, avatars and a layout for phones. A new installation starts with it. An upgrade keeps the template that the site had; select another one with **Display > uddeIM Template**, or see the [screenshots](docs/screenshots/README.md#the-template-modern) first. Historical distributions also documented additional template packs; check availability and compatibility before using them. Back up custom templates before upgrading.
 
 A Joomla template can also change the pages, colours and icons of uddeIM with normal template overrides. An update of uddeIM does not overwrite these. See [Can I use the template overrides of Joomla?](README/FAQ.md#can-i-use-the-template-overrides-of-joomla)
 

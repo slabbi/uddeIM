@@ -48,6 +48,8 @@ New and improved:
      New uddeIM template "modern", with a layout like a mail app: the
      list next to the message, avatars or initials, and a layout for
      phones. A uddeIM template can have its own HTML now.
+     A new installation starts with "modern". An upgrade keeps the
+     template that the site had.
      The settings, the help and the contact lists have this layout too.
      Users are added to a contact list by typing a name, and deleting a
      list asks for a confirmation.

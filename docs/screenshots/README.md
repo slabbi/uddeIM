@@ -71,7 +71,7 @@ The options of the plugin "uddeIM Content Link". The buttons are off by default.
 
 ### The template modern
 
-The list and the message are next to each other, with avatars or coloured initials. The colours follow the Joomla template. Select it with **Display > uddeIM Template**.
+The list and the message are next to each other, with avatars or coloured initials. The colours follow the Joomla template. A new installation starts with it. On other sites, select it with **Display > uddeIM Template**.
 
 <a href="modern-message.png"><img src="modern-message.png" alt="The template modern with the list of messages on the left and the open message with the reply form on the right" width="700"></a>
 
