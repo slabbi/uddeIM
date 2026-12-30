@@ -23,6 +23,7 @@
   const maxTries = 4;
   const retryAfter = 3000;
   const page = 20; // conversations
+  const joinTime = 180; // seconds between two messages
   const claimTime = 30000; // longer than a request takes
   const releaseTime = 3000; // for the next page in the same tab, before another tab goes on
   const oldAfter = 600000; // a message that should have been sent this long ago is not sent without the user
@@ -629,14 +630,22 @@
     loaded = Math.max(0, loaded - 1);
     known = '';
     addDays();
+    joinMessages();
+  };
+
+  const closeActions = () => {
+    log.querySelectorAll('.is-chosen').forEach((bubble) => {
+      bubble.classList.remove('is-chosen');
+      bubble.querySelector('.uddeim-chat-actions')?.remove();
+      bubble.querySelector('.uddeim-chat-more').setAttribute('aria-expanded', 'false');
+    });
   };
 
   /** The choices below a message. */
   const createActions = (message, bubble, more) => {
     const actions = element('div', 'uddeim-chat-actions');
     const finish = () => {
-      actions.remove();
-      more.setAttribute('aria-expanded', 'false');
+      closeActions();
       more.focus();
     };
     const askFirst = (...nodes) => {
@@ -704,22 +713,31 @@
       content.append(files);
     }
 
-    const line = element('div', 'uddeim-chat-line');
-    const more = iconButton('uddeim-chat-more', text.ACTIONS, 'M5 12v.01M12 12v.01M19 12v.01');
-    more.setAttribute('aria-expanded', 'false');
-    more.addEventListener('click', () => {
-      const open = bubble.querySelector('.uddeim-chat-actions');
-      more.setAttribute('aria-expanded', String(!open));
+    // A click on the message opens the choices. The button is for the keyboard and screen readers, and only visible with focus.
+    const more = element('button', 'uddeim-chat-more', text.ACTIONS);
+    const toggle = () => {
+      const isOpen = Boolean(bubble.querySelector('.uddeim-chat-actions'));
 
-      if (open) {
-        open.remove();
-      } else {
+      closeActions();
+
+      if (!isOpen) {
         bubble.append(createActions(message, bubble, more));
+        bubble.classList.add('is-chosen');
+        more.setAttribute('aria-expanded', 'true');
         bubble.scrollIntoView({ block: 'nearest' });
       }
+    };
+
+    more.type = 'button';
+    more.setAttribute('aria-expanded', 'false');
+    more.addEventListener('click', toggle);
+    content.addEventListener('click', (event) => {
+      // Links work as usual, and so does selecting text.
+      if (!event.target.closest('a, button, summary') && getSelection().isCollapsed) {
+        toggle();
+      }
     });
-    line.append(element('div', 'uddeim-chat-info'), more);
-    bubble.append(content, line);
+    bubble.append(content, element('div', 'uddeim-chat-info'), more);
 
     return bubble;
   };
@@ -734,7 +752,18 @@
       node.textContent = info;
     }
 
+    bubble.dataset.extra = extra;
     bubble.classList.toggle('is-reported', message.reported);
+  };
+
+  /** Messages of one user shortly after each other have the time once, below the last one. */
+  const joinMessages = () => {
+    log.querySelectorAll('[data-date]').forEach((bubble) => {
+      const next = bubble.nextElementSibling;
+      const isJoined = Boolean(next?.dataset.date) && next.classList.contains('is-mine') === bubble.classList.contains('is-mine')
+        && next.dataset.date - bubble.dataset.date < joinTime && next.dataset.extra === bubble.dataset.extra;
+      bubble.classList.toggle('is-joined', isJoined);
+    });
   };
 
   /** A line with the date above the first message of each day. */
@@ -801,6 +830,8 @@
       addDays();
       showWaiting();
     }
+
+    joinMessages();
 
     if (added && follow) {
       scrollToEnd();
@@ -1255,6 +1286,35 @@
     }
   };
 
+  /** Another bar at the bottom of the screen, such as the one of Kunena on a phone, stays free: the button goes above it. */
+  const makeRoom = () => {
+    root.style.removeProperty('--uddeim-chat-raise');
+
+    const { left, right, top, bottom, width } = launcher.getBoundingClientRect();
+
+    if (!width) {
+      return;
+    }
+
+    const findBar = (node) => {
+      if (!node || root.contains(node)) {
+        return null;
+      }
+
+      return getComputedStyle(node).position === 'fixed' ? node : findBar(node.parentElement);
+    };
+    const points = [[(left + right) / 2, (top + bottom) / 2], [left + 2, bottom - 8], [right - 2, bottom - 8], [(left + right) / 2, top + 2]];
+    const heights = points.flatMap(([x, y]) => document.elementsFromPoint(x, y)).map(findBar).filter(Boolean)
+      .map((bar) => bar.getBoundingClientRect())
+      // Not a window or a menu over the page.
+      .filter((bar) => bar.height < window.innerHeight / 4 && window.innerHeight - bar.bottom < 50)
+      .map((bar) => window.innerHeight - bar.top);
+
+    if (heights.length) {
+      root.style.setProperty('--uddeim-chat-raise', `${Math.round(Math.max(...heights))}px`);
+    }
+  };
+
   const render = (focus) => {
     view += 1;
     known = '';
@@ -1545,6 +1605,9 @@
       }
     });
     timer = setInterval(check, 1000);
+    makeRoom();
+    window.addEventListener('load', makeRoom);
+    window.addEventListener('resize', makeRoom);
   };
 
   if (document.readyState === 'loading') {

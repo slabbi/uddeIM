@@ -5,7 +5,7 @@
   --uddeim-chat-line: rgba(128, 128, 128, .35);
   position: fixed;
   z-index: 1080;
-  inset-block-end: 1rem;
+  inset-block-end: calc(var(--uddeim-chat-raise, 0px) + 1rem);
   inset-inline-end: 1rem;
   display: flex;
   flex-direction: column;
@@ -76,7 +76,7 @@
   display: flex;
   flex-direction: column;
   width: min(23rem, calc(100vw - 2rem));
-  height: min(32rem, calc(100vh - 7rem));
+  height: min(32rem, calc(100vh - 7rem - var(--uddeim-chat-raise, 0px)));
   overflow: hidden;
   background: var(--uddeim-chat-back);
   border: 1px solid var(--uddeim-chat-line);
@@ -320,6 +320,7 @@
 
 .uddeim-chat-message {
   align-self: flex-start;
+  position: relative;
   max-width: 85%;
 }
 
@@ -328,6 +329,8 @@
 }
 
 .uddeim-chat-text {
+  width: fit-content;
+  max-width: 100%;
   padding: .5rem .75rem;
   overflow-wrap: anywhere;
   background: rgba(128, 128, 128, .18);
@@ -335,6 +338,7 @@
 }
 
 .is-mine .uddeim-chat-text {
+  margin-inline-start: auto;
   color: #fff;
   background: var(--uddeim-chat-accent);
   border-radius: .9rem .9rem .2rem .9rem;
@@ -496,34 +500,33 @@
 }
 
 /* The choices for a message and for a conversation */
-.uddeim-chat-line {
-  display: flex;
-  align-items: center;
-  gap: .25rem;
+.uddeim-chat-message:not(.is-waiting) .uddeim-chat-text {
+  cursor: pointer;
 }
 
-.is-mine .uddeim-chat-line {
-  justify-content: flex-end;
+/* The time is there for screen readers, and for everybody when the choices are open. */
+.is-joined:not(.is-chosen) .uddeim-chat-info,
+.uddeim-chat-more:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .uddeim-chat-more {
-  padding: .1rem .3rem;
+  padding: .2rem .6rem;
   color: inherit;
+  font-size: .8125rem;
   background: none;
-  border: 0;
-  border-radius: .4rem;
-  opacity: .7;
+  border: 1px solid rgba(128, 128, 128, .8);
+  border-radius: 1rem;
 }
 
-.uddeim-chat-more:hover,
-.uddeim-chat-more[aria-expanded="true"] {
-  background: rgba(128, 128, 128, .25);
-  opacity: 1;
-}
-
-.uddeim-chat-more svg {
-  width: 1.1rem;
-  height: 1.1rem;
+.is-joined:not(.is-chosen) {
+  margin-block-end: -.25rem;
 }
 
 .uddeim-chat-actions,
@@ -619,7 +622,8 @@
 }
 
 .uddeim-chat-emoji {
-  padding: .5rem 0;
+  margin-inline: -.5rem;
+  padding: .5rem;
   color: inherit;
   background: none;
   border: 0;

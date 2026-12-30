@@ -7,7 +7,7 @@
 	<license>GNU/GPL version 3</license>
 	<authorEmail>ssl@gmx.de</authorEmail>
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
-	<version>6.1.0-beta6</version>
+	<version>6.1.0-beta7</version>
 	<description>PLG_SYSTEM_UDDEIM_CHAT_DESC</description>
 	<namespace path="src">Uddeim\Plugin\System\UddeimChat</namespace>
 	<files>
@@ -29,7 +29,8 @@
 	</media>
 	<config>
 		<fields name="params">
-			<fieldset name="basic">
+			<fieldset name="basic" addfieldprefix="Uddeim\Plugin\System\UddeimChat\Field">
+				<field name="warning" type="warning" />
 				<field name="position" type="list" default="end" validate="options" label="PLG_SYSTEM_UDDEIM_CHAT_POSITION_LABEL">
 					<option value="end">PLG_SYSTEM_UDDEIM_CHAT_POSITION_END</option>
 					<option value="start">PLG_SYSTEM_UDDEIM_CHAT_POSITION_START</option>

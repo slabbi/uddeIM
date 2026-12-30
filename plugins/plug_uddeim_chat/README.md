@@ -26,7 +26,7 @@ With the field "Access" of the plugin you choose which users have the window.
 - The recipient gets no second e-mail while an earlier message of the same sender is unread.
 - There is also no e-mail while the recipient has the conversation open on the screen and did something on the page in the last two minutes. If the recipient closes the page before the message arrives, the e-mail follows. If the connection of the recipient fails, it follows when the sender looks at the conversation or writes again. With **Check for new messages** on Manual the plugin cannot know this. Then users can choose "E-mail notification when offline" in their settings of uddeIM.
 - With the button in the header of a conversation, users block the other user, and unblock them again. It is there if blocking is on in the settings of uddeIM, and has the same rules: administrators, for example, cannot be blocked.
-- With the button "..." at a message, users delete it or report it. A deleted message goes to the trash of that user, and the other user keeps it. Users can report messages that they received, with a reason, if reports are on in the settings of uddeIM.
+- A click on a message opens the choices to delete it or report it. With the keyboard, the button for this appears when it has the focus. A deleted message goes to the trash of that user, and the other user keeps it. Users can report messages that they received, with a reason, if reports are on in the settings of uddeIM.
 - The button with the smiley opens a list of emoji. They are normal characters, not pictures. The list (about 3 KB) is only loaded when a user opens it. You can turn the button off in the plugin.
 - With **Unread messages in the browser tab** (off by default) the number of unread messages is in the title of the browser tab. Tabs in the background then ask the server once every 3 minutes, one tab for all, until an hour after the user last did something on the site. During that time the user stays logged in and is shown as online, so uddeIM does not send an e-mail that is only for users who are offline. On a site without https, more tabs may ask at the same time. This does not work with Economical or Manual.
 - With Economical, the window shows the initials and no pictures.
@@ -34,6 +34,10 @@ With the field "Access" of the plugin you choose which users have the window.
 - With the option **Messages in the window** you can show only the messages that were written in the chat window. Messages from the mailbox are then only in uddeIM, also an answer that somebody writes there to a chat message. Notices, such as those of the forum, are never in the window. With **Users choose the messages** (off by default) there is a gear button above the list of conversations, with which users choose this for themselves. The option is then the choice at the start. If you turn it off again, the option counts for everybody, also for users who chose something else.
 - System messages, messages of visitors and archived messages are only in uddeIM. The window is also on the pages of uddeIM itself, but on screens narrower than 992 pixels the button is not there, because it would cover the buttons of the mailbox. Also, the mailbox there only shows new messages when the page is loaded again. You can turn this off in the plugin.
 - If a user is blocked and the setting "Blocked user information" is off, the message disappears from the window on the next page, as it is not in the outbox either.
+
+## 6.1.0-beta7
+
+New since 6.1.0-beta6: a click on a message opens the choices, so there is no button at every message. Messages of one user within three minutes have the time once. The button of the window goes above another bar at the bottom of the screen, such as the one of Kunena 8 on a phone. The settings of the plugin tell the administrator if uddeIM does not let the window work.
 
 ## 6.1.0-beta6
 
