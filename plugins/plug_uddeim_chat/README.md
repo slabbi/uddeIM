@@ -31,13 +31,13 @@ With the field "Access" of the plugin you choose which users have the window.
 - With **Unread messages in the browser tab** (off by default) the number of unread messages is in the title of the browser tab. Tabs in the background then ask the server once every 3 minutes, one tab for all, until an hour after the user last did something on the site. During that time the user stays logged in and is shown as online, so uddeIM does not send an e-mail that is only for users who are offline. On a site without https, more tabs may ask at the same time. This does not work with Economical or Manual.
 - With Economical, the window shows the initials and no pictures.
 - Attachments and messages with a password open in uddeIM. Users who have to solve a CAPTCHA write with the full form.
-- With the option **Messages in the window** you can show only the messages that were written in the chat window. Messages from the mailbox are then only in uddeIM, also an answer that somebody writes there to a chat message. Notices, such as those of the forum, are never in the window. This option is the choice at the start: users change it for themselves with the gear button above the list of conversations.
+- With the option **Messages in the window** you can show only the messages that were written in the chat window. Messages from the mailbox are then only in uddeIM, also an answer that somebody writes there to a chat message. Notices, such as those of the forum, are never in the window. With **Users choose the messages** (off by default) there is a gear button above the list of conversations, with which users choose this for themselves. The option is then the choice at the start. If you turn it off again, the option counts for everybody, also for users who chose something else.
 - System messages, messages of visitors and archived messages are only in uddeIM. The window is also on the pages of uddeIM itself, but on screens narrower than 992 pixels the button is not there, because it would cover the buttons of the mailbox. Also, the mailbox there only shows new messages when the page is loaded again. You can turn this off in the plugin.
 - If a user is blocked and the setting "Blocked user information" is off, the message disappears from the window on the next page, as it is not in the outbox either.
 
-## 6.1.0-beta4
+## 6.1.0-beta5
 
-New since 6.1.0-beta2: with the gear button above the list of conversations, users choose if they see all messages or only those from the chat window, and the setting **Check for new messages** explains how much data each choice uses.
+New since 6.1.0-beta2: if the administrator allows it, users choose with the gear button above the list of conversations if they see all messages or only those from the chat window, and the setting **Check for new messages** explains how much data each choice uses.
 
 ## 6.1.0-beta2
 

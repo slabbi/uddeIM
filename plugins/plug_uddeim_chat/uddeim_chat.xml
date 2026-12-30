@@ -7,7 +7,7 @@
 	<license>GNU/GPL version 3</license>
 	<authorEmail>ssl@gmx.de</authorEmail>
 	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
-	<version>6.1.0-beta4</version>
+	<version>6.1.0-beta5</version>
 	<description>PLG_SYSTEM_UDDEIM_CHAT_DESC</description>
 	<namespace path="src">Uddeim\Plugin\System\UddeimChat</namespace>
 	<files>
@@ -41,6 +41,10 @@
 				<field name="messages" type="list" default="all" validate="options" label="PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_DESC">
 					<option value="all">PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_ALL</option>
 					<option value="chat">PLG_SYSTEM_UDDEIM_CHAT_MESSAGES_CHAT</option>
+				</field>
+				<field name="messageschoice" type="radio" default="0" layout="joomla.form.field.radio.switcher" filter="integer" label="PLG_SYSTEM_UDDEIM_CHAT_CHOICE_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_CHOICE_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
 				</field>
 				<field name="speed" type="list" default="normal" validate="options" label="PLG_SYSTEM_UDDEIM_CHAT_SPEED_LABEL" description="PLG_SYSTEM_UDDEIM_CHAT_SPEED_DESC">
 					<option value="manual">PLG_SYSTEM_UDDEIM_CHAT_SPEED_MANUAL</option>

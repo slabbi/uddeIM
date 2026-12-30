@@ -117,8 +117,8 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 'notify'    => $this->params->get('notify', 0) && \in_array($this->getSpeedName(), self::NOTIFY_SPEEDS, true),
                 'emoji'     => $this->params->get('emoji', 1) ? Uri::root(true) . '/components/com_uddeim/js/emoji-catalog.json' : '',
                 'reasons'   => $chat->getReportReasons(),
-                // The user chooses between all messages and those from the window.
-                'filter'    => class_exists(MessageOrigin::class),
+                // The button to choose between all messages and those from the window.
+                'filter'    => $this->canChooseMessages(),
                 'chatonly'  => $this->isChatOnly(),
                 'online'    => $online,
                 'page'      => $online ? $this->getPagePeople()->getKey() : '',
@@ -175,17 +175,22 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         $this->getChoice()->forget((int) ($event->getArgument('user', $event->getArgument('subject', []))['id'] ?? 0));
     }
 
-    /** Only messages from the window? The setting of the plugin counts until the user chooses. */
+    /** Older versions of uddeIM do not know where a message was written. */
+    private function canChooseMessages(): bool
+    {
+        return $this->params->get('messageschoice', 0) && class_exists(MessageOrigin::class);
+    }
+
+    /** Only messages from the window? If users may choose, the setting of the plugin counts until they do. */
     private function isChatOnly(): bool
     {
-        // Older versions of uddeIM do not know where a message was written.
         if (!class_exists(MessageOrigin::class)) {
             return false;
         }
 
-        $userId = (int) $this->getApplication()->getIdentity()->id;
+        $own = $this->canChooseMessages() ? $this->getChoice()->getMessages((int) $this->getApplication()->getIdentity()->id) : null;
 
-        return ($this->getChoice()->getMessages($userId) ?? $this->params->get('messages')) === 'chat';
+        return ($own ?? $this->params->get('messages')) === 'chat';
     }
 
     private function hasOnlineList(): bool
@@ -233,7 +238,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                 return;
             }
 
-            if ($post->getCmd('action') === 'messages') {
+            if ($post->getCmd('action') === 'messages' && $this->canChooseMessages()) {
                 $this->getChoice()->setMessages((int) $this->getApplication()->getIdentity()->id, $post->getBool('chatonly', false));
                 $chat = $this->getConversations();
             }
