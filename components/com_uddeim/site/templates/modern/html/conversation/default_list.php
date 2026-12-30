@@ -13,13 +13,13 @@ use Joomla\CMS\Language\Text;
 /** @var \Uddeim\Component\Uddeim\Site\View\Conversation\HtmlView $this */
 
 $icons = ['reply.gif' => 'reply', 'page_white_magnify.gif' => 'open', 'forward.gif' => 'forward', 'restore.gif' => 'restore',
-    'archive.gif' => 'archive', 'trash.gif' => 'trash'];
+    'archive.gif' => 'archive', 'trash.gif' => 'trash', 'menu_new.gif' => 'pen'];
 $latest = current(array_filter($this->items, fn (object $item): bool => $item->incoming)) ?: $this->items[0];
 $answer = $latest->incoming ? $latest->open : $latest->compose;
 ?>
 <input type="checkbox" class="uim-select-toggle visually-hidden" id="uim-select-messages" autocomplete="off">
 <div class="uim-choices">
-    <a class="uim-btn uim-primary" href="<?php echo $answer['url']; ?>"><span class="uim-i uim-i-reply"></span><?php echo $answer['label']; ?></a>
+    <a class="uim-btn uim-primary" href="<?php echo $answer['url']; ?>"><span class="uim-i uim-i-<?php echo $icons[$answer['icon']]; ?>"></span><?php echo $answer['label']; ?></a>
     <label class="uim-chip uim-select" for="uim-select-messages"><?php echo _UDDEIM_SELECT; ?></label>
 </div>
 <form method="post" name="messages" action="<?php echo $this->formAction; ?>">
