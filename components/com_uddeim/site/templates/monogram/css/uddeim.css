@@ -120,7 +120,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim a {
-	color: #FF5A00;	
+	color: #ab3c00;
 	text-decoration: underline;
 }
 
@@ -146,14 +146,17 @@ img[src*="icon_down"], img[src*="icon_up"] {
 /* Navigation */
 
 #uddeim-navbar2 {
-	background-color: #4F89D2 !important;
+	background-color: #3568ab !important;
 	padding: 8px !important;
 	-moz-border-radius-topleft: 15px !important;
 	-moz-border-radius-topright: 15px !important;
 }
 
 li.uddeim-activemenu {
-	color: #545C66 !important;
+	color: #ffffff !important;
+}
+li.uddeim-activemenu span {
+	text-decoration: underline;
 }
 
 #uddeim-navbar2 ul {
@@ -232,21 +235,24 @@ li.uddeim-activemenu {
 	border-spacing: none;
 }
 #uddeim-overview .sectiontableheader {
-	color: #646E7B !important;
+	color: #454e5a !important;
 	background-color: #D0DCE7 !important;
 	padding: 3px 3px 0 3px !important;
 	font-weight: bold !important;
 }
 #uddeim-overview .sectiontablefooter {
-	color: #646E7B !important;
+	color: #454e5a !important;
 	background-color: #D0DCE7 !important;
 	padding: 3px 3px 0 3px !important;
 	font-weight: bold !important;
 }
+#uddeim-overview .sectiontablefooter a {
+	color: #9a3600;
+}
 #uddeim-overview .sectiontableentry1 a,
 #uddeim-overview .sectiontableentry2 a  {
 	text-decoration: none !important;
-	color: #4F89D2 !important;
+	color: #2f62a5 !important;
 }
 #uddeim-overview .sectiontableentry1 a:hover,
 #uddeim-overview .sectiontableentry2 a:hover {
@@ -398,7 +404,7 @@ div.uddeim-messageheader  li.uddeim-messageactionlink-recall {
 }
 
 #uddeim-m div.uddeim-messageheader li a {
-	color: #808080;
+	color: #404040;
 	border: medium none;
     font-weight: normal;
     text-decoration: none;
@@ -487,7 +493,7 @@ div.uddeim-replyquote {
 }
 
 #uddeim-writeform textarea {
-	font-size: 11px;
+	font-size: 16px;
 	width: 450px;
 	background-color: #ffffff;
 	color: #000000;
@@ -510,6 +516,7 @@ div.uddeim-replyquote {
 
 #uddeim-writeform input#input_to_name {
 	width: 200px;
+	font-size: 16px;
 }
 
 #uddeim-writeform input.button {
@@ -561,7 +568,7 @@ div.uddeim-attachmentbox {
 }
 
 .uddeim-sendoption {
-	font-size:		11px;
+	font-size: 13px;
 	padding: 3px;
 }
 
@@ -667,14 +674,14 @@ div.uddeim-attachmentbox {
 }
 
 #uddeim-bottomborder a {
-	color: #ff5500;
+	color: #ab3c00;
 	font-weight: normal;
 	text-decoration: none;
 	margin-right: 5px;
 }
 
 #uddeim-bottomborder a:hover {
-	color: #ffff00;
+	color: #000000;
 	text-decoration: none;
 	background: transparent !important;
 }

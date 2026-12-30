@@ -457,6 +457,16 @@ li.menu-inbox img[src$="postbox.gif"] {
   cursor: pointer;
 }
 
+#uddeim #uddeim-search .form-control {
+  background: #15171b;
+  border-color: #3a3b40;
+  color: #dcdcdc;
+}
+
+#uddeim #uddeim-search .form-control::placeholder {
+  color: #9a9a9a;
+}
+
 #uddeim #uddeim-writeform {
   border: 1px solid #2e333b;
   clear: both;

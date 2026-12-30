@@ -267,6 +267,9 @@ img[src*="icon_down"], img[src*="icon_up"] {
 	height: 20px !important;
 	line-height: 20px !important;
 }
+#uddeim-overview .sectiontablefooter a {
+	color: #004a70;
+}
 #uddeim-overview .sectiontableentry1 a,
 #uddeim-overview .sectiontableentry2 a  {
 	text-decoration: none !important;
@@ -435,7 +438,7 @@ div.uddeim-messageheader  li.uddeim-messageactionlink-recall {
 }
 
 #uddeim-m div.uddeim-messageheader li a {
-	color: #808080;
+	color: #404040;
 	border: medium none;
     font-weight: normal;
     text-decoration: none;
@@ -531,7 +534,7 @@ div.uddeim-replyquote {
 }
 
 #uddeim-writeform textarea {
-	font-size: 11px;
+	font-size: 16px;
 	width: 450px;
 	background-color: #ffffff;
 	color: #000000;
@@ -548,6 +551,7 @@ div.uddeim-replyquote {
 
 #uddeim-writeform input#input_to_name {
 	width: 200px;
+	font-size: 16px;
 }
 
 #uddeim-writeform input.button {
@@ -597,7 +601,7 @@ div.uddeim-attachmentbox {
 }
 
 .uddeim-sendoption {
-	font-size:		11px;
+	font-size: 13px;
 	padding: 3px;
 }
 
@@ -730,6 +734,7 @@ div.uddeim-attachmentbox {
 	background: transparent !important;
 }
 .uddeim-limit-bb {
+	color: #ffffff;
 	text-align: right;
 	margin-left: 15px;
 }

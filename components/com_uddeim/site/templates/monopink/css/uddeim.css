@@ -156,7 +156,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim-navbar2 li a {
-	color: #f0d4dd !important;
+	color: #fbeaf0 !important;
 	font-weight: bold !important;
 	text-decoration: none !important;
     white-space: nowrap;
@@ -174,6 +174,9 @@ img[src*="icon_down"], img[src*="icon_up"] {
 
 li.uddeim-activemenu {
 	color: #ffffff !important;
+}
+li.uddeim-activemenu span {
+	text-decoration: underline;
 }
 
 
@@ -234,6 +237,9 @@ li.uddeim-activemenu {
 	padding: 3px 3px 0 3px !important;
 	font-weight: bold !important;
  	font-size: 11px !important;
+}
+#uddeim-overview .sectiontablefooter a {
+	color: #7a1040;
 }
 #uddeim-overview .sectiontableentry1 a,
 #uddeim-overview .sectiontableentry2 a  {
@@ -394,7 +400,7 @@ div.uddeim-messageheader  li.uddeim-messageactionlink-recall {
 }
 
 #uddeim-m div.uddeim-messageheader li a {
-	color: #af145a;
+	color: #6d0c38;
 	border: medium none;
     font-weight: normal;
     text-decoration: none;
@@ -484,7 +490,7 @@ div.uddeim-replyquote {
 }
 
 #uddeim-writeform textarea {
-	font-size: 11px;
+	font-size: 16px;
 	width: 580px;
 	background-color: #ffffff;
 	color: #000000;
@@ -501,6 +507,7 @@ div.uddeim-replyquote {
 
 #uddeim-writeform input#input_to_name {
 	width: 200px;
+	font-size: 16px;
 }
 
 #uddeim-writeform input.button {
@@ -553,7 +560,7 @@ div.uddeim-attachmentbox {
 }
 
 .uddeim-sendoption {
-	font-size:		11px;
+	font-size: 13px;
 	padding: 3px;
 }
 

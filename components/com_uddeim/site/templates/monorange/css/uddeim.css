@@ -116,7 +116,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim a {
-	color: #F23F00;	
+	color: #ab2d00;
 	text-decoration: underline;
 }
 
@@ -172,14 +172,14 @@ li.uddeim-activemenu {
 }
 
 #uddeim-navbar2 li a {
-	color: #F23F00 !important;
+	color: #7a2000 !important;
 	font-weight: bold !important;
 	text-decoration: none !important;
     white-space: nowrap;
 }
 
 #uddeim-navbar2 li a:hover {
-	color: #ffffff !important;
+	color: #000000 !important;
 	text-decoration: none !important;
 	background: transparent !important;
 }
@@ -236,21 +236,24 @@ li.uddeim-activemenu {
 	border-spacing: none;
 }
 #uddeim-overview .sectiontableheader {
-	color: #444444 !important;
+	color: #222222 !important;
 	background-color: #aaaaaa !important;
 	padding: 3px 3px 0 3px !important;
 	font-weight: bold !important;
 }
 #uddeim-overview .sectiontablefooter {
-	color: #444444 !important;
+	color: #222222 !important;
 	background-color: #aaaaaa !important;
 	padding: 3px 3px 0 3px !important;
 	font-weight: bold !important;
 }
+#uddeim-overview .sectiontablefooter a {
+	color: #000000;
+}
 #uddeim-overview .sectiontableentry1 a,
 #uddeim-overview .sectiontableentry2 a  {
 	text-decoration: none !important;
-	color: #F23F00 !important;
+	color: #ab2d00 !important;
 }
 #uddeim-overview .sectiontableentry1 a:hover,
 #uddeim-overview .sectiontableentry2 a:hover {
@@ -401,7 +404,7 @@ div.uddeim-messageheader  li.uddeim-messageactionlink-recall {
 }
 
 #uddeim-m div.uddeim-messageheader li a {
-	color: #808080;
+	color: #404040;
 	border: medium none;
     font-weight: normal;
     text-decoration: none;
@@ -491,7 +494,7 @@ div.uddeim-replyquote {
 }
 
 #uddeim-writeform textarea {
-	font-size: 11px;
+	font-size: 16px;
 	width: 450px;
 	background-color: #ffffff;
 	color: #000000;
@@ -508,6 +511,7 @@ div.uddeim-replyquote {
 
 #uddeim-writeform input#input_to_name {
 	width: 200px;
+	font-size: 16px;
 }
 
 #uddeim-writeform input.button {
@@ -561,7 +565,7 @@ div.uddeim-attachmentbox {
 }
 
 .uddeim-sendoption {
-	font-size:		11px;
+	font-size: 13px;
 	padding: 3px;
 }
 
@@ -643,7 +647,7 @@ div.uddeim-attachmentbox {
 	margin-top: 	10px;
 	font-size: 	10px;
 	padding: 0px 8px 8px 8px;
-	color: #666666;
+	color: #555555;
 	line-height: 1.2em;
 }
 
@@ -669,14 +673,14 @@ div.uddeim-attachmentbox {
 }
 
 #uddeim-bottomborder a {
-	color: #ff5500;
+	color: #ab2d00;
 	font-weight: normal;
 	text-decoration: none;
 	margin-right: 5px;
 }
 
 #uddeim-bottomborder a:hover {
-	color: #ffff00;
+	color: #000000;
 	text-decoration: none;
 	background: transparent !important;
 }

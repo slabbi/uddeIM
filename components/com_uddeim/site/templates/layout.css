@@ -31,6 +31,13 @@
 	overflow-wrap: anywhere;
 }
 
+/* Space between a check box or radio button and its text. */
+#uddeim .uddeim-set-block label > input[type="checkbox"],
+#uddeim .uddeim-set-block label > input[type="radio"],
+#uddeim .uddeim-sendoption input[type="checkbox"] {
+	margin-right: 0.4em;
+}
+
 /* "Report message" looks like the other actions of a message. */
 #uddeim .uddeim-messageactionlink-spam {
 	float: none !important;

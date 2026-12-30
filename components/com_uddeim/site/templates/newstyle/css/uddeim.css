@@ -298,7 +298,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 
 #uddeim #uddeim-overview table th.sectiontablefooter a {
   display: inline-block;
-  color: #08c;
+  color: #006da3;
 }
 
 #uddeim #uddeim-overview table th a {
@@ -331,7 +331,7 @@ img[src*="icon_down"], img[src*="icon_up"] {
 }
 
 #uddeim #uddeim-overview table td:nth-child(5) {
-  color: #999;
+  color: #6b6b6b;
 }
 
 #uddeim #uddeim-overview table td a {
