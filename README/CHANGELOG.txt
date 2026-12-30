@@ -131,7 +131,8 @@ New and improved:
 
 New and improved - administrator tools:
 23.) Page "Modules and plugins": shows which uddeIM modules and plugins
-     are installed and enabled.
+     are installed and enabled. It also shows uddeIM Chat, the add-ons
+     that you installed, and those for other extensions on your site.
 24.) Page "Check one user": numbers, settings and possible problems of a
      user, without the content of messages.
 25.) Messages can be restored from the trash of a user, per day.

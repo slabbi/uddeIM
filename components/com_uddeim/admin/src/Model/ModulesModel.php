@@ -38,6 +38,17 @@ class ModulesModel extends BaseDatabaseModel
         'system/uddeimmodern'        => 'uddeIM Modern for Kunena',
     ];
 
+    /** Separate downloads: group/element, with the name and the extension it is for ('' = works without another extension). */
+    private const ADDONS = [
+        'system/uddeim_joomcck'     => ['uddeIM JoomCCK', 'com_joomcck'],
+        'system/uddeim_joomgallery' => ['uddeIM JoomGallery', 'com_joomgallery'],
+        'system/uddeim_hikashop'    => ['uddeIM HikaShop', 'com_hikashop'],
+        'system/uddeim_jem'         => ['uddeIM JEM', 'com_jem'],
+        'system/uddeim_jcomments'   => ['uddeIM JComments', 'com_jcomments'],
+        'ats/uddeim_ats'            => ['uddeIM Akeeba Ticket System', 'com_ats'],
+        'system/uddeim_chat'        => ['uddeIM Chat', ''],
+    ];
+
     /** Community Builder plugins that belong to uddeIM. Community Builder keeps them in its own table. */
     private const COMMUNITY_BUILDER = [
         'pms.uddeim'             => 'Private Messaging System (uddeIM PMS)',
@@ -98,23 +109,7 @@ class ModulesModel extends BaseDatabaseModel
      */
     public function getPlugins(): array
     {
-        $plugins = [];
-
-        foreach (self::PLUGINS as $key => $name) {
-            [$group] = explode('/', $key);
-            $plugins[$key] = (object) ['name' => $name, 'text' => Text::_('COM_UDDEIM_MODULES_DESC_' . strtoupper(str_replace('/', '_', $key))), 'group' => $group, 'id' => 0, 'enabled' => false];
-        }
-
-        $elements = array_map(static fn (string $key): string => explode('/', $key)[1], array_keys(self::PLUGINS));
-
-        foreach ($this->getInstalled('plugin', $elements) as $row) {
-            $key = $row->folder . '/' . $row->element;
-
-            if (isset($plugins[$key])) {
-                $plugins[$key]->id      = (int) $row->extension_id;
-                $plugins[$key]->enabled = (bool) $row->enabled;
-            }
-        }
+        $plugins = $this->findPlugins(self::PLUGINS);
 
         // The searchbot is no longer part of the release: uddeIM has its own message search.
         if (!$plugins['search/uddeim_searchbot']->id) {
@@ -126,6 +121,24 @@ class ModulesModel extends BaseDatabaseModel
         }
 
         return array_values($plugins);
+    }
+
+    /**
+     * The add-ons that are installed, that are for an extension on this site, or that work without one.
+     *
+     * @return object[] name, text, group, id (0 = not installed), enabled
+     */
+    public function getAddons(): array
+    {
+        $addons = $this->findPlugins(array_map(static fn (array $addon): string => $addon[0], self::ADDONS));
+
+        foreach (self::ADDONS as $key => [, $extension]) {
+            if (!$addons[$key]->id && $extension !== '' && !ComponentHelper::isEnabled($extension)) {
+                unset($addons[$key]);
+            }
+        }
+
+        return array_values($addons);
     }
 
     /**
@@ -213,6 +226,34 @@ class ModulesModel extends BaseDatabaseModel
         $version = trim((string) $manifest->release) ?: trim((string) $manifest->version);
 
         return preg_match('/^\d[\w.+-]*$/D', $version) ? $version : '';
+    }
+
+    /**
+     * @param string[] $names Name by group/element
+     *
+     * @return object[] By group/element: name, text, group, id (0 = not installed), enabled
+     */
+    private function findPlugins(array $names): array
+    {
+        $plugins = [];
+
+        foreach ($names as $key => $name) {
+            [$group] = explode('/', $key);
+            $plugins[$key] = (object) ['name' => $name, 'text' => Text::_('COM_UDDEIM_MODULES_DESC_' . strtoupper(str_replace('/', '_', $key))), 'group' => $group, 'id' => 0, 'enabled' => false];
+        }
+
+        $elements = array_map(static fn (string $key): string => explode('/', $key)[1], array_keys($names));
+
+        foreach ($this->getInstalled('plugin', $elements) as $row) {
+            $key = $row->folder . '/' . $row->element;
+
+            if (isset($plugins[$key])) {
+                $plugins[$key]->id      = (int) $row->extension_id;
+                $plugins[$key]->enabled = (bool) $row->enabled;
+            }
+        }
+
+        return $plugins;
     }
 
     /** @return object[] extension_id, name, element, folder, enabled */
