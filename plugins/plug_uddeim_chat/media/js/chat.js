@@ -942,6 +942,21 @@
   const readClaims = () => Object.fromEntries(Object.entries(readShared(claimsKey)).filter(([, { until }]) => until > Date.now() - keepClaims));
   const isTaken = (claimed) => Boolean(claimed && claimed.by !== self && (!claimed.by || claimed.until > Date.now()));
 
+  /** On a shared computer: another user was here before. A message of that user can still be sent for some time, the rest goes. */
+  const forgetOthers = () => {
+    const prefix = `uddeim.chat.${base}.`;
+    const isOther = (key) => key.startsWith(prefix) && /^\d+(\.|$)/.test(key.slice(prefix.length)) && parseInt(key.slice(prefix.length), 10) !== options.user;
+
+    try {
+      Object.keys(sessionStorage).filter(isOther).forEach((key) => sessionStorage.removeItem(key));
+      Object.keys(localStorage).filter((key) => isOther(key) && key.endsWith('.waiting')).forEach((key) => {
+        writeShared(key, Object.fromEntries(Object.entries(readShared(key)).filter(([, { due }]) => Date.now() - due < oldAfter)));
+      });
+    } catch (e) {
+      // Without storage, there is nothing to forget.
+    }
+  };
+
   /** Keeps the messages for this tab. If the tab disappears, another tab or the next page goes on after this time. */
   const claim = (time, released = false) => {
     const claims = readClaims();
@@ -1539,6 +1554,7 @@
   ['pointerenter', 'focus'].forEach((name) => renew.addEventListener(name, explainRenew));
 
   const start = () => {
+    forgetOthers();
     explainRenew();
     document.body.append(root);
     showUnread(unread);
