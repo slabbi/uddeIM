@@ -19,7 +19,7 @@ $actionLink = fn (array $action): string => '<a href="' . $action['url'] . '">' 
 <form method="post" name="messages" action="<?php echo $this->formAction; ?>">
 <?php echo HTMLHelper::_('form.token'); ?>
 <div id="uddeim-overview">
-<table cellpadding="7" width="100%">
+<table class="uddeim-lists" cellpadding="7" width="100%">
     <tr>
         <th style="text-align:center;" class="sectiontableheader"><input type="checkbox" name="arcmes[]" value="" onclick="wiglwogl(this);" title="<?php echo _UDDEIM_CHECKALL; ?>" aria-label="<?php echo _UDDEIM_CHECKALL; ?>" /></th>
         <th class="sectiontableheader"><?php echo _UDDEIM_LISTSNAME; ?></th>
