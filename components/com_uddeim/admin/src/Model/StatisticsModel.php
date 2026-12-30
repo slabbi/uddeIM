@@ -98,9 +98,9 @@ class StatisticsModel extends ListModel
     /**
      * Message counts.
      *
-     * "Messages" and "Messages in N days" count message ids, so deleted
-     * messages are included, as before: the highest id minus the first id
-     * written in the period.
+     * "Messages in N days" counts the stored messages by date, the same as the
+     * dashboard. "Messages" is the highest message id, so it includes the
+     * messages that are erased.
      *
      * @return array<string, int> keyed by legacy language constant
      */
@@ -128,17 +128,12 @@ class StatisticsModel extends ListModel
         )->loadResult();
         $counts['COM_UDDEIM_ADM_MAINTENANCE_ALLDAYS'] = $max;
 
-        $now = uddetime((int) $config->timezone);
-        foreach (['COM_UDDEIM_ADM_MAINTENANCE_7DAYS' => 7, 'COM_UDDEIM_ADM_MAINTENANCE_30DAYS' => 30, 'COM_UDDEIM_ADM_MAINTENANCE_365DAYS' => 365] as $key => $days) {
-            $since = $now - 86400 * $days;
-            $query = $db->getQuery(true)
-                ->select('MIN(' . $db->quoteName('id') . ')')
-                ->from($db->quoteName('#__uddeim'))
-                ->where($db->quoteName('datum') . ' = (SELECT MIN(' . $db->quoteName('datum') . ') FROM ' . $db->quoteName('#__uddeim')
-                    . ' WHERE ' . $db->quoteName('datum') . ' >= :since)')
-                ->bind(':since', $since, ParameterType::INTEGER);
-            $first = (int) $db->setQuery($query)->loadResult();
-            $counts[$key] = $first ? $max - $first + 1 : 0;
+        /** @var DashboardModel $dashboard */
+        $dashboard = $this->getMVCFactory()->createModel('Dashboard', 'Administrator', ['ignore_request' => true]);
+        $perDay    = $dashboard->getMessagesPerDay(365);
+
+        foreach ([7, 30, 365] as $days) {
+            $counts['COM_UDDEIM_ADM_MAINTENANCE_' . $days . 'DAYS'] = array_sum(\array_slice($perDay, -$days));
         }
 
         if ($config->enableattachment) {

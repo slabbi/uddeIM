@@ -20,7 +20,7 @@ $here     = ReturnUrl::keep('index.php?option=com_uddeim&view=statistics');
 $userLink = fn (int $id, string $html): string => '<a class="uim-person" href="' . Route::_(ReturnUrl::from('index.php?option=com_uddeim&view=usercheck&userid=' . $id, $here)) . '">' . $html . '</a>';
 $count    = fn (string $name): int => (int) ($this->counts['COM_UDDEIM_ADM_MAINTENANCE_' . $name] ?? 0);
 
-// These count every message sent in the period, also when it was deleted later.
+// Only EVER includes the messages that are erased, see StatisticsModel::getCounts().
 $figures = ['7DAYS' => 'LAST_7', '30DAYS' => 'LAST_30', '365DAYS' => 'LAST_365', 'ALLDAYS' => 'EVER'];
 $stored  = [
     'IN_USE'       => $count('COUNT') - $count('COUNT_RECIPIENT') - $count('COUNT_SENDER') + $count('COUNT_TRASH'),
@@ -129,6 +129,7 @@ $sort = fn (string $title, string $column): string => HTMLHelper::_(
             <div class="uim-card"><strong><?php echo $this->number($count($name)); ?></strong><span><?php echo $text($key); ?></span></div>
         <?php endforeach; ?>
     </div>
+    <p class="uim-muted"><?php echo $text('TOTALS_NOTE'); ?></p>
     <?php endif; ?>
 
     <?php if ($this->choice->only(StatisticsChoice::IN_PERIOD)) : ?>

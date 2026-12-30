@@ -11,7 +11,7 @@ use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 $report   = $this->report;
 $here     = ReturnUrl::keep('index.php?option=com_uddeim&view=maintenance&layout=check');
-$userLink = fn (int $id, string $text): string => '<a href="' . Route::_(ReturnUrl::from('index.php?option=com_uddeim&view=usercheck&userid=' . $id, $here)) . '">' . $this->escape($text) . '</a>';
+$userLink = fn (int $id, string $text): string => '<a class="text-decoration-underline" href="' . Route::_(ReturnUrl::from('index.php?option=com_uddeim&view=usercheck&userid=' . $id, $here)) . '">' . $this->escape($text) . '</a>';
 $text     = fn (string $key): string => $this->escape(Text::_('COM_UDDEIM_CHECK_' . $key));
 
 // Repairs to choose from: number found. Messages that others still have are not a
