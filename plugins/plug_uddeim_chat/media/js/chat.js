@@ -41,6 +41,7 @@
   let lastActivity = Date.now();
   let lastSign = Date.now(); // of the user, without scrolling, because a new message scrolls too
   let ended = false;
+  let followsLink = false; // the last click in the window was on a link that opens in this tab
   let busy = false;
   let sending = false;
   let sendTimer;
@@ -62,10 +63,14 @@
     // Without storage, the window is closed on the next page.
   }
 
-  const store = () => {
+  // On such a screen, the window covers the whole page, see chat.css.
+  const fullScreen = window.matchMedia('(max-width: 36rem)');
+
+  /** @param isOpen Is the window open on the next page? */
+  const store = (isOpen = state.open) => {
     try {
       // The next page can send a message again that is on its way now: the server knows if it has the message already.
-      sessionStorage.setItem(storageKey, JSON.stringify(state));
+      sessionStorage.setItem(storageKey, JSON.stringify({ ...state, open: isOpen }));
     } catch (e) {
       // See above.
     }
@@ -1468,6 +1473,12 @@
     find();
   });
   panel.addEventListener('keydown', (event) => event.key === 'Escape' && close.click());
+  // On a phone, the user wants to see the page of the link and not the window over it.
+  panel.addEventListener('click', (event) => {
+    const target = event.target.closest('a[href]');
+    const isNewTab = event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || (target && target.target && target.target !== '_self');
+    followsLink = Boolean(target && !isNewTab && !event.defaultPrevented);
+  });
   older.addEventListener('click', loadOlder);
   form.addEventListener('submit', submit);
   input.addEventListener('input', () => {
@@ -1554,6 +1565,11 @@
   ['pointerenter', 'focus'].forEach((name) => renew.addEventListener(name, explainRenew));
 
   const start = () => {
+    // The mailbox and the forms of uddeIM show the same messages, so there the window must not cover the page.
+    if (options.mailbox && fullScreen.matches) {
+      state.open = false;
+    }
+
     forgetOthers();
     explainRenew();
     document.body.append(root);
@@ -1602,6 +1618,17 @@
     window.addEventListener('pagehide', () => {
       leave();
       claim(releaseTime, true);
+
+      if (followsLink && fullScreen.matches) {
+        store(false);
+      }
+    });
+    window.addEventListener('pageshow', (event) => {
+      // The browser kept this page as it was, with the window.
+      if (event.persisted) {
+        followsLink = false;
+        store();
+      }
     });
     ['pointerdown', 'pointermove', 'keydown', 'scroll', 'focus'].forEach((name) => {
       window.addEventListener(name, () => { lastActivity = Date.now(); }, { passive: true, capture: true });
