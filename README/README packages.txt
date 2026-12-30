@@ -39,6 +39,7 @@ plug_uddeim_joomgallery_j50       add-on for the extension JoomGallery
 plug_uddeim_hikashop_j50          add-on for the extension HikaShop
 plug_uddeim_jem_j50               add-on for the extension JEM
 plug_uddeim_jcomments_j50         add-on for the extension JComments
+plug_uddeim_ats_j50               add-on for Akeeba Ticket System
 
 Install the "cb2_" packages with the plugin installer of Community
 Builder, all other packages with the Joomla extension installer.
@@ -183,6 +184,14 @@ Add-on, not part of pkg_uddeim. Notices in the uddeIM inbox when
 someone replies to your comment in JComments. Update uddeIM itself
 before this plugin, enable the plugin after installation and set the
 layout "Tree" in JComments.
+
+
+plug_uddeim_ats                                          (PLUGIN)
+------------------------------------------------------------------
+Add-on, not part of pkg_uddeim. Notices in the uddeIM inbox about
+new tickets and replies in the helpdesk Akeeba Ticket System. Update
+uddeIM itself before this plugin, and enable the plugin after
+installation.
 
 
 plug_uddeim_privacy                                      (PLUGIN)

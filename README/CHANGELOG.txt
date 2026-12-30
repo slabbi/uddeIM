@@ -575,6 +575,11 @@ New - privacy requests of Joomla:
 New - the plugin plug_uddeim_user:
 140.) Welcome message for new users, with your own text. Off by default.
 
+New - add-on for a helpdesk:
+141.) Add-on for Akeeba Ticket System: notices about new tickets and
+     replies, for the customer and the support staff. Tested with
+     version 5.6.2 (Core) on Joomla 5.4 and 6.2.
+
 
 Changes in 5.6.3:
 =================

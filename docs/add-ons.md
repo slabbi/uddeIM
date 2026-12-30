@@ -12,6 +12,7 @@ An add-on connects uddeIM to another extension. The other extension does not hav
 | [HikaShop](#hikashop) | At each product, to the shop | Yes |
 | [JEM](#jem) | Already in uddeIM itself | Yes |
 | [JComments](#jcomments) | No | Yes |
+| [Akeeba Ticket System](#akeeba-ticket-system) | No | Yes |
 
 The pictures show the development version on Joomla 6, with invented names and messages. Select a picture to see it in full size.
 
@@ -127,3 +128,26 @@ Lotte sees it in the inbox:
 <a href="screenshots/jcomments-notice.png"><img src="screenshots/jcomments-notice.png" alt="A notice of JComments in uddeIM: Mark Visser replied to your comment, with the text and a link" width="700"></a>
 
 File: `plug_uddeim_jcomments_j50.zip` · Plugin: "uddeIM JComments" · [More about this add-on](../integrations/jcomments/README.md)
+
+---
+
+## Akeeba Ticket System
+
+With [Akeeba Ticket System](https://www.akeeba.com/products/ats.html), a helpdesk for Joomla, users open tickets and the support staff answers them.
+
+**What the add-on adds:**
+
+- A notice for the customer when someone replies to the ticket.
+- A notice for the support staff about a new ticket and about each reply of the customer.
+
+Internal notes of the support staff never give a notice.
+
+Lotte and Mark opened a ticket, and Sanne of the support staff sees it in the inbox:
+
+<a href="screenshots/ats-staff.png"><img src="screenshots/ats-staff.png" alt="The inbox of a member of the support staff with notices about two new tickets" width="700"></a>
+
+Lotte gets a notice about the answer:
+
+<a href="screenshots/ats-notice.png"><img src="screenshots/ats-notice.png" alt="A notice of the helpdesk in uddeIM: Sanne de Boer replied to the ticket, with a link" width="700"></a>
+
+File: `plug_uddeim_ats_j50.zip` · Plugin: "uddeIM Akeeba Ticket System" · [More about this add-on](../integrations/ats/README.md)
