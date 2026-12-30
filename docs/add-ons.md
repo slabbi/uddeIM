@@ -156,7 +156,7 @@ File: `plug_uddeim_ats_j50.zip` · Plugin: "uddeIM Akeeba Ticket System" · [Mor
 
 ## Chat window
 
-A button in the corner of every page, for users who are logged in, opens a small window with their private messages as conversations. This is a beta version.
+A button in the corner of every page, for users who are logged in, opens a small window with their private messages as conversations. This is a release candidate.
 
 **What it adds:**
 

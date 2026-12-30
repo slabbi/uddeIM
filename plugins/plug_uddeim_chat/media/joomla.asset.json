@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
   "name": "plg_system_uddeim_chat",
-  "version": "6.1.0-beta7",
+  "version": "6.0.0",
   "description": "Script and style of the uddeIM chat window",
   "license": "GPL-3.0-or-later",
   "assets": [
