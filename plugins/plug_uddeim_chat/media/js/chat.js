@@ -349,7 +349,6 @@
 
   const showFilter = (chatOnly) => {
     filterButtons.forEach((node, i) => node.setAttribute('aria-pressed', String(chatOnly === Boolean(i))));
-    filterHint.hidden = !chatOnly;
   };
 
   const chooseMessages = async (chatOnly) => {
@@ -362,10 +361,14 @@
     known = '';
 
     const current = view;
+    const before = filterButtons[1].getAttribute('aria-pressed') === 'true';
     let answer = null;
 
     showFilter(chatOnly);
     showStatus('');
+    // The list below shows the result.
+    openFilter(false);
+    filterOpen.focus();
 
     try {
       answer = await ask('messages', { chatonly: chatOnly ? 1 : 0, limit: conversationLimit });
@@ -381,7 +384,8 @@
       showFilter(answer.chatonly);
       showList(answer.conversations, answer.more);
     } else if (!ended) {
-      showFilter(!chatOnly);
+      showFilter(before);
+      openFilter(true);
       showStatus(text.NOT_DONE);
     }
   };

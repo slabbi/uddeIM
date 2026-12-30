@@ -35,7 +35,7 @@ With the field "Access" of the plugin you choose which users have the window.
 - System messages, messages of visitors and archived messages are only in uddeIM. The window is also on the pages of uddeIM itself, but on screens narrower than 992 pixels the button is not there, because it would cover the buttons of the mailbox. Also, the mailbox there only shows new messages when the page is loaded again. You can turn this off in the plugin.
 - If a user is blocked and the setting "Blocked user information" is off, the message disappears from the window on the next page, as it is not in the outbox either.
 
-## 6.1.0-beta5
+## 6.1.0-beta6
 
 New since 6.1.0-beta2: if the administrator allows it, users choose with the gear button above the list of conversations if they see all messages or only those from the chat window, and the setting **Check for new messages** explains how much data each choice uses.
 
