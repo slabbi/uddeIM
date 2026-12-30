@@ -154,7 +154,7 @@ final class UddeimHikashop extends CMSPlugin implements SubscriberInterface
 
             if ($attributes !== '') {
                 $attributes .= ' data-uddeim-quick-about="' . $about . '" data-uddeim-quick-about-title="'
-                    . htmlspecialchars(strip_tags($name), ENT_QUOTES, 'UTF-8') . '"';
+                    . htmlspecialchars(\uddeIMstripTags($name), ENT_QUOTES, 'UTF-8') . '"';
             }
         }
 

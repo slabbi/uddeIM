@@ -317,6 +317,22 @@ try {
     $check('unknown reference: only the text', $uddeim->getMessage($bram, $uddeim->sendUserMessage($anna, $bram, 'Hello', reference: 'apitest:13'))->text, 'Hello');
     $app->getDispatcher()->removeListener('onUddeimGetReference', $about);
 
+    $pageTitle = '';
+    $other     = static function ($event) use (&$pageTitle): void {
+        if ($event->getArgument('reference') === 'apitest:14') {
+            $event->setArgument('title', $pageTitle);
+            $event->setArgument('link', 'index.php?option=com_content&view=article&id=14');
+        }
+    };
+    $app->getDispatcher()->addListener('onUddeimGetReference', $other);
+
+    foreach (['Bike <26 inch & 3 > 2' => '[b]Bike <26 inch & 3 > 2[/b]', '<script>alert(1)</script>Bike <26' => '[b]alert(1)Bike <26[/b]', '<img src=x onerror=alert(1)>Bike' => '[b]Bike[/b]'] as $pageTitle => $expected) {
+        $text = $uddeim->getMessage($bram, $uddeim->sendUserMessage($anna, $bram, 'Hello', reference: 'apitest:14'))->text;
+        $check('reference: title ' . $pageTitle, str_contains($text, $expected), true);
+    }
+
+    $app->getDispatcher()->removeListener('onUddeimGetReference', $other);
+
     // ------------------------------------------------------------ sendUserMessage: where the user wrote the message
     $origin = static fn (int $id): string => (string) $db->setQuery('SELECT origin FROM #__uddeim WHERE id = ' . $id)->loadResult();
     $check('origin is stored', $origin($uddeim->sendUserMessage($anna, $bram, 'Hello', origin: 'apitest')), 'apitest');
