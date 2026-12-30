@@ -39,6 +39,7 @@ $packageParts = @(
     @('plugins/plug_uddeim_hooks',             'uddeim_hooks.xml',               'plug_uddeim_hooks'),
     @('plugins/plug_uddeim_user',              'uddeim.xml',                     'plug_uddeim_user'),
     @('plugins/plug_uddeim_task',              'uddeim.xml',                     'plug_uddeim_task'),
+    @('plugins/plug_uddeim_privacy',           'uddeim.xml',                     'plug_uddeim_privacy'),
     @('integrations/kunena7',                  'uddeimmodern.xml',               'plg_system_uddeimmodern'),
     @('integrations/kunena7-module',           'mod_uddeimmodern.xml',           'mod_uddeimmodern')
 )
@@ -57,6 +58,7 @@ $addonParts = @(
     , @('integrations/hikashop', 'uddeim_hikashop.xml', 'plug_uddeim_hikashop')
     , @('integrations/jem', 'uddeim_jem.xml', 'plug_uddeim_jem')
     , @('integrations/jcomments', 'uddeim_jcomments.xml', 'plug_uddeim_jcomments')
+    , @('integrations/ats', 'uddeim_ats.xml', 'plug_uddeim_ats')
 )
 $documentation = @('DEVELOPER', 'LICENSES', 'README')
 
@@ -109,9 +111,10 @@ function New-Zip([string]$path, $entries, $date) {
     try { foreach ($entry in $entries) { Add-Entry $zip $entry[0] $entry[1] $date } } finally { $zip.Dispose() }
 }
 
-# Makes a ZIP of one directory from the last commit, without local changes or line ending conversion
-function New-SourceZip([string]$directory, [string]$path) {
-    & $git -C (Join-Path $root $directory) -c core.autocrlf=false -c core.eol=lf archive --format=zip -o $path HEAD
+# Makes a ZIP of one directory from the last commit, without local changes or line ending conversion.
+# With level 0 the files are stored without compression.
+function New-SourceZip([string]$directory, [string]$path, [int]$level = 6) {
+    & $git -C (Join-Path $root $directory) -c core.autocrlf=false -c core.eol=lf archive --format=zip "-$level" -o $path HEAD
     if ($LASTEXITCODE -ne 0) { throw "git archive failed for $directory" }
 }
 
@@ -161,9 +164,12 @@ try {
     foreach ($part in $packageParts) {
         $path = Join-Path $temp ($part[2] + '.zip')
         New-SourceZip $part[0] $path
-        $content = [IO.File]::ReadAllBytes($path)
-        $packageEntries += , @(('packages/' + $part[2] + '.zip'), $content)
-        $archiveEntries += , @(($archiveName + '/' + $part[2] + '_j50.zip'), $content)
+        $archiveEntries += , @(($archiveName + '/' + $part[2] + '_j50.zip'), [IO.File]::ReadAllBytes($path))
+        # Stored in the package, so that the package compresses each extension as a whole. The many small
+        # and equal files of the templates then take much less space.
+        $path = Join-Path $temp ($part[2] + '-stored.zip')
+        New-SourceZip $part[0] $path 0
+        $packageEntries += , @(('packages/' + $part[2] + '.zip'), [IO.File]::ReadAllBytes($path))
     }
     foreach ($part in $separateParts + $addonParts) {
         $path = Join-Path $temp ($part[2] + '.zip')

@@ -134,3 +134,18 @@
 #uddeim .uddeim-kinds a[aria-current] {
 	font-weight: bold;
 }
+
+/* A conversation on a phone: the date goes below the sender. Only for styles that show the row as flex. */
+@media (max-width: 480px) {
+	#uddeim #uddeim-overview tr.uddeim-messagebody2header {
+		flex-wrap: wrap;
+	}
+	#uddeim #uddeim-overview table tr.uddeim-messagebody2header td:nth-child(3) {
+		min-width: min-content;
+	}
+	#uddeim #uddeim-overview tr.uddeim-messagebody2header td:nth-child(4) {
+		box-sizing: border-box;
+		flex: 0 0 100%;
+		order: 1;
+	}
+}

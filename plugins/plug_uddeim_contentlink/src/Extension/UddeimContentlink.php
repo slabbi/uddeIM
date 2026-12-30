@@ -11,6 +11,9 @@ use Joomla\CMS\Event\Content\AfterDisplayEvent;
 use Joomla\CMS\Event\Content\AfterTitleEvent;
 use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\Event\Editor\EditorButtonsSetupEvent;
+use Joomla\CMS\Event\Model\AfterChangeStateEvent;
+use Joomla\CMS\Event\Model\AfterSaveEvent;
+use Joomla\CMS\Event\Model\BeforeSaveEvent;
 use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -19,9 +22,11 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseAwareTrait;
+use Joomla\Database\ParameterType;
 use Joomla\Event\EventInterface;
 use Joomla\Event\SubscriberInterface;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
+use Uddeim\Plugin\Content\UddeimContentlink\Helper\ArticleNotice;
 
 /**
  * Replaces codes in the content by a link to write a message to a user:
@@ -30,6 +35,7 @@ use Uddeim\Component\Uddeim\Site\Service\Fault;
  * A button in the editor inserts these codes.
  * The plugin can also show a button at each article to write to its author, a button at each contact of
  * Joomla to write to the linked user, and buttons at each event of JEM to write to its creator or contact persons.
+ * It can also tell authors in uddeIM that their article is published.
  */
 final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
 {
@@ -42,6 +48,9 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
     /** The event on this page, because JEM only gives its ID to onEventEnd. */
     private ?object $jemEvent = null;
 
+    /** @var array<int, bool> whether an article was published before it is saved, by ID */
+    private array $published = [];
+
     public static function getSubscribedEvents(): array
     {
         return [
@@ -49,6 +58,9 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
             'onContentAfterTitle'      => 'afterTitle',
             'onContentAfterDisplay'    => 'afterDisplay',
             'onEventEnd'               => 'addEventButtons',
+            'onContentBeforeSave'      => 'rememberState',
+            'onContentAfterSave'       => 'afterSave',
+            'onContentChangeState'     => 'afterChangeState',
             'onEditorButtonsSetup'     => 'addEditorButton',
             'onAjaxUddeim_contentlink' => 'searchUsers',
         ];
@@ -177,6 +189,78 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
         [$link, $attributes] = $this->getLink($author);
 
         return $this->render('author', ['link' => $link, 'attributes' => $attributes]);
+    }
+
+    /**
+     * The form of an article tells its new state only, so look up the old one.
+     * Many extensions use these three events, some with a class of their own. They must never fail here.
+     */
+    public function rememberState(EventInterface $event): void
+    {
+        if (!$event instanceof BeforeSaveEvent || !$this->isArticle($event->getContext())) {
+            return;
+        }
+
+        $id = (int) ($event->getItem()->id ?? 0);
+
+        if (!$id) {
+            return;
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('state'))
+            ->from($db->quoteName('#__content'))
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':id', $id, ParameterType::INTEGER);
+
+        $this->published[$id] = (int) $db->setQuery($query)->loadResult() === 1;
+    }
+
+    public function afterSave(EventInterface $event): void
+    {
+        if (!$event instanceof AfterSaveEvent || !$this->isArticle($event->getContext())) {
+            return;
+        }
+
+        $article = $event->getItem();
+        $id      = (int) ($article->id ?? 0);
+
+        if ($id && (int) $article->state === 1 && empty($this->published[$id])) {
+            $this->tellAuthors([$id]);
+        }
+    }
+
+    /** The buttons above the list of articles, and the workflows of Joomla. Both leave out articles that are published already. */
+    public function afterChangeState(EventInterface $event): void
+    {
+        if ($event instanceof AfterChangeStateEvent && (int) $event->getValue() === 1 && $this->isArticle($event->getContext())) {
+            $this->tellAuthors($event->getPks());
+        }
+    }
+
+    /** Whether the option is on and this is an article, in the administrator or in the form on the site. */
+    private function isArticle(string $context): bool
+    {
+        return $this->params->get('articlenotice', 0) && \in_array($context, ['com_content.article', 'com_content.form'], true);
+    }
+
+    private function tellAuthors(array $ids): void
+    {
+        try {
+            $api = $this->getApi();
+
+            if ($api) {
+                $userId = (int) $this->getApplication()->getIdentity()?->id;        // no user on the command line
+                $notice = new ArticleNotice($api, $this->getDatabase(), $userId);
+                array_map($notice->send(...), array_map('intval', $ids));
+            }
+        } catch (\Throwable $e) {
+            // The article is published, only without a notice.
+            if (class_exists(Fault::class)) {
+                Fault::log($e, 'plg_content_uddeim_contentlink');
+            }
+        }
     }
 
     /**

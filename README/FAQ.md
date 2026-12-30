@@ -197,6 +197,14 @@ There is no button when the article does not show its author or has an author al
 
 A template can replace the button with the file `html/plg_content_uddeim_contentlink/author.php`.
 
+### Can authors get a notice when their article is published?
+
+Yes, set **Notice when an article is published** in the options of the plugin `plug_uddeim_contentlink`. It is off by default. The author then gets a notice in the inbox, in the own language and with a link to the article. This is useful on sites where members send in articles and somebody else checks them.
+
+It works in the list of articles, in the form of an article and with the workflows of Joomla. If the article starts on a later date, the notice tells that it is approved and when it appears. There is no notice about articles that you publish yourself, and an article that is published for the second time gives no new notice.
+
+![The inbox of an author with a notice about a published article and one about an approved article](../docs/screenshots/contentlink-article-notice.png)
+
 ### How do I show a button to write to a contact of Joomla?
 
 Set **Button at contacts of Joomla** in the options of the plugin `plug_uddeim_contentlink`. The button appears below the name or at the end of the page, on the page of each contact.
@@ -297,7 +305,13 @@ These messages do not appear in your outbox, because uddeIM stores one copy per 
 
 ### Does uddeIM send a welcome message to new users?
 
-No. Another extension can do that, for example with the [uddeIM API](../DEVELOPER/API.md).
+Yes, if you want. Enable the plugin "User - uddeIM" (`plug_uddeim_user`) and turn on **Welcome message** in its options. A new user finds the message in the inbox at the first login. If the account must be activated first, the message comes after the activation. This also works for accounts that an administrator makes. Existing users get nothing.
+
+![The welcome message that a new user finds in the inbox](../docs/screenshots/welcome-message.png)
+
+The inbox shows the first line of the message. You can write your own text, with `{name}`, `{username}`, `{sitename}` and the formatting codes of uddeIM. Without a text, users get a standard text in their own language. The message comes from the system, so users cannot reply to it.
+
+The same plugin also cleans up the uddeIM data when you delete an account; see [What happens to the messages when I delete a user?](#what-happens-to-the-messages-when-i-delete-a-user)
 
 ### How does a user block someone?
 
@@ -317,6 +331,7 @@ Use the table **Blocking > Rules per user group**. For each group of registered 
 - A message to three users counts as three messages. Replies count too, a copy to yourself does not. The day starts at midnight in the time zone of the site.
 - A message that waits for approval counts, also when an administrator deletes it. Automatic replies, automatic forwarding, system messages and notices from the forum do not count.
 - The rules are for ordinary registered users. Special users and administrators can always write.
+- An automatically forwarded copy follows the same rules: it is left out when the sender may not write to the user who gets the copy.
 - **Blocked groups** still applies, whatever the table says. There is one exception, for sites with Community Builder: with **Unblock CB connections** on, a member can write to somebody in a blocked group who has this member as a connection. The exception does not apply to this table. If members can connect without approval (**Mutual Consent** off in Community Builder), they can give themselves this exception, so switch **Unblock CB connections** off then.
 
 ## Attachments
@@ -456,6 +471,17 @@ They stay in the database until you run a repair. The optional plugin `plug_udde
 
 uddeIM has no page to browse the mailboxes of users. An administrator does see reported messages and messages that wait for approval, except when they are encrypted with a password. Someone with access to the files and the database can read more; see the next question.
 
+### A user asks for a copy or the removal of personal data. What can I do?
+
+Joomla handles such requests at **Users > Privacy**. Enable the optional plugin "Privacy - uddeIM" (`plug_uddeim_privacy`), then uddeIM takes part:
+
+- **Export:** the file of Joomla also contains the messages that the user sent and received, the settings, the contact lists, the blocked users and the reports by the user. Attachments are listed by name. The text of messages that are encrypted with a password is not included, because uddeIM does not know the password.
+- **Removal:** the settings, contact lists and blocks are deleted and the mailbox is emptied. Messages that the user sent stay in the mailboxes of the recipients, with the text that Joomla puts in place of the name of the user.
+
+Joomla finds a guest by the e-mail address that the guest entered with a message. A removal deletes this name and address from the messages.
+
+The clean-up of messages deletes emptied messages from the database after the other user has deleted them too.
+
 ### Which encryption should I choose?
 
 | System > Use encryption | Meaning |
@@ -467,7 +493,7 @@ uddeIM has no page to browse the mailboxes of users. An administrator does see r
 
 "Secure" needs the file `uddeim-key.php`. Keep a copy of it: without this file nobody can read the messages. Read "Secure message storage" in [Installation and upgrade](INSTALL%20AND%20UPGRADE.txt) first.
 
-None of these choices is end-to-end encryption. A change applies to new messages only.
+None of these choices is end-to-end encryption. A change applies to new messages only. Attachments are never encrypted.
 
 ### Old messages show unreadable text. What can I do?
 

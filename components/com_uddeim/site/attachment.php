@@ -256,8 +256,8 @@ function uddeIMshowAttachments($box, $item_id, $messageid, $config) {
 		$exists = Attachments::exists($row->tempname);
 		$link = '';
 		if ($exists) {
-			// direct links only work for the standard folder inside the website
-			if (!$config->unprotectdownloads || !Attachments::isStandardFolder())
+			// direct links only work for the standard folder inside the website, and a browser must not open a web page there
+			if (!$config->unprotectdownloads || !Attachments::isStandardFolder() || Attachments::isDangerousType($row->tempname))
 				$link = uddeIMsefRelToAbs("index.php?option=com_uddeim&task=".$task."&Itemid=".$item_id."&messageid=".$row->mid."&fileid=".$row->id."&no_html=1");
 			else
 				$link = $pathtosite.Attachments::FOLDER."/".rawurlencode($row->tempname);

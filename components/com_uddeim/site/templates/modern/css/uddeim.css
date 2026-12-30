@@ -321,7 +321,7 @@
 #uddeim .uddeim-messagebody img,
 #uddeim .uddeim-messagebody2 img { max-width: 100%; height: auto; }
 #uddeim .uddeim-replyquote { margin: 1rem 0 0; padding: 0 0 0 .9rem; border-left: 3px solid var(--uim-line); background: none; color: var(--uim-muted); font-size: .95em; }
-#uddeim .uddeim-messageattachments { margin-top: 1rem; }
+#uddeim .uddeim-messageattachments { margin: 1rem 0 0; padding: 0; border: 0; background: none; }
 #uddeim .uddeim-attachmentlist { display: flex; flex-wrap: wrap; gap: .5rem; }
 #uddeim .uddeim-attachmentitem { display: inline-flex; align-items: center; gap: .5rem; max-width: 100%; min-height: 2.75rem; padding: .4rem .9rem; border: 1px solid var(--uim-line); border-radius: .625rem; font-size: .94rem; overflow-wrap: anywhere; }
 #uddeim .uddeim-attachmentsize,

@@ -23,10 +23,11 @@ final class Attachments
     /** Folder of the files, relative to the site root. */
     /** See isDangerousType(). */
     private const DANGEROUS_TYPES = [
-        'ade', 'apk', 'app', 'appx', 'bat', 'chm', 'cmd', 'com', 'cpl', 'deb', 'dll', 'dmg', 'docm', 'dotm', 'exe', 'gadget', 'hta', 'htm',
+        'ade', 'apk', 'app', 'appx', 'atom', 'bat', 'chm', 'cmd', 'com', 'cpl', 'deb', 'dll', 'dmg', 'docm', 'dotm', 'exe', 'gadget', 'hta', 'htm',
         'html', 'img', 'inf', 'iso', 'jar', 'js', 'jse', 'lnk', 'mht', 'mhtml', 'mjs', 'msc', 'msi', 'msix', 'msp', 'pif', 'pkg', 'potm',
-        'ppam', 'ppsm', 'pptm', 'ps1', 'psm1', 'py', 'reg', 'rpm', 'scf', 'scr', 'sh', 'shtml', 'svg', 'svgz', 'swf', 'sys', 'url', 'vb',
-        'vbe', 'vbs', 'vhd', 'vhdx', 'wsc', 'wsf', 'wsh', 'xhtml', 'xlam', 'xll', 'xlsm', 'xltm', 'xml', 'xsl',
+        'ppam', 'ppsm', 'pptm', 'ps1', 'psm1', 'py', 'rdf', 'reg', 'rpm', 'rss', 'scf', 'scr', 'sh', 'shtml', 'svg', 'svgz', 'swf', 'sys', 'url', 'vb',
+        'vbe', 'vbs', 'vhd', 'vhdx', 'wsc', 'wsf', 'wsh', 'xht', 'xhtml', 'xlam', 'xll', 'xlsm', 'xltm', 'xml', 'xsl',
+        'xslt',
     ];
 
     public const FOLDER = '/images/uddeimfiles';
@@ -659,7 +660,7 @@ final class Attachments
         return InputFilter::isSafeFile($file);
     }
 
-    /** Programs, scripts and web pages: an administrator cannot download these from a reported message. */
+    /** Programs, scripts and web pages: no direct links, and an administrator cannot download these from a reported message. */
     public static function isDangerousType(string $filename): bool
     {
         // Windows ignores dots and spaces at the end of a name.

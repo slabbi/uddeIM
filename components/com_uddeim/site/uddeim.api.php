@@ -526,9 +526,7 @@ class uddeIMAPI {
 	private function storeMessage($config, $fromid, $toid, $savemessage, $sendnotification, $updatelastsent, $delayed, $replyid=0, $asuser=false, $signals=0, ?string $origin=null) {
 		$item_id = (int) uddeIMgetItemid($config);		// https://github.com/slabbi/uddeIM/issues/134
 		$date  = uddetime($config->timezone);
-		$insID = uddeIMstoreMessage(array('fromid' => (int)$fromid, 'toid' => (int)$toid, 'replyid' => (int)$replyid, 'datum' => $date, 'origin' => $origin), $savemessage, $config, "", $storedCryptmode);
-		if ($delayed)
-			uddeIMupdateDelayed($fromid, $insID, $delayed);
+		$insID = uddeIMstoreMessage(array('delayed' => (int)$delayed, 'fromid' => (int)$fromid, 'toid' => (int)$toid, 'replyid' => (int)$replyid, 'datum' => $date, 'origin' => $origin), $savemessage, $config, "", $storedCryptmode);
 		if ($signals)
 			\Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter::report((int)$insID, $signals, $config);
 		uddeIMemitAfterSave($insID, $fromid, $toid, $replyid, $delayed);
@@ -562,18 +560,15 @@ class uddeIMAPI {
 				$autoforwardid = uddeIMgetEMNautoforwardid($toid);	// new recipient
 
 				if ($autoforwardid != $toid && uddeIMgetUserExists($autoforwardid)) {
-					// a message of a user does not go to somebody who blocks this user
-					if (!uddeIMgetUserBlock($autoforwardid) &&
-						!($asuser && $config->blocksystem && uddeIMcheckBlockerBlocked($autoforwardid, $fromid))) {
+					// a message of a user does not go to somebody who cannot get messages from this user
+					if ($asuser ? uddeIMcanForward((int)$autoforwardid, (int)$fromid, $config) : !uddeIMgetUserBlock($autoforwardid)) {
 						$temp = uddeIMgetNameFromID($toid, $config);
 						if ($config->allowbb)
 							$forwardheader="\n\n[i]("._UDDEIM_THISISAFORWARD.$temp.")[/i]";
 						else
 							$forwardheader="\n\n("._UDDEIM_THISISAFORWARD.$temp.")";
 						$savemessagecopy = $savemessage.$forwardheader;
-						$insIDforward = uddeIMstoreMessage(array('fromid' => (int)$fromid, 'toid' => (int)$autoforwardid, 'replyid' => 0, 'datum' => $date, 'origin' => $origin), $savemessagecopy, $config);
-						if ($delayed)
-							uddeIMupdateDelayed($fromid, $insIDforward, 2);
+						$insIDforward = uddeIMstoreMessage(array('delayed' => $delayed ? 2 : 0, 'fromid' => (int)$fromid, 'toid' => (int)$autoforwardid, 'replyid' => 0, 'datum' => $date, 'origin' => $origin), $savemessagecopy, $config);
 						if ($signals)
 							\Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter::report((int)$insIDforward, $signals, $config);
 					}

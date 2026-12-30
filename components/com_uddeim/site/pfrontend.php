@@ -239,8 +239,8 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 	   ($config->autoforward==3 && (uddeIMisSpecial($rec_gid) || uddeIMisSpecial2($rec_gid, $config)))) {
 		$ison = uddeIMgetEMNautoforward($savetoid);						// recipient has autoforward enabled
 		$autoforwardid = uddeIMgetEMNautoforwardid($savetoid);			// new recipient
-		// Like regular messages: no copy for a deleted or blocked user
-		if ($ison==1 && $autoforwardid != $savetoid && uddeIMgetUserExists($autoforwardid) && !uddeIMgetUserBlock($autoforwardid)) {
+		// Like regular messages: no copy for a user who cannot get messages from guests
+		if ($ison==1 && $autoforwardid != $savetoid && uddeIMcanForward((int) $autoforwardid, 0, $config)) {
 			$forwardheader = _UDDEIM_THISISAFORWARD.uddeIMgetNameFromID($savetoid, $config);
 			if ($config->allowbb)
 				$forwardheader = "\n\n[i](".$forwardheader.")[/i]";

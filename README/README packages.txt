@@ -24,6 +24,8 @@ plug_uddeim_hooks_j50             legacy, only for older extensions that
                                   use the hooks of uddeIM
 plug_uddeim_user_j50              removes the uddeIM data of a user when
                                   the Joomla account is deleted
+plug_uddeim_privacy_j50           messages and settings of a user in the
+                                  privacy requests of Joomla
 plug_uddeim_task_j50              scheduled tasks: clean-up of messages
                                   and attachments, reminder e-mails
 cb2_plug_pms_uddeim_j50           Community Builder: messages
@@ -37,6 +39,7 @@ plug_uddeim_joomgallery_j50       add-on for the extension JoomGallery
 plug_uddeim_hikashop_j50          add-on for the extension HikaShop
 plug_uddeim_jem_j50               add-on for the extension JEM
 plug_uddeim_jcomments_j50         add-on for the extension JComments
+plug_uddeim_ats_j50               add-on for Akeeba Ticket System
 
 Install the "cb2_" packages with the plugin installer of Community
 Builder, all other packages with the Joomla extension installer.
@@ -98,8 +101,9 @@ plug_uddeim_contentlink                           (MAMBOT/PLUGIN)
 A content mambot/plugin which creates a simple link allowing to 
 compose a message to a certain user. A short form opens on the same
 page. A button in the Joomla editor inserts the link. It can also
-show a button at articles, contacts and events of JEM. Update
-uddeIM itself before this plugin. See "How do I link to a user from
+show a button at articles, contacts and events of JEM, and tell
+authors that their article is published. Update uddeIM itself
+before this plugin. See "How do I link to a user from
 an article?" in FAQ.md.
 
 
@@ -117,7 +121,8 @@ plug_uddeim_user                                         (PLUGIN)
 ------------------------------------------------------------------
 Removes the uddeIM settings, blocks, contact lists and mailbox of
 a user when the account is deleted in Joomla. Messages stay in the
-mailboxes of other users. Enable the plugin after installation.
+mailboxes of other users. Optionally, new users get a welcome
+message. Enable the plugin after installation.
 
 
 plug_uddeim_kunena                                       (PLUGIN)
@@ -179,6 +184,23 @@ Add-on, not part of pkg_uddeim. Notices in the uddeIM inbox when
 someone replies to your comment in JComments. Update uddeIM itself
 before this plugin, enable the plugin after installation and set the
 layout "Tree" in JComments.
+
+
+plug_uddeim_ats                                          (PLUGIN)
+------------------------------------------------------------------
+Add-on, not part of pkg_uddeim. Notices in the uddeIM inbox about
+new tickets and replies in the helpdesk Akeeba Ticket System. Update
+uddeIM itself before this plugin, and enable the plugin after
+installation.
+
+
+plug_uddeim_privacy                                      (PLUGIN)
+------------------------------------------------------------------
+Adds the uddeIM data to the privacy requests of Joomla (Users >
+Privacy). An export contains the messages, settings, contact lists
+and blocks of the user. A removal deletes these, but messages stay
+in the mailboxes of other users. Works for guests too, by their
+e-mail address. Enable the plugin after installation.
 
 
 plug_uddeim_task                                         (PLUGIN)

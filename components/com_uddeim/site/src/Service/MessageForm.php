@@ -22,6 +22,7 @@ class MessageForm
     protected const WRONG_CAPTCHA = 7;
     protected const BAD_WORD = 21;
     public const EXPIRED = 25;
+    public const NEEDS_APPROVAL = 30;
 
     /** Errors in the name of the recipient or in the attachments, these mark the field of the recipient. */
     protected const RECIPIENT_ERRORS = [2, 3, 5, 6, 9, 10, 11, 17, 18, 19, 20, 22, GroupRules::TOO_MANY];
@@ -97,6 +98,13 @@ class MessageForm
             return ['wait' => $this->escape(\uddeIMgetDayLimitText($this->userId, $config))];
         }
 
+        // An answer to a guest is mailed at once, so it cannot wait for approval.
+        $isMailed = $this->isReply && !(int) $this->recipient;
+
+        if ($isMailed && !$this->error && \uddeIMgetEMNmoderated($this->userId)) {
+            return ['wait' => $this->escape(Text::_('COM_UDDEIM_GUEST_NEEDSAPPROVAL'))];
+        }
+
         // The scripts are loaded in the order of the fields.
         return [
             'wait'       => '',
@@ -105,7 +113,7 @@ class MessageForm
             ),
             'isSystem'   => $this->isSystem,
             'isReply'    => $this->isReply,
-            'moderated'  => !$this->isSystem && \uddeIMgetEMNmoderated($this->userId),
+            'moderated'  => !$this->isSystem && !$isMailed && \uddeIMgetEMNmoderated($this->userId),
             'dayNote'    => !$left ? '' : $this->escape(Text::sprintf('COM_UDDEIM_DAYLIMIT_LEFT', $left)),
             'returnUrl'  => !$this->error && $this->returnUrl ? base64_encode($this->returnUrl) : '',
             'error'      => $this->getErrorText(),
@@ -132,7 +140,7 @@ class MessageForm
             'width'      => (int) $config->width,
             'maxLength'  => $config->showtextcounter ? (int) $config->maxlength : 0,
             // the answer to a guest is sent by e-mail, without attachments
-            'upload'     => $config->enableattachment && !($this->isReply && !(int) $this->recipient) && \uddeIMisAttachmentAllowed($config->usergid, $config)
+            'upload'     => $config->enableattachment && !$isMailed && \uddeIMisAttachmentAllowed($config->usergid, $config)
                 ? $this->capture('uddeIMshowUploadButtons', $config) : '',
             'password'   => $this->hasPassword(),
             'passwordNote' => $this->needsPasswordAgain() ? $this->escape(Text::_('COM_UDDEIM_PASSWORDAGAIN')) : '',
@@ -245,6 +253,7 @@ class MessageForm
             GroupRules::MAXIMUM => \uddeIMgetDayLimitText($this->userId, $this->config),
             GroupRules::TOO_MANY => Text::sprintf('COM_UDDEIM_DAYLIMIT_RECIPIENTS', (new GroupRules($this->config, $this->userId))->getRemaining()),
             23 => _UDDEIM_HELDPASSWORD,
+            self::NEEDS_APPROVAL => Text::_('COM_UDDEIM_GUEST_NEEDSAPPROVAL'),
             self::EXPIRED => _UDDEIM_EXPIRED_MESSAGE,
             default => '',
         };
