@@ -371,7 +371,12 @@
         Object.entries(Joomla.getOptions('uddeim.validationFeedback', {})).forEach(([key, error]) => serverErrors.set(key, error));
         refreshErrors();
         show();
-        if (!search.value) linkedGroup()?.scrollIntoView();
+        if (!search.value) {
+            const group = linkedGroup();
+            if (group) group.scrollIntoView();
+            // Firefox has already scrolled to the tab while all tabs were still shown.
+            else if (known(fromAddress())) window.scrollTo({ top: 0, behavior: 'instant' });
+        }
 
         // After the Back button, Chrome fills in what was typed before, without an event. Count these changes, and
         // let Joomla hide and show the dependent settings.
