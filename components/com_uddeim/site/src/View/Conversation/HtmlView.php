@@ -283,7 +283,9 @@ class HtmlView extends MessageListHtmlView
             $name .= $this->linkEmail($row);
         }
 
-        // The user who looks at this page is online.
-        return $name . ($config->showonline ? '&nbsp;' . $GLOBALS['uddeicons_onlinepic'] : '');
+        // The status belongs to the user whose picture or name is shown.
+        $shownId = $config->postboxavatars ? $row->fromid : ($row->toname ? $row->toid : 0);
+
+        return $name . ($config->showonline && $shownId ? $this->describeOnline($shownId) : '');
     }
 }

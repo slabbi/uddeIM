@@ -367,30 +367,18 @@ function uddeIMfindItemidComponent($component, $config) {
 // SESSION
 // ===================================================================================================================
 
-// Looks up a list of users at once. After that, uddeIMisOnline() needs no query for them.
-function uddeIMpreloadOnline(array $ids) {
-	global $uddeimonline;
-
-	$ids = array_unique(array_map('intval', $ids));
-	if (!$ids)
-		return;
-
-	$database = uddeIMgetDatabase();
-	$database->setQuery("SELECT DISTINCT userid FROM `#__session` WHERE (guest=0) AND userid IN (".implode(',', $ids).")");
-	$uddeimonline = array_fill_keys($ids, 0);
-	foreach ($database->loadColumn() as $id)
-		$uddeimonline[(int)$id] = (int)$id;
+// Condition for the table #__session: members who used the site within the session lifetime of Joomla. A row can stay
+// much longer than that. The administrator pages do not count; with shared sessions there is no client_id.
+function uddeIMonlineCondition($alias) {
+	$since = time() - 60 * max(1, (int)Factory::getApplication()->get('lifetime', 15));
+	return "$alias.guest=0 AND COALESCE($alias.client_id,0)=0 AND $alias.time>".$since;
 }
 
+// Is this user really online? This decides about e-mails. For the icon in the mailbox see Service/OnlineStatus.php.
 function uddeIMisOnline($myself) {
-	global $uddeimonline;
-
-	if (isset($uddeimonline[(int)$myself]))
-		return $uddeimonline[(int)$myself];
-
 	$database = uddeIMgetDatabase();
-	$sql="SELECT userid FROM `#__session` WHERE (guest=0) AND userid=".(int)$myself;
-	$database->setQuery($sql);
+	$sql="SELECT s.userid FROM `#__session` AS s WHERE ".uddeIMonlineCondition('s')." AND s.userid=".(int)$myself;
+	$database->setQuery($sql, 0, 1);
 	$value = (int)$database->loadResult();
 	return $value;
 }

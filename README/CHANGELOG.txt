@@ -588,6 +588,17 @@ New - chat window (release candidate):
      users who are logged in, with their private messages as
      conversations. Tested on Joomla 5.4 and 6.2.
 
+Fixed - online status:
+143.) Members are no longer shown as online long after they left the
+     site: the session lifetime of Joomla counts. Sessions of the
+     administrator pages do not count. The same check decides about
+     e-mails for members who only want one while they are offline.
+144.) The online icon follows the choice of members and the settings in
+     Kunena, and the settings of Community Builder.
+145.) A blocked user no longer sees when the other member is online.
+146.) A sent message in a conversation shows the online status of the
+     recipient, not always "online".
+
 
 Changes in 5.6.3:
 =================
