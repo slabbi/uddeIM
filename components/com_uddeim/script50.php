@@ -463,7 +463,9 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->emn_forgetmenot = '';
 	$config->export_format = '';
 	$config->showtitle = '';
-	$config->templatedir = 'default';
+	// Only a new installation starts with "modern". Existing sites keep their own template, and
+	// ConfigDefaults keeps "default" for sites without stored settings.
+	$config->templatedir = 'modern';
 	$config->quotedivider= '__________';
 	$config->blockgroups = '';
 	$config->pubblockgroups = '';

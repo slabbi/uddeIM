@@ -116,6 +116,8 @@ UPGRADE
 1. Back up the website files and the database, and check that you can
    restore them. Try the upgrade on a copy of the site first.
 2. Keep a copy of your own templates and of changed uddeIM files.
+   The upgrade keeps the uddeIM template that you had. Only a new
+   installation starts with the template "modern".
 3. Open System > Update > Extensions and update uddeIM, or install the
    package pkg_uddeim_<version>.zip over the existing version. This also
    updates the modules and plugins. Do not uninstall uddeIM first.

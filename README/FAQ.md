@@ -513,6 +513,8 @@ No. For the limits for visitors, uddeIM stores a code that is made from the IP a
 
 Choose a template with **Display > uddeIM Template**. The styles are in `/components/com_uddeim/templates/<template>/css/uddeim.css`, and those of the modules in `uddemodule.css`. To make changes, copy a template to a new folder and choose the copy, because an update overwrites the included templates.
 
+A new installation starts with the template **modern**. An upgrade keeps the template that you had, for example `default`.
+
 The template **modern** has a layout like a mail app: the list and the message are next to each other, and on a phone each has its own page. It shows the avatars that you choose with **Integration > Show thumbnails**, and coloured initials for users without one. The colours follow the Joomla template. It becomes dark when the Joomla template uses the dark mode of Bootstrap.
 
 ![The template modern with the list of messages next to the open message](../docs/screenshots/modern-message.png)
