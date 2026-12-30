@@ -51,8 +51,8 @@ final class PagePeople
 
         $users   = ' IN (' . implode(',', array_map('intval', $ids)) . ')';
         $queries = [
-            // Kunena keeps this for every user and topic, so the length of the topic does not matter.
-            'topic'     => ['SELECT user_id FROM #__kunena_user_topics WHERE topic_id = ' . $id . ' AND posts > 0 AND user_id' . $users],
+            // Only messages that have the name of the user now. #__kunena_user_topics can be out of date.
+            'topic'     => ['SELECT DISTINCT userid FROM #__kunena_messages WHERE thread = ' . $id . ' AND hold = 0 AND moved = 0 AND userid' . $users],
             'host'      => ["SELECT created_by FROM #__jem_events WHERE id = $id AND COALESCE(created_by_alias, '') = '' AND created_by" . $users],
             'attendees' => ['SELECT uid FROM #__jem_register WHERE event = ' . $id . ' AND status = 1 AND waiting = 0 AND uid' . $users],
         ];

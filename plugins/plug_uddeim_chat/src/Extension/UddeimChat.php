@@ -93,7 +93,7 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
             $assets->useScript('plg_system_uddeim_chat.chat')->useStyle('plg_system_uddeim_chat.chat');
             $this->loadLanguage('plg_system_uddeim_chat', \dirname(__DIR__, 2));
 
-            $online          = $this->hasOnlineList() && $chat->showsOnline();
+            $online          = $this->hasOnlineList() && $chat->hasOnlineList();
             [$open, $closed] = $this->getSpeed();
             $texts           = [];
 

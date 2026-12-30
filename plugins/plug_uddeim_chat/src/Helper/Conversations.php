@@ -144,9 +144,9 @@ final class Conversations
         return $this->describePeople($ids, $this->online->filter($ids));
     }
 
-    public function showsOnline(): bool
+    public function hasOnlineList(): bool
     {
-        return $this->online->isShown();
+        return $this->online->hasList();
     }
 
     /** Users who are online now and can get a message from this user. Those who belong to the page come first, see PagePeople. */

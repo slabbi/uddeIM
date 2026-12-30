@@ -5,6 +5,7 @@ namespace Uddeim\Plugin\System\UddeimChat\Helper;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Access\Access;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\Database\DatabaseInterface;
 use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
@@ -20,18 +21,30 @@ final class Online
     /** Of these, the users who belong to the page come first. */
     private const MAX_ONLINE = 2000;
 
+    private ?bool $isShown = null;
+
     /** @param int $lifetime Minutes without a sign of life before somebody is not online any more */
     public function __construct(private object $config, private DatabaseInterface $db, private int $userId, private int $lifetime, private PagePeople $pagePeople)
     {
     }
 
-    /** The setting "Show online status" of uddeIM. */
+    /** The setting "Show online status" of uddeIM. If the forum or Community Builder does not show who is online, nobody is online here. */
     public function isShown(): bool
     {
-        return (bool) $this->config->showonline;
+        return $this->isShown ??= $this->config->showonline && $this->isShownInKunena('userStatus') && $this->isShownInCommunityBuilder();
     }
 
-    /** @return array<int, true> the users of the list who are online, as keys */
+    /** Is there a list of the users who are online? */
+    public function hasList(): bool
+    {
+        return $this->isShown() && $this->isShownInKunena('showWhoIsOnline');
+    }
+
+    /**
+     * Only users to whom this user may write, or with whom there is a conversation already.
+     *
+     * @return array<int, true> the users of the list who are online, as keys
+     */
     public function filter(array $ids): array
     {
         $ids = array_filter(array_map('intval', $ids));
@@ -41,6 +54,11 @@ final class Online
         }
 
         $where = ' AND s.userid IN (' . implode(',', $ids) . ')' . $this->notBlockedBy() . $this->notHidden();
+        $rule  = $this->mayWrite();
+
+        if ($rule) {
+            $where .= ' AND ((1 = 1' . $rule . ') OR ' . $this->hasConversation() . ')';
+        }
 
         return array_fill_keys($this->select($where, \count($ids)), true);
     }
@@ -54,27 +72,17 @@ final class Online
      */
     public function getPeople(string $page = ''): array
     {
-        if (!$this->isShown()) {
+        if (!$this->hasList()) {
             return [];
         }
 
         $config = $this->config;
-        $group  = \uddeIMgetGID($this->userId);
-        $where  = ' AND s.userid <> ' . $this->userId . $this->notBlockedBy() . $this->notHidden();
+        $where  = ' AND s.userid <> ' . $this->userId . $this->notBlockedBy() . $this->notHidden() . $this->mayWrite();
 
         if ($config->blocksystem) {
             $where .= ' AND NOT EXISTS (SELECT 1 FROM ' . $this->db->quoteName('#__uddeim_blocks', 'mine')
                 . ' WHERE mine.blocker = ' . $this->userId . ' AND mine.blocked = s.userid)';
         }
-
-        if ($config->blockgroups && \uddeIMisReggedOnly($group, $config)) {
-            $where .= ' AND NOT EXISTS (SELECT 1 FROM ' . $this->db->quoteName('#__user_usergroup_map', 'x')
-                . ' WHERE x.user_id = s.userid AND x.group_id IN (' . \uddeIMquoteSmart($config->blockgroups) . '))';
-        }
-
-        $rule = (new GroupRules($config, $this->userId, $group))->condition('s.userid');
-
-        $where .= $rule ? ' AND ' . $rule : '';
 
         if ($page === '') {
             return array_fill_keys($this->select($where, self::MAX_PEOPLE + 1), false);
@@ -110,18 +118,82 @@ final class Online
         }
     }
 
-    /** Users whom the administrator hides from the lists of uddeIM. Administrators see them. */
+    /** A setting of Kunena: "Show User Status" or "Show Who is Online". */
+    private function isShownInKunena(string $setting): bool
+    {
+        return !ComponentHelper::isEnabled('com_kunena') || ComponentHelper::getParams('com_kunena')->get($setting, 1);
+    }
+
+    /** Is the online status on in Community Builder, and may this user see the field with it? */
+    private function isShownInCommunityBuilder(): bool
+    {
+        if (!ComponentHelper::isEnabled('com_comprofiler')) {
+            return true;
+        }
+
+        $levels = implode(',', array_map('intval', Access::getAuthorisedViewLevels($this->userId)));
+        // The settings of Community Builder are those of its first plugin.
+        $query = 'SELECT p.params FROM ' . $this->db->quoteName('#__comprofiler_plugin', 'p') . ' WHERE p.id = 1 AND EXISTS (SELECT 1 FROM '
+            . $this->db->quoteName('#__comprofiler_fields', 'f') . ' INNER JOIN ' . $this->db->quoteName('#__comprofiler_tabs', 't') . ' ON t.tabid = f.tabid'
+            . ' WHERE f.name = ' . $this->db->quote('onlinestatus') . ' AND f.published = 1 AND f.profile > 0 AND t.enabled = 1 AND t.viewaccesslevel IN (' . $levels . '))';
+
+        try {
+            $params = $this->db->setQuery($query)->loadResult();
+        } catch (\RuntimeException $e) {
+            return false;       // an unknown version, see select()
+        }
+
+        return $params !== null && (json_decode($params, true)['allow_onlinestatus'] ?? 1);
+    }
+
+    /** Users and groups whom the administrator hides from the lists of uddeIM. Administrators see them. */
     private function notHidden(): string
     {
         $config = $this->config;
+        $groups = match ((int) $config->hideallusers) {
+            1       => '8',
+            2       => '7,8,' . $config->groupsadmin,
+            3       => '3,4,5,6,7,8,' . $config->groupsadmin . ',' . $config->groupsspecial,
+            default => '',
+        };
 
-        if (!$config->hideusers) {
+        if (!$config->hideusers && !$groups) {
             return '';
         }
 
         $group = \uddeIMgetGID($this->userId);
 
-        return \uddeIMisAdmin($group) || \uddeIMisAdmin2($group, $config) ? '' : ' AND s.userid NOT IN (' . \uddeIMquoteSmart($config->hideusers) . ')';
+        if (\uddeIMisAdmin($group) || \uddeIMisAdmin2($group, $config)) {
+            return '';
+        }
+
+        return ($config->hideusers ? ' AND s.userid NOT IN (' . \uddeIMquoteSmart($config->hideusers) . ')' : '')
+            . ($groups ? $this->notInGroups(\uddeIMwithSubGroups($groups)) : '');
+    }
+
+    /** The groups to which this user may write. Empty if there are no such rules. */
+    private function mayWrite(): string
+    {
+        $config = $this->config;
+        $group  = \uddeIMgetGID($this->userId);
+        $rule   = (new GroupRules($config, $this->userId, $group))->condition('s.userid');
+
+        return ($config->blockgroups && \uddeIMisReggedOnly($group, $config) ? $this->notInGroups(\uddeIMquoteSmart($config->blockgroups)) : '')
+            . ($rule ? ' AND ' . $rule : '');
+    }
+
+    /** @param string $groups list for a query */
+    private function notInGroups(string $groups): string
+    {
+        return ' AND NOT EXISTS (SELECT 1 FROM ' . $this->db->quoteName('#__user_usergroup_map', 'x') . ' WHERE x.user_id = s.userid AND x.group_id IN (' . $groups . '))';
+    }
+
+    private function hasConversation(): string
+    {
+        $table = 'EXISTS (SELECT 1 FROM ' . $this->db->quoteName('#__uddeim', 'm') . ' WHERE m.systemflag = 0 AND ';
+
+        return '(' . $table . 'm.toid = ' . $this->userId . ' AND m.fromid = s.userid AND m.totrash = 0 AND m.' . $this->db->quoteName('delayed') . ' = 0)'
+            . ' OR ' . $table . 'm.fromid = ' . $this->userId . ' AND m.toid = s.userid AND m.totrashoutbox = 0))';
     }
 
     private function notBlockedBy(): string
