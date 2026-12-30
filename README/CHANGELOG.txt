@@ -170,7 +170,8 @@ Fixed - messages and mailboxes:
 39.) The newdark template is readable on a light site template.
 40.) Text after a "<" and backslashes are kept in messages.
      The same goes for a "<" in the autoresponder, in the description of
-     a contact list and in the search.
+     a contact list, in the search and in the title of the page that a
+     message is about.
      Images with an https address in [img] tags are shown.
 41.) Pages fit on a phone in all uddeIM templates, and the tabs stay in
      one row in Helix Ultimate.

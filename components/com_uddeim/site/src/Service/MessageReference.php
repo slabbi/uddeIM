@@ -41,7 +41,7 @@ final class MessageReference
         );
         $address = (string) $event->getArgument('link');
         // On one line and without brackets, so that it cannot contain BB code.
-        $title = strtr(strip_tags((string) $event->getArgument('title')), '[]', '()');
+        $title = strtr(\uddeIMstripTags((string) $event->getArgument('title')), '[]', '()');
         $title = trim((string) preg_replace('/\s+/u', ' ', $title));
 
         if (mb_strlen($title) > self::MAX_TITLE) {
