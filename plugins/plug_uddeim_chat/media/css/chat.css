@@ -30,6 +30,16 @@
   display: none !important;
 }
 
+/* Not every template has this class. */
+.uddeim-chat .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .uddeim-chat button {
   font: inherit;
   cursor: pointer;
@@ -77,6 +87,7 @@
   flex-direction: column;
   width: min(23rem, calc(100vw - 2rem));
   height: min(32rem, calc(100vh - 7rem - var(--uddeim-chat-raise, 0px)));
+  height: min(32rem, calc(100dvh - 7rem - var(--uddeim-chat-raise, 0px)));
   overflow: hidden;
   background: var(--uddeim-chat-back);
   border: 1px solid var(--uddeim-chat-line);
@@ -426,6 +437,7 @@
   padding: .5rem .75rem;
   color: inherit;
   font: inherit;
+  font-size: max(1rem, 16px); /* With smaller text, an iPhone zooms in. */
   line-height: 1.4;
   background: transparent;
   border: 1px solid rgba(128, 128, 128, .8);
@@ -475,6 +487,7 @@
   padding: .5rem .75rem;
   color: inherit;
   font: inherit;
+  font-size: max(1rem, 16px);
   background: transparent;
   border: 1px solid rgba(128, 128, 128, .8);
   border-radius: .4rem;

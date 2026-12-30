@@ -1,4 +1,4 @@
-# uddeIM Chat (beta)
+# uddeIM Chat (release candidate)
 
 A chat window on every page of the site for users who are logged in. It shows the private messages of uddeIM as conversations. Every message is a normal uddeIM message, so it is also in the inbox and outbox.
 
@@ -22,7 +22,7 @@ With the field "Access" of the plugin you choose which users have the window.
 - New messages do not arrive at once. The browser asks the server every 5 seconds while a conversation is going on, every 15 seconds after a minute without news, and every 60 seconds while the window is closed. There are no requests from tabs that are not visible, unless **Unread messages in the browser tab** is on. With **Check for new messages** you can choose Economical (15, 45 and 180 seconds) or Fast (3, 9 and 30 seconds). With Economical there is also a button to refresh at once. With Manual, the window asks nothing by itself: it is up to date when the user opens a page or a conversation, sends a message or clicks Refresh.
 - A check without news is about 1.5 KB, with the headers of the request and the answer. As an estimate, 1000 members online, of whom 100 have the window open, give about 27 checks per second and 140 MB per hour, or a third of that with Economical.
 - If the connection fails while a message is sent, the window tries again a few times. The server checks if it has the message already, so it is not stored twice. If the user opens the site in more tabs while a message waits, only one of them sends it. The server handles the messages of one user one by one, so a message that two tabs send at the same moment is stored once.
-- The rules of uddeIM apply: blocks, groups, badwords, approval, the maximum per day and the pause between two messages. During that pause, 10 seconds by default, the window keeps the message and sends it afterwards. If the user closes the site during the pause, the next page that the same user opens in this browser sends it. After 10 minutes it is not sent any more: the text is then back in the field, and the user decides. Until then the text is in the storage of the browser, also after logging out. Another user who logs in does not see it in the window.
+- The rules of uddeIM apply: blocks, groups, badwords, approval, the maximum per day and the pause between two messages. During that pause, 10 seconds by default, the window keeps the message and sends it afterwards. If the user closes the site during the pause, the next page that the same user opens in this browser sends it. After 10 minutes it is not sent any more: the text is then back in the field, and the user decides. Until then the text is in the storage of the browser, also after logging out. If another user logs in after those 10 minutes, it is removed.
 - The recipient gets no second e-mail while an earlier message of the same sender is unread.
 - There is also no e-mail while the recipient has the conversation open on the screen and did something on the page in the last two minutes. If the recipient closes the page before the message arrives, the e-mail follows. If the connection of the recipient fails, it follows when the sender looks at the conversation or writes again. With **Check for new messages** on Manual the plugin cannot know this. Then users can choose "E-mail notification when offline" in their settings of uddeIM.
 - With the button in the header of a conversation, users block the other user, and unblock them again. It is there if blocking is on in the settings of uddeIM, and has the same rules: administrators, for example, cannot be blocked.
@@ -35,32 +35,25 @@ With the field "Access" of the plugin you choose which users have the window.
 - System messages, messages of visitors and archived messages are only in uddeIM. The window is also on the pages of uddeIM itself, but on screens narrower than 992 pixels the button is not there, because it would cover the buttons of the mailbox. Also, the mailbox there only shows new messages when the page is loaded again. You can turn this off in the plugin.
 - If a user is blocked and the setting "Blocked user information" is off, the message disappears from the window on the next page, as it is not in the outbox either.
 
-## 6.1.0-beta8
+## Release candidate 3
 
-New since 6.1.0-beta7: the online status follows more settings of uddeIM, Kunena and Community Builder, see above.
+The versions 6.1.0-beta1 to 6.1.0-beta8 came before this one. The number now follows uddeIM 6.0.
 
-## 6.1.0-beta7
+New since 6.1.0-beta8:
 
-New since 6.1.0-beta6: a click on a message opens the choices, so there is no button at every message. Messages of one user within three minutes have the time once. The button of the window goes above another bar at the bottom of the screen, such as the one of Kunena 8 on a phone. The settings of the plugin tell the administrator if uddeIM does not let the window work.
+- At an event of JEM, the settings of JEM decide whose names come first in the list of users who are online. Before, the text of an event could change this.
+- The access to a topic of Kunena or an event of JEM is checked again each time.
+- What another user left in the browser is removed, see above.
+- On an iPhone, the page does not zoom in when a field gets the focus.
+- Works in templates without the styles of Bootstrap.
 
-## 6.1.0-beta6
+New since release candidate 2: block and unblock, report and delete a message, emoji, the number of unread messages in the title of the browser tab, a choice between all messages and only those from the window, initials with Economical, and a warning in the settings of the plugin if uddeIM does not let the window work. The online status follows more settings of uddeIM, Kunena and Community Builder.
 
-New since 6.1.0-beta2: if the administrator allows it, users choose with the gear button above the list of conversations if they see all messages or only those from the chat window, and the setting **Check for new messages** explains how much data each choice uses.
+Tested on Joomla 5.4.12 and 6.2.2 with the development version of uddeIM 6.0:
 
-## 6.1.0-beta2
+- in Chrome 159, Firefox 162 and WebKitGTK 2.52 (the engine of Safari, on Linux), also on a small screen
+- with Kunena 7.1.3 and 8.0.0-RC1, JEM 5.0 and Community Builder 2.12.0
+- with the buttons of the add-ons for HikaShop, JoomGallery and JoomCCK, in Chrome
+- with 20,000 users and 1 million messages: an answer of the server took 0.02 to 0.25 seconds, also for a user with 70,000 messages
 
-New since 6.0.0-rc2: block and unblock, report and delete a message, emoji, the number of unread messages in the title of the browser tab, and initials with Economical.
-
-This was tested on Joomla 5.4.12 and 6.2.2 with the development version of uddeIM 6.0, in Chrome only. Not tested: other browsers, real phones and a busy site.
-
-## Release candidate 2
-
-New since release candidate 1:
-
-- A message that waits for the pause is not lost when the user closes the tab, and is stored once if more tabs are open.
-- No e-mail while the recipient has the conversation open.
-- Hidden users of uddeIM have no online status, except for administrators.
-- The links of Community Builder to write to somebody open the window.
-- On the pages of uddeIM, the button is not there on small screens.
-
-These changes were tested on Joomla 5.4.12 and 6.2.2 with the development version of uddeIM 6.0, and with Community Builder 2.12.0: the links in the profile, its menu, the connections and a list of users, the online status, the pictures and banned users. The lists "Online from this topic" and "Online from this event" were tested with Kunena 7.1 on Joomla 5.4.12, with Kunena 8.0.0-RC1 on Joomla 6.2.2, and with JEM 5.0 on both. Not tested: a busy site with real members. The German and French texts were checked, but not by a native speaker.
+Not tested: Safari on a Mac or iPhone, real phones, screen readers, and a busy site with real users. The German and French texts were checked, but not by a native speaker.

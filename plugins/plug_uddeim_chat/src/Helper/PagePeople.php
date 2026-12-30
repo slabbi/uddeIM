@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Registry\Registry;
 use Kunena\Forum\Libraries\Forum\KunenaForum;
 use Kunena\Forum\Libraries\Forum\Topic\KunenaTopicHelper;
 
@@ -49,6 +50,11 @@ final class PagePeople
             return [];
         }
 
+        // The user may have lost the access since the page was made.
+        if (!($type === 'topic' ? $this->canReadTopic($id) : $this->loadEvent($id))) {
+            return [];
+        }
+
         $users   = ' IN (' . implode(',', array_map('intval', $ids)) . ')';
         $queries = [
             // Only messages that have the name of the user now. #__kunena_user_topics can be out of date.
@@ -77,7 +83,7 @@ final class PagePeople
 
         $type = match ($input->getCmd('option') . '.' . $input->getCmd('view')) {
             'com_kunena.topic' => $this->canReadTopic($id) ? 'topic' : '',
-            'com_jem.event'    => $this->findEventType(),
+            'com_jem.event'    => $this->findEventType($id),
             default            => '',
         };
 
@@ -95,17 +101,56 @@ final class PagePeople
         return $topic->exists() && $topic->isAuthorised('read');
     }
 
-    /** JEM has many rules for who sees the names. So look whether they are on the page. */
-    private function findEventType(): string
+    /**
+     * JEM has many rules for who sees the names. So the names must be on the page, and the settings must allow them:
+     * the text of the event is on the page too, and can have any HTML.
+     */
+    private function findEventType(int $id): string
     {
-        $html = (string) $this->app->getDocument()->getBuffer('component');
-        $host = str_contains($html, 'class="createdby');
+        $event = class_exists(\JemHelper::class) ? $this->loadEvent($id) : null;
 
-        // With the setting "only the user" (4), the list has no other names.
-        $attendees = str_contains($html, 'jem-registered-list') && class_exists(\JemHelper::class)
-            && (int) \JemHelper::globalattribs()->get('event_show_attendeenames', 2) !== 4;
+        if (!$event) {
+            return '';
+        }
+
+        $settings = \JemHelper::globalattribs();
+        $params   = clone $settings;
+        $params->merge(new Registry((string) $event->attribs));
+        $menu = $this->app->getMenu()->getActive();
+
+        // As in JEM: the settings of a menu item for this event come first.
+        if ($menu && ($menu->query['option'] ?? '') === 'com_jem' && ($menu->query['view'] ?? '') === 'event' && (int) ($menu->query['id'] ?? 0) === $id) {
+            $params->merge($this->app->getParams('com_jem'));
+        }
+
+        $html      = (string) $this->app->getDocument()->getBuffer('component');
+        $host      = str_contains($html, 'class="createdby') && $params->get('event_show_author');
+        $attendees = str_contains($html, 'jem-registered-list') && $params->get('event_show_registration', 1) && match ((int) $settings->get('event_show_attendeenames', 2)) {
+            1       => $this->app->getIdentity()->authorise('core.manage', 'com_jem'),
+            2       => $this->isAttending($id),
+            3       => true,
+            default => false,       // nobody, or only the name of the user
+        };
 
         return $host && $attendees ? 'event' : ($host ? 'host' : ($attendees ? 'attendees' : ''));
+    }
+
+    /** The event, or null if this user may not see it. */
+    private function loadEvent(int $id): ?object
+    {
+        $levels = ' IN (' . implode(',', array_map('intval', $this->app->getIdentity()->getAuthorisedViewLevels())) . ')';
+        $query  = 'SELECT a.attribs FROM #__jem_events AS a WHERE a.id = ' . $id . ' AND a.published <> -2 AND a.access' . $levels
+            . ' AND EXISTS (SELECT 1 FROM #__jem_cats_event_relations AS r INNER JOIN #__jem_categories AS c ON c.id = r.catid'
+            . ' WHERE r.itemid = a.id AND c.published = 1 AND c.access' . $levels . ')';
+
+        return $this->db->setQuery($query)->loadObject();
+    }
+
+    private function isAttending(int $id): bool
+    {
+        $query = 'SELECT COUNT(*) FROM #__jem_register WHERE event = ' . $id . ' AND status = 1 AND uid = ' . (int) $this->app->getIdentity()->id;
+
+        return (bool) $this->db->setQuery($query)->loadResult();
     }
 
     /** Only valid for this user, until the user logs out. */
