@@ -97,7 +97,7 @@ class HtmlView extends BaseHtmlView
         }
 
         if (!$config->emailtrafficenabled) {
-            $this->addTask('email', $this->pageUrl('settings') . '#uddeim-email', Text::_('COM_UDDEIM_SETTING_EMAILTRAFFICENABLED_LABEL'), '', 'envelope');
+            $this->addTask('email', $this->pageUrl('settings') . '#uddeim-group-sending', Text::_('COM_UDDEIM_SETTING_EMAILTRAFFICENABLED_LABEL'), '', 'envelope');
         }
 
         if ((int) $config->enableattachment === 1 && trim((string) $config->attachmentgroups) === '') {
