@@ -1,6 +1,13 @@
 /* uddeIM - GNU/GPLv3, see LICENSES folder. Attachments below a message and the upload field. */
+.uddeim-messageattachments { margin: 0.75em 0; padding: 0.4em 0.6em; border-top: 1px solid rgba(128, 128, 128, 0.4); background-color: rgba(128, 128, 128, 0.08); }
+/* Some styles float the message text in a conversation; the attachments go below it. */
+#uddeim-overview .uddeim-messagebody2 { display: flow-root; }
 .uddeim-attachmentlist { list-style: none; margin: 0; padding: 0; }
-.uddeim-attachmentitem { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; padding: 2px 0; }
+/* A long file name continues on the next line, next to the icon. */
+.uddeim-attachmentitem { display: flex; align-items: center; gap: 0.4em; padding: 2px 0; overflow-wrap: anywhere; }
+.uddeim-attachmentitem > img,
+.uddeim-attachmentitem > a:has(img) { flex: none; }
+.uddeim-attachmentsize { flex: none; white-space: nowrap; }
 .uddeim-attachmentitem img { vertical-align: middle; }
 .uddeim-attachmentbox label { display: block; margin-bottom: 0.4em; }
 .uddeim-attachmentbox input.uddeim-attachment { max-width: 30em; }
