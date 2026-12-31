@@ -23,6 +23,8 @@ final class Online
 
     private ?bool $isShown = null;
 
+    private ?array $kunena6Settings = null;
+
     /** @param int $lifetime Minutes without a sign of life before somebody is not online any more */
     public function __construct(private object $config, private DatabaseInterface $db, private int $userId, private int $lifetime, private PagePeople $pagePeople)
     {
@@ -121,7 +123,29 @@ final class Online
     /** A setting of Kunena: "Show User Status" or "Show Who is Online". */
     private function isShownInKunena(string $setting): bool
     {
-        return !ComponentHelper::isEnabled('com_kunena') || ComponentHelper::getParams('com_kunena')->get($setting, 1);
+        if (!ComponentHelper::isEnabled('com_kunena')) {
+            return true;
+        }
+
+        $value = ComponentHelper::getParams('com_kunena')->get($setting);
+
+        return (bool) ($value ?? $this->getKunena6Settings()[$setting] ?? true);
+    }
+
+    /** Kunena 6 has its settings in a table. Kunena 7 has no such table, or no setting that was ever changed. */
+    private function getKunena6Settings(): array
+    {
+        if ($this->kunena6Settings === null) {
+            try {
+                $params = $this->db->setQuery('SELECT params FROM ' . $this->db->quoteName('#__kunena_configuration') . ' WHERE id = 1')->loadResult();
+            } catch (\RuntimeException $e) {
+                $params = null;
+            }
+
+            $this->kunena6Settings = json_decode((string) $params, true) ?: [];
+        }
+
+        return $this->kunena6Settings;
     }
 
     /** Is the online status on in Community Builder, and may this user see the field with it? */
