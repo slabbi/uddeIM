@@ -92,7 +92,7 @@ class DisplayController extends BaseController
         );
     }
 
-    /** Suggestions for the name of the recipient while typing: a JSON list, empty when the user may not write a message. */
+    /** Suggestions for the name of the recipient while typing: a JSON list, empty for guests and when the user may not write a message. */
     public function autocomplete(): void
     {
         $context = $this->loadLegacyContext();
@@ -101,9 +101,7 @@ class DisplayController extends BaseController
         $term    = $this->input->get('term', '', 'raw');
         $term    = is_string($term) ? $term : '';
 
-        $isAllowed = $userId
-            ? $config->useautocomplete && \uddeIMcheckMailboxAccess($userId, $config) === null
-            : $config->pubuseautocomplete && $config->pubfrontend && \uddeIMcheckPlugin('pfrontend');
+        $isAllowed = $userId && $config->useautocomplete && \uddeIMcheckMailboxAccess($userId, $config) === null;
 
         $this->app->getDocument()->setMimeEncoding('application/json');
         $this->app->allowCache(false);
@@ -868,7 +866,8 @@ class DisplayController extends BaseController
 
     /**
      * The public frontend: write a message as a guest, send it, or the page after sending.
-     * Without the public frontend, guests are asked to log in.
+     * The address of the page contains the recipient. Guests cannot choose or look for one, so a page
+     * without a recipient asks them to log in, and so does every page without the public frontend.
      */
     private function renderGuestPage(array $context): void
     {
@@ -889,7 +888,19 @@ class DisplayController extends BaseController
             return;
         }
 
-        $config->flags = $this->input->getInt('nouserlist', 0) & 0x07;
+        $recipientId = 0;
+
+        if ($task !== 'publicsent') {
+            [$recipientId, $isGiven, $userName] = $this->getGuestRecipient($config);
+
+            // One text for every reason. Otherwise guests can find out which users exist.
+            if (!$recipientId) {
+                $this->showAccessError($isGiven ? _UDDEIM_NOPUBLICMSG : \uddeIMcheckMailboxAccess(0, $config));
+
+                return;
+            }
+        }
+
         $config->templatedir = $config->templatedir ?: 'default';
         $post = $this->input->post;
         $itemId = $this->getGuestItemid($config);
@@ -903,12 +914,11 @@ class DisplayController extends BaseController
         if ($task === 'publicsent') {
             $this->createMailboxView('GuestSent', 0, $itemId, $config)->display();
         } else {
-            $form = new GuestForm($config, $itemId);
+            $form = new GuestForm($config, $itemId, $recipientId, $userName);
             $form->text = \uddeIMinputMessage($post, 'pmessage');
             if ($task === 'publicsave') {
-                $this->sendGuestMessage($form, $itemId, $config);
+                $this->sendGuestMessage($form, $recipientId, $itemId, $config);
             } else {
-                $form->recipient = $this->getGuestRecipientName($config);
                 $form->returnUrl = \uddeIMgetReturnUrl('com_pms');
             }
             $view = $this->createMailboxView('GuestCompose', 0, $itemId, $config);
@@ -932,33 +942,36 @@ class DisplayController extends BaseController
         return (int) ($config->overwriteitemid ? $config->useitemid : $itemId);
     }
 
-    /** Name of the recipient in the address of the page: a user id (recip) or a user name (runame). */
-    private function getGuestRecipientName($config): string
+    /**
+     * The recipient in the address of the page: a user id (recip) or a user name (runame).
+     *
+     * @return array{0: int, 1: bool, 2: string} id of the user, 0 when this user cannot get messages from guests;
+     *                                           is there a recipient in the address?; the user name in the address
+     */
+    private function getGuestRecipient($config): array
     {
         $userId = $this->input->getInt('recip');
-        $userName = \uddeIMinputString($this->input, 'runame');
+        $userName = $userId ? '' : (string) \uddeIMinputString($this->input, 'runame');
+        $isGiven = $userId || $userName !== '';
 
-        if (!$userId && $userName) {
-            $userId = \uddeIMgetIDfromUsername($userName);
+        if ($userName !== '') {
+            $userId = (int) \uddeIMgetIDfromUsername($userName);
         }
 
-        // Only a member who can get messages from visitors is filled in.
-        if (!$userId || \uddeIMgetUserBlock($userId) || \uddeIMisRecipientBlockedPublic($userId, $config)
-            || !(\uddeIMexistsEMN($userId) ? \uddeIMgetEMNpublic($userId) : $config->pubfrontenddefault)) {
-            return '';
+        if (!$userId || !\uddeIMcanGetGuestMessages($userId, $config) || \uddeIMisBanned($userId, $config)) {
+            $userId = 0;
         }
 
-        return \uddeIMgetRecipientNameFromID($userId, $config, true);
+        return [$userId, $isGiven, $userName];
     }
 
     /** Send the message and go to the next page. Returns only after a fault, then the form is shown again. */
-    private function sendGuestMessage(GuestForm $form, int $itemId, $config): void
+    private function sendGuestMessage(GuestForm $form, int $recipientId, int $itemId, $config): void
     {
         $post = $this->input->post;
         $getText = static fn (string $name): string => is_string($text = \uddeIMinputString($post, $name)) ? $text : '';
         $form->senderName = $getText('from_name');
         $form->senderEmail = $getText('from_email');
-        $form->recipient = $getText('to_name');
         $form->checkRobot($getText('subject'), $getText('started'));
 
         // The page was open for too long. The form shows the message again.
@@ -968,9 +981,7 @@ class DisplayController extends BaseController
             return;
         }
 
-        \uddeIMpublicSaveMessage(
-            $form, (int) $post->getInt('to_id'), \uddeIMinputString($post, 'sendeform_showallusers', ''), $itemId, $config
-        );
+        \uddeIMpublicSaveMessage($form, $recipientId, $itemId, $config);
     }
 
     public function settings(): void

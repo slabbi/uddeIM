@@ -6,14 +6,13 @@ namespace Uddeim\Component\Uddeim\Site\Service;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 
 /**
- * The form for guests, visitors who are not logged in. Its HTML is in tmpl/guestcompose.
+ * The form for guests, visitors who are not logged in. It is for one user. Its HTML is in tmpl/guestcompose.
  */
 class GuestForm extends MessageForm
 {
-    private const SHOW_USERS = 1;
-    private const NO_GUESTS = 8;
     private const BAD_NAME = 12;
     private const BAD_EMAIL = 13;
     private const MAXIMUM = 23;
@@ -34,9 +33,14 @@ class GuestForm extends MessageForm
     /** @var bool */
     private $isRobot = false;
 
-    public function __construct(object $config, int $itemId)
+    /**
+     * @param string $userName user name in the address of the page, empty if the address has the id. Guests only see a name
+     *                         that they know already, otherwise they could try ids to find the names of the users
+     */
+    public function __construct(object $config, int $itemId, private int $recipientId, private string $userName = '')
     {
         parent::__construct($config, 0, $itemId);
+        $this->recipient = $userName !== '' ? $userName : Text::_('COM_UDDEIM_CHOSENUSER');
         $this->startTime = time();
     }
 
@@ -69,15 +73,14 @@ class GuestForm extends MessageForm
     /** The values for the template, ready for output. They are explained in tmpl/guestcompose/default_form.php. */
     public function getValues(): object
     {
-        $config    = $this->config;
-        $showUsers = !($config->flags & 0x01) && in_array($config->pubmodeshowallusers, [1, 2]);
-        $userLink  = $showUsers && $config->pubmodeshowallusers == 1 && !$this->error;
+        $config = $this->config;
+        $recipient = $this->userName !== '' ? 'runame=' . rawurlencode($this->userName) : 'recip=' . $this->recipientId;
 
         $this->keepSession();
 
         // The scripts are loaded in the order of the fields.
         return (object) [
-            'action'       => \uddeIMsefRelToAbs('index.php?option=com_uddeim&task=publicsave' . $this->getFlagsParam() . '&Itemid=' . $this->itemId),
+            'action'       => \uddeIMsefRelToAbs('index.php?option=com_uddeim&task=publicsave&' . $recipient . '&Itemid=' . $this->itemId),
             'startCode'    => $this->getStartCode($this->startTime),
             'returnUrl'    => !$this->error && $this->returnUrl ? base64_encode($this->returnUrl) : '',
             'name'         => $this->escape($this->senderName),
@@ -87,13 +90,6 @@ class GuestForm extends MessageForm
             'emailRequired' => (bool) $config->pubemail,
             'canReceiveReply' => (bool) $config->pubreplies,
             'recipient'    => $this->escape($this->recipient),
-            'marked'       => $this->error === self::NO_GUESTS || in_array($this->error, self::RECIPIENT_ERRORS, true),
-            'readonly'     => (bool) ($config->flags & 0x04),
-            'autocomplete' => $config->pubuseautocomplete ? $this->capture('uddeIMdoAutocomplete', $config, 0) : '',
-            'userLink'     => $userLink,
-            'users'        => $showUsers && !$userLink
-                ? array_map(fn ($name) => $this->escape($name), \uddeIMgetPublicUserNames($config)) : [],
-            'usersOpen'    => $this->error === self::SHOW_USERS,
             'error'        => $this->getErrorText(),
             'toolbar'      => $this->renderToolbar(),
             // the text can contain entities already
@@ -111,7 +107,6 @@ class GuestForm extends MessageForm
     protected function getErrorText(): string
     {
         return match ($this->error) {
-            self::NO_GUESTS => _UDDEIM_NOPUBLICMSG,
             self::BAD_NAME => _UDDEIM_ERRORINFROMNAME,
             self::BAD_EMAIL => _UDDEIM_ERRORINEMAIL,
             self::MAXIMUM => _UDDEIM_MAXIMUMREACHED,

@@ -32,17 +32,10 @@ trait NavigationTrait
         ]);
     }
 
-    /** The title and the menu for guests, visitors who are not logged in. */
+    /** The title for guests, visitors who are not logged in. */
     protected function renderGuestMenu(): string
     {
-        $config = $this->config;
-
-        return $this->renderLayout('guestmenu', [
-            'title' => (string) $config->showtitle,
-            'url'   => $this->link('publicnew'),
-            'label' => _UDDEIM_COMPOSE,
-            'icon'  => $config->showmenuicons ? $this->icon('menu_new.gif') : '',
-        ]);
+        return $this->renderLayout('guestmenu', ['title' => (string) $this->config->showtitle]);
     }
 
     /**

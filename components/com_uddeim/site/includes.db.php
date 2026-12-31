@@ -141,21 +141,6 @@ function uddeIMgetGID($myself) {
 	return $my_gid;
 }
 
-// Exclude a public recipient if any of their Joomla groups is blocked.
-// Match uddeIMgetGID(): Guest (9) is treated as Public (1).
-function uddeIMpublicGroupExclusion($groups) {
-	$ids = array_filter(explode(',', $groups ?? ''), static function ($id) {
-		return ctype_digit($id) && (int)$id > 0 && (string)(int)$id === $id;
-	});
-	if (!$ids)
-		return '';
-
-	return " AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS um"
-		." INNER JOIN `#__usergroups` AS g ON g.id=um.group_id"
-		." WHERE um.user_id=a.id AND (CASE WHEN g.id IN (1,9) THEN 1 ELSE g.id END) IN ("
-		.implode(',', $ids).")) ";
-}
-
 function uddeIMgetNameFromID($id, $config) {
 	$database = uddeIMgetDatabase();
 	$sql="SELECT ".($config->realnames ? "name" : "username")." FROM `#__users` WHERE id=".(int)$id;
@@ -223,9 +208,8 @@ function uddeIMfindRecipientID($name, $realnames, $unblockedonly, &$ambiguous = 
 
 // SQL expression for the name that is offered as a recipient.
 // Add the username when the real name alone does not identify the user.
-// The guest form ($public) has its own setting for real names.
-function uddeIMrecipientNameSQL($alias, $config, $public = false) {
-	if (!($public ? $config->pubrealnames : $config->realnames))
+function uddeIMrecipientNameSQL($alias, $config) {
+	if (!$config->realnames)
 		return $alias.".username";
 
 	$other = "EXISTS (SELECT 1 FROM `#__users` AS o WHERE o.block=0 AND o.id<>".$alias.".id AND ";
@@ -233,18 +217,14 @@ function uddeIMrecipientNameSQL($alias, $config, $public = false) {
 		." THEN CONCAT(".$alias.".name, ' (', ".$alias.".username, ')') ELSE ".$alias.".name END";
 }
 
-function uddeIMgetRecipientNameFromID($id, $config, $public = false) {
+function uddeIMgetRecipientNameFromID($id, $config) {
 	$database = uddeIMgetDatabase();
-	$database->setQuery("SELECT ".uddeIMrecipientNameSQL("u", $config, $public)." FROM `#__users` AS u WHERE u.id=".(int)$id);
+	$database->setQuery("SELECT ".uddeIMrecipientNameSQL("u", $config)." FROM `#__users` AS u WHERE u.id=".(int)$id);
 	return (string)$database->loadResult();
 }
 
 function uddeIMgetIDfromName($name, $config, $unblockedonly=false, &$ambiguous=false) {
 	return uddeIMfindRecipientID($name, $config->realnames, $unblockedonly, $ambiguous);
-}
-
-function uddeIMgetIDfromNamePublic($name, $config, $unblockedonly=false, &$ambiguous=false) {
-	return uddeIMfindRecipientID($name, $config->pubrealnames, $unblockedonly, $ambiguous);
 }
 
 // Split the text of the recipient field into names.

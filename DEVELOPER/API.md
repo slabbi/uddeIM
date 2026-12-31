@@ -627,6 +627,8 @@ Use `Route::_()` for these addresses, and add the `Itemid` from `getItemid()` if
 
 `runame` is the username, or the real name if uddeIM shows real names.
 
+A visitor who is not logged in needs one of the last two links, with `recip` or with the username in `runame`. The public frontend must be on, and the user must receive messages from visitors. With `recip`, the form does not tell visitors the name of the user. With `runame`, it shows the username from the link.
+
 Add `&nouserlist=` to simplify the compose page:
 
 | Value | Effect |

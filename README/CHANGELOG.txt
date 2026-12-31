@@ -17,6 +17,13 @@ Please note before upgrading:
      backup and restore buttons for the settings, the importers for old
      message components, the iGoogle button, and the three settings for
      character sets. uddeIM always uses UTF-8.
+     Guests no longer see a list of users or suggestions, and cannot
+     enter a name. The form for guests is always for one user and needs
+     a link to that user, for example of the Content Link plugin.
+     Without such a link, guests are asked to log in. The form does not
+     tell the name of the user, unless the link has the user name. The
+     five settings for the list and the suggestions and the setting for
+     real names in the public frontend were removed.
      The search package and the Searchbot plugin are no longer in the
      release, because uddeIM has its own message search. A site that
      uses them keeps them, see "INSTALL AND UPGRADE.txt".
@@ -53,8 +60,7 @@ New and improved:
      The settings, the help and the contact lists have this layout too.
      Users are added to a contact list by typing a name, and deleting a
      list asks for a confirmation.
-     The form for guests shows an error below the field it is about, and
-     the list of users opens below the name of the recipient.
+     The form for guests shows an error below the field it is about.
      The modules have the look of "modern" too: a button for a new
      message, the folders below each other with the number of messages,
      and a mark for new messages. With the other templates, the modules
@@ -118,7 +124,8 @@ New and improved:
      logged in user (default), those of all users, or none.
 18.) New installations start with safer settings: at most 10 recipients,
      10 seconds between messages, blocking and "Report message" on, and
-     a list of common file types for attachments. They send e-mail with
+     a list of common file types for attachments. Guests have to solve a
+     captcha and enter an e-mail address. New sites send e-mail with
      the mail settings of Joomla. Updates keep your settings.
 19.) The settings page warns when nobody can send attachments, or when
      all file types are allowed.
@@ -202,8 +209,8 @@ Fixed - public frontend, moderation and autoresponder:
      for registered users, and the copy keeps the name of the sender.
      A copy is left out when the sender may not write to the user who
      gets it.
-48.) The public form uses its own settings for real names and hidden
-     users.
+48.) Guests get the same text for every user who cannot get their
+     message.
 49.) The autoresponder answers a moderated message after its approval.
 50.) Messages that wait for approval are left out of the automatic
      clean-up and of the reminders by e-mail.
