@@ -681,7 +681,7 @@ No. Leave the plugin "Kunena - Inbox" off when you use uddeIM. If both are on, u
 
 ### Do I have to turn off the page cache of Joomla?
 
-No. "System - Page Cache" only stores pages for guests, and the pages with an inbox in the forum are kept out of it. Another page cache, for example of a web server, a CDN or another extension, must not store pages of logged-in users.
+No. "System - Page Cache" only stores pages for guests, and the pages with an inbox in the forum or a security code are kept out of it. Another page cache, for example of a web server, a CDN or another extension, must not store pages of logged-in users.
 
 ### Community Builder shows two links, or messages arrive twice. Why?
 

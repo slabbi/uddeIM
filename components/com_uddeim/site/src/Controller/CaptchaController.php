@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Uddeim\Component\Uddeim\Site\Service\CaptchaImage;
+use Uddeim\Component\Uddeim\Site\Service\PageCache;
 
 class CaptchaController extends BaseController
 {
@@ -17,12 +18,24 @@ class CaptchaController extends BaseController
 
         $config = new \uddeimconfigclass();
         $app = Factory::getApplication();
+        $session = $app->getSession();
+
+        // The page made the code already. Only the button for a new code replaces it.
+        if ($this->input->getBool('renew')) {
+            CaptchaImage::renew($session, (int) $config->captchalen);
+        } else {
+            CaptchaImage::prepare($session, (int) $config->captchalen);
+        }
+
         $captcha = new CaptchaImage(
-            $app->getSession(),
+            $session,
             JPATH_SITE . '/components/com_uddeim/fonts/ShareTechMono-Regular.ttf'
         );
 
+        // The code is in the session of one guest. Another guest must not get the same image.
+        PageCache::exclude();
+        $app->allowCache(false);
         $app->getDocument()->setMimeEncoding('text/plain');
-        echo $captcha->generate((int) $config->captchalen);
+        echo $captcha->draw();
     }
 }

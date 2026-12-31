@@ -5,7 +5,6 @@ namespace Uddeim\Component\Uddeim\Site\Service;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Event\PageCache\IsExcludedEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
@@ -50,7 +49,8 @@ final class Fault
 
         $app->getLanguage()->load('com_uddeim', JPATH_SITE . '/components/com_uddeim');
         $app->setHeader('status', (string) $code, true);
-        self::keepOutOfPageCache();
+        // The cache would keep showing the error after the fault is solved.
+        PageCache::exclude();
 
         $text = Text::_($unknown ? 'COM_UDDEIM_ERROR_GENERAL' : 'COM_UDDEIM_VIOLATION');
         $type = $app->getDocument()->getType();
@@ -88,14 +88,5 @@ final class Fault
         }
 
         return trim(preg_replace('/\s+/', ' ', str_replace(JPATH_ROOT, '', implode(', caused by ', $lines))) ?? $error->getFile() . ':' . $error->getLine());
-    }
-
-    /** Joomla's page cache also stores pages with an error, and would keep showing them after the fault is solved. */
-    private static function keepOutOfPageCache(): void
-    {
-        Factory::getApplication()->getDispatcher()->addListener(
-            'onPageCacheIsExcluded',
-            static fn (IsExcludedEvent $event) => $event->addResult(true)
-        );
     }
 }

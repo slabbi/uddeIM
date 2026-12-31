@@ -479,7 +479,10 @@ installation; works with every uddeIM template):
      mailbox and does not appear publicly on the site. From a post in
      the Kunena forum, the message starts with a link to this post.
 117.) The plugin "System - Page Cache" of Joomla can stay on. Pages with
-     an inbox are kept out of it.
+     an inbox are kept out of it, and so are the image and the question
+     of the captcha. Before, only the first guest got a code that worked.
+     Also without this plugin, a correct code was sometimes refused, when
+     the scheduled tasks of Joomla ran at the same moment.
 118.) A warning in the administrator when the plugin "Kunena - Inbox" of
      Kunena 8 is on as well, because users then have two mailboxes.
      Also after the installation and on the settings page, when enabled
