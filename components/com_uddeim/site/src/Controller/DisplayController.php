@@ -918,7 +918,7 @@ class DisplayController extends BaseController
     /** The item that a new message is about, from the address of the page or from the form. */
     private function findReference(): ?MessageReference
     {
-        return MessageReference::find($this->app, $this->input->getString('about', ''));
+        return MessageReference::find($this->app, $this->input->getString('about', ''), \uddeIMinputQuote($this->input->post));
     }
 
     /** The page with the form to write a message. $values are other properties of the view. */

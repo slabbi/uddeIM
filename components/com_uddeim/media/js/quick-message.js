@@ -45,19 +45,79 @@
     }
   };
 
+  const createBox = (sentence) => {
+    const label = create('label', '');
+    const box = create('input', '');
+
+    box.type = 'checkbox';
+    box.checked = true;
+    label.append(box, ` ${sentence}`);
+
+    return { box, label };
+  };
+
+  /**
+   * What the message is about: a box for the link, and one for the text that the user selected.
+   * An extension gives the link, see onUddeimGetReference in DEVELOPER/API.md.
+   */
+  const createAbout = (link, options) => {
+    const { uddeimQuickAbout: reference, uddeimQuickAboutTitle: title } = link.dataset;
+    const element = create('div', '');
+    const about = createBox(options.about.replace('%s', () => title || ''));
+    const quote = createBox(options.quote);
+    const part = create('div', 'uddeim-quick-quote');
+    const words = create('div', 'uddeim-quick-words');
+    let selected = '';
+
+    // The quote is below the link in the message, so without the link there is no quote.
+    const update = () => {
+      part.hidden = !selected || !about.box.checked;
+      words.hidden = !quote.box.checked;
+    };
+
+    about.label.className = 'uddeim-quick-about';
+    about.box.addEventListener('change', update);
+    quote.box.addEventListener('change', update);
+    part.append(quote.label, words);
+
+    if (reference) {
+      element.append(about.label, part);
+    }
+
+    update();
+
+    return {
+      element,
+      reference: () => (reference && about.box.checked ? reference : ''),
+      quote: () => (part.hidden || !quote.box.checked ? '' : selected),
+      // Without a new selection, the form keeps the quote that it has.
+      showQuote: () => {
+        const text = link.dataset.uddeimQuickSelected || '';
+
+        if (text && text !== selected) {
+          const characters = [...text];
+          selected = text;
+          words.textContent = characters.length > options.maxquote ? `${characters.slice(0, options.maxquote - 1).join('').trimEnd()}…` : text;
+          quote.box.checked = true;
+          update();
+        }
+      },
+    };
+  };
+
   /** The form itself. It does not know where it is shown. */
   const createForm = (link, options, close) => {
+    const about = createAbout(link, options);
     const form = create('form', 'uddeim-quick-form');
     const withName = (sentence) => sentence.replace('%s', () => link.dataset.uddeimQuickName);
     const title = create('h2', 'uddeim-quick-title', withName(options.title));
     const note = create('p', 'uddeim-quick-note', withName(options.note));
     const label = create('label', '', options.message);
     const text = create('textarea', 'form-control');
-    const aboutLabel = create('label', 'uddeim-quick-about');
-    const about = create('input', '');
     const emoji = create('div', 'uddeim-quick-emoji');
     const status = create('div', 'uddeim-quick-status');
     const buttons = create('div', 'uddeim-quick-buttons');
+    const quote = create('input', '');
     const send = button('submit', 'btn-primary', options.send);
     const full = button('submit', 'btn-secondary', options.full);
     const cancel = button('button', 'btn-secondary', options.close);
@@ -77,14 +137,9 @@
       text.maxLength = options.maxlength;
     }
 
-    // An extension can say what the message is about, see onUddeimGetReference in DEVELOPER/API.md.
-    if (link.dataset.uddeimQuickAbout) {
-      about.type = 'checkbox';
-      about.checked = true;
-      aboutLabel.append(about, ` ${options.about.replace('%s', () => link.dataset.uddeimQuickAboutTitle || '')}`);
-    }
-
     status.setAttribute('role', 'status');
+    quote.type = 'hidden';
+    quote.name = 'quote';
     // The normal form takes over the text.
     form.method = 'post';
     form.action = link.href;
@@ -98,12 +153,14 @@
 
     form.addEventListener('submit', async (event) => {
       if (event.submitter === full) {
-        // The box in the short form is also for the normal form.
+        // The boxes in the short form are also for the normal form.
         if (link.dataset.uddeimQuickAbout) {
           const address = new URL(link.href);
-          address.searchParams.set('about', about.checked ? link.dataset.uddeimQuickAbout : '');
+          address.searchParams.set('about', about.reference());
           form.action = address.href;
         }
+
+        quote.value = about.quote();
 
         return;
       }
@@ -125,14 +182,15 @@
           body: new URLSearchParams({
             recip: link.dataset.uddeimQuick,
             pmessage: text.value,
-            about: about.checked ? link.dataset.uddeimQuickAbout : '',
+            about: about.reference(),
+            quote: about.quote(),
           }),
         });
         const result = await response.json();
 
         if (result.success) {
           forms.delete(link);
-          [note, label, text, aboutLabel, emoji, send, full].forEach((element) => element.remove());
+          [note, label, text, about.element, emoji, send, full].forEach((element) => element.remove());
           show('sent', result.message);
           cancel.focus();
         } else {
@@ -146,21 +204,15 @@
     });
 
     buttons.append(send, full, cancel);
-    form.append(title, note, label, text);
-
-    if (link.dataset.uddeimQuickAbout) {
-      form.append(aboutLabel);
-    }
-
-    form.append(emoji, status, buttons);
+    form.append(title, note, about.element, label, text, emoji, status, buttons, quote);
     addEmojiPicker(emoji, options);
 
-    return { form, title, text };
+    return { form, title, text, showQuote: about.showQuote };
   };
 
   const showInWindow = (link, options) => {
     const dialog = create('dialog', 'uddeim-quick');
-    const { form, title } = createForm(link, options, () => dialog.close());
+    const { form, title, showQuote } = createForm(link, options, () => dialog.close());
 
     dialog.setAttribute('aria-labelledby', title.id);
     dialog.append(form);
@@ -174,14 +226,17 @@
       link.focus();
     });
 
-    const open = () => dialog.showModal();
+    const open = () => {
+      showQuote();
+      dialog.showModal();
+    };
 
     return open;
   };
 
   const showInPage = (link, options) => {
     const container = create('div', 'uddeim-quick');
-    const { form, text } = createForm(link, options, () => {
+    const { form, text, showQuote } = createForm(link, options, () => {
       container.remove();
       link.setAttribute('aria-expanded', 'false');
       link.focus();
@@ -203,9 +258,63 @@
       }
 
       link.setAttribute('aria-expanded', 'true');
+      showQuote();
       text.focus();
     };
   };
+
+  /**
+   * The text that the user selected in the item of this link, for example in the forum post above it.
+   * An extension names the element with this text in data-uddeim-quick-quote, a CSS selector.
+   */
+  const readSelection = (link) => {
+    const { uddeimQuickPlace: place, uddeimQuickQuote: source } = link.dataset;
+    const selection = document.getSelection();
+
+    if (!source || !selection || selection.isCollapsed || !selection.rangeCount) {
+      return '';
+    }
+
+    const range = selection.getRangeAt(0);
+    const item = [...((place && link.closest(place)) || document).querySelectorAll(source)].find((element) => range.intersectsNode(element));
+
+    if (!item) {
+      return '';
+    }
+
+    // A selection easily runs on into the next element. Only the part in the item counts.
+    if (!item.contains(range.commonAncestorContainer)) {
+      const part = document.createRange();
+      part.selectNodeContents(item);
+
+      if (range.compareBoundaryPoints(Range.START_TO_START, part) > 0) {
+        part.setStart(range.startContainer, range.startOffset);
+      }
+
+      if (range.compareBoundaryPoints(Range.END_TO_END, part) < 0) {
+        part.setEnd(range.endContainer, range.endOffset);
+      }
+
+      selection.removeAllRanges();
+      selection.addRange(part);
+    }
+
+    return selection.toString().split('\n').map((line) => line.trim()).filter(Boolean).join('\n');
+  };
+
+  // Pressing the mouse button removes the selection, so read it before that. A key does not, and only gives a click.
+  // The text stays on the link, also for a script that opens another window, such as uddeIM Chat.
+  let pressed = null;
+
+  ['pointerdown', 'click'].forEach((type) => window.addEventListener(type, (event) => {
+    const link = event.target instanceof Element ? event.target.closest('a[data-uddeim-quick-quote]') : null;
+
+    if (link && !(type === 'click' && pressed === link)) {
+      link.dataset.uddeimQuickSelected = readSelection(link);
+    }
+
+    pressed = type === 'pointerdown' ? link : null;
+  }, true));
 
   document.addEventListener('click', (event) => {
     const link = event.target instanceof Element ? event.target.closest('a[data-uddeim-quick]') : null;

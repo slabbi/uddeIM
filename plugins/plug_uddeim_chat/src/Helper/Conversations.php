@@ -342,10 +342,11 @@ final class Conversations
      * @param ?int $after The message can have been sent already, by an earlier try or another tab. This was the newest message
      *                    that the browser knew before
      * @param bool $old The message waited so long, for example in a closed browser, that the user has to decide
+     * @param string $quote The text that the user selected on that page
      *
      * @return array sent, id and held, or wait (seconds before another try), or refused (text for the user)
      */
-    public function send(int $partner, string $message, string $about = '', ?int $after = null, bool $old = false): array
+    public function send(int $partner, string $message, string $about = '', ?int $after = null, bool $old = false, string $quote = ''): array
     {
         // Several tabs can send the same message at the same time. One by one, the second request finds the message of the first.
         // The name is for the whole database server, where other sites can be.
@@ -356,13 +357,13 @@ final class Conversations
         }
 
         try {
-            return $this->sendNow($partner, $message, $about, $after, $old);
+            return $this->sendNow($partner, $message, $about, $after, $old, $quote);
         } finally {
             $this->db->setQuery('SELECT RELEASE_LOCK(' . $name . ')')->loadResult();
         }
     }
 
-    private function sendNow(int $partner, string $message, string $about, ?int $after, bool $old): array
+    private function sendNow(int $partner, string $message, string $about, ?int $after, bool $old, string $quote): array
     {
         $earlier = $after === null ? 0 : $this->findSent($partner, $message, $after, $about !== '');
 
@@ -383,7 +384,7 @@ final class Conversations
         // No e-mail while the recipient looks at this conversation.
         $notify = $this->presence->needsEmail($partner, $this->userId) ? 1 : 0;
         $reason = '';
-        $id     = $this->api->sendUserMessage($this->userId, $partner, $message, $this->findReplyId($partner), $reason, $notify, 1, $about, self::ORIGIN);
+        $id     = $this->api->sendUserMessage($this->userId, $partner, $message, $this->findReplyId($partner), $reason, $notify, 1, $about, self::ORIGIN, $quote);
 
         if ($reason === 'toosoon') {
             $passed = \uddetime($config->timezone) - (int) \uddeIMgetEMNlastsent($this->userId);

@@ -61,7 +61,10 @@ class QuickmessageController extends BaseController
         }
 
         $reason = '';
-        $id     = $api->sendUserMessage($userId, $this->input->post->getInt('recip'), $message, 0, $reason, reference: $this->input->post->getString('about', ''));
+        $id     = $api->sendUserMessage(
+            $userId, $this->input->post->getInt('recip'), $message, 0, $reason,
+            reference: $this->input->post->getString('about', ''), quote: \uddeIMinputQuote($this->input->post)
+        );
 
         // Without this setting, the sender may not notice the block. The normal form does the same.
         if (!$id && !($reason === 'blocked' && !$config->blockalert)) {

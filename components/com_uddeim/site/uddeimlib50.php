@@ -455,6 +455,12 @@ function uddeIMinputMessage(\Joomla\Input\Input $input, string $name, string $de
     return is_string($value) ? uddeIMcleanText($value) : $default;
 }
 
+/** The words that a user selected on a page, exactly as sent. MessageReference compares them with the page and cleans them. */
+function uddeIMinputQuote(\Joomla\Input\Input $input): string {
+    $value = $input->get('quote', '', 'raw');
+    return is_string($value) ? $value : '';
+}
+
 /**
  * Prepare a message text for storage: no HTML tags, at most $maxlength characters (0 = no limit).
  *

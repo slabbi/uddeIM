@@ -135,12 +135,14 @@ If the link is in a narrow column, name a better place for the `inline` form wit
 
 To name the page that the message is about, add `data-uddeim-quick-about` with a reference such as `myextension:12`, and `data-uddeim-quick-about-title` with its title. The form then has a checkbox to add a link to this page above the text. Your plugin has to answer the event [onUddeimGetReference](#onuddeimgetreference). For the full form, add the same reference to the address as `&about=myextension:12`.
 
+A user can also quote from your page. Name the element with the text of the item in `data-uddeim-quick-quote`, a CSS selector, for example `data-uddeim-quick-quote=".message-text"`. If there are several items on the page, uddeIM looks in the element of `data-uddeim-quick-place`. When the user selects text there and clicks the link, the form shows it as a quote, with a checkbox to leave it out. Your plugin has to give the text of the page in the same event.
+
 The result is empty for guests, for users who have to solve a CAPTCHA, and for users who cannot write now. The link then opens the full form, as it does without JavaScript. Call the method while Joomla builds the page: it does not work in output that you keep in a cache for several users.
 
 ### sendUserMessage
 
 ```php
-sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null, $sendnotification = 1, $checkdelay = 1, $reference = '', $origin = '')
+sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null, $sendnotification = 1, $checkdelay = 1, $reference = '', $origin = '', $quote = '')
 ```
 
 | Parameter | Meaning |
@@ -153,6 +155,7 @@ sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null, $sendno
 | `$checkdelay` | `0` = do not check the pause between two messages, see [Several recipients](#several-recipients) |
 | `$reference` | Reference to the page that the message is about, see [onUddeimGetReference](#onuddeimgetreference) |
 | `$origin` | Short name of your extension, if messages that users write there should have an icon in the mailbox, see [onUddeimGetOrigin](#onuddeimgetorigin) |
+| `$quote` | Words that the user selected on the page of `$reference`. uddeIM leaves out lines that are not on that page, and shortens a long quote |
 
 Notifications, forwarding, the autoresponder, the maximum length, the pause between messages, the badwords list and the approval of moderated users work as in uddeIM. A message that waits for approval also gets an ID. "Copy to me", captcha and passwords are not used.
 
@@ -602,6 +605,8 @@ A user writes a message about something on your pages, such as a post in the for
 | `reference` | The reference from the form: letters, a colon and a number, such as `kunena:12`. Ignore the references of other extensions |
 | `title` | Set the title as plain text |
 | `link` | Set the internal address, such as `index.php?option=com_kunena&view=topic&catid=2&id=3`. It has a `view`, the IDs and, if needed, `layout=show`. uddeIM ignores other addresses |
+| `quote` | The text that the user selected on your page. Usually empty |
+| `text` | If `quote` is not empty, set this to the text of the page as HTML, as the current user sees it. uddeIM only quotes lines that are in it. Without this text there is no quote |
 
 The reference comes from the browser. Only set the title when the current user may read the page. Without a title, the message is sent without a link.
 

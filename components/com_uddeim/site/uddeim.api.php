@@ -157,6 +157,8 @@ class uddeIMAPI {
 					'send'      => _UDDEIM_SUBMIT,
 					'full'      => _UDDEIM_QUICK_FULLFORM,
 					'about'     => _UDDEIM_QUICK_ABOUT,
+					'quote'     => _UDDEIM_QUICK_QUOTE,
+					'maxquote'  => \Uddeim\Component\Uddeim\Site\Service\MessageReference::MAX_QUOTE,
 					'close'     => \Joomla\CMS\Language\Text::_('JCLOSE'),
 					'error'     => _UDDEIM_QUICK_ERROR,
 				]);
@@ -286,7 +288,8 @@ class uddeIMAPI {
 	// $checkdelay:       0 = do not check the pause between two messages. Only for the second and later recipients
 	//                    of one message: the form also checks the pause once, however many recipients there are.
 	// $origin: short name of the extension where the user wrote the message, see onUddeimGetOrigin in DEVELOPER/API.md.
-	function sendUserMessage($fromid, $toid, $message, $replyid=0, &$reason=null, $sendnotification=1, $checkdelay=1, $reference='', $origin='') {
+	// $quote:  words of the page of $reference that the user selected. uddeIM leaves out what is not on that page.
+	function sendUserMessage($fromid, $toid, $message, $replyid=0, &$reason=null, $sendnotification=1, $checkdelay=1, $reference='', $origin='', $quote='') {
 		$fromid = (int)$fromid;
 		$toid = (int)$toid;
 		$replyid = (int)$replyid;
@@ -324,7 +327,7 @@ class uddeIMAPI {
 			return 0;
 		}
 
-		$about = $reference === '' ? null : \Uddeim\Component\Uddeim\Site\Service\MessageReference::find(\Joomla\CMS\Factory::getApplication(), (string)$reference);
+		$about = $reference === '' ? null : \Uddeim\Component\Uddeim\Site\Service\MessageReference::find(\Joomla\CMS\Factory::getApplication(), (string)$reference, (string)$quote);
 		$heading = $about ? $about->toText($this->config) : '';
 		$config = $this->storageConfig($heading.$message, $toid);
 		$savemessage = uddeIMprepareMessage($heading, $config).uddeIMprepareMessage($message, $config, !$config->allowbb, (int)$config->maxlength);

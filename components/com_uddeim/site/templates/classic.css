@@ -238,6 +238,10 @@
 #uddeim #uddeim-overview tr.uddeim-messagebody2body > td { border-top: 0; padding: .2rem .6rem .8rem !important; }
 #uddeim #uddeim-overview .uddeim-messagebody2 > a { color: var(--u-ink); text-decoration: none; }
 #uddeim #uddeim-overview .uddeim-messagebody2 br, #uddeim #uddeim-overview .uddeim-replyquote br { display: inline; }
+#uddeim .uddeim-quote { margin: .5rem 0 1rem; padding: 0 0 0 .75rem; border: 0; border-left: 3px solid var(--u-line); background: none; color: var(--u-muted); font-size: .95em; overflow-wrap: anywhere; }
+#uddeim #uddeim-overview .uddeim-quote br { display: inline; }
+#uddeim p:has([name="about"]:not(:checked)) + .uddeim-compose-quote,
+#uddeim .uddeim-compose-quote:has([name="quote"]:not(:checked)) .uddeim-quote { display: none; }
 #uddeim .uddeim-replyquote { margin-top: 1em; padding-left: .75rem; border-left: 3px solid var(--u-line); color: var(--u-muted); font-size: .95em; }
 
 /* ---------- Attachments ---------- */

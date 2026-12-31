@@ -118,6 +118,7 @@ uddeIM works together with the [Kunena](https://www.kunena.org) forum. Enable th
 | Links in topics and profiles to send a private message, a link to the uddeIM inbox and the number of unread messages | Plugin "uddeIM Kunena" |
 | Short form for the message in the forum page, in a window, or a link to the full form | Plugin "uddeIM Kunena" > "When a user clicks a private message link" |
 | With the button "Private message" below a post, the message starts with the title of the topic, as a link to the post | Enable the plugin "System - uddeIM Modern for Kunena". The sender can switch the link off in the form |
+| Quote from the post in the private message | Select the words in the post, then click the button "Private message" |
 | Kunena 7.1 and 8: notices of the forum in the uddeIM inbox, such as a mention, a thank you or a reply in a topic that the user subscribed to | Plugin "uddeIM Kunena" > "Forum notices in the inbox". Users can switch them off or choose the kinds in their own settings |
 | A choice above the inbox: all messages, private messages or notices of the forum | Always there while the notices are on |
 | Outside the forum, the inbox opens without the notices, and they do not count as unread messages there | Plugin "uddeIM Kunena" > "Hide outside the forum" (off by default) |
