@@ -199,19 +199,6 @@ final class UserData
         }
     }
 
-    /** The time of the oldest message that this user sent or received, as in the column datum, 0 without messages. */
-    public function getFirstMessageTime(int $userId): int
-    {
-        $db    = $this->db;
-        $query = $db->getQuery(true)
-            ->select('MIN(' . $db->quoteName('datum') . ')')
-            ->from($db->quoteName('#__uddeim'))
-            ->where('(' . $db->quoteName('fromid') . ' = :sender OR ' . $db->quoteName('toid') . ' = :recipient)')
-            ->bind([':sender', ':recipient'], $userId, ParameterType::INTEGER);
-
-        return (int) $db->setQuery($query)->loadResult();
-    }
-
     /** @return array<int, string[]> per message the names of the attached files */
     private function getFileNames(array $messageIds): array
     {

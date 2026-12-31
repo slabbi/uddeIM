@@ -6,6 +6,7 @@ namespace Uddeim\Component\Uddeim\Site\Service;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 
@@ -38,11 +39,20 @@ final class MessageExport
      * @param string $box    a key of BOXES
      * @param string $format a key of FORMATS
      * @param int[]  $ids    only these messages, empty for all
-     * @param int    $year   only the messages of this year, 0 for all
+     * @param string $from   only messages of this day (Y-m-d) and later, empty for all
+     * @param string $until  only messages of this day (Y-m-d) and earlier, empty for all
      */
-    public function send(string $box, string $format, array $ids = [], int $year = 0): void
+    public function send(string $box, string $format, array $ids = [], string $from = '', string $until = ''): void
     {
-        $items = $this->getItems($box, $ids, $year);
+        if ($from !== '' && $until !== '' && $from > $until) {
+            [$from, $until] = [$until, $from];
+        }
+
+        $period = $from !== '' || $until !== '' ? [
+            $from !== '' ? $this->getStart($from) : 0,
+            $until !== '' ? $this->getStart($until, 1) : PHP_INT_MAX,
+        ] : [];
+        $items  = $this->getItems($box, $ids, $period);
 
         if (!$items->valid()) {
             return;
@@ -61,38 +71,29 @@ final class MessageExport
         }
 
         $app->setHeader('Content-Type', ($format === 'csv' ? 'text/csv' : 'text/html') . '; charset=utf-8', true);
-        $app->setHeader('Content-Disposition', 'attachment; filename="uddeim-' . $box . '-' . ($year ?: $this->now()->format('Y-m-d')) . '.' . $format . '"', true);
+        $app->setHeader('Content-Disposition', 'attachment; filename="uddeim-' . $box . '-' . ($from !== '' ? $from . '_' : '') . ($until ?: $this->now()->format('Y-m-d')) . '.' . $format . '"', true);
         $app->setHeader('X-Content-Type-Options', 'nosniff', true);
         $app->setHeader('Cache-Control', 'private, no-store', true);
         $app->setHeader('Expires', '0', true);
         $app->sendHeaders();
 
-        $format === 'csv' ? $this->writeCsv($items) : $this->writeHtml($items, $box, $year);
+        $format === 'csv' ? $this->writeCsv($items) : $this->writeHtml($items, $box, $from, $until);
         $app->close();
     }
 
-    /** @return int[] the years to choose from, newest first: smaller files for a large mailbox */
-    public function getYears(): array
+    /** The start of a day for the user, as in the column datum: the reverse of uddeIMlocalDate(). */
+    private function getStart(string $day, int $daysLater = 0): int
     {
-        $data  = new UserData(Factory::getContainer()->get(DatabaseInterface::class));
-        $first = $data->getFirstMessageTime($this->userId);
-        $last  = (int) $this->now()->format('Y');
-
-        return $first ? range($last, min($last, (int) \uddeIMlocalDate($first, $this->config)->format('Y'))) : [];
-    }
-
-    /** The start of a year for the user, as in the column datum: the reverse of uddeIMlocalDate(). */
-    private function getStart(int $year): int
-    {
-        return (new \DateTime($year . '-01-01', $this->now()->getTimezone()))->getTimestamp() + (int) ((float) $this->config->timezone * 3600);
+        return (new \DateTime($day . ' +' . $daysLater . ' day', $this->now()->getTimezone()))->getTimestamp()
+            + (int) ((float) $this->config->timezone * 3600);
     }
 
     /** @return \Generator<object> oldest first: date (\DateTime), sent, archived, from, to, text, locked and files (names) */
-    private function getItems(string $box, array $ids, int $year): \Generator
+    private function getItems(string $box, array $ids, array $period): \Generator
     {
         $data = new UserData(Factory::getContainer()->get(DatabaseInterface::class));
 
-        foreach ($data->getMessages($this->userId, '', $ids, $year ? [$this->getStart($year), $this->getStart($year + 1)] : []) as $row) {
+        foreach ($data->getMessages($this->userId, '', $ids, $period) as $row) {
             // The same rules as in the lists of the mailbox. A message to oneself is in the inbox.
             $received = (int) $row->toid === $this->userId && !$row->totrash;
             $sent     = (int) $row->fromid === $this->userId && !$row->totrashoutbox && !$row->systemflag;
@@ -138,12 +139,19 @@ final class MessageExport
         return \uddeIMlocalDate(\uddetime($this->config->timezone), $this->config);
     }
 
-    private function writeHtml(\Generator $items, string $box, int $year): void
+    private function writeHtml(\Generator $items, string $box, string $from, string $until): void
     {
         $escape = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $app    = Factory::getApplication();
         $title  = $escape(Text::_('COM_UDDEIM_MESSAGEDOWNLOAD') . ' - ' . $app->get('sitename'));
-        $about  = $escape($app->getIdentity()->name . ' · ' . Text::_(self::BOXES[$box]) . ($year ? ' · ' . $year : '') . ' · ' . \uddeLdate(\uddetime($this->config->timezone), $this->config));
+        $day    = static fn (string $label, string $date): string => $date === '' ? '' : Text::_($label) . ' ' . HTMLHelper::_('date', $date, Text::_('DATE_FORMAT_LC4'), null);
+        $about  = $escape(implode(' · ', array_filter([
+            $app->getIdentity()->name,
+            Text::_(self::BOXES[$box]),
+            $day('COM_UDDEIM_DOWNLOAD_SINCE', $from),
+            $day('COM_UDDEIM_DOWNLOAD_UNTIL', $until),
+            \uddeLdate(\uddetime($this->config->timezone), $this->config),
+        ])));
         $lang   = $app->getLanguage();
         ?>
 <!DOCTYPE html>

@@ -27,15 +27,11 @@ use Joomla\CMS\Language\Text;
             <?php endforeach; ?>
         </fieldset>
     <?php endforeach; ?>
-    <?php if ($this->download->years) : ?>
-        <p><label for="uddeim-downloadyear"><strong><?php echo Text::_('COM_UDDEIM_DOWNLOAD_YEAR'); ?></strong></label><br />
-            <select name="year" id="uddeim-downloadyear" class="inputbox">
-                <option value="0"><?php echo Text::_('COM_UDDEIM_DOWNLOAD_YEARS'); ?></option>
-                <?php foreach ($this->download->years as $year) : ?>
-                    <option value="<?php echo $year; ?>"><?php echo $year; ?></option>
-                <?php endforeach; ?>
-            </select><br />
-            <?php echo Text::_('COM_UDDEIM_DOWNLOAD_YEAR_EXP'); ?></p>
-    <?php endif; ?>
+    <fieldset class="uddeim-choices">
+        <legend><?php echo Text::_('COM_UDDEIM_DOWNLOAD_PERIOD'); ?></legend>
+        <label><?php echo Text::_('COM_UDDEIM_DOWNLOAD_SINCE'); ?> <input type="date" name="since" class="inputbox" /></label>
+        <label><?php echo Text::_('COM_UDDEIM_DOWNLOAD_UNTIL'); ?> <input type="date" name="until" class="inputbox" /></label><br />
+        <?php echo Text::_('COM_UDDEIM_DOWNLOAD_PERIOD_EXP'); ?>
+    </fieldset>
     <input type="submit" class="button" value="<?php echo Text::_('COM_UDDEIM_DOWNLOAD_BUTTON'); ?>" />
 </form>

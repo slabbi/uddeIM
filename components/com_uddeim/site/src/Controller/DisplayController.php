@@ -92,16 +92,19 @@ class DisplayController extends BaseController
         $format = $this->input->getCmd('type', 'html');
         $box    = isset(MessageExport::BOXES[$box]) ? $box : 'all';
         $format = isset(MessageExport::FORMATS[$format]) ? $format : 'html';
-        $year   = $isArchive ? 0 : $this->input->getInt('year', 0);
-        $year   = $year >= 1970 && $year <= 9999 ? $year : 0;
+        [$from, $until] = array_map(function (string $name) use ($isArchive): string {
+            $day = $isArchive ? '' : $this->input->post->getString($name, '');
+
+            return preg_match('/^(\d{4})-(\d\d)-(\d\d)$/D', $day, $part) && checkdate((int) $part[2], (int) $part[3], (int) $part[1]) ? $day : '';
+        }, ['since', 'until']);
 
         if ($this->confirmDownload($userId, $itemId, $config, $isArchive
             ? [['from', 'archive'], ['type', $format], ...array_map(static fn (int $id): array => ['arcmes[]', $id], $ids)]
-            : [['box', $box], ['year', $year], ['type', $format]])) {
+            : [['box', $box], ['since', $from], ['until', $until], ['type', $format]])) {
             return;
         }
 
-        (new MessageExport($userId, $config))->send($box, $format, $isArchive ? $ids : [], $year);
+        (new MessageExport($userId, $config))->send($box, $format, $isArchive ? $ids : [], $from, $until);
         \uddeJSEFredirect($back, Text::_('COM_UDDEIM_DOWNLOAD_NONE'), '', 'warning');
     }
 

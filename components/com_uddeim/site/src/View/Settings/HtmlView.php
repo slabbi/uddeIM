@@ -31,7 +31,7 @@ class HtmlView extends MailboxHtmlView
     /** @var object|null other options: popup, showPopup, public, showPublic, overview and showOverview. A hidden option keeps its value. */
     public $options;
 
-    /** @var object|null download of the messages: boxes and formats (value => label), and years (empty without a choice) */
+    /** @var object|null download of the messages: boxes and formats (value => label) */
     public $download;
 
     /** @var string address of the RSS feed, empty when it is not available */
@@ -98,9 +98,7 @@ class HtmlView extends MailboxHtmlView
             if (!$config->allowarchive) {
                 unset($boxes['archive']);
             }
-            $years = (new MessageExport($this->userId, $config))->getYears();
             $this->download = (object) [
-                'years'   => \count($years) > 1 ? $years : [],
                 'boxes'   => array_map([Text::class, '_'], $boxes),
                 'formats' => array_map([Text::class, '_'], MessageExport::FORMATS),
             ];
