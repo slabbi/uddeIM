@@ -947,3 +947,6 @@ img[src*="icon_down"], img[src*="icon_up"] {
   }
   
 }
+
+/* Colour of links and buttons on the page "My overview" */
+#uddeim { --u-accent: #c00; }
