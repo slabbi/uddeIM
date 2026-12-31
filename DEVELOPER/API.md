@@ -232,7 +232,7 @@ $sent = $id || ($reason === 'blocked' && $hideBlock);
 
 ### Reading messages
 
-The administrator decides with **Integration > Other extensions may read messages** which messages you can read. This setting is off by default:
+The administrator decides with **Integration > Other extensions may read messages** which messages you can read. The default is "Only of the logged in user":
 
 | Setting | Effect |
 | --- | --- |

@@ -168,7 +168,7 @@ A button in the corner of every page, for users who are logged in, opens a small
 
 New messages do not arrive at once: the browser asks the site for them. The administrator chooses how often.
 
-**Before you use it:** in the settings of uddeIM, set **Integration > Other extensions may read messages** to **Only of the logged in user**. Without this setting there is no window.
+**Good to know:** the window needs the setting **Integration > Other extensions may read messages** of uddeIM. It is on **Only of the logged in user** by default. With **No** there is no window.
 
 <a href="screenshots/chat.png"><img src="screenshots/chat.png" alt="A topic in the forum with the chat window open, with a conversation between Laura and Tom" width="700"></a>
 

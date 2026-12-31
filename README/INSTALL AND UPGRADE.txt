@@ -101,8 +101,8 @@ The Kunena forum works together with uddeIM:
   settings of uddeIM, tab Integration, and choose "Kunena 6.0+" for "Use
   profile links", "Show thumbnails" and "Show menu entry".
 - uddeIM inside the forum (in development): enable the plugin "System -
-  uddeIM Modern for Kunena". Then open the settings of uddeIM and set
-  "Other extensions may read messages" to "Only of the logged in user".
+  uddeIM Modern for Kunena". It does not work if "Other extensions may read
+  messages" is set to "No" in the settings of uddeIM.
 - notices of the forum in the uddeIM inbox (Kunena 7.1 and 8) are on as soon
   as the plugin "uddeIM Kunena" is enabled. Its options switch them off or
   choose the kinds. Users can do the same for themselves in uddeIM.

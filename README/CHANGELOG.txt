@@ -112,9 +112,10 @@ New and improved:
      API version 7: extensions can send a message with the rules of the
      uddeIM form, read messages and conversations, and get links to a
      message or to the form for a new message. sendNewMessage() returns
-     0 when the recipient does not exist. Extensions can only read
-     messages when the new setting "Other extensions may read messages"
-     on the tab Integration allows it.
+     0 when the recipient does not exist. The new setting
+     "Other extensions may read messages" on the tab Integration decides
+     which messages extensions can read with the API: only those of the
+     logged in user (default), those of all users, or none.
 18.) New installations start with safer settings: at most 10 recipients,
      10 seconds between messages, blocking and "Report message" on, and
      a list of common file types for attachments. They send e-mail with
