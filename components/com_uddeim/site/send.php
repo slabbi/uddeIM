@@ -6,6 +6,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Uddeim\Component\Uddeim\Administrator\Helper\Actions;
 use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
 use Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
@@ -986,6 +987,8 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 				}
 			}
 		}
+		Actions::tell('system.send', [], ['number' => count($receivers)], (int)$myself);
+
 		// E-mails go last: a slow mail server must not keep the message from the other recipients.
 		foreach ($notifications as list($insID, $emn_fromid, $savetoid, $type))
 			uddeIMdispatchEMN($insID, $item_id, $themode, $emn_fromid, $savetoid, stripslashes($savemessage), $type, $config);

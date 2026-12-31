@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Uddeim\Component\Uddeim\Administrator\Helper\Actions;
 
 /**
  * Global settings: save, cancel and the archive choice.
@@ -44,10 +45,17 @@ class SettingsController extends BaseController
         require_once $pathtoadmin.'/DatabaseConfigWriter.php';
         try {
             $reader = new \DatabaseConfigReader(uddeIMgetDatabase(), $config);
-            $archiveDisabled = (new \DatabaseConfigWriter(uddeIMgetDatabase(), $reader))->save($post, (string)$this->app->get('secret'));
+            $writer = new \DatabaseConfigWriter(uddeIMgetDatabase(), $reader);
+            $archiveDisabled = $writer->save($post, (string)$this->app->get('secret'));
             if ($archiveDisabled) $this->app->getSession()->set('com_uddeim.archive_decision', true);
             elseif (($post['config_allowarchive'] ?? null) === '1') $this->app->getSession()->set('com_uddeim.archive_decision', false);
             $this->app->enqueueMessage(Text::_('COM_UDDEIM_ADM_SETTINGSSAVED'), 'message');
+
+            if ($writer->changed) {
+                // Only the names: a value can be a secret key.
+                $labels = self::feedbackLabels();
+                Actions::tell('settings.save', [], ['settings' => implode(', ', array_map(static fn (string $name): string => $labels[$name] ?? $name, $writer->changed))]);
+            }
         } catch (\StaleConfigFormException $e) {
             $this->app->enqueueMessage(Text::_('COM_UDDEIM_CONFIG_SAVE_STALE'), 'warning');
         } catch (\UnknownConfigFormFieldException $e) {
@@ -95,6 +103,7 @@ class SettingsController extends BaseController
 
         if ($decision === 'inbox') {
             $this->getModel('Settings', 'Administrator', ['ignore_request' => true])->moveArchivedToInbox();
+            Actions::tell('settings.unarchive');
         }
 
         $session->set('com_uddeim.archive_decision', false);

@@ -59,6 +59,10 @@ final class Reports
             'signals'  => $signals,
         ];
         self::db()->insertObject('#__uddeim_spam', $row);
+
+        if ($reason !== self::AUTOMATIC) {
+            Actions::tell('report.add', [$row->fromid], [], $row->toid);
+        }
     }
 
     /**

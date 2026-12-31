@@ -523,6 +523,21 @@ Joomla finds a guest by the e-mail address that the guest entered with a message
 
 The clean-up of messages deletes emptied messages from the database after the other user has deleted them too.
 
+### Can I see what administrators and users did?
+
+Yes, in the action log of Joomla: **Users > User Actions Log**. Enable the optional plugin "Action Log - uddeIM" (`plug_uddeim_actionlog`). Its options choose what is logged:
+
+| Option | Default | What is logged |
+| --- | --- | --- |
+| Actions of administrators | Yes | Changed settings and e-mail templates, delivered and deleted messages, handled reports, downloaded attachments of reported messages, changed user settings, maintenance, and messages to all users or a group |
+| Reports and blocks by users | Yes | A user reports a message or withdraws the report, and blocks or unblocks another user |
+| Forwarding and autoresponder | Yes | A user turns one of these on or off |
+| Sent messages | No | Who sent a message to whom, and when |
+
+The log never contains the text of messages, passwords or the values of settings. It does contain usernames, also after an account was deleted. "Sent messages" shows who is in contact with whom: tell your users about it before you turn it on.
+
+Joomla keeps the log until you delete it. The Joomla scheduled task "Delete ActionLogs" removes old entries.
+
 ### Which encryption should I choose?
 
 | System > Use encryption | Meaning |

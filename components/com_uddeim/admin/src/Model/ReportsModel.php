@@ -276,7 +276,7 @@ class ReportsModel extends ListModel
         }
 
         $query    = $db->getQuery(true)
-            ->select($db->quoteName(['a.filename', 'a.tempname', 'b.cryptmode']))
+            ->select($db->quoteName(['a.filename', 'a.tempname', 'b.cryptmode', 'b.fromid']))
             ->from($db->quoteName('#__uddeim_attachments', 'a'))
             ->join('INNER', $db->quoteName('#__uddeim', 'b'), $db->quoteName('a.mid') . ' = ' . $db->quoteName('b.id'))
             ->where($db->quoteName('a.id') . ' = :id')

@@ -542,6 +542,41 @@ public function notify(\Joomla\Event\Event $event): void
 }
 ```
 
+### onUddeimAfterAction
+
+uddeIM sends this event when an administrator or a user has done something other than sending or reading a message. The plugin `plug_uddeim_actionlog` uses it for the action log of Joomla.
+
+| Argument | Meaning |
+| --- | --- |
+| `action` | Name of the action, see below |
+| `userid` | User ID of the person who did it |
+| `users` | Array with the IDs of the users it is about, 0 = visitor |
+| `data` | Array with more information, see below. It never contains the text of a message |
+
+| `action` | Meaning | `users` | `data` |
+| --- | --- | --- | --- |
+| `settings.save` | Changed the settings | - | `settings`: names of the settings |
+| `settings.unarchive` | Moved all archived messages to the inbox | - | - |
+| `mails.save` | Changed the e-mail templates | - | - |
+| `messages.deliver`, `messages.delete` | Delivered or deleted messages that waited for approval | senders | `number` |
+| `reports.reopen`, `reports.start`, `reports.handle` | Changed the status of reports | reported users | `number` |
+| `reports.remove` | Removed reports | reported users | `number` |
+| `reports.deletemessages` | Deleted reported messages | senders | `number`, `reports` |
+| `reports.deleteforeveryone` | Deleted reported messages for all recipients | senders | `number` of recipients, `reports` |
+| `reports.download` | Downloaded an attachment of a reported message | sender | - |
+| `users.save` | Changed the settings of a user | the user | - |
+| `users.reset`, `users.trash`, `users.restore` | Default settings, all messages to the trash, messages back from the trash | the users | `number` |
+| `maintenance.repair` | Repaired the database | - | `result`: text |
+| `maintenance.prune`, `maintenance.fileprune`, `maintenance.tasks`, `maintenance.folder`, `maintenance.unicode` | Other actions on the page Maintenance | - | - |
+| `import.run` | Imported messages | - | `source` |
+| `system.send` | Sent a message to all users or a group | - | `number` of recipients |
+| `report.add`, `report.recall` | A user reported a message or withdrew the report | sender | - |
+| `block.add`, `block.remove` | A user blocked or unblocked another user | the other user | - |
+| `forward.on`, `forward.off` | A user turned forwarding on or off | who receives the messages | - |
+| `responder.on`, `responder.off` | A user turned the autoresponder on or off | - | - |
+
+New versions of uddeIM can add actions, so ignore names that you do not know. An error in your plugin does not stop the action.
+
 ### onUddeimGetStyle
 
 uddeIM sends this event for each page of the frontend, before it makes the page. A plugin can choose another uddeIM template for this page. The setting does not change.

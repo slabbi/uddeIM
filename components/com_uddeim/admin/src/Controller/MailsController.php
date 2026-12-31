@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Response\JsonResponse;
+use Uddeim\Component\Uddeim\Administrator\Helper\Actions;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Site\Service\MailLayout;
 use Uddeim\Component\Uddeim\Site\Service\MailTexts;
@@ -42,8 +43,13 @@ class MailsController extends BaseController
 
         try {
             $reader = new \DatabaseConfigReader(uddeIMgetDatabase(), $config);
-            (new \DatabaseConfigWriter(uddeIMgetDatabase(), $reader))->save($post, (string) $this->app->get('secret'));
+            $writer = new \DatabaseConfigWriter(uddeIMgetDatabase(), $reader);
+            $writer->save($post, (string) $this->app->get('secret'));
             $this->app->enqueueMessage(Text::_('COM_UDDEIM_ADM_SETTINGSSAVED'), 'message');
+
+            if ($writer->changed) {
+                Actions::tell('mails.save');
+            }
         } catch (\StaleConfigFormException $e) {
             // Keep what was entered: another tab or administrator changed a setting in the meantime.
             $this->app->setUserState('com_uddeim.mails.data', $post);
