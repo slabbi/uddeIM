@@ -53,7 +53,7 @@ The API does not check who is logged in. Use the ID of the current user where th
 | `sendNewSysMessage()` | Your site informs one user, a group or everybody | None |
 | `sendNotice()` | Your extension tells one user that something happened | Not if the mailbox is full or the recipient blocks the user who caused it |
 
-The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>`, so make new lines of them first.
+The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>`, so make new lines of them first. Other text between `<` and `>`, such as an e-mail address, stays without these signs.
 
 ### Methods
 
