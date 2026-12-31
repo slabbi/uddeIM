@@ -180,7 +180,7 @@
 #uddeim #uddeim-writeform form > table { width: 100%; }
 #uddeim #uddeim-writeform:not(.user-list) form > table tr { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .5rem 1rem; }
 #uddeim #uddeim-writeform:not(.user-list) form > table tr + tr { margin-top: .5rem; }
-#uddeim #uddeim-writeform:not(.user-list) form > table tr + tr:not(:has(input)) { justify-content: flex-end; }
+#uddeim #uddeim-writeform:not(.user-list) form > table tr + tr:not(:has(input, [data-uddeim-recipient-display])) { justify-content: flex-end; }
 #uddeim #uddeim-writeform:not(.user-list) form > table td:has(input[type="text"]) { flex: 1 1 16rem; font-weight: 600; }
 #uddeim #uddeim-writeform:not(.user-list) form > table td:has(.alert) { flex: 1 1 100%; }
 #uddeim #uddeim-writeform input[type="text"]:not([name="characterstyped"]), #uddeim #uddeim-writeform textarea { width: 100%; border: 1px solid var(--u-line); border-radius: var(--u-round); padding: .6rem .75rem; font: inherit; font-weight: 400; font-size: 1rem; background: var(--u-paper); color: var(--u-ink); }

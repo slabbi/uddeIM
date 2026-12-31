@@ -472,7 +472,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 
     $suser = Factory::getApplication()->getIdentity()?->id ?? ''; 
 	$config->hideusers = (string)$suser;
-	$config->pubhideusers = (string)$suser;
 	$config->attachmentgroups = '';
 	$config->recaptchaprv = '';
 	$config->recaptchapub = '';
@@ -551,21 +550,18 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->showgroups = 0;
 	$config->mailsystem = 1;
 	$config->maxrecipients = 10;
-	$config->usecaptcha = 0;
+	$config->usecaptcha = 1;
 	$config->captchalen = 4;
 	$config->pubfrontend = 0;
 	$config->pubfrontenddefault = 0;
-	$config->pubmodeshowallusers = 1;
 	$config->hideallusers = 0;
-	$config->pubhideallusers = 0;
 	$config->unblockCBconnections = 1;
 	$config->CBgallery = 0;
 	$config->enablelists = 0;
 	$config->maxonlists = 100;
 	$config->timedelay = 10;
-	$config->pubrealnames = 0;
 	$config->pubreplies = 0;
-	$config->pubemail = 0;
+	$config->pubemail = 1;
 	$config->pubtimedelay = 30;
 	$config->pubmaxperhour = 10;
 	$config->trashrestriction = 0;
@@ -574,8 +570,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->overwriteitemid = 0;
 	$config->useitemid = 0;
 	$config->timezone = 0;
-	$config->pubsearchinstring = 1;
-	$config->pubuseautocomplete = 0;
     $config->searchinstring = 1;
     $config->useautocomplete = 0;
 	$config->autocompleter = 1;
@@ -683,7 +677,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 			if (isset($ueConfig['name_format'])) {
 				if ($ueConfig['name_format']=='1') {
 					$config->realnames=1;
-					$config->pubrealnames=1;
 				}
 			}
 		}
@@ -701,7 +694,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 			if (isset($ueConfig['name_format'])) {
 				if ($ueConfig['name_format']=='1') {
 					$config->realnames=1;
-					$config->pubrealnames=1;
 				}
 			}
 		}

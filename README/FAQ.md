@@ -262,7 +262,7 @@ uddeIM asks for the name with the username, for example `Jane Doe (jane2)`. You 
 
 ### How do I hide users from the list?
 
-Use **Display > Hide users from userlist** for user IDs, or **Display > Hide from "All users" list** for groups. This only hides the names; the users can still receive messages. The list for visitors has its own settings on the tab Public.
+Use **Display > Hide users from userlist** for user IDs, or **Display > Hide from "All users" list** for groups. This only hides the names; the users can still receive messages. Visitors who are not logged in never see a list of users.
 
 ### Which formatting can I use?
 
@@ -365,8 +365,15 @@ Yes:
 1. Turn on **Public > Enable public frontend**.
 2. Set the access of the uddeIM menu item to Public.
 3. Each user decides on the uddeIM settings page to receive messages from visitors. **Public > Public frontend default** sets this for users without settings of their own.
+4. Give visitors a link to the user, because the form is always for one user. The plugin `plug_uddeim_contentlink` can show a button at the articles, contacts and events of a user. You can also make a link yourself: `index.php?option=com_uddeim&task=new&recip=123`, with the ID of the user.
 
-Also turn on the captcha (**Blocking > Captcha spam protection**), and consider **Public > Moderate public users**. The settings page warns when the captcha is off for visitors.
+A new installation asks visitors for a captcha and an e-mail address. On an older site, turn on **Blocking > Captcha spam protection** and **Public > Email required** yourself. Also consider **Public > Moderate public users**. The settings page warns when the captcha is off for visitors.
+
+### Can visitors see which users there are?
+
+No. Visitors do not see a list of users, get no suggestions and cannot enter a name. Without a link to a user, uddeIM asks them to log in. If a user does not exist or does not want messages from visitors, they always see the same text.
+
+The form does not show the name of the user either, so trying other IDs in the address gives no names. If you want the name in the form, use the username in the link: `index.php?option=com_uddeim&task=new&runame=jane`. The form then shows this username.
 
 ### How many messages can a visitor send?
 

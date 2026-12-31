@@ -505,17 +505,22 @@ function uddeIMisRecipientBlockedPublic($toid, $config) {
 	return $blocked;
 }
 
+/** Does this user exist, and may and does the user want to get messages from guests? */
+function uddeIMcanGetGuestMessages(int $userid, $config): bool {
+	return uddeIMgetUserExists($userid) && !uddeIMgetUserBlock($userid) && !uddeIMisRecipientBlockedPublic($userid, $config)
+		&& (uddeIMexistsEMN($userid) ? uddeIMgetEMNpublic($userid) : $config->pubfrontenddefault);
+}
+
 /**
  * May an automatically forwarded copy go to this user? The user must be allowed to get messages from the sender.
  *
  * @param int $fromid sender, 0 for a guest
  */
 function uddeIMcanForward(int $toid, int $fromid, $config): bool {
+	if (!$fromid)
+		return uddeIMcanGetGuestMessages($toid, $config);
 	if (!uddeIMgetUserExists($toid) || uddeIMgetUserBlock($toid))
 		return false;
-	if (!$fromid)
-		return !uddeIMisRecipientBlockedPublic($toid, $config)
-			&& (uddeIMexistsEMN($toid) ? uddeIMgetEMNpublic($toid) : $config->pubfrontenddefault);
 	if ($config->blocksystem && uddeIMcheckBlockerBlocked($toid, $fromid))
 		return false;
 	return !uddeIMisReggedOnly(uddeIMgetGID($fromid), $config) || !uddeIMisRecipientBlockedReg($fromid, $toid, $config);
@@ -1297,50 +1302,37 @@ function uddeIMjsString($value) {
  * Names for the suggestions while typing: at most 20 that contain, or start with, the typed text.
  * Hidden users and members of blocked groups are left out.
  *
- * @param int $myself id of the user, 0 for a guest
+ * @param int $myself id of the user. Guests get no names.
  */
 function uddeIMcompleteUserName($myself, $config, string $term): array {
+	if (!$myself)
+		return [];
+
 	$db = uddeIMgetDatabase();
-	$inside = $myself ? $config->searchinstring : $config->pubsearchinstring;
+	$my_gid = $config->usergid;
 	// The "light" script is case sensitive.
 	$like = ($config->autocompleter==2 ? " COLLATE utf8mb4_bin" : "")
-		." LIKE ".$db->quote(($inside ? '%' : '').addcslashes($term, '\\%_').'%');
+		." LIKE ".$db->quote(($config->searchinstring ? '%' : '').addcslashes($term, '\\%_').'%');
+	$name = uddeIMrecipientNameSQL('u', $config);
+	$where = " AND ".$name.$like;
 
-	if ($myself) {
-		$my_gid = $config->usergid;
-		$name = uddeIMrecipientNameSQL('u', $config);
-		$where = " AND ".$name.$like;
+	// Looking for users with the same name is slow, so first leave out the users who cannot match.
+	if ($config->realnames)
+		$where = " AND CONCAT(u.name, ' (', u.username, ')')".$like.$where;
 
-		// Looking for users with the same name is slow, so first leave out the users who cannot match.
-		if ($config->realnames)
-			$where = " AND CONCAT(u.name, ' (', u.username, ')')".$like.$where;
+	if ($config->hideusers && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config))
+		$where .= " AND u.id NOT IN (".uddeIMquoteSmart($config->hideusers).")";
 
-		if ($config->hideusers && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config))
-			$where .= " AND u.id NOT IN (".uddeIMquoteSmart($config->hideusers).")";
+	if ($config->blockgroups && uddeIMisReggedOnly($my_gid, $config))
+		$where .= " AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMquoteSmart($config->blockgroups)."))";
 
-		if ($config->blockgroups && uddeIMisReggedOnly($my_gid, $config))
-			$where .= " AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMquoteSmart($config->blockgroups)."))";
+	$rule = (new GroupRules($config, (int)$myself, $my_gid))->condition('u.id');
+	if ($rule)
+		$where .= " AND ".$rule;
 
-		$rule = (new GroupRules($config, (int)$myself, $my_gid))->condition('u.id');
-		if ($rule)
-			$where .= " AND ".$rule;
-
-		$sql = "SELECT DISTINCT u.id, ".$name." AS displayname FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
-				INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
-				WHERE u.block=0 AND u.id<>".(int)$myself.$where." ORDER BY displayname";
-	} else {
-		$name = "a.".$db->quoteName($config->pubrealnames ? 'name' : 'username');
-		$where = " AND ".$name.$like;
-
-		if ($config->pubhideusers)
-			$where .= " AND a.id NOT IN (".uddeIMquoteSmart($config->pubhideusers).")";
-
-		if ($config->pubblockgroups)
-			$where .= uddeIMpublicGroupExclusion($config->pubblockgroups);
-
-		$sql = "SELECT a.id, ".$name." AS displayname FROM `#__users` AS a LEFT JOIN `#__uddeim_emn` AS b ON a.id=b.userid
-				WHERE COALESCE(b.public, ".(int)$config->pubfrontenddefault.")=1 AND a.block=0".$where." ORDER BY displayname";
-	}
+	$sql = "SELECT DISTINCT u.id, ".$name." AS displayname FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
+			INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
+			WHERE u.block=0 AND u.id<>".(int)$myself.$where." ORDER BY displayname";
 
 	$db->setQuery($sql, 0, 20);
 	return array_column($db->loadAssocList(), 'displayname');
