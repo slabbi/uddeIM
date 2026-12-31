@@ -648,6 +648,10 @@ New - action log of Joomla:
      notice.
 152.) A private message from the forum can quote the post: select words
      in the post, then click the button "Private message".
+153.) Text between "<" and ">" stays in a message, without these signs, for
+     example an address that is copied from an e-mail program. Before, the
+     filter for HTML removed the text without a notice. HTML tags are still
+     removed.
 
 
 Changes in 5.6.3:

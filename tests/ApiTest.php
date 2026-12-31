@@ -220,6 +220,11 @@ try {
         }
     }
 
+    $uddeim = $api();
+    foreach (['Jan <jan@example.com>, <https://example.com/?a=1>' => 'Jan jan@example.com, https://example.com/?a=1', 'Dear <name> <b>x</b><script>y</script>' => 'Dear name xy', 'a <jan b' => 'a jan b'] as $text => $kept) {
+        $check("text between < and >: $text", $uddeim->getMessage($bram, $uddeim->sendUserMessage($anna, $bram, $text))->text, $kept);
+    }
+
     $uddeim = $api(['maxlength' => 5]);
     $check('text is cut at the maximum length', $uddeim->getMessage($bram, $uddeim->sendUserMessage($anna, $bram, '1234567'))->text, '12345');
     $uddeim = $api(['allowbb' => 0]);
