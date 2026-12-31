@@ -19,7 +19,7 @@ The short form belongs to the plugin [uddeIM Kunena](../../README.md#kunena-inte
 | --- | --- |
 | Joomla | 5.4.12 or later, or 6.x |
 | PHP | 8.1 or later. Kunena 7.1 needs PHP 8.3, Kunena 8 needs PHP 8.4 |
-| Kunena | 6.4, 7.1 or 8.0. Tested with 6.4.18, 7.1.2 and 8.0.0-RC1 |
+| Kunena | 6.4, 7.1 or 8.0. Tested with 6.4.18, 7.1.4 and 8.0.0-RC2 |
 | uddeIM | A version with `getInboxSummary()` in the API |
 
 ## Settings
