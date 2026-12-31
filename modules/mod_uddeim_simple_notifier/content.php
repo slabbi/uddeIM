@@ -43,7 +43,14 @@ if ($id) $nomessages = ModUddeimSimpleNotifierHelper::getNoMessages($id);
 	else $nomessages = -1;
 
 // link to the messages, using the menu item of uddeIM when there is one
-$menuItem = Factory::getApplication()->getMenu()->getItems('component', 'com_uddeim', true);
+$menuItem = null;
+foreach (Factory::getApplication()->getMenu()->getItems('component', 'com_uddeim') as $item) {
+	// a contact form for visitors is not a mailbox
+	if (($item->query['view'] ?? '') !== 'contact') {
+		$menuItem = $item;
+		break;
+	}
+}
 $link = Route::_('index.php?option=com_uddeim&task=inbox' . ($menuItem ? '&Itemid=' . $menuItem->id : ''));
 
 // include the template for display

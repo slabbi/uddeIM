@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Dispatcher\ComponentDispatcher;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Language\Text;
+use Uddeim\Component\Uddeim\Site\Service\ContactPage;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
 
 /**
@@ -123,10 +124,12 @@ class Dispatcher extends ComponentDispatcher
                     } elseif ($selection == 7 || $selection == 8) {
                         $mailboxAction = $selection == 7 ? 'new' : 'postbox';
                     }
+                } elseif (is_string($view) && trim($view) === 'contact' && ContactPage::find($this->app)) {
+                    $mailboxAction = 'contact';
                 }
             }
 
-            if (in_array($mailboxAction, ['', 'settings', 'showlists', 'help', 'trashcan', 'archive', 'inbox', 'outbox', 'postbox', 'postboxuser', 'show', 'showpass', 'forward', 'forwardpass', 'showout', 'showoutpass', 'forwardoutbox', 'forwardoutboxpass', 'recall', 'recallpass', 'report', 'muldelete', 'outboxmuldelete', 'archivetrash', 'archivedownload', 'mulpostboxdelete', 'muldeletealluser', 'deletelistsmultiple', 'postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser', 'new', 'reply', 'sysgm', 'save', 'savesysgm', 'prune', 'fileprune'], true)) {
+            if (in_array($mailboxAction, ['', 'contact', 'settings', 'showlists', 'help', 'trashcan', 'archive', 'inbox', 'outbox', 'postbox', 'postboxuser', 'show', 'showpass', 'forward', 'forwardpass', 'showout', 'showoutpass', 'forwardoutbox', 'forwardoutboxpass', 'recall', 'recallpass', 'report', 'muldelete', 'outboxmuldelete', 'archivetrash', 'archivedownload', 'mulpostboxdelete', 'muldeletealluser', 'deletelistsmultiple', 'postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser', 'new', 'reply', 'sysgm', 'save', 'savesysgm', 'prune', 'fileprune'], true)) {
                 // Keep the original request task for Joomla's page rendering.
                 $this->checkAccess();
                 $controller = $this->getController('display', '', ['option' => $this->option]);

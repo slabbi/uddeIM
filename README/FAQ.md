@@ -365,9 +365,25 @@ Yes:
 1. Turn on **Public > Enable public frontend**.
 2. Set the access of the uddeIM menu item to Public.
 3. Each user decides on the uddeIM settings page to receive messages from visitors. **Public > Public frontend default** sets this for users without settings of their own.
-4. Give visitors a link to the user, because the form is always for one user. The plugin `plug_uddeim_contentlink` can show a button at the articles, contacts and events of a user. You can also make a link yourself: `index.php?option=com_uddeim&task=new&recip=123`, with the ID of the user.
+4. Give visitors a link to the user, because the form is always for one user. For one fixed user, you can use a [contact form](#can-i-make-a-contact-form-with-uddeim). The plugin `plug_uddeim_contentlink` can show a button at the articles, contacts and events of a user. You can also make a link yourself: `index.php?option=com_uddeim&task=new&recip=123`, with the ID of the user.
 
 A new installation asks visitors for a captcha and an e-mail address. On an older site, turn on **Blocking > Captcha spam protection** and **Public > Email required** yourself. Also consider **Public > Moderate public users**. The settings page warns when the captcha is off for visitors.
+
+### Can I make a contact form with uddeIM?
+
+Yes, with a menu item of the type **uddeIM > Contact form**. Normally, all messages from this form go to one user, for example the administrator:
+
+1. Turn on **Public > Enable public frontend**.
+2. Create the menu item and choose the recipient on the tab **Contact form**. The access of the menu item must be Public.
+3. If you want, enter a name for visitors, such as "Customer service", and a text above the form.
+
+Visitors can also choose who gets their message, for example "Sales" or "Technical help". Turn on **Let visitors choose** in the menu item, and add a user and a name for each of the other recipients. Visitors only see the names that you enter. Users who are disabled are left out.
+
+The recipient gets the messages in the inbox, also if this user does not accept messages from visitors elsewhere. The form and its address do not tell visitors who it is. An answer does show the name of the user who writes it. For answers by e-mail, turn on **Public > Allow replies** and **Public > Email required**. The captcha, the limits and the moderation for visitors apply to this form too. Users who are logged in get the normal form for a new message to the recipient. If there are several recipients, they choose one first.
+
+If the public frontend is off, or the recipient is disabled, the page tells visitors that the form is not available.
+
+The contact form of Joomla itself sends an e-mail and does not store the message. Use that one if you only want e-mail or need extra fields. Use the form of uddeIM if you want to keep the messages in the mailbox, moderate them, or answer them from there.
 
 ### Can visitors see which users there are?
 

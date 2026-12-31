@@ -505,10 +505,14 @@ function uddeIMisRecipientBlockedPublic($toid, $config) {
 	return $blocked;
 }
 
-/** Does this user exist, and may and does the user want to get messages from guests? */
-function uddeIMcanGetGuestMessages(int $userid, $config): bool {
+/**
+ * Does this user exist, and may and does the user want to get messages from guests?
+ *
+ * @param bool $isAssigned an administrator chose the user for a contact form, then the choice of the user does not count
+ */
+function uddeIMcanGetGuestMessages(int $userid, $config, bool $isAssigned = false): bool {
 	return uddeIMgetUserExists($userid) && !uddeIMgetUserBlock($userid) && !uddeIMisRecipientBlockedPublic($userid, $config)
-		&& (uddeIMexistsEMN($userid) ? uddeIMgetEMNpublic($userid) : $config->pubfrontenddefault);
+		&& ($isAssigned || (uddeIMexistsEMN($userid) ? uddeIMgetEMNpublic($userid) : $config->pubfrontenddefault));
 }
 
 /**

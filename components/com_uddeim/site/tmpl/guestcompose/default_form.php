@@ -7,6 +7,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 
 /**
  * @var \Uddeim\Component\Uddeim\Site\View\GuestCompose\HtmlView $this
@@ -16,12 +17,14 @@ use Joomla\CMS\HTML\HTMLHelper;
  * string   startCode     Time when the guest opened the form, signed
  * string   returnUrl     Page the guest came from, can be empty
  * string   name, email   Name and e-mail address of the guest
- * bool     nameMarked, emailMarked, textMarked
- *                        Mark the field for the name, e-mail address or text because of an error
+ * bool     nameMarked, emailMarked, textMarked, recipientMarked
+ *                        Mark the field for the name, e-mail address, text or recipient because of an error
  * bool     captchaMarked The answer to the CAPTCHA was wrong
  * bool     emailRequired The guest must fill in an e-mail address
  * bool     canReceiveReply  Users can answer guests by e-mail
- * string   recipient     Who gets the message: the user name if the address of the page has it, otherwise a text without a name. The guest cannot change it, the address of the form contains the user
+ * string   recipient     Who gets the message: the user name if the address of the page has it, otherwise a text without a name. The guest cannot change it, the address of the form contains the user. Empty for a contact form without a name
+ * string[] recipients    Contact form where the guest chooses the recipient: code => name. Otherwise empty
+ * string   recipientCode Code of the chosen recipient, can be empty
  * string   error         Text of the error, can be empty
  * string   toolbar       HTML of the buttons for BB code, smileys and emoji
  * string   text
@@ -50,9 +53,22 @@ $count = 'if (!event.isComposing) { textCount(document.sendeform.pmessage,docume
             <tr>
                 <td colspan="2" valign="top"><?php echo _UDDEIM_YOUREMAIL; ?><br /><input type="text"<?php echo $mark($form->emailMarked); ?> name="from_email" aria-label="<?php echo _UDDEIM_YOUREMAIL; ?>" value="<?php echo $form->email; ?>" /></td>
             </tr>
-            <tr>
-                <td colspan="2" valign="top"><?php echo _UDDEIM_TODP; ?><br /><span data-uddeim-recipient-display><?php echo $form->recipient; ?></span></td>
-            </tr>
+            <?php if ($form->recipients) : ?>
+                <tr>
+                    <td colspan="2" valign="top" style="width: 100%;"><?php echo _UDDEIM_TODP; ?><br />
+                        <select name="contact_to" class="form-select"<?php echo $mark($form->recipientMarked); ?> aria-label="<?php echo rtrim(_UDDEIM_TODP, ': '); ?>">
+                            <option value=""><?php echo Text::_('COM_UDDEIM_CONTACT_SELECT'); ?></option>
+                            <?php foreach ($form->recipients as $code => $name) : ?>
+                                <option value="<?php echo $code; ?>"<?php echo (string) $code === $form->recipientCode ? ' selected' : ''; ?>><?php echo $name; ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </td>
+                </tr>
+            <?php elseif ($form->recipient) : ?>
+                <tr>
+                    <td colspan="2" valign="top"><?php echo _UDDEIM_TODP; ?><br /><span data-uddeim-recipient-display><?php echo $form->recipient; ?></span></td>
+                </tr>
+            <?php endif; ?>
             <?php if ($form->error) : ?>
                 <tr><td colspan="2"><div class="alert alert-warning" role="alert"><?php echo $form->error; ?></div></td></tr>
             <?php endif; ?>

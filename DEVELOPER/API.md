@@ -629,6 +629,8 @@ Use `Route::_()` for these addresses, and add the `Itemid` from `getItemid()` if
 
 A visitor who is not logged in needs one of the last two links, with `recip` or with the username in `runame`. The public frontend must be on, and the user must receive messages from visitors. With `recip`, the form does not tell visitors the name of the user. With `runame`, it shows the username from the link.
 
+A menu item of the type "Contact form" (`index.php?option=com_uddeim&view=contact`) has its own recipients. This address only works with the `Itemid` of such a menu item.
+
 Add `&nouserlist=` to simplify the compose page:
 
 | Value | Effect |
