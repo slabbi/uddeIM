@@ -8,6 +8,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 
 /**
  * @var array                                                      $displayData
@@ -43,6 +44,9 @@ $sortIcon = fn (string $icon): string => $icon === 'icon_up.gif' ? 'uim-i-up' : 
             <?php echo HTMLHelper::_('form.token'); ?>
             <div class="uim-bulk">
                 <label><input type="checkbox" name="arcmes[]" value="" autocomplete="off" onclick="wiglwogl(this);"> <?php echo _UDDEIM_CHECKALL; ?></label>
+                <?php if (!empty($view->downloadUrl)) : ?>
+                    <button type="submit" class="uim-iconbtn" formaction="<?php echo $view->downloadUrl; ?>" title="<?php echo Text::_('COM_UDDEIM_DOWNLOAD_CHECKED'); ?>" aria-label="<?php echo Text::_('COM_UDDEIM_DOWNLOAD_CHECKED'); ?>"><span class="uim-i uim-i-download"></span></button>
+                <?php endif; ?>
                 <?php if (!empty($view->exportUrl)) : ?>
                     <button type="submit" class="uim-iconbtn" formaction="<?php echo $view->exportUrl; ?>" title="<?php echo _UDDEIM_EXPORT_NOW; ?>" aria-label="<?php echo _UDDEIM_EXPORT_NOW; ?>"><span class="uim-i uim-i-mail"></span></button>
                 <?php endif; ?>

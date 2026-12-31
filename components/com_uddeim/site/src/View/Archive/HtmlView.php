@@ -17,6 +17,9 @@ class HtmlView extends MessageListHtmlView
     /** @var string address that sends the checked messages to the user by e-mail, empty when that is off */
     public $exportUrl = '';
 
+    /** @var string address that downloads the checked messages as a file, empty when that is off */
+    public $downloadUrl = '';
+
     public function display($tpl = null)
     {
         if (!$this->config->allowarchive) {
@@ -26,9 +29,13 @@ class HtmlView extends MessageListHtmlView
         }
 
         if ($this->config->enabledownload) {
-            $this->exportUrl = $this->link(
-                'archivedownload', '&limitstart=0&limit=' . $this->getModel()->getLimit($this->config)
-            );
+            $this->downloadUrl = $this->link('download', '&from=archive');
+
+            if ($this->config->emailtrafficenabled) {
+                $this->exportUrl = $this->link(
+                    'archivedownload', '&limitstart=0&limit=' . $this->getModel()->getLimit($this->config)
+                );
+            }
         }
 
         parent::display($tpl);

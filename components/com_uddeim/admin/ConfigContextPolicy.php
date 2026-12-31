@@ -62,10 +62,6 @@ final class ConfigContextPolicy
             if (!in_array($value,['0','1'],true)) throw new DomainException('Invalid lifecycle switch.');
             $next[$name]=(int)$value;
         }
-        if ($next['enabledownload']!==$active['enabledownload'] && $next['enabledownload']===1 && $next['allowarchive']!==1) {
-            // Switched on together with the archive, and then the archive was switched off again: the page hides it, so it is not an error.
-            $next['enabledownload'] = $active['enabledownload'];
-        }
         if ($active['longwaitingemail']!==1 && $next['longwaitingemail']===1) {
             $next['forgetmenotstart']=(int)uddetime($next['timezone']);
         }

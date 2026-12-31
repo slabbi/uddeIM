@@ -22,6 +22,8 @@ $rows  = array_filter([
     'forumnotices' => $this->forumNotices
         ? [Text::_('COM_UDDEIM_FORUM_NOTICES'), Text::_('COM_UDDEIM_FORUM_NOTICES_EXP'), 'people', $state($this->forumNotices->active), $this->forumNotices->active] : null,
     'options'      => $this->options ? [_UDDEIM_OPTIONS, _UDDEIM_OPTIONS_EXP, 'settings', '', false] : null,
+    'download'     => $this->download
+        ? [Text::_('COM_UDDEIM_DOWNLOAD'), Text::_('COM_UDDEIM_DOWNLOAD_EXP'), 'download', '', false] : null,
     'feed'         => $this->feedUrl ? [_UDDEIM_RSS_FEED, _UDDEIM_RSS_INTRO1, 'rss', '', false] : null,
 ]);
 $topics = [];

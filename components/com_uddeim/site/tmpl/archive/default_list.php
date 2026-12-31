@@ -47,7 +47,7 @@ $sortLink = fn (string $column): string => !isset($this->sortLinks[$column]) ? '
     <?php endforeach; ?>
     <?php if ($this->config->bottomlineicons) : ?>
         <tr>
-            <th style="text-align:left;" class="sectiontablefooter" colspan="2"><?php if ($this->exportUrl) : ?><a href="#" onclick="archiveDownload('<?php echo $this->exportUrl; ?>'); return false;"><img src="<?php echo $this->icon('email.gif'); ?>" alt="<?php echo _UDDEIM_EXPORT_NOW; ?>" title="<?php echo _UDDEIM_EXPORT_NOW; ?>" /></a>&nbsp;<?php endif; ?><a href="#" onclick="archiveTrash('<?php echo $this->deleteUrl; ?>'); return false;"><img src="<?php echo $this->icon('trash.gif'); ?>" alt="<?php echo _UDDEIM_TRASHCHECKED; ?>" title="<?php echo _UDDEIM_TRASHCHECKED; ?>" /></a></th>
+            <th style="text-align:left;" class="sectiontablefooter" colspan="2"><?php if ($this->downloadUrl) : ?><a href="#" onclick="archiveDownload('<?php echo $this->downloadUrl; ?>'); return false;"><?php echo $image('disk.gif', \Joomla\CMS\Language\Text::_('COM_UDDEIM_DOWNLOAD_CHECKED')); ?></a>&nbsp;<?php endif; ?><?php if ($this->exportUrl) : ?><a href="#" onclick="archiveDownload('<?php echo $this->exportUrl; ?>'); return false;"><img src="<?php echo $this->icon('email.gif'); ?>" alt="<?php echo _UDDEIM_EXPORT_NOW; ?>" title="<?php echo _UDDEIM_EXPORT_NOW; ?>" /></a>&nbsp;<?php endif; ?><a href="#" onclick="archiveTrash('<?php echo $this->deleteUrl; ?>'); return false;"><img src="<?php echo $this->icon('trash.gif'); ?>" alt="<?php echo _UDDEIM_TRASHCHECKED; ?>" title="<?php echo _UDDEIM_TRASHCHECKED; ?>" /></a></th>
             <?php echo str_repeat('<th class="sectiontablefooter">&nbsp;</th>', 4); ?>
         </tr>
     <?php endif; ?>

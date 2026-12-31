@@ -10,7 +10,7 @@ use Joomla\Database\ParameterType;
 
 /**
  * What uddeIM stores about a user or a guest: removes it after an account is deleted or for a privacy request,
- * and collects it for a privacy request. Messages stay in the mailboxes of other users.
+ * and collects it for a privacy request or for the user. Messages stay in the mailboxes of other users.
  */
 final class UserData
 {
@@ -135,11 +135,12 @@ final class UserData
      * The messages that this user or guest sent and received, oldest first, with the files as names.
      * Messages to the user that still wait for approval are left out: the user cannot see them either.
      *
-     * @param int $userId 0 for a guest
+     * @param int   $userId 0 for a guest
+     * @param int[] $ids    only these messages, empty for all
      *
      * @return iterable<object>
      */
-    public function getMessages(int $userId, string $email): iterable
+    public function getMessages(int $userId, string $email, array $ids = []): iterable
     {
         $db    = $this->db;
         $query = $db->getQuery(true)
@@ -167,6 +168,10 @@ final class UserData
 
         if (!$where) {
             return;
+        }
+
+        if ($ids) {
+            $query->whereIn($db->quoteName('m.id'), $ids);
         }
 
         $rows = $db->setQuery($query->where('(' . implode(' OR ', $where) . ')'))->loadObjectList();

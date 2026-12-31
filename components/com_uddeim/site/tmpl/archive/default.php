@@ -22,7 +22,7 @@ defined('_JEXEC') or die;
     <?php endif; ?>
     <div id="uddeim-bottomlines">
         <?php if (!$this->config->bottomlineicons) : ?>
-            <p><?php if ($this->exportUrl) : ?><a href="#" onclick="archiveDownload('<?php echo $this->exportUrl; ?>'); return false;"><?php echo _UDDEIM_EXPORT_NOW; ?></a> | <?php endif; ?><a href="#" onclick="archiveTrash('<?php echo $this->deleteUrl; ?>'); return false;"><?php echo _UDDEIM_TRASHCHECKED; ?></a></p>
+            <p><?php if ($this->downloadUrl) : ?><a href="#" onclick="archiveDownload('<?php echo $this->downloadUrl; ?>'); return false;"><?php echo \Joomla\CMS\Language\Text::_('COM_UDDEIM_DOWNLOAD_CHECKED'); ?></a> | <?php endif; ?><?php if ($this->exportUrl) : ?><a href="#" onclick="archiveDownload('<?php echo $this->exportUrl; ?>'); return false;"><?php echo _UDDEIM_EXPORT_NOW; ?></a> | <?php endif; ?><a href="#" onclick="archiveTrash('<?php echo $this->deleteUrl; ?>'); return false;"><?php echo _UDDEIM_TRASHCHECKED; ?></a></p>
         <?php endif; ?>
         <?php foreach ($this->notes as $note) : ?>
             <p><?php echo $note; ?></p>

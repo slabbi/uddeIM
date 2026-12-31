@@ -531,6 +531,14 @@ Joomla finds a guest by the e-mail address that the guest entered with a message
 
 The clean-up of messages deletes emptied messages from the database after the other user has deleted them too.
 
+### Can users download their messages?
+
+Yes, turn on **Allow download** on the tab Archive of the settings. Users then find **Download my messages** on their settings page. They choose all, received, sent or archived messages, as a web page to read and print or as a table (CSV) for a spreadsheet.
+
+The archive has a button to download the selected messages, and one to send them to yourself by e-mail.
+
+Messages in the trash are not included, attachments are listed by name, and the text of messages that are encrypted with a password is left out. The file itself is not encrypted.
+
 ### Can I see what administrators and users did?
 
 Yes, in the action log of Joomla: **Users > User Actions Log**. Enable the optional plugin "Action Log - uddeIM" (`plug_uddeim_actionlog`). Its options choose what is logged:
