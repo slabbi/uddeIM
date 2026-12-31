@@ -15,7 +15,7 @@ You do not have to change JoomCCK.
 2. Install `plug_uddeim_joomcck_j50.zip` with the Joomla extension installer. It is in the unzip-first download, not in `pkg_uddeim_<version>.zip`.
 3. Enable the plugin "uddeIM JoomCCK".
 
-In the options you can switch the button and the notices on or off, and choose which notices users get. Update this add-on separately when you update uddeIM.
+In the options you can switch the button and the notices on or off, and choose which notices users get. New versions appear in **System > Update > Extensions**, apart from uddeIM itself. Update both.
 
 ## Good to know
 

@@ -42,4 +42,7 @@
 			</fieldset>
 		</fields>
 	</config>
+	<updateservers>
+		<server type="extension" priority="1" name="uddeIM HikaShop Update Site">https://raw.githubusercontent.com/slabbi/uddeIM/main/updates/plug_uddeim_hikashop.xml</server>
+	</updateservers>
 </extension>

@@ -68,4 +68,7 @@
 			</fieldset>
 		</fields>
 	</config>
+	<updateservers>
+		<server type="extension" priority="1" name="uddeIM Chat Update Site">https://raw.githubusercontent.com/slabbi/uddeIM/main/updates/plug_uddeim_chat.xml</server>
+	</updateservers>
 </extension>

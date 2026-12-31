@@ -701,7 +701,7 @@ The message was deleted or belongs to another user. Check that you are logged in
 
 ### A page looks wrong after an update
 
-Refresh the page without the browser cache (Ctrl+F5). The package updates the modules and plugins too. Update the Community Builder plugins separately.
+Refresh the page without the browser cache (Ctrl+F5). The package updates the modules and plugins too. uddeIM Chat and the add-ons have their own lines in **System > Update > Extensions**. Update the Community Builder plugins in the plugin management of Community Builder.
 
 ### The captcha shows no picture
 

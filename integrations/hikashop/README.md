@@ -16,7 +16,7 @@ You do not have to change HikaShop. Its e-mails stay the same.
 2. Install `plug_uddeim_hikashop_j50.zip` with the Joomla extension installer. It is in the unzip-first download, not in `pkg_uddeim_<version>.zip`.
 3. Open the plugin "uddeIM HikaShop", choose the contact person of the shop and enable the plugin.
 
-In the options you can also switch each part off. Update this add-on separately when you update uddeIM.
+In the options you can also switch each part off. New versions appear in **System > Update > Extensions**, apart from uddeIM itself. Update both.
 
 ## Good to know
 

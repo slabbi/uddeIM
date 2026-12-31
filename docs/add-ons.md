@@ -24,7 +24,7 @@ The pictures show the development version on Joomla 6, with invented names and m
 
 The page **Modules and plugins** of uddeIM shows which add-ons are installed and enabled. When you use one of the extensions above, it also shows the add-on that you do not have yet. The chat window is always in the list.
 
-Update an add-on separately when you update uddeIM.
+New versions of the add-ons and the chat window appear in **System > Update > Extensions**, each on its own line. Select them together with uddeIM.
 
 ---
 

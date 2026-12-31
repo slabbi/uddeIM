@@ -14,7 +14,7 @@ You do not have to change JoomGallery, and you do not have to create a module.
 2. Install `plug_uddeim_joomgallery_j50.zip` with the Joomla extension installer. It is in the unzip-first download, not in `pkg_uddeim_<version>.zip`.
 3. Enable the plugin "uddeIM JoomGallery".
 
-In the options you can choose the place of the button and how the form opens. Update this add-on separately when you update uddeIM.
+In the options you can choose the place of the button and how the form opens. New versions appear in **System > Update > Extensions**, apart from uddeIM itself. Update both.
 
 ## Good to know
 

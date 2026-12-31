@@ -9,6 +9,8 @@ A chat window on every page of the site for users who are logged in. It shows th
 
 The window needs the setting **Integration > Other extensions may read messages** of uddeIM. It is on **Only of the logged in user** by default. With **No** there is no window.
 
+New versions appear in **System > Update > Extensions**, apart from uddeIM itself. Update both.
+
 With the field "Access" of the plugin you choose which users have the window.
 
 ## Good to know

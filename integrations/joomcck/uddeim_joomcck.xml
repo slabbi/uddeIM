@@ -45,4 +45,7 @@
 			</fieldset>
 		</fields>
 	</config>
+	<updateservers>
+		<server type="extension" priority="1" name="uddeIM JoomCCK Update Site">https://raw.githubusercontent.com/slabbi/uddeIM/main/updates/plug_uddeim_joomcck.xml</server>
+	</updateservers>
 </extension>
