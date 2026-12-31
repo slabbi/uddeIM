@@ -543,6 +543,8 @@ New - e-mails with a layout:
      The settings page fits on a phone, the search for a setting finds
      "email" and "e-mail", and changes that were not saved are also
      counted after the Back button of the browser.
+     Settings that depend on another setting can be changed in the
+     search results, as soon as that other setting is on.
 132.) The other administrator pages have the same look. User settings starts
      with a search and with the users who need attention, so it also works
      with very many users. A click on a user opens one page with all

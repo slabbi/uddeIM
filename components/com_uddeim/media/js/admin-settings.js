@@ -168,6 +168,28 @@
         // So that the page opens the same tab after saving.
         remember(current);
 
+        /** A found setting that has no effect yet: say which setting to change first, with a button that goes there. */
+        const updateIdle = (setting) => {
+            const idle = page.classList.contains('uim-filtered') && !setting.row.hidden && !shown(setting);
+            const needs = setting.row.querySelector('.uim-needs');
+            setting.row.classList.toggle('uim-idle', idle);
+            needs.hidden = !idle;
+            if (!idle) return;
+            // The first setting to change: a parent can be hidden as well.
+            let parent = setting;
+            while (!shown(parent) && parent.parents.length) parent = parent.parents.find((candidate) => !shown(candidate)) ?? parent.parents[parent.parents.length - 1];
+            // Keep the same button: a click on it can also be what ends the typing in a field.
+            if (setting.needs === parent) return;
+            setting.needs = parent;
+            const button = element('button', '', parent.label);
+            const [before, after = ''] = Joomla.Text._('COM_UDDEIM_SETTINGS_NEEDS').split('%s');
+            button.type = 'button';
+            button.addEventListener('click', () => {
+                if (parent.row.hidden) reveal(parent);
+                else focus(parent);
+            });
+            needs.replaceChildren(before, button, after);
+        };
         const show = () => {
             const query = plain(search.value.trim());
             const filtered = query !== '' || only.checked;
@@ -175,17 +197,8 @@
             page.classList.toggle('uim-filtered', filtered);
             settings.forEach((setting) => {
                 const match = !filtered || ((!only.checked || isCustom(setting) || isChanged(setting)) && setting.words.includes(query));
-                const idle = filtered && match && !shown(setting);
-                const needs = setting.row.querySelector('.uim-needs');
                 setting.row.hidden = !match;
-                setting.row.classList.toggle('uim-idle', idle);
-                needs.hidden = !idle;
-                if (idle) {
-                    // The first setting to change: a parent can be hidden as well.
-                    let parent = setting;
-                    while (!shown(parent) && parent.parents.length) parent = parent.parents.find((candidate) => !shown(candidate)) ?? parent.parents[parent.parents.length - 1];
-                    needs.textContent = text('NEEDS', parent.label);
-                }
+                updateIdle(setting);
                 if (match) found += 1;
             });
             sections.forEach((section) => {
@@ -225,12 +238,15 @@
         only.addEventListener('change', show);
         // Enter searches, it does not save.
         search.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.preventDefault(); });
+        const focus = (setting) => {
+            if (setting.lifespan) setting.fields[0].closest('.uim-field').hidden = false;
+            setting.fields[0]?.focus();
+        };
         /** Bring a setting into view, also when it is on another tab. */
         const reveal = (setting) => {
             go(setting.tab);
             if (setting.group.tagName === 'DETAILS') setting.group.open = true;
-            if (setting.lifespan) setting.fields[0].closest('.uim-field').hidden = false;
-            setting.fields[0]?.focus();
+            focus(setting);
         };
 
         // ---- Defaults, notices and the number of changes
@@ -349,7 +365,12 @@
             else refresh();
         });
         // Joomla hides and shows dependent settings on "change" of the field itself, so before this.
-        form.addEventListener('change', (event) => { if (event.target !== search && event.target !== only) refresh(); });
+        form.addEventListener('change', (event) => {
+            if (event.target === search || event.target === only) return;
+            refresh();
+            // Not the whole search: with "changed", a setting would disappear while it is being changed.
+            settings.forEach(updateIdle);
+        });
         form.addEventListener('focusout', (event) => { if (event.target.closest('[data-uddeim-setting]')) window.setTimeout(refresh, 200); });
 
         // Restore only representable values into controls, never into the stored config.
