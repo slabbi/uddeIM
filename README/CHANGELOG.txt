@@ -472,7 +472,7 @@ installation; works with every uddeIM template):
      forum, an Inbox item in the forum menu and a button "Private message"
      below each post. The messages look like the other pages of the forum,
      or keep the look of the template "modern". Tested with Kunena 6.4,
-     7.1 and 8.0 RC1.
+     7.1 and 8.0 RC2.
 115.) Module "uddeIM Modern Inbox": a link to the inbox with the number
      of unread messages, also outside the forum.
 116.) The short form for a message says that the message goes to a
@@ -642,6 +642,12 @@ New - action log of Joomla:
      changed settings, deleted messages, reports and blocks. Its options
      choose what is logged. Who sends messages to whom is off by default.
      The text of messages is never in the log.
+151.) The plugin "uddeIM Kunena" works with Kunena 8.0 RC2. With an
+     older version of this plugin, the forum does not open after the
+     update to RC2. Moderators can read the text of a report in the
+     notice.
+152.) A private message from the forum can quote the post: select words
+     in the post, then click the button "Private message".
 
 
 Changes in 5.6.3:
