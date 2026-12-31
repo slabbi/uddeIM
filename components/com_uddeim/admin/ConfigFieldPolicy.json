@@ -835,6 +835,13 @@
       "1"
     ]
   },
+  "showoverview": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
   "showmenuicons": {
     "kind": "choice",
     "values": [

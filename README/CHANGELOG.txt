@@ -604,6 +604,15 @@ Fixed - online status:
 146.) A sent message in a conversation shows the online status of the
      recipient, not always "online".
 
+New - a page with everything that is new:
+147.) The page "My overview" shows a user the newest conversations,
+     unread notices, new replies in topics of Kunena that the user is
+     subscribed to, and requests and connections of Community Builder.
+     A request can be accepted or declined on the page. An envelope
+     opens the short form for a message, or the window of uddeIM Chat.
+     Make a menu item for the page, or switch on "My overview in the
+     menu" (off by default) in the settings, tab "Display".
+
 
 Changes in 5.6.3:
 =================

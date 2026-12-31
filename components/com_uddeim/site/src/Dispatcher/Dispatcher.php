@@ -122,11 +122,13 @@ class Dispatcher extends ComponentDispatcher
                         $mailboxAction = 'showlists';
                     } elseif ($selection == 7 || $selection == 8) {
                         $mailboxAction = $selection == 7 ? 'new' : 'postbox';
+                    } elseif ($selection == 9) {
+                        $mailboxAction = 'overview';
                     }
                 }
             }
 
-            if (in_array($mailboxAction, ['', 'settings', 'showlists', 'help', 'trashcan', 'archive', 'inbox', 'outbox', 'postbox', 'postboxuser', 'show', 'showpass', 'forward', 'forwardpass', 'showout', 'showoutpass', 'forwardoutbox', 'forwardoutboxpass', 'recall', 'recallpass', 'report', 'muldelete', 'outboxmuldelete', 'archivetrash', 'archivedownload', 'mulpostboxdelete', 'muldeletealluser', 'deletelistsmultiple', 'postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser', 'new', 'reply', 'sysgm', 'save', 'savesysgm', 'prune', 'fileprune'], true)) {
+            if (in_array($mailboxAction, ['', 'settings', 'showlists', 'help', 'overview', 'trashcan', 'archive', 'inbox', 'outbox', 'postbox', 'postboxuser', 'show', 'showpass', 'forward', 'forwardpass', 'showout', 'showoutpass', 'forwardoutbox', 'forwardoutboxpass', 'recall', 'recallpass', 'report', 'muldelete', 'outboxmuldelete', 'archivetrash', 'archivedownload', 'mulpostboxdelete', 'muldeletealluser', 'deletelistsmultiple', 'postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser', 'new', 'reply', 'sysgm', 'save', 'savesysgm', 'prune', 'fileprune'], true)) {
                 // Keep the original request task for Joomla's page rendering.
                 $this->checkAccess();
                 $controller = $this->getController('display', '', ['option' => $this->option]);
@@ -163,7 +165,7 @@ class Dispatcher extends ComponentDispatcher
             return;
         }
 
-        if (in_array($this->input->getCmd('task', ''), ['captcha.image', 'rss', 'quickmessage.send', 'quickmessage.emoji'], true)) {
+        if (in_array($this->input->getCmd('task', ''), ['captcha.image', 'rss', 'quickmessage.send', 'quickmessage.emoji', 'overview.answer'], true)) {
             parent::dispatch();
 
             return;

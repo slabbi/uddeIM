@@ -19,6 +19,7 @@
 				<option value="5">COM_UDDEIM_SELECT_FIELD_SETTINGS</option>
 				<option value="6">COM_UDDEIM_SELECT_FIELD_CONTACTS</option>
 				<option value="7">COM_UDDEIM_SELECT_FIELD_COMPOSE</option>
+				<option value="9">COM_UDDEIM_SELECT_FIELD_OVERVIEW</option>
 			</field>
 		</fieldset>
 	</fields>

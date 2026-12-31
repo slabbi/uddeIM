@@ -37,6 +37,24 @@ No. uddeIM works on its own. Both can be connected if you use them.
 
 Yes. Create a menu item of the uddeIM component, also if you only use the modules. uddeIM uses it for the addresses of its pages. If you do not want to show the item, put it in a menu that is not displayed. Set its access to Registered, unless visitors may write messages too.
 
+### How do I show users what is new for them?
+
+The page **My overview** shows, for the user who is logged in:
+
+- the newest conversations, with the number of new messages;
+- unread notices, for example of the forum;
+- new replies in topics of Kunena that the user is subscribed to;
+- requests and connections of Community Builder. A request can be accepted or declined on the page.
+
+A part is left out when its extension is not on the site. The envelope at a name opens a short form on the page, or the window of [uddeIM Chat](../docs/add-ons.md#chat-window) when that is on. A green dot shows who is online, when "Show online status" is on.
+
+There are two ways to open the page, and you can use both:
+
+- Create a menu item for uddeIM and choose **My overview** as the page to display. This can also be the page where users arrive after they log in.
+- Switch on **My overview in the menu** in the settings of uddeIM, tab **Display**. It is off by default.
+
+The page needs more database queries than the inbox.
+
 ### Do I still need the premium plugins?
 
 No. Public frontend, RSS, attachments, postbox, reported messages and message control are part of the component. Do not copy old premium files over it.

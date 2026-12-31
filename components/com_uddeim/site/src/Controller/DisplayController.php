@@ -307,6 +307,11 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('help');
     }
 
+    public function overview(): void
+    {
+        $this->renderMailboxPage('overview');
+    }
+
     public function trashcan(): void
     {
         $this->renderMailboxPage('trashcan');
@@ -575,6 +580,9 @@ class DisplayController extends BaseController
             \uddeIMpruneMessages($userId, $itemId, 0, $task, $config);
         } elseif ($task === 'fileprune') {
             \uddeIMpruneFiles($userId, $itemId, 0, $task, $config);
+        } elseif ($task === 'overview') {
+            $this->runInboxTasks($userId, $itemId, $config);
+            $this->createMailboxView('Overview', $userId, $itemId, $config)->display();
         } elseif ($task === 'trashcan') {
             \uddeIMemit('onTrashcan', ['userid' => $userId]);
             $this->showMessageList('Trashcan', $userId, $itemId, $config);

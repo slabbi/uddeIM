@@ -25,7 +25,7 @@ final class SettingsLayout
             'system'        => ['allowsysgm', 'showgroups', 'sysm_username'],
         ],
         'display' => [
-            'look'          => ['templatedir', 'showtitle', 'showmenuicons', 'showmenucount', 'showsettingslink', 'showhelp', 'actionicons', 'bottomlineicons'],
+            'look'          => ['templatedir', 'showtitle', 'showmenuicons', 'showmenucount', 'showoverview', 'showsettingslink', 'showhelp', 'actionicons', 'bottomlineicons'],
             'lists'         => ['perpage', 'firstwordsinbox', 'allowflagged', 'enablereply', 'enablesearch', 'enablefilter', 'enablesort'],
             'conversations' => ['enablepostbox', 'postboxfull', 'postboxavatars'],
             'names'         => ['realnames', 'showonline', 'useautocomplete', 'searchinstring', 'autocompleter', 'autocompletestart'],

@@ -228,9 +228,11 @@ function uddeIMimageOverride(string $file): string {
     return $urls[$file];
 }
 
-/** Address of an icon, from the Joomla template or else from the uddeIM style. */
+/** Address of an icon, from the Joomla template or else from the uddeIM style. The style "default" has the icons that another style does not have. */
 function uddeIMimageUrl(string $file, $config): string {
-    return uddeIMimageOverride($file) ?: uddeIMgetPath('live_site').'/components/com_uddeim/templates/'.$config->templatedir.'/images/'.$file;
+    $style = is_file(uddeIMgetPath('user').'/templates/'.$config->templatedir.'/images/'.$file) ? $config->templatedir : 'default';
+
+    return uddeIMimageOverride($file) ?: uddeIMgetPath('live_site').'/components/com_uddeim/templates/'.$style.'/images/'.$file;
 }
 
 function uddeIMstartFrontendOutput(\Joomla\Input\Input $input, $config, $versionstring): bool {

@@ -609,6 +609,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->fileadminignitiononly = 1;
 	$config->showlistattachment = 1;
 	$config->showmenucount = 0;
+	$config->showoverview = 0;
 	$config->encodeheader = 0;
 	$config->enablesort = 0;
 	$config->enablesearch = 1;

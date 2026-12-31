@@ -15,6 +15,12 @@ Read, unread and flagged messages, with a search field above the list.
 
 <a href="inbox.png"><img src="inbox.png" alt="The inbox with read, unread and flagged messages and a search field" width="700"></a>
 
+### My overview
+
+What is new for the user, with the parts of the Kunena forum and Community Builder. See [How do I show users what is new for them?](../../README/FAQ.md#how-do-i-show-users-what-is-new-for-them)
+
+<a href="overview.png"><img src="overview.png" alt="The page My overview with messages, notices, topics of the forum and connections" width="700"></a>
+
 ### Reading a message
 
 The actions are above the message, and you can reply below it.
