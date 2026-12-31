@@ -48,10 +48,11 @@ class PrivateMessages extends KunenaPrivate
      * Kunena 8 calls this for each notice of the forum, also when its own plugin "Kunena - Inbox" is off. For Kunena 7, see ForumActivity.
      *
      * @param string $type subscription, moderation, follow, mention, thanks or report
+     * @param string $text what the user wrote with a report, since Kunena 8.0 RC2. The notice only has a link to the post
      *
      * @return int[] the users who get no e-mail from the forum
      */
-    public function notify(KunenaMessage $message, string $type, array $userids, int $senderId = 0): array
+    public function notify(KunenaMessage $message, string $type, array $userids, int $senderId = 0, string $text = ''): array
     {
         $told  = [];
         $asked = $userids;
