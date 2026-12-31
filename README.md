@@ -133,7 +133,7 @@ The plugin shows no link for a disabled or deleted account, and none for a user 
 
 **The mailbox of Kunena 8:** Kunena 8 has a mailbox of its own, the plugin "Kunena - Inbox", which is off by default. Leave it off when you use uddeIM. Otherwise users have two mailboxes, and messages in one do not appear in the other.
 
-Tested with Kunena 6.4.18 on Joomla 5, with Kunena 7.1.2 and 7.1.3 on Joomla 5 and 6, and with Kunena 8.0 RC1 on Joomla 6. Kunena 8 needs Joomla 6.2.2 or later.
+Tested with Kunena 6.4.18 on Joomla 5, with Kunena 7.1.2 to 7.1.4 on Joomla 5 and 6, and with Kunena 8.0 RC1 and RC2 on Joomla 6. Kunena 8 needs Joomla 6.2.2 or later.
 
 **uddeIM inside the forum (in development):** the system plugin [`plg_system_uddeimmodern`](integrations/kunena7/README.md) shows the pages of uddeIM inside the forum, with an Inbox item in the forum menu and a message button below each post. The module [`mod_uddeimmodern`](integrations/kunena7-module/README.md) shows a link to the inbox with the number of unread messages, also outside the forum. Both are part of the package and work with every uddeIM template: in the forum, uddeIM always uses its template `modern`. An option gives the messages the colours of the forum (the default) or the normal look of `modern`.
 
