@@ -618,6 +618,16 @@ New - contact form:
      and a name such as "Customer service". If you want, visitors choose
      one of several recipients. They only see the names you enter.
 
+New - a page with everything that is new:
+148.) The page "My overview" shows a user the newest conversations,
+     unread notices, new replies in topics of Kunena that the user is
+     subscribed to, and requests and connections of Community Builder.
+     A request can be accepted or declined on the page. An envelope
+     opens the short form for a message, or the window of uddeIM Chat.
+     Make a menu item for the page, or switch on "My overview in the
+     menu" (off by default) in the settings, tab "Display". Users can
+     then hide it from the menu in their own settings.
+
 
 Changes in 5.6.3:
 =================

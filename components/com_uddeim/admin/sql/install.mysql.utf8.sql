@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS `#__uddeim_emn` (
   `moderated` INT(1) NOT NULL DEFAULT '0',
   `forumnotices` INT(1) NOT NULL DEFAULT '1',
   `forumnoticesoff` VARCHAR(255) NOT NULL DEFAULT '',
+  `showoverview` INT(1) NOT NULL DEFAULT '1',
   `sentday` INT(11) NOT NULL DEFAULT '0',
   `daycount` INT(11) NOT NULL DEFAULT '0',
   PRIMARY KEY  (`id`),

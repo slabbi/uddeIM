@@ -309,6 +309,11 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('help');
     }
 
+    public function overview(): void
+    {
+        $this->renderMailboxPage('overview');
+    }
+
     public function trashcan(): void
     {
         $this->renderMailboxPage('trashcan');
@@ -635,6 +640,9 @@ class DisplayController extends BaseController
             \uddeIMpruneMessages($userId, $itemId, 0, $task, $config);
         } elseif ($task === 'fileprune') {
             \uddeIMpruneFiles($userId, $itemId, 0, $task, $config);
+        } elseif ($task === 'overview') {
+            $this->runInboxTasks($userId, $itemId, $config);
+            $this->createMailboxView('Overview', $userId, $itemId, $config)->display();
         } elseif ($task === 'trashcan') {
             \uddeIMemit('onTrashcan', ['userid' => $userId]);
             $this->showMessageList('Trashcan', $userId, $itemId, $config);
@@ -1202,7 +1210,8 @@ class DisplayController extends BaseController
                 $userId, $itemId, $post->getInt('autoforwardid', 0), $post->getInt('autoforwardcheck', 0), $config
             ),
             'saveuseremn' => \uddeIMsaveUserEMN(
-                $userId, $itemId, $post->getInt('popupcheck', 0), $post->getInt('publiccheck', 0), $config
+                $userId, $itemId, $post->getInt('popupcheck', 0), $post->getInt('publiccheck', 0), $config,
+                $post->getInt('overviewcheck', -1)
             ),
             'saveforumnoticesemn' => \uddeIMsaveForumNoticesEMN(
                 $userId, $itemId, $post->getInt('forumnoticescheck', 0),

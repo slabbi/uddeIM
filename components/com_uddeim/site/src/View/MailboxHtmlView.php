@@ -155,10 +155,10 @@ abstract class MailboxHtmlView extends BaseHtmlView
         return $this->config->pubfrontend && !\uddeIMisRecipientBlockedPublic($this->userId, $this->config);
     }
 
-    /** The user has options for pop-ups or messages from guests. */
+    /** The user has options for pop-ups, the page "My overview" or messages from guests. */
     protected function hasOptions(): bool
     {
-        return $this->config->allowpopup || $this->canReceivePublic();
+        return $this->config->allowpopup || $this->config->showoverview || $this->canReceivePublic();
     }
 
     protected function escapeText($text): string

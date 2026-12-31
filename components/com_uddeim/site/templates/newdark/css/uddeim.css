@@ -1049,3 +1049,6 @@ li.menu-inbox img[src$="postbox.gif"] {
     gap: 5px;
   }
 }
+
+/* The page "My overview", see media/com_uddeim/css/overview.css */
+#uddeim { --uddeim-paper: #1f1f1f; --uddeim-ink: gainsboro; --uddeim-link: #6cb2eb; }

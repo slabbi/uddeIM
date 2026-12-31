@@ -93,6 +93,10 @@
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
+    <field name="config_showoverview" label="COM_UDDEIM_SETTING_SHOWOVERVIEW_LABEL" description="COM_UDDEIM_SETTING_SHOWOVERVIEW_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
     <field name="config_showsettingslink" label="COM_UDDEIM_SETTING_SHOWSETTINGSLINK_LABEL" description="COM_UDDEIM_SETTING_SHOWSETTINGSLINK_DESC" type="list" class="form-select" required="true" />
     <field name="config_actionicons" label="COM_UDDEIM_SETTING_ACTIONICONS_LABEL" description="COM_UDDEIM_SETTING_ACTIONICONS_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>

@@ -19,5 +19,6 @@ ALTER TABLE `#__uddeim_spam` ADD COLUMN `signals` tinyint unsigned NOT NULL DEFA
 
 ALTER TABLE `#__uddeim_emn` ADD COLUMN `forumnotices` INT(1) NOT NULL DEFAULT '1' /** CAN FAIL **/;
 ALTER TABLE `#__uddeim_emn` ADD COLUMN `forumnoticesoff` VARCHAR(255) NOT NULL DEFAULT '' /** CAN FAIL **/;
+ALTER TABLE `#__uddeim_emn` ADD COLUMN `showoverview` INT(1) NOT NULL DEFAULT '1' /** CAN FAIL **/;
 ALTER TABLE `#__uddeim_emn` ADD COLUMN `sentday` INT(11) NOT NULL DEFAULT '0' /** CAN FAIL **/;
 ALTER TABLE `#__uddeim_emn` ADD COLUMN `daycount` INT(11) NOT NULL DEFAULT '0' /** CAN FAIL **/;

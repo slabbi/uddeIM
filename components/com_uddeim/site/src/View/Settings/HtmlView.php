@@ -26,7 +26,7 @@ class HtmlView extends MailboxHtmlView
     /** @var object|null notices of the forum in the inbox: active, kinds (kind => label and active, empty without a choice) and email (null when Kunena does not ask) */
     public $forumNotices;
 
-    /** @var object|null other options: popup, showPopup, public and showPublic. A hidden option keeps its value. */
+    /** @var object|null other options: popup, showPopup, public, showPublic, overview and showOverview. A hidden option keeps its value. */
     public $options;
 
     /** @var string address of the RSS feed, empty when it is not available */
@@ -83,6 +83,8 @@ class HtmlView extends MailboxHtmlView
                 'showPopup'  => (bool) $config->allowpopup,
                 'public'     => (int) \uddeIMgetEMNpublic($this->userId),
                 'showPublic' => $this->canReceivePublic(),
+                'overview'     => \uddeIMgetEMNshowoverview($this->userId),
+                'showOverview' => (bool) $config->showoverview,
             ];
         }
         if ($this->isOpen($config->enablerss)) {
