@@ -59,13 +59,13 @@ document.addEventListener('DOMContentLoaded', () => {
 	const captcha = root.querySelector('[data-uim-captcha]');
 
 	if (captcha) {
-		const showCode = () => fetch(captcha.dataset.uimCaptcha)
+		const showCode = (renew) => fetch(captcha.dataset.uimCaptcha + (renew ? '&renew=1' : ''))
 			.then((response) => response.text())
 			.then((code) => { captcha.src = 'data:image/jpeg;base64,' + code; })
 			.catch((error) => console.error(error));
 
-		document.getElementById('uim-newcaptcha').addEventListener('click', showCode);
-		showCode();
+		document.getElementById('uim-newcaptcha').addEventListener('click', () => showCode(true));
+		showCode(false);
 	}
 
 	/** The initials, the same as in layouts/mailbox/avatar.php. */

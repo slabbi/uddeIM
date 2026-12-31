@@ -31,16 +31,32 @@ class CaptchaImage
     ) {
     }
 
-    public function generate(int $characters): string
+    /**
+     * Puts a code in the session, if there is none. The page with the form does this, and not only the image: Joomla
+     * calls its scheduler at the same moment as the image, and the last of the two to finish decides what is in the session.
+     */
+    public static function prepare(SessionInterface $session, int $characters): void
+    {
+        if ((string) $session->get('security_code', '') === '') {
+            self::renew($session, $characters);
+        }
+    }
+
+    /** Replaces the code in the session. */
+    public static function renew(SessionInterface $session, int $characters): void
     {
         if ($characters < 1) {
             throw new \InvalidArgumentException('CAPTCHA length must be greater than zero.');
         }
 
-        $code = $this->generateCode($characters);
-        $this->session->set('security_code', strtolower($code));
+        $session->set('security_code', self::generateCode($characters));
+    }
 
-        $width = $characters * 20;
+    /** The image of the code in the session. */
+    public function draw(): string
+    {
+        $code = (string) $this->session->get('security_code', '');
+        $width = strlen($code) * 20;
         $height = 30;
         $fontSize = $height * 0.8;
         $image = imagecreate($width, $height);
@@ -85,7 +101,7 @@ class CaptchaImage
         return base64_encode($imageData);
     }
 
-    private function generateCode(int $characters): string
+    private static function generateCode(int $characters): string
     {
         $code = '';
         $maxIndex = strlen(self::POSSIBLE_CHARACTERS) - 1;

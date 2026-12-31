@@ -105,7 +105,7 @@ function uddeIMisPublicCaptchaCorrect($config): bool {
 		// a code can be used once, also when the answer is wrong
 		$session->set('security_code', null);
 
-		if ($securityCode === '' || $securityCode !== strtolower($input->post->getString('security_code', ''))) {
+		if ($securityCode === '' || strtolower($securityCode) !== strtolower($input->post->getString('security_code', ''))) {
 			return false;
 		}
 	} elseif ($config->captchatype==1) {
