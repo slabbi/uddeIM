@@ -497,16 +497,10 @@
 #uddeim .uim-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; }
 #uddeim .uim-two .uim-note { margin: .35rem 0 0; }
 #uddeim .uim-two .uim-caption .uim-note { margin: 0; }
-#uddeim .uim-caption button { margin: -.6rem 0; padding: .6rem 0; border: 0; background: none; color: var(--uim-link); font: inherit; font-weight: 400; cursor: pointer; }
-#uddeim .uim-caption button:hover { text-decoration: underline; }
 #uddeim .uim-error { display: flex; gap: .5rem; margin: .5rem 0 0; color: var(--uim-danger); font-size: .94rem; font-weight: 550; }
 #uddeim .uim-error > .uim-i { margin-top: .1rem; }
 #uddeim .uim-guest + #uddeim-m .uim-marked:is(:focus-visible, :focus-within) { outline: 1px solid var(--uim-danger); outline-offset: 0; }
-#uddeim .uim-fixed { display: inline-flex; align-items: center; gap: .65rem; max-width: 100%; min-height: 2.9rem; padding: .3rem 1.1rem .3rem .4rem; border-radius: .75rem; background: var(--uim-chosen); font-weight: 600; overflow-wrap: anywhere; }
-#uddeim .uim-fixed .uim-avatar { width: 2.25rem; height: 2.25rem; background: var(--uim-accent); font-size: .85rem; }
-#uddeim .uim-users li:has(> button) { padding: 0; }
-#uddeim .uim-users li > button { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3rem; padding: 0 .6rem; border: 0; border-radius: .5rem; background: none; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
-#uddeim .uim-users li > button:focus-visible { outline-offset: -2px; }
+#uddeim .uim-fixed { display: inline-flex; align-items: center; max-width: 100%; min-height: 2.9rem; padding: .3rem 1.1rem; border-radius: .75rem; background: var(--uim-chosen); font-weight: 600; overflow-wrap: anywhere; }
 #uddeim .uim-editor ~ .uddeim-textcounter { display: block; margin: .5rem 0 0; color: var(--uim-muted); font-size: .85rem; text-align: right; }
 #uddeim .uim-captcha { display: flex; align-items: center; gap: .75rem; }
 #uddeim .uim-captcha img { flex: none; width: auto; height: 2.9rem; border-radius: .625rem; }

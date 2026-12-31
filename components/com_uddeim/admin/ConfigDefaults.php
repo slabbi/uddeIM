@@ -43,7 +43,8 @@ class UddeimConfigDefaults extends stdClass {
    * update removes them from the active row (with a snapshot) and historical
    * snapshots keep them unchanged.
    */
-  public const REMOVED_FIELDS = ['csrfprotection', 'showabout', 'showigoogle', 'charset', 'mailcharset', 'languagecharset'];
+  public const REMOVED_FIELDS = ['csrfprotection', 'showabout', 'showigoogle', 'charset', 'mailcharset', 'languagecharset',
+    'pubmodeshowallusers', 'pubhideallusers', 'pubhideusers', 'pubuseautocomplete', 'pubsearchinstring', 'pubrealnames'];
   /** The message keys that earlier versions of uddeIM used by default. */
   public const PACKAGED_KEYS = ['uddeIMcryptkey', 'uddeIMOpensslKey'];
 
@@ -163,7 +164,6 @@ class UddeimConfigDefaults extends stdClass {
   var $grouprules = '';
   var $groupreplies = 1;
   var $hideusers = '';
-  var $pubhideusers = '';
   var $attachmentgroups = '';
   var $recaptchaprv = '';
   var $recaptchapub = '';
@@ -251,15 +251,12 @@ class UddeimConfigDefaults extends stdClass {
   var $captchalen = 4;
   var $pubfrontend = 0;
   var $pubfrontenddefault = 0;
-  var $pubmodeshowallusers = 1;
   var $hideallusers = 0;
-  var $pubhideallusers = 0;
   var $unblockCBconnections = 1;
   var $CBgallery = 0;
   var $enablelists = 0;
   var $maxonlists = 100;
   var $timedelay = 0;
-  var $pubrealnames = 0;
   var $pubreplies = 0;
   var $pubemail = 0;
   // limits for guests, 0 = no limit: seconds between two messages, and messages per hour
@@ -271,8 +268,6 @@ class UddeimConfigDefaults extends stdClass {
   var $overwriteitemid = 0;
   var $useitemid = 0;
   var $timezone = 0;
-  var $pubuseautocomplete = 0;
-  var $pubsearchinstring = 1;
   var $useautocomplete = 0;
   var $searchinstring = 1;
   var $autocompleter = 1;

@@ -34,16 +34,11 @@ trait NavigationTrait
         ]);
     }
 
-    /** The title and the menu for guests, visitors who are not logged in. */
-    protected function renderGuestMenu(): string
+    /** The title for guests, visitors who are not logged in. A contact form has a title of its own. */
+    protected function renderGuestMenu(?string $title = null): string
     {
-        $config = $this->config;
-
         return $this->renderLayout('guestmenu', [
-            'title' => (string) $config->showtitle,
-            'url'   => $this->link('publicnew'),
-            'label' => _UDDEIM_COMPOSE,
-            'icon'  => $config->showmenuicons ? $this->icon('menu_new.gif') : '',
+            'title' => $title !== null ? $this->escapeText($title) : (string) $this->config->showtitle,
         ]);
     }
 

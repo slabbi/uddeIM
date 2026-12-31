@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<metadata>
+    <layout title="COM_UDDEIM_CONTACT_VIEW_DEFAULT_TITLE">
+        <message>COM_UDDEIM_CONTACT_VIEW_DEFAULT_DESC</message>
+    </layout>
+    <fields name="params">
+        <fieldset name="basic" label="COM_UDDEIM_CONTACT_FIELDSET">
+            <field
+                name="contact_note"
+                type="note"
+                class="alert alert-info w-100"
+                description="COM_UDDEIM_CONTACT_NOTE"
+            />
+            <field
+                name="contact_user"
+                type="user"
+                label="COM_UDDEIM_CONTACT_USER_LABEL"
+                description="COM_UDDEIM_CONTACT_USER_DESC"
+                filter="integer"
+                required="true"
+            />
+            <field
+                name="contact_label"
+                type="text"
+                label="COM_UDDEIM_CONTACT_NAME_LABEL"
+                description="COM_UDDEIM_CONTACT_NAME_DESC"
+                filter="string"
+                maxlength="100"
+            />
+            <field
+                name="contact_choice"
+                type="radio"
+                layout="joomla.form.field.radio.switcher"
+                label="COM_UDDEIM_CONTACT_CHOICE_LABEL"
+                description="COM_UDDEIM_CONTACT_CHOICE_DESC"
+                default="0"
+                filter="integer"
+            >
+                <option value="0">JNO</option>
+                <option value="1">JYES</option>
+            </field>
+            <field
+                name="contact_more"
+                type="subform"
+                label="COM_UDDEIM_CONTACT_MORE_LABEL"
+                description="COM_UDDEIM_CONTACT_MORE_DESC"
+                multiple="true"
+                layout="joomla.form.field.subform.repeatable-table"
+                showon="contact_choice:1"
+            >
+                <form>
+                    <field
+                        name="user"
+                        type="user"
+                        label="COM_UDDEIM_CONTACT_USER_LABEL"
+                        filter="integer"
+                        required="true"
+                    />
+                    <field
+                        name="label"
+                        type="text"
+                        label="COM_UDDEIM_CONTACT_NAME_LABEL"
+                        filter="string"
+                        maxlength="100"
+                        required="true"
+                    />
+                </form>
+            </field>
+            <field
+                name="contact_intro"
+                type="textarea"
+                label="COM_UDDEIM_CONTACT_INTRO_LABEL"
+                description="COM_UDDEIM_CONTACT_INTRO_DESC"
+                rows="4"
+                filter="safehtml"
+            />
+        </fieldset>
+    </fields>
+</metadata>

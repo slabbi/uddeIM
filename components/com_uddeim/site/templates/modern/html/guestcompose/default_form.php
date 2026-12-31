@@ -16,9 +16,6 @@ $form  = $this->form;
 $count = 'if (!event.isComposing) { textCount(document.sendeform.pmessage,document.sendeform.characterstyped,' . $form->maxLength . '); }';
 $caption = static fn (string $label): string => rtrim($label, ': ');
 
-// The server puts an unknown name in brackets. The error is below the field here, so the name stays as the guest wrote it.
-$recipient = $form->marked ? preg_replace('~^\((.*)\)$~us', '$1', $form->recipient) : $form->recipient;
-
 // A field with an error gets the focus. The text of the error is below it.
 $mark = static fn (bool $marked): string => $marked
     ? ' class="uim-marked" aria-invalid="true" aria-describedby="uim-error" autofocus' : '';
@@ -27,21 +24,19 @@ $showError = static function (bool $marked) use ($form): void {
         echo '<p class="uim-error" id="uim-error" role="alert"><span class="uim-i uim-i-info"></span><span>' . $form->error . '</span></p>';
     }
 };
-$hasField = $form->nameMarked || $form->emailMarked || $form->marked || $form->textMarked || $form->captchaMarked;
-
-// The names are escaped for HTML, the script puts them on the page as plain text.
-$users = array_map(static fn (string $name): string => html_entity_decode($name, ENT_QUOTES, 'UTF-8'), $form->users);
+$hasField = $form->nameMarked || $form->emailMarked || $form->recipientMarked || $form->textMarked || $form->captchaMarked;
 ?>
 <div id="uddeim-writeform">
     <form name="sendeform" method="post" action="<?php echo $form->action; ?>" novalidate>
         <?php echo HTMLHelper::_('form.token'); ?>
-        <input type="hidden" name="sendeform_showallusers" value="">
         <input type="hidden" name="started" value="<?php echo $form->startCode; ?>">
         <?php if ($form->returnUrl) : ?>
             <input type="hidden" name="return" value="<?php echo $form->returnUrl; ?>">
         <?php endif; ?>
 
-        <h3><?php echo _UDDEIM_COMPOSE; ?></h3>
+        <?php if (!$this->contact) : ?>
+            <h3><?php echo _UDDEIM_COMPOSE; ?></h3>
+        <?php endif; ?>
         <?php if ($form->error && !$hasField) : ?>
             <div class="alert alert-warning" role="alert"><?php echo $form->error; ?></div>
         <?php endif; ?>
@@ -67,30 +62,18 @@ $users = array_map(static fn (string $name): string => html_entity_decode($name,
             </div>
         </div>
 
-        <div class="uim-caption">
-            <?php if ($form->readonly) : ?>
-                <span><?php echo $caption(_UDDEIM_TODP); ?></span>
-            <?php else : ?>
-                <label for="input_to_name"><?php echo $caption(_UDDEIM_TODP); ?></label>
-            <?php endif; ?>
-            <?php if ($form->userLink && !$form->readonly) : ?>
-                <a href="#" onclick="document.sendeform.sendeform_showallusers.value='2'; document.sendeform.submit(); return false;"><?php echo _UDDEIM_SHOWUSERS; ?></a>
-            <?php elseif ($users && !$form->readonly) : ?>
-                <button type="button" id="uim-guestusers" aria-controls="uim-users" aria-expanded="<?php echo $form->usersOpen ? 'true' : 'false'; ?>" data-uim-hide="<?php echo Text::_('COM_UDDEIM_MODERN_HIDE_USERS'); ?>"><?php echo _UDDEIM_SHOWUSERS; ?></button>
-            <?php endif; ?>
-        </div>
-        <?php if ($form->readonly) : ?>
-            <div class="uim-fixed"><?php echo uddeIMrenderLayout('mailbox.avatar', ['item' => (object) ['userId' => 0, 'name' => $recipient]], $this->config); ?><span><?php echo $recipient; ?></span></div>
-        <?php endif; ?>
-        <div class="uim-field">
-            <input type="<?php echo $form->readonly ? 'hidden' : 'text'; ?>" name="to_name" id="input_to_name" autocomplete="off" value="<?php echo $recipient; ?>"<?php echo $form->readonly ? '' : $mark($form->marked); ?>>
-            <?php echo $form->autocomplete; ?>
-        </div>
-        <?php $showError($form->marked); ?>
-        <?php if ($users && !$form->readonly) : ?>
-            <ul class="uim-users" id="uim-users" aria-label="<?php echo _UDDEIM_USERLIST; ?>" hidden></ul>
-            <p class="uim-note" id="uim-nousers" role="status" hidden><?php echo Text::_('COM_UDDEIM_MODERN_NO_USERS'); ?></p>
-            <script type="application/json" id="uim-guestnames"><?php echo json_encode($users, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE); ?></script>
+        <?php if ($form->recipients) : ?>
+            <label class="uim-caption" for="uim-contactto"><?php echo $caption(_UDDEIM_TODP); ?></label>
+            <select name="contact_to" id="uim-contactto"<?php echo $mark($form->recipientMarked); ?>>
+                <option value=""><?php echo Text::_('COM_UDDEIM_CONTACT_SELECT'); ?></option>
+                <?php foreach ($form->recipients as $code => $name) : ?>
+                    <option value="<?php echo $code; ?>"<?php echo (string) $code === $form->recipientCode ? ' selected' : ''; ?>><?php echo $name; ?></option>
+                <?php endforeach; ?>
+            </select>
+            <?php $showError($form->recipientMarked); ?>
+        <?php elseif ($form->recipient) : ?>
+            <div class="uim-caption"><span><?php echo $caption(_UDDEIM_TODP); ?></span></div>
+            <div class="uim-fixed"><span><?php echo $form->recipient; ?></span></div>
         <?php endif; ?>
 
         <label class="uim-caption" for="uim-message"><?php echo _UDDEIM_MESSAGE; ?></label>

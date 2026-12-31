@@ -273,11 +273,7 @@
   <fieldset name="public" label="COM_UDDEIM_SETTING_TAB_PUBLIC">
     <field name="config_pubfrontend" label="COM_UDDEIM_SETTING_PUBFRONTEND_LABEL" description="COM_UDDEIM_SETTING_PUBFRONTEND_DESC" type="list" class="form-select" />
     <field name="config_pubfrontenddefault" label="COM_UDDEIM_SETTING_PUBFRONTENDDEFAULT_LABEL" description="COM_UDDEIM_SETTING_PUBFRONTENDDEFAULT_DESC" showon="config_pubfrontend:1" type="list" class="form-select" />
-    <field name="config_pubmodeshowallusers" label="COM_UDDEIM_SETTING_PUBMODESHOWALLUSERS_LABEL" description="COM_UDDEIM_SETTING_PUBMODESHOWALLUSERS_DESC" showon="config_pubfrontend:1" type="list" class="form-select" />
-    <field name="config_pubrealnames" label="COM_UDDEIM_SETTING_PUBREALNAMES_LABEL" description="COM_UDDEIM_SETTING_PUBREALNAMES_DESC" showon="config_pubfrontend:1" type="list" class="form-select" />
-    <field name="config_pubhideallusers" label="COM_UDDEIM_SETTING_PUBHIDEALLUSERS_LABEL" description="COM_UDDEIM_SETTING_PUBHIDEALLUSERS_DESC" showon="config_pubfrontend:1" type="list" class="form-select" />
-    <field name="config_pubhideusers" label="COM_UDDEIM_SETTING_PUBHIDEUSERS_LABEL" description="COM_UDDEIM_SETTING_PUBHIDEUSERS_DESC" showon="config_pubfrontend:1" type="text" class="form-control" size="10" />
-    <field name="config_pubemail" label="COM_UDDEIM_SETTING_PUBEMAIL_LABEL" description="COM_UDDEIM_SETTING_PUBEMAIL_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+    <field name="config_pubemail" label="COM_UDDEIM_SETTING_PUBEMAIL_LABEL" description="COM_UDDEIM_SETTING_PUBEMAIL_DESC" showon="config_pubfrontend:1" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
@@ -288,14 +284,6 @@
       <option value="1">JYES</option>
     </field>
     <field name="config_modpubusers" label="COM_UDDEIM_SETTING_MODPUBUSERS_LABEL" description="COM_UDDEIM_SETTING_MODPUBUSERS_DESC" showon="config_pubfrontend:1" type="list" class="form-select" />
-    <field name="config_pubuseautocomplete" label="COM_UDDEIM_SETTING_PUBUSEAUTOCOMPLETE_LABEL" description="COM_UDDEIM_SETTING_PUBUSEAUTOCOMPLETE_DESC" showon="config_pubfrontend:1" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
-    <field name="config_pubsearchinstring" label="COM_UDDEIM_SETTING_PUBSEARCHINSTRING_LABEL" description="COM_UDDEIM_SETTING_PUBSEARCHINSTRING_DESC" showon="config_pubfrontend:1[AND]config_pubuseautocomplete:1" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
-      <option value="0">JNO</option>
-      <option value="1">JYES</option>
-    </field>
   </fieldset>
   <fieldset name="system" label="COM_UDDEIM_SETTING_TAB_SYSTEM">
     <field name="config_adminignitiononly" label="COM_UDDEIM_SETTING_ADMINIGNITIONONLY_LABEL" description="COM_UDDEIM_SETTING_ADMINIGNITIONONLY_DESC" type="list" class="form-select" />

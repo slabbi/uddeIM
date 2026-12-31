@@ -53,59 +53,24 @@ function uddeIMstartPublicOutput($config, $versionstring) {
 // *****************************************************************************************
 
 /**
- * Check the message of a guest. A fault is stored in the form, with the name of the recipient to show again.
+ * Check the message of a guest. A fault is stored in the form.
  *
- * @return int id of the recipient, 0 after a fault
+ * @see uddeIMcanGetGuestMessages() for the check of the recipient
  */
-function uddeIMcheckPublicMessage(GuestForm $form, $to_id, $showallusers, $config): int {
-	$typed_name = $form->recipient;
-
-	if (!$to_id && !$typed_name && $showallusers!=2) {
-		$form->error = 5;
-		return 0;
-	}
-	if ($showallusers) {	// =2, click on button / =1, keep on showing
-		$form->error = 1;
-		return 0;
-	}
-
-	// do not allow multiple recipients from public frontend
-	$to_name = trim($typed_name);
-	$form->recipient = $to_name;
+function uddeIMcheckPublicMessage(GuestForm $form, $config): bool {
 	$form->senderName = trim($form->senderName);
 	$form->senderEmail = trim($form->senderEmail);
 	$email = $form->senderEmail;
 
 	if (!$form->senderName) {
 		$form->error = 12;
-		return 0;
+		return false;
 	}
 
 	// The email address can be required. When there is one, it must be valid.
 	if ($email ? (!MailHelper::isEmailAddress($email) || !str_contains((string) strrchr($email, '@'), '.')) : $config->pubemail) {
 		$form->error = 13;
-		return 0;
-	}
-
-	$to_id = (int) uddeIMgetIDfromNamePublic($to_name, $config, true, $ambiguous);	// add "AND block=0"
-	if ($ambiguous) { // several users match, never guess the recipient
-		$form->error = 22;
-		return 0;
-	}
-
-	if (!$to_id) {
-		$form->error = 3;		// no user with this username found
-	} elseif (uddeIMisBanned($to_id, $config)) {
-		$form->error = 17;
-	} elseif (uddeIMisRecipientBlockedPublic($to_id, $config)) {
-		$form->error = 10;
-	}
-	if ($form->error) {
-		// the wrong name is displayed in brackets (add brackets only once)
-		if ($to_name !== '' && $to_name[0] !== '(') {
-			$form->recipient = '('.$to_name.')';
-		}
-		return 0;
+		return false;
 	}
 
 	$filtered = uddeIMreplaceBadwords((string) $form->text, $config);
@@ -116,10 +81,6 @@ function uddeIMcheckPublicMessage(GuestForm $form, $to_id, $showallusers, $confi
 	} elseif ($filtered !== $form->text && !$config->badwordshold) {
 		$form->text = $filtered;
 		$form->error = 21;
-	} elseif (!(uddeIMexistsEMN($to_id) ? uddeIMgetEMNpublic($to_id) : $config->pubfrontenddefault)) {
-		// this check must be done after group blocking, because the admin can block a certain group
-		// and the user cannot longer decide if he allows the public frontend or not
-		$form->error = 8;
 	} elseif ($form->isRobot()) {
 		// a person who is refused by mistake gets the form back and can send it a few seconds later
 		$form->error = GuestForm::ROBOT;
@@ -132,7 +93,7 @@ function uddeIMcheckPublicMessage(GuestForm $form, $to_id, $showallusers, $confi
 		$form->error = $limit->add();
 	}
 
-	return $form->error ? 0 : $to_id;
+	return !$form->error;
 }
 
 function uddeIMisPublicCaptchaCorrect($config): bool {
@@ -166,9 +127,8 @@ function uddeIMisPublicCaptchaCorrect($config): bool {
 }
 
 /** Send the message of a guest and go to the next page. Returns only after a fault, the form then contains it. */
-function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_id, $config): void {
-	$to_id = uddeIMcheckPublicMessage($form, $to_id, $showallusers, $config);
-	if (!$to_id) {
+function uddeIMpublicSaveMessage(GuestForm $form, int $to_id, $item_id, $config): void {
+	if (!uddeIMcheckPublicMessage($form, $config)) {
 		return;
 	}
 
@@ -269,6 +229,9 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 	// email notification
 	// ##################################################################################################
 
+	// The link in the e-mail is for the mailbox, a contact form has its own menu item.
+	$mail_item_id = $form->isContactPage() ? (int)uddeIMgetItemid($config) : $item_id;
+
 	// is the receiver currently online?
 	$currentlyonline = uddeIMisOnline($savetoid);
 
@@ -277,7 +240,7 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 	} elseif($config->allowemailnotify==1) {
 		$ison = uddeIMgetEMNstatus($savetoid);
 		if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10) || ($ison==20 && !$currentlyonline))  {
-			uddeIMpublicDispatchEMN($insID, $item_id, $fromname, $savetoid, $email, 0, $config);
+			uddeIMpublicDispatchEMN($insID, $mail_item_id, $fromname, $savetoid, $email, 0, $config);
 			// 0 stands for normal (not forgetmenot)
 		}
 	} elseif($config->allowemailnotify==2) {
@@ -285,7 +248,7 @@ function uddeIMpublicSaveMessage(GuestForm $form, $to_id, $showallusers, $item_i
 		if (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config)) {
 			$ison = uddeIMgetEMNstatus($savetoid);
 			if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10) || ($ison==20 && !$currentlyonline))  {
-				uddeIMpublicDispatchEMN($insID, $item_id, $fromname, $savetoid, $email, 0, $config);
+				uddeIMpublicDispatchEMN($insID, $mail_item_id, $fromname, $savetoid, $email, 0, $config);
 				// 0 stands for normal (not forgetmenot)
 			}
 		}
@@ -369,37 +332,4 @@ function uddeIMpublicDispatchEMN($var_msgid, $item_id, $var_fromname, $var_toid,
 			uddeIMinsertEMNdefaults($var_toid, $config);
 		uddeIMupdateEMNreminder($var_toid, uddetime($config->timezone));
 	}
-}
-
-// *****************************************************************************************
-
-/** Names for the list of all users: users who allow messages of guests. */
-function uddeIMgetPublicUserNames($config): array {
-	$database = uddeIMgetDatabase();
-
-	$hide = "";
-	if ($config->pubhideusers)
-		$hide = "AND a.id NOT IN (".uddeIMquoteSmart($config->pubhideusers).") ";
-
-	$hide2 = uddeIMpublicGroupExclusion($config->pubblockgroups);
-
-	// These settings hide names in the public All users list only.
-	// Use the same Joomla group categories as the registered user list.
-	switch ($config->pubhideallusers) {
-		case 3: // special users
-			$hide2 .= uddeIMpublicGroupExclusion(uddeIMwithSubGroups('3,4,5,6,7,8,'.$config->groupsadmin.','.$config->groupsspecial));
-			break;
-		case 2: // admins
-			$hide2 .= uddeIMpublicGroupExclusion(uddeIMwithSubGroups('7,8,'.$config->groupsadmin));
-			break;
-		case 1: // superadmins
-			$hide2 .= uddeIMpublicGroupExclusion(uddeIMwithSubGroups('8'));
-			break;
-	}
-
-	$sql="SELECT a.".($config->pubrealnames ? "name" : "username")." AS displayname FROM `#__users` AS a LEFT JOIN `#__uddeim_emn` AS b ON a.id=b.userid WHERE COALESCE(b.public, ".(int)$config->pubfrontenddefault.")=1 AND a.block=0 ".$hide.$hide2."ORDER BY a.".($config->pubrealnames ? "name" : "username");
-
-	$database->setQuery($sql);
-
-	return $database->loadColumn() ?: [];
 }

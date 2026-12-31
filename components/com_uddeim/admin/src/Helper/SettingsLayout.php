@@ -66,7 +66,6 @@ final class SettingsLayout
         'public' => [
             'form'          => ['pubfrontend', 'pubemail', 'pubreplies', 'pubfrontenddefault'],
             'protect'       => ['modpubusers', 'pubtimedelay', 'pubmaxperhour'],
-            'choose'        => ['pubmodeshowallusers', 'pubrealnames', 'pubhideallusers', 'pubhideusers', 'pubuseautocomplete', 'pubsearchinstring'],
         ],
         'system' => [
             'encryption'    => ['cryptmode', 'cryptkey', 'oldcryptkeys'],
@@ -84,7 +83,7 @@ final class SettingsLayout
         'sending' => 'paper-plane', 'notifications' => 'bell', 'reminder' => 'hourglass-half', 'automatic' => 'robot', 'blocking' => 'ban',
         'reports' => 'flag', 'held' => 'hand-paper', 'words' => 'filter', 'spam' => 'shield-alt', 'lifespan' => 'calendar-alt',
         'trash' => 'trash-alt', 'archive' => 'archive', 'cleanup' => 'broom', 'form' => 'globe', 'protect' => 'lock',
-        'choose' => 'search', 'profiles' => 'image', 'contacts' => 'user-friends', 'cb' => 'handshake', 'others' => 'puzzle-piece',
+        'profiles' => 'image', 'contacts' => 'user-friends', 'cb' => 'handshake', 'others' => 'puzzle-piece',
         'encryption' => 'lock', 'rss' => 'rss', 'technical' => 'link', 'other' => 'cog',
     ];
 
@@ -100,7 +99,8 @@ final class SettingsLayout
     /** Values of a new site that differ from ConfigDefaults: see uddeIM_com_install() in script50.php. */
     private const NEW_SITE = [
         'allowedextensions' => 'jpg;jpeg;png;gif;webp;pdf;txt;csv;docx;xlsx;pptx;odt;ods;odp', 'blocksystem' => 1, 'mailsystem' => 1,
-        'maxrecipients' => 10, 'replytext' => 1, 'reportspam' => 1, 'templatedir' => 'modern', 'timedelay' => 10,
+        'maxrecipients' => 10, 'pubemail' => 1, 'replytext' => 1, 'reportspam' => 1, 'templatedir' => 'modern', 'timedelay' => 10,
+        'usecaptcha' => 1,
     ];
 
     /** Different on every site, so there is no default to compare with. */

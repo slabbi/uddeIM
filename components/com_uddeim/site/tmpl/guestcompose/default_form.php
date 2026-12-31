@@ -7,6 +7,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 
 /**
  * @var \Uddeim\Component\Uddeim\Site\View\GuestCompose\HtmlView $this
@@ -16,17 +17,14 @@ use Joomla\CMS\HTML\HTMLHelper;
  * string   startCode     Time when the guest opened the form, signed
  * string   returnUrl     Page the guest came from, can be empty
  * string   name, email   Name and e-mail address of the guest
- * bool     nameMarked, emailMarked, marked, textMarked
- *                        Mark the field for the name, e-mail address, recipient or text because of an error
+ * bool     nameMarked, emailMarked, textMarked, recipientMarked
+ *                        Mark the field for the name, e-mail address, text or recipient because of an error
  * bool     captchaMarked The answer to the CAPTCHA was wrong
  * bool     emailRequired The guest must fill in an e-mail address
  * bool     canReceiveReply  Users can answer guests by e-mail
- * string   recipient     Name of the recipient
- * bool     readonly      The guest cannot change the recipient
- * string   autocomplete  HTML of the suggestions while typing
- * bool     userLink      Show a link to the list of users
- * string[] users         Names for the list of users
- * bool     usersOpen     The guest asked for the list of users
+ * string   recipient     Who gets the message: the user name if the address of the page has it, otherwise a text without a name. The guest cannot change it, the address of the form contains the user. Empty for a contact form without a name
+ * string[] recipients    Contact form where the guest chooses the recipient: code => name. Otherwise empty
+ * string   recipientCode Code of the chosen recipient, can be empty
  * string   error         Text of the error, can be empty
  * string   toolbar       HTML of the buttons for BB code, smileys and emoji
  * string   text
@@ -43,7 +41,6 @@ $count = 'if (!event.isComposing) { textCount(document.sendeform.pmessage,docume
 <div id="uddeim-writeform">
     <form name="sendeform" method="post" action="<?php echo $form->action; ?>">
         <?php echo HTMLHelper::_('form.token'); ?>
-        <input type="hidden" name="sendeform_showallusers" value="" />
         <input type="hidden" name="started" value="<?php echo $form->startCode; ?>" />
         <?php if ($form->returnUrl) : ?>
             <input type="hidden" name="return" value="<?php echo $form->returnUrl; ?>" />
@@ -56,22 +53,22 @@ $count = 'if (!event.isComposing) { textCount(document.sendeform.pmessage,docume
             <tr>
                 <td colspan="2" valign="top"><?php echo _UDDEIM_YOUREMAIL; ?><br /><input type="text"<?php echo $mark($form->emailMarked); ?> name="from_email" aria-label="<?php echo _UDDEIM_YOUREMAIL; ?>" value="<?php echo $form->email; ?>" /></td>
             </tr>
-            <tr>
-                <td valign="top">
-                    <?php echo _UDDEIM_TODP; ?><br />
-                    <?php if ($form->readonly) : ?><span data-uddeim-recipient-display<?php echo $mark($form->marked); ?>><?php echo $form->recipient; ?></span><?php endif; ?><input type="<?php echo $form->readonly ? 'hidden' : 'text'; ?>"<?php echo $mark($form->marked); ?> name="to_name" id="input_to_name" aria-label="<?php echo _UDDEIM_TODP_TITLE; ?>" value="<?php echo $form->recipient; ?>" />&nbsp;<?php echo $form->autocomplete; ?></td>
-                <td valign="top" align="right"><?php // no white space beside the list, it changes the width of the columns on a phone ?>
-                    <?php if ($form->userLink) : ?>
-                        <br /><a href="#" onclick="document.sendeform.sendeform_showallusers.value='2'; document.sendeform.submit(); return false;"><?php echo _UDDEIM_SHOWUSERS; ?></a>
-                    <?php endif; ?>
-                    <?php if ($form->users) : ?>
-                        <?php echo _UDDEIM_USERLIST; ?><br /><select size="1" class="inputbox" name="userlist" aria-label="<?php echo _UDDEIM_USERLIST; ?>" onchange="document.sendeform.to_name.value=document.sendeform.userlist.value; const display = document.querySelector('[data-uddeim-recipient-display]'); if (display) display.textContent = this.value; return false;">
-                            <option value="">&nbsp;</option>
-                            <?php foreach ($form->users as $name) : ?>
-                                <option value="<?php echo $name; ?>"><?php echo $name; ?></option>
+            <?php if ($form->recipients) : ?>
+                <tr>
+                    <td colspan="2" valign="top" style="width: 100%;"><?php echo _UDDEIM_TODP; ?><br />
+                        <select name="contact_to" class="form-select"<?php echo $mark($form->recipientMarked); ?> aria-label="<?php echo rtrim(_UDDEIM_TODP, ': '); ?>">
+                            <option value=""><?php echo Text::_('COM_UDDEIM_CONTACT_SELECT'); ?></option>
+                            <?php foreach ($form->recipients as $code => $name) : ?>
+                                <option value="<?php echo $code; ?>"<?php echo (string) $code === $form->recipientCode ? ' selected' : ''; ?>><?php echo $name; ?></option>
                             <?php endforeach; ?>
-                        </select><?php endif; ?></td>
-            </tr>
+                        </select>
+                    </td>
+                </tr>
+            <?php elseif ($form->recipient) : ?>
+                <tr>
+                    <td colspan="2" valign="top"><?php echo _UDDEIM_TODP; ?><br /><span data-uddeim-recipient-display><?php echo $form->recipient; ?></span></td>
+                </tr>
+            <?php endif; ?>
             <?php if ($form->error) : ?>
                 <tr><td colspan="2"><div class="alert alert-warning" role="alert"><?php echo $form->error; ?></div></td></tr>
             <?php endif; ?>

@@ -20,7 +20,7 @@ final class UddeimConfigValueNormalizer
         'animatedex', 'blockalert', 'blocksystem', 'bottomlineicons', 'checkbanned',
         'dontsefmsglink', 'enabledownload', 'enablereply', 'enablesearch', 'enablesort', 'encodeheader', 'inboxlimit',
         'longwaitingemail', 'overwriteitemid', 'popupdefault', 'postboxavatars', 'pubemail', 'pubreplies',
-        'pubsearchinstring', 'pubuseautocomplete', 'replytext', 'replytruncate', 'restrictrem', 'searchinstring',
+        'replytext', 'replytruncate', 'restrictrem', 'searchinstring',
         'showgroups', 'showhelp', 'showinboxlimit', 'showlistattachment',
         'showmenucount', 'showonline', 'showoverview', 'showtextcounter', 'stime', 'trashoriginal', 'trashoriginalsent',
         'unblockCBconnections', 'unprotectdownloads', 'useautocomplete', 'attachmentuploader',
