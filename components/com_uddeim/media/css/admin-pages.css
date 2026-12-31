@@ -73,6 +73,7 @@
 .uim-help button { padding: .15rem 0; border: 0; background: none; color: var(--link-color, var(--uim-accent)); }
 .uim-help button:hover { text-decoration: underline; }
 .uim-needs { font-size: .9rem; }
+.uim-needs button { padding: 0; border: 0; background: none; color: var(--link-color, var(--uim-accent)); text-decoration: underline; }
 .uim-control { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; min-width: 0; }
 .uim-control :is(input[type="text"], input[type="password"], select, .password-group, .input-group) { width: 100%; max-width: none; }
 .uim-control > select, .uim-field { width: 100%; }
