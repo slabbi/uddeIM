@@ -38,38 +38,61 @@ final class MessageExport
      * @param string $box    a key of BOXES
      * @param string $format a key of FORMATS
      * @param int[]  $ids    only these messages, empty for all
+     * @param int    $year   only the messages of this year, 0 for all
      */
-    public function send(string $box, string $format, array $ids = []): void
+    public function send(string $box, string $format, array $ids = [], int $year = 0): void
     {
-        $items = $this->getItems($box, $ids);
+        $items = $this->getItems($box, $ids, $year);
 
         if (!$items->valid()) {
             return;
         }
 
         $app = Factory::getApplication();
+        // A large file takes time: the user can open other pages meanwhile, and the server must not stop halfway.
+        $app->getSession()->close();
+
+        if (\function_exists('set_time_limit')) {
+            @set_time_limit(0);
+        }
 
         while (ob_get_level() > 0) {
             ob_end_clean();
         }
 
         $app->setHeader('Content-Type', ($format === 'csv' ? 'text/csv' : 'text/html') . '; charset=utf-8', true);
-        $app->setHeader('Content-Disposition', 'attachment; filename="uddeim-' . $box . '-' . $this->now()->format('Y-m-d') . '.' . $format . '"', true);
+        $app->setHeader('Content-Disposition', 'attachment; filename="uddeim-' . $box . '-' . ($year ?: $this->now()->format('Y-m-d')) . '.' . $format . '"', true);
         $app->setHeader('X-Content-Type-Options', 'nosniff', true);
         $app->setHeader('Cache-Control', 'private, no-store', true);
         $app->setHeader('Expires', '0', true);
         $app->sendHeaders();
 
-        $format === 'csv' ? $this->writeCsv($items) : $this->writeHtml($items, $box);
+        $format === 'csv' ? $this->writeCsv($items) : $this->writeHtml($items, $box, $year);
         $app->close();
     }
 
+    /** @return int[] the years to choose from, newest first: smaller files for a large mailbox */
+    public function getYears(): array
+    {
+        $data  = new UserData(Factory::getContainer()->get(DatabaseInterface::class));
+        $first = $data->getFirstMessageTime($this->userId);
+        $last  = (int) $this->now()->format('Y');
+
+        return $first ? range($last, min($last, (int) \uddeIMlocalDate($first, $this->config)->format('Y'))) : [];
+    }
+
+    /** The start of a year for the user, as in the column datum: the reverse of uddeIMlocalDate(). */
+    private function getStart(int $year): int
+    {
+        return (new \DateTime($year . '-01-01', $this->now()->getTimezone()))->getTimestamp() + (int) ((float) $this->config->timezone * 3600);
+    }
+
     /** @return \Generator<object> oldest first: date (\DateTime), sent, archived, from, to, text, locked and files (names) */
-    private function getItems(string $box, array $ids): \Generator
+    private function getItems(string $box, array $ids, int $year): \Generator
     {
         $data = new UserData(Factory::getContainer()->get(DatabaseInterface::class));
 
-        foreach ($data->getMessages($this->userId, '', $ids) as $row) {
+        foreach ($data->getMessages($this->userId, '', $ids, $year ? [$this->getStart($year), $this->getStart($year + 1)] : []) as $row) {
             // The same rules as in the lists of the mailbox. A message to oneself is in the inbox.
             $received = (int) $row->toid === $this->userId && !$row->totrash;
             $sent     = (int) $row->fromid === $this->userId && !$row->totrashoutbox && !$row->systemflag;
@@ -115,12 +138,12 @@ final class MessageExport
         return \uddeIMlocalDate(\uddetime($this->config->timezone), $this->config);
     }
 
-    private function writeHtml(\Generator $items, string $box): void
+    private function writeHtml(\Generator $items, string $box, int $year): void
     {
         $escape = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $app    = Factory::getApplication();
         $title  = $escape(Text::_('COM_UDDEIM_MESSAGEDOWNLOAD') . ' - ' . $app->get('sitename'));
-        $about  = $escape($app->getIdentity()->name . ' · ' . Text::_(self::BOXES[$box]) . ' · ' . \uddeLdate(\uddetime($this->config->timezone), $this->config));
+        $about  = $escape($app->getIdentity()->name . ' · ' . Text::_(self::BOXES[$box]) . ($year ? ' · ' . $year : '') . ' · ' . \uddeLdate(\uddetime($this->config->timezone), $this->config));
         $lang   = $app->getLanguage();
         ?>
 <!DOCTYPE html>
@@ -141,6 +164,7 @@ article.sent { border-inline-start: 4px solid #2f6fab; }
 article h2 { margin: 0; font-size: 1rem; }
 article p { margin: .5rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 article p.locked { font-style: italic; }
+@media screen { article { content-visibility: auto; contain-intrinsic-size: auto 8rem; } }
 @media print { body { margin: 0; max-width: none; } article { break-inside: avoid; } }
 </style>
 </head>

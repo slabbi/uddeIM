@@ -24,6 +24,16 @@ use Joomla\CMS\Language\Text;
             <?php endforeach; ?>
         </div>
     <?php endforeach; ?>
+    <?php if ($this->download->years) : ?>
+        <p class="uim-caption"><label for="uddeim-downloadyear"><?php echo Text::_('COM_UDDEIM_DOWNLOAD_YEAR'); ?></label></p>
+        <select name="year" id="uddeim-downloadyear" aria-describedby="uddeim-downloadyear-hint">
+            <option value="0"><?php echo Text::_('COM_UDDEIM_DOWNLOAD_YEARS'); ?></option>
+            <?php foreach ($this->download->years as $year) : ?>
+                <option value="<?php echo $year; ?>"><?php echo $year; ?></option>
+            <?php endforeach; ?>
+        </select>
+        <p class="uim-hint" id="uddeim-downloadyear-hint"><span><?php echo Text::_('COM_UDDEIM_DOWNLOAD_YEAR_EXP'); ?></span></p>
+    <?php endif; ?>
     <div class="uim-save"><button type="submit" class="uim-btn uim-primary"><?php echo Text::_('COM_UDDEIM_DOWNLOAD_BUTTON'); ?></button></div>
 </form>
 <p class="uim-hint"><span class="uim-i uim-i-lock"></span><span><?php echo Text::_('COM_UDDEIM_DOWNLOAD_NOTE'); ?></span></p>

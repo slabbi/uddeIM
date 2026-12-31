@@ -533,7 +533,7 @@ The clean-up of messages deletes emptied messages from the database after the ot
 
 ### Can users download their messages?
 
-Yes, turn on **Allow download** on the tab Archive of the settings. Users then find **Download my messages** on their settings page. They choose all, received, sent or archived messages, as a web page to read and print or as a table (CSV) for a spreadsheet.
+Yes, turn on **Allow download** on the tab Archive of the settings. Users then find **Download my messages** on their settings page. They choose all, received, sent or archived messages, as a web page to read and print or as a table (CSV) for a spreadsheet. The file of a large mailbox can be large, so they can also download one year at a time.
 
 The archive has a button to download the selected messages, and one to send them to yourself by e-mail.
 

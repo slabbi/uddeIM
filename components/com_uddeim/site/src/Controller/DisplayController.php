@@ -92,14 +92,16 @@ class DisplayController extends BaseController
         $format = $this->input->getCmd('type', 'html');
         $box    = isset(MessageExport::BOXES[$box]) ? $box : 'all';
         $format = isset(MessageExport::FORMATS[$format]) ? $format : 'html';
+        $year   = $isArchive ? 0 : $this->input->getInt('year', 0);
+        $year   = $year >= 1970 && $year <= 9999 ? $year : 0;
 
         if ($this->confirmDownload($userId, $itemId, $config, $isArchive
             ? [['from', 'archive'], ['type', $format], ...array_map(static fn (int $id): array => ['arcmes[]', $id], $ids)]
-            : [['box', $box], ['type', $format]])) {
+            : [['box', $box], ['year', $year], ['type', $format]])) {
             return;
         }
 
-        (new MessageExport($userId, $config))->send($box, $format, $isArchive ? $ids : []);
+        (new MessageExport($userId, $config))->send($box, $format, $isArchive ? $ids : [], $year);
         \uddeJSEFredirect($back, Text::_('COM_UDDEIM_DOWNLOAD_NONE'), '', 'warning');
     }
 

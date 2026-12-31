@@ -137,19 +137,16 @@ final class UserData
      *
      * @param int   $userId 0 for a guest
      * @param int[] $ids    only these messages, empty for all
+     * @param int[] $period only from the first until the second time, as in the column datum, empty for all
      *
      * @return iterable<object>
      */
-    public function getMessages(int $userId, string $email, array $ids = []): iterable
+    public function getMessages(int $userId, string $email, array $ids = [], array $period = []): iterable
     {
         $db    = $this->db;
         $query = $db->getQuery(true)
-            ->select($db->quoteName(['m.id', 'm.fromid', 'm.toid', 'm.message', 'm.datum', 'm.toread', 'm.archived', 'm.totrash', 'm.totrashoutbox']))
-            ->select($db->quoteName(['m.systemflag', 'm.systemmessage', 'm.cryptmode', 'm.crypthash', 'm.publicname', 'm.publicemail']))
-            ->select($db->quoteName(['f.name', 'f.username', 't.name', 't.username'], ['fromname', 'fromusername', 'toname', 'tousername']))
+            ->select($db->quoteName('m.id'))
             ->from($db->quoteName('#__uddeim', 'm'))
-            ->join('LEFT', $db->quoteName('#__users', 'f'), $db->quoteName('f.id') . ' = ' . $db->quoteName('m.fromid'))
-            ->join('LEFT', $db->quoteName('#__users', 't'), $db->quoteName('t.id') . ' = ' . $db->quoteName('m.toid'))
             ->order($db->quoteName(['m.datum', 'm.id']));
         $where = [];
 
@@ -174,16 +171,45 @@ final class UserData
             $query->whereIn($db->quoteName('m.id'), $ids);
         }
 
-        $rows = $db->setQuery($query->where('(' . implode(' OR ', $where) . ')'))->loadObjectList();
+        if ($period) {
+            $query->where($db->quoteName('m.datum') . ' >= :start AND ' . $db->quoteName('m.datum') . ' < :end')
+                ->bind(':start', $period[0], ParameterType::INTEGER)
+                ->bind(':end', $period[1], ParameterType::INTEGER);
+        }
 
-        foreach (array_chunk($rows, 500) as $part) {
-            $files = $this->getFileNames(array_map(static fn (object $row): int => (int) $row->id, $part));
+        $found = $db->setQuery($query->where('(' . implode(' OR ', $where) . ')'))->loadColumn();
 
-            foreach ($part as $row) {
+        // The texts of a large mailbox do not fit in the memory all at once.
+        foreach (array_chunk(array_map('intval', $found), 500) as $part) {
+            $files = $this->getFileNames($part);
+            $query = $db->getQuery(true)
+                ->select($db->quoteName(['m.id', 'm.fromid', 'm.toid', 'm.message', 'm.datum', 'm.toread', 'm.archived', 'm.totrash', 'm.totrashoutbox']))
+                ->select($db->quoteName(['m.systemflag', 'm.systemmessage', 'm.cryptmode', 'm.crypthash', 'm.publicname', 'm.publicemail']))
+                ->select($db->quoteName(['f.name', 'f.username', 't.name', 't.username'], ['fromname', 'fromusername', 'toname', 'tousername']))
+                ->from($db->quoteName('#__uddeim', 'm'))
+                ->join('LEFT', $db->quoteName('#__users', 'f'), $db->quoteName('f.id') . ' = ' . $db->quoteName('m.fromid'))
+                ->join('LEFT', $db->quoteName('#__users', 't'), $db->quoteName('t.id') . ' = ' . $db->quoteName('m.toid'))
+                ->whereIn($db->quoteName('m.id'), $part)
+                ->order($db->quoteName(['m.datum', 'm.id']));
+
+            foreach ($db->setQuery($query)->loadObjectList() as $row) {
                 $row->files = $files[(int) $row->id] ?? [];
                 yield $row;
             }
         }
+    }
+
+    /** The time of the oldest message that this user sent or received, as in the column datum, 0 without messages. */
+    public function getFirstMessageTime(int $userId): int
+    {
+        $db    = $this->db;
+        $query = $db->getQuery(true)
+            ->select('MIN(' . $db->quoteName('datum') . ')')
+            ->from($db->quoteName('#__uddeim'))
+            ->where('(' . $db->quoteName('fromid') . ' = :sender OR ' . $db->quoteName('toid') . ' = :recipient)')
+            ->bind([':sender', ':recipient'], $userId, ParameterType::INTEGER);
+
+        return (int) $db->setQuery($query)->loadResult();
     }
 
     /** @return array<int, string[]> per message the names of the attached files */

@@ -670,6 +670,7 @@ New and improved - older templates and search engines:
 New - download of messages:
 162.) "Allow download" lets users download their messages as a file, on
      their settings page: a web page to read and print, or a table (CSV).
+     Users with a large mailbox can download one year at a time.
      The archive also has a button to download the selected messages. The
      setting no longer needs the archive or e-mail. The button that sends
      messages by e-mail is hidden when uddeIM may not send e-mail.
