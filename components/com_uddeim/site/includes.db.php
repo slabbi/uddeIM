@@ -330,6 +330,8 @@ function uddeIMfindItemidComponent($component, $config) {
 	}
 	$sql="SELECT COUNT(id) as ids, MIN(id) as menuid FROM `#__menu` WHERE link LIKE '%".$component."%' AND published=1 AND ".$accessFilter;
 	$sql.=" AND language IN (" . $database->Quote($lang->get('tag')) . ",'*')";
+	if ($component === 'com_uddeim&view')		// a contact form for visitors is not a mailbox
+		$sql.=" AND link NOT LIKE '%view=contact%'";
 	//$sql.=" LIMIT 1"; //no limit needed as count in select returns only 1 row
 
 	$database->setQuery($sql);

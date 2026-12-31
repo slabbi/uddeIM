@@ -5,12 +5,16 @@ namespace Uddeim\Component\Uddeim\Site\View\GuestCompose;
 
 defined('_JEXEC') or die;
 
+use Uddeim\Component\Uddeim\Site\Service\ContactPage;
 use Uddeim\Component\Uddeim\Site\Service\GuestForm;
 use Uddeim\Component\Uddeim\Site\View\MailboxHtmlView;
 
 /** The page where a guest writes a message, also after an error. */
 class HtmlView extends MailboxHtmlView
 {
+    /** @var ContactPage|null the menu item "Contact form" of this page */
+    public $contact;
+
     /** @var GuestForm */
     public $guestForm;
 
@@ -19,7 +23,7 @@ class HtmlView extends MailboxHtmlView
 
     public function display($tpl = null)
     {
-        $this->menu = $this->renderGuestMenu();
+        $this->menu = $this->renderGuestMenu($this->contact?->title);
         $this->form = $this->guestForm->getValues();
 
         parent::display($tpl);

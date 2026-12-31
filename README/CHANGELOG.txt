@@ -611,6 +611,13 @@ Fixed - online status:
 146.) A sent message in a conversation shows the online status of the
      recipient, not always "online".
 
+New - contact form:
+147.) New type of menu item "Contact form": visitors who are not logged
+     in write to one user, who you choose in the menu item. The address
+     of the page does not tell which user that is. You can add a text
+     and a name such as "Customer service". If you want, visitors choose
+     one of several recipients. They only see the names you enter.
+
 
 Changes in 5.6.3:
 =================

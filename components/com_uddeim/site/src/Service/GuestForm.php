@@ -17,6 +17,7 @@ class GuestForm extends MessageForm
     private const BAD_EMAIL = 13;
     private const MAXIMUM = 23;
     public const ROBOT = 24;
+    public const BAD_RECIPIENT = 31;
 
     /** Nobody writes a message in less time, a robot does. */
     private const MIN_SECONDS = 5;
@@ -37,10 +38,15 @@ class GuestForm extends MessageForm
      * @param string $userName user name in the address of the page, empty if the address has the id. Guests only see a name
      *                         that they know already, otherwise they could try ids to find the names of the users
      */
-    public function __construct(object $config, int $itemId, private int $recipientId, private string $userName = '')
-    {
+    public function __construct(
+        object $config,
+        int $itemId,
+        private int $recipientId,
+        private string $userName = '',
+        private ?ContactPage $contact = null
+    ) {
         parent::__construct($config, 0, $itemId);
-        $this->recipient = $userName !== '' ? $userName : Text::_('COM_UDDEIM_CHOSENUSER');
+        $this->recipient = $contact ? $contact->getLabel() : ($userName !== '' ? $userName : Text::_('COM_UDDEIM_CHOSENUSER'));
         $this->startTime = time();
     }
 
@@ -59,6 +65,11 @@ class GuestForm extends MessageForm
         $this->isRobot = $hiddenField !== '' || !$known || time() - $startTime < self::MIN_SECONDS;
     }
 
+    public function isContactPage(): bool
+    {
+        return $this->contact !== null;
+    }
+
     public function isRobot(): bool
     {
         return $this->isRobot;
@@ -74,7 +85,8 @@ class GuestForm extends MessageForm
     public function getValues(): object
     {
         $config = $this->config;
-        $recipient = $this->userName !== '' ? 'runame=' . rawurlencode($this->userName) : 'recip=' . $this->recipientId;
+        // The menu item of a contact form knows the recipient.
+        $recipient = $this->contact ? 'view=contact' : ($this->userName !== '' ? 'runame=' . rawurlencode($this->userName) : 'recip=' . $this->recipientId);
 
         $this->keepSession();
 
@@ -90,6 +102,9 @@ class GuestForm extends MessageForm
             'emailRequired' => (bool) $config->pubemail,
             'canReceiveReply' => (bool) $config->pubreplies,
             'recipient'    => $this->escape($this->recipient),
+            'recipients'   => array_map(fn (string $label): string => $this->escape($label), $this->contact?->getChoices() ?? []),
+            'recipientCode' => Factory::getApplication()->getInput()->getCmd(ContactPage::FIELD, ''),
+            'recipientMarked' => $this->error === self::BAD_RECIPIENT,
             'error'        => $this->getErrorText(),
             'toolbar'      => $this->renderToolbar(),
             // the text can contain entities already
@@ -111,6 +126,7 @@ class GuestForm extends MessageForm
             self::BAD_EMAIL => _UDDEIM_ERRORINEMAIL,
             self::MAXIMUM => _UDDEIM_MAXIMUMREACHED,
             self::ROBOT => _UDDEIM_ROBOTSUSPECTED,
+            self::BAD_RECIPIENT => Text::_('COM_UDDEIM_CONTACT_CHOOSE'),
             self::EMPTY_TEXT => _UDDEIM_PM_EMPTYMESSAGE,
             default => parent::getErrorText(),
         };

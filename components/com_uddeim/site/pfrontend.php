@@ -229,6 +229,9 @@ function uddeIMpublicSaveMessage(GuestForm $form, int $to_id, $item_id, $config)
 	// email notification
 	// ##################################################################################################
 
+	// The link in the e-mail is for the mailbox, a contact form has its own menu item.
+	$mail_item_id = $form->isContactPage() ? (int)uddeIMgetItemid($config) : $item_id;
+
 	// is the receiver currently online?
 	$currentlyonline = uddeIMisOnline($savetoid);
 
@@ -237,7 +240,7 @@ function uddeIMpublicSaveMessage(GuestForm $form, int $to_id, $item_id, $config)
 	} elseif($config->allowemailnotify==1) {
 		$ison = uddeIMgetEMNstatus($savetoid);
 		if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10) || ($ison==20 && !$currentlyonline))  {
-			uddeIMpublicDispatchEMN($insID, $item_id, $fromname, $savetoid, $email, 0, $config);
+			uddeIMpublicDispatchEMN($insID, $mail_item_id, $fromname, $savetoid, $email, 0, $config);
 			// 0 stands for normal (not forgetmenot)
 		}
 	} elseif($config->allowemailnotify==2) {
@@ -245,7 +248,7 @@ function uddeIMpublicSaveMessage(GuestForm $form, int $to_id, $item_id, $config)
 		if (uddeIMisAdmin($my_gid) || uddeIMisAdmin2($my_gid, $config)) {
 			$ison = uddeIMgetEMNstatus($savetoid);
 			if (($ison==1) || ($ison==2 && !$currentlyonline) || ($ison==10) || ($ison==20 && !$currentlyonline))  {
-				uddeIMpublicDispatchEMN($insID, $item_id, $fromname, $savetoid, $email, 0, $config);
+				uddeIMpublicDispatchEMN($insID, $mail_item_id, $fromname, $savetoid, $email, 0, $config);
 				// 0 stands for normal (not forgetmenot)
 			}
 		}

@@ -24,7 +24,7 @@ $showError = static function (bool $marked) use ($form): void {
         echo '<p class="uim-error" id="uim-error" role="alert"><span class="uim-i uim-i-info"></span><span>' . $form->error . '</span></p>';
     }
 };
-$hasField = $form->nameMarked || $form->emailMarked || $form->textMarked || $form->captchaMarked;
+$hasField = $form->nameMarked || $form->emailMarked || $form->recipientMarked || $form->textMarked || $form->captchaMarked;
 ?>
 <div id="uddeim-writeform">
     <form name="sendeform" method="post" action="<?php echo $form->action; ?>" novalidate>
@@ -34,7 +34,9 @@ $hasField = $form->nameMarked || $form->emailMarked || $form->textMarked || $for
             <input type="hidden" name="return" value="<?php echo $form->returnUrl; ?>">
         <?php endif; ?>
 
-        <h3><?php echo _UDDEIM_COMPOSE; ?></h3>
+        <?php if (!$this->contact) : ?>
+            <h3><?php echo _UDDEIM_COMPOSE; ?></h3>
+        <?php endif; ?>
         <?php if ($form->error && !$hasField) : ?>
             <div class="alert alert-warning" role="alert"><?php echo $form->error; ?></div>
         <?php endif; ?>
@@ -60,8 +62,19 @@ $hasField = $form->nameMarked || $form->emailMarked || $form->textMarked || $for
             </div>
         </div>
 
-        <div class="uim-caption"><span><?php echo $caption(_UDDEIM_TODP); ?></span></div>
-        <div class="uim-fixed"><span><?php echo $form->recipient; ?></span></div>
+        <?php if ($form->recipients) : ?>
+            <label class="uim-caption" for="uim-contactto"><?php echo $caption(_UDDEIM_TODP); ?></label>
+            <select name="contact_to" id="uim-contactto"<?php echo $mark($form->recipientMarked); ?>>
+                <option value=""><?php echo Text::_('COM_UDDEIM_CONTACT_SELECT'); ?></option>
+                <?php foreach ($form->recipients as $code => $name) : ?>
+                    <option value="<?php echo $code; ?>"<?php echo (string) $code === $form->recipientCode ? ' selected' : ''; ?>><?php echo $name; ?></option>
+                <?php endforeach; ?>
+            </select>
+            <?php $showError($form->recipientMarked); ?>
+        <?php elseif ($form->recipient) : ?>
+            <div class="uim-caption"><span><?php echo $caption(_UDDEIM_TODP); ?></span></div>
+            <div class="uim-fixed"><span><?php echo $form->recipient; ?></span></div>
+        <?php endif; ?>
 
         <label class="uim-caption" for="uim-message"><?php echo _UDDEIM_MESSAGE; ?></label>
         <div class="uim-editor<?php echo $form->textMarked ? ' uim-marked' : ''; ?>">
