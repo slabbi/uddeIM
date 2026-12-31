@@ -625,7 +625,8 @@ New - a page with everything that is new:
      A request can be accepted or declined on the page. An envelope
      opens the short form for a message, or the window of uddeIM Chat.
      Make a menu item for the page, or switch on "My overview in the
-     menu" (off by default) in the settings, tab "Display".
+     menu" (off by default) in the settings, tab "Display". Users can
+     then hide it from the menu in their own settings.
 
 
 Changes in 5.6.3:

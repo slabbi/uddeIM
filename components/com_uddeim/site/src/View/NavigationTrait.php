@@ -141,7 +141,8 @@ trait NavigationTrait
 
         // name of the page: task, label, name of the icon and the CSS class, is it available
         $pages = [
-            'overview' => ['overview', Text::_('COM_UDDEIM_OVERVIEW'), 'overview', $page === 'overview' || $config->showoverview],
+            'overview' => ['overview', Text::_('COM_UDDEIM_OVERVIEW'), 'overview', 
+                $page === 'overview' || ($config->showoverview && \uddeIMgetEMNshowoverview($this->userId))],
             'postbox'  => ['postbox', _UDDEIM_POSTBOX, 'postbox', $config->enablepostbox],
             'inbox'    => ['inbox', _UDDEIM_INBOX, 'inbox', !$config->enablepostbox],
             'outbox'   => ['outbox', _UDDEIM_OUTBOX, 'outbox', !$config->enablepostbox],
@@ -227,7 +228,7 @@ trait NavigationTrait
         return $config->pubfrontend || $config->allowpopup || $config->blocksystem
             || $this->isOpen($config->allowemailnotify) || $this->isOpen($config->autoresponder)
             || $this->isOpen($config->autoforward) || $this->isOpen($config->enablerss)
-            || \uddeIMhasForumNotices();
+            || $config->showoverview || \uddeIMhasForumNotices();
     }
 
     private function renderLayout(string $name, array $values): string

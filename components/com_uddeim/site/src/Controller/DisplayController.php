@@ -1210,7 +1210,8 @@ class DisplayController extends BaseController
                 $userId, $itemId, $post->getInt('autoforwardid', 0), $post->getInt('autoforwardcheck', 0), $config
             ),
             'saveuseremn' => \uddeIMsaveUserEMN(
-                $userId, $itemId, $post->getInt('popupcheck', 0), $post->getInt('publiccheck', 0), $config
+                $userId, $itemId, $post->getInt('popupcheck', 0), $post->getInt('publiccheck', 0), $config,
+                $post->getInt('overviewcheck', -1)
             ),
             'saveforumnoticesemn' => \uddeIMsaveForumNoticesEMN(
                 $userId, $itemId, $post->getInt('forumnoticescheck', 0),

@@ -8,6 +8,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 
 /** @var \Uddeim\Component\Uddeim\Site\View\Settings\HtmlView $this */
 ?>
@@ -24,6 +25,10 @@ use Joomla\CMS\HTML\HTMLHelper;
         <label><input type="checkbox"<?php echo $this->options->public === 1 ? ' checked="checked"' : ''; ?> value="1" name="publiccheck" /><?php echo _UDDEIM_OPTIONS_F; ?></label><br />
     <?php else : ?>
         <input type="hidden" name="publiccheck" value="<?php echo $this->options->public; ?>" />
+    <?php endif; ?>
+    <?php if ($this->options->showOverview) : ?>
+        <input type="hidden" name="overviewcheck" value="0" />
+        <label><input type="checkbox"<?php echo $this->options->overview ? ' checked="checked"' : ''; ?> value="1" name="overviewcheck" /><?php echo Text::_('COM_UDDEIM_OVERVIEW_SHOW'); ?></label><br />
     <?php endif; ?>
     <input type="submit" name="reply" class="button" value="<?php echo _UDDEIM_SAVECHANGE; ?>" />
 </form>

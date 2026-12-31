@@ -51,7 +51,7 @@ A part is left out when its extension is not on the site. The envelope at a name
 There are two ways to open the page, and you can use both:
 
 - Create a menu item for uddeIM and choose **My overview** as the page to display. This can also be the page where users arrive after they log in.
-- Switch on **My overview in the menu** in the settings of uddeIM, tab **Display**. It is off by default.
+- Switch on **My overview in the menu** in the settings of uddeIM, tab **Display**. It is off by default. When it is on, users can hide the page from the menu in their own settings, under **More settings**.
 
 The page needs more database queries than the inbox.
 

@@ -161,7 +161,8 @@ function uddeIMsaveAutoforwardEMN($myself, $item_id, $autoforwardid, $autoforwar
 	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=forward", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
 }
 
-function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $config) {
+// $overviewcheck: 1 or 0, or -1 when the page did not ask, for example in an older override of the template
+function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $config, int $overviewcheck = -1) {
 	// $popupcheck and $publiccheck contain "on"
 	$valuepopup = 0;
 	if ($popupcheck)
@@ -174,6 +175,8 @@ function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $confi
 		uddeIMinsertEMNdefaults($myself, $config);
 	uddeIMupdateEMNpopup($myself, $valuepopup);
 	uddeIMupdateEMNpublic($myself, $valuepublic);
+	if ($config->showoverview && $overviewcheck >= 0)
+		uddeIMupdateEMNshowoverview($myself, $overviewcheck ? 1 : 0);
 
 	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=options", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
 }

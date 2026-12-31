@@ -654,6 +654,23 @@ function uddeIMupdateEMNforumnotices($myself, $forumnotices) {
 	$database->execute();
 }
 
+/** Does this user want the page "My overview" in the menu of uddeIM? Only asked when the administrator put it there. */
+function uddeIMgetEMNshowoverview($myself): bool {
+	static $found = [];		// for the menu and the settings on one page
+	if (!isset($found[(int)$myself])) {
+		$database = uddeIMgetDatabase();
+		$database->setQuery("SELECT showoverview FROM `#__uddeim_emn` WHERE userid=".(int)$myself);
+		$found[(int)$myself] = (bool)($database->loadResult() ?? 1);
+	}
+	return $found[(int)$myself];
+}
+
+function uddeIMupdateEMNshowoverview($myself, $showoverview) {
+	$database = uddeIMgetDatabase();
+	$database->setQuery("UPDATE `#__uddeim_emn` SET showoverview=".(int)$showoverview." WHERE userid=".(int)$myself);
+	$database->execute();
+}
+
 /** The kinds of forum notices that this user switched off. A new kind is on. */
 function uddeIMgetEMNforumnoticesoff($myself): array {
 	$database = uddeIMgetDatabase();

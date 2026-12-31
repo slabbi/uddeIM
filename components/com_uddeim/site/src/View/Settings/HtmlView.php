@@ -83,6 +83,8 @@ class HtmlView extends MailboxHtmlView
                 'showPopup'  => (bool) $config->allowpopup,
                 'public'     => (int) \uddeIMgetEMNpublic($this->userId),
                 'showPublic' => $this->canReceivePublic(),
+                'overview'     => \uddeIMgetEMNshowoverview($this->userId),
+                'showOverview' => (bool) $config->showoverview,
             ];
         }
         if ($this->isOpen($config->enablerss)) {
