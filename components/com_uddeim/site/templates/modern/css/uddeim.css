@@ -320,6 +320,7 @@
 #uddeim .uddeim-messagebody { max-width: 66ch; padding: 0; border: 0; background: none; font-size: 1.05rem; line-height: 1.6; }
 #uddeim .uddeim-messagebody img,
 #uddeim .uddeim-messagebody2 img { max-width: 100%; height: auto; }
+#uddeim .uddeim-quote { margin: .5rem 0 1rem; padding: 0 0 0 .9rem; border: 0; border-left: 3px solid var(--uim-line); background: none; color: var(--uim-muted); font-size: .95em; overflow-wrap: anywhere; }
 #uddeim .uddeim-replyquote { margin: 1rem 0 0; padding: 0 0 0 .9rem; border-left: 3px solid var(--uim-line); background: none; color: var(--uim-muted); font-size: .95em; }
 #uddeim .uddeim-messageattachments { margin: 1rem 0 0; padding: 0; border: 0; background: none; }
 #uddeim .uddeim-attachmentlist { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -382,6 +383,10 @@
 #uddeim .uim-options { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; margin-top: .4rem; }
 #uddeim .uim-options label { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; margin: 0; }
 #uddeim .uim-label { display: inline-block; }
+#uddeim .uim-options .uddeim-compose-quote { flex-basis: 100%; }
+#uddeim .uim-options .uddeim-quote { margin: 0 0 .5rem; }
+#uddeim .uim-options label:has([name="about"]:not(:checked)) + .uddeim-compose-quote,
+#uddeim .uddeim-compose-quote:has([name="quote"]:not(:checked)) .uddeim-quote { display: none; }
 #uddeim .uim-options .uddeim-textcounter { margin-left: auto; color: var(--uim-muted); font-size: .85rem; }
 #uddeim .uddeim-textcounter input { width: 5ch; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: right; }
 #uddeim .uddeim-attachmentbox { margin-top: .75rem; }

@@ -33,7 +33,7 @@
   const backgroundTime = 3600000; // after this time without a sign of the user, there are no checks in the background any more
   const lively = 60000; // after this time without news, the open window asks less often
 
-  // about: what the next message is about, from a link of another extension (partner, reference, title)
+  // about: what the next message is about, from a link of another extension (partner, reference, title, quote)
   // open, partner (0 = the list), finding (looking for somebody to write to), name, drafts (partner => text), waiting (messages that the server did not take yet), tab (the page that saved this)
   const state = { open: false, partner: 0, finding: false, name: '', drafts: {}, about: null, waiting: [], tab: '' };
   let unread = options.unread;
@@ -188,12 +188,16 @@
   const aboutText = element('span', '');
   const aboutRemove = iconButton('', text.ABOUT_REMOVE, 'M6 6l12 12M18 6L6 18');
 
-  about.append(aboutText, aboutRemove);
+  // The text that the user selected on that page, see quick-message.js.
+  const aboutQuote = element('span', 'uddeim-chat-about-quote');
+
+  about.append(aboutText, aboutRemove, aboutQuote);
   form.before(about);
 
   const showAbout = () => {
     about.hidden = !state.about || state.about.partner !== state.partner || state.finding || form.hidden;
     aboutText.textContent = about.hidden ? '' : fill(text.ABOUT, state.about.title);
+    aboutQuote.textContent = about.hidden ? '' : state.about.quote || '';
   };
 
   /** The picture of a user, or the initials. The name is beside it, so a screen reader skips this. */
@@ -1073,7 +1077,7 @@
 
     try {
       const answer = await ask('send', {
-        partner: item.partner, message: item.message, about: item.about || '', after: item.after, again: again ? 1 : 0, old: old ? 1 : 0,
+        partner: item.partner, message: item.message, about: item.about || '', quote: item.quote || '', after: item.after, again: again ? 1 : 0, old: old ? 1 : 0,
       });
 
       if (answer?.wait) {
@@ -1110,7 +1114,7 @@
       settle(returned);
 
       if (item.about && !state.about) {
-        state.about = { partner: item.partner, reference: item.about, title: item.aboutTitle };
+        state.about = { partner: item.partner, reference: item.about, title: item.aboutTitle, quote: item.quote };
       }
 
       state.waiting = state.waiting.filter((waiting) => waiting.partner !== item.partner);
@@ -1255,7 +1259,7 @@
     showStatus('');
     const id = newId();
     written.add(id);
-    state.waiting.push({ id, at: Date.now(), due: Date.now(), base: lastId, partner: state.partner, name: state.name, message, about: about.hidden ? '' : state.about.reference, aboutTitle: about.hidden ? '' : state.about.title });
+    state.waiting.push({ id, at: Date.now(), due: Date.now(), base: lastId, partner: state.partner, name: state.name, message, about: about.hidden ? '' : state.about.reference, aboutTitle: about.hidden ? '' : state.about.title, quote: about.hidden ? '' : state.about.quote || '' });
 
     if (!about.hidden) {
       state.about = null;
@@ -1421,7 +1425,7 @@
 
     event.preventDefault();
     state.about = data.uddeimQuickAbout
-      ? { partner, reference: data.uddeimQuickAbout, title: data.uddeimQuickAboutTitle || '' } : null;
+      ? { partner, reference: data.uddeimQuickAbout, title: data.uddeimQuickAboutTitle || '', quote: data.uddeimQuickSelected || '' } : null;
     openConversation(partner, data.uddeimQuickName || '');
   }, true);
   aboutRemove.addEventListener('click', () => {

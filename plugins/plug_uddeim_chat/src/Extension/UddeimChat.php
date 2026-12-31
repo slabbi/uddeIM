@@ -253,7 +253,9 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
                     \uddeIMinputMessage($post, 'message'),
                     $post->getString('about', ''),
                     $post->getBool('again', false) ? $post->getInt('after', 0) : null,
-                    $post->getBool('old', false)
+                    $post->getBool('old', false),
+                    // Exactly as sent, uddeIM compares it with the page.
+                    \is_string($quote = $post->get('quote', '', 'raw')) ? $quote : ''
                 ),
                 'delete'  => $chat->delete($post->getInt('id', 0)),
                 'report'  => $chat->report($post->getInt('id', 0), $post->getString('reason', '')),

@@ -132,6 +132,10 @@ final class Modern extends CMSPlugin implements SubscriberInterface
             if ($post) {
                 $event->setArgument('title', $post[0]);
                 $event->setArgument('link', $post[1]);
+                // An older version of uddeIM does not ask for a quote.
+                if ((string) $event->getArgument('quote', '') !== '') {
+                    $event->setArgument('text', MessageButton::renderPost((string) $event->getArgument('reference')));
+                }
             }
         } catch (\Throwable $error) {
             $this->log($error);

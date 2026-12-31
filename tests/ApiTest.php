@@ -188,7 +188,7 @@ try {
         'getLinkToCompose' => 'toid,sef?',
         'getQuickMessageAttributes' => 'toid,display?',
         'getConfiguration' => '',
-        'sendUserMessage' => 'fromid,toid,message,replyid?,reason?,sendnotification?,checkdelay?,reference?,origin?',
+        'sendUserMessage' => 'fromid,toid,message,replyid?,reason?,sendnotification?,checkdelay?,reference?,origin?,quote?',
         'sendNewMessage' => 'fromid,toid,message,sendnotification?,updatelastsent?,delayed?',
         'sendNewMessageDelayed' => 'fromid,toid,message,sendnotification?,updatelastsent?',
         'sendNewSysMessage' => 'fromid,recipients,message,systemmsg?,validfor?,sendnotification?,forceembedded?,onerecipient?',
@@ -316,6 +316,31 @@ try {
     $check('reference: title above the text', [str_contains($text, 'My page'), str_ends_with($text, "\n\nHello")], [true, true]);
     $check('unknown reference: only the text', $uddeim->getMessage($bram, $uddeim->sendUserMessage($anna, $bram, 'Hello', reference: 'apitest:13'))->text, 'Hello');
     $app->getDispatcher()->removeListener('onUddeimGetReference', $about);
+
+    // The quote comes from the browser: only what is on the page counts.
+    $asked = null;
+    $page  = static function ($event) use (&$asked): void {
+        $asked = $event->getArgument('quote');
+        $event->setArgument('title', 'My page');
+        $event->setArgument('link', 'index.php?option=com_content&view=article&id=15');
+        $event->setArgument('text', '<p>The <b>red</b>&nbsp;bike [b]is[/b] &lt;5 years&gt; old &amp; fast.</p><p hidden>Hidden</p><p>Second line</p><p>' . str_repeat('word ', 200) . '</p>');
+    };
+    $app->getDispatcher()->addListener('onUddeimGetReference', $page);
+    $quote = static fn (string $selected, $by = null): string => ($by ?? $uddeim)->getMessage(
+        $bram, ($by ?? $uddeim)->sendUserMessage($anna, $bram, 'Hello', reference: 'apitest:15', quote: $selected)
+    )->text;
+    $check('quote: below the title', str_ends_with($quote("red  bike\r\nSecond line"), "[/topurl]\n[quote]red  bike\nSecond line[/quote]\n\nHello"), true);
+    $check('quote: the page gets the selected text', $asked, "red  bike\r\nSecond line");
+    $check('quote: no BB code', str_contains($quote('bike [b]is[/b] <5 years> old & fast.'), '[quote]bike (b)is(/b) <5 years> old & fast.[/quote]'), true);
+    $check('quote: only lines of the page', str_contains($quote("Second line\nI hate you"), '[quote]Second line[/quote]'), true);
+    $check('quote: nothing of the page', str_contains($quote('I hate you'), '[quote]'), false);
+    $check('quote: not longer than the maximum', preg_match('~\[quote\](.*)…\[/quote\]~', $quote(str_repeat('word ', 200)), $match) ? mb_strlen($match[1]) <= 499 : null, true);
+    $text = $quote('Second line');
+    $check('quote: HTML', str_contains($uddeim->getMessageHtml((object) ['text' => $text, 'type' => 'message', 'fromid' => $anna]), '</a><blockquote class="uddeim-quote">Second line</blockquote>Hello'), true);
+    $check('quote: e-mail', str_ends_with(uddeIMgetPlainMailText($text), "id=15)\n> Second line\n\nHello"), true);
+    $check('quote: without BB code', str_ends_with($quote('Second line', $api(['allowbb' => 0])), "id=15)\n> Second line\n\nHello"), true);
+    $app->getDispatcher()->removeListener('onUddeimGetReference', $page);
+    $uddeim = $api(['allowbb' => 1]);
 
     $pageTitle = '';
     $other     = static function ($event) use (&$pageTitle): void {

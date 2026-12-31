@@ -41,6 +41,8 @@
 /* The message: its sender in a bar, like the first line of a post. */
 .udde-forum #uddeim .uim-from{padding:.75rem;border:1px solid var(--uim-line);border-radius:var(--udde-radius);background:var(--uim-soft)}
 .udde-forum #uddeim .uim-main .uddeim-messagebody{padding-inline:.75rem}
+/* The forum indents its quotes. */
+.udde-forum #uddeim blockquote.uddeim-quote{margin-inline-start:0}
 #kunena .udde-forum #uddeim .uim-from h3{font-size:1.1rem}
 .udde-forum #uddeim .uim-main:has(.uddeim-messagebody) #uddeim-writeform{padding-top:1rem;border-top:1px solid var(--uim-line)}
 .udde-forum #uddeim #uddeim-pagenav{margin:0;padding:.5rem;border-top:1px solid var(--uim-line)}

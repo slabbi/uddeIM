@@ -75,6 +75,12 @@ $labels = [
             <?php if (!empty($about)) : ?>
                 <label><input type="checkbox" name="about" value="<?php echo $about['value']; ?>" checked> <span class="uim-label"><?php echo $about['label']; ?></span></label>
             <?php endif; ?>
+            <?php if (!empty($quote)) : ?>
+                <div class="uddeim-compose-quote">
+                    <label><input type="checkbox" name="quote" value="<?php echo $quote['value']; ?>" checked> <span class="uim-label"><?php echo $quote['label']; ?></span></label>
+                    <blockquote class="uddeim-quote"><?php echo nl2br($quote['value']); ?></blockquote>
+                </div>
+            <?php endif; ?>
             <?php foreach (array_intersect_key($labels, $options) as $name => [$label, $title]) : ?>
                 <label<?php echo $title ? ' title="' . $title . '"' : ''; ?>><input type="checkbox" value="1" name="<?php echo $name; ?>"<?php echo $options[$name] ? ' checked' : ''; ?>> <span class="uim-label"><?php echo $label; ?></span></label>
             <?php endforeach; ?>

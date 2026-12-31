@@ -130,6 +130,10 @@ class MessageForm
                 'value' => $this->escape($this->about->reference),
                 'label' => sprintf(_UDDEIM_QUICK_ABOUT, $this->escape($this->about->title)),
             ] : null,
+            'quote'      => $this->about && $this->about->quote !== '' ? [
+                'value' => $this->escape($this->about->quote),
+                'label' => $this->escape(_UDDEIM_QUICK_QUOTE),
+            ] : null,
             'toolbar'    => $this->renderToolbar(),
             // the text can contain entities already
             'text'       => $this->escape($this->text, false),
