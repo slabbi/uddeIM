@@ -24,10 +24,9 @@ The short form belongs to the plugin [uddeIM Kunena](../../README.md#kunena-inte
 
 ## Settings
 
-The plugin is part of `pkg_uddeim_<version>.zip`, and is disabled after the installation. Set both of these. Without the second one, only the button "Private message" works:
+The plugin is part of `pkg_uddeim_<version>.zip`, and is disabled after the installation. Enable the plugin "System - uddeIM Modern for Kunena".
 
-1. Enable the plugin "System - uddeIM Modern for Kunena".
-2. uddeIM settings: set "Other extensions may read messages" to "Only of the logged in user".
+The plugin needs the setting "Other extensions may read messages" of uddeIM. It is on "Only of the logged in user" by default. With "No", only the button "Private message" works.
 
 The template in the uddeIM settings does not matter in the forum; it is used elsewhere on the site. The option "Look in the forum" of this plugin has two choices:
 

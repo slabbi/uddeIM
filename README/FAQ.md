@@ -612,7 +612,7 @@ Kunena 8 has a few more kinds of notices than Kunena 7.1. See [the list](../inte
 
 ### Can users read their messages inside the forum?
 
-Yes. Enable the plugin "System - uddeIM Modern for Kunena" and set "Other extensions may read messages" to "Only of the logged in user" in the settings of uddeIM. It works with every uddeIM template. With the option "Look in the forum" of the plugin, the messages look like the forum or like the template `modern`. See [the settings](../integrations/kunena7/README.md#settings).
+Yes. Enable the plugin "System - uddeIM Modern for Kunena". In the settings of uddeIM, "Other extensions may read messages" must not be set to "No". It works with every uddeIM template. With the option "Look in the forum" of the plugin, the messages look like the forum or like the template `modern`. See [the settings](../integrations/kunena7/README.md#settings).
 
 ![The uddeIM inbox inside a Kunena 8 forum, with notices of the forum in the list](../docs/screenshots/kunena8-notices.png)
 
