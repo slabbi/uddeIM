@@ -6,6 +6,8 @@ namespace Uddeim\Component\Uddeim\Site\Dispatcher;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Dispatcher\ComponentDispatcher;
+use Joomla\CMS\Document\HtmlDocument;
+use Joomla\CMS\Language\Text;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
 
 /**
@@ -21,6 +23,7 @@ class Dispatcher extends ComponentDispatcher
         $level = ob_get_level();
 
         try {
+            $this->prepareDocument();
             $this->route();
         } catch (\Throwable $e) {
             // The debug mode of Joomla shows everything.
@@ -38,6 +41,59 @@ class Dispatcher extends ComponentDispatcher
 
             Fault::show($e);
         }
+    }
+
+    /** The title, description and robots setting of the menu item or the Global Configuration, as in the components of Joomla. */
+    private function prepareDocument(): void
+    {
+        $document = $this->app->getDocument();
+
+        // Feeds, downloads and other answers without a page have no place for a robots tag.
+        if (!$document instanceof HtmlDocument) {
+            $this->app->setHeader('X-Robots-Tag', 'noindex, nofollow', true);
+
+            return;
+        }
+
+        $params = $this->app->getParams();
+        $title = (string) $params->get('page_title', '');
+        $site = $this->app->get('sitename');
+        $position = (int) $this->app->get('sitename_pagetitles', 0);
+
+        if ($title === '') {
+            $title = $site;
+        } elseif ($position === 1) {
+            $title = Text::sprintf('JPAGETITLE', $site, $title);
+        } elseif ($position === 2) {
+            $title = Text::sprintf('JPAGETITLE', $title, $site);
+        }
+
+        $document->setTitle($title);
+
+        if ($params->get('menu-meta_description')) {
+            $document->setDescription($params->get('menu-meta_description'));
+        }
+
+        $robots = $this->isPageOfMenuItem() ? $params->get('robots') : 'noindex, nofollow';
+
+        if ($robots) {
+            $document->setMetaData('robots', $robots);
+        }
+    }
+
+    /** Not a form for one member, a message or another page that only exists as a link: search engines have no use for those. */
+    private function isPageOfMenuItem(): bool
+    {
+        $menu = $this->app->getMenu()->getActive();
+        $query = $menu && $menu->component === 'com_uddeim' ? $menu->query : [];
+
+        foreach (['task', 'recip', 'runame'] as $name) {
+            if ($this->input->exists($name) && $this->input->getString($name) !== (string) ($query[$name] ?? '')) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function route(): void
