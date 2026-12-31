@@ -942,7 +942,13 @@ class DisplayController extends BaseController
             $userId = \uddeIMgetIDfromUsername($userName);
         }
 
-        return $userId ? \uddeIMgetRecipientNameFromID($userId, $config, true) : '';
+        // Only a member who can get messages from visitors is filled in.
+        if (!$userId || \uddeIMgetUserBlock($userId) || \uddeIMisRecipientBlockedPublic($userId, $config)
+            || !(\uddeIMexistsEMN($userId) ? \uddeIMgetEMNpublic($userId) : $config->pubfrontenddefault)) {
+            return '';
+        }
+
+        return \uddeIMgetRecipientNameFromID($userId, $config, true);
     }
 
     /** Send the message and go to the next page. Returns only after a fault, then the form is shown again. */
