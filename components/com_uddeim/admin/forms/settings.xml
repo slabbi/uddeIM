@@ -260,6 +260,7 @@
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
+    <field name="config_downloadcheck" label="COM_UDDEIM_SETTING_DOWNLOADCHECK_LABEL" description="COM_UDDEIM_SETTING_DOWNLOADCHECK_DESC" showon="config_enabledownload:1" type="list" class="form-select" />
   </fieldset>
   <fieldset name="datetime" label="COM_UDDEIM_SETTING_TAB_DATETIME">
     <field name="config_datumsformat" label="COM_UDDEIM_SETTING_DATUMSFORMAT_LABEL" description="COM_UDDEIM_SETTING_DATUMSFORMAT_DESC" type="list" class="form-select" required="true" />

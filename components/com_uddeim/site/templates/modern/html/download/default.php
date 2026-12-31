@@ -16,7 +16,9 @@ use Joomla\CMS\Language\Text;
 <div id="uddeim-m" class="uim-single">
     <p><a href="<?php echo $this->backUrl; ?>"><span class="uim-i uim-i-back"></span> <?php echo Text::_('COM_UDDEIM_CONFIRM_BACK'); ?></a></p>
     <h3><?php echo Text::_('COM_UDDEIM_DOWNLOAD'); ?></h3>
-    <p class="uim-lead"><?php echo $this->step === 'code' ? Text::sprintf('COM_UDDEIM_CONFIRM_CODE_EXP', $this->email) : Text::_($this->step === 'ready' ? 'COM_UDDEIM_CONFIRM_READY' : 'COM_UDDEIM_CONFIRM_EXP'); ?></p>
+    <p class="uim-lead"><?php echo Text::sprintf([
+        'ready' => 'COM_UDDEIM_CONFIRM_READY', 'code' => 'COM_UDDEIM_CONFIRM_CODE_EXP', 'send' => 'COM_UDDEIM_CONFIRM_SEND_EXP', 'password' => 'COM_UDDEIM_CONFIRM_EXP',
+    ][$this->step], $this->email); ?></p>
     <?php if ($this->error !== '') : ?>
         <p class="uddeim-warning" role="alert"><?php echo $this->error; ?></p>
     <?php endif; ?>
@@ -32,8 +34,10 @@ use Joomla\CMS\Language\Text;
             <input type="text" class="form-control" id="uddeim-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" autofocus>
             <div class="uim-save">
                 <button type="submit" class="uim-btn uim-primary" name="confirm" value="code"><?php echo Text::_('COM_UDDEIM_CONFIRM_NEXT'); ?></button>
-                <button type="submit" class="uim-btn" name="confirm" value="ask"><?php echo Text::_('COM_UDDEIM_CONFIRM_USE_PASSWORD'); ?></button>
+                <button type="submit" class="uim-btn" name="confirm" value="<?php echo $this->allowsPassword ? 'ask' : 'send'; ?>"><?php echo Text::_($this->allowsPassword ? 'COM_UDDEIM_CONFIRM_USE_PASSWORD' : 'COM_UDDEIM_CONFIRM_SEND_AGAIN'); ?></button>
             </div>
+        <?php elseif ($this->step === 'send') : ?>
+            <button type="submit" class="uim-btn uim-primary" name="confirm" value="send"><?php echo Text::_('COM_UDDEIM_CONFIRM_SEND'); ?></button>
         <?php else : ?>
             <label class="uim-caption" for="uddeim-password"><?php echo Text::_('JGLOBAL_PASSWORD'); ?></label>
             <input type="password" class="form-control" id="uddeim-password" name="accountpass" autocomplete="current-password" autofocus>

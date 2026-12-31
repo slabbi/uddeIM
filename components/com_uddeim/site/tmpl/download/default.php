@@ -31,7 +31,10 @@ use Joomla\CMS\Language\Text;
                 <p><?php echo Text::sprintf('COM_UDDEIM_CONFIRM_CODE_EXP', $this->email); ?></p>
                 <p><label for="uddeim-code"><?php echo Text::_('COM_UDDEIM_CONFIRM_CODE'); ?></label> <input type="text" id="uddeim-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" /></p>
                 <button type="submit" class="button" name="confirm" value="code"><?php echo Text::_('COM_UDDEIM_CONFIRM_NEXT'); ?></button>
-                <button type="submit" class="button" name="confirm" value="ask"><?php echo Text::_('COM_UDDEIM_CONFIRM_USE_PASSWORD'); ?></button>
+                <button type="submit" class="button" name="confirm" value="<?php echo $this->allowsPassword ? 'ask' : 'send'; ?>"><?php echo Text::_($this->allowsPassword ? 'COM_UDDEIM_CONFIRM_USE_PASSWORD' : 'COM_UDDEIM_CONFIRM_SEND_AGAIN'); ?></button>
+            <?php elseif ($this->step === 'send') : ?>
+                <p><?php echo Text::sprintf('COM_UDDEIM_CONFIRM_SEND_EXP', $this->email); ?></p>
+                <button type="submit" class="button" name="confirm" value="send"><?php echo Text::_('COM_UDDEIM_CONFIRM_SEND'); ?></button>
             <?php else : ?>
                 <p><?php echo Text::_('COM_UDDEIM_CONFIRM_EXP'); ?></p>
                 <p><label for="uddeim-password"><?php echo Text::_('JGLOBAL_PASSWORD'); ?></label> <input type="password" id="uddeim-password" name="accountpass" autocomplete="current-password" /></p>

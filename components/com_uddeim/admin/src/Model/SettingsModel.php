@@ -115,6 +115,7 @@ class SettingsModel extends FormModel
         return [
             'cryptmode' => ['5'=>Text::_('COM_UDDEIM_CRYPTMODE_SITEKEY'), '4'=>Text::_('COM_UDDEIM_ADM_CRYPT4'), '3'=>Text::_('COM_UDDEIM_ADM_CRYPT3'), '2'=>Text::_('COM_UDDEIM_ADM_CRYPT2'), '1'=>Text::_('COM_UDDEIM_ADM_CRYPT1'), '0'=>Text::_('COM_UDDEIM_ADM_CRYPT0')],
             'mailsystem' => ['1'=>Text::_('COM_UDDEIM_ADM_MAILSYSTEM_MOSMAIL'), '0'=>Text::_('COM_UDDEIM_ADM_MAILSYSTEM_PHPMAIL'), '4'=>'php mail - force \r\n [header]'],
+            'downloadcheck' => ['1'=>Text::_('COM_UDDEIM_ADM_DOWNLOADCHECK_PASSWORD'), '2'=>Text::_('COM_UDDEIM_ADM_DOWNLOADCHECK_CODE'), '0'=>Text::_('COM_UDDEIM_ADM_DOWNLOADCHECK_NONE')],
             'captchatype' => ['0'=>Text::_('COM_UDDEIM_ADM_CAPTCHA_INTERNAL'), '1'=>Text::_('COM_UDDEIM_ADM_CAPTCHA_NUM'), '2'=>Text::_('COM_UDDEIM_ADM_CAPTCHA_RECAPTCHA2')],
             'usecaptcha' => ['4'=>Text::_('COM_UDDEIM_ADM_CAPTCHAF4'), '3'=>Text::_('COM_UDDEIM_ADM_CAPTCHAF3'), '2'=>Text::_('COM_UDDEIM_ADM_CAPTCHAF2'), '1'=>Text::_('COM_UDDEIM_ADM_CAPTCHAF1'), '0'=>Text::_('COM_UDDEIM_ADM_CAPTCHAF0')],
             'fileadminignitiononly' => ['1' => Text::_('COM_UDDEIM_ADM_FILEADMINIGNITIONONLY_YES'), '0' => Text::_('COM_UDDEIM_ADM_FILEADMINIGNITIONONLY_NO'), '2' => Text::_('COM_UDDEIM_ADM_FILEADMINIGNITIONONLY_MANUALLY'), '3' => Text::_('COM_UDDEIM_SETTING_IGNITION_TASK')],

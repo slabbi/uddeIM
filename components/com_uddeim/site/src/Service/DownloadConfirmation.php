@@ -17,9 +17,15 @@ use Joomla\Database\ParameterType;
  * Asks who is there before the messages are downloaded, because someone else can use a device that is still logged in.
  * The user enters the password of the account, or a code that uddeIM sends by e-mail: who logs in with another
  * service does not know a password. After that, downloads are possible for some minutes.
+ * The administrator chooses this in the setting downloadcheck.
  */
 final class DownloadConfirmation
 {
+    /** Values of the setting downloadcheck. */
+    private const NONE = 0;
+
+    private const ALWAYS_CODE = 2;
+
     private const SESSION = 'com_uddeim.download_confirmed';
 
     /** The attempts and the code are kept with the user: a new session must not give new attempts. */
@@ -42,9 +48,19 @@ final class DownloadConfirmation
 
     public function isConfirmed(): bool
     {
+        if ((int) $this->config->downloadcheck === self::NONE) {
+            return true;
+        }
+
         [$userId, $until] = (array) Factory::getApplication()->getSession()->get(self::SESSION, []) + [0, 0];
 
         return (int) $userId === $this->userId && $until > time();
+    }
+
+    /** With "always a code" only while uddeIM cannot send e-mail: a download without any check is never the result. */
+    public function allowsPassword(): bool
+    {
+        return (int) $this->config->downloadcheck !== self::ALWAYS_CODE || $this->getHiddenEmail() === '';
     }
 
     /** The address for a code, partly hidden, or empty when uddeIM cannot send e-mail. */
@@ -68,7 +84,7 @@ final class DownloadConfirmation
     public function checkPassword(string $password): string
     {
         return $this->check(
-            fn (): bool => $password !== '' && UserHelper::verifyPassword($password, (string) $this->user->password, $this->userId),
+            fn (): bool => $this->allowsPassword() && $password !== '' && UserHelper::verifyPassword($password, (string) $this->user->password, $this->userId),
             'COM_UDDEIM_CONFIRM_WRONG_PASSWORD'
         );
     }

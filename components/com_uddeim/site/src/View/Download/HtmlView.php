@@ -10,11 +10,14 @@ use Uddeim\Component\Uddeim\Site\View\MailboxHtmlView;
 /** Asks for the password or a code before the messages are downloaded. */
 class HtmlView extends MailboxHtmlView
 {
-    /** @var string password, code, or ready when the download can start */
+    /** @var string password, send (only a code is possible, and it is not sent yet), code, or ready when the download can start */
     public $step = 'password';
 
     /** @var string what is wrong, empty when nothing is */
     public $error = '';
+
+    /** @var bool whether the user can choose the password instead of a code */
+    public $allowsPassword = true;
 
     /** @var string address for a code, partly hidden, empty when that is not possible */
     public $email = '';

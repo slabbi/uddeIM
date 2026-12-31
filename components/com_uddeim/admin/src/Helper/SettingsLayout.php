@@ -58,7 +58,7 @@ final class SettingsLayout
             'spam'          => ['usecaptcha', 'captchatype', 'captchalen', 'recaptchapub', 'recaptchaprv', 'timedelay', 'waitdays'],
         ],
         'archive' => [
-            'archive'       => ['allowarchive', 'maxarchive', 'enabledownload', 'inboxlimit', 'showinboxlimit'],
+            'archive'       => ['allowarchive', 'maxarchive', 'enabledownload', 'downloadcheck', 'inboxlimit', 'showinboxlimit'],
         ],
         'datetime' => [
             'dates'         => ['datumsformat', 'ldatumsformat', 'timezone', 'stime'],

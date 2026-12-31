@@ -130,10 +130,12 @@ class DisplayController extends BaseController
         $view->fields = $fields;
         $view->error  = $error;
         $view->email  = $confirmation->getHiddenEmail();
+        $view->allowsPassword = $confirmation->allowsPassword();
         $view->step   = match (true) {
             $confirmation->isConfirmed()                                                        => 'ready',
             \in_array($action, ['send', 'code'], true) && $view->email && $confirmation->hasCode() => 'code',
-            default                                                                             => 'password',
+            $view->allowsPassword                                                               => 'password',
+            default                                                                             => 'send',
         };
         $view->display();
 
