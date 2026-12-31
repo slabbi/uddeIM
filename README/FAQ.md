@@ -42,7 +42,7 @@ Yes. Create a menu item of the uddeIM component, also if you only use the module
 The page **My overview** shows, for the user who is logged in:
 
 - the newest conversations, with the number of new messages;
-- unread notices, for example of the forum;
+- unread notices, for example of the forum, or of JEM and HikaShop with [their add-ons](../docs/add-ons.md);
 - new replies in topics of Kunena that the user is subscribed to;
 - requests and connections of Community Builder. A request can be accepted or declined on the page.
 
