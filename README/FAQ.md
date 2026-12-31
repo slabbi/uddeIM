@@ -537,6 +537,8 @@ Yes, turn on **Allow download** on the tab Archive of the settings. Users then f
 
 The archive has a button to download the selected messages, and one to send them to yourself by e-mail.
 
+Before a download, uddeIM asks for the password of the account. A user who logs in with another service and has no password can get a code by e-mail instead, if uddeIM may send e-mail. After that, downloads are possible for 10 minutes. After five wrong attempts, the user has to wait 15 minutes.
+
 Messages in the trash are not included, attachments are listed by name, and the text of messages that are encrypted with a password is left out. The file itself is not encrypted.
 
 ### Can I see what administrators and users did?

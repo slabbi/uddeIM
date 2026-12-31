@@ -15,6 +15,7 @@ use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Event\Event;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\ContactPage;
+use Uddeim\Component\Uddeim\Site\Service\DownloadConfirmation;
 use Uddeim\Component\Uddeim\Site\Service\GuestForm;
 use Uddeim\Component\Uddeim\Site\Service\MessageExport;
 use Uddeim\Component\Uddeim\Site\Service\MessageForm;
@@ -89,10 +90,54 @@ class DisplayController extends BaseController
 
         $box    = $isArchive ? 'archive' : $this->input->getCmd('box', 'all');
         $format = $this->input->getCmd('type', 'html');
-        (new MessageExport($userId, $config))->send(
-            isset(MessageExport::BOXES[$box]) ? $box : 'all', isset(MessageExport::FORMATS[$format]) ? $format : 'html', $isArchive ? $ids : []
-        );
+        $box    = isset(MessageExport::BOXES[$box]) ? $box : 'all';
+        $format = isset(MessageExport::FORMATS[$format]) ? $format : 'html';
+
+        if ($this->confirmDownload($userId, $itemId, $config, $isArchive
+            ? [['from', 'archive'], ['type', $format], ...array_map(static fn (int $id): array => ['arcmes[]', $id], $ids)]
+            : [['box', $box], ['type', $format]])) {
+            return;
+        }
+
+        (new MessageExport($userId, $config))->send($box, $format, $isArchive ? $ids : []);
         \uddeJSEFredirect($back, Text::_('COM_UDDEIM_DOWNLOAD_NONE'), '', 'warning');
+    }
+
+    /**
+     * Asks for the password or a code before a download.
+     *
+     * @param array<int, array{string, string|int}> $fields what the user wants to download
+     *
+     * @return bool whether the page was shown, so the download has to wait
+     */
+    private function confirmDownload(int $userId, int $itemId, object $config, array $fields): bool
+    {
+        $confirmation = new DownloadConfirmation($userId, $config);
+        $action       = $this->input->post->getCmd('confirm', '');
+
+        if ($confirmation->isConfirmed() && $action === '') {
+            return false;
+        }
+
+        $error = match ($action) {
+            'password' => $confirmation->checkPassword((string) $this->input->post->get('accountpass', '', 'raw')),
+            'code'     => $confirmation->checkCode($this->input->post->getString('code', '')),
+            'send'     => $confirmation->sendCode(),
+            default    => '',
+        };
+
+        $view         = $this->createMailboxView('Download', $userId, $itemId, $config);
+        $view->fields = $fields;
+        $view->error  = $error;
+        $view->email  = $confirmation->getHiddenEmail();
+        $view->step   = match (true) {
+            $confirmation->isConfirmed()                                                        => 'ready',
+            \in_array($action, ['send', 'code'], true) && $view->email && $confirmation->hasCode() => 'code',
+            default                                                                             => 'password',
+        };
+        $view->display();
+
+        return true;
     }
 
     /** Why this visitor cannot open the mailbox. Who is not logged in, can do that first and then comes back here. */
