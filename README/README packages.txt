@@ -26,6 +26,8 @@ plug_uddeim_user_j50              removes the uddeIM data of a user when
                                   the Joomla account is deleted
 plug_uddeim_privacy_j50           messages and settings of a user in the
                                   privacy requests of Joomla
+plug_uddeim_actionlog_j50         actions of administrators and users in
+                                  the action log of Joomla
 plug_uddeim_task_j50              scheduled tasks: clean-up of messages
                                   and attachments, reminder e-mails
 cb2_plug_pms_uddeim_j50           Community Builder: messages
@@ -212,6 +214,15 @@ Privacy). An export contains the messages, settings, contact lists
 and blocks of the user. A removal deletes these, but messages stay
 in the mailboxes of other users. Works for guests too, by their
 e-mail address. Enable the plugin after installation.
+
+
+plug_uddeim_actionlog                                    (PLUGIN)
+------------------------------------------------------------------
+Writes what administrators and users do in uddeIM to the action log
+of Joomla (Users > User Actions Log): changed settings, delivered
+and deleted messages, reports, blocks and more. Never the text of
+messages. Enable the plugin after installation; its options choose
+what is logged.
 
 
 plug_uddeim_task                                         (PLUGIN)

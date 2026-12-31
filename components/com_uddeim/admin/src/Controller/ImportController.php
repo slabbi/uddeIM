@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Uddeim\Component\Uddeim\Administrator\Helper\Actions;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\Model\ImportModel;
@@ -43,6 +44,7 @@ class ImportController extends BaseController
         }
 
         $model->import($type, $batch ? $start : 0, $batch ? ImportModel::BATCH : 0, $config);
+        Actions::tell('import.run', [], ['source' => $model->getSourceName($type)]);
         $this->setMessage(strip_tags($batch ? Text::_('COM_UDDEIM_ADM_PARTIALIMPORTDONE') : Text::_('COM_UDDEIM_ADM_IMPORTDONE')));
     }
 }

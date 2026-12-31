@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Uddeim\Component\Uddeim\Administrator\Helper\Actions;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
@@ -24,9 +25,14 @@ class McpController extends BaseController
         $ids = $this->selectedMessages();
 
         if ($ids) {
-            $legacy = LegacyBootstrap::load();
-            $count  = $this->getModel('Mcp', 'Administrator', ['ignore_request' => true])->deliver($ids, $legacy['config']);
+            $legacy  = LegacyBootstrap::load();
+            $senders = Actions::sendersOfMessages($ids);
+            $count   = $this->getModel('Mcp', 'Administrator', ['ignore_request' => true])->deliver($ids, $legacy['config']);
             $this->setMessage(Text::sprintf('COM_UDDEIM_MCP_N_DELIVERED', $count));
+
+            if ($count) {
+                Actions::tell('messages.deliver', $senders, ['number' => $count]);
+            }
         }
     }
 
@@ -36,8 +42,13 @@ class McpController extends BaseController
         $ids = $this->selectedMessages();
 
         if ($ids) {
-            $count = $this->getModel('Mcp', 'Administrator', ['ignore_request' => true])->delete($ids);
+            $senders = Actions::sendersOfMessages($ids);
+            $count   = $this->getModel('Mcp', 'Administrator', ['ignore_request' => true])->delete($ids);
             $this->setMessage(Text::sprintf('COM_UDDEIM_MCP_N_DELETED', $count));
+
+            if ($count) {
+                Actions::tell('messages.delete', $senders, ['number' => $count]);
+            }
         }
     }
 

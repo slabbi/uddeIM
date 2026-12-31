@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Uddeim\Component\Uddeim\Administrator\Helper\Actions;
 use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
@@ -41,12 +42,21 @@ class MaintenanceController extends BaseController
         );
         $done = $this->getModel('Maintenance', 'Administrator', ['ignore_request' => true])->repair($config, $chosen, $only);
         $lines = [];
+        $repaired = [];
 
         foreach ($done as $name => $number) {
             $lines[] = Text::_('COM_UDDEIM_CHECK_' . strtoupper($name)) . ': ' . $number;
+
+            if ($number) {
+                $repaired[] = end($lines);
+            }
         }
 
         $this->setMessage(Text::sprintf('COM_UDDEIM_REPAIR_DONE', implode('; ', $lines)));
+
+        if ($repaired) {
+            Actions::tell('maintenance.repair', [], ['result' => implode('; ', $repaired)]);
+        }
 
         // The attachments of messages that are gone are left for that clean-up.
         if (($done['mailbox'] ?? 0) + ($done['others'] ?? 0) && uddeIMgetUnusedFiles($config)) {
@@ -60,6 +70,7 @@ class MaintenanceController extends BaseController
         $config = $this->allowed();
         uddeIMdoPrune($config);
         $this->setMessage(Text::_('COM_UDDEIM_ADM_PRUNE_DONE'));
+        Actions::tell('maintenance.prune');
     }
 
     /** Delete expired file attachments (was task=filemaintenanceprune). */
@@ -75,6 +86,7 @@ class MaintenanceController extends BaseController
 
         uddeIMdoFilePrune($config);
         $this->setMessage(Text::_('COM_UDDEIM_ADM_FILEPRUNE_DONE'));
+        Actions::tell('maintenance.fileprune');
     }
 
     /** Enable the task plugin and create the missing scheduled tasks. */
@@ -89,6 +101,7 @@ class MaintenanceController extends BaseController
         try {
             $this->getModel('Maintenance', 'Administrator', ['ignore_request' => true])->setupScheduledTasks();
             $this->setMessage(Text::_('COM_UDDEIM_TASKS_SETUP_DONE'));
+            Actions::tell('maintenance.tasks');
         } catch (\RuntimeException $e) {
             $this->setMessage(Text::sprintf('COM_UDDEIM_TASKS_SETUP_FAILED', $e->getMessage()), 'error');
         }
@@ -104,12 +117,14 @@ class MaintenanceController extends BaseController
             // After a move to another server the files can already be there.
             if ($found = Attachments::adopt($target)) {
                 $this->setMessage(Text::sprintf('COM_UDDEIM_ATTFOLDER_ADOPTED', $found[0], $found[1], Attachments::folder()));
+                Actions::tell('maintenance.folder');
 
                 return;
             }
 
             $moved = Attachments::move($target, !$config->unprotectdownloads);
             $this->setMessage(Text::sprintf('COM_UDDEIM_ATTFOLDER_MOVED', $moved, Attachments::folder()));
+            Actions::tell('maintenance.folder');
         } catch (\RuntimeException $e) {
             $this->setMessage(Text::_($e->getMessage()), 'error');
         }
@@ -122,6 +137,7 @@ class MaintenanceController extends BaseController
 
         if (Attachments::claim()) {
             $this->setMessage(Text::_('COM_UDDEIM_ATTFOLDER_CLAIMED'));
+            Actions::tell('maintenance.folder');
         } else {
             $this->setMessage(Text::_('COM_UDDEIM_ATTFOLDER_MISSING'), 'error');
         }
@@ -150,6 +166,7 @@ class MaintenanceController extends BaseController
         try {
             if (\UddeimUnicodeSchemaMigration::migrateOnline(uddeIMgetDatabase())) {
                 $this->setMessage(Text::_('COM_UDDEIM_UNICODE_READY'));
+                Actions::tell('maintenance.unicode');
             } else {
                 $this->app->enqueueMessage(Text::_('COM_UDDEIM_UNICODE_BUSY'), 'warning');
             }

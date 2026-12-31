@@ -31,6 +31,7 @@ use Joomla\Registry\Registry;
 use Joomla\Utilities\IpHelper;
 use Kunena\Forum\Libraries\Access\KunenaAccess;
 use Kunena\Forum\Libraries\User\KunenaUserHelper;
+use Uddeim\Component\Uddeim\Administrator\Helper\Actions;
 use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
@@ -137,6 +138,8 @@ function uddeIMsaveAutoresponderEMN($myself, $item_id, $autorespondertext, $auto
 		$autorespondertext = uddeIM_utf8_substr($config->languagecharset, $autorespondertext, 0, $config->maxlength);
 	if (!uddeIMexistsEMN($myself))
 		uddeIMinsertEMNdefaults($myself, $config);
+	if (uddeIMgetEMNautoresponder($myself) != $valueautoresponder)
+		Actions::tell($valueautoresponder ? 'responder.on' : 'responder.off', [], [], (int)$myself);
 	uddeIMupdateEMNautoresponder($myself, $valueautoresponder);
 	if ($valueautoresponder)
 		uddeIMupdateEMNautorespondertext($myself, $autorespondertext);
@@ -155,9 +158,14 @@ function uddeIMsaveAutoforwardEMN($myself, $item_id, $autoforwardid, $autoforwar
 	if (!uddeIMexistsEMN($myself))
 		uddeIMinsertEMNdefaults($myself, $config);
 
+	$was = uddeIMgetEMNautoforward($myself) ? uddeIMgetEMNautoforwardid($myself) : 0;
 	uddeIMupdateEMNautoforward($myself, $valueautoforward);
 	if ($valueautoforward)
 		uddeIMupdateEMNautoforwardid($myself, $autoforwardid);
+	if ($valueautoforward && $was != $autoforwardid)
+		Actions::tell('forward.on', [$autoforwardid], [], (int)$myself);
+	elseif (!$valueautoforward && $was)
+		Actions::tell('forward.off', [], [], (int)$myself);
 	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=forward", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
 }
 

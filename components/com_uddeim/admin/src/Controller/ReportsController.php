@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Uddeim\Component\Uddeim\Administrator\Helper\Actions;
 use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
@@ -57,6 +58,7 @@ class ReportsController extends BaseController
             return;
         }
 
+        Actions::tell('reports.download', [$file->fromid]);
         require_once $legacy['pathtouser'] . '/attachment.php';
         Attachments::send($file, uddeIMext2mime(pathinfo($file->filename, PATHINFO_EXTENSION)));
     }
@@ -67,10 +69,15 @@ class ReportsController extends BaseController
         $ids = $this->selectedReports();
 
         if ($ids) {
-            $legacy = LegacyBootstrap::load();
-            $held   = $this->getModel('Reports', 'Administrator', ['ignore_request' => true])->heldMessages($ids);
-            $count  = $this->getModel('Mcp', 'Administrator', ['ignore_request' => true])->deliver($held, $legacy['config']);
+            $legacy  = LegacyBootstrap::load();
+            $held    = $this->getModel('Reports', 'Administrator', ['ignore_request' => true])->heldMessages($ids);
+            $senders = Actions::sendersOfMessages($held);
+            $count   = $this->getModel('Mcp', 'Administrator', ['ignore_request' => true])->deliver($held, $legacy['config']);
             $this->setMessage(Text::sprintf('COM_UDDEIM_MCP_N_DELIVERED', $count), $count ? 'message' : 'warning');
+
+            if ($count) {
+                Actions::tell('messages.deliver', $senders, ['number' => $count]);
+            }
         }
     }
 
@@ -80,8 +87,10 @@ class ReportsController extends BaseController
         $ids = $this->selectedReports();
 
         if ($ids) {
-            $count = $this->getModel('Reports', 'Administrator', ['ignore_request' => true])->removeReports($ids);
+            $senders = Actions::sendersOfReports($ids);
+            $count   = $this->getModel('Reports', 'Administrator', ['ignore_request' => true])->removeReports($ids);
             $this->setMessage(Text::sprintf('COM_UDDEIM_REPORTS_N_REMOVED', $count));
+            Actions::tell('reports.remove', $senders, ['number' => $count]);
         }
     }
 
@@ -91,8 +100,10 @@ class ReportsController extends BaseController
         $ids = $this->selectedReports();
 
         if ($ids) {
-            $count = $this->getModel('Reports', 'Administrator', ['ignore_request' => true])->deleteMessages($ids);
+            $senders = Actions::sendersOfReports($ids);
+            $count   = $this->getModel('Reports', 'Administrator', ['ignore_request' => true])->deleteMessages($ids);
             $this->setMessage(Text::sprintf('COM_UDDEIM_REPORTS_N_DELETED', $count, \count($ids)));
+            Actions::tell('reports.deletemessages', $senders, ['number' => $count, 'reports' => \count($ids)]);
         }
     }
 
@@ -102,9 +113,11 @@ class ReportsController extends BaseController
         $ids = $this->selectedReports();
 
         if ($ids) {
-            $legacy = LegacyBootstrap::load();
+            $legacy  = LegacyBootstrap::load();
+            $senders = Actions::sendersOfReports($ids);
             [$recipients, $reports] = $this->getModel('Reports', 'Administrator', ['ignore_request' => true])->deleteForEveryone($ids, $legacy['config']);
             $this->setMessage(Text::sprintf('COM_UDDEIM_REPORTS_EVERYONE_DONE', $recipients, $reports));
+            Actions::tell('reports.deleteforeveryone', $senders, ['number' => $recipients, 'reports' => $reports]);
         }
     }
 
@@ -117,6 +130,11 @@ class ReportsController extends BaseController
             $count  = $this->getModel('Reports', 'Administrator', ['ignore_request' => true])
                 ->setStatus($ids, $status, (int) $this->app->getIdentity()->id, $legacy['config']);
             $this->setMessage(Text::sprintf('COM_UDDEIM_REPORTS_N_CHANGED', $count, Text::_('COM_UDDEIM_REPORTS_STATUS_' . Reports::STATUSES[$status])));
+
+            if ($count) {
+                $action = [Reports::STATUS_NEW => 'reopen', Reports::STATUS_ACTIVE => 'start', Reports::STATUS_HANDLED => 'handle'][$status];
+                Actions::tell('reports.' . $action, Actions::sendersOfReports($ids), ['number' => $count]);
+            }
         }
     }
 

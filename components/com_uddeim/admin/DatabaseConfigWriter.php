@@ -30,6 +30,8 @@ final class DatabaseConfigWriter
     public const GROUP_TEXT_FIELDS = ['groupsadmin', 'groupsspecial'];
     /** Form fields with their own write route: provider lists, group checkboxes and the message key. */
     public const SPECIAL_FORM_FIELDS = ['showcblink', 'showcbpic', 'showmenulink', 'blockgroups', 'pubblockgroups', 'attachmentgroups', 'grouprules', 'cryptkey', 'oldcryptkeys'];
+    /** @var string[] Names of the settings that the last save() changed. */
+    public array $changed = [];
     public function __construct(private \Joomla\Database\DatabaseInterface $db, private DatabaseConfigReader $reader) {}
 
     public static function policy(): array
@@ -351,6 +353,7 @@ final class DatabaseConfigWriter
                 $this->db->setQuery($q)->execute();
             }
             $this->db->transactionCommit();
+            $this->changed = array_keys(array_filter($next, static fn($value, $name): bool => $value !== ($active[$name] ?? null), ARRAY_FILTER_USE_BOTH));
             return $active['allowarchive']===1 && $next['allowarchive']===0;
         } catch (Throwable $e) {
             $this->db->transactionRollback();

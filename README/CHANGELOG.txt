@@ -636,6 +636,13 @@ New - a page with everything that is new:
 149.) uddeIM Chat and the add-ons have their own update server. New
      versions appear in the list of updates of Joomla.
 
+New - action log of Joomla:
+150.) New optional plugin "Action Log - uddeIM": what administrators and
+     users do in uddeIM is in Users > User Actions Log, for example
+     changed settings, deleted messages, reports and blocks. Its options
+     choose what is logged. Who sends messages to whom is off by default.
+     The text of messages is never in the log.
+
 
 Changes in 5.6.3:
 =================

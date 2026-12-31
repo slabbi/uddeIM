@@ -21,6 +21,7 @@
 		<file type="plugin" id="uddeim" group="user">plug_uddeim_user.zip</file>
 		<file type="plugin" id="uddeim" group="task">plug_uddeim_task.zip</file>
 		<file type="plugin" id="uddeim" group="privacy">plug_uddeim_privacy.zip</file>
+		<file type="plugin" id="uddeim" group="actionlog">plug_uddeim_actionlog.zip</file>
 		<file type="plugin" id="uddeimmodern" group="system">plg_system_uddeimmodern.zip</file>
 		<file type="module" id="mod_uddeimmodern" client="site">mod_uddeimmodern.zip</file>
 	</files>

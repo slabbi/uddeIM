@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Uddeim\Component\Uddeim\Administrator\Helper\Actions;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 use Uddeim\Component\Uddeim\Administrator\Model\EmnModel;
@@ -37,6 +38,7 @@ class UsercheckController extends BaseController
         }
 
         $this->setMessage(Text::_('COM_UDDEIM_USERCHECK_SAVED'));
+        Actions::tell('users.save', [$userId]);
 
         if ($this->getTask() === 'save') {
             $this->setRedirect(ReturnUrl::back());
@@ -58,6 +60,10 @@ class UsercheckController extends BaseController
 
         [$received, $sent] = $model->restoreTrash($userId, $days, LegacyBootstrap::load()['config']);
         $this->setMessage(Text::sprintf('COM_UDDEIM_USERCHECK_RESTORE_DONE', $received, $sent));
+
+        if ($received + $sent) {
+            Actions::tell('users.restore', [$userId], ['number' => $received + $sent]);
+        }
     }
 
     /** Token and access check shared by the actions; goes back to the page of the user. */

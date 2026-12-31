@@ -23,6 +23,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 // ===================================================================================================================
 
 use Joomla\CMS\Factory;
+use Uddeim\Component\Uddeim\Administrator\Helper\Actions;
 
 /**
  * Encrypt a message as set in the configuration ("cryptmode"). Without a password, the types that need one
@@ -115,6 +116,8 @@ function uddeIMdeleteReport($myself, $messageid) {
 	} catch(Exception $e) {
 		throw new Exception("SQL error when attempting to recall a report. " . get_class($e), 0, $e);
 	}
+	if ($database->getAffectedRows())
+		Actions::tell('report.recall', Actions::sendersOfMessages([$messageid]), [], (int)$myself);
 }
 
 // ===================================================================================================================
@@ -378,6 +381,7 @@ function uddeIMinsertBlockerBlocked($blocker, $blocked) {
 	} catch(Exception $e) {
 		throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
 	}
+	Actions::tell('block.add', [$blocked], [], (int)$blocker);
 }
 
 function uddeIMcheckBlockerBlocked($blocker, $blocked) {
@@ -397,6 +401,8 @@ function uddeIMpurgeBlockerBlocked($blocker, $blocked) {
 	} catch(Exception $e) {
 		throw new Exception("SQL error when attempting to delete a blocking. " . get_class($e), 0, $e);
 	}
+	if ($database->getAffectedRows())
+		Actions::tell('block.remove', [$blocked], [], (int)$blocker);
 }
 
 function uddeIMselectBlockerBlockedList($blocker, $config) {

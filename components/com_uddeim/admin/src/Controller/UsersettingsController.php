@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Uddeim\Component\Uddeim\Administrator\Helper\Actions;
 use Uddeim\Component\Uddeim\Administrator\Helper\ReturnUrl;
 
 /**
@@ -25,6 +26,10 @@ class UsersettingsController extends BaseController
         if ($userIds) {
             $count = $this->getModel('Usersettings', 'Administrator', ['ignore_request' => true])->removeSettings($userIds);
             $this->setMessage(Text::sprintf('COM_UDDEIM_USERSET_N_REMOVED', $count));
+
+            if ($count) {
+                Actions::tell('users.reset', $userIds, ['number' => $count]);
+            }
         }
     }
 
@@ -36,6 +41,10 @@ class UsersettingsController extends BaseController
         if ($userIds) {
             [$sent, $received] = $this->getModel('Usersettings', 'Administrator', ['ignore_request' => true])->trashMessages($userIds);
             $this->setMessage(Text::sprintf('COM_UDDEIM_USERSET_N_TRASHED', \count($userIds), $sent, $received));
+
+            if ($sent + $received) {
+                Actions::tell('users.trash', $userIds, ['number' => $sent + $received]);
+            }
         }
     }
 
