@@ -2,7 +2,7 @@
 
 ![uddeIM logo](components/com_uddeim/site/templates/images/uddeim_logo.png)
 
-<a href="docs/screenshots/README.md"><img src="docs/screenshots/inbox.png" alt="The uddeIM inbox on a Joomla site" width="300" align="right"></a>
+<a href="docs/screenshots/README.md"><img src="docs/screenshots/modern-message.png" alt="The uddeIM inbox on a Joomla site, with the list of messages next to the open message" width="300" align="right"></a>
 
 uddeIM (udde Instant Messages) is a private messaging extension for the Joomla content management system. It allows users to exchange messages directly within a website and offers optional modules and integrations with Community Builder, the Kunena forum and the event calendar JEM.
 
@@ -10,15 +10,35 @@ uddeIM (udde Instant Messages) is a private messaging extension for the Joomla c
 
 ## Features
 
-- Send, receive, reply to and manage private messages.
-- Inbox, outbox and trash, with optional message archiving.
-- Search in the text and names of your own messages.
-- User blocking and configurable messaging options.
-- Optional email and on-site notifications, attachments and additional templates.
-- Optional modules.
-- Integrations with Community Builder, the Kunena forum and the event calendar JEM.
+For users:
 
-Available features depend on the installed extensions, their versions and the site configuration.
+- Send, receive, reply to and forward private messages, with formatting, emoji and optional attachments.
+- Inbox, outbox and trash, with an optional archive, or conversations per user.
+- Search in the text and names of your own messages.
+- Contact lists, blocking users, an autoresponder and automatic forwarding.
+- Notices of new messages by e-mail, in a module or as a pop-up.
+- [My overview](README/FAQ.md#how-do-i-show-users-what-is-new-for-them): one page with everything that is new, also from Kunena and Community Builder.
+
+For visitors, if the administrator allows it:
+
+- A [contact form](README/FAQ.md#can-i-make-a-contact-form-with-uddeim) as a menu item, or a link to write to one user. Visitors never see a list of users.
+
+For administrators:
+
+- [Rules per user group](README/FAQ.md#how-do-i-decide-who-may-write-to-whom-and-how-often): who may write to whom, and how many messages per day.
+- Protection against spam: a captcha, limits, a badwords filter, reports by users, and approval of new or [suspicious messages](README/FAQ.md#can-uddeim-hold-suspicious-messages).
+- [Encrypted storage](README/FAQ.md#which-encryption-should-i-choose) of messages in the database, with a key file on the server or a password per message. This is not end-to-end encryption.
+- E-mails with your own [look and texts](README/FAQ.md#how-do-i-change-the-look-of-the-e-mails).
+- Statistics, automatic clean-up, and tools to check and repair the database.
+- Takes part in the [privacy requests](README/FAQ.md#a-user-asks-for-a-copy-or-the-removal-of-personal-data-what-can-i-do) and the [action log](README/FAQ.md#can-i-see-what-administrators-and-users-did) of Joomla.
+
+With other extensions:
+
+- Integrations with [Community Builder](#community-builder-integration), the [Kunena forum](#kunena-integration) and the event calendar [JEM](#jem-integration).
+- [Add-ons](#add-ons) for more extensions, and a chat window.
+- An [API](DEVELOPER/API.md) and events for developers.
+
+Many of these functions are optional and off by default. This list describes the next release, which is still in development; uddeIM 5.6.3 does not have all of them.
 
 ## Requirements and compatibility
 
@@ -177,7 +197,7 @@ See [what each add-on adds, with screenshots](docs/add-ons.md).
 
 ## Templates
 
-uddeIM supports message interface templates. The core component includes a templates directory. Its template `modern` has a layout like a mail app, with the list next to the message, avatars and a layout for phones. A new installation starts with it. An upgrade keeps the template that the site had; select another one with **Display > uddeIM Template**, or see the [screenshots](docs/screenshots/README.md#the-template-modern) first. Historical distributions also documented additional template packs; check availability and compatibility before using them. Back up custom templates before upgrading.
+uddeIM supports message interface templates. The core component includes a templates directory. Its template `modern` has a layout like a mail app, with the list next to the message, avatars and a layout for phones. The [older templates](docs/screenshots/README.md#other-templates) have a list above the message. A new installation starts with it. An upgrade keeps the template that the site had; select another one with **Display > uddeIM Template**, or see the [screenshots](docs/screenshots/README.md) first. Historical distributions also documented additional template packs; check availability and compatibility before using them. Back up custom templates before upgrading.
 
 A Joomla template can also change the pages, colours and icons of uddeIM with normal template overrides. An update of uddeIM does not overwrite these. See [Can I use the template overrides of Joomla?](README/FAQ.md#can-i-use-the-template-overrides-of-joomla)
 

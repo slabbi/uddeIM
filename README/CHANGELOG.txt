@@ -399,7 +399,7 @@ New and improved - reported messages:
 93.) The page "Spam control" is now called "Reported messages". Users
      choose a reason when they report a message: spam, inappropriate,
      threat or something else. A site can change this list on the tab
-     Messages. Administrators give a report a status: new, in progress
+     Blocking. Administrators give a report a status: new, in progress
      or handled. The page also shows the attachments of a reported
      message.
 94.) New setting on the tab Deletion: handled reports are deleted after
@@ -408,7 +408,7 @@ New and improved - reported messages:
 95.) A user can cause at most five e-mails about reports per hour, and an
      administrator gets no e-mail about a report of their own message.
      Reporting a very long message no longer stops with an error.
-96.) New setting on the tab System: "Administrators can read held
+96.) New setting on the tab Blocking: "Administrators can read held
      messages". Without it, the Message Control Center does not show the
      text of messages that wait for approval. Reported messages can
      always be read.
@@ -418,7 +418,7 @@ New and improved - reported messages:
      or deletes them: messages with an unwanted word, with many links,
      with the same text to many users, or from a sender who was reported
      by several users. All of this is off by default, on the tab
-     Messages. The check runs on your own site, no text is sent to
+     Blocking. The check runs on your own site, no text is sent to
      another service.
 99.) Badwords filter: new setting to find only whole words.
 
@@ -566,65 +566,65 @@ New - e-mails with a layout:
      and the use of functions. Every administrator has an own choice.
 
 New - add-ons, separate downloads that are not in pkg_uddeim:
-132.) Add-on for JoomCCK: a button at each record to write to its author,
+136.) Add-on for JoomCCK: a button at each record to write to its author,
      and the notices of JoomCCK in the inbox. Tested with JoomCCK 6.4.10
      on Joomla 5.4 and 6.2.
-133.) Add-on for JoomGallery: a button at each image to write to its
+137.) Add-on for JoomGallery: a button at each image to write to its
      owner. Tested with JoomGallery 4.5.0 on Joomla 5.4 and 6.2.
-134.) Add-on for HikaShop: a button at each product to ask a question,
+138.) Add-on for HikaShop: a button at each product to ask a question,
      and notices about new orders and about the status of an order.
      Tested with HikaShop Starter 6.8.6 on Joomla 5.4 and 6.2.
-135.) Add-on for JEM: notices about registrations, cancellations and
+139.) Add-on for JEM: notices about registrations, cancellations and
      the waiting list of an event, for the attendee and the organiser.
      Tested with JEM 5.0.2 on Joomla 5.4 and 6.2.
-136.) Add-on for JComments: a notice when someone replies to your
+140.) Add-on for JComments: a notice when someone replies to your
      comment, and optionally for the author of the article. Tested with
      JComments 5.0.7 on Joomla 5.4 and 6.2.
 
 New - the plugin plug_uddeim_contentlink:
-137.) Button at each contact of Joomla to write to the linked user. Off
+141.) Button at each contact of Joomla to write to the linked user. Off
      by default.
-138.) Notice for the author when someone else publishes the article. Off
+142.) Notice for the author when someone else publishes the article. Off
      by default.
 
 New - privacy requests of Joomla:
-139.) New optional plugin "Privacy - uddeIM": the messages and settings
+143.) New optional plugin "Privacy - uddeIM": the messages and settings
      of a user or guest are part of the export and the removal in
      Users > Privacy.
 
 New - the plugin plug_uddeim_user:
-140.) Welcome message for new users, with your own text. Off by default.
+144.) Welcome message for new users, with your own text. Off by default.
 
 New - add-on for a helpdesk:
-141.) Add-on for Akeeba Ticket System: notices about new tickets and
+145.) Add-on for Akeeba Ticket System: notices about new tickets and
      replies, for the customer and the support staff. Tested with
      version 5.6.2 (Core) on Joomla 5.4 and 6.2.
 
 New - chat window (release candidate):
-142.) New separate plugin "uddeIM Chat": a chat window on every page for
+146.) New separate plugin "uddeIM Chat": a chat window on every page for
      users who are logged in, with their private messages as
      conversations. Tested on Joomla 5.4 and 6.2.
 
 Fixed - online status:
-143.) Members are no longer shown as online long after they left the
+147.) Members are no longer shown as online long after they left the
      site: the session lifetime of Joomla counts. Sessions of the
      administrator pages do not count. The same check decides about
      e-mails for members who only want one while they are offline.
-144.) The online icon follows the choice of members and the settings in
+148.) The online icon follows the choice of members and the settings in
      Kunena, and the settings of Community Builder.
-145.) A blocked user no longer sees when the other member is online.
-146.) A sent message in a conversation shows the online status of the
+149.) A blocked user no longer sees when the other member is online.
+150.) A sent message in a conversation shows the online status of the
      recipient, not always "online".
 
 New - contact form:
-147.) New type of menu item "Contact form": visitors who are not logged
+151.) New type of menu item "Contact form": visitors who are not logged
      in write to one user, who you choose in the menu item. The address
      of the page does not tell which user that is. You can add a text
      and a name such as "Customer service". If you want, visitors choose
      one of several recipients. They only see the names you enter.
 
 New - a page with everything that is new:
-148.) The page "My overview" shows a user the newest conversations,
+152.) The page "My overview" shows a user the newest conversations,
      unread notices, new replies in topics of Kunena that the user is
      subscribed to, and requests and connections of Community Builder.
      A request can be accepted or declined on the page. An envelope
@@ -633,25 +633,39 @@ New - a page with everything that is new:
      menu" (off by default) in the settings, tab "Display". Users can
      then hide it from the menu in their own settings. The page has
      the colours of the uddeIM template.
-149.) uddeIM Chat and the add-ons have their own update server. New
+153.) uddeIM Chat and the add-ons have their own update server. New
      versions appear in the list of updates of Joomla.
 
 New - action log of Joomla:
-150.) New optional plugin "Action Log - uddeIM": what administrators and
+154.) New optional plugin "Action Log - uddeIM": what administrators and
      users do in uddeIM is in Users > User Actions Log, for example
      changed settings, deleted messages, reports and blocks. Its options
      choose what is logged. Who sends messages to whom is off by default.
      The text of messages is never in the log.
-151.) The plugin "uddeIM Kunena" works with Kunena 8.0 RC2. With an
+155.) The plugin "uddeIM Kunena" works with Kunena 8.0 RC2. With an
      older version of this plugin, the forum does not open after the
      update to RC2. Moderators can read the text of a report in the
      notice.
-152.) A private message from the forum can quote the post: select words
+156.) A private message from the forum can quote the post: select words
      in the post, then click the button "Private message".
-153.) Text between "<" and ">" stays in a message, without these signs, for
+157.) Text between "<" and ">" stays in a message, without these signs, for
      example an address that is copied from an e-mail program. Before, the
      filter for HTML removed the text without a notice. HTML tags are still
      removed.
+
+New and improved - older templates and search engines:
+158.) The older uddeIM templates are easier to read, with more contrast and
+     larger text in the message field. On phones, texts and buttons no
+     longer cover each other. Ten of them have a new look with their own
+     colours. Attachments are below the text of a message.
+159.) The title, the description and the robots setting of the menu item
+     and of Joomla count for the pages of uddeIM. Search engines are told
+     not to list forms for one user and the pages of a mailbox.
+160.) A message that was written in the window of uddeIM Chat has a small
+     icon in the mailbox. Other extensions can do the same, see API.md.
+161.) The plugin "uddeIM Kunena" can hide the notices of the forum outside
+     the forum. Off by default. The unread messages of uddeIM then do not
+     count them.
 
 
 Changes in 5.6.3:

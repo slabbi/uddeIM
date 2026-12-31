@@ -64,7 +64,7 @@ Kunena 8 offers these notices to the extension for private messages, so its own 
 
 The sender is "Forum", replies are not possible and a link opens the post. Users only get notices about posts that they may read. A mention, thank you or other notice caused by a user whom the recipient blocks in uddeIM is left out. While a notice about a topic is unread, more replies in that topic do not give another one. A full inbox gets no notices.
 
-The options of the plugin "uddeIM Kunena" switch the notices on or off for the whole site, choose the kinds and set after how many days unread notices are deleted. On their settings page in uddeIM, users can switch the notices off for themselves or choose which of these kinds they want. Above the inbox, they can choose to see all messages, only private messages or only the notices. The e-mails of the forum do not change.
+The options of the plugin "uddeIM Kunena" switch the notices on or off for the whole site, choose the kinds and set after how many days unread notices are deleted. On their settings page in uddeIM, users can switch the notices off for themselves or choose which of these kinds they want. Above the inbox, they can choose to see all messages, only private messages or only the notices. The e-mails of the forum do not change. Only with Kunena 8, users can choose on their settings page whether they also get the e-mail; the option "E-mail as well, by default" is the choice at the start.
 
 ## Two Forum links after a menu repair
 

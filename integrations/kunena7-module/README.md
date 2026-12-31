@@ -16,4 +16,4 @@ It works with every uddeIM template. If "Other extensions may read messages" is 
 
 When several of these modules are published on one page, only the first one is shown.
 
-The texts are in English and Dutch. Faults are written to the uddeIM log.
+The texts are in English, German, French and Dutch. Faults are written to the uddeIM log.
