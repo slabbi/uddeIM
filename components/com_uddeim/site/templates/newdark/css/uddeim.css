@@ -1051,4 +1051,4 @@ li.menu-inbox img[src$="postbox.gif"] {
 }
 
 /* The page "My overview", see media/com_uddeim/css/overview.css */
-#uddeim { --uddeim-paper: #1f1f1f; --uddeim-ink: gainsboro; --uddeim-link: #6cb2eb; }
+#uddeim { --u-accent: #2f6f9f; --uddeim-paper: #1f1f1f; --uddeim-ink: gainsboro; --uddeim-link: #6cb2eb; }

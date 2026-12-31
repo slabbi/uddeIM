@@ -5,6 +5,15 @@
 	display: inline;
 }
 
+/* Icon of "My overview" in the colour of the text, for the styles without an own icon for this page. */
+#uddeim #uddeim-navbar2 li img[src*="/com_uddeim/templates/default/images/menu_overview."] {
+	object-position: -99rem 0;
+	background: currentColor;
+	--i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z'/%3E%3C/svg%3E");
+	-webkit-mask: var(--i) center / contain no-repeat;
+	mask: var(--i) center / contain no-repeat;
+}
+
 /* The kinds of forum notices only matter when the notices are on. */
 #uddeim .uddeim-noticekinds {
 	margin: 1em 0;

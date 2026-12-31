@@ -1,12 +1,12 @@
 /*
  * uddeIM - GNU/GPLv3, see LICENSES folder.
- * The page "My overview", in every uddeIM style. The colours follow the site template. For your own colour, add this to
- * the CSS of the Joomla template:
+ * The page "My overview", in every uddeIM style. Links and buttons have the colour --u-accent of the uddeIM style, or
+ * without it the colour of the Joomla template. For your own colour, add this to the CSS of the Joomla template:
  *     :root { --uddeim-accent: #0b6e4f; }
  * A uddeIM style with a dark page sets --uddeim-paper, --uddeim-ink and --uddeim-link, see newdark.
  */
 #uddeim #uddeim-m.uddeim-home {
-  --udh-accent: var(--uddeim-accent, var(--cassiopeia-color-primary, var(--bs-primary, #1f5fbf)));
+  --udh-accent: var(--uddeim-accent, var(--u-accent, var(--cassiopeia-color-primary, var(--bs-primary, #1f5fbf))));
   --udh-ink: var(--uddeim-ink, var(--bs-body-color, #1c2127));
   --udh-paper: var(--uddeim-paper, var(--bs-body-bg, #fff));
   --udh-link: var(--uddeim-link, var(--udh-accent));
@@ -18,6 +18,7 @@
   float: none;
   width: auto;
   max-width: none;
+  background: none;
   color: var(--udh-ink);
   font-size: 1rem;
   line-height: 1.4;
@@ -63,7 +64,7 @@
 #uddeim #uddeim-m .uddeim-home-unread .uddeim-home-line { color: var(--udh-ink); }
 #uddeim #uddeim-m .uddeim-home-unread::after { content: ""; flex: none; width: .5rem; height: .5rem; margin-top: .4375rem; border-radius: 50%; background: var(--udh-link); }
 
-#uddeim #uddeim-m .uddeim-home-avatar { position: relative; display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--udh-chosen); color: var(--udh-link); font-weight: 600; }
+#uddeim #uddeim-m .uddeim-home-avatar { position: relative; display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--udh-chosen); font-weight: 600; }
 #uddeim #uddeim-m .uddeim-home-avatar img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; border: 0; border-radius: 50%; object-fit: cover; }
 #uddeim #uddeim-m .uddeim-home-online { position: absolute; inset-block-end: 0; inset-inline-end: 0; width: .75rem; height: .75rem; border: 2px solid var(--udh-paper); border-radius: 50%; background: #2e9e4f; }
 
