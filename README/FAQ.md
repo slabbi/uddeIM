@@ -46,7 +46,7 @@ The page **My overview** shows, for the user who is logged in:
 - new replies in topics of Kunena that the user is subscribed to;
 - requests and connections of Community Builder. A request can be accepted or declined on the page.
 
-A part is left out when its extension is not on the site. The envelope at a name opens a short form on the page, or the window of [uddeIM Chat](../docs/add-ons.md#chat-window) when that is on. A green dot shows who is online, when "Show online status" is on.
+A part is left out when its extension is not on the site. The envelope at a name opens a short form on the page, or the window of [uddeIM Chat](../docs/add-ons.md#chat-window) when that is on. A green dot shows who is online, when "Show online status" is on. On a phone, requests come first and the lists are shorter, with a link to the rest.
 
 There are two ways to open the page, and you can use both:
 

@@ -33,6 +33,19 @@ $write  = function (object $person) use ($text): string {
         . '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>'
         . '<span class="visually-hidden">' . $label . '</span></a>';
 };
+// The link to all items. Phones show fewer of them, see overview.css, so there the number in the link can be another one.
+$more = function (object $part, string $key) use ($plural): string {
+    $onPhone = min(2, count($part->items));
+    $links   = [];
+
+    foreach ($onPhone < count($part->items) ? [' uddeim-home-wide' => count($part->items), ' uddeim-home-small' => $onPhone] : ['' => $onPhone] as $class => $shown) {
+        if ($part->total > $shown) {
+            $links[] = '<p class="uddeim-home-links' . $class . '"><a href="' . $this->escapeText($part->url) . '">' . $plural($key, $part->total - $shown) . '</a></p>';
+        }
+    }
+
+    return implode('', $links);
+};
 ?>
 <?php echo $this->menu; ?>
 <div id="uddeim-m" class="uddeim-home">
@@ -100,9 +113,7 @@ $write  = function (object $person) use ($text): string {
                                 </li>
                             <?php endforeach; ?>
                         </ul>
-                        <?php if ($this->notices->total > count($this->notices->items)) : ?>
-                            <p class="uddeim-home-links"><a href="<?php echo $this->escapeText($this->notices->url); ?>"><?php echo $plural('N_MORE', $this->notices->total - count($this->notices->items)); ?></a></p>
-                        <?php endif; ?>
+                        <?php echo $more($this->notices, 'N_MORE'); ?>
                     </section>
                 <?php endif; ?>
 
@@ -123,9 +134,7 @@ $write  = function (object $person) use ($text): string {
                                     </li>
                                 <?php endforeach; ?>
                             </ul>
-                            <?php if ($this->forum->total > count($this->forum->items)) : ?>
-                                <p class="uddeim-home-links"><a href="<?php echo $this->escapeText($this->forum->url); ?>"><?php echo $plural('N_TOPICS', $this->forum->total - count($this->forum->items)); ?></a></p>
-                            <?php endif; ?>
+                            <?php echo $more($this->forum, 'N_TOPICS'); ?>
                         <?php else : ?>
                             <p class="uddeim-home-quiet"><?php echo $text('NO_REPLIES'); ?></p>
                         <?php endif; ?>
@@ -135,7 +144,7 @@ $write  = function (object $person) use ($text): string {
         <?php endif; ?>
 
         <?php if ($this->connections) : ?>
-            <div class="uddeim-home-column">
+            <div class="uddeim-home-column<?php echo $this->connections->requests ? ' uddeim-home-waiting' : ''; ?>">
                 <section class="uddeim-home-part uddeim-home-connections">
                     <h3><?php echo $text('CONNECTIONS'); ?><?php if ($this->connections->online) : ?> <span class="uddeim-home-total"><?php echo $text('N_ONLINE', $this->connections->online); ?></span><?php endif; ?></h3>
                     <?php foreach ($this->connections->requests as $item) : ?>

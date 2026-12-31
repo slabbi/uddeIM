@@ -14,6 +14,7 @@
   --udh-soft: color-mix(in srgb, var(--udh-ink) 6%, var(--udh-paper));
   --udh-line: color-mix(in srgb, var(--udh-ink) 15%, var(--udh-paper));
   --udh-chosen: color-mix(in srgb, var(--udh-accent) 10%, var(--udh-paper));
+  container-type: inline-size;
   float: none;
   width: auto;
   max-width: none;
@@ -41,7 +42,7 @@
 #uddeim #uddeim-m .uddeim-home-me a:hover span { text-decoration: underline; }
 #uddeim #uddeim-m .uddeim-home-warning { margin: 0 0 1rem; padding: .75rem 1rem; border: 1px solid var(--udh-line); border-inline-start: 4px solid #c98a00; border-radius: .5rem; }
 
-/* The columns are next to each other where they fit, and below each other on a phone. */
+/* The columns are next to each other where they fit. For smaller places, see the end of this file. */
 #uddeim #uddeim-m .uddeim-home-columns { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; }
 #uddeim #uddeim-m .uddeim-home-column { display: grid; flex: 1 1 17rem; gap: 1rem; min-width: 0; }
 #uddeim #uddeim-m .uddeim-home-column:only-child { max-width: 40rem; }
@@ -82,11 +83,38 @@
 #uddeim #uddeim-m .uddeim-home-second { border-color: var(--udh-line); background: var(--udh-paper); color: var(--udh-ink); }
 #uddeim #uddeim-m .uddeim-home-second:hover { background: var(--udh-soft); }
 
+#uddeim #uddeim-m .uddeim-home-links.uddeim-home-small { display: none; }
 #uddeim #uddeim-m .uddeim-home-quiet { margin: 0; color: var(--udh-muted); font-size: .9375rem; }
 #uddeim #uddeim-m .uddeim-home-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: .5rem 0 0; font-size: .9375rem; }
 #uddeim #uddeim-m .uddeim-home-links .uddeim-home-button { flex: none; }
 #uddeim #uddeim-m .uddeim-home-links a:not(.uddeim-home-button) { padding: .5rem 0; }
 #uddeim #uddeim-m .uddeim-home-links a:not(.uddeim-home-button):hover { text-decoration: underline; }
+
+/* Tablet: two columns, with the connections below the messages. */
+@container (min-width: 35rem) and (max-width: 52.99rem) {
+  #uddeim #uddeim-m .uddeim-home-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+  #uddeim #uddeim-m .uddeim-home-column:only-child { grid-column: 1 / -1; width: 100%; }
+  #uddeim #uddeim-m .uddeim-home-column:nth-child(2) { grid-area: 1 / 2 / span 2; }
+}
+
+/* Phone: one column with less in it. Requests that wait for an answer come first. What is left out is behind the link of its part. */
+@container (max-width: 34.99rem) {
+  #uddeim #uddeim-m .uddeim-home-columns { flex-direction: column; align-items: stretch; gap: .75rem; }
+  #uddeim #uddeim-m .uddeim-home-column { flex: none; gap: .75rem; }
+  #uddeim #uddeim-m .uddeim-home-waiting { order: -1; }
+  #uddeim #uddeim-m .uddeim-home-part { padding: .75rem 1rem; }
+  #uddeim #uddeim-m .uddeim-home-messages li:nth-child(n + 4),
+  #uddeim #uddeim-m .uddeim-home-notices li:nth-child(n + 3),
+  #uddeim #uddeim-m .uddeim-home-forum li:nth-child(n + 3),
+  #uddeim #uddeim-m .uddeim-home-connections ul,
+  #uddeim #uddeim-m .uddeim-home-links.uddeim-home-wide { display: none; }
+  #uddeim #uddeim-m .uddeim-home-links.uddeim-home-small { display: flex; }
+  #uddeim #uddeim-m .uddeim-home-line { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  #uddeim #uddeim-m .uddeim-home-messages .uddeim-home-line { -webkit-line-clamp: 1; }
+  #uddeim #uddeim-m .uddeim-home-links { margin-top: 0; }
+  #uddeim #uddeim-m .uddeim-home-me { margin-bottom: .75rem; }
+  #uddeim #uddeim-m .uddeim-home-me .uddeim-home-avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
+}
 
 @media (forced-colors: active) {
   #uddeim #uddeim-m .uddeim-home-new,
