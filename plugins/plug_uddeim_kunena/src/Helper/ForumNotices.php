@@ -28,6 +28,9 @@ final class ForumNotices
 
     private const TYPES = ['mention', 'thanks', 'subscription', 'follow', 'moderation', 'report'];
 
+    /** The part of a report that is kept, as in the inbox of Kunena. The database refuses a message that is much longer. */
+    private const MAX_WRITTEN = 10000;
+
     /** @var Language[] */
     private array $languages = [];
 
@@ -41,10 +44,11 @@ final class ForumNotices
     /**
      * @param int[] $userIds  the users who should know
      * @param int   $senderId the user who caused the notice, 0 = the author of the forum post
+     * @param string $written  what this user wrote in a report
      *
      * @return int[] the users with a notice in their inbox
      */
-    public function send(KunenaMessage $message, string $type, array $userIds, int $senderId = 0): array
+    public function send(KunenaMessage $message, string $type, array $userIds, int $senderId = 0, string $written = ''): array
     {
         // An older uddeIM has no notices.
         if (
@@ -93,7 +97,7 @@ final class ForumNotices
                 self::plain($name),
                 // uddeIM has no subjects. The topic comes first, so that the list of messages shows it.
                 '[b]' . self::plain((string) $topic->subject) . '[/b]'
-            ) . "\n\n[topurl=" . $link . ']' . $language->_('PLG_KUNENA_UDDEIM_KUNENA_NOTICE_OPEN') . '[/topurl]';
+            ) . ($written === '' ? '' : "\n\n" . strtr(mb_substr($written, 0, self::MAX_WRITTEN), '[]', '()')) . "\n\n[topurl=" . $link . ']' . $language->_('PLG_KUNENA_UDDEIM_KUNENA_NOTICE_OPEN') . '[/topurl]';
             $sent     = array_merge($sent, $this->api->sendNotices($ids, self::SENDER, $text, $isBlockable ? $causedBy : 0, $hours, $once, self::isPostVisible(...)));
         }
 
@@ -121,8 +125,12 @@ final class ForumNotices
         return array_values($ids);
     }
 
-    /** A moderator of the forum cannot be blocked there. */
-    private function getUsersWhoBlock(int $authorId, array $userIds): array
+    /**
+     * A moderator of the forum cannot be blocked there.
+     *
+     * @return int[]
+     */
+    public function getUsersWhoBlock(int $authorId, array $userIds): array
     {
         $userIds = array_filter(array_map('intval', $userIds));
 

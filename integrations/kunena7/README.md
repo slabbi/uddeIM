@@ -58,7 +58,7 @@ The plugin "uddeIM Kunena" puts notices of the forum in the uddeIM inbox:
 | A new post in a topic or category that the user subscribed to | Yes | Yes |
 | A new post of a followed member | No, Kunena 7 has no followed members | Yes |
 | For moderators: a new post | Yes, but a post that waits for approval only after it is approved | Yes |
-| For moderators: a reported post | No, only the e-mail of the forum | Yes |
+| For moderators: a reported post | No, only the e-mail of the forum | Yes. Since 8.0 RC2 with the text of the report |
 
 Kunena 8 offers these notices to the extension for private messages, so its own plugin "Kunena - Inbox" can stay off. In Kunena 7, the plugin uses the activity integration of the forum, next to that of other extensions. There, moderators get notices of new posts when the settings of Kunena also send them an e-mail for these.
 

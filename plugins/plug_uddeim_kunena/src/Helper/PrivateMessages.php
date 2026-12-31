@@ -48,11 +48,12 @@ class PrivateMessages extends KunenaPrivate
      * Kunena 8 calls this for each notice of the forum, also when its own plugin "Kunena - Inbox" is off. For Kunena 7, see ForumActivity.
      *
      * @param string $type subscription, moderation, follow, mention, thanks or report
-     * @param string $text what the user wrote with a report, since Kunena 8.0 RC2. The notice only has a link to the post
+     * @param string $text what the user wrote in a report (since Kunena 8.0 RC2)
+     * @param mixed  $more a later Kunena can add parameters. Without this, PHP stops the whole forum when it does.
      *
      * @return int[] the users who get no e-mail from the forum
      */
-    public function notify(KunenaMessage $message, string $type, array $userids, int $senderId = 0, string $text = ''): array
+    public function notify(KunenaMessage $message, string $type, array $userids, int $senderId = 0, string $text = '', mixed ...$more): array
     {
         $told  = [];
         $asked = $userids;
@@ -65,7 +66,7 @@ class PrivateMessages extends KunenaPrivate
             $userids = array_diff($userids, $told);
         }
 
-        $sent = $this->ask(fn () => $this->notices->send($message, $type, $userids, $senderId), []);
+        $sent = $this->ask(fn () => $this->notices->send($message, $type, $userids, $senderId, $text), []);
 
         // Without e-mail, the notice is the report. Kunena then tells the user that the report was sent.
         $config = KunenaFactory::getConfig();
@@ -75,6 +76,12 @@ class PrivateMessages extends KunenaPrivate
         }
 
         return $this->ask(fn () => $this->notices->getUsersWithoutEmail($message, $type, $asked, array_merge($told, $sent)), []);
+    }
+
+    /** Kunena 8.0 RC2 asks this for a mention in an anonymous post, because notify() does not know who wrote the post. */
+    public function isBlocked(int $userid, int $author): bool
+    {
+        return (bool) $this->ask(fn () => $this->notices->getUsersWhoBlock($author, [$userid]), []);
     }
 
     /** The button next to a post. The version of Kunena has a quote too many, which breaks the attributes of the link. */
