@@ -673,9 +673,9 @@ New - download of messages:
      The archive also has a button to download the selected messages. The
      setting no longer needs the archive or e-mail. The button that sends
      messages by e-mail is hidden when uddeIM may not send e-mail.
-     Before a download, uddeIM asks for the password of the account, or
-     for a code that it sends by e-mail. The new setting "Check before
-     a download" can also ask for a code always, or never check.
+     With the new setting "Check before a download", uddeIM first asks
+     for the password of the account, or for a code that it sends by
+     e-mail. Off by default.
 
 
 Changes in 5.6.3:

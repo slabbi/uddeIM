@@ -616,7 +616,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->addccline = 0;
 	$config->modnewusers = 0;
 	$config->showheldtext = 1;
-	$config->downloadcheck = 1;
+	$config->downloadcheck = 0;
 	$config->modpubusers = 0;
 	$config->restrictcon = 0;
 	$config->restrictrem = 0;
