@@ -16,7 +16,7 @@ Each notice has the start of the comment and a link to it, in the language of th
 3. Enable the plugin "uddeIM JComments".
 4. Set **Layout** to "Tree" in the options of JComments. In the layout "Flat", which is the default, there is no button to reply.
 
-Leave **Enable plugins** on in the options of JComments. Update this add-on separately when you update uddeIM.
+Leave **Enable plugins** on in the options of JComments. New versions appear in **System > Update > Extensions**, apart from uddeIM itself. Update both.
 
 ## Good to know
 

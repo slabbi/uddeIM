@@ -15,7 +15,7 @@ Each notice has the date of the event and a link to it, in the language of the r
 2. Install `plug_uddeim_jem_j50.zip` with the Joomla extension installer. It is in the unzip-first download, not in `pkg_uddeim_<version>.zip`.
 3. Enable the plugin "uddeIM JEM".
 
-In the options you choose whether attendees get a notice at each change, only when someone else causes the change, or never. You can switch off the notices for the organiser. Update this add-on separately when you update uddeIM.
+In the options you choose whether attendees get a notice at each change, only when someone else causes the change, or never. You can switch off the notices for the organiser. New versions appear in **System > Update > Extensions**, apart from uddeIM itself. Update both.
 
 ## Good to know
 

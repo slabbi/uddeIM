@@ -10,11 +10,12 @@ commit that change, then run the script again without -SetVersion.
 Result, in build\output:
     pkg_uddeim_<version>.zip              one installation package, also used by the Joomla updater
     uddeIM_<version>_j50_unzip1st.zip     all separate extensions and the documentation
-    uddeim_update.xml                     update data for this release, with checksum
+    plug_uddeim_<name>_<version>.zip      the chat window and each add-on, used by the Joomla updater
+    uddeim_update.xml, updates\*.xml      update data for this release, with checksums
 
-Publish the GitHub release (tag v<version>) with both ZIP files first. Only then
-replace uddeim_update.xml in the main directory: installed sites read that file
-directly from the main branch.
+Publish the GitHub release (tag v<version>) with all ZIP files first. Only then
+replace uddeim_update.xml and the files in the directory updates in the main
+directory: installed sites read these files directly from the main branch.
 #>
 param(
     [string]$SetVersion = '',
@@ -51,7 +52,8 @@ $separateParts = @(
     @('integrations/community-builder/cb2_plug_pms_uddeim_inbox',       'pms.showinbox.xml',          'cb2_plug_pms_uddeim_inbox'),
     @('integrations/community-builder/cb2_plug_pms_uddeim_profilelink', 'pms.uddeim.profilelink.xml', 'cb2_plug_pms_uddeim_profilelink')
 )
-# Add-ons for other extensions and the chat window, also only separate downloads. The Joomla installer installs them.
+# Add-ons for other extensions and the chat window, also separate downloads. The Joomla installer installs and updates them.
+# The manifest of each has the address of its file in the directory updates.
 $addonParts = @(
     , @('integrations/joomcck', 'uddeim_joomcck.xml', 'plug_uddeim_joomcck')
     , @('integrations/joomgallery', 'uddeim_joomgallery.xml', 'plug_uddeim_joomgallery')
@@ -117,6 +119,37 @@ function New-Zip([string]$path, $entries, $date) {
 function New-SourceZip([string]$directory, [string]$path, [int]$level = 6) {
     & $git -C (Join-Path $root $directory) -c core.autocrlf=false -c core.eol=lf archive --format=zip "-$level" -o $path HEAD
     if ($LASTEXITCODE -ne 0) { throw "git archive failed for $directory" }
+}
+
+# Writes the file in which Joomla looks for a new version of one extension.
+function New-UpdateFile([string]$file, [string]$name, [string]$description, [string[]]$identity, [string]$download, [string]$hash) {
+    $tag = 'stable'
+    if ($version -match '-(alpha|beta|rc|dev)') { $tag = $Matches[1].ToLowerInvariant() }
+    $repository = 'https://github.com/slabbi/uddeIM'
+    $lines = @(
+        '<?xml version="1.0" encoding="utf-8"?>',
+        '<updates>',
+        '    <update>',
+        "        <name>$name</name>",
+        "        <description>$description</description>"
+    ) + @($identity | ForEach-Object { "        $_" }) + @(
+        "        <version>$version</version>",
+        "        <infourl title=`"uddeIM $version`">$repository/releases/tag/v$version</infourl>",
+        '        <downloads>',
+        "            <downloadurl type=`"full`" format=`"zip`">$repository/releases/download/v$version/$download</downloadurl>",
+        '        </downloads>',
+        "        <sha256>$hash</sha256>",
+        '        <tags>',
+        "            <tag>$tag</tag>",
+        '        </tags>',
+        '        <maintainer>Stephan Slabihoud, v5 joomod.de</maintainer>',
+        "        <maintainerurl>$repository</maintainerurl>",
+        '        <targetplatform name="joomla" version="5.*|6.*" />',
+        '        <php_minimum>8.1</php_minimum>',
+        '    </update>',
+        '</updates>'
+    )
+    [IO.File]::WriteAllText((Join-Path $OutputDir $file), (($lines -join "`n") + "`n"), $bytes)
 }
 
 if ($SetVersion) {
@@ -200,39 +233,30 @@ try {
     # The update is offered for com_uddeim, because every installed version already reads this file.
     $hash  = (Get-FileHash $packagePath -Algorithm SHA256).Hash.ToLowerInvariant()
     $major = $version -replace '^(\d+\.\d+).*$', '$1'
-    $tag   = 'stable'
-    if ($version -match '-(alpha|beta|rc|dev)') { $tag = $Matches[1].ToLowerInvariant() }
-    $repository = 'https://github.com/slabbi/uddeIM'
-    $lines = @(
-        '<?xml version="1.0" encoding="utf-8"?>',
-        '<updates>',
-        '    <update>',
-        "        <name>uddeIM $version</name>",
-        "        <description>uddeIM $major PMS</description>",
-        '        <element>com_uddeim</element>',
-        '        <type>component</type>',
-        "        <version>$version</version>",
-        "        <infourl title=`"uddeIM $version`">$repository/releases/tag/v$version</infourl>",
-        '        <downloads>',
-        "            <downloadurl type=`"full`" format=`"zip`">$repository/releases/download/v$version/$packageName</downloadurl>",
-        '        </downloads>',
-        "        <sha256>$hash</sha256>",
-        '        <tags>',
-        "            <tag>$tag</tag>",
-        '        </tags>',
-        '        <maintainer>Stephan Slabihoud, v5 joomod.de</maintainer>',
-        "        <maintainerurl>$repository</maintainerurl>",
-        '        <targetplatform name="joomla" version="5.*|6.*" />',
-        '        <php_minimum>8.1</php_minimum>',
-        '    </update>',
-        '</updates>'
-    )
-    [IO.File]::WriteAllText((Join-Path $OutputDir 'uddeim_update.xml'), (($lines -join "`n") + "`n"), $bytes)
+    New-UpdateFile 'uddeim_update.xml' "uddeIM $version" "uddeIM $major PMS" @('<element>com_uddeim</element>', '<type>component</type>') $packageName $hash
+
+    # The chat window and the add-ons are not in the package. Each has its own download and update file, because
+    # Joomla takes only one update from a file.
+    $updateDir = Join-Path $OutputDir 'updates'
+    if (-not (Test-Path $updateDir)) { New-Item -ItemType Directory $updateDir | Out-Null }
+    $addonNames = @()
+    foreach ($part in $addonParts) {
+        $addonName = "$($part[2])_$version.zip"
+        $addonPath = Join-Path $OutputDir $addonName
+        New-SourceZip $part[0] $addonPath
+        $manifest = [IO.File]::ReadAllText((Join-Path $root ($part[0] + '/' + $part[1])), $bytes)
+        $title    = [regex]::Match($manifest, '<name>([^<]*)</name>').Groups[1].Value
+        $group    = [regex]::Match($manifest, '<extension [^>]*group="([^"]*)"').Groups[1].Value
+        $identity = @("<element>$($part[1] -replace '\.xml$', '')</element>", '<type>plugin</type>', "<folder>$group</folder>", '<client>site</client>')
+        New-UpdateFile "updates/$($part[2]).xml" "$title $version" $title $identity $addonName (Get-FileHash $addonPath -Algorithm SHA256).Hash.ToLowerInvariant()
+        $addonNames += $addonName
+    }
 
     Write-Host "Built uddeIM $version from commit $(& $git -C $root rev-parse --short HEAD)"
     Write-Host "  $packageName"
     Write-Host "  $archiveName.zip"
-    Write-Host '  uddeim_update.xml'
+    foreach ($addonName in $addonNames) { Write-Host "  $addonName" }
+    Write-Host '  uddeim_update.xml and the directory updates'
     Write-Host "SHA-256 of the package: $hash"
     Write-Host "Files are in $OutputDir"
 } finally {

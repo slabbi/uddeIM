@@ -15,7 +15,7 @@ Each notice has the title of the ticket and a link to it, in the language of the
 2. Install `plug_uddeim_ats_j50.zip` with the Joomla extension installer. It is in the unzip-first download, not in `pkg_uddeim_<version>.zip`.
 3. Enable the plugin "uddeIM Akeeba Ticket System". In its options you choose who gets notices.
 
-Update this add-on separately when you update uddeIM.
+New versions appear in **System > Update > Extensions**, apart from uddeIM itself. Update both.
 
 ## Good to know
 

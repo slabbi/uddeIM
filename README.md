@@ -52,7 +52,7 @@ The modules and plugins in the package are off after a new installation, except 
 
 Back up your website and database before updating. Review the release notes and test the update on a staging site where possible. Update the existing component rather than uninstalling it as a routine upgrade step.
 
-The component declares a Joomla update site. The archive offered for 5.6.3 is marked unzip-first and cannot be installed by Joomla itself. From the next release on, update uddeIM with its modules and plugins in **System > Update > Extensions**. The Community Builder plugins are updated separately. Verify your configuration, message history and enabled integrations afterwards.
+The component declares a Joomla update site. The archive offered for 5.6.3 is marked unzip-first and cannot be installed by Joomla itself. From the next release on, update uddeIM with its modules and plugins in **System > Update > Extensions**. uddeIM Chat and the add-ons for other extensions are there on their own lines. Joomla does not manage the Community Builder plugins: install the new versions in the plugin management of Community Builder. uddeIM shows a warning in the administrator when they are older than uddeIM. Verify your configuration, message history and enabled integrations afterwards.
 
 **Updating to uddeIM 5.6.x resets the settings to their defaults.** The previous settings are saved as `administrator/components/com_uddeim/config.class_bak.php`. Note your settings before updating, in particular your own message key: messages stored with it cannot be read without it.
 
@@ -202,6 +202,7 @@ When reporting a problem, include your Joomla, PHP and uddeIM versions, the affe
 | `plugins/` | Joomla plugins |
 | `integrations/` | Community Builder plugins, the plugin and module for the pages inside the Kunena forum, and the add-ons |
 | `packages/` | The package that installs the component with its modules and plugins |
+| `updates/` | The files in which Joomla looks for new versions of uddeIM Chat and the add-ons |
 | `build/` | Script that makes the release files, with instructions at the top of `build.ps1` |
 | `README/`, `DEVELOPER/` | Documentation |
 | `docs/` | The page about the add-ons, and screenshots |
