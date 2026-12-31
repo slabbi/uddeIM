@@ -46,6 +46,8 @@ The page **My overview** shows, for the user who is logged in:
 - new replies in topics of Kunena that the user is subscribed to;
 - requests and connections of Community Builder. A request can be accepted or declined on the page.
 
+![The page My overview with messages, notices, topics of the forum and connections](../docs/screenshots/overview.png)
+
 A part is left out when its extension is not on the site. The envelope at a name opens a short form on the page, or the window of [uddeIM Chat](../docs/add-ons.md#chat-window) when that is on. A green dot shows who is online, when "Show online status" is on. On a phone, requests come first and the lists are shorter, with a link to the rest.
 
 There are two ways to open the page, and you can use both:
@@ -254,7 +256,7 @@ A template can replace the buttons with the file `html/plg_content_uddeim_conten
 
 That depends on what you allow: e-mail notifications, pop-ups, autoresponder, autoforwarding, messages from visitors, blocked users, and [notices of the Kunena forum](#users-get-messages-from-forum-what-are-these).
 
-![The settings page of a user in uddeIM](../docs/screenshots/faq-user-preferences.png)
+![The settings page of a user in uddeIM](../docs/screenshots/modern-settings.png)
 
 ### Can an administrator change the settings of a user?
 
@@ -292,6 +294,8 @@ Use **Display > Hide users from userlist** for user IDs, or **Display > Hide fro
 | yes | Also `[url]`, `[url=https://example.com]text[/url]`, `[topurl]` (opens in the same window), `[img]` and `[img size=120]` |
 
 The buttons above the message add the most used tags: select the words and click a button. Click again to remove the tags. Ctrl+B, Ctrl+I and Ctrl+U work too.
+
+Text between `<` and `>`, such as `<jane@example.com>` from an e-mail program, stays in the message without these signs. HTML tags are removed.
 
 If links or images show their tags as text, the setting is on "font formats only". When the setting is off, uddeIM removes the tags from new messages; older messages then show them as text.
 
@@ -342,6 +346,8 @@ Open a message of that person and choose "block user". The settings page of the 
 ### How do I decide who may write to whom, and how often?
 
 Use the table **Blocking > Rules per user group**. For each group of registered users you choose to which groups the members may write, and how many messages they may send per day. For example, members write to their own team and the board, and new members send at most 10 messages per day.
+
+![The table with rules for the groups Registered, Board and New members](../docs/screenshots/group-rules.png)
 
 - A group without its own choice follows the group above it. Without any rule, nothing changes.
 - A user who is in a group and also in a group below it gets the rule of the lower group. A user in groups next to each other gets everything that one of these groups allows.
@@ -396,6 +402,8 @@ Yes, with a menu item of the type **uddeIM > Contact form**. Normally, all messa
 3. If you want, enter a name for visitors, such as "Customer service", and a text above the form.
 
 Visitors can also choose who gets their message, for example "Sales" or "Technical help". Turn on **Let visitors choose** in the menu item, and add a user and a name for each of the other recipients. Visitors only see the names that you enter. Users who are disabled are left out.
+
+![The contact form with a name, an e-mail address, the choice Hire of the hall, a message and a security code](../docs/screenshots/contact-form.png)
 
 The recipient gets the messages in the inbox, also if this user does not accept messages from visitors elsewhere. The form and its address do not tell visitors who it is. An answer does show the name of the user who writes it. For answers by e-mail, turn on **Public > Allow replies** and **Public > Email required**. The captcha, the limits and the moderation for visitors apply to this form too. Users who are logged in get the normal form for a new message to the recipient. If there are several recipients, they choose one first.
 
@@ -459,7 +467,7 @@ A report holds a copy of the message. Handled reports are deleted after 30 days,
 
 ### Can uddeIM hold suspicious messages?
 
-Yes. A suspicious message is not delivered yet. It waits on the page Reported messages, where you see why it was held, and you deliver or delete it. uddeIM never deletes a message by itself. The sender sees that the message waits for approval. All checks are off by default, on the tab **Messages**:
+Yes. A suspicious message is not delivered yet. It waits on the page Reported messages, where you see why it was held, and you deliver or delete it. uddeIM never deletes a message by itself. The sender sees that the message waits for approval. All checks are off by default, on the tab **Blocking**:
 
 - **Hold messages with unwanted words**: words of the badwords filter. When this is off, such a message is refused.
 - **Hold messages with many links**: more links than the number you enter.
@@ -533,6 +541,8 @@ Yes, in the action log of Joomla: **Users > User Actions Log**. Enable the optio
 | Reports and blocks by users | Yes | A user reports a message or withdraws the report, and blocks or unblocks another user |
 | Forwarding and autoresponder | Yes | A user turns one of these on or off |
 | Sent messages | No | Who sent a message to whom, and when |
+
+![The action log of Joomla with changed settings of uddeIM, a handled report, a blocked user and a reported message](../docs/screenshots/action-log.png)
 
 The log never contains the text of messages, passwords or the values of settings. It does contain usernames, also after an account was deleted. "Sent messages" shows who is in contact with whom: tell your users about it before you turn it on.
 
@@ -614,7 +624,7 @@ Remove your copy to go back to the standard version. After an update, compare yo
 
 ### Which languages are there?
 
-English, German (formal), French and Dutch. uddeIM follows the language of Joomla and shows a text in English if there is no translation. The plugin and module for uddeIM inside the Kunena forum, and the options of a few modules, are only in English and Dutch.
+English, German (formal), French and Dutch. uddeIM follows the language of Joomla and shows a text in English if there is no translation. The modules, plugins and add-ons have these languages too. The Community Builder plugins and the legacy Hooks plugin have English descriptions.
 
 The texts are in normal Joomla language files. To add a language, for example Spanish, translate a copy of these files and save them as:
 
@@ -660,6 +670,7 @@ This is on purpose. In a locked topic, Kunena shows a notice instead of the butt
 | Links and short form for private messages in topics and profiles | Yes | Yes | Yes |
 | uddeIM inside the forum, with an Inbox item in the forum menu | Yes | Yes | Yes |
 | The topic as a link in a message that is written from a post | Yes | Yes | Yes |
+| A quote from the post in that message | Yes | Yes | Yes |
 | Notices of the forum in the uddeIM inbox | No | Yes | Yes |
 | Choice between private messages and notices above the inbox | No | Yes | Yes |
 | Users choose which kinds of notices they want | No | Yes | Yes |
@@ -678,13 +689,19 @@ Yes. A message that is written with the button "Private message" below a post st
 
 ![A private message that starts with the title of the topic](../docs/screenshots/kunena8-message.png)
 
+### Can users quote a forum post in a private message?
+
+Yes. Select the words in the post, then click the button "Private message" below it. The form shows the quote, with a checkbox to leave it out. A quote has at most 500 characters, and only words that are in the post are sent. This also works with the window of uddeIM Chat.
+
+![The short form for a private message, with the selected text of the post as a quote](../docs/screenshots/kunena-quote.png)
+
 ### Users get messages from "Forum". What are these?
 
 Notices of Kunena, for example when somebody mentions or thanks the user, or replies in a topic that the user subscribed to. Users cannot reply to them. They only get notices about posts that they may read.
 
 Above the inbox, users can choose to see all messages, only private messages or only the notices of the forum.
 
-In the plugin "uddeIM Kunena" you can switch them off with "Forum notices in the inbox", or choose which notices users get. The e-mails of the forum do not change.
+In the plugin "uddeIM Kunena" you can switch them off with "Forum notices in the inbox", or choose which notices users get. The e-mails of the forum do not change. Only with Kunena 8, users can choose on their settings page in uddeIM whether they also get the e-mail; the option "E-mail as well, by default" of the plugin is the choice at the start.
 
 With "Hide outside the forum" in the same plugin, users keep the notices, but the inbox of uddeIM opens with only the private messages. The unread messages in the menu and the modules of uddeIM then do not count the notices. The choice "Forum" above the inbox shows how many are new. The link to the inbox in the forum itself still opens all messages, and its number counts them all. The option does nothing when the pages of uddeIM are inside the forum, or when uddeIM shows conversations: there, all notices together are one line.
 

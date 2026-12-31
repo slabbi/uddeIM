@@ -195,6 +195,15 @@ What changes with this version
 - New installations start with stricter settings: at most 10 recipients
   per message, 10 seconds between two messages, and the blocking system
   and the "Report message" link turned on. An upgrade keeps your settings.
+- The settings page has a new layout, and 48 settings are on another tab,
+  for example the captcha: it moved from "System" to "Blocking". The search
+  field on the page finds each setting, also by its old tab. "Stop e-mail"
+  is now "Send e-mail". All stored settings keep their value.
+- The new template "modern", the page "My overview" and e-mails with a
+  layout are not switched on by an upgrade. You can choose them yourself.
+- Visitors who are not logged in no longer see a list of users, and cannot
+  enter a name. They need a link to one user, or the new menu item "Contact
+  form". See FAQ.md, "Messages from visitors".
 - "Repair" in Maintenance leaves messages in the mailboxes of other users,
   unless you select that they are deleted as well.
 - The package contains a new optional plugin, "User - uddeIM". It removes
@@ -202,6 +211,8 @@ What changes with this version
   only after you enable it. If you use Community Builder, keep the option
   "Auto Delete" of its private message plugin off: it also deletes
   messages in the mailboxes of other users.
+- Two more new plugins are optional: "Privacy - uddeIM" for the privacy
+  requests of Joomla, and "Action Log - uddeIM" for its action log.
 - The new optional plugin "Task - uddeIM" lets Joomla's scheduled tasks do
   the clean-up of uddeIM. An update does not enable it: choose "Set up the
   scheduled tasks" in Maintenance. As long as the tasks work, opening the

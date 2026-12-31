@@ -3,7 +3,7 @@
 Screenshots: **uddeIM** · [Community Builder](community-builder.md) · [Kunena](kunena.md) · [Add-ons](../add-ons.md)  
 [Back to the main page](../../README.md)
 
-The pictures show the development version on Joomla 6, with invented names and messages. Select a picture to see it in full size. Some options that are off by default are switched on. The first pictures of the inbox and the message pages use the included template `newstyle`; a new installation starts with `default`. The template `modern` has [its own part](#the-template-modern).
+The pictures show the development version on Joomla 6, with invented names and messages. Select a picture to see it in full size. Some options that are off by default are switched on. The pictures use the template `modern`, with which a new installation starts. See also the [other templates](#other-templates).
 
 ---
 
@@ -11,9 +11,21 @@ The pictures show the development version on Joomla 6, with invented names and m
 
 ### Inbox
 
-Read, unread and flagged messages, with a search field above the list.
+The list and the message are next to each other, with avatars or coloured initials. You can reply below the message. More actions, such as blocking the user or reporting the message, are behind the button with the three dots.
 
-<a href="inbox.png"><img src="inbox.png" alt="The inbox with read, unread and flagged messages and a search field" width="700"></a>
+<a href="modern-message.png"><img src="modern-message.png" alt="The inbox with the list of messages on the left and the open message with the reply form on the right" width="700"></a>
+
+### Writing a message
+
+uddeIM suggests names while you type.
+
+<a href="modern-compose.png"><img src="modern-compose.png" alt="The compose page with a suggested recipient" width="700"></a>
+
+### On a phone
+
+The list and the message each have their own page.
+
+<a href="modern-phone.png"><img src="modern-phone.png" alt="The inbox and a message on a phone" width="500"></a>
 
 ### My overview
 
@@ -21,17 +33,33 @@ What is new for the user, with the parts of the Kunena forum and Community Build
 
 <a href="overview.png"><img src="overview.png" alt="The page My overview with messages, notices, topics of the forum and connections" width="700"></a>
 
-### Reading a message
+### Your own settings
 
-The actions are above the message, and you can reply below it.
+The list shows what is on or off.
 
-<a href="message.png"><img src="message.png" alt="A message with the actions forward, archive, delete, block user and report message" width="700"></a>
+<a href="modern-settings.png"><img src="modern-settings.png" alt="The settings of a user, with the list of settings on the left and the choices for e-mail notification on the right" width="700"></a>
 
-### Writing a message
+The settings on a phone:
 
-uddeIM suggests names while you type.
+<a href="modern-settings-phone.png"><img src="modern-settings-phone.png" alt="The list of settings and the autoresponder on a phone" width="500"></a>
 
-<a href="compose.png"><img src="compose.png" alt="The compose page with a suggested recipient" width="700"></a>
+### Contact lists
+
+Users are added to a list by typing a name.
+
+<a href="modern-contacts.png"><img src="modern-contacts.png" alt="The contact lists, with the form for one list and a suggested name" width="700"></a>
+
+### Help
+
+A page for each topic, with the icons of the template.
+
+<a href="modern-help.png"><img src="modern-help.png" alt="The help, with the list of topics on the left and the explanation of the inbox on the right" width="700"></a>
+
+### Modules
+
+Here the mailbox, the notifier, the simple notifier and the statistics.
+
+<a href="modern-modules.png"><img src="modern-modules.png" alt="The modules with the folders and the number of messages, the newest messages, a small counter and the statistics, in light and dark" width="700"></a>
 
 ### Writing to the author of an article
 
@@ -57,60 +85,56 @@ The message can be written in a window, without leaving the event:
 
 ---
 
-## For administrators
+## For visitors
 
-### Dashboard
+### Contact form
 
-All tasks in one place, with the number of reported messages.
+A menu item for visitors who are not logged in. The message goes to a user who the administrator chooses. Here, visitors choose one of several names that the administrator entered. See [Can I make a contact form with uddeIM?](../../README/FAQ.md#can-i-make-a-contact-form-with-uddeim)
 
-<a href="dashboard.png"><img src="dashboard.png" alt="The uddeIM dashboard in the Joomla administrator" width="700"></a>
-
-### Buttons at articles and events
-
-The options of the plugin "uddeIM Content Link". The buttons are off by default.
-
-<a href="contentlink-options.png"><img src="contentlink-options.png" alt="The options of the plugin uddeIM Content Link, with buttons at articles, contacts and events of JEM" width="700"></a>
+<a href="contact-form.png"><img src="contact-form.png" alt="The contact form with a name, an e-mail address, the choice Hire of the hall, a message and a security code" width="700"></a>
 
 ---
 
-## Templates
+## For administrators
 
-### The template modern
+The [FAQ](../../README/FAQ.md) has more pictures of the administrator, for example of the e-mail templates, the reported messages and the user settings.
 
-The list and the message are next to each other, with avatars or coloured initials. The colours follow the Joomla template. A new installation starts with it. On other sites, select it with **Display > uddeIM Template**.
+### Dashboard
 
-<a href="modern-message.png"><img src="modern-message.png" alt="The template modern with the list of messages on the left and the open message with the reply form on the right" width="700"></a>
+What needs attention, the messages of the last 30 days, a search for settings, and all pages.
 
-Writing a message, with a suggested name:
+<a href="dashboard.png"><img src="dashboard.png" alt="The uddeIM dashboard in the Joomla administrator" width="700"></a>
 
-<a href="modern-compose.png"><img src="modern-compose.png" alt="The compose page in the template modern with a suggested recipient" width="700"></a>
+### Settings
 
-On a phone, the list and the message each have their own page:
+Ten tabs with groups, and a search in all settings. Each setting has one line of explanation, with the rest behind "more".
 
-<a href="modern-phone.png"><img src="modern-phone.png" alt="The inbox and a message in the template modern on a phone" width="500"></a>
+<a href="settings.png"><img src="settings.png" alt="The settings of uddeIM with a search field, ten tabs and the group Writing" width="700"></a>
 
-The settings show in the list what is on or off:
+### Rules per user group
 
-<a href="modern-settings.png"><img src="modern-settings.png" alt="The settings in the template modern, with the list of settings on the left and the choices for e-mail notification on the right" width="700"></a>
+Who may write to whom, and how many messages per day. In this example, new members can only write to the board. See [How do I decide who may write to whom, and how often?](../../README/FAQ.md#how-do-i-decide-who-may-write-to-whom-and-how-often)
 
-Users are added to a contact list by typing a name:
+<a href="group-rules.png"><img src="group-rules.png" alt="The table with rules for the groups Registered, Board and New members" width="700"></a>
 
-<a href="modern-contacts.png"><img src="modern-contacts.png" alt="The contact lists in the template modern, with the form for one list and a suggested name" width="700"></a>
+### Action log
 
-The help has a page for each topic, with the icons of the template:
+With the plugin "Action Log - uddeIM", the action log of Joomla shows what administrators and users did.
 
-<a href="modern-help.png"><img src="modern-help.png" alt="The help in the template modern, with the list of topics on the left and the explanation of the inbox on the right" width="700"></a>
+<a href="action-log.png"><img src="action-log.png" alt="The action log of Joomla with changed settings of uddeIM, a handled report, a blocked user and a reported message" width="700"></a>
 
-The settings on a phone:
+### Buttons at articles and events
 
-<a href="modern-settings-phone.png"><img src="modern-settings-phone.png" alt="The list of settings and the autoresponder in the template modern on a phone" width="500"></a>
+The options of the plugin "uddeIM Content Link". The buttons and the notice are off by default.
 
-The modules, here the mailbox, the notifier, the simple notifier and the statistics:
+<a href="contentlink-options.png"><img src="contentlink-options.png" alt="The options of the plugin uddeIM Content Link, with buttons at articles, contacts and events of JEM, and a notice when an article is published" width="700"></a>
 
-<a href="modern-modules.png"><img src="modern-modules.png" alt="The modules in the template modern, with the folders and the number of messages, the newest messages, a small counter and the statistics, in light and dark" width="700"></a>
+---
 
-### Other templates
+## Other templates
+
+A new installation starts with the template `modern`, as in the pictures above. An upgrade keeps the template that the site had. Select another one with **Display > uddeIM Template**.
 
 Four of the other included templates:
 
-<a href="templates.png"><img src="templates.png" alt="The inbox in the templates default, modernlook, newlook_green and newdark" width="700"></a>
+<a href="templates.png"><img src="templates.png" alt="The inbox in the templates default, newstyle, newlook_green and newdark" width="700"></a>

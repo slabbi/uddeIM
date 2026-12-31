@@ -4,8 +4,8 @@ JOOMLA 5 AND 6: PLEASE READ "INSTALL AND UPGRADE.txt" FIRST
 
 Install pkg_uddeim_<version>.zip with the Joomla extension installer.
 It contains the component, the modules, the plugins contentlink,
-kunena, hooks, user and task, and the plugin and module that show
-uddeIM inside the Kunena forum. Then create a link in the
+kunena, hooks, user, task, privacy and actionlog, and the plugin and
+module that show uddeIM inside the Kunena forum. Then create a link in the
 menu for registered users (set the access level to "Public" when you
 plan to enable uddeIM's public frontend feature) to this component.
 

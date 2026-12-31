@@ -15,6 +15,14 @@ Write a private message to the author without leaving the page.
 
 ---
 
+## With a quote from the post
+
+Select words in the post, then click the button "Private message" below it. The message starts with the title of the topic, as a link to the post, and with the selected words. The sender can switch both off. This button belongs to the plugin "uddeIM Modern for Kunena".
+
+<a href="kunena-quote.png"><img src="kunena-quote.png" alt="A Kunena topic with the short form for a private message, with the checkboxes for a link to the topic and for the selected text as a quote" width="700"></a>
+
+---
+
 ## On a forum profile
 
 The button "Write Private Message".
