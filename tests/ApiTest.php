@@ -299,6 +299,27 @@ try {
     $sql("UPDATE #__uddeim SET archived = 0, systemmessage = 'Test' WHERE toid = $bram");
     $check('mailbox: other system messages count', $uddeim->isInboxLimitReached($bram), true);
 
+    // Limit of the user, of the group (Registered) and of the site
+    $full = static fn (array $settings): bool => $api($settings + ['inboxlimit' => 1, 'maxarchive' => 1])->isInboxLimitReached($bram);
+    $fill = static function (int $number) use ($sql, $anna, $bram): void {
+        $sql("DELETE FROM #__uddeim WHERE toid = $bram");
+        $sql('INSERT INTO #__uddeim (fromid, toid, message, datum) VALUES ' . implode(',', array_fill(0, $number, "($anna, $bram, 'Test', " . time() . ')')));
+    };
+    $group10 = ['grouprules' => '{"2":{"stored":10}}'];
+    $fill(10);
+    $check('mailbox: limit of the group', [$full([]), $full($group10)], [true, false]);
+    $fill(11);
+    $check('mailbox: above the limit of the group', [$full($group10), $full($group10 + ['maxarchive' => 100])], [true, true]);
+    $check('mailbox: a limit that is too low is not a rule', $full(['grouprules' => '{"2":{"stored":9}}', 'maxarchive' => 100]), false);
+    $sql("UPDATE #__uddeim_emn SET mailboxlimit = 11 WHERE userid = $bram");
+    $check('mailbox: the limit of the user goes first', [$full([]), $full($group10)], [false, false]);
+    $check('mailbox: the limit of another user', $api(['inboxlimit' => 1, 'maxarchive' => 100])->isInboxLimitReached($anna), false);
+    $fill(12);
+    $check('mailbox: above the limit of the user', [$full(['maxarchive' => 100]), $send($api(['inboxlimit' => 1, 'maxarchive' => 100]), $bram, $anna)], [true, 'full']);
+    $check('mailbox: no limit for administrators', $full(['groupsadmin' => '2']), false);
+    $sql("UPDATE #__uddeim_emn SET mailboxlimit = NULL WHERE userid = $bram");
+    $check('mailbox: the general setting again', [$full(['maxarchive' => 100]), $full(['maxarchive' => 11])], [false, true]);
+
     $forget();
     $uddeim = $api();
     $question = $uddeim->sendUserMessage($anna, $bram, 'Question');

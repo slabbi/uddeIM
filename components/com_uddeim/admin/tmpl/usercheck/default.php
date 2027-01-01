@@ -59,7 +59,7 @@ $figures = [
 // Values are HTML.
 $details = [
     'MAILBOX' => [
-        'LIMIT'         => $this->escape($report['limit'] ? Text::sprintf('COM_UDDEIM_USERCHECK_LIMIT_OF', ...$report['limit']) : Text::_('COM_UDDEIM_USERCHECK_LIMIT_NONE')),
+        'LIMIT'         => $this->escape($report['limit'] ? Text::sprintf('COM_UDDEIM_USERCHECK_LIMIT_OF', ...$report['limit']) . ' (' . Text::_('COM_UDDEIM_USERCHECK_LIMIT_' . $report['limit'][2]) . ')' : Text::_('COM_UDDEIM_USERCHECK_LIMIT_NONE')),
         'HELD_RECEIVED' => $this->number($messages->receivedHeld),
         'HELD_SENT'     => $this->number($messages->sentHeld),
         'LASTOPENED'    => $this->escape($this->dateTime($settings->remindersent ?? 0) ?: $never),
@@ -71,7 +71,7 @@ $details = [
         'LISTS'    => (string) $report['lists'][0],
     ],
 ];
-$groups = ['notifications' => ['bell', 'popup' => 'popup', 'status' => 'notification'], 'access' => ['user-shield', 'public' => 'public'],
+$groups = ['notifications' => ['bell', 'popup' => 'popup', 'status' => 'notification'], 'access' => ['user-shield', 'public' => 'public', 'mailboxlimit' => 'mailboxlimit'],
     'automatic' => ['reply-all', 'autoresponder' => 'autoresponder', 'autoforward' => 'autoforward']];
 ?>
 <div class="uim-page">

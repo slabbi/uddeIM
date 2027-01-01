@@ -10,6 +10,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\FormModel;
 use Uddeim\Component\Uddeim\Administrator\Helper\LegacyBootstrap;
+use Uddeim\Component\Uddeim\Administrator\Helper\MailboxLimit;
 use Uddeim\Component\Uddeim\Administrator\Table\EmnTable;
 
 /** The settings of one user (one #__uddeim_emn row). */
@@ -19,7 +20,7 @@ class EmnModel extends FormModel
     public const TYPED = 'com_uddeim.edit.emn.data';
 
     /** Only these columns are changed by the form. */
-    private const FIELDS = ['status', 'popup', 'public', 'moderated', 'locked', 'autoresponder', 'autorespondertext', 'autoforward', 'autoforwardid'];
+    private const FIELDS = ['status', 'popup', 'public', 'moderated', 'locked', 'mailboxlimit', 'autoresponder', 'autorespondertext', 'autoforward', 'autoforwardid'];
 
     public function getForm($data = [], $loadData = true)
     {
@@ -33,6 +34,9 @@ class EmnModel extends FormModel
         $form  = $this->getForm();
         $typed = (array) $app->getUserState(self::TYPED, []);
         $app->setUserState(self::TYPED, null);
+
+        // An empty field shows the limit that applies then.
+        $form->setFieldAttribute('mailboxlimit', 'hint', (string) MailboxLimit::findInherited($userId, LegacyBootstrap::load()['config'], uddeIMgetGID($userId))[0]);
 
         if ((int) ($typed['userid'] ?? 0) === $userId) {
             $form->bind($typed);
@@ -140,6 +144,7 @@ class EmnModel extends FormModel
             'public'            => (int) $config->pubfrontenddefault,
             'moderated'         => uddeIMisReggedOnly(uddeIMgetGID($userId), $config) ? (int) $config->modnewusers : 0,
             'locked'            => 0,
+            'mailboxlimit'      => null,
             'autoresponder'     => 0,
             'autorespondertext' => '',
             'autoforward'       => 0,

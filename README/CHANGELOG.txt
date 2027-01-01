@@ -527,7 +527,8 @@ New - e-mails with a layout:
 128.) Rules per user group (tab "Blocking"): to which groups the members
      of a group may write, and how many messages they may send per day.
      Replies to received messages can always be allowed. Without rules
-     nothing changes.
+     nothing changes. The limit of the mailbox can also be set per user
+     group, and for one user on the page of that user.
 129.) New layout for the settings: the ten tabs have groups with a title,
      and each setting has one line of explanation, with the rest behind
      "more". 48 settings moved to a tab where they fit better, for

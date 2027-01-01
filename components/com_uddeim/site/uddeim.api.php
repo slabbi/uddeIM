@@ -182,11 +182,8 @@ class uddeIMAPI {
 
 	function isInboxLimitReached($userid) {
 		if($this->config->inboxlimit) {
-			$total = uddeIMgetLimitCount($userid, $this->config);
-			$gid=uddeIMgetGID((int)$userid);
-			if($total>$this->config->maxarchive && !uddeIMisAdmin($gid) && !uddeIMisAdmin2($gid, $this->config)) {
-				return true;
-			}
+			$limit = \Uddeim\Component\Uddeim\Administrator\Helper\MailboxLimit::get((int)$userid, $this->config);
+			return $limit !== null && uddeIMgetLimitCount($userid, $this->config)>$limit;
 		}
 		return false;
 	}

@@ -10,10 +10,11 @@ use Joomla\CMS\Form\FormField;
 use Joomla\CMS\Helper\UserGroupsHelper;
 use Joomla\CMS\Language\Text;
 use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
+use Uddeim\Component\Uddeim\Administrator\Helper\MailboxLimit;
 
 /**
  * Rules per user group: a table with one row for each group of registered users. The value is the
- * stored setting, see GroupRules. The entry is sent as "<name>[group id][mode, to or max]".
+ * stored setting, see GroupRules. The entry is sent as "<name>[group id][mode, to, max or stored]".
  */
 class UddeimgrouprulesField extends FormField
 {
@@ -35,6 +36,7 @@ class UddeimgrouprulesField extends FormField
             . '<th scope="col">' . Text::_('COM_UDDEIM_GROUPRULES_GROUP') . '</th>'
             . '<th scope="col">' . Text::_('COM_UDDEIM_GROUPRULES_TO') . '</th>'
             . '<th scope="col">' . Text::_('COM_UDDEIM_GROUPRULES_MAX') . '</th>'
+            . '<th scope="col">' . Text::_('COM_UDDEIM_MAILBOXLIMIT') . '</th>'
             . '</tr></thead><tbody>' . $rows . '</tbody></table></div>';
     }
 
@@ -67,9 +69,16 @@ class UddeimgrouprulesField extends FormField
             . '<td><label class="visually-hidden" for="' . $rowId . '_mode">' . $title . ': ' . Text::_('COM_UDDEIM_GROUPRULES_TO') . '</label>'
             . '<select class="form-select" id="' . $rowId . '_mode" name="' . $name . '[mode]">' . $options . '</select>'
             . '<fieldset class="mt-2" data-showon=\'' . $showon . '\'><legend class="visually-hidden">' . $title . ': ' . Text::_('COM_UDDEIM_GROUPRULES_TO') . '</legend>' . $boxes . '</fieldset></td>'
-            . '<td><label class="visually-hidden" for="' . $rowId . '_max">' . $title . ': ' . Text::_('COM_UDDEIM_GROUPRULES_MAX') . '</label>'
-            . '<input type="number" min="0" max="10000" step="1" class="form-control validate-uddeim-number" style="min-width: 13rem" id="' . $rowId . '_max" name="' . $name . '[max]"'
-            . ' value="' . ($rule['max'] ?? '') . '" placeholder="' . ($same ?: Text::_('COM_UDDEIM_GROUPRULES_NOMAX')) . '"></td></tr>';
+            . $this->renderNumber($rowId, $name, 'max', $title . ': ' . Text::_('COM_UDDEIM_GROUPRULES_MAX'), 0, 10000, $rule, $same ?: Text::_('COM_UDDEIM_GROUPRULES_NOMAX'))
+            . $this->renderNumber($rowId, $name, 'stored', $title . ': ' . Text::_('COM_UDDEIM_MAILBOXLIMIT'), MailboxLimit::LOWEST, MailboxLimit::HIGHEST, $rule, $same ?: Text::_('COM_UDDEIM_GROUPRULES_GENERAL'))
+            . '</tr>';
+    }
+
+    private function renderNumber(string $rowId, string $name, string $key, string $label, int $min, int $max, array $rule, string $hint): string
+    {
+        return '<td><label class="visually-hidden" for="' . $rowId . '_' . $key . '">' . $label . '</label>'
+            . '<input type="number" min="' . $min . '" max="' . $max . '" step="1" class="form-control validate-uddeim-number" style="min-width: 13rem" id="' . $rowId . '_' . $key . '" name="' . $name . '[' . $key . ']"'
+            . ' value="' . ($rule[$key] ?? '') . '" placeholder="' . $hint . '"></td>';
     }
 
     private function escape(string $text): string

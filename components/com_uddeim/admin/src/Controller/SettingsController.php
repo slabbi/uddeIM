@@ -145,9 +145,10 @@ class SettingsController extends BaseController
                 foreach (\is_array($value) ? $value : [] as $id => $row) {
                     if (\is_array($row)) {
                         $draft['grouprules'][(int) $id] = [
-                            'mode' => \is_string($row['mode'] ?? null) ? preg_replace('/\W/', '', $row['mode']) : 'parent',
-                            'to'   => array_values(array_filter((array) ($row['to'] ?? []), static fn($group): bool => \is_string($group) && ctype_digit($group))),
-                            'max'  => \is_string($row['max'] ?? null) ? substr(preg_replace('/[^\d-]/', '', $row['max']), 0, 10) : '',
+                            'mode'   => \is_string($row['mode'] ?? null) ? preg_replace('/\W/', '', $row['mode']) : 'parent',
+                            'to'     => array_values(array_filter((array) ($row['to'] ?? []), static fn($group): bool => \is_string($group) && ctype_digit($group))),
+                            'max'    => \is_string($row['max'] ?? null) ? substr(preg_replace('/[^\d-]/', '', $row['max']), 0, 10) : '',
+                            'stored' => \is_string($row['stored'] ?? null) ? substr(preg_replace('/[^\d-]/', '', $row['stored']), 0, 10) : '',
                         ];
                     }
                 }
