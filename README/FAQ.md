@@ -42,13 +42,14 @@ Yes. Create a menu item of the uddeIM component, also if you only use the module
 The page **My overview** shows, for the user who is logged in:
 
 - the newest conversations, with the number of new messages;
+- the newest messages in the inbox that the user flagged with a star, when "Allow message tagging" is on;
 - unread notices, for example of the forum, or of JEM and HikaShop with [their add-ons](../docs/add-ons.md);
 - new replies in topics of Kunena that the user is subscribed to;
 - requests and connections of Community Builder. A request can be accepted or declined on the page.
 
 ![The page My overview with messages, notices, topics of the forum and connections](../docs/screenshots/overview.png)
 
-A part is left out when its extension is not on the site. The envelope at a name opens a short form on the page, or the window of [uddeIM Chat](../docs/add-ons.md#chat-window) when that is on. A green dot shows who is online, when "Show online status" is on. On a phone, requests come first and the lists are shorter, with a link to the rest.
+A part is left out when its extension is not on the site. The envelope at a name opens a short form on the page, or the window of [uddeIM Chat](../docs/add-ons.md#chat-window) when that is on. A green dot shows who is online, when "Show online status" is on. On a phone, requests come first and the lists are shorter, with a link to the rest. Of the flagged messages, a phone only shows the number, with a link.
 
 There are two ways to open the page, and you can use both:
 

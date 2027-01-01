@@ -720,6 +720,12 @@ New - view of the list:
      From an open message, the link back to the list opens the page that
      you came from, with its filter and sorting.
 
+New - flagged messages on "My overview":
+168.) The page "My overview" shows the five newest messages in the inbox
+     that the user flagged with a star, one line for each message, with
+     a link to all of them. This part is only there when there are such
+     messages and the setting that allows flagging is on.
+
 
 Changes in 5.6.3:
 =================

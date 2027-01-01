@@ -33,6 +33,9 @@ class HtmlView extends MailboxHtmlView
     /** @var ?object see Messages::getConversations() */
     public $messages;
 
+    /** @var ?object see Messages::getFlagged() */
+    public $flagged;
+
     /** @var ?object see Messages::getNotices() */
     public $notices;
 
@@ -59,6 +62,7 @@ class HtmlView extends MailboxHtmlView
         $this->menu        = $this->renderMenu('overview');
         $this->warning     = $this->describeFullMailbox();
         $this->messages    = $messages->getConversations(self::MAX_ITEMS);
+        $this->flagged     = $messages->getFlagged(self::MAX_ITEMS);
         $this->notices     = $messages->getNotices(self::MAX_ITEMS);
         $this->forum       = $this->guard(static fn () => $forum->getNewReplies(self::MAX_ITEMS));
         $this->connections = $this->guard(static fn () => $connections->get(self::MAX_CONNECTIONS));
