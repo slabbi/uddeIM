@@ -706,6 +706,9 @@ Changed - dates:
      date format has no year.
 165.) The statistics module counts the last 7, 30 and 365 days exactly. It
      left out the first hours when the time zone of the site is not UTC.
+166.) In the user menu of Kunena, the link to the inbox has the number of
+     unread messages in a badge and starts on the left, like the other
+     links.
 
 
 Changes in 5.6.3:

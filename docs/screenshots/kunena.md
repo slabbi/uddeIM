@@ -35,7 +35,7 @@ The button "Write Private Message".
 
 The number of new messages, with a link to the inbox.
 
-<a href="kunena-topic.png"><img src="kunena-topic.png" alt="A Kunena topic with New Private Messages in the user menu" width="700"></a>
+<a href="kunena-topic.png"><img src="kunena-topic.png" alt="A Kunena topic with Private Messages and the number of new messages in the user menu" width="700"></a>
 
 ---
 

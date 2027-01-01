@@ -17,6 +17,7 @@ use Kunena\Forum\Libraries\User\KunenaUserHelper;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
 use Uddeim\Plugin\Kunena\UddeimKunena\Helper\ForumActivity;
 use Uddeim\Plugin\Kunena\UddeimKunena\Helper\ForumNotices;
+use Uddeim\Plugin\Kunena\UddeimKunena\Helper\InboxLink;
 use Uddeim\Plugin\Kunena\UddeimKunena\Helper\PrivateMessages;
 
 /**
@@ -26,6 +27,9 @@ final class UddeimKunena extends CMSPlugin implements SubscriberInterface
 {
     /** @var int[] the posts on this page */
     private array $shownPosts = [];
+
+    /** Does Kunena use uddeIM on this page? */
+    private bool $isInUse = false;
 
     /**
      * Kunena uses the first answer. The priority puts this plugin before other plugins for private
@@ -38,6 +42,7 @@ final class UddeimKunena extends CMSPlugin implements SubscriberInterface
             'onKunenaGetActivity' => 'followActivity',
             'onKunenaPrepare'     => 'rememberPost',
             'onAfterDispatch'     => 'markNoticesAsRead',
+            'onAfterRender'       => 'tidyInboxLink',
         ];
     }
 
@@ -48,6 +53,8 @@ final class UddeimKunena extends CMSPlugin implements SubscriberInterface
         if (!$api) {
             return;
         }
+
+        $this->isInUse = true;
 
         $private = new PrivateMessages(
             $api,
@@ -109,6 +116,23 @@ final class UddeimKunena extends CMSPlugin implements SubscriberInterface
             $api && (new ForumNotices($api, $this->params))->markAsRead($userId, $this->getOpenPosts());
         } catch (\Throwable $e) {
             Fault::log($e, 'plg_kunena_uddeim_kunena');
+        }
+    }
+
+    /** The user menu of Kunena gets the number of unread messages in a badge. */
+    public function tidyInboxLink(): void
+    {
+        $app = $this->getApplication();
+
+        if (!$this->isInUse || !$app->isClient('site') || $app->getDocument()->getType() !== 'html') {
+            return;
+        }
+
+        $body = (string) $app->getBody();
+        $new  = InboxLink::tidy($body);
+
+        if ($new !== $body) {
+            $app->setBody($new);
         }
     }
 
