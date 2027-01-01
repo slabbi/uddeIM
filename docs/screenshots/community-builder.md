@@ -9,9 +9,9 @@ The pictures show the development version with Community Builder 2.12 and the fo
 
 ## Profile of another member
 
-Quick Message, a link to write a message, and the Blocking tab.
+Quick Message, a button to write a message, and the Blocking tab.
 
-<a href="cb-profile.png"><img src="cb-profile.png" alt="A Community Builder profile with a form to send a message and a link to block the user" width="700"></a>
+<a href="cb-profile.png"><img src="cb-profile.png" alt="A Community Builder profile with a form to send a message and buttons to write a private message and to block the user" width="700"></a>
 
 ---
 

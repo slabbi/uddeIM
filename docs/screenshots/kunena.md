@@ -3,7 +3,7 @@
 Screenshots: [uddeIM](README.md) · [Community Builder](community-builder.md) · **Kunena** · [Add-ons](../add-ons.md)  
 [Back to the main page](../../README.md)
 
-The pictures show the development version on Joomla 6, with invented names and messages. The first pictures use Kunena 7.1.2 and the plugin "uddeIM Kunena". The part [uddeIM inside the forum](#uddeim-inside-the-forum) shows both [Kunena 8.0.0-RC1](#in-kunena-8) and [Kunena 7.1.3](#in-kunena-7). Select a picture to see it in full size. See [Kunena integration](../../README.md#kunena-integration) for the settings.
+The pictures show the development version on Joomla 6, with invented names and messages. The first pictures use the plugin "uddeIM Kunena". The part [uddeIM inside the forum](#uddeim-inside-the-forum) shows both [Kunena 8.0](#in-kunena-8) (release candidate) and [Kunena 7.1](#in-kunena-7). Select a picture to see it in full size. See [Kunena integration](../../README.md#kunena-integration) for the settings.
 
 ---
 
@@ -75,7 +75,7 @@ On a phone, the list and the message each have their own page:
 
 ### In Kunena 7
 
-The same inbox, with messages of users and notices of the forum. These pictures show Kunena 7.1.3:
+The same inbox, with messages of users and notices of the forum. These pictures show Kunena 7.1:
 
 <a href="kunena7-inbox.png"><img src="kunena7-inbox.png" alt="The uddeIM inbox inside a Kunena 7.1 forum with an Inbox item in the forum menu, a private message and notices of the forum" width="700"></a>
 
