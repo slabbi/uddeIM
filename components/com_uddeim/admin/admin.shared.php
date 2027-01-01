@@ -261,6 +261,18 @@ function uddeIMlocalDate($time, $config): \DateTime {
 	return (new \DateTime('@'.((int)$time - (int)((float)$config->timezone * 3600))))->setTimezone($timezone);
 }
 
+/** The date format of a setting. When it has no year, the year is added for a date that is not in this year. */
+function uddeIMdateFormat(string $format, \DateTime $date): string {
+	if (preg_match('/(?<!\\\\)[YyoLcrU]/', $format) || $date->format('Y') === (new \DateTime('now', $date->getTimezone()))->format('Y'))
+		return $format;
+	// Behind the day and the month, whichever comes last: "5 Aug 2007", "5. 8. 2007", "05.08.2007" and "Aug 5, 2007"
+	return preg_replace_callback('/^(.*(?<!\\\\)([djnmMF]))(\.?)/s', static function (array $match): string {
+		if ($match[3])
+			return $match[0].(str_contains($match[1], ' ') ? ' ' : '').'Y';
+		return $match[1].(in_array($match[2], ['d', 'j'], true) ? ', ' : ' ').'Y';
+	}, $format, 1);
+}
+
 // $timezone is no longer used
 function uddeDate($ofwhat, $config, $timezone=0) {
 	global $udde_smon, $udde_lmon, $udde_sweekday, $udde_lweekday;
@@ -283,7 +295,7 @@ function uddeDate($ofwhat, $config, $timezone=0) {
 	$ori_sweekday	= $date->format('D');			// Mon-Sun
 	$ori_smonth		= $date->format('M');			// Jan-Dec
 
-	$wert			= $date->format($config->datumsformat);	// use template for date format
+	$wert			= $date->format(uddeIMdateFormat($config->datumsformat, $date));	// use template for date format
 
 	if (strstr($config->datumsformat, "l")) {
 		$wert=str_replace($ori_lweekday, $udde_lweekday[$wochentag], $wert);
@@ -321,7 +333,7 @@ function uddeLdate($ofwhat, $config, $timezone=0) {
 	$ori_sweekday	= $date->format('D');			// Mon-Sun
 	$ori_smonth		= $date->format('M');			// Jan-Dec
 
-	$wert			= $date->format($config->ldatumsformat);
+	$wert			= $date->format(uddeIMdateFormat($config->ldatumsformat, $date));
 
 	if (strstr($config->ldatumsformat, "l")) {
 		$wert=str_replace($ori_lweekday, $udde_lweekday[$wochentag], $wert);

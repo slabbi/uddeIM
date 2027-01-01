@@ -45,8 +45,7 @@ $uddshow365		= $params->get( 'uddshow365', 1 );
 
 uddeIMaddModuleStyle($uddconfig);
 
-$timezone = new \DateTimeZone(uddeIMgetOffset());
-$uddrightnow = time() + $timezone->getOffset(new \DateTime) + (int)$uddconfig->timezone * 3600;
+$uddrightnow = (int)uddetime((float)$uddconfig->timezone);
 
 $max = (int)$udddatabase->setQuery("SELECT max(id) FROM `#__uddeim`")->loadResult();
 $uddcounts = [];		// days (0 = all messages) => number of messages
