@@ -233,7 +233,7 @@
 #uddeim #uddeim-overview tr[class*="messagebody2"]:hover > td { background: none; }
 #uddeim #uddeim-overview tr.uddeim-messagebody2header > td { padding: .7rem .6rem .2rem !important; }
 #uddeim #uddeim-overview tr.uddeim-messagebody2header > td:nth-child(2) { white-space: nowrap; }
-#uddeim #uddeim-overview tr.uddeim-messagebody2header > td:nth-child(3) { font-weight: 600; }
+#uddeim #uddeim-overview tr.uddeim-messagebody2header > td:nth-child(3),
 #uddeim #uddeim-overview tr.uddeim-messagebody2header > td:nth-child(4) { color: var(--u-muted); font-size: .9rem; }
 #uddeim #uddeim-overview tr.uddeim-messagebody2body > td { border-top: 0; padding: .2rem .6rem .8rem !important; }
 #uddeim #uddeim-overview .uddeim-messagebody2 > a { color: var(--u-ink); text-decoration: none; }
@@ -249,7 +249,7 @@
 #uddeim .uddeim-messageattachments { margin: 0 0 1.25rem; padding: 0; border: 0; background: none; }
 #uddeim .uddeim-messagebody:has(+ .uddeim-messageattachments) { margin-bottom: .75rem; }
 #uddeim .uddeim-attachmentlist { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0; padding: 0; }
-#uddeim .uddeim-attachmentlist li { display: block; margin: 0; padding: .4rem .75rem; border: 1px solid var(--u-line); border-radius: var(--u-round); background: var(--u-paper); overflow-wrap: anywhere; }
+#uddeim .uddeim-attachmentlist li { display: block; margin: 0; padding: .4rem .75rem; border: 1px solid var(--u-line); border-radius: var(--u-round); background: var(--u-head); overflow-wrap: anywhere; }
 #uddeim .uddeim-attachmentsize, #uddeim .uddeim-attachmentnote { color: var(--u-muted); font-size: .9rem; }
 #uddeim .uddeim-attachmentbox label { font-weight: 600; }
 

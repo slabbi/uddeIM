@@ -26,6 +26,9 @@ if (isset($buttons['menu-settings'])) {
     $settingsUrl = $buttons['menu-settings']->url;
 }
 
+$icons = ['menu-overview' => 'overview', 'menu-postbox' => 'mail', 'menu-inbox' => 'inbox', 'menu-outbox' => 'send',
+    'menu-trashcan' => 'trash', 'menu-archive' => 'archive', 'menu-book' => 'people', 'menu-forum' => 'next'];
+
 // Only the number of unread messages. "(2/14)" is unread/all, one number is the number of all messages.
 $unread = fn (object $item): int => preg_match('~^\((\d+)/~', $item->count, $match) ? (int) $match[1] : 0;
 ?>
@@ -46,7 +49,7 @@ $unread = fn (object $item): int => preg_match('~^\((\d+)/~', $item->count, $mat
     <nav class="uim-tabs" aria-label="<?php echo _UDDEIM_MESSAGES; ?>"><ul>
         <?php foreach ($tabs as $item) : ?>
             <li class="<?php echo $item->class; ?>">
-                <a <?php echo $item->url ? 'href="' . $item->url . '"' : 'aria-current="page"'; ?><?php echo $item->active ? ' class="uim-active"' : ''; ?>><?php echo $item->label; ?><?php if ($unread($item)) : ?> <span class="uim-count" title="<?php echo _UDDEIM_STATUS_UNREAD; ?>"><?php echo $unread($item); ?></span><?php endif; ?></a>
+                <a <?php echo $item->url ? 'href="' . $item->url . '"' : 'aria-current="page"'; ?><?php echo $item->active ? ' class="uim-active"' : ''; ?>><span class="uim-i uim-i-<?php echo $icons[$item->class] ?? 'mail'; ?>"></span><?php echo $item->label; ?><?php if ($unread($item)) : ?> <span class="uim-count" title="<?php echo _UDDEIM_STATUS_UNREAD; ?>"><?php echo $unread($item); ?></span><?php endif; ?></a>
             </li>
         <?php endforeach; ?>
     </ul></nav>

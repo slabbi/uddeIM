@@ -234,6 +234,12 @@ img[src*="icon_down"], img[src*="icon_up"] {
   text-align: left !important;
 }
 
+/* Conversation: the name above a message is quieter than the message */
+#uddeim #uddeim-overview table tr.uddeim-messagebody2header td:nth-child(3) {
+  font-size: .9em;
+  font-weight: normal;
+}
+
 /* Trash can: the third column is the text */
 #uddeim #uddeim-overview table td.uddeim-teaser {
   font-weight: normal;

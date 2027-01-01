@@ -248,7 +248,8 @@ class HtmlView extends MessageListHtmlView
                 $name = \uddeIMgetPicOnly($row->fromid, $config, false) ?: $name;
             }
         } else {
-            $label = $this->labelSender($row);
+            // The name is enough for a received message. A copy keeps its label, because its sender is "to" with a name.
+            $label = $row->toid != $row->fromid ? '' : $this->labelSender($row);
             if ($config->showcblink && $isUser) {
                 $name = \uddeIMgetLinkOnly($row->fromid, $name, $config);
             }
