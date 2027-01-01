@@ -14,10 +14,9 @@
    a card, so it can also be read when the site is light and only the forum is dark. ---- */
 .udde-forum #uddeim .uim-head{margin:0;padding:.75rem .75rem .5rem 1rem;border:1px solid var(--uim-line);border-radius:var(--udde-radius);background:var(--uim-paper)}
 .udde-forum #uddeim .uim-head:has(+.uim-tabs){border-bottom:0;border-end-start-radius:0;border-end-end-radius:0}
-.udde-forum #uddeim .uim-tabs{margin:0 0 1rem;padding:0 .35rem .35rem;border:1px solid var(--uim-line);border-top:0;border-radius:0 0 var(--udde-radius) var(--udde-radius);background:var(--uim-paper);box-shadow:var(--udde-shadow)}
-.udde-forum #uddeim .uim-tabs ul{gap:.25rem;border:0}
-.udde-forum #uddeim .uim-tabs li+li{border:0}
-.udde-forum #uddeim .uim-tabs a{display:flex;align-items:center;min-height:2.5rem;padding:0 .8rem;border:0;border-radius:var(--udde-radius)}
+.udde-forum #uddeim .uim-tabs{margin:0 0 1rem;padding:.25rem .75rem .75rem;border:1px solid var(--uim-line);border-top:0;border-radius:0 0 var(--udde-radius) var(--udde-radius);background:var(--uim-paper);box-shadow:var(--udde-shadow)}
+.udde-forum #uddeim .uim-tabs ul{gap:0;border-radius:var(--udde-radius);overflow:hidden}
+.udde-forum #uddeim .uim-tabs a{display:flex;align-items:center;min-height:2.5rem;padding:0 .8rem;border:0;border-radius:0}
 .udde-forum #uddeim .uim-tabs a:hover{background:var(--uim-soft)}
 .udde-forum #uddeim .uim-tabs .uim-active{background:var(--uim-chosen);font-weight:650}
 
@@ -56,7 +55,5 @@
 @container uddeim (max-width:46rem){
 .udde-forum #uddeim .uim-link{padding-inline-start:.75rem}
 .udde-forum #uddeim .uim-row .uim-check{margin-inline:.75rem 0}
-.udde-forum #uddeim .uim-tabs{padding-top:.35rem}
-.udde-forum #uddeim .uim-tabs ul{gap:0}
 .udde-forum #uddeim .uim-tabs a{min-height:3.25rem;padding:.5rem .25rem}
 }
