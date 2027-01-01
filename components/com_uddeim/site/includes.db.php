@@ -677,6 +677,23 @@ function uddeIMupdateEMNshowoverview($myself, $showoverview) {
 	$database->execute();
 }
 
+/** Does this user see the list of messages over the full width? The setting of the administrator, until the user chooses. */
+function uddeIMgetEMNlistview($myself, $config): bool {
+	static $found = [];		// for the button and the list on one page
+	if (!isset($found[(int)$myself])) {
+		$database = uddeIMgetDatabase();
+		$database->setQuery("SELECT listview FROM `#__uddeim_emn` WHERE userid=".(int)$myself);
+		$found[(int)$myself] = (bool)($database->loadResult() ?? $config->listview);
+	}
+	return $found[(int)$myself];
+}
+
+function uddeIMupdateEMNlistview($myself, $listview) {
+	$database = uddeIMgetDatabase();
+	$database->setQuery("UPDATE `#__uddeim_emn` SET listview=".(int)$listview." WHERE userid=".(int)$myself);
+	$database->execute();
+}
+
 /** The kinds of forum notices that this user switched off. A new kind is on. */
 function uddeIMgetEMNforumnoticesoff($myself): array {
 	$database = uddeIMgetDatabase();

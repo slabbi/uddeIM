@@ -10,7 +10,7 @@ defined('_JEXEC') or die;
 $list = $this->getList('postbox');
 ?>
 <?php echo $this->menu; ?>
-<div id="uddeim-m" class="uim-panes uim-reading">
+<div id="uddeim-m" class="uim-panes uim-reading<?php echo $this->isWideList() ? ' uim-wide' : ''; ?>">
     <div class="uim-list"><?php echo $list ? uddeIMrenderLayout('mailbox.list', ['view' => $list, 'current' => (int) $this->partnerId], $this->config) : ''; ?></div>
     <div class="uim-main">
         <a class="uim-back" href="<?php echo $this->link('postbox'); ?>"><span class="uim-i uim-i-back"></span><?php echo _UDDEIM_POSTBOX; ?></a>

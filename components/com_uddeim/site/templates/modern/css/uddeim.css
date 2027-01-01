@@ -114,6 +114,8 @@
 #uddeim .uim-i-rss { --uim-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14'/%3E%3Ccircle cx='6' cy='18' r='1'/%3E%3C/svg%3E"); }
 #uddeim .uim-i-people { --uim-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8.5' r='3.5'/%3E%3Cpath d='M2.5 19.5a6.5 6.5 0 0 1 13 0M15.5 5.3a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 5.5'/%3E%3C/svg%3E"); }
 #uddeim .uim-i-overview { --uim-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z'/%3E%3C/svg%3E"); }
+#uddeim .uim-i-beside { --uim-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 5h17v14h-17zM10 5v14M5.8 9h2M5.8 12h2M5.8 15h2'/%3E%3C/svg%3E"); }
+#uddeim .uim-i-lines { --uim-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 10h16M4 14h16M4 18h16'/%3E%3C/svg%3E"); }
 #uddeim .uim-i-star { --uim-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z'/%3E%3C/svg%3E"); }
 #uddeim .uim-i-staron { --uim-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z' fill='black'/%3E%3C/svg%3E"); }
 #uddeim .uim-i-staron { color: var(--uim-star); }
@@ -185,6 +187,12 @@
 #uddeim .uim-chip:hover { background: var(--uim-soft); text-decoration: none; }
 #uddeim .uim-chip .uim-i { width: 1rem; height: 1rem; }
 #uddeim .uim-chip:is([aria-pressed="true"], [aria-current]) { color: var(--uim-link); font-weight: 650; }
+
+/* The view of the list. Not on a phone, where the list always has the full width. */
+#uddeim .uim-views { display: flex; margin: 0 .4rem 0 0; border: 1px solid var(--uim-line); border-radius: .625rem; }
+#uddeim .uim-views button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: .55rem; background: none; color: var(--uim-muted); cursor: pointer; }
+#uddeim .uim-views button:hover { background: var(--uim-soft); }
+#uddeim .uim-views [aria-pressed="true"] { background: var(--uim-chosen); color: var(--uim-link); }
 
 /* ---------- Title and tabs ---------- */
 
@@ -263,6 +271,7 @@
 #uddeim .uim-row .uim-date { white-space: nowrap; }
 #uddeim .uim-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--uim-muted); font-size: .94rem; line-height: 1.4; overflow-wrap: anywhere; }
 #uddeim .uim-text .uim-i { width: 1rem; height: 1rem; }
+#uddeim .uim-long { display: none; }
 #uddeim .uim-unread:not(:has([data-read="1"])) .uim-name,
 #uddeim .uim-row:has([data-read="0"]) .uim-name { font-weight: 700; }
 #uddeim .uim-unread:not(:has([data-read="1"])) .uim-text,
@@ -592,9 +601,50 @@
 #uddeim #uddeim-overview td { padding: .7rem .5rem; border: 0; border-bottom: 1px solid var(--uim-line); background: none; color: inherit; }
 #uddeim #uddeim-overview th { color: var(--uim-muted); font-size: .85rem; font-weight: 600; }
 
+/* ---------- The list over the full width, with one line for each message ---------- */
+
+@container uddeim (min-width: 46.01rem) {
+	#uddeim .uim-wide.uim-panes { grid-template-columns: minmax(0, 1fr); align-content: start; }
+	#uddeim .uim-wide .uim-list { padding-right: 0; border: 0; }
+	#uddeim .uim-wide .uim-main { display: none; padding-left: 0; }
+	#uddeim .uim-wide.uim-reading .uim-list { display: none; }
+	#uddeim .uim-wide.uim-reading .uim-main { display: block; }
+	#uddeim .uim-wide .uim-back { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin-bottom: .5rem; font-weight: 600; }
+	#uddeim #uddeim-m.uim-wide.uim-trash { max-width: none; }
+
+	/* The choices are beside the search bar and on the line below it. */
+	#uddeim .uim-wide.uim-trash,
+	#uddeim .uim-wide .uim-list { display: flex; flex-wrap: wrap; align-items: center; column-gap: .5rem; }
+	#uddeim .uim-wide.uim-trash > *,
+	#uddeim .uim-wide .uim-list > * { flex: 0 0 100%; min-width: 0; }
+	#uddeim .uim-wide .uim-choices { display: contents; }
+	#uddeim .uim-wide .uim-list .uim-search { margin: 0; }
+	#uddeim .uim-wide .uim-list:has(.uddeim-kinds) .uim-search { flex: 1 1 calc(100% - 20rem); }
+	#uddeim .uim-wide .uddeim-kinds { flex: none; }
+	#uddeim .uim-wide .uim-filter { flex: 0 1 auto; flex-wrap: nowrap; }
+	#uddeim .uim-wide .uim-filter select { flex: 0 1 10rem; margin-left: .4rem; }
+	#uddeim .uim-wide form[name="messages"] { margin-top: .4rem; }
+
+	#uddeim .uim-wide .uim-rows { gap: 0; border-top: 1px solid var(--uim-line); }
+	#uddeim .uim-wide .uim-row { align-items: center; border-bottom: 1px solid var(--uim-line); border-radius: 0; }
+	#uddeim .uim-wide .uim-row .uim-check { margin: 0 0 0 .75rem; }
+	#uddeim .uim-wide .uim-row .uim-link { align-items: center; padding: .5rem .25rem .5rem .75rem; }
+	#uddeim .uim-wide .uim-row .uim-avatar { width: 1.9rem; height: 1.9rem; font-size: .75rem; }
+	#uddeim .uim-wide .uim-row .uim-words { display: flex; align-items: baseline; gap: 1rem; }
+	#uddeim .uim-wide .uim-row .uim-top { display: contents; }
+	#uddeim .uim-wide .uim-row .uim-name { flex: 0 0 11.5rem; }
+	#uddeim .uim-wide .uim-row .uim-text { order: 1; flex: 1; min-width: 0; display: block; text-overflow: ellipsis; white-space: nowrap; }
+	#uddeim .uim-wide .uim-row .uim-date { order: 2; flex: none; min-width: 6.5rem; text-align: right; }
+	#uddeim .uim-wide .uim-row .uim-side { flex-direction: row; justify-content: flex-end; gap: .25rem; width: 6.5rem; padding: 0; }
+	#uddeim .uim-wide .uim-row .uim-side > .uim-i-clip { order: -2; margin: 0; }
+	#uddeim .uim-wide .uim-short { display: none; }
+	#uddeim .uim-wide .uim-long { display: inline; }
+}
+
 /* ---------- Narrow: the list or the message ---------- */
 
 @container uddeim (max-width: 46rem) {
+	#uddeim .uim-views { display: none; }
 	#uddeim .uim-title { font-size: 1.45rem; }
 	#uddeim .uim-head { gap: .2rem; }
 	#uddeim .uim-head .uim-iconbtn { width: 2.4rem; }

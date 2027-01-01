@@ -26,7 +26,7 @@ final class SettingsLayout
         ],
         'display' => [
             'look'          => ['templatedir', 'showtitle', 'showmenuicons', 'showmenucount', 'showoverview', 'showsettingslink', 'showhelp', 'actionicons', 'bottomlineicons'],
-            'lists'         => ['perpage', 'firstwordsinbox', 'allowflagged', 'enablereply', 'enablesearch', 'enablefilter', 'enablesort'],
+            'lists'         => ['listview', 'perpage', 'firstwordsinbox', 'allowflagged', 'enablereply', 'enablesearch', 'enablefilter', 'enablesort'],
             'conversations' => ['enablepostbox', 'postboxfull', 'postboxavatars'],
             'names'         => ['realnames', 'showonline', 'useautocomplete', 'searchinstring', 'autocompleter', 'autocompletestart'],
             'allusers'      => ['modeshowallusers', 'restrictallusers', 'hideallusers', 'hideusers'],

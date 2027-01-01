@@ -796,6 +796,13 @@
       "1"
     ]
   },
+  "listview": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
   "showoverview": {
     "kind": "choice",
     "values": [

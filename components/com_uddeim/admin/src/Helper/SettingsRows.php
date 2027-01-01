@@ -89,6 +89,10 @@ final class SettingsRows
                     $keep->mailboxlimit ??= $row->mailboxlimit;
                 }
 
+                if (isset($row->listview)) {
+                    $keep->listview ??= $row->listview;
+                }
+
                 $keep->autoforwardid = (int) $keep->autoforwardid ?: (int) $row->autoforwardid;
             }
 

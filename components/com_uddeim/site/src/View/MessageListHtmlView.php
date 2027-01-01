@@ -23,6 +23,9 @@ abstract class MessageListHtmlView extends MailboxHtmlView
     protected const FORM_TASK = '';
     protected const DELETE_TASK = '';
 
+    /** Number of characters of a message in a list over the full width. */
+    private const WIDE_LENGTH = 160;
+
     /** Boxes the search looks in, when these are not the box of the page. */
     protected const SEARCH_BOXES = [];
 
@@ -188,8 +191,17 @@ abstract class MessageListHtmlView extends MailboxHtmlView
 
         $this->preload($rows);
 
+        $hasWideText = \uddeIMstyleHtmlPath($this->config) !== '' && in_array(static::PAGE, ['inbox', 'outbox', 'archive', 'trashcan'], true);
+
         foreach ($rows as $row) {
-            $this->items[] = $this->prepareItem($row, '&limit=' . $limit . '&limitstart=' . $start, $listQuery);
+            $item = $this->prepareItem($row, '&limit=' . $limit . '&limitstart=' . $start, $listQuery);
+
+            // A list over the full width has room for more words.
+            if ($hasWideText) {
+                $item->wideText = $this->firstWords($row, self::WIDE_LENGTH);
+            }
+
+            $this->items[] = $item;
         }
 
         if ($total > $limit) {
@@ -272,8 +284,8 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         return (string) $name;
     }
 
-    /** The first words of a message, escaped for output. */
-    protected function firstWords(object $row): string
+    /** The first words of a message, escaped for output. The setting of the administrator, or more when $minimum is higher. */
+    protected function firstWords(object $row, int $minimum = 0): string
     {
         $config = $this->config;
         $text   = \uddeIMgetMessage($row->message, $this->cryptpass, $row->cryptmode, $row->crypthash, $config->cryptkey);
@@ -285,7 +297,7 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         }
 
         $text   = stripslashes($text ?? '');
-        $length = (int) $config->firstwordsinbox;
+        $length = max((int) $config->firstwordsinbox, $minimum);
 
         // The title of a forum post, or of another item, must leave room for the message.
         if ($isAbout) {

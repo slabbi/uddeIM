@@ -31,7 +31,24 @@ trait NavigationTrait
             'settingsUrl' => $this->getSettingsUrl($page),
             'helpUrl'     => $this->getHelpUrl($page),
             'page'        => $page,
+            'listView'    => $this->prepareListView($section ?: $page),
         ]);
+    }
+
+    /** Is the list of messages shown over the full width, instead of beside the message? For styles with their own HTML. */
+    protected function isWideList(): bool
+    {
+        return \uddeIMgetEMNlistview($this->userId, $this->config);
+    }
+
+    /** The choice between the two views of the list, null for a page without a list of messages. */
+    private function prepareListView(string $page): ?object
+    {
+        if (\uddeIMstyleHtmlPath($this->config) === '' || !in_array($page, ['inbox', 'outbox', 'postbox', 'archive', 'trashcan'], true)) {
+            return null;
+        }
+
+        return (object) ['isWide' => $this->isWideList(), 'url' => $this->link('savelistview'), 'page' => $page];
     }
 
     /** The title for guests, visitors who are not logged in. A contact form has a title of its own. */

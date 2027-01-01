@@ -256,6 +256,11 @@ class DisplayController extends BaseController
         $this->runMailboxAction('saveforumnoticesemn');
     }
 
+    public function savelistview(): void
+    {
+        $this->runMailboxAction('savelistview');
+    }
+
     public function blockuser(): void
     {
         $this->runMailboxAction('blockuser');
@@ -1301,6 +1306,7 @@ class DisplayController extends BaseController
                 $userId, $itemId, $post->getInt('forumnoticescheck', 0),
                 (array) $post->get('forumnoticekinds', [], 'array'), $config, $post->getInt('forumnoticesemail', -1)
             ),
+            'savelistview' => $this->storeListView($userId, $itemId, $config),
             'blockuser' => \uddeIMblockUserUdde(
                 $userId, $itemId, $this->input->getInt('recip'), \uddeIMinputString($this->input, 'ret'), $config
             ),
@@ -1321,6 +1327,31 @@ class DisplayController extends BaseController
             'deletelists' => $this->deleteUserList($userId, $itemId, $config),
             'savelists' => $this->saveUserList($userId, $itemId, $config, $context['versionstring']),
         };
+    }
+
+    /** The view of the list that the user chose: beside the message, or over the full width. */
+    private function storeListView(int $userId, int $itemId, $config): void
+    {
+        $post = $this->input->post;
+
+        if (!\uddeIMexistsEMN($userId)) {
+            \uddeIMinsertEMNdefaults($userId, $config);
+        }
+
+        \uddeIMupdateEMNlistview($userId, $post->getInt('listview') === 1 ? 1 : 0);
+
+        // The page already shows the chosen view when it asks for JSON.
+        if ($this->input->getString('format') === 'raw') {
+            $this->app->getDocument()->setMimeEncoding('application/json');
+            echo json_encode(['saved' => true]);
+
+            return;
+        }
+
+        $page = $post->getCmd('page');
+        $page = in_array($page, ['inbox', 'outbox', 'postbox', 'archive', 'trashcan'], true) ? $page : 'inbox';
+
+        \uddeJSEFredirect('index.php?option=com_uddeim&task=' . $page . '&Itemid=' . $itemId);
     }
 
     private function updateMessageStatus(int $userId, int $itemId, $config, $versionstring, string $task): void
