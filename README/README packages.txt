@@ -204,7 +204,7 @@ users who are logged in, with their private messages as conversations.
 Update uddeIM itself before this plugin, and enable the plugin after
 installation. In the settings of uddeIM, set "Integration > Other
 extensions may read messages" to "Only of the logged in user". Without
-this setting there is no window. This is a release candidate.
+this setting there is no window.
 
 
 plug_uddeim_privacy                                      (PLUGIN)

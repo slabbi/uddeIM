@@ -1,4 +1,4 @@
-# uddeIM Chat (release candidate)
+# uddeIM Chat
 
 A chat window on every page of the site for users who are logged in. It shows the private messages of uddeIM as conversations. Every message is a normal uddeIM message, so it is also in the inbox and outbox.
 
@@ -9,9 +9,30 @@ A chat window on every page of the site for users who are logged in. It shows th
 
 The window needs the setting **Integration > Other extensions may read messages** of uddeIM. It is on **Only of the logged in user** by default. With **No** there is no window.
 
-New versions appear in **System > Update > Extensions**, apart from uddeIM itself. Update both.
+New versions appear in **System > Update > Extensions**, apart from uddeIM itself. Update both. The chat window has the same version number as uddeIM.
 
 With the field "Access" of the plugin you choose which users have the window.
+
+## Colours
+
+The window follows the template of the site. The button, the bar at the top and the messages of the user have the main colour of the template. The background, the text, the links and the font are those of the site too. This works in Cassiopeia and in templates that set the colours of Bootstrap 5 as CSS variables (`--bs-primary`, `--bs-body-bg`, `--bs-body-color` and `--bs-link-color`). In other templates the main colour is dark blue, and the browser chooses the other colours.
+
+To choose the colours yourself, add this to the file for your own CSS of the template, and remove the lines that you do not need. In Cassiopeia this file is `media/templates/site/cassiopeia/css/user.css`. Create it if it is not there. In a child template, it is in the folder of the child template. Updates of uddeIM Chat do not change it.
+
+```css
+body .uddeim-chat {
+  --uddeim-chat-accent: #ffd400;      /* main colour: button, bar at the top, own messages */
+  --uddeim-chat-accent-text: #222222; /* text and icons on the main colour, white by default */
+  --uddeim-chat-back: #fffaf5;        /* background */
+  --uddeim-chat-line: #d8c8b8;        /* lines */
+  color: #333333;                     /* text */
+}
+```
+
+- Keep `body` at the start. Without it, the order of the CSS files decides which colours count.
+- The text on the main colour does not change by itself. If the main colour of your template is light, such as yellow, choose a dark colour for `--uddeim-chat-accent-text`.
+- If your template also has a dark mode, the colours above count there too. In a template that uses the dark mode of Bootstrap 5 (`data-bs-theme="dark"` at the `<html>` element), you can add other colours for it with `[data-bs-theme="dark"] body .uddeim-chat { … }`.
+- The red numbers, the red button, the green dot and the circles with initials keep their own colours.
 
 ## Good to know
 
@@ -38,23 +59,7 @@ With the field "Access" of the plugin you choose which users have the window.
 - System messages, messages of visitors and archived messages are only in uddeIM. The window is also on the pages of uddeIM itself, but on screens narrower than 992 pixels the button is not there, because it would cover the buttons of the mailbox. Also, the mailbox there only shows new messages when the page is loaded again. You can turn this off in the plugin.
 - If a user is blocked and the setting "Blocked user information" is off, the message disappears from the window on the next page, as it is not in the outbox either.
 
-## Release candidate 4
-
-New since release candidate 3: on a phone, a link in the window shows its page. Before, the window opened again over the inbox, the full form, or a message with an attachment or a password.
-
-## Release candidate 3
-
-The versions 6.1.0-beta1 to 6.1.0-beta8 came before this one. The number now follows uddeIM 6.0.
-
-New since 6.1.0-beta8:
-
-- At an event of JEM, the settings of JEM decide whose names come first in the list of users who are online. Before, the text of an event could change this.
-- The access to a topic of Kunena or an event of JEM is checked again each time.
-- What another user left in the browser is removed, see above.
-- On an iPhone, the page does not zoom in when a field gets the focus.
-- Works in templates without the styles of Bootstrap.
-
-New since release candidate 2: block and unblock, report and delete a message, emoji, the number of unread messages in the title of the browser tab, a choice between all messages and only those from the window, initials with Economical, and a warning in the settings of the plugin if uddeIM does not let the window work. The online status follows more settings of uddeIM, Kunena and Community Builder.
+## What was tested
 
 Tested on Joomla 5.4.12 and 6.2.2 with the development version of uddeIM 6.0:
 
@@ -64,3 +69,5 @@ Tested on Joomla 5.4.12 and 6.2.2 with the development version of uddeIM 6.0:
 - with 20,000 users and 1 million messages: an answer of the server took 0.02 to 0.25 seconds, also for a user with 70,000 messages
 
 Not tested: Safari on a Mac or iPhone, real phones, screen readers, and a busy site with real users. The German and French texts were checked, but not by a native speaker.
+
+The newest changes, such as larger buttons on touch screens and the full screen on a phone on its side, were tested in Chrome only.
