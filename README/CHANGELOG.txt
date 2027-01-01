@@ -619,7 +619,7 @@ New - add-on for a helpdesk:
      replies, for the customer and the support staff. Tested with
      version 5.6.2 (Core) on Joomla 5.4 and 6.2.
 
-New - chat window (release candidate):
+New - chat window:
 146.) New separate plugin "uddeIM Chat": a chat window on every page for
      users who are logged in, with their private messages as
      conversations. Tested on Joomla 5.4 and 6.2.

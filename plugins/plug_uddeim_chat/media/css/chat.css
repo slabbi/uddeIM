@@ -1,6 +1,7 @@
 /* uddeIM - chat window. The colours follow the site template. */
 .uddeim-chat {
   --uddeim-chat-accent: var(--cassiopeia-color-primary, var(--bs-primary, #112855));
+  --uddeim-chat-accent-text: #fff;
   --uddeim-chat-back: var(--body-bg, var(--bs-body-bg, Canvas));
   --uddeim-chat-line: rgba(128, 128, 128, .35);
   position: fixed;
@@ -59,7 +60,7 @@
 .uddeim-chat-launcher {
   position: relative;
   padding: .9rem;
-  color: #fff;
+  color: var(--uddeim-chat-accent-text);
   background: var(--uddeim-chat-accent);
   border: 2px solid var(--uddeim-chat-back);
   border-radius: 50%;
@@ -100,7 +101,7 @@
   align-items: center;
   gap: .25rem;
   padding: .5rem;
-  color: #fff;
+  color: var(--uddeim-chat-accent-text);
   background: var(--uddeim-chat-accent);
 }
 
@@ -113,11 +114,12 @@
 }
 
 .uddeim-chat-header button:hover {
-  background: rgba(255, 255, 255, .2);
+  background: rgba(128, 128, 128, .4);
+  background: color-mix(in srgb, currentcolor 20%, transparent);
 }
 
 .uddeim-chat-header :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--uddeim-chat-accent-text);
   outline-offset: -2px;
 }
 
@@ -235,6 +237,10 @@
   border-radius: 50%;
 }
 
+.uddeim-chat-face:empty {
+  display: none;
+}
+
 .uddeim-chat-found-more {
   margin: .75rem 1rem;
   font-size: .875rem;
@@ -350,7 +356,7 @@
 
 .is-mine .uddeim-chat-text {
   margin-inline-start: auto;
-  color: #fff;
+  color: var(--uddeim-chat-accent-text);
   background: var(--uddeim-chat-accent);
   border-radius: .9rem .9rem .2rem .9rem;
 }
@@ -358,6 +364,10 @@
 .is-mine .uddeim-chat-text a {
   color: inherit;
   text-decoration: underline;
+}
+
+.is-mine .uddeim-chat-text :focus-visible {
+  outline-color: currentcolor;
 }
 
 .is-waiting .uddeim-chat-text {
@@ -476,7 +486,7 @@
 
 .uddeim-chat-send {
   padding: .5rem;
-  color: #fff;
+  color: var(--uddeim-chat-accent-text);
   background: var(--uddeim-chat-accent);
   border: 0;
   border-radius: 50%;
@@ -522,8 +532,8 @@
   border-radius: .4rem;
 }
 
-/* On a phone the window fills the screen. */
-@media (max-width: 36rem) {
+/* On a phone the window fills the screen, also when the phone is on its side. The same sizes are in chat.js. */
+@media (max-width: 36rem), (max-width: 60rem) and (max-height: 28rem) {
   .uddeim-chat.is-open {
     inset: 0;
   }
@@ -669,6 +679,7 @@
   color: inherit;
   background: none;
   border: 0;
+  border-radius: 50%;
 }
 
 .uddeim-chat-emojis {
@@ -694,6 +705,46 @@
 
 .uddeim-chat-emoji-group button:hover {
   background: rgba(128, 128, 128, .25);
+}
+
+@media (hover: hover) {
+  .uddeim-chat-launcher:hover,
+  .uddeim-chat-send:hover:enabled {
+    background: color-mix(in srgb, var(--uddeim-chat-accent) 85%, var(--uddeim-chat-accent-text));
+  }
+
+  .uddeim-chat-older:hover,
+  .uddeim-chat-emoji:hover,
+  .uddeim-chat-about button:hover,
+  .uddeim-chat-choice:hover:enabled:not(.is-serious),
+  .uddeim-chat-filter button:hover:not([aria-pressed="true"]) {
+    background: rgba(128, 128, 128, .15);
+  }
+}
+
+/* Larger buttons for a finger */
+@media (pointer: coarse) {
+  .uddeim-chat-header button {
+    padding: .6rem;
+  }
+
+  .uddeim-chat-footer {
+    padding-block: 0;
+  }
+
+  .uddeim-chat-footer > * {
+    padding-block: .8rem;
+  }
+
+  .uddeim-chat-about button {
+    padding: .6rem;
+  }
+
+  .uddeim-chat-older,
+  .uddeim-chat-choice,
+  .uddeim-chat-filter button {
+    padding: .5rem .9rem;
+  }
 }
 
 /* On the pages of uddeIM the mailbox has buttons here, and one column up to this width. */
