@@ -20,6 +20,13 @@
 	--uim-line: color-mix(in srgb, var(--uim-ink) 15%, var(--uim-paper));
 	--uim-chosen: color-mix(in srgb, var(--uim-accent) 10%, var(--uim-paper));
 }
+/* A module has the text colour of the position it is in, which can be light on a dark header or footer. */
+.uim-module {
+	--uim-ink: currentColor;
+	--uim-muted: color-mix(in srgb, currentColor 75%, transparent);
+	--uim-soft: color-mix(in srgb, currentColor 8%, transparent);
+	--uim-line: color-mix(in srgb, currentColor 20%, transparent);
+}
 [data-bs-theme="dark"] .uim-module,
 [data-bs-theme="dark"] .uddeim-toast-region {
 	color-scheme: dark;
@@ -28,11 +35,17 @@
 @supports not (color: light-dark(#000, #fff)) {
 	.uim-module,
 	.uddeim-toast-region {
-		--uim-ink: var(--bs-body-color, #1c2127);
 		--uim-paper: var(--bs-body-bg, #fff);
 		--uim-link: var(--uim-accent);
 	}
+	.uddeim-toast-region { --uim-ink: var(--bs-body-color, #1c2127); }
 }
+/* The header and the footer of Cassiopeia are dark, also when the site is light. */
+:is(.container-header, .container-footer) .uim-module {
+	color-scheme: dark;
+	--uim-chosen: color-mix(in srgb, currentColor 16%, transparent);
+}
+:is(.container-header, .container-footer) .uim-module :is(.uim-compose, .uim-new) { box-shadow: 0 0 0 1px color-mix(in srgb, #fff 45%, transparent); }
 
 .uim-module { container: uddeim-module / inline-size; color: var(--uim-ink); font-size: 1rem; line-height: 1.5; text-align: start; }
 .uim-module *,

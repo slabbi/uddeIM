@@ -20,6 +20,8 @@ extract($displayData);
 $config   = $view->config;
 $page     = strtolower($view->getName());
 $isTrash  = $page === 'trashcan';
+// Dates of an earlier year have the year. There the time is only in the title, so that the name has more room.
+$shortDate = fn (string $date): string => preg_replace('~(\b(?:19|20)\d{2}\b),?\s+\d{1,2}[:.]\d{2}(?:\s*[ap]m)?$~i', '$1', $date) ?? $date;
 $sortIcon = fn (string $icon): string => $icon === 'icon_up.gif' ? 'uim-i-up' : ($icon === 'icon_down.gif' ? 'uim-i-down' : 'uim-i-sort');
 ?>
 <?php echo $view->searchBar ?? ''; ?>
@@ -71,7 +73,7 @@ $sortIcon = fn (string $icon): string => $icon === 'icon_up.gif' ? 'uim-i-up' : 
                     <<?php echo $tag; ?> class="uim-link"<?php echo $isTrash ? '' : ' href="' . $item->url . '"'; ?><?php echo $isOpen ? ' aria-current="true"' : ''; ?>>
                         <?php echo uddeIMrenderLayout('mailbox.avatar', ['item' => $item, 'config' => $config], $config); ?>
                         <span class="uim-words">
-                            <span class="uim-top"><span class="uim-name"><?php if ($isSent) : ?><span class="uim-to"><?php echo _UDDEIM_TO; ?>:</span> <?php endif; ?><?php echo $item->name; ?></span> <span class="uim-date"><?php echo $item->date; ?></span></span>
+                            <span class="uim-top"><span class="uim-name"><?php if ($isSent) : ?><span class="uim-to"><?php echo _UDDEIM_TO; ?>:</span> <?php endif; ?><?php echo $item->name; ?></span> <span class="uim-date" title="<?php echo $item->date; ?>"><?php echo $shortDate($item->date); ?></span></span>
                             <span class="uim-text"><?php if (!empty($item->encrypted)) : ?><span class="uim-i uim-i-lock" title="<?php echo _UDDEIM_PASSWORDBOX; ?>"></span> <?php endif; ?><?php echo ($item->origin ?? '') . $text; ?></span>
                         </span>
                     </<?php echo $tag; ?>>
