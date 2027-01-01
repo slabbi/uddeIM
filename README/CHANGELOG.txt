@@ -683,6 +683,10 @@ New - download of messages:
      for the password of the account, or for a code that it sends by
      e-mail. Off by default.
 
+Changed - new installations:
+163.) A new installation no longer puts a message in the mailbox of the
+     administrator. The statistics start at zero.
+
 
 Changes in 5.6.3:
 =================

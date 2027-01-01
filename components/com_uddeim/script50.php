@@ -729,23 +729,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	// Now save these settings
 	$storage->prepare('fresh', array_diff_key(get_object_vars($config), array_flip(['version','flags','userid','usergid','cbitemid'])));
 
-	// Now write a welcome message to the Admin
-	$userid = uddeIMgetUserID();
-	if ($userid) {
-		$rightnow = uddetime($config->timezone);
-		$welcome_time = $rightnow;
-		$welcome_user = "uddeIM";
-		$welcome_msg = Text::_('COM_UDDEIM_ADM_WELCOMEMSG');
-		// its not a reply, so replyid=0
-		$sql="INSERT INTO `#__uddeim` (fromid, toid, toread, message, datum, systemflag, disablereply, systemmessage, totrashoutbox, totrashdateoutbox) VALUES (".$userid.", ".$userid.", 0, ".$database->quote($welcome_msg).", ".$welcome_time.", 1, 1, '".$welcome_user."', 1, ".$welcome_time.")";
-		$database->setQuery($sql);
-		try {
-			$database->execute();
-		} catch(Exception $e) {
-			throw new Exception("SQL error when attempting to save a message. " . get_class($e));
-		}
-	}
-
 	// create folder for attachments
 	$folder = "/images/uddeimfiles";
 	if (!uddeIMfolderExists($folder)) {
