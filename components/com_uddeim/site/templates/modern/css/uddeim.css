@@ -2,7 +2,7 @@
  * uddeIM style "modern"
  * License: GNU/GPLv3, see LICENSES folder. The images come from the style "modernlook" by joomod.de.
  *
- * The HTML is in templates/modern/html. The pages for a report and a password use the normal HTML.
+ * The HTML is in templates/modern/html. The page for a password uses the normal HTML.
  *
  * Colours: the style follows the Joomla template. Set your own colour in the CSS of the Joomla template:
  *     :root { --uddeim-accent: #0b6e4f; }
@@ -235,7 +235,8 @@
 #uddeim .uim-result { padding: .4rem .25rem 0; }
 #uddeim .uim-choices { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: .25rem; }
 #uddeim .uim-filter { flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: center; }
-#uddeim .uim-filter select { max-width: 9rem; min-height: 2.5rem; padding: 0 .4rem; border: 1px solid var(--uim-line); border-radius: .5rem; background: var(--uim-paper); color: var(--uim-ink); font-size: .9rem; }
+/* On the line of the choices when there is room, otherwise as wide as the list. */
+#uddeim .uim-filter select { flex: 1 1 6rem; min-width: 0; max-width: 23.5rem; margin: .125rem 0; min-height: 2.5rem; padding: 0 .4rem; border: 1px solid var(--uim-line); border-radius: .5rem; background: var(--uim-paper); color: var(--uim-ink); font-size: .9rem; }
 #uddeim .uddeim-kinds { flex: 0 0 100%; gap: 0; margin: 0; }
 #uddeim .uddeim-kinds .uim-chip { line-height: 2.75rem; }
 #uddeim .uim-select { margin: 0 0 0 auto; }
@@ -342,7 +343,7 @@
 
 /* ---------- Conversation ---------- */
 
-#uddeim .uim-talk { display: flex; flex-direction: column; gap: .75rem; }
+#uddeim .uim-talk { display: flex; flex-direction: column; gap: .75rem; margin-top: .75rem; }
 #uddeim .uim-bubble { display: flex; align-items: flex-start; gap: .75rem; max-width: 42rem; scroll-margin-top: 5rem; }
 #uddeim .uim-bubble .uim-check { margin-top: 1rem; }
 #uddeim .uim-balloon { min-width: 12rem; max-width: 34rem; padding: .75rem 1rem .25rem; border-radius: .9rem; background: var(--uim-soft); }
@@ -388,6 +389,18 @@
 #uddeim .uim-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; padding: .4rem; }
 #uddeim .uim-tools > .uim-btn { margin-left: auto; }
 #uddeim .uim-tools .uddeim-format { margin: 0; }
+/* The button for emoji looks like the other buttons of the form. Its panel opens below them. */
+#uddeim .uddeim-emoji-picker { margin: 0; padding: 0; border: 0; background: none; color: inherit; }
+#uddeim .uddeim-emoji-picker > summary { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 .6rem; border-radius: .5rem; color: var(--uim-muted); font-size: .95rem; list-style: none; }
+#uddeim .uddeim-emoji-picker > summary::-webkit-details-marker { display: none; }
+#uddeim .uddeim-emoji-picker > summary::after { content: ""; width: .4rem; height: .4rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-.1rem) rotate(45deg); }
+#uddeim .uddeim-emoji-picker[open] > summary::after { transform: translateY(.1rem) rotate(225deg); }
+#uddeim .uddeim-emoji-picker > summary:hover,
+#uddeim .uddeim-emoji-picker[open] > summary { background: var(--uim-soft); color: var(--uim-ink); }
+#uddeim .uddeim-emoji-picker[open] { flex: 0 0 100%; order: 1; }
+#uddeim .uddeim-emoji-picker .uddeim-emoji-category { width: auto; min-height: 2.5rem; margin: .4rem 0; border-color: var(--uim-line); border-radius: .5rem; background: var(--uim-paper); color: var(--uim-ink); }
+#uddeim .uddeim-emoji-picker .uddeim-emoji-button { border: 0; border-radius: .5rem; }
+#uddeim .uddeim-emoji-picker .uddeim-emoji-button:hover { background: var(--uim-soft); }
 #uddeim .uim-tools .uddeim-format-buttons { padding: 0; border: 0; background: none; box-shadow: none; }
 #uddeim #uddeim-smileybox table,
 #uddeim #uddeim-smileybox td { width: auto; border: 0; background: none; }
@@ -553,7 +566,16 @@
 #uddeim #uddeim-bottomborder { padding-top: .75rem; border-top: 1px solid var(--uim-line); color: var(--uim-muted); font-size: .85rem; }
 #uddeim #uddeim-bottomborder:empty { display: none; }
 
-/* ---------- Pages with the normal HTML: report and password ---------- */
+/* ---------- Report ---------- */
+
+#uddeim .uim-report { max-width: 37.5rem; }
+#uddeim .uim-report h3 { margin-bottom: .35rem; }
+#uddeim .uim-report fieldset { min-width: 0; margin: 1.25rem 0 0; padding: 0; border: 0; }
+#uddeim .uim-report legend { float: none; width: auto; margin: 0 0 .5rem; font-size: 1rem; font-weight: 600; }
+#uddeim .uim-report .uim-lead { margin-bottom: 0; }
+#uddeim .uim-buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+
+/* ---------- Pages with the normal HTML: password ---------- */
 
 #uddeim #uddeim-m:not(.uim-panes) { max-width: 46rem; padding: 1.25rem 0; }
 #uddeim .contentheading { margin-bottom: .75rem; font-size: 1.8rem; font-weight: 650; }
@@ -569,8 +591,6 @@
 #uddeim #uddeim-overview th,
 #uddeim #uddeim-overview td { padding: .7rem .5rem; border: 0; border-bottom: 1px solid var(--uim-line); background: none; color: inherit; }
 #uddeim #uddeim-overview th { color: var(--uim-muted); font-size: .85rem; font-weight: 600; }
-#uddeim .uddeim-report-reasons { margin: 1rem 0; }
-#uddeim .uddeim-report-reasons .form-check { display: flex; align-items: center; gap: .6rem; min-height: 2.5rem; padding: 0; }
 
 /* ---------- Narrow: the list or the message ---------- */
 

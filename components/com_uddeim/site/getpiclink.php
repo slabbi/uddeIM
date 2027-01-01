@@ -161,7 +161,10 @@ function uddeIMgetLinkOnly($ofanid, $ofaname, $config) {	// LINK only
 		}
 		include_once( JPATH_ADMINISTRATOR . '/components/com_comprofiler/plugin.foundation.php' );
 
-		$gimmeback = CBuser::getInstance( (int) $ofanid, false )->getField( 'formatname', null, 'html', 'none', 'list', 0, true );
+		// The name follows the setting of uddeIM, as in the lists. Community Builder has its own setting for names.
+		global $_CB_framework;
+		cbimport( 'cb.database' );	// for the address
+		$gimmeback = '<a href="'.$_CB_framework->userProfileUrl( (int) $ofanid, true ).'">'.$ofaname.'</a>';
 	} else {
 		$gimmeback = $ofaname;
 	}

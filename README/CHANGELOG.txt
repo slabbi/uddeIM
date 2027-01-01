@@ -69,6 +69,12 @@ New and improved:
      In a conversation, the line above a message is smaller and shorter:
      "Sent to" with a name, or only the name of the sender. Attachments
      have a light background.
+     The page to report a message has this layout too. In the lists, an
+     older message shows its date without the time, so names have more
+     room. In the forum, all folders fit on a phone. The modules take the
+     text colour of their position, for example white in a dark footer.
+     With Community Builder, the name above a message is the same name as
+     in the list.
 11.) Emoji can be stored in messages. Existing installations can update
      the database in Maintenance. Optional emoji picker, off by default.
      Tables that were converted to utf8mb4 before, and tables with the
