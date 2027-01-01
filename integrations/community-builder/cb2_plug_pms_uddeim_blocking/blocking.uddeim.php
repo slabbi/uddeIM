@@ -68,10 +68,18 @@ class getUddeIMblockingTab extends cbTabHandler {
 			\Uddeim\Component\Uddeim\Site\Service\Fault::log($e, 'cb_blocking');
 	}
 
+	/** The buttons and fields in the style of uddeIM. An older uddeIM does not have this file: the style of Community Builder stays. */
+	function _wrap($html) {
+		\Joomla\CMS\Factory::getApplication()->getDocument()->getWebAssetManager()
+			->registerAndUseStyle('com_uddeim.community-builder', 'com_uddeim/community-builder.css', array('version' => 'auto'));
+		return '<div class="uddeim-cb">'.$html.'</div>';
+	}
+
 	function getDisplayTab($tab,$user,$ui) {
 		$level = ob_get_level();
 		try {
-			return $this->_displayTab($tab, $user, $ui);
+			$html = $this->_displayTab($tab, $user, $ui);
+			return $html ? $this->_wrap($html) : $html;
 		} catch (\Throwable $e) {
 			while (ob_get_level() > $level)
 				ob_end_clean();
@@ -116,10 +124,9 @@ class getUddeIMblockingTab extends cbTabHandler {
 					$_CB_database->setQuery( $sql );
 					if (!$_CB_database->query())
 						return '<div class="alert alert-warning" role="alert">'._UDDEIM_CHANGE_NOTSAVED.'</div>';
-					$ret = '<fieldset><legend>'._UDDEIM_CBPLUG_BLOCKINGCFG.'</legend>';
-					$ret .= _UDDEIM_CBPLUG_NOWUNBLOCKED;
-					$ret .= "<br /><br /><a href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab")."'>"._UDDEIM_CBPLUG_CONT."</a>";
-					$ret .= '</fieldset>';
+					$ret = '<h3 class="h5">'._UDDEIM_CBPLUG_BLOCKINGCFG.'</h3>';
+					$ret .= '<div class="alert alert-success" role="status">'._UDDEIM_CBPLUG_NOWUNBLOCKED.'</div>';
+					$ret .= "<a class='btn btn-secondary' href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab")."'>".trim(_UDDEIM_CBPLUG_CONT, '[]')."</a>";
 					return $ret;
 				}
 			} elseif ($action == "add") {
@@ -134,10 +141,9 @@ class getUddeIMblockingTab extends cbTabHandler {
 						if (!$_CB_database->query())
 							return '<div class="alert alert-warning" role="alert">'._UDDEIM_CHANGE_NOTSAVED.'</div>';
 					}
-					$ret = '<fieldset><legend>'._UDDEIM_CBPLUG_BLOCKINGCFG.'</legend>';
-					$ret .= _UDDEIM_CBPLUG_NOWBLOCKED;
-					$ret .= "<br /><br /><a href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab")."'>"._UDDEIM_CBPLUG_CONT."</a>";
-					$ret .= '</fieldset>';
+					$ret = '<h3 class="h5">'._UDDEIM_CBPLUG_BLOCKINGCFG.'</h3>';
+					$ret .= '<div class="alert alert-success" role="status">'._UDDEIM_CBPLUG_NOWBLOCKED.'</div>';
+					$ret .= "<a class='btn btn-secondary' href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab")."'>".trim(_UDDEIM_CBPLUG_CONT, '[]')."</a>";
 					return $ret;
 				}
 			} else {
@@ -149,17 +155,15 @@ class getUddeIMblockingTab extends cbTabHandler {
 
 					if ($is_blocked) {
 						// $ret = '<form action="index.php?option=com_comprofiler&task=userProfile&user='.$user->id.'&tab=getUddeIMblockingTab&action=none" method="post">';
-						$ret = '<fieldset><legend>'._UDDEIM_CBPLUG_BLOCKINGCFG.'</legend>';
-						$ret .= _UDDEIM_CBPLUG_BLOCKED."<br /><br /><a href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$this->myuserid."&blocked=".$user->id."&action=delete".$token)."'>"._UDDEIM_CBPLUG_DOUNBLOCK."</a>";
-						$ret .= '</fieldset>';
+						$ret = '<h3 class="h5">'._UDDEIM_CBPLUG_BLOCKINGCFG.'</h3>';
+						$ret .= "<p>"._UDDEIM_CBPLUG_BLOCKED."</p><a class='btn btn-secondary' href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$this->myuserid."&blocked=".$user->id."&action=delete".$token)."'>"._UDDEIM_CBPLUG_DOUNBLOCK."</a>";
 						return $ret;
 					} elseif ($this->_isAdmin($user->id)) {
 						return null;
 					} else {
 						// $ret = '<form action="index.php?option=com_comprofiler&task=userProfile&user='.$user->id.'&tab=getUddeIMblockingTab&action=none" method="post">';
-						$ret = '<fieldset><legend>'._UDDEIM_CBPLUG_BLOCKINGCFG.'</legend>';
-						$ret .= _UDDEIM_CBPLUG_UNBLOCKED."<br /><br /><a href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$this->myuserid."&blocked=".$user->id."&action=add".$token)."'>"._UDDEIM_CBPLUG_DOBLOCK."</a>";
-						$ret .= '</fieldset>';
+						$ret = '<h3 class="h5">'._UDDEIM_CBPLUG_BLOCKINGCFG.'</h3>';
+						$ret .= "<p>"._UDDEIM_CBPLUG_UNBLOCKED."</p><a class='btn btn-secondary' href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$this->myuserid."&blocked=".$user->id."&action=add".$token)."'>"._UDDEIM_CBPLUG_DOBLOCK."</a>";
 						return $ret;
 					}
 
@@ -167,23 +171,25 @@ class getUddeIMblockingTab extends cbTabHandler {
 						$blockedusers = uddeIMselectBlockerBlockedList($this->myuserid, $this->config);
 						$howmanyblocks=count($blockedusers);
 						// $ret = '<form action="index.php?option=com_comprofiler&task=userProfile&user='.$user->id.'&tab=getUddeIMblockingTab&action=none" method="post">';
-						$ret = '<fieldset><legend>'._UDDEIM_CBPLUG_BLOCKINGCFG.'</legend>';
+						$ret = '<h3 class="h5">'._UDDEIM_CBPLUG_BLOCKINGCFG.'</h3>';
 						if ($howmanyblocks) {
 							$ret .= "<p>"._UDDEIM_BLOCKS_EXP."</p>\n";
 							$ret .= "<p>"._UDDEIM_YOUBLOCKED_PRE.$howmanyblocks._UDDEIM_YOUBLOCKED_POST."</p>\n";
+							$ret .= "<ul class='list-group list-group-flush'>";
 							foreach($blockedusers as $blockeduser) {
+								$ret .= "<li class='list-group-item d-flex flex-wrap align-items-center justify-content-between px-2' style='gap:.5rem;'><span>";
 								if ($blockeduser->displayname)
 									$ret .= uddeIMgetLinkOnly($blockeduser->blocked, "<b>".htmlspecialchars($blockeduser->displayname, ENT_QUOTES, $this->config->charset)."</b>", $this->config);
 								else
 									$ret .= _UDDEADM_NONEORUNKNOWN;
-								$ret .= "&nbsp;&nbsp;";
-								$ret .= "<a href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$blockeduser->blocker."&blocked=".$blockeduser->blocked."&action=delete".$token)."'>"._UDDEIM_CBPLUG_UNBLOCKNOW."</a><br />";
+								$ret .= "</span>";
+								$ret .= "<a class='btn btn-secondary' href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$blockeduser->blocker."&blocked=".$blockeduser->blocked."&action=delete".$token)."'>".ucfirst(trim(_UDDEIM_CBPLUG_UNBLOCKNOW, '[]'))."</a></li>";
 							}
+							$ret .= "</ul>";
 						} else {
 							$ret .= "<p>"._UDDEIM_NOBODYBLOCKED."</p>\n";
 						}
 
-						$ret .= '</fieldset>';
 						return $ret;
 				}
 			}

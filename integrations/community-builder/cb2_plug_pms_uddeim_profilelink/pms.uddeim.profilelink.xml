@@ -32,7 +32,7 @@
 					<option value="0">No</option>
 					<option value="1">Yes</option>
 				</param>
-				<param name="textLinkPL" type="text" size="25" default="Send Private Message" label="Link text" description="Default is &quot;Send Private Message&quot;" />
+				<param name="textLinkPL" type="text" size="25" default="" label="Link text" description="Leave empty for &quot;Send private message&quot; in the language of the user." />
 				<param name="@spacer" type="spacer" default="" label="" description="" />
 				<param name="@spacer" type="spacer" default="see plugin manager: pms.uddeim.profilelink parameters" label="More settings:" description="" />
 			</params>

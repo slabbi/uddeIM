@@ -21,7 +21,7 @@
 		</param>
 	</params>
 	<tabs>
-		<tab name="Blocking" description="The Blocking Tab" class="getUddeIMblockingTab" fields="0" position="cb_tabmain" displaytype="tab">
+		<tab name="_UDDEIM_CBPLUG_BLOCKINGCFG" description="The Blocking Tab" class="getUddeIMblockingTab" fields="0" position="cb_tabmain" displaytype="tab">
 			<fields>
 			</fields>
 		</tab>

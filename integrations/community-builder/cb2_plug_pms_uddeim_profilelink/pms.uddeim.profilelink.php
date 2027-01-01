@@ -79,10 +79,18 @@ class getuddeimLinkTab extends cbTabHandler {
 			\Uddeim\Component\Uddeim\Site\Service\Fault::log($e, 'cb_profilelink');
 	}
 
+	/** The buttons and fields in the style of uddeIM. An older uddeIM does not have this file: the style of Community Builder stays. */
+	function _wrap($html) {
+		\Joomla\CMS\Factory::getApplication()->getDocument()->getWebAssetManager()
+			->registerAndUseStyle('com_uddeim.community-builder', 'com_uddeim/community-builder.css', array('version' => 'auto'));
+		return '<div class="uddeim-cb">'.$html.'</div>';
+	}
+
 	function getDisplayTab($tab,$user,$ui) {
 		$level = ob_get_level();
 		try {
-			return $this->_displayTab($tab, $user, $ui);
+			$html = $this->_displayTab($tab, $user, $ui);
+			return $html ? $this->_wrap($html) : $html;
 		} catch (\Throwable $e) {
 			while (ob_get_level() > $level)
 				ob_end_clean();
@@ -107,7 +115,9 @@ class getuddeimLinkTab extends cbTabHandler {
 		$showTitle = $params->get('showTitlePL', "1");
 		$noUserlist = $params->get('noUserlistPL', "0");
 		$noTo = $params->get('noToPL', "0");
-		$textLink = $params->get('textLinkPL', "Send Private Message");
+		$textLink = $params->get('textLinkPL', "");
+		if (trim($textLink) == "" || $textLink == "Send Private Message")		// the default text, in the language of the user
+			$textLink = _UDDEIM_PM_USER;
 
 		// now check banning
 		if (uddeIMisReggedOnly($my_gid, $this->config)) {	// I am a registered user, so check if the recipient has been banned
@@ -142,14 +152,14 @@ class getuddeimLinkTab extends cbTabHandler {
 			$link .= "&nouserlist=".(int)$value;
 
 		$return = "";
-		if($showTitle) $return .= "<div class=\"titleCell\" style=\"width:95%; align: left; text-align:left; margin-left: 0px;\">"
+		if($showTitle) $return .= "<div class=\"titleCell font-weight-bold fw-bold mb-2\" style=\"text-align:left;margin-left:0;\">"
 							.$this->_unHtmlspecialchars($this->_getLangDefinition($tab->title))."</div>\n";
 
 		if($tab->description != null)
 			$return .= "<div class=\"tab_Description\">".$this->_unHtmlspecialchars($this->_getLangDefinition($tab->description))."</div>\n";
 
 		$return .= "<div class=\"fieldCell\" style=\"text-align:left;width:95%;\">";
-		$return .= "<a href='".uddeIMsefRelToAbs($link)."'>".$textLink."</a>";
+		$return .= "<a class='btn btn-secondary' href='".uddeIMsefRelToAbs($link)."'>".$textLink."</a>";
 		$return .= "</div>";
 
 		return $return;
