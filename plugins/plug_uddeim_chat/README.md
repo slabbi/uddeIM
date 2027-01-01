@@ -13,6 +13,27 @@ New versions appear in **System > Update > Extensions**, apart from uddeIM itsel
 
 With the field "Access" of the plugin you choose which users have the window.
 
+## Colours
+
+The window follows the template of the site. The button, the bar at the top and the messages of the user have the main colour of the template. The background, the text, the links and the font are those of the site too. This works in Cassiopeia and in templates that set the colours of Bootstrap 5 as CSS variables (`--bs-primary`, `--bs-body-bg`, `--bs-body-color` and `--bs-link-color`). In other templates the main colour is dark blue, and the browser chooses the other colours.
+
+To choose the colours yourself, add this to the file for your own CSS of the template, and remove the lines that you do not need. In Cassiopeia this file is `media/templates/site/cassiopeia/css/user.css`. Create it if it is not there. In a child template, it is in the folder of the child template. Updates of uddeIM Chat do not change it.
+
+```css
+body .uddeim-chat {
+  --uddeim-chat-accent: #ffd400;      /* main colour: button, bar at the top, own messages */
+  --uddeim-chat-accent-text: #222222; /* text and icons on the main colour, white by default */
+  --uddeim-chat-back: #fffaf5;        /* background */
+  --uddeim-chat-line: #d8c8b8;        /* lines */
+  color: #333333;                     /* text */
+}
+```
+
+- Keep `body` at the start. Without it, the order of the CSS files decides which colours count.
+- The text on the main colour does not change by itself. If the main colour of your template is light, such as yellow, choose a dark colour for `--uddeim-chat-accent-text`.
+- If your template also has a dark mode, the colours above count there too. In a template that uses the dark mode of Bootstrap 5 (`data-bs-theme="dark"` at the `<html>` element), you can add other colours for it with `[data-bs-theme="dark"] body .uddeim-chat { … }`.
+- The red numbers, the red button, the green dot and the circles with initials keep their own colours.
+
 ## Good to know
 
 - "New message" starts a conversation. Names appear while the user types if **Use autocomplete** is on in the settings of uddeIM (off by default). Otherwise the user types the full name. Hidden users and blocked groups are not suggested, as in the form of uddeIM.

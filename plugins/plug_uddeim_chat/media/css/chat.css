@@ -1,6 +1,7 @@
 /* uddeIM - chat window. The colours follow the site template. */
 .uddeim-chat {
   --uddeim-chat-accent: var(--cassiopeia-color-primary, var(--bs-primary, #112855));
+  --uddeim-chat-accent-text: #fff;
   --uddeim-chat-back: var(--body-bg, var(--bs-body-bg, Canvas));
   --uddeim-chat-line: rgba(128, 128, 128, .35);
   position: fixed;
@@ -59,7 +60,7 @@
 .uddeim-chat-launcher {
   position: relative;
   padding: .9rem;
-  color: #fff;
+  color: var(--uddeim-chat-accent-text);
   background: var(--uddeim-chat-accent);
   border: 2px solid var(--uddeim-chat-back);
   border-radius: 50%;
@@ -100,7 +101,7 @@
   align-items: center;
   gap: .25rem;
   padding: .5rem;
-  color: #fff;
+  color: var(--uddeim-chat-accent-text);
   background: var(--uddeim-chat-accent);
 }
 
@@ -117,7 +118,7 @@
 }
 
 .uddeim-chat-header :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--uddeim-chat-accent-text);
   outline-offset: -2px;
 }
 
@@ -350,7 +351,7 @@
 
 .is-mine .uddeim-chat-text {
   margin-inline-start: auto;
-  color: #fff;
+  color: var(--uddeim-chat-accent-text);
   background: var(--uddeim-chat-accent);
   border-radius: .9rem .9rem .2rem .9rem;
 }
@@ -476,7 +477,7 @@
 
 .uddeim-chat-send {
   padding: .5rem;
-  color: #fff;
+  color: var(--uddeim-chat-accent-text);
   background: var(--uddeim-chat-accent);
   border: 0;
   border-radius: 50%;
