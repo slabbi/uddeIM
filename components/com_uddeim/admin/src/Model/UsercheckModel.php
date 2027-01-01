@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
+use Uddeim\Component\Uddeim\Administrator\Helper\MailboxLimit;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 
 /**
@@ -299,6 +300,7 @@ class UsercheckModel extends BaseDatabaseModel
             'notification'  => !$offered($config->allowemailnotify),
             'popup'         => !$config->allowpopup,
             'public'        => !$config->pubfrontend || uddeIMisRecipientBlockedPublic($userId, $config),
+            'mailboxlimit'  => $admin || (!$config->inboxlimit && !$config->allowarchive),
             'autoresponder' => !$offered($config->autoresponder),
             'autoforward'   => !$offered($config->autoforward),
             'blocks'        => !$config->blocksystem,
@@ -348,7 +350,7 @@ class UsercheckModel extends BaseDatabaseModel
     /**
      * The limit of the mailbox, as uddeIM applies it on the site.
      *
-     * @return int[]|null [used, maximum], null when this user has no limit
+     * @return array{int, int, string}|null [used, maximum, whose limit it is], null when this user has no limit
      */
     private function getLimit(object $messages, ?object $account, object $config): ?array
     {
@@ -362,7 +364,7 @@ class UsercheckModel extends BaseDatabaseModel
         // Forum notices in the inbox do not count, see uddeIMgetLimitCount().
         $used = ($config->allowarchive ? $messages->archive : 0) + ($config->inboxlimit ? $messages->inbox - $messages->forumNotices : 0);
 
-        return [$used, (int) $config->maxarchive];
+        return [$used, ...MailboxLimit::find((int) $account->id, $config, $groups)];
     }
 
     /**

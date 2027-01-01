@@ -22,3 +22,4 @@ ALTER TABLE `#__uddeim_emn` ADD COLUMN `forumnoticesoff` VARCHAR(255) NOT NULL D
 ALTER TABLE `#__uddeim_emn` ADD COLUMN `showoverview` INT(1) NOT NULL DEFAULT '1' /** CAN FAIL **/;
 ALTER TABLE `#__uddeim_emn` ADD COLUMN `sentday` INT(11) NOT NULL DEFAULT '0' /** CAN FAIL **/;
 ALTER TABLE `#__uddeim_emn` ADD COLUMN `daycount` INT(11) NOT NULL DEFAULT '0' /** CAN FAIL **/;
+ALTER TABLE `#__uddeim_emn` ADD COLUMN `mailboxlimit` INT(11) NULL DEFAULT NULL /** CAN FAIL **/;

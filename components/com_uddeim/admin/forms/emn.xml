@@ -65,6 +65,16 @@
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
+		<field
+			name="mailboxlimit"
+			type="number"
+			label="COM_UDDEIM_MAILBOXLIMIT"
+			description="COM_UDDEIM_USERCHECK_MAILBOXLIMIT_DESC"
+			min="10"
+			max="1000000"
+			step="1"
+			filter="string"
+		/>
 	</fieldset>
 	<fieldset name="automatic">
 		<field

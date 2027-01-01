@@ -10,11 +10,12 @@ use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
+use Uddeim\Component\Uddeim\Administrator\Helper\MailboxLimit;
 
 /**
  * One row of #__uddeim_emn: the uddeIM settings of one user
  * (notification, popup, public frontend, autoresponder, autoforward,
- * moderated, locked).
+ * moderated, locked, limit of the mailbox).
  */
 class EmnTable extends Table
 {
@@ -37,6 +38,16 @@ class EmnTable extends Table
         $this->status            = (int) $this->status;
         $this->autorespondertext = uddeIMstripTags($this->autorespondertext);
         $this->autoforwardid     = (int) $this->autoforwardid;
+
+        // Empty: the limit of the group or the general setting.
+        $limit              = trim((string) $this->mailboxlimit);
+        $this->mailboxlimit = $limit === '' ? null : $limit;
+
+        if ($limit !== '' && !MailboxLimit::isValid($limit)) {
+            $this->setError(Text::_('COM_UDDEIM_CONFIG_ERROR_MAILBOXLIMIT'));
+
+            return false;
+        }
 
         if ($this->autoforward) {
             $db    = $this->_db;
@@ -62,5 +73,11 @@ class EmnTable extends Table
         }
 
         return parent::check();
+    }
+
+    /** Also store an empty limit, which is NULL. */
+    public function store($updateNulls = true)
+    {
+        return parent::store($updateNulls);
     }
 }

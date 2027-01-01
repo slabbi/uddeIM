@@ -51,8 +51,8 @@ final class SettingsRows
     }
 
     /**
-     * Keep the oldest row of each user, the one that uddeIM reads. It gets the latest dates and counter, and a text or
-     * a user to forward to that is only in another row.
+     * Keep the oldest row of each user, the one that uddeIM reads. It gets the latest dates and counter, and a text, a
+     * user to forward to or a limit of the mailbox that is only in another row.
      *
      * @param int[]|null $userIds null for all users
      */
@@ -83,6 +83,10 @@ final class SettingsRows
 
                 if ($keep->autorespondertext === '') {
                     $keep->autorespondertext = $row->autorespondertext;
+                }
+
+                if (isset($row->mailboxlimit)) {
+                    $keep->mailboxlimit ??= $row->mailboxlimit;
                 }
 
                 $keep->autoforwardid = (int) $keep->autoforwardid ?: (int) $row->autoforwardid;

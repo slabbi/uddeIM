@@ -43,18 +43,19 @@
         const rows = ({ row }) => [...row.querySelectorAll('tbody tr')].map((line) => ({
             id: line.querySelector('select').name.match(/\[(\d+)\]/)[1],
             mode: line.querySelector('select'),
-            max: line.querySelector('input[type="number"]'),
+            max: line.querySelector('input[name$="[max]"]'),
+            stored: line.querySelector('input[name$="[stored]"]'),
             boxes: [...line.querySelectorAll('input[type="checkbox"]')],
         }));
-        const rule = (mode, max, to) => ({ mode, max, to: mode === 'groups' ? to : [] });
+        const rule = (mode, max, stored, to) => ({ mode, max, stored, to: mode === 'groups' ? to : [] });
         const value = (setting) => {
             const { fields } = setting;
             const first = fields[0];
             if (!first) return '';
             if (isRules(setting)) {
-                const rules = rows(setting).map(({ id, mode, max, boxes }) => [id, rule(mode.value, max.value, boxes.filter((box) => box.checked).map((box) => box.value))]);
+                const rules = rows(setting).map(({ id, mode, max, stored, boxes }) => [id, rule(mode.value, max.value, stored.value, boxes.filter((box) => box.checked).map((box) => box.value))]);
                 // A table without rules is stored as an empty setting.
-                return rules.every(([, { mode, max }], index) => mode === rows(setting)[index].mode.options[0].value && max === '') ? '' : JSON.stringify(Object.fromEntries(rules));
+                return rules.every(([, { mode, max, stored }], index) => mode === rows(setting)[index].mode.options[0].value && max === '' && stored === '') ? '' : JSON.stringify(Object.fromEntries(rules));
             }
             if (first.type === 'radio') return fields.find((field) => field.checked)?.value ?? '';
             if (first.type === 'checkbox') return fields.filter((field) => field.checked).map((field) => field.value).sort().join(',');
@@ -65,12 +66,13 @@
             const first = fields[0];
             if (isRules(setting)) {
                 const rules = next === '' ? {} : JSON.parse(next);
-                rows(setting).forEach(({ id, mode, max, boxes }) => {
-                    const entry = rules[id] ?? rule(mode.options[0].value, '', []);
+                rows(setting).forEach(({ id, mode, max, stored, boxes }) => {
+                    const entry = rules[id] ?? rule(mode.options[0].value, '', '', []);
                     if ([...mode.options].some((option) => option.value === entry.mode)) mode.value = entry.mode;
                     max.value = entry.max;
+                    stored.value = entry.stored;
                     boxes.forEach((box) => { box.checked = entry.to.includes(box.value); });
-                    [mode, max].forEach((field) => field.dispatchEvent(new Event('change', { bubbles: true })));
+                    [mode, max, stored].forEach((field) => field.dispatchEvent(new Event('change', { bubbles: true })));
                 });
                 return;
             }

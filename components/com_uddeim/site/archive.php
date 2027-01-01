@@ -56,7 +56,8 @@ function uddeIMarchiveMessage ($myself, $item_id, $messageid, $cryptpass, $confi
 	}
 
 	$total = uddeIMgetArchiveCount($myself);
-	if ($total>=$config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
+	$maximum = \Uddeim\Component\Uddeim\Administrator\Helper\MailboxLimit::get((int)$myself, $config, $my_gid);
+	if ($maximum !== null && $total>=$maximum) {
 //		echo "<p>"._UDDEIM_ARC_SAVED_1.$total._UDDEIM_ARC_SAVED_2."</p>\n";
 //		echo "<p>"._UDDEIM_ARC_SAVED_3."</p>\n";
 		$mosmsg = _UDDEIM_ARCHIVEFULL;

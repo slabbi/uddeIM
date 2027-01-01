@@ -12,10 +12,12 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 
 /**
- * Rules per user group: to which groups the members may write, and how many messages they may send per day.
+ * Rules per user group: to which groups the members may write, how many messages they may send per day, and how many
+ * they may keep.
  *
- * The setting "grouprules" is JSON: {"2": {"to": [2, 8], "max": 10}}. "to" is a list of groups or "all", "max" is
- * a number, 0 = no maximum. A value that is left out is the one of the parent group.
+ * The setting "grouprules" is JSON: {"2": {"to": [2, 8], "max": 10, "stored": 500}}. "to" is a list of groups or
+ * "all", "max" is a number, 0 = no maximum, "stored" is the limit of the mailbox. A value that is left out is the one
+ * of the parent group.
  *
  * The rules are for ordinary registered users, not for special users and administrators.
  */
@@ -32,6 +34,9 @@ final class GroupRules
 
     /** 0 = no maximum */
     private int $maximum = 0;
+
+    /** null = the general setting */
+    private ?int $mailboxLimit = null;
 
     private object $config;
     private int $userId;
@@ -53,17 +58,24 @@ final class GroupRules
             return;
         }
 
-        $to  = [];
-        $max = [];
+        $to     = [];
+        $max    = [];
+        $stored = [];
 
         foreach (self::mostSpecific($groups) as $path) {
-            $to[]  = self::find($rules, $path, 'to') ?? 'all';
-            $max[] = self::find($rules, $path, 'max') ?? 0;
+            $to[]     = self::find($rules, $path, 'to') ?? 'all';
+            $max[]    = self::find($rules, $path, 'max') ?? 0;
+            $stored[] = self::find($rules, $path, 'stored');
         }
 
         // In more than one group: everything that one of the groups allows.
         $this->recipients = \in_array('all', $to, true) ? null : array_values(array_unique(array_merge(...$to)));
         $this->maximum    = \in_array(0, $max, true) ? 0 : max($max);
+
+        // A group without a limit has the general setting, and that can be the highest one.
+        $limits             = array_filter($stored, static fn (?int $limit): bool => $limit !== null);
+        $highest            = $limits ? max($limits) : null;
+        $this->mailboxLimit = $limits !== $stored && $highest <= (int) $config->maxarchive ? null : $highest;
     }
 
     /** @param array $groups groups that are assigned to the recipient */
@@ -88,6 +100,12 @@ final class GroupRules
     public function getMaximum(): int
     {
         return $this->maximum;
+    }
+
+    /** The limit of the mailbox for the groups of the user, null for the general setting. */
+    public function getMailboxLimit(): ?int
+    {
+        return $this->mailboxLimit;
     }
 
     /** The number of messages that the user can still send today, null when there is no maximum. */
@@ -186,6 +204,10 @@ final class GroupRules
                 $rule['max'] = $value['max'];
             }
 
+            if (\is_int($value['stored'] ?? null) && MailboxLimit::isValid((string) $value['stored'])) {
+                $rule['stored'] = $value['stored'];
+            }
+
             if ($rule && (int) $id > 0) {
                 $rules[(int) $id] = $rule;
             }
@@ -195,12 +217,12 @@ final class GroupRules
     }
 
     /**
-     * The setting for the entry of the administrator: for each group "mode" (parent, all or groups), "to" and "max".
+     * The setting for the entry of the administrator: for each group "mode" (parent, all or groups), "to", "max" and "stored".
      *
      * @param string $stored current value, rules of groups that are not on the page are kept
      * @param int[]  $known  groups that exist
      *
-     * @throws \UnexpectedValueException when a number is not valid
+     * @throws \UnexpectedValueException when a number is not valid; the message is the code of the error for the form
      * @throws \DomainException          for an entry that the page cannot send
      */
     public static function encode(array $entry, string $stored, array $known): string
@@ -215,6 +237,7 @@ final class GroupRules
             $rule = [];
             $mode = $row['mode'] ?? 'parent';
             $max  = $row['max'] ?? '';
+            $kept = $row['stored'] ?? '';
 
             if ($mode === 'groups') {
                 $to = $row['to'] ?? [];
@@ -231,16 +254,24 @@ final class GroupRules
                 throw new \DomainException('Unknown choice.');
             }
 
-            if (!\is_string($max)) {
+            if (!\is_string($max) || !\is_string($kept)) {
                 throw new \DomainException('Text required.');
             }
 
             if (trim($max) !== '') {
                 if (!preg_match('/^\d{1,5}$/D', trim($max)) || (int) $max > self::HIGHEST) {
-                    throw new \UnexpectedValueException('Invalid number.');
+                    throw new \UnexpectedValueException('daymaximum');
                 }
 
                 $rule['max'] = (int) $max;
+            }
+
+            if (trim($kept) !== '') {
+                if (!MailboxLimit::isValid(trim($kept))) {
+                    throw new \UnexpectedValueException('mailboxlimit');
+                }
+
+                $rule['stored'] = (int) $kept;
             }
 
             $rules[$id] = $rule;

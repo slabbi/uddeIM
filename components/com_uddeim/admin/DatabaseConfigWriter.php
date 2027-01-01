@@ -293,7 +293,7 @@ final class DatabaseConfigWriter
         try {
             $next['grouprules'] = \Uddeim\Component\Uddeim\Administrator\Helper\GroupRules::encode($input['config_grouprules'], $next['grouprules'], array_map('intval', $known));
         } catch (UnexpectedValueException $e) {
-            throw new ConfigFieldValidationException(['grouprules' => 'daymaximum']);
+            throw new ConfigFieldValidationException(['grouprules' => $e->getMessage()]);
         }
         return $next;
     }
@@ -365,7 +365,7 @@ final class DatabaseConfigWriter
 /** Review prototype: map trusted rule codes to Joomla translation keys. */
 final class UddeimValidationMessages
 {
-    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','idlist','colour','image','mailtexts','cryptmode','recaptcha','keyfile_lost','keyfile_write','oldkey_unused','daymaximum','groups'];
+    private const CODES = ['required','integer','decimal','choice','text','email','scalar','plugin','idlist','colour','image','mailtexts','cryptmode','recaptcha','keyfile_lost','keyfile_write','oldkey_unused','daymaximum','mailboxlimit','groups'];
     public static function key(string $code): string
     {
         return 'COM_UDDEIM_CONFIG_ERROR_' . strtoupper(in_array($code, self::CODES, true) ? $code : 'unknown');

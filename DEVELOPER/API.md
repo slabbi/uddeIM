@@ -63,7 +63,7 @@ The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>
 | `mainVersion()` | Array with `version`, `hotfix` and `text` of uddeIM | 3 |
 | `canSendMessage($fromid, $toid, &$reason)` | `true` if the user may write to the other user | 7 |
 | `canShowMessageLink($fromid, $toid)` | `true` if a page should show a link to write to the other user. Fast on pages with many links | 7 |
-| `isInboxLimitReached($userid)` | `true` if the mailbox is full | 1 |
+| `isInboxLimitReached($userid)` | `true` if the mailbox is full, with the limit of the user, the user group or the general setting | 1 |
 | `getInboxUnreadMessages($userid, $fromid = 0)` | Number of unread messages in the inbox. `$fromid`: only from this user (since 7) | 2 |
 | `getInboxTotalMessages($userid)` | Number of messages in the inbox | 2 |
 | `canReadMessages($userid)` | `true` if the settings let you read the messages of this user | 7 |
@@ -748,6 +748,7 @@ One record in `#__uddeim` is the message for both the sender and the recipient. 
 | `forumnotices` | 1 = notices of the Kunena forum come in the inbox |
 | `forumnoticesoff` | Kinds of these notices that the user switched off, with commas, such as `thanks,follow` |
 | `showoverview` | 1 = the page "My overview" is in the menu of uddeIM, when the administrator put it there |
+| `mailboxlimit` | Limit of the mailbox for this user. `NULL` = the limit of the user group or the general setting |
 | `remindersent`, `lastsent` | Date of the last visit to the inbox or reminder, and of the last message sent |
 | `sentday`, `daycount` | Day of the last counted message, such as 20261228, and the number of messages on that day. Only used for users with a maximum per day |
 

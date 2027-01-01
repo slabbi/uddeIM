@@ -6,6 +6,7 @@ namespace Uddeim\Component\Uddeim\Site\View;
 defined('_JEXEC') or die;
 
 use Uddeim\Component\Uddeim\Administrator\Helper\Attachments;
+use Uddeim\Component\Uddeim\Administrator\Helper\MailboxLimit;
 use Uddeim\Component\Uddeim\Site\Service\MessageReference;
 use Uddeim\Component\Uddeim\Site\Service\OnlineStatus;
 
@@ -152,9 +153,11 @@ abstract class MessageListHtmlView extends MailboxHtmlView
         $text = _UDDEIM_INBOX_LIMIT_1 . ' ' . $stored . ' '
             . ($stored == 1 ? _UDDEIM_INBOX_LIMIT_2_SINGULAR : _UDDEIM_INBOX_LIMIT_2) . ' ' . $boxes;
 
-        if (!\uddeIMisAdmin($config->usergid) && !\uddeIMisAdmin2($config->usergid, $config)) {
-            $text .= ' ' . _UDDEIM_SHOWINBOXLIMIT_2 . ' ' . $config->maxarchive . ').';
-            $this->limitWarning = $stored > $config->maxarchive ? $text . ' ' . $warning : '';
+        $limit = MailboxLimit::get((int) $this->userId, $config, $config->usergid);
+
+        if ($limit !== null) {
+            $text .= ' ' . _UDDEIM_SHOWINBOXLIMIT_2 . ' ' . $limit . ').';
+            $this->limitWarning = $stored > $limit ? $text . ' ' . $warning : '';
         }
 
         return $text;

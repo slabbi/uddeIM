@@ -42,7 +42,8 @@ function uddeIMrestoreMessage($myself, $messageid, $limit, $limitstart, $item_id
 	// Only a received message can take space. Without the archive it always goes to the inbox.
 	$toarchive = $isarchived && $config->allowarchive;
 	$checkquota = uddeIMgetTotrash($myself, $messageid) && ($toarchive || ($config->inboxlimit && !uddeIMisForumNotice($messageid)));
-	if ($checkquota && uddeIMgetLimitCount($myself, $config) >= $config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
+	$maximum = $checkquota ? \Uddeim\Component\Uddeim\Administrator\Helper\MailboxLimit::get((int)$myself, $config, $my_gid) : null;
+	if ($maximum !== null && uddeIMgetLimitCount($myself, $config) >= $maximum) {
 //		echo "<p>"._UDDEIM_ARC_SAVED_1.$total._UDDEIM_ARC_SAVED_2."</p>\n";
 //		echo "<p>"._UDDEIM_ARC_SAVED_3."</p>\n";
 		$mosmsg = _UDDEIM_LIMITREACHED;
