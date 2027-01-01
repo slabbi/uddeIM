@@ -190,6 +190,12 @@ final class Messages
         }
 
         $text    = stripslashes((string) $text);
+
+        // As in the inbox: the first line of a message from the site itself says what it is about.
+        if ((int) $row->systemflag === 1 && !$row->fromid) {
+            $text = explode("\n", ltrim($text), 2)[0];
+        }
+
         $divider = (string) $this->config->quotedivider;
         $parts   = $divider === '' ? [$text] : explode($divider, $text, 2);
         $html    = $this->api->getMessageHtml((object) [
