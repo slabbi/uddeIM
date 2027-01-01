@@ -17,7 +17,7 @@ $open = $this->item ? ($page === 'postbox' ? $this->item->userId : $this->item->
 <div id="uddeim-m" class="uim-panes uim-reading<?php echo $this->isWideList() ? ' uim-wide' : ''; ?>">
     <div class="uim-list"><?php echo $list ? uddeIMrenderLayout('mailbox.list', ['view' => $list, 'current' => $open], $this->config) : ''; ?></div>
     <div class="uim-main">
-        <a class="uim-back" href="<?php echo $this->link($page); ?>"><span class="uim-i uim-i-back"></span><?php echo $back; ?></a>
+        <a class="uim-back" href="<?php echo $this->linkList($page); ?>"><span class="uim-i uim-i-back"></span><?php echo $back; ?></a>
         <?php if ($this->item) : ?>
             <?php echo $this->loadTemplate('message'); ?>
         <?php endif; ?>

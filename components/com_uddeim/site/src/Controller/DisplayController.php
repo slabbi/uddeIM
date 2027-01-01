@@ -788,17 +788,48 @@ class DisplayController extends BaseController
     private function showMessageList(string $name, int $userId, int $itemId, $config, array $state = []): void
     {
         [$limit, $limitStart] = \uddeIMgetMailboxPageLimits($this->input, $config);
-        $list = \uddeIMgetMailboxListState($this->input, $config);
+        $list = \uddeIMgetMailboxListState($this->input, $config) + ['limit' => (int) $limit, 'limitstart' => $limitStart];
 
-        $this->createListView($name, $userId, $itemId, $config, $state + [
+        // A message that is opened from this page goes back to it.
+        if ($name !== 'Conversation') {
+            $this->app->setUserState('com_uddeim.list.' . strtolower($name), $list);
+        }
+
+        $this->createListView($name, $userId, $itemId, $config, $state + $this->getModelState($list))->display();
+    }
+
+    /** The values of a list from its address, for the model. */
+    private function getModelState(array $list): array
+    {
+        return [
             'filter.user'    => $list['filter_user'],
             'filter.unread'  => $list['filter_unread'],
             'filter.flagged' => $list['filter_flagged'],
             'filter.kind'    => $list['filter_kind'],
             'list.sort'      => $list['sort_mode'],
-            'list.start'     => $limitStart,
-            'list.limit'     => $limit,
-        ])->display();
+            'list.start'     => $list['limitstart'],
+            'list.limit'     => $list['limit'],
+        ];
+    }
+
+    /** The page of the list that the user saw last, with its filter and sorting. Otherwise the first page. */
+    private function getLastList(string $page, $config): array
+    {
+        return (array) $this->app->getUserState('com_uddeim.list.' . $page, []) + [
+            'filter_user' => 0, 'filter_unread' => 0, 'filter_flagged' => 0, 'filter_kind' => \uddeIMgetInboxKind(),
+            'sort_mode' => 0, 'limit' => (int) $config->perpage, 'limitstart' => 0,
+        ];
+    }
+
+    /** The part of an address that opens the list at the page that the user saw last. */
+    private function getLastListQuery(string $page, $config): string
+    {
+        $list  = $this->getLastList($page, $config);
+        $limit = $list['limit'] !== (int) $config->perpage ? $list['limit'] : 0;
+
+        unset($list['limit']);
+
+        return \uddeIMmailboxListQuery(($page === 'inbox' ? [] : ['filter_kind' => null]) + ['limit' => $limit] + $list);
     }
 
     /** The view of a list of messages, with its model. */
@@ -878,11 +909,10 @@ class DisplayController extends BaseController
         $view->config = $config;
         $view->userId = $userId;
         $view->itemId = $itemId;
-        $view->listFactory = fn (string $page) => $this->createListView(ucfirst($page), $userId, $itemId, $config, [
-            'filter.user' => 0, 'filter.unread' => 0, 'filter.flagged' => 0,
-            'filter.kind' => \uddeIMgetMailboxListState($this->input, $config)['filter_kind'],
-            'list.sort' => 0, 'list.start' => 0, 'list.limit' => (int) $config->perpage,
-        ]);
+        $view->listFactory = fn (string $page) => $this->createListView(
+            ucfirst($page), $userId, $itemId, $config, $this->getModelState($this->getLastList($page, $config))
+        );
+        $view->listQuery = fn (string $page): string => $this->getLastListQuery($page, $config);
 
         return $view;
     }
@@ -1351,7 +1381,7 @@ class DisplayController extends BaseController
         $page = $post->getCmd('page');
         $page = in_array($page, ['inbox', 'outbox', 'postbox', 'archive', 'trashcan'], true) ? $page : 'inbox';
 
-        \uddeJSEFredirect('index.php?option=com_uddeim&task=' . $page . '&Itemid=' . $itemId);
+        \uddeJSEFredirect('index.php?option=com_uddeim&task=' . $page . '&Itemid=' . $itemId . $this->getLastListQuery($page, $config));
     }
 
     private function updateMessageStatus(int $userId, int $itemId, $config, $versionstring, string $task): void

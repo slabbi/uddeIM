@@ -13,7 +13,7 @@ $list = $this->getList('postbox');
 <div id="uddeim-m" class="uim-panes uim-reading<?php echo $this->isWideList() ? ' uim-wide' : ''; ?>">
     <div class="uim-list"><?php echo $list ? uddeIMrenderLayout('mailbox.list', ['view' => $list, 'current' => (int) $this->partnerId], $this->config) : ''; ?></div>
     <div class="uim-main">
-        <a class="uim-back" href="<?php echo $this->link('postbox'); ?>"><span class="uim-i uim-i-back"></span><?php echo _UDDEIM_POSTBOX; ?></a>
+        <a class="uim-back" href="<?php echo $this->linkList('postbox'); ?>"><span class="uim-i uim-i-back"></span><?php echo _UDDEIM_POSTBOX; ?></a>
         <?php if (!$this->items) : ?>
             <?php echo $this->searchBar; ?>
             <div class="uim-empty"><span class="uim-i uim-i-inbox"></span><?php echo $this->emptyMessage; ?></div>

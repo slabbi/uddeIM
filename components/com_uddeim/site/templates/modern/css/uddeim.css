@@ -180,6 +180,7 @@
 	color: var(--uim-muted);
 	font: inherit;
 	font-size: .95rem;
+	white-space: nowrap;
 	cursor: pointer;
 }
 /* first-letter does not work in a flex box */
@@ -193,6 +194,7 @@
 #uddeim .uim-views button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: .55rem; background: none; color: var(--uim-muted); cursor: pointer; }
 #uddeim .uim-views button:hover { background: var(--uim-soft); }
 #uddeim .uim-views [aria-pressed="true"] { background: var(--uim-chosen); color: var(--uim-link); }
+[data-bs-theme="dark"] #uddeim .uim-views [aria-pressed="true"] { background: var(--uim-line); color: var(--uim-ink); }
 
 /* ---------- Title and tabs ---------- */
 
@@ -623,6 +625,7 @@
 	#uddeim .uim-wide .uddeim-kinds { flex: none; }
 	#uddeim .uim-wide .uim-filter { flex: 0 1 auto; flex-wrap: nowrap; }
 	#uddeim .uim-wide .uim-filter select { flex: 0 1 10rem; margin-left: .4rem; }
+	#uddeim .uim-wide .uim-filter .uim-result { padding: 0 .5rem; white-space: nowrap; }
 	#uddeim .uim-wide form[name="messages"] { margin-top: .4rem; }
 
 	#uddeim .uim-wide .uim-rows { gap: 0; border-top: 1px solid var(--uim-line); }

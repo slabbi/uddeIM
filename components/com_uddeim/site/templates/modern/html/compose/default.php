@@ -14,7 +14,7 @@ $list = $this->getList($page);
 <div id="uddeim-m" class="uim-panes uim-reading">
     <div class="uim-list"><?php echo $list ? uddeIMrenderLayout('mailbox.list', ['view' => $list, 'current' => 0], $this->config) : ''; ?></div>
     <div class="uim-main">
-        <a class="uim-back" href="<?php echo $this->link($page); ?>"><span class="uim-i uim-i-back"></span><?php echo $page === 'postbox' ? _UDDEIM_POSTBOX : _UDDEIM_INBOX; ?></a>
+        <a class="uim-back" href="<?php echo $this->linkList($page); ?>"><span class="uim-i uim-i-back"></span><?php echo $page === 'postbox' ? _UDDEIM_POSTBOX : _UDDEIM_INBOX; ?></a>
         <h3><?php echo _UDDEIM_COMPOSE; ?></h3>
         <?php if ($this->notice) : ?>
             <p class="uim-note"><?php echo $this->notice; ?></p>
