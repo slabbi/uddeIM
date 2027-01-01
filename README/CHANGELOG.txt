@@ -55,6 +55,7 @@ New and improved:
      New uddeIM template "modern", with a layout like a mail app: the
      list next to the message, avatars or initials, and a layout for
      phones. A uddeIM template can have its own HTML now.
+     The folders are in one bar with icons, that fits on a phone.
      A new installation starts with "modern". An upgrade keeps the
      template that the site had.
      The settings, the help and the contact lists have this layout too.
@@ -65,6 +66,9 @@ New and improved:
      message, the folders below each other with the number of messages,
      and a mark for new messages. With the other templates, the modules
      look the same as before.
+     In a conversation, the line above a message is smaller and shorter:
+     "Sent to" with a name, or only the name of the sender. Attachments
+     have a light background.
 11.) Emoji can be stored in messages. Existing installations can update
      the database in Maintenance. Optional emoji picker, off by default.
      Tables that were converted to utf8mb4 before, and tables with the
