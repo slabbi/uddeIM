@@ -726,6 +726,11 @@ New - flagged messages on "My overview":
      a link to all of them. This part is only there when there are such
      messages and the setting that allows flagging is on.
 
+Changed - messages from the chat window in the template "modern":
+169.) In the mailbox, messages that were written in the chat window have a
+     coloured mark with an icon and the word "Chat", instead of a small
+     grey icon. The word needs the plugin "uddeIM Chat" of this version.
+
 
 Changes in 5.6.3:
 =================
