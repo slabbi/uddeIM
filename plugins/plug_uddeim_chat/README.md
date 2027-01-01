@@ -59,6 +59,22 @@ body .uddeim-chat {
 - System messages, messages of visitors and archived messages are only in uddeIM. The window is also on the pages of uddeIM itself, but on screens narrower than 992 pixels the button is not there, because it would cover the buttons of the mailbox. Also, the mailbox there only shows new messages when the page is loaded again. You can turn this off in the plugin.
 - If a user is blocked and the setting "Blocked user information" is off, the message disappears from the window on the next page, as it is not in the outbox either.
 
+## Release candidate 5
+
+New since release candidate 4:
+
+- The window works as soon as the plugin is enabled, unless **Integration > Other extensions may read messages** of uddeIM is on **No**.
+- New versions appear in the updates of Joomla.
+- Text that a user selects in a forum post goes along as a quote with a message to its author.
+- The online status follows the settings of Kunena 6 too.
+- The text on the main colour can have another colour, see Colours.
+- "Today" and "Yesterday" instead of the date, and the year at conversations of long ago.
+- On a phone on its side, the window fills the screen, and on all touch screens the buttons are larger.
+- Escape first closes what is open inside the window, such as the emoji, and then the window.
+- When a user reports a message, the button to send the report is in view at once.
+
+These changes were tested in Chrome on Joomla 5.4.12, and the window also on Joomla 6.2.2, not on a real phone.
+
 ## Release candidate 4
 
 New since release candidate 3: on a phone, a link in the window shows its page. Before, the window opened again over the inbox, the full form, or a message with an attachment or a password.

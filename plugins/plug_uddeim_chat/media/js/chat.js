@@ -31,6 +31,7 @@
   const activeTime = 120000; // after this time without a sign of the user, the server sends e-mails again
   const backgroundInterval = 180000; // between two checks of all tabs together, while the user looks at something else
   const backgroundTime = 3600000; // after this time without a sign of the user, there are no checks in the background any more
+  const oldYear = 25920000000; // 300 days: after this time, the list shows the year too
   const lively = 60000; // after this time without news, the open window asks less often
 
   // about: what the next message is about, from a link of another extension (partner, reference, title, quote)
@@ -64,7 +65,7 @@
   }
 
   // On such a screen, the window covers the whole page, see chat.css.
-  const fullScreen = window.matchMedia('(max-width: 36rem)');
+  const fullScreen = window.matchMedia('(max-width: 36rem), (max-width: 60rem) and (max-height: 28rem)');
 
   /** @param isOpen Is the window open on the next page? */
   const store = (isOpen = state.open) => {
@@ -295,11 +296,32 @@
     launcher.setAttribute('aria-label', label);
   };
 
+  /** "Today" or "Yesterday" in the language of the page, or an empty text for another day. */
+  const nameDay = (date) => {
+    const now = new Date();
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const days = [now, yesterday].findIndex((item) => item.toDateString() === date.toDateString());
+
+    if (days < 0) {
+      return '';
+    }
+
+    const name = new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(-days, 'day');
+
+    return name.charAt(0).toLocaleUpperCase(language) + name.slice(1);
+  };
+
   const formatDate = (seconds) => {
     const date = new Date(seconds * 1000);
-    const today = date.toDateString() === new Date().toDateString();
 
-    return new Intl.DateTimeFormat(language, today ? { timeStyle: 'short' } : { day: 'numeric', month: 'short' }).format(date);
+    if (date.toDateString() === new Date().toDateString()) {
+      return new Intl.DateTimeFormat(language, { timeStyle: 'short' }).format(date);
+    }
+
+    // Without the year, a date of long ago looks like a recent one.
+    const isOld = Date.now() - date > oldYear;
+
+    return nameDay(date) || new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', ...(isOld && { year: 'numeric' }) }).format(date);
   };
 
   // ------------------------------------------------------------------ requests
@@ -418,7 +440,11 @@
   const moreButton = element('button', 'uddeim-chat-older', text.MORE);
   moreButton.type = 'button';
 
+  let listed = null; // what the list shows now
+
   const showList = (conversations, more) => {
+    listed = [conversations, more];
+
     const list = element('ul', 'uddeim-chat-list');
 
     conversations.forEach((item) => {
@@ -660,6 +686,8 @@
     const askFirst = (...nodes) => {
       actions.replaceChildren(...nodes, textButton(text.CANCEL, finish));
       actions.querySelector('select, button:last-child').focus();
+      // All of the question, also on a small screen.
+      actions.scrollIntoView({ block: 'nearest' });
     };
 
     actions.append(textButton(text.DELETE, () => askFirst(
@@ -784,7 +812,7 @@
 
       if (date.toDateString() !== day) {
         day = date.toDateString();
-        bubble.before(element('div', 'uddeim-chat-day', new Intl.DateTimeFormat(language, { dateStyle: 'full' }).format(date)));
+        bubble.before(element('div', 'uddeim-chat-day', nameDay(date) || new Intl.DateTimeFormat(language, { dateStyle: 'full' }).format(date)));
       }
     });
   };
@@ -1347,6 +1375,7 @@
     log.replaceChildren();
     log.remove();
     lastNews = Date.now();
+    listed = null;
     panel.hidden = !state.open;
     showBlock('');
     closeEmojis();
@@ -1476,7 +1505,33 @@
     render(true);
     find();
   });
-  panel.addEventListener('keydown', (event) => event.key === 'Escape' && close.click());
+  /** Escape first closes what is open inside the window, and then the window. */
+  panel.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') {
+      return;
+    }
+
+    const chosen = log.querySelector('.is-chosen');
+
+    if (!emojiList.hidden) {
+      closeEmojis();
+    } else if (!question.hidden && blockState === 'no') {
+      closeQuestion();
+      blockButton.focus();
+    } else if (!filter.hidden) {
+      openFilter(false);
+      filterOpen.focus();
+    } else if (chosen) {
+      const hadFocus = chosen.contains(document.activeElement);
+      closeActions();
+
+      if (hadFocus) {
+        chosen.querySelector('.uddeim-chat-more').focus();
+      }
+    } else {
+      close.click();
+    }
+  });
   // On a phone, the user wants to see the page of the link and not the window over it.
   panel.addEventListener('click', (event) => {
     const target = event.target.closest('a[href]');
@@ -1551,12 +1606,30 @@
     }
   };
 
+  let today = new Date().toDateString();
+
+  /** After midnight, "Today" is another day. */
+  const renewDays = () => {
+    if (today === new Date().toDateString()) {
+      return;
+    }
+
+    today = new Date().toDateString();
+    addDays();
+
+    if (listed) {
+      showList(...listed);
+    }
+  };
+
   const check = () => {
     if (document.hidden) {
       checkBackground();
 
       return;
     }
+
+    renewDays();
 
     // Every request keeps the user logged in, so there are none while nobody uses the page.
     const idle = Date.now() - lastActivity > options.idle * 1000;
