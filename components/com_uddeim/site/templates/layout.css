@@ -15,9 +15,11 @@
 }
 
 /* The kinds of forum notices only matter when the notices are on. */
+#uddeim .uddeim-choices,
 #uddeim .uddeim-noticekinds {
 	margin: 1em 0;
 }
+#uddeim .uddeim-choices legend,
 #uddeim .uddeim-noticekinds legend {
 	font-size: inherit;
 	font-weight: bold;

@@ -321,6 +321,14 @@
       "1"
     ]
   },
+  "downloadcheck": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
   "emailtrafficenabled": {
     "kind": "choice",
     "values": [

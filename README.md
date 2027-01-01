@@ -14,7 +14,7 @@ For users:
 
 - Send, receive, reply to and forward private messages, with formatting, emoji and optional attachments.
 - Inbox, outbox and trash, with an optional archive, or conversations per user.
-- Search in the text and names of your own messages.
+- Search in the text and names of your own messages, and [download them](README/FAQ.md#can-users-download-their-messages) as a file.
 - Contact lists, blocking users, an autoresponder and automatic forwarding.
 - Notices of new messages by e-mail, in a module or as a pop-up.
 - [My overview](README/FAQ.md#how-do-i-show-users-what-is-new-for-them): one page with everything that is new, also from Kunena and Community Builder.

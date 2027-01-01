@@ -279,7 +279,7 @@ function uddeIMtokenTasks() {
     return array(
         'save', 'savesysgm', 'publicsave',
         'delete', 'muldelete', 'deletefromoutbox', 'outboxmuldelete', 'recall', 'restore',
-        'archivemessage', 'unarchive', 'archivetrash', 'archivedownload',
+        'archivemessage', 'unarchive', 'archivetrash', 'archivedownload', 'download',
         'markread', 'markunread', 'flag', 'unflag',
         'blockuser', 'unblockuser', 'reportspam', 'unreportspam',
         'mulpostboxdelete', 'postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser', 'muldeletealluser',

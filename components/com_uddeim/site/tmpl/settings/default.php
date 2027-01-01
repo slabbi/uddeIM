@@ -15,6 +15,7 @@ $parts = array_keys(array_filter([
     'forward'      => $this->forward,
     'forumnotices' => $this->forumNotices,
     'options'      => $this->options,
+    'download'     => $this->download,
     'feed'         => $this->feedUrl,
 ]));
 ?>

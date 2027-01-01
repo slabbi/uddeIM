@@ -531,6 +531,18 @@ Joomla finds a guest by the e-mail address that the guest entered with a message
 
 The clean-up of messages deletes emptied messages from the database after the other user has deleted them too.
 
+### Can users download their messages?
+
+Yes, turn on **Allow download** on the tab Archive of the settings. Users then find **Download my messages** on their settings page. They choose all, received, sent or archived messages, as a web page to read and print or as a table (CSV) for a spreadsheet. The file of a large mailbox can be large, so they can also choose a period with a first and a last date.
+
+The archive has a button to download the selected messages, and one to send them to yourself by e-mail.
+
+With the setting **Check before a download**, uddeIM first asks for the password of the account. It is off by default. A user who logs in with another service and has no password can get a code by e-mail instead, if uddeIM may send e-mail. After that, downloads are possible for 10 minutes. After five wrong attempts, the user has to wait 15 minutes.
+
+You can also choose that users always get a code by e-mail. As long as uddeIM may not send e-mail, "Always a code" asks for the password.
+
+Messages in the trash are not included, attachments are listed by name, and the text of messages that are encrypted with a password is left out. The file itself is not encrypted.
+
 ### Can I see what administrators and users did?
 
 Yes, in the action log of Joomla: **Users > User Actions Log**. Enable the optional plugin "Action Log - uddeIM" (`plug_uddeim_actionlog`). Its options choose what is logged:

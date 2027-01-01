@@ -15,7 +15,9 @@ use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Event\Event;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\ContactPage;
+use Uddeim\Component\Uddeim\Site\Service\DownloadConfirmation;
 use Uddeim\Component\Uddeim\Site\Service\GuestForm;
+use Uddeim\Component\Uddeim\Site\Service\MessageExport;
 use Uddeim\Component\Uddeim\Site\Service\MessageForm;
 use Uddeim\Component\Uddeim\Site\Service\MessageReference;
 use Uddeim\Component\Uddeim\Site\Service\MessageSearch;
@@ -68,6 +70,81 @@ class DisplayController extends BaseController
     public function downloadOutbox(): void
     {
         $this->downloadAttachment('downloadOutbox');
+    }
+
+    /** A file with the messages of the user, or with those that are selected in the archive. */
+    private function downloadMessages(int $userId, int $itemId, object $config): void
+    {
+        $isArchive = $this->input->getCmd('from') === 'archive';
+        $back      = 'index.php?option=com_uddeim&Itemid=' . $itemId . '&task=' . ($isArchive ? 'archive' : 'settings&part=download');
+
+        if (!$config->enabledownload) {
+            \uddeJSEFredirect('index.php?option=com_uddeim&task=inbox&Itemid=' . $itemId, Text::_('COM_UDDEIM_DOWNLOAD_OFF'), '', 'warning');
+        }
+
+        $ids = array_values(array_filter(array_map('intval', (array) $this->input->post->get('arcmes', [], 'array'))));
+
+        if ($isArchive && !$ids) {
+            \uddeJSEFredirect($back, _UDDEIM_NOMSGSELECTED, '', 'warning');
+        }
+
+        $box    = $isArchive ? 'archive' : $this->input->getCmd('box', 'all');
+        $format = $this->input->getCmd('type', 'html');
+        $box    = isset(MessageExport::BOXES[$box]) ? $box : 'all';
+        $format = isset(MessageExport::FORMATS[$format]) ? $format : 'html';
+        [$from, $until] = array_map(function (string $name) use ($isArchive): string {
+            $day = $isArchive ? '' : $this->input->post->getString($name, '');
+
+            return preg_match('/^(\d{4})-(\d\d)-(\d\d)$/D', $day, $part) && checkdate((int) $part[2], (int) $part[3], (int) $part[1]) ? $day : '';
+        }, ['since', 'until']);
+
+        if ($this->confirmDownload($userId, $itemId, $config, $isArchive
+            ? [['from', 'archive'], ['type', $format], ...array_map(static fn (int $id): array => ['arcmes[]', $id], $ids)]
+            : [['box', $box], ['since', $from], ['until', $until], ['type', $format]])) {
+            return;
+        }
+
+        (new MessageExport($userId, $config))->send($box, $format, $isArchive ? $ids : [], $from, $until);
+        \uddeJSEFredirect($back, Text::_('COM_UDDEIM_DOWNLOAD_NONE'), '', 'warning');
+    }
+
+    /**
+     * Asks for the password or a code before a download.
+     *
+     * @param array<int, array{string, string|int}> $fields what the user wants to download
+     *
+     * @return bool whether the page was shown, so the download has to wait
+     */
+    private function confirmDownload(int $userId, int $itemId, object $config, array $fields): bool
+    {
+        $confirmation = new DownloadConfirmation($userId, $config);
+        $action       = $this->input->post->getCmd('confirm', '');
+
+        if ($confirmation->isConfirmed() && $action === '') {
+            return false;
+        }
+
+        $error = match ($action) {
+            'password' => $confirmation->checkPassword((string) $this->input->post->get('accountpass', '', 'raw')),
+            'code'     => $confirmation->checkCode($this->input->post->getString('code', '')),
+            'send'     => $confirmation->sendCode(),
+            default    => '',
+        };
+
+        $view         = $this->createMailboxView('Download', $userId, $itemId, $config);
+        $view->fields = $fields;
+        $view->error  = $error;
+        $view->email  = $confirmation->getHiddenEmail();
+        $view->allowsPassword = $confirmation->allowsPassword();
+        $view->step   = match (true) {
+            $confirmation->isConfirmed()                                                        => 'ready',
+            \in_array($action, ['send', 'code'], true) && $view->email && $confirmation->hasCode() => 'code',
+            $view->allowsPassword                                                               => 'password',
+            default                                                                             => 'send',
+        };
+        $view->display();
+
+        return true;
     }
 
     /** Why this visitor cannot open the mailbox. Who is not logged in, can do that first and then comes back here. */
@@ -262,6 +339,11 @@ class DisplayController extends BaseController
     public function archivedownload(): void
     {
         $this->renderMailboxPage('archivedownload');
+    }
+
+    public function download(): void
+    {
+        $this->renderMailboxPage('download');
     }
 
     public function postboxdeleteinbox(): void
@@ -609,6 +691,8 @@ class DisplayController extends BaseController
                 $userId, $itemId, \uddeIMinputString($this->input->post, 'arcmes'), $limit, $limitStart,
                 \uddeIMinputString($this->input->post, 'cryptpass'), $config
             );
+        } elseif ($task === 'download') {
+            $this->downloadMessages($userId, $itemId, $config);
         } elseif (in_array($task, ['showpass', 'forwardpass', 'showoutpass', 'forwardoutboxpass', 'recallpass'], true)) {
             $view = $this->createMailboxView('Password', $userId, $itemId, $config);
             $view->messageId = (int) $this->input->getInt('messageid');
