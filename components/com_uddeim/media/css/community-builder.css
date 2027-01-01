@@ -1,0 +1,41 @@
+/*
+ * uddeIM on a Community Builder profile: the buttons and fields look like those of the template "modern".
+ * License: GNU/GPLv3, see LICENSES folder.
+ *
+ * Colours: the accent is the colour of the Joomla template. Set your own colour in the CSS of the Joomla template:
+ *     :root { --uddeim-accent: #0b6e4f; }
+ */
+
+.uddeim-cb {
+	--udc-accent: var(--uddeim-accent, var(--cassiopeia-color-primary, var(--bs-primary, #1f5fbf)));
+	--udc-ink: var(--bs-body-color, #1c2127);
+	--udc-paper: var(--bs-body-bg, #fff);
+	--udc-link: var(--udc-accent);
+	--udc-line: color-mix(in srgb, var(--udc-ink) 15%, var(--udc-paper));
+	--udc-soft: color-mix(in srgb, var(--udc-ink) 5%, var(--udc-paper));
+}
+[data-bs-theme="dark"] .uddeim-cb { --udc-link: color-mix(in srgb, var(--udc-accent) 45%, #fff); }
+
+.uddeim-cb .btn.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	padding: 0 1.1rem;
+	border: 1px solid var(--udc-line);
+	border-radius: .625rem;
+	background: none;
+	box-shadow: none;
+	color: var(--udc-ink);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+}
+.uddeim-cb .btn.btn:hover { background: var(--udc-soft); color: var(--udc-ink); }
+.uddeim-cb .btn.btn-primary { border-color: var(--udc-accent); background: var(--udc-accent); color: #fff; }
+.uddeim-cb .btn.btn-primary:hover { background: color-mix(in srgb, var(--udc-accent) 86%, #000); color: #fff; }
+.uddeim-cb :is(.btn.btn, .form-control.form-control):focus-visible { outline: 2px solid var(--udc-link); outline-offset: 2px; box-shadow: none; }
+
+.uddeim-cb .form-control.form-control { border-color: color-mix(in srgb, var(--udc-ink) 25%, var(--udc-paper)); border-radius: .625rem; }
+.uddeim-cb .list-group-item span > a { color: var(--udc-link); }
+.uddeim-cb .uddeim-cb-new { background: var(--udc-link) !important; } /* Community Builder uses !important too */

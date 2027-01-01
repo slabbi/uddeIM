@@ -108,7 +108,7 @@ class getInboxTab extends cbTabHandler {
 		$name = htmlspecialchars($name, ENT_QUOTES, $charset);
 		$name = $item->toread ? $name : "<strong>".$name."</strong> <span class=\"sr-only visually-hidden\">("._UDDEIM_STATUS_UNREAD.")</span>";
 		// The dot has its place in every row, so that all dates end at the same point.
-		$dot  = "<span".($item->toread ? "" : " class=\"bg-primary\" title=\""._UDDEIM_STATUS_UNREAD."\"")." style=\"flex:none;align-self:center;width:.5rem;height:.5rem;border-radius:50%;\"></span>";
+		$dot  = "<span".($item->toread ? "" : " class=\"bg-primary uddeim-cb-new\" title=\""._UDDEIM_STATUS_UNREAD."\"")." style=\"flex:none;align-self:center;width:.5rem;height:.5rem;border-radius:50%;\"></span>";
 		$file = $hasfile ? "<span class=\"fa fas fa-paperclip\" title=\""._UDDEIM_ATTACHMENT."\" aria-hidden=\"true\"></span><span class=\"sr-only visually-hidden\">"._UDDEIM_ATTACHMENT."</span> " : "";
 		// A date with a year needs no time. The full date is in the title.
 		$full = uddeDate($item->datum, $this->config);
@@ -129,10 +129,18 @@ class getInboxTab extends cbTabHandler {
 			\Uddeim\Component\Uddeim\Site\Service\Fault::log($e, 'cb_inbox');
 	}
 
+	/** The buttons and fields in the style of uddeIM. An older uddeIM does not have this file: the style of Community Builder stays. */
+	function _wrap($html) {
+		\Joomla\CMS\Factory::getApplication()->getDocument()->getWebAssetManager()
+			->registerAndUseStyle('com_uddeim.community-builder', 'com_uddeim/community-builder.css', array('version' => 'auto'));
+		return '<div class="uddeim-cb">'.$html.'</div>';
+	}
+
 	function getDisplayTab($tab,$user,$ui) {
 		$level = ob_get_level();
 		try {
-			return $this->_displayTab($tab, $user, $ui);
+			$html = $this->_displayTab($tab, $user, $ui);
+			return $html ? $this->_wrap($html) : $html;
 		} catch (\Throwable $e) {
 			while (ob_get_level() > $level)
 				ob_end_clean();

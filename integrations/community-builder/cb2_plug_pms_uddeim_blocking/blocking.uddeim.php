@@ -68,10 +68,18 @@ class getUddeIMblockingTab extends cbTabHandler {
 			\Uddeim\Component\Uddeim\Site\Service\Fault::log($e, 'cb_blocking');
 	}
 
+	/** The buttons and fields in the style of uddeIM. An older uddeIM does not have this file: the style of Community Builder stays. */
+	function _wrap($html) {
+		\Joomla\CMS\Factory::getApplication()->getDocument()->getWebAssetManager()
+			->registerAndUseStyle('com_uddeim.community-builder', 'com_uddeim/community-builder.css', array('version' => 'auto'));
+		return '<div class="uddeim-cb">'.$html.'</div>';
+	}
+
 	function getDisplayTab($tab,$user,$ui) {
 		$level = ob_get_level();
 		try {
-			return $this->_displayTab($tab, $user, $ui);
+			$html = $this->_displayTab($tab, $user, $ui);
+			return $html ? $this->_wrap($html) : $html;
 		} catch (\Throwable $e) {
 			while (ob_get_level() > $level)
 				ob_end_clean();
@@ -175,7 +183,7 @@ class getUddeIMblockingTab extends cbTabHandler {
 								else
 									$ret .= _UDDEADM_NONEORUNKNOWN;
 								$ret .= "</span>";
-								$ret .= "<a class='btn btn-sm btn-secondary' href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$blockeduser->blocker."&blocked=".$blockeduser->blocked."&action=delete".$token)."'>".ucfirst(trim(_UDDEIM_CBPLUG_UNBLOCKNOW, '[]'))."</a></li>";
+								$ret .= "<a class='btn btn-secondary' href='".uddeIMsefRelToAbs("index.php?option=com_comprofiler&task=userProfile&user=".$user->id."&tab=getUddeIMblockingTab&blocker=".$blockeduser->blocker."&blocked=".$blockeduser->blocked."&action=delete".$token)."'>".ucfirst(trim(_UDDEIM_CBPLUG_UNBLOCKNOW, '[]'))."</a></li>";
 							}
 							$ret .= "</ul>";
 						} else {

@@ -365,7 +365,8 @@ class getuddeimTab extends cbPMSHandler {
 	function getDisplayTab($tab,$user,$ui) {
 		$level = ob_get_level();
 		try {
-			return $this->_displayTab($tab, $user, $ui);
+			$html = $this->_displayTab($tab, $user, $ui);
+			return $html ? $this->_wrap($html) : $html;
 		} catch (\Throwable $e) {
 			while (ob_get_level() > $level)
 				ob_end_clean();
@@ -378,6 +379,13 @@ class getuddeimTab extends cbPMSHandler {
 			uddeIMshowNotice(_UDDEIM_ERROR_GENERAL, 'warning', '', '', $message);
 			return ob_get_clean();
 		}
+	}
+
+	/** The buttons and fields in the style of uddeIM. An older uddeIM does not have this file: the style of Community Builder stays. */
+	function _wrap($html) {
+		\Joomla\CMS\Factory::getApplication()->getDocument()->getWebAssetManager()
+			->registerAndUseStyle('com_uddeim.community-builder', 'com_uddeim/community-builder.css', array('version' => 'auto'));
+		return '<div class="uddeim-cb">'.$html.'</div>';
 	}
 
 	function _displayTab($tab,$user,$ui) {
