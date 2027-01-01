@@ -687,6 +687,12 @@ Changed - new installations:
 163.) A new installation no longer puts a message in the mailbox of the
      administrator. The statistics start at zero.
 
+Changed - dates:
+164.) A date of an earlier year now shows the year, also when the chosen
+     date format has no year.
+165.) The statistics module counts the last 7, 30 and 365 days exactly. It
+     left out the first hours when the time zone of the site is not UTC.
+
 
 Changes in 5.6.3:
 =================
