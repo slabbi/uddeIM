@@ -726,14 +726,19 @@ New - flagged messages on "My overview":
      a link to all of them. This part is only there when there are such
      messages and the setting that allows flagging is on.
 
+Changed - messages from the chat window in the template "modern":
+169.) In the mailbox, messages that were written in the chat window have a
+     coloured mark with an icon and the word "Chat", instead of a small
+     grey icon. The word needs the plugin "uddeIM Chat" of this version.
+
 New - adjust "My overview":
-169.) With the new button "Adjust" on the page "My overview", users choose
+170.) With the new button "Adjust" on the page "My overview", users choose
      which blocks they see and how many lines each block has: 3, 5 or 10.
      They see the result before they save it. In the settings, tab
      "Display", group "My overview", the administrator chooses where
      everybody starts, and whether users can adjust the page. The setting
      to show the page in the menu is now in this group too.
-170.) On "My overview", each block has an icon, and the block with topics of
+171.) On "My overview", each block has an icon, and the block with topics of
      the Kunena forum is now called "Forum: new replies".
 
 
