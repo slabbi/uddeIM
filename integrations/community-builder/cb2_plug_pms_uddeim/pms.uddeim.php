@@ -457,7 +457,7 @@ class getuddeimTab extends cbPMSHandler {
 		// display Quick Message tab:
 		$return .= "\n\t<div class=\"sectiontableentry".$_CB_OneTwoRowsStyleToggle."\" style=\"padding-bottom:5px;\">\n";
 		$_CB_OneTwoRowsStyleToggle = ($_CB_OneTwoRowsStyleToggle == 1 ? 2 : 1);
-		if($showTitle) $return .= "\t\t<div class=\"titleCell\" style=\"align: left; text-align:left; margin-left: 0px;\">"
+		if($showTitle) $return .= "\t\t<div class=\"titleCell font-weight-bold fw-bold mb-2\" style=\"text-align:left;margin-left:0;\">"
 							.$this->_unHtmlspecialchars($this->_getLangDefinition($tab->title)).(($showSubject && $capabilities["subject"])?"" : ":")."</div>\n";
 		$return .= $this->_writeTabDescription( $tab, $user );
 
@@ -472,23 +472,24 @@ class getuddeimTab extends cbPMSHandler {
 		}
 
 		$base_url = $this->_getAbsURLwithParam(array());
-		$return .= '<form method="post" action="'.$base_url.'">';
-		$return .= '<table cellspacing="0" cellpadding="5" class="contentpane" style="border:0px;align:left;width:90%;">';
-		if ($showSubject && $capabilities["subject"]) {
-			$return .= '<tr><td><b>'._UDDEIM_PM_EMAILFORMSUBJECT.'</b></td>';
-			$return .= '<td><input type="text" class="inputbox" name="'.$this->_getPagingParamName("newsub")
-					.'" size="'.($width-8).'" value="'.htmlspecialchars($newsub ?? '', ENT_QUOTES, 'UTF-8').'"'.$maxsub.' /></td></tr>';
-			$return .= '<tr><td colspan="2"><b>'._UDDEIM_PM_EMAILFORMMESSAGE.'</b></td></tr>';
+		$return .= '<form method="post" action="'.$base_url.'" class="mb-3" style="width:calc('.(int)$width.'ch + 2rem);max-width:100%;">';
+		$subname = $this->_getPagingParamName("newsub");
+		$msgname = $this->_getPagingParamName("newmsg");
+		$hassub = $showSubject && $capabilities["subject"];
+		if ($hassub) {
+			$return .= '<div class="form-group mb-3"><label for="'.$subname.'">'._UDDEIM_PM_EMAILFORMSUBJECT.'</label>';
+			$return .= '<input type="text" class="inputbox form-control" id="'.$subname.'" name="'.$subname
+					.'" size="'.($width-8).'" value="'.htmlspecialchars($newsub ?? '', ENT_QUOTES, 'UTF-8').'"'.$maxsub.' /></div>';
 		}
-		$return .= '<tr><td colspan="2"><textarea name="'.$this->_getPagingParamName("newmsg")
-				.'" class="inputbox" rows="'.$height.'" cols="'.$width.'"'.$maxmsg.'>'.htmlspecialchars($newmsg ?? '', ENT_QUOTES, 'UTF-8').'</textarea></td></tr>';
+		$return .= '<div class="form-group mb-3"><label for="'.$msgname.'"'.($hassub ? '' : ' class="sr-only visually-hidden"').'>'._UDDEIM_PM_EMAILFORMMESSAGE.'</label>';
+		$return .= '<textarea id="'.$msgname.'" name="'.$msgname
+				.'" class="inputbox form-control" rows="'.$height.'" cols="'.$width.'"'.$maxmsg.'>'.htmlspecialchars($newmsg ?? '', ENT_QUOTES, 'UTF-8').'</textarea></div>';
 		if (uddeIMneedsCAPTCHA($groups, $this->config)) {
 			ob_start();
 			uddeIMshowCAPTCHA($groups, $this->config);
-			$return .= '<tr><td colspan="2">'.ob_get_clean().'</td></tr>';
+			$return .= '<div class="form-group mb-3">'.ob_get_clean().'</div>';
 		}
-		$return .= '<tr><td colspan="2"><input type="submit" class="button" name="'.$this->_getPagingParamName("sndnewmsg").'" value="'._UDDEIM_PM_SENDMESSAGE.'" /></td></tr>';
-		$return .= '</table>';
+		$return .= '<input type="submit" class="button btn btn-primary" name="'.$this->_getPagingParamName("sndnewmsg").'" value="'._UDDEIM_PM_SENDMESSAGE.'" />';
 		$return .= "<input type=\"hidden\"  name=\"".$this->_getPagingParamName("sender")."\" value=\"$myself\" />";
 		$return .= "<input type=\"hidden\"  name=\"".$this->_getPagingParamName("recip")."\" value=\"$user->id\" />";
 

@@ -19,9 +19,7 @@
 defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 class getInboxTab extends cbTabHandler {
-	
-	var $uddeicons_readpic = "";
-	var $uddeicons_unreadpic = "";
+
 	var $config;
 	var $absolute_path;
 	var $pathtoadmin;
@@ -82,8 +80,40 @@ class getInboxTab extends cbTabHandler {
 		require_once( $this->pathtouser."/includes.db.php");
 		require_once( $this->pathtouser."/crypt.class.php");
 		uddeIMloadLanguage($this->pathtoadmin, $this->config);
-		$this->uddeicons_readpic    = "<img alt='"._UDDEIM_STATUS_READ   ."' title='"._UDDEIM_STATUS_READ   ."' src='".$this->pathtosite."/components/com_uddeim/templates/".$this->config->templatedir."/images/nonew_im.gif' border='0'>";
-		$this->uddeicons_unreadpic  = "<img alt='"._UDDEIM_STATUS_UNREAD ."' title='"._UDDEIM_STATUS_UNREAD ."' src='".$this->pathtosite."/components/com_uddeim/templates/".$this->config->templatedir."/images/new_im.gif' border='0'>";
+	}
+
+	/** The pictures of the senders. An older uddeIM does not have this class: the list then shows the first letters of the names. */
+	function _getPictures($items) {
+		$class = \Uddeim\Component\Uddeim\Site\Service\Overview\Pictures::class;
+		if (!class_exists($class))
+			return array();
+		$ids = array_values(array_unique(array_filter(array_map('intval', array_column($items, 'fromid')))));
+		$source = new $class($this->config);
+		$source->prepare($ids);
+		$pictures = array();
+		foreach ($ids as $id)
+			$pictures[$id] = $source->get($id);
+		return $pictures;
+	}
+
+	/** One message: picture, sender, date and the first words. $text is escaped already. */
+	function _writeRow($url, $name, $text, $item, $hasfile, $picture) {
+		$charset = $this->config->charset;
+		$round   = "width:2.5rem;height:2.5rem;border-radius:50%;";
+		if ($picture !== '')
+			$avatar = "<img src=\"".htmlspecialchars($picture, ENT_QUOTES, $charset)."\" alt=\"\" loading=\"lazy\" style=\"".$round."object-fit:cover;flex:none;\">";
+		else
+			$avatar = "<span class=\"bg-secondary text-white d-flex align-items-center justify-content-center\" style=\"".$round."flex:none;\" aria-hidden=\"true\">"
+				.htmlspecialchars(mb_strtoupper(mb_substr($name, 0, 1, 'UTF-8'), 'UTF-8'), ENT_QUOTES, $charset)."</span>";
+		$name = htmlspecialchars($name, ENT_QUOTES, $charset);
+		$name = $item->toread ? $name : "<strong>".$name."</strong> <span class=\"sr-only visually-hidden\">("._UDDEIM_STATUS_UNREAD.")</span>";
+		$dot  = $item->toread ? "" : "<span class=\"bg-primary\" style=\"flex:none;align-self:center;width:.5rem;height:.5rem;border-radius:50%;\" title=\""._UDDEIM_STATUS_UNREAD."\"></span>";
+		$file = $hasfile ? "<span class=\"fa fas fa-paperclip\" title=\""._UDDEIM_ATTACHMENT."\" aria-hidden=\"true\"></span><span class=\"sr-only visually-hidden\">"._UDDEIM_ATTACHMENT."</span> " : "";
+
+		return "<a class=\"list-group-item list-group-item-action d-flex px-2\" style=\"gap:.75rem;\" href=\"".$url."\">".$avatar
+			."<span style=\"flex:1;min-width:0;overflow-wrap:anywhere;\">"
+			."<span class=\"d-flex flex-wrap justify-content-between\" style=\"column-gap:.75rem;\"><span>".$name."</span><small class=\"text-muted\">".$file.uddeLdate($item->datum, $this->config)."</small></span>"
+			."<span class=\"d-block".($item->toread ? " text-muted" : "")."\">".$text."</span></span>".$dot."</a>\n";
 	}
 
 	/** A fault in uddeIM must not replace the whole profile by an error page. The reason is in the log of Joomla. */
@@ -168,30 +198,16 @@ class getInboxTab extends cbTabHandler {
 				$title = _UDDEIM_PLUG_LAST.$entriesNumber._UDDEIM_PLUG_ENTRIES;
 			}
 
-			$return .= "<br /><div class=\"sectiontableheader\" style=\"text-align:left;padding-left:0px;padding-right:0px;margin:0px 0px 10px 0px;height:auto;width:100%;\">";
-			$return .= "<div class=\"sectiontableheader\" style=\"float:left;\">".$title."</div>";
-		
-			$return .= "<br /><div style=\"clear:both;\">&nbsp;</div>";
-            $return .= "<table cellpadding=\"5\" cellspacing=\"0\" border=\"0\" style=\"margin:0px;padding:0px;width:100%;\">";
-            $return .= "<tr class=\"sectiontableheader\">";
-            $return .= "<th>".   _UDDEIM_PLUG_STATUS   ."</th>";
-            $return .= "<th>".   _UDDEIM_PLUG_SENDER   ."</th>";
-           	$return .= "<th>".   _UDDEIM_PLUG_MESSAGE  ."</th>";
-            $return .= "</tr>";
-            $i = 2;
+			$return .= "<p class=\"text-muted\">".$title."</p>";
+			$return .= "<div class=\"list-group list-group-flush\">";
+			$pictures = $this->_getPictures($items);
             foreach($items as $item) {
 
-				if($item->toread)
-					$readcell=$this->uddeicons_readpic;
-				else
-					$readcell=$this->uddeicons_unreadpic;
-
+				$hasfile = false;
 				if ($this->config->showlistattachment) {
 					$sql="SELECT COUNT(id) FROM `#__uddeim_attachments` WHERE mid=".(int)$item->id;
 					$_CB_database->setQuery($sql);
-					$cnt = (int)$_CB_database->loadResult();
-					if ($cnt)
-						$readcell .= "&nbsp;<img src='".$this->pathtosite."/components/com_uddeim/templates/".$this->config->templatedir."/images/attachment.gif' alt='"._UDDEIM_ATTACHMENT."' title='"._UDDEIM_ATTACHMENT."' border='0' />";
+					$hasfile = (int)$_CB_database->loadResult() > 0;
 				}
 	
 				$fromname = $this->_evaluateUsername($item->fromname, $item->fromid, $item->publicname);
@@ -214,23 +230,17 @@ class getInboxTab extends cbTabHandler {
 				$cm = htmlspecialchars($cm, ENT_QUOTES, $this->config->charset);
 				$cm = str_replace("&amp;#", "&#", $cm); 
 
-				$i = ($i==1) ? 2 : 1;
-                $return .= "<tr class=\"sectiontableentry$i\"><td>".$readcell."</td>"
-						. "<td>".htmlspecialchars($fromname, ENT_QUOTES, $this->config->charset)."</td>"
-                		. "<td><a href=\"".$pms_show."\">".$cm."</a></td>";
-                $return .= "</tr>\n";
+				$return .= $this->_writeRow($pms_show, $fromname, $cm, $item, $hasfile, $item->systemmessage ? '' : ($pictures[(int)$item->fromid] ?? ''));
 			}
-            $return .= "</table></div>";
+			$return .= "</div>";
 
             if ($pagingEnabled && ($entriesNumber < $total)) {
-                $return .= "<div style='width:95%;text-align:center;'>"
+                $return .= "<div class='mt-3 text-center'>"
                 .$this->_writePaging($pagingParams,"entries_",$entriesNumber,$total)
                 ."</div>";
             }
         } else {
-			$return .= "<br /><br /><div class=\"sectiontableheader\" style=\"text-align:left;width:95%;\">";
-			$return .= _UDDEIM_PLUG_EMPTYINBOX;		// empty
-			$return .= "</div>";
+			$return .= "<p class=\"text-muted\">"._UDDEIM_PLUG_EMPTYINBOX."</p>";
         }
 		return $return;
     }
