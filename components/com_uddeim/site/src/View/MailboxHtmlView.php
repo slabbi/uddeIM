@@ -36,6 +36,9 @@ abstract class MailboxHtmlView extends BaseHtmlView
     /** @var \Closure|null makes the view of a list, see getList() */
     public $listFactory;
 
+    /** @var \Closure|null makes the part of an address that opens a list at the page that the user saw last */
+    public $listQuery;
+
     /**
      * Shows the page. A uddeIM style can have its own templates, in templates/<style>/html/<page>. An override in the
      * Joomla template comes before these, the templates in tmpl/<page> are used for all other pages.
@@ -52,7 +55,8 @@ abstract class MailboxHtmlView extends BaseHtmlView
     }
 
     /**
-     * The first page of a list, for a style that shows the list beside a message. Nothing is read before this is called.
+     * The page of a list that the user saw last, for a style that shows the list beside a message. Nothing is read before
+     * this is called.
      *
      * @param string $page inbox, outbox, archive or postbox
      */
@@ -68,6 +72,12 @@ abstract class MailboxHtmlView extends BaseHtmlView
     protected function link(string $task, string $query = ''): string
     {
         return \uddeIMsefRelToAbs('index.php?option=com_uddeim&task=' . $task . '&Itemid=' . $this->itemId . $query);
+    }
+
+    /** Address of a list, at the page that the user saw last. With its filter and sorting. */
+    protected function linkList(string $page): string
+    {
+        return $this->link($page, $this->listQuery ? ($this->listQuery)($page) : '');
     }
 
     /** Address of an icon, from the Joomla template or the uddeIM style. */

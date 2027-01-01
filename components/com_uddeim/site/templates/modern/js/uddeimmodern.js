@@ -40,6 +40,30 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	});
 
+	const views = root.querySelector('.uim-views');
+
+	views?.addEventListener('submit', (event) => {
+		const button = event.submitter;
+
+		if (!button) {
+			return;
+		}
+		event.preventDefault();
+
+		const url = new URL(views.action);
+		const body = new FormData(views);
+
+		url.searchParams.set('format', 'raw');
+		body.set('listview', button.value);
+		views.querySelectorAll('button').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+		document.getElementById('uddeim-m').classList.toggle('uim-wide', button.value === '1');
+
+		// Without an answer the choice is only for this page.
+		fetch(url, { method: 'POST', body, redirect: 'error', cache: 'no-store' })
+			.then((response) => response.json())
+			.catch((error) => console.error(error));
+	});
+
 	function copyField(field) {
 		field.select();
 

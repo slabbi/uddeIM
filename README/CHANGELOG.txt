@@ -710,6 +710,16 @@ Changed - dates:
      unread messages in a badge and starts on the left, like the other
      links.
 
+New - view of the list:
+167.) In the template "modern", users can choose how the list of messages
+     looks on a wide screen: beside the message, as before, or over the
+     full width with one line for each message. Two buttons above the
+     messages change the view, and uddeIM remembers the choice of each
+     user. The new setting "View of the list of messages" is for users who
+     did not choose yet. Nothing changes on a phone.
+     From an open message, the link back to the list opens the page that
+     you came from, with its filter and sorting.
+
 
 Changes in 5.6.3:
 =================

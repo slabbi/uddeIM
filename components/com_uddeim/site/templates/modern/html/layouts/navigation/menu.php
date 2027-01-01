@@ -5,6 +5,9 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+
 /**
  * @var array    $displayData
  * @var string   $title
@@ -12,6 +15,7 @@ defined('_JEXEC') or die;
  * @var string   $settingsUrl Address of the settings, empty when the menu has this link or without settings
  * @var string   $helpUrl     Address of the help page, can be empty
  * @var string   $page        Name of the current page
+ * @var ?object  $listView    The view of the list: isWide, url that saves it and page. Null for a page without a list
  */
 extract($displayData);
 
@@ -34,6 +38,15 @@ $unread = fn (object $item): int => preg_match('~^\((\d+)/~', $item->count, $mat
 ?>
 <div class="uim-head">
     <h2 class="uim-title"><?php echo $title ?: _UDDEIM_MESSAGES; ?></h2>
+    <?php if ($listView) : ?>
+        <form class="uim-views" method="post" action="<?php echo $listView->url; ?>" role="group" aria-label="<?php echo Text::_('COM_UDDEIM_LISTVIEW'); ?>">
+            <?php echo HTMLHelper::_('form.token'); ?>
+            <input type="hidden" name="page" value="<?php echo $listView->page; ?>">
+            <?php foreach ([['beside', 'COM_UDDEIM_LISTVIEW_BESIDE'], ['lines', 'COM_UDDEIM_LISTVIEW_WIDE']] as $value => [$icon, $label]) : ?>
+                <button type="submit" name="listview" value="<?php echo $value; ?>" aria-pressed="<?php echo (int) $listView->isWide === $value ? 'true' : 'false'; ?>" title="<?php echo Text::_($label); ?>" aria-label="<?php echo Text::_($label); ?>"><span class="uim-i uim-i-<?php echo $icon; ?>"></span></button>
+            <?php endforeach; ?>
+        </form>
+    <?php endif; ?>
     <?php foreach (['help' => [$helpUrl, _UDDEIM_HELP], 'settings' => [$settingsUrl, _UDDEIM_SETTINGS]] as $name => [$url, $label]) : ?>
         <?php if ($page === $name) : ?>
             <span class="uim-iconbtn uim-active" role="img" title="<?php echo $label; ?>" aria-label="<?php echo $label; ?>"><span class="uim-i uim-i-<?php echo $name; ?>"></span></span>

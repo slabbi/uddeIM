@@ -142,7 +142,7 @@ class Dispatcher extends ComponentDispatcher
             }
 
             if (in_array($mailboxAction, [
-                'saveemn', 'saveresponderemn', 'saveforwardemn', 'saveuseremn', 'saveforumnoticesemn',
+                'saveemn', 'saveresponderemn', 'saveforwardemn', 'saveuseremn', 'saveforumnoticesemn', 'savelistview',
                 'blockuser', 'unblockuser', 'restore', 'archivemessage', 'unarchive',
                 'markread', 'markunread', 'flag', 'unflag',
                 'reportspam', 'unreportspam',

@@ -9,7 +9,7 @@ use Joomla\CMS\Language\Text;
 /** @var \Uddeim\Component\Uddeim\Site\View\Archive\HtmlView $this */
 ?>
 <?php echo $this->menu; ?>
-<div id="uddeim-m" class="uim-panes">
+<div id="uddeim-m" class="uim-panes<?php echo $this->isWideList() ? ' uim-wide' : ''; ?>">
     <div class="uim-list"><?php echo uddeIMrenderLayout('mailbox.list', ['view' => $this, 'current' => 0], $this->config); ?></div>
     <div class="uim-main">
         <?php if ($this->items) : ?>

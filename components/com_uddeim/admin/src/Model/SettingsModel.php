@@ -148,6 +148,7 @@ class SettingsModel extends FormModel
             'separator' => [1 => Text::_('COM_UDDEIM_ADM_SEPARATOR_P1'), 0 => Text::_('COM_UDDEIM_ADM_SEPARATOR_P0')],
             'realnames' => [1 => Text::_('COM_UDDEIM_ADM_REALNAMES'), 0 => Text::_('COM_UDDEIM_ADM_USERNAMES')],
             'allowbb' => [2 => Text::_('COM_UDDEIM_ADM_YES'), 1 => Text::_('COM_UDDEIM_ADM_FONTFORMATONLY'), 0 => Text::_('COM_UDDEIM_ADM_NO')],
+            'listview' => [0 => Text::_('COM_UDDEIM_ADM_LISTVIEW_0'), 1 => Text::_('COM_UDDEIM_ADM_LISTVIEW_1')],
             'showsettingslink' => [2 => Text::_('COM_UDDEIM_ADM_SHOWSETTINGS_ATBOTTOM'), 1 => Text::_('COM_UDDEIM_ADM_YES'), 0 => Text::_('COM_UDDEIM_ADM_NO')],
         ];
     }

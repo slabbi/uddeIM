@@ -284,7 +284,7 @@ function uddeIMtokenTasks() {
         'blockuser', 'unblockuser', 'reportspam', 'unreportspam',
         'mulpostboxdelete', 'postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser', 'muldeletealluser',
         'savelists', 'deletelists', 'deletelistsmultiple',
-        'saveemn', 'saveresponderemn', 'saveforwardemn', 'saveuseremn', 'saveforumnoticesemn',
+        'saveemn', 'saveresponderemn', 'saveforwardemn', 'saveuseremn', 'saveforumnoticesemn', 'savelistview',
     );
 }
 

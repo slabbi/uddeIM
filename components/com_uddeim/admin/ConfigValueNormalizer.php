@@ -22,7 +22,7 @@ final class UddeimConfigValueNormalizer
         'longwaitingemail', 'overwriteitemid', 'popupdefault', 'postboxavatars', 'pubemail', 'pubreplies',
         'replytext', 'replytruncate', 'restrictrem', 'searchinstring',
         'showgroups', 'showhelp', 'showinboxlimit', 'showlistattachment',
-        'showmenucount', 'showonline', 'showoverview', 'showtextcounter', 'stime', 'trashoriginal', 'trashoriginalsent',
+        'showmenucount', 'showonline', 'showoverview', 'listview', 'showtextcounter', 'stime', 'trashoriginal', 'trashoriginalsent',
         'unblockCBconnections', 'unprotectdownloads', 'useautocomplete', 'attachmentuploader',
     ];
 
