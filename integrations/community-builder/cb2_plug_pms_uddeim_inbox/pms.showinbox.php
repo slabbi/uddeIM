@@ -107,13 +107,18 @@ class getInboxTab extends cbTabHandler {
 				.htmlspecialchars(mb_strtoupper(mb_substr($name, 0, 1, 'UTF-8'), 'UTF-8'), ENT_QUOTES, $charset)."</span>";
 		$name = htmlspecialchars($name, ENT_QUOTES, $charset);
 		$name = $item->toread ? $name : "<strong>".$name."</strong> <span class=\"sr-only visually-hidden\">("._UDDEIM_STATUS_UNREAD.")</span>";
-		$dot  = $item->toread ? "" : "<span class=\"bg-primary\" style=\"flex:none;align-self:center;width:.5rem;height:.5rem;border-radius:50%;\" title=\""._UDDEIM_STATUS_UNREAD."\"></span>";
+		// The dot has its place in every row, so that all dates end at the same point.
+		$dot  = "<span".($item->toread ? "" : " class=\"bg-primary\" title=\""._UDDEIM_STATUS_UNREAD."\"")." style=\"flex:none;align-self:center;width:.5rem;height:.5rem;border-radius:50%;\"></span>";
 		$file = $hasfile ? "<span class=\"fa fas fa-paperclip\" title=\""._UDDEIM_ATTACHMENT."\" aria-hidden=\"true\"></span><span class=\"sr-only visually-hidden\">"._UDDEIM_ATTACHMENT."</span> " : "";
+		// A date with a year needs no time. The full date is in the title.
+		$full = uddeDate($item->datum, $this->config);
+		$date = preg_replace('~(\b(?:19|20)\d{2}\b),?\s+\d{1,2}[:.]\d{2}(?:\s*[ap]m)?$~i', '$1', $full) ?? $full;
 
+		// Long names and texts are cut, so every row has the same height and the date is always on the first line.
 		return "<a class=\"list-group-item list-group-item-action d-flex px-2\" style=\"gap:.75rem;\" href=\"".$url."\">".$avatar
-			."<span style=\"flex:1;min-width:0;overflow-wrap:anywhere;\">"
-			."<span class=\"d-flex flex-wrap justify-content-between\" style=\"column-gap:.75rem;\"><span>".$name."</span><small class=\"text-muted\">".$file.uddeLdate($item->datum, $this->config)."</small></span>"
-			."<span class=\"d-block".($item->toread ? " text-muted" : "")."\">".$text."</span></span>".$dot."</a>\n";
+			."<span style=\"flex:1;min-width:0;\">"
+			."<span class=\"d-flex align-items-baseline\" style=\"gap:.75rem;\"><span class=\"text-truncate\" style=\"flex:1;min-width:0;\">".$name."</span><small class=\"text-muted\" style=\"flex:none;white-space:nowrap;\" title=\"".$full."\">".$file.$date."</small></span>"
+			."<span class=\"d-block text-truncate".($item->toread ? " text-muted" : "")."\">".$text."</span></span>".$dot."</a>\n";
 	}
 
 	/** A fault in uddeIM must not replace the whole profile by an error page. The reason is in the log of Joomla. */
