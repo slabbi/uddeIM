@@ -1,4 +1,4 @@
-# uddeIM Chat (release candidate)
+# uddeIM Chat
 
 A chat window on every page of the site for users who are logged in. It shows the private messages of uddeIM as conversations. Every message is a normal uddeIM message, so it is also in the inbox and outbox.
 
@@ -9,7 +9,7 @@ A chat window on every page of the site for users who are logged in. It shows th
 
 The window needs the setting **Integration > Other extensions may read messages** of uddeIM. It is on **Only of the logged in user** by default. With **No** there is no window.
 
-New versions appear in **System > Update > Extensions**, apart from uddeIM itself. Update both.
+New versions appear in **System > Update > Extensions**, apart from uddeIM itself. Update both. The chat window has the same version number as uddeIM.
 
 With the field "Access" of the plugin you choose which users have the window.
 
@@ -59,39 +59,7 @@ body .uddeim-chat {
 - System messages, messages of visitors and archived messages are only in uddeIM. The window is also on the pages of uddeIM itself, but on screens narrower than 992 pixels the button is not there, because it would cover the buttons of the mailbox. Also, the mailbox there only shows new messages when the page is loaded again. You can turn this off in the plugin.
 - If a user is blocked and the setting "Blocked user information" is off, the message disappears from the window on the next page, as it is not in the outbox either.
 
-## Release candidate 5
-
-New since release candidate 4:
-
-- The window works as soon as the plugin is enabled, unless **Integration > Other extensions may read messages** of uddeIM is on **No**.
-- New versions appear in the updates of Joomla.
-- Text that a user selects in a forum post goes along as a quote with a message to its author.
-- The online status follows the settings of Kunena 6 too.
-- The text on the main colour can have another colour, see Colours.
-- "Today" and "Yesterday" instead of the date, and the year at conversations of long ago.
-- On a phone on its side, the window fills the screen, and on all touch screens the buttons are larger.
-- Escape first closes what is open inside the window, such as the emoji, and then the window.
-- When a user reports a message, the button to send the report is in view at once.
-
-These changes were tested in Chrome on Joomla 5.4.12, and the window also on Joomla 6.2.2, not on a real phone.
-
-## Release candidate 4
-
-New since release candidate 3: on a phone, a link in the window shows its page. Before, the window opened again over the inbox, the full form, or a message with an attachment or a password.
-
-## Release candidate 3
-
-The versions 6.1.0-beta1 to 6.1.0-beta8 came before this one. The number now follows uddeIM 6.0.
-
-New since 6.1.0-beta8:
-
-- At an event of JEM, the settings of JEM decide whose names come first in the list of users who are online. Before, the text of an event could change this.
-- The access to a topic of Kunena or an event of JEM is checked again each time.
-- What another user left in the browser is removed, see above.
-- On an iPhone, the page does not zoom in when a field gets the focus.
-- Works in templates without the styles of Bootstrap.
-
-New since release candidate 2: block and unblock, report and delete a message, emoji, the number of unread messages in the title of the browser tab, a choice between all messages and only those from the window, initials with Economical, and a warning in the settings of the plugin if uddeIM does not let the window work. The online status follows more settings of uddeIM, Kunena and Community Builder.
+## What was tested
 
 Tested on Joomla 5.4.12 and 6.2.2 with the development version of uddeIM 6.0:
 
@@ -101,3 +69,5 @@ Tested on Joomla 5.4.12 and 6.2.2 with the development version of uddeIM 6.0:
 - with 20,000 users and 1 million messages: an answer of the server took 0.02 to 0.25 seconds, also for a user with 70,000 messages
 
 Not tested: Safari on a Mac or iPhone, real phones, screen readers, and a busy site with real users. The German and French texts were checked, but not by a native speaker.
+
+The newest changes, such as larger buttons on touch screens and the full screen on a phone on its side, were tested in Chrome only.
