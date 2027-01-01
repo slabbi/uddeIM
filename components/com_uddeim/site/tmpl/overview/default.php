@@ -16,6 +16,13 @@ $text   = static fn (string $key, ...$values): string => $values ? Text::sprintf
 $plural = static fn (string $key, int $count, ...$values): string => Text::plural('COM_UDDEIM_OVERVIEW_' . $key, $count, ...$values);
 // Joomla ends this text with a full stop.
 $ago    = fn (int $time): string => '<small>' . $this->escapeText(rtrim(HTMLHelper::_('date.relative', Factory::getDate($time)->toSql(), null, null, Text::_('DATE_FORMAT_LC4')), '.')) . '</small>';
+// A short date for a list with one line for each item: the time today, the day in the last half year, otherwise the month.
+$day    = function (int $time): string {
+    $date   = Factory::getDate($time)->toSql();
+    $format = HTMLHelper::_('date', $date, 'Y-m-d') === HTMLHelper::_('date', 'now', 'Y-m-d') ? 'H:i' : ($time > time() - 182 * 86400 ? 'j M' : 'M Y');
+
+    return '<small title="' . $this->escapeText(HTMLHelper::_('date', $date, Text::_('DATE_FORMAT_LC2'))) . '">' . $this->escapeText(HTMLHelper::_('date', $date, $format)) . '</small>';
+};
 $avatar = fn (object $person): string => '<span class="uddeim-home-avatar" aria-hidden="true">'
     . ($person->picture === '' ? $this->escapeText(mb_strtoupper(mb_substr($person->name, 0, 1))) : '<img src="' . $this->escapeText($person->picture) . '" alt="" loading="lazy">')
     . (empty($person->online) ? '' : '<span class="uddeim-home-online"></span>') . '</span>';
@@ -33,6 +40,7 @@ $write  = function (object $person) use ($text): string {
         . '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>'
         . '<span class="visually-hidden">' . $label . '</span></a>';
 };
+$star   = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>';
 // The link to all items. Phones show fewer of them, see overview.css, so there the number in the link can be another one.
 $more = function (object $part, string $key) use ($plural): string {
     $onPhone = min(2, count($part->items));
@@ -95,7 +103,7 @@ $more = function (object $part, string $key) use ($plural): string {
             </section>
         </div>
 
-        <?php if ($this->notices || $this->forum) : ?>
+        <?php if ($this->notices || $this->flagged || $this->forum) : ?>
             <div class="uddeim-home-column">
                 <?php if ($this->notices) : ?>
                     <section class="uddeim-home-part uddeim-home-notices">
@@ -114,6 +122,28 @@ $more = function (object $part, string $key) use ($plural): string {
                             <?php endforeach; ?>
                         </ul>
                         <?php echo $more($this->notices, 'N_MORE'); ?>
+                    </section>
+                <?php endif; ?>
+
+                <?php if ($this->flagged) : // one line for each message, also when a user wrote more than one ?>
+                    <section class="uddeim-home-part uddeim-home-flagged">
+                        <h3><span><?php echo $star, $text('FLAGGED'); ?></span></h3>
+                        <?php if ($this->flagged->url !== '') : // a phone shows this link instead of the messages ?>
+                            <h3 class="uddeim-home-phone"><a href="<?php echo $this->escapeText($this->flagged->url); ?>"><span><?php echo $star, $text('FLAGGED'); ?></span> <span class="uddeim-home-total"><?php echo $this->flagged->total; ?></span></a></h3>
+                        <?php endif; ?>
+                        <ul>
+                            <?php foreach ($this->flagged->items as $item) : ?>
+                                <li>
+                                    <a class="uddeim-home-row<?php echo $item->unread ? ' uddeim-home-unread' : ''; ?>" href="<?php echo $this->escapeText($item->url); ?>">
+                                        <span class="uddeim-home-line"><strong><?php echo $this->escapeName($item->name); ?></strong><?php if ($item->unread) : ?> <span class="visually-hidden">(<?php echo $text('N_NEW', 1); ?>)</span><?php endif; ?> <?php echo $this->escapeText($item->text); ?></span>
+                                        <?php echo $day($item->date); ?>
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                        <?php if ($this->flagged->url !== '' && $this->flagged->total > count($this->flagged->items)) : ?>
+                            <p class="uddeim-home-links"><a href="<?php echo $this->escapeText($this->flagged->url); ?>"><?php echo $text('ALL_FLAGGED', $this->flagged->total); ?></a></p>
+                        <?php endif; ?>
                     </section>
                 <?php endif; ?>
 

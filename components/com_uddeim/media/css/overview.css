@@ -75,6 +75,17 @@
 #uddeim #uddeim-m .uddeim-home-write svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #uddeim #uddeim-m .uddeim-home-person > .uddeim-quick { flex: 0 0 100%; margin: .25rem 0 .75rem; padding: .75rem; }
 
+/* Messages with a star: one line for each. A phone only shows a link with their number, or three messages without that link. */
+#uddeim #uddeim-m .uddeim-home-flagged h3 svg { width: 1.125rem; height: 1.125rem; margin-inline-end: .375rem; vertical-align: -.1875rem; fill: #f2b01e; stroke: #b47800; stroke-width: 1.5; stroke-linejoin: round; }
+#uddeim #uddeim-m .uddeim-home-flagged .uddeim-home-row { align-items: baseline; padding-block: .375rem; }
+#uddeim #uddeim-m .uddeim-home-flagged .uddeim-home-line { display: block; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#uddeim #uddeim-m .uddeim-home-flagged .uddeim-home-line strong { margin-inline-end: .25rem; color: var(--udh-ink); font-size: 1rem; font-weight: 500; }
+#uddeim #uddeim-m .uddeim-home-flagged .uddeim-home-unread strong { font-weight: 700; }
+#uddeim #uddeim-m .uddeim-home-flagged .uddeim-home-unread::after { content: none; }
+#uddeim #uddeim-m .uddeim-home-flagged .uddeim-home-phone { display: none; margin: 0; }
+#uddeim #uddeim-m .uddeim-home-flagged .uddeim-home-phone a { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; }
+#uddeim #uddeim-m .uddeim-home-flagged small { flex: none; color: var(--udh-muted); font-size: .8125rem; }
+
 #uddeim #uddeim-m .uddeim-home-request { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .5rem; padding: .5rem; border-radius: .5rem; background: var(--udh-chosen); }
 #uddeim #uddeim-m .uddeim-home-request .uddeim-home-row { flex: 0 0 100%; padding: .25rem; }
 #uddeim #uddeim-m .uddeim-home-request .uddeim-home-avatar { background: var(--udh-paper); }
@@ -112,6 +123,10 @@
   #uddeim #uddeim-m .uddeim-home-links.uddeim-home-small { display: flex; }
   #uddeim #uddeim-m .uddeim-home-line { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   #uddeim #uddeim-m .uddeim-home-messages .uddeim-home-line { -webkit-line-clamp: 1; }
+  #uddeim #uddeim-m .uddeim-home-flagged:has(.uddeim-home-phone) { padding-block: 0; }
+  #uddeim #uddeim-m .uddeim-home-flagged:has(.uddeim-home-phone) > :not(.uddeim-home-phone),
+  #uddeim #uddeim-m .uddeim-home-flagged li:nth-child(n + 4) { display: none; }
+  #uddeim #uddeim-m .uddeim-home-flagged .uddeim-home-phone { display: block; }
   #uddeim #uddeim-m .uddeim-home-links { margin-top: 0; }
   #uddeim #uddeim-m .uddeim-home-me { margin-bottom: .75rem; }
   #uddeim #uddeim-m .uddeim-home-me .uddeim-home-avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
