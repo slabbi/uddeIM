@@ -25,8 +25,9 @@ final class SettingsLayout
             'system'        => ['allowsysgm', 'showgroups', 'sysm_username'],
         ],
         'display' => [
-            'look'          => ['templatedir', 'showtitle', 'showmenuicons', 'showmenucount', 'showoverview', 'showsettingslink', 'showhelp', 'actionicons', 'bottomlineicons'],
+            'look'          => ['templatedir', 'showtitle', 'showmenuicons', 'showmenucount', 'showsettingslink', 'showhelp', 'actionicons', 'bottomlineicons'],
             'lists'         => ['listview', 'perpage', 'firstwordsinbox', 'allowflagged', 'enablereply', 'enablesearch', 'enablefilter', 'enablesort'],
+            'overview'      => ['showoverview', 'overviewchoice', 'overviewmessages', 'overviewnotices', 'overviewflagged', 'overviewforum', 'overviewconnections'],
             'conversations' => ['enablepostbox', 'postboxfull', 'postboxavatars'],
             'names'         => ['realnames', 'showonline', 'useautocomplete', 'searchinstring', 'autocompleter', 'autocompletestart'],
             'allusers'      => ['modeshowallusers', 'restrictallusers', 'hideallusers', 'hideusers'],
@@ -78,7 +79,7 @@ final class SettingsLayout
     /** Icon of each group, a name of Font Awesome. */
     public const ICONS = [
         'write' => 'pen', 'reply' => 'reply', 'recipients' => 'users', 'system' => 'bullhorn', 'files' => 'paperclip',
-        'downloads' => 'download', 'look' => 'palette', 'lists' => 'list', 'conversations' => 'comments', 'dates' => 'clock',
+        'downloads' => 'download', 'look' => 'palette', 'lists' => 'list', 'overview' => 'th-large', 'conversations' => 'comments', 'dates' => 'clock',
         'field' => 'keyboard', 'names' => 'id-card', 'allusers' => 'address-book', 'rules' => 'exchange-alt', 'rights' => 'key',
         'sending' => 'paper-plane', 'notifications' => 'bell', 'reminder' => 'hourglass-half', 'automatic' => 'robot', 'blocking' => 'ban',
         'reports' => 'flag', 'held' => 'hand-paper', 'words' => 'filter', 'spam' => 'shield-alt', 'lifespan' => 'calendar-alt',

@@ -25,6 +25,15 @@
     },
     {
       "name": "com_uddeim.overview",
+      "type": "script",
+      "uri": "com_uddeim/overview.js",
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "com_uddeim.overview",
       "type": "style",
       "uri": "com_uddeim/overview.css",
       "version": "auto"

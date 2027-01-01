@@ -164,7 +164,7 @@ final class Connections
         return $_CB_framework;
     }
 
-    private function isAvailable(): bool
+    public function isAvailable(): bool
     {
         return $this->isReady() && Application::Config()->getBool('allowConnections', true);
     }

@@ -694,6 +694,19 @@ function uddeIMupdateEMNlistview($myself, $listview) {
 	$database->execute();
 }
 
+/** The blocks that this user chose for the page "My overview", see Service/Overview/Blocks.php. null = the settings of the administrator. */
+function uddeIMgetEMNoverview($myself): ?string {
+	$database = uddeIMgetDatabase();
+	$database->setQuery("SELECT overview FROM `#__uddeim_emn` WHERE userid=".(int)$myself);
+	return $database->loadResult();
+}
+
+function uddeIMupdateEMNoverview($myself, ?string $overview) {
+	$database = uddeIMgetDatabase();
+	$database->setQuery("UPDATE `#__uddeim_emn` SET overview=".($overview === null ? 'NULL' : $database->quote($overview))." WHERE userid=".(int)$myself);
+	$database->execute();
+}
+
 /** The kinds of forum notices that this user switched off. A new kind is on. */
 function uddeIMgetEMNforumnoticesoff($myself): array {
 	$database = uddeIMgetDatabase();

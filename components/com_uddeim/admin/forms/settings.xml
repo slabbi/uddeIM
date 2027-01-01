@@ -97,6 +97,15 @@
       <option value="0">JNO</option>
       <option value="1">JYES</option>
     </field>
+    <field name="config_overviewchoice" label="COM_UDDEIM_SETTING_OVERVIEWCHOICE_LABEL" description="COM_UDDEIM_SETTING_OVERVIEWCHOICE_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">
+      <option value="0">JNO</option>
+      <option value="1">JYES</option>
+    </field>
+    <field name="config_overviewmessages" label="COM_UDDEIM_SETTING_OVERVIEWMESSAGES_LABEL" description="COM_UDDEIM_SETTING_OVERVIEWMESSAGES_DESC" type="list" class="form-select" required="true" />
+    <field name="config_overviewnotices" label="COM_UDDEIM_SETTING_OVERVIEWNOTICES_LABEL" description="COM_UDDEIM_SETTING_OVERVIEWNOTICES_DESC" type="list" class="form-select" required="true" />
+    <field name="config_overviewflagged" label="COM_UDDEIM_SETTING_OVERVIEWFLAGGED_LABEL" description="COM_UDDEIM_SETTING_OVERVIEWFLAGGED_DESC" type="list" class="form-select" required="true" />
+    <field name="config_overviewforum" label="COM_UDDEIM_SETTING_OVERVIEWFORUM_LABEL" description="COM_UDDEIM_SETTING_OVERVIEWFORUM_DESC" type="list" class="form-select" required="true" />
+    <field name="config_overviewconnections" label="COM_UDDEIM_SETTING_OVERVIEWCONNECTIONS_LABEL" description="COM_UDDEIM_SETTING_OVERVIEWCONNECTIONS_DESC" type="list" class="form-select" required="true" />
     <field name="config_listview" label="COM_UDDEIM_SETTING_LISTVIEW_LABEL" description="COM_UDDEIM_SETTING_LISTVIEW_DESC" type="list" class="form-select" required="true" />
     <field name="config_showsettingslink" label="COM_UDDEIM_SETTING_SHOWSETTINGSLINK_LABEL" description="COM_UDDEIM_SETTING_SHOWSETTINGSLINK_DESC" type="list" class="form-select" required="true" />
     <field name="config_actionicons" label="COM_UDDEIM_SETTING_ACTIONICONS_LABEL" description="COM_UDDEIM_SETTING_ACTIONICONS_DESC" type="radio" layout="joomla.form.field.radio.switcher" class="btn-group">

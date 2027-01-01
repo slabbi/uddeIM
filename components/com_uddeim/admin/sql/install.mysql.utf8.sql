@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS `#__uddeim_emn` (
   `daycount` INT(11) NOT NULL DEFAULT '0',
   `mailboxlimit` INT(11) NULL DEFAULT NULL,
   `listview` INT(1) NULL DEFAULT NULL,
+  `overview` VARCHAR(100) NULL DEFAULT NULL,
   PRIMARY KEY  (`id`),
   UNIQUE KEY `userid` (`userid`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;

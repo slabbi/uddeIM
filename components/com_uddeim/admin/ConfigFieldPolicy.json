@@ -803,6 +803,57 @@
       "1"
     ]
   },
+  "overviewchoice": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "overviewmessages": {
+    "kind": "choice",
+    "values": [
+      "3",
+      "5",
+      "10"
+    ]
+  },
+  "overviewnotices": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "3",
+      "5",
+      "10"
+    ]
+  },
+  "overviewflagged": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "3",
+      "5",
+      "10"
+    ]
+  },
+  "overviewforum": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "3",
+      "5",
+      "10"
+    ]
+  },
+  "overviewconnections": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "3",
+      "5",
+      "10"
+    ]
+  },
   "showoverview": {
     "kind": "choice",
     "values": [

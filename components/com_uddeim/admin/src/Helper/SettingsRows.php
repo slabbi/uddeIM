@@ -93,6 +93,10 @@ final class SettingsRows
                     $keep->listview ??= $row->listview;
                 }
 
+                if (isset($row->overview)) {
+                    $keep->overview ??= $row->overview;
+                }
+
                 $keep->autoforwardid = (int) $keep->autoforwardid ?: (int) $row->autoforwardid;
             }
 

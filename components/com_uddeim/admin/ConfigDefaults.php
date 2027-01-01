@@ -34,7 +34,7 @@ class UddeimConfigDefaults extends stdClass {
    * Migration values are fixed independently of future factory defaults.
    * Only historical import/update paths use this list, never normal reads.
    */
-  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 1, 'enablesearch' => 1, 'attachmentfolder' => '', 'attachmentuploader' => 1, 'pubtimedelay' => 30, 'pubmaxperhour' => 10, 'reportreasons' => 'SPAM; INAPPROPRIATE; THREAT; OTHER', 'reportlifespan' => 30, 'noticelifespan' => 0, 'showoverview' => 0, 'listview' => 0, 'showheldtext' => 1, 'badwordshold' => 0, 'badwordswhole' => 0, 'holdlinks' => 0, 'holdsame' => 0, 'holdreports' => 0, 'mailhtml' => 0, 'mailcolour' => '#112855', 'mailback' => '#eef1f5', 'mailcorners' => 2, 'mailfont' => 'arial', 'maillogo' => 'site', 'mailtexts' => '', 'grouprules' => '', 'groupreplies' => 1, 'downloadcheck' => 0];
+  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 1, 'enablesearch' => 1, 'attachmentfolder' => '', 'attachmentuploader' => 1, 'pubtimedelay' => 30, 'pubmaxperhour' => 10, 'reportreasons' => 'SPAM; INAPPROPRIATE; THREAT; OTHER', 'reportlifespan' => 30, 'noticelifespan' => 0, 'showoverview' => 0, 'listview' => 0, 'overviewchoice' => 1, 'overviewmessages' => 5, 'overviewnotices' => 5, 'overviewflagged' => 5, 'overviewforum' => 5, 'overviewconnections' => 10, 'showheldtext' => 1, 'badwordshold' => 0, 'badwordswhole' => 0, 'holdlinks' => 0, 'holdsame' => 0, 'holdreports' => 0, 'mailhtml' => 0, 'mailcolour' => '#112855', 'mailback' => '#eef1f5', 'mailcorners' => 2, 'mailfont' => 'arial', 'maillogo' => 'site', 'mailtexts' => '', 'grouprules' => '', 'groupreplies' => 1, 'downloadcheck' => 0];
   /** Importable legacy formats, each with the settings it does not have yet.
    * uddeIM 5.3 to 5.5 wrote format 2.8, uddeIM 5.6.x wrote format 2.9.
    */
@@ -314,6 +314,13 @@ class UddeimConfigDefaults extends stdClass {
   var $showoverview = 0;
   // template modern: 0 = the list beside the message, 1 = the list over the full width. Users can choose themselves
   var $listview = 0;
+  // page "My overview": 1 = users can choose the blocks themselves, and the lines of each block (0 = off, 3, 5 or 10)
+  var $overviewchoice = 1;
+  var $overviewmessages = 5;
+  var $overviewnotices = 5;
+  var $overviewflagged = 5;
+  var $overviewforum = 5;
+  var $overviewconnections = 10;
   var $encodeheader = 0;
   var $enablesort = 0;
   var $enablesearch = 1;

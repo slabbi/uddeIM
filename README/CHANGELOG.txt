@@ -731,6 +731,16 @@ Changed - messages from the chat window in the template "modern":
      coloured mark with an icon and the word "Chat", instead of a small
      grey icon. The word needs the plugin "uddeIM Chat" of this version.
 
+New - adjust "My overview":
+170.) With the new button "Adjust" on the page "My overview", users choose
+     which blocks they see and how many lines each block has: 3, 5 or 10.
+     They see the result before they save it. In the settings, tab
+     "Display", group "My overview", the administrator chooses where
+     everybody starts, and whether users can adjust the page. The setting
+     to show the page in the menu is now in this group too.
+171.) On "My overview", each block has an icon, and the block with topics of
+     the Kunena forum is now called "Forum: new replies".
+
 
 Changes in 5.6.3:
 =================
