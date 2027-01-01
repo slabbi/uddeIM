@@ -603,6 +603,23 @@
 #uddeim #uddeim-overview td { padding: .7rem .5rem; border: 0; border-bottom: 1px solid var(--uim-line); background: none; color: inherit; }
 #uddeim #uddeim-overview th { color: var(--uim-muted); font-size: .85rem; font-weight: 600; }
 
+/* ---------- Message from another extension, such as the chat window ---------- */
+
+#uddeim .uddeim-origin {
+	display: inline-block;
+	margin-right: .15rem;
+	padding: 0 .45em;
+	border-radius: 1em;
+	background: color-mix(in srgb, var(--uim-link) 13%, transparent);
+	color: var(--uim-link);
+	font-size: .8rem;
+	font-weight: 600;
+	line-height: 1.45;
+	vertical-align: .05em;
+	white-space: nowrap;
+}
+#uddeim .uddeim-origin[data-short]::after { content: attr(data-short); margin-left: .3em; }
+
 /* ---------- The list over the full width, with one line for each message ---------- */
 
 @container uddeim (min-width: 46.01rem) {

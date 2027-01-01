@@ -14,19 +14,38 @@ use Joomla\Event\Event;
  */
 final class MessageOrigin
 {
-    /** @var array<string, string> */
-    private static array $labels = [];
+    /** @var array<string, array<string, string>> */
+    private static array $texts = [];
 
     /** Plain text, or empty when no extension knows this name. */
     public static function getLabel(string $origin): string
     {
+        return self::getTexts($origin)['label'];
+    }
+
+    /** One word for a small mark at the message, such as "Chat". Empty when the extension does not give it. */
+    public static function getShortLabel(string $origin): string
+    {
+        return self::getTexts($origin)['short'];
+    }
+
+    private static function getTexts(string $origin): array
+    {
+        $texts = ['label' => '', 'short' => ''];
+
         if ($origin === '') {
-            return '';
+            return $texts;
         }
 
-        return self::$labels[$origin] ??= trim(strip_tags((string) Factory::getApplication()->getDispatcher()->dispatch(
-            'onUddeimGetOrigin',
-            new Event('onUddeimGetOrigin', ['origin' => $origin, 'label' => ''])
-        )->getArgument('label')));
+        if (!isset(self::$texts[$origin])) {
+            $event = Factory::getApplication()->getDispatcher()
+                ->dispatch('onUddeimGetOrigin', new Event('onUddeimGetOrigin', ['origin' => $origin] + $texts));
+
+            foreach ($texts as $name => $text) {
+                self::$texts[$origin][$name] = trim(strip_tags((string) $event->getArgument($name)));
+            }
+        }
+
+        return self::$texts[$origin];
     }
 }

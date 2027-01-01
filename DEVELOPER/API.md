@@ -618,6 +618,7 @@ A user wrote a message in your extension, such as a chat window, and you gave it
 | --- | --- |
 | `origin` | The short name: small letters, numbers and `_`, starting with a letter, at most 30 characters. Ignore the names of other extensions |
 | `label` | Set the text as plain text, in the language of the user, such as "Written in the chat window" |
+| `short` | Optional: one word, such as "Chat". The template `modern` shows it next to the icon. Older versions of uddeIM ignore it |
 
 Without a text there is no icon, so it disappears when your extension is removed.
 
