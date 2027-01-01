@@ -12,13 +12,13 @@ final class UddeimUnicodeSchemaMigration
     private const TABLES = [
         'uddeim' => ['message'=>['text',false,false], 'systemmessage'=>['varchar(60)',true,false], 'crypthash'=>['varchar(32)',true,false], 'publicname'=>['text',true,false], 'publicemail'=>['text',true,false], 'origin'=>['varchar(30)',false,true]],
         'uddeim_blocks' => [],
-        'uddeim_emn' => ['autorespondertext'=>['text',false,false], 'forumnoticesoff'=>['varchar(255)',false,true]],
+        'uddeim_emn' => ['autorespondertext'=>['text',false,false], 'forumnoticesoff'=>['varchar(255)',false,true], 'overview'=>['varchar(100)',true,false]],
         'uddeim_userlists' => ['name'=>['varchar(40)',false,true], 'description'=>['text',false,false], 'userids'=>['text',false,false]],
         'uddeim_spam' => ['message'=>['text',false,false], 'reason'=>['varchar(100)',false,true]],
         'uddeim_attachments' => ['tempname'=>['text',false,false], 'filename'=>['text',false,false], 'fileid'=>['varchar(32)',false,false]],
     ];
     // Columns that an update adds: an older table does not have them yet.
-    private const NEW_COLUMNS = ['uddeim' => ['origin'], 'uddeim_emn' => ['forumnoticesoff'], 'uddeim_spam' => ['reason']];
+    private const NEW_COLUMNS = ['uddeim' => ['origin'], 'uddeim_emn' => ['forumnoticesoff', 'overview'], 'uddeim_spam' => ['reason']];
 
     // ALTER TABLE ... CONVERT TO CHARACTER SET utf8mb4 also turns text into mediumtext. A larger column is fine.
     private static function fits(string $actual, string $type): bool

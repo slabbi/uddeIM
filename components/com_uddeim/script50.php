@@ -371,7 +371,7 @@ class com_uddeimInstallerScript extends \stdClass
         $columns = [
             '#__uddeim' => ['toreaddate' => 'int(11) NOT NULL DEFAULT 0', 'origin' => "varchar(30) NOT NULL DEFAULT ''"],
             '#__uddeim_spam' => ['reason' => "varchar(100) NOT NULL DEFAULT ''", 'status' => 'tinyint unsigned NOT NULL DEFAULT 0', 'changed' => 'int unsigned NOT NULL DEFAULT 0', 'changedby' => 'int unsigned NOT NULL DEFAULT 0', 'signals' => 'tinyint unsigned NOT NULL DEFAULT 0'],
-            '#__uddeim_emn' => ['forumnotices' => 'int(1) NOT NULL DEFAULT 1', 'forumnoticesoff' => "varchar(255) NOT NULL DEFAULT ''", 'showoverview' => 'int(1) NOT NULL DEFAULT 1', 'sentday' => 'int(11) NOT NULL DEFAULT 0', 'daycount' => 'int(11) NOT NULL DEFAULT 0', 'mailboxlimit' => 'int(11) NULL DEFAULT NULL', 'listview' => 'int(1) NULL DEFAULT NULL'],
+            '#__uddeim_emn' => ['forumnotices' => 'int(1) NOT NULL DEFAULT 1', 'forumnoticesoff' => "varchar(255) NOT NULL DEFAULT ''", 'showoverview' => 'int(1) NOT NULL DEFAULT 1', 'sentday' => 'int(11) NOT NULL DEFAULT 0', 'daycount' => 'int(11) NOT NULL DEFAULT 0', 'mailboxlimit' => 'int(11) NULL DEFAULT NULL', 'listview' => 'int(1) NULL DEFAULT NULL', 'overview' => 'varchar(100) NULL DEFAULT NULL'],
         ];
         foreach ($columns as $table => $names) {
             $present = $db->getTableColumns($table);
@@ -605,6 +605,12 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->showmenucount = 0;
 	$config->showoverview = 0;
 	$config->listview = 0;
+	$config->overviewchoice = 1;
+	$config->overviewmessages = 5;
+	$config->overviewnotices = 5;
+	$config->overviewflagged = 5;
+	$config->overviewforum = 5;
+	$config->overviewconnections = 10;
 	$config->encodeheader = 0;
 	$config->enablesort = 0;
 	$config->enablesearch = 1;

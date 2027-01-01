@@ -111,6 +111,8 @@ class SettingsModel extends FormModel
     private function optionLabels(): array
     {
         $templateNames = \DatabaseConfigWriter::policy()['templatedir']['values'];
+        $lines         = [3 => Text::sprintf('COM_UDDEIM_ADM_OVERVIEW_LINES', 3), 5 => Text::sprintf('COM_UDDEIM_ADM_OVERVIEW_LINES', 5), 10 => Text::sprintf('COM_UDDEIM_ADM_OVERVIEW_LINES', 10)];
+        $off           = [0 => Text::_('COM_UDDEIM_ADM_OVERVIEW_OFF')];
 
         return [
             'cryptmode' => ['5'=>Text::_('COM_UDDEIM_CRYPTMODE_SITEKEY'), '4'=>Text::_('COM_UDDEIM_ADM_CRYPT4'), '3'=>Text::_('COM_UDDEIM_ADM_CRYPT3'), '2'=>Text::_('COM_UDDEIM_ADM_CRYPT2'), '1'=>Text::_('COM_UDDEIM_ADM_CRYPT1'), '0'=>Text::_('COM_UDDEIM_ADM_CRYPT0')],
@@ -149,6 +151,11 @@ class SettingsModel extends FormModel
             'realnames' => [1 => Text::_('COM_UDDEIM_ADM_REALNAMES'), 0 => Text::_('COM_UDDEIM_ADM_USERNAMES')],
             'allowbb' => [2 => Text::_('COM_UDDEIM_ADM_YES'), 1 => Text::_('COM_UDDEIM_ADM_FONTFORMATONLY'), 0 => Text::_('COM_UDDEIM_ADM_NO')],
             'listview' => [0 => Text::_('COM_UDDEIM_ADM_LISTVIEW_0'), 1 => Text::_('COM_UDDEIM_ADM_LISTVIEW_1')],
+            'overviewmessages' => $lines,
+            'overviewnotices' => $off + $lines,
+            'overviewflagged' => $off + $lines,
+            'overviewforum' => $off + $lines,
+            'overviewconnections' => $off + $lines,
             'showsettingslink' => [2 => Text::_('COM_UDDEIM_ADM_SHOWSETTINGS_ATBOTTOM'), 1 => Text::_('COM_UDDEIM_ADM_YES'), 0 => Text::_('COM_UDDEIM_ADM_NO')],
         ];
     }

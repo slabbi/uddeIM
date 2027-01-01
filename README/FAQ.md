@@ -44,7 +44,7 @@ The page **My overview** shows, for the user who is logged in:
 - the newest conversations, with the number of new messages;
 - the newest messages in the inbox that the user flagged with a star, when "Allow message tagging" is on;
 - unread notices, for example of the forum, or of JEM and HikaShop with [their add-ons](../docs/add-ons.md);
-- new replies in topics of Kunena that the user is subscribed to;
+- new replies in topics of Kunena that the user is subscribed to, in the block **Forum: new replies**;
 - requests and connections of Community Builder. A request can be accepted or declined on the page.
 
 ![The page My overview with messages, notices, topics of the forum and connections](../docs/screenshots/overview.png)
@@ -56,7 +56,9 @@ There are two ways to open the page, and you can use both:
 - Create a menu item for uddeIM and choose **My overview** as the page to display. This can also be the page where users arrive after they log in.
 - Switch on **My overview in the menu** in the settings of uddeIM, tab **Display**. It is off by default. When it is on, users can hide the page from the menu in their own settings, under **More settings**.
 
-The page needs more database queries than the inbox.
+With the button **Adjust** on the page, users choose which blocks they see and whether each block has 3, 5 or 10 lines. They see the result at once, and uddeIM remembers their choice. The messages are always there. In the settings of uddeIM, tab **Display**, group **My overview**, you choose where everybody starts. Switch off **Users can adjust My overview** to have the same page for everybody.
+
+The page needs more database queries than the inbox. Blocks that are off need none.
 
 ### Do I still need the premium plugins?
 

@@ -726,6 +726,16 @@ New - flagged messages on "My overview":
      a link to all of them. This part is only there when there are such
      messages and the setting that allows flagging is on.
 
+New - adjust "My overview":
+169.) With the new button "Adjust" on the page "My overview", users choose
+     which blocks they see and how many lines each block has: 3, 5 or 10.
+     They see the result before they save it. In the settings, tab
+     "Display", group "My overview", the administrator chooses where
+     everybody starts, and whether users can adjust the page. The setting
+     to show the page in the menu is now in this group too.
+170.) On "My overview", each block has an icon, and the block with topics of
+     the Kunena forum is now called "Forum: new replies".
+
 
 Changes in 5.6.3:
 =================

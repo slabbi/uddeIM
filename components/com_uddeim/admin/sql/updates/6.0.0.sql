@@ -24,3 +24,4 @@ ALTER TABLE `#__uddeim_emn` ADD COLUMN `sentday` INT(11) NOT NULL DEFAULT '0' /*
 ALTER TABLE `#__uddeim_emn` ADD COLUMN `daycount` INT(11) NOT NULL DEFAULT '0' /** CAN FAIL **/;
 ALTER TABLE `#__uddeim_emn` ADD COLUMN `mailboxlimit` INT(11) NULL DEFAULT NULL /** CAN FAIL **/;
 ALTER TABLE `#__uddeim_emn` ADD COLUMN `listview` INT(1) NULL DEFAULT NULL /** CAN FAIL **/;
+ALTER TABLE `#__uddeim_emn` ADD COLUMN `overview` VARCHAR(100) NULL DEFAULT NULL /** CAN FAIL **/;

@@ -30,7 +30,7 @@ final class Forum
      */
     public function getNewReplies(int $limit): ?object
     {
-        if ($limit < 1 || !$this->isReady() || !KunenaFactory::getConfig()->showNew) {
+        if ($limit < 1 || !$this->isAvailable()) {
             return null;
         }
 
@@ -62,6 +62,12 @@ final class Forum
             'url'   => (string) KunenaRoute::_('index.php?option=com_kunena&view=topics&layout=user&mode=subscriptions', false),
             'items' => $items,
         ];
+    }
+
+    /** Is there a forum that keeps track of what users have read? */
+    public function isAvailable(): bool
+    {
+        return $this->isReady() && KunenaFactory::getConfig()->showNew;
     }
 
     public function getProfileUrl(): string
