@@ -10,7 +10,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseInterface;
 use Uddeim\Component\Uddeim\Site\Service\OnlineStatus;
 
-/** The newest conversations of one user, and the unread notices of the forum and other extensions. */
+/** The newest conversations of one user, the messages with a star, and the unread notices of the forum and other extensions. */
 final class Messages
 {
     private const TEXT_LENGTH = 90;
@@ -78,10 +78,47 @@ final class Messages
         }
 
         return (object) [
-            'unread'  => $this->count('a.systemflag <> 1'),
+            'unread'  => $this->count('a.toread = 0 AND a.systemflag <> 1'),
             'inbox'   => $this->api->getLinkToBox('inbox', 2),
             'compose' => $this->api->getLinkToBox('compose', 2),
             'items'   => $items,
+        ];
+    }
+
+    /**
+     * The newest messages in the inbox that the user gave a star.
+     *
+     * @return ?object total, url (all these messages, empty without the filter of the inbox) and items: name, text, date (Unix
+     *                 time), unread, url. null without such messages, or when the administrator does not allow stars.
+     */
+    public function getFlagged(int $limit): ?object
+    {
+        $total = $this->config->allowflagged ? $this->count('a.flagged <> 0') : 0;
+
+        if (!$total) {
+            return null;
+        }
+
+        $items = [];
+
+        foreach ($this->load($this->findIds('a.flagged <> 0', $limit)) as $row) {
+            $items[] = (object) [
+                'name'   => $row->systemflag ? $this->getSystemName($row) : (string) \uddeIMevaluateUsername($row->fromname, $row->fromid, $row->publicname),
+                'text'   => $this->shorten($row),
+                'date'   => $this->getTime($row),
+                'unread' => !$row->toread,
+                // The message itself: in a conversation, it can be far back.
+                'url'    => $this->getUrl($row, 0, false),
+            ];
+        }
+
+        $itemId = $this->api->getItemid();
+        $query  = \uddeIMmailboxListQuery(['filter_flagged' => 1, 'filter_kind' => 0]) . ($itemId ? '&Itemid=' . (int) $itemId : '');
+
+        return (object) [
+            'total' => $total,
+            'url'   => $this->config->enablefilter ? Route::_('index.php?option=com_uddeim&task=inbox' . $query, false) : '',
+            'items' => $items,
         ];
     }
 
@@ -92,23 +129,17 @@ final class Messages
      */
     public function getNotices(int $limit): ?object
     {
-        $total = $this->count('a.systemflag = 1');
+        $total = $this->count('a.toread = 0 AND a.systemflag = 1');
 
         if (!$total) {
             return null;
         }
 
-        $query = 'SELECT a.id FROM ' . $this->db->quoteName('#__uddeim', 'a') . ' WHERE ' . $this->received
-            . ' AND a.toread = 0 AND a.systemflag = 1 ORDER BY a.datum DESC, a.id DESC';
-        $ids   = $this->db->setQuery($query, 0, $limit)->loadColumn();
-        $rows  = $this->load($ids);
         $items = [];
 
-        foreach ($ids as $id) {
-            $row     = $rows[$id];
+        foreach ($this->load($this->findIds('a.toread = 0 AND a.systemflag = 1', $limit)) as $row) {
             $items[] = (object) [
-                // The name of the system is stored with HTML entities.
-                'name' => html_entity_decode((string) $row->systemmessage, ENT_QUOTES, 'UTF-8'),
+                'name' => $this->getSystemName($row),
                 'text' => $this->shorten($row),
                 'date' => $this->getTime($row),
                 'url'  => $this->getUrl($row, 0, false),
@@ -120,9 +151,24 @@ final class Messages
 
     private function count(string $where): int
     {
-        $query = 'SELECT COUNT(*) FROM ' . $this->db->quoteName('#__uddeim', 'a') . ' WHERE ' . $this->received . ' AND a.toread = 0 AND ' . $where;
+        $query = 'SELECT COUNT(*) FROM ' . $this->db->quoteName('#__uddeim', 'a') . ' WHERE ' . $this->received . ' AND ' . $where;
 
         return (int) $this->db->setQuery($query)->loadResult();
+    }
+
+    /** @return int[] the newest received messages first */
+    private function findIds(string $where, int $limit): array
+    {
+        $query = 'SELECT a.id FROM ' . $this->db->quoteName('#__uddeim', 'a') . ' WHERE ' . $this->received . ' AND ' . $where
+            . ' ORDER BY a.datum DESC, a.id DESC';
+
+        return $this->db->setQuery($query, 0, $limit)->loadColumn();
+    }
+
+    /** The name of the system is stored with HTML entities. */
+    private function getSystemName(object $row): string
+    {
+        return html_entity_decode((string) $row->systemmessage, ENT_QUOTES, 'UTF-8');
     }
 
     /**
@@ -144,7 +190,7 @@ final class Messages
         return $this->db->setQuery($query, 0, $limit)->loadObjectList();
     }
 
-    /** @return array<int, object> messages with fromname and toname */
+    /** @return array<int, object> messages with fromname and toname, in the order of the IDs */
     private function load(array $ids): array
     {
         if (!$ids) {
@@ -157,7 +203,9 @@ final class Messages
             . ' LEFT JOIN ' . $this->db->quoteName('#__users', 't') . ' ON t.id = a.toid'
             . ' WHERE a.id IN (' . implode(',', array_map('intval', $ids)) . ')';
 
-        return $this->db->setQuery($query)->loadObjectList('id');
+        $rows = $this->db->setQuery($query)->loadObjectList('id');
+
+        return array_intersect_key(array_replace(array_flip($ids), $rows), $rows);
     }
 
     private function getTime(object $row): int
