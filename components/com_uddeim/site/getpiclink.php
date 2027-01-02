@@ -606,7 +606,7 @@ function uddeIMgetStyleForThumb($config) {
  * @source http://gravatar.com/site/implement/images/php/
  */
 function uddeIMgetGravatar($email, $s=80, $d='mm', $r='g', $img=false, $atts=array()) {
-    $url = 'http://www.gravatar.com/avatar/';
+    $url = 'https://www.gravatar.com/avatar/';
     $url .= md5(strtolower(trim($email ?? '')));
     $url .= "?s=$s&d=$d&r=$r";
     if ($img) {

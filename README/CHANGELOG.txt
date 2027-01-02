@@ -741,6 +741,10 @@ New - adjust "My overview":
 171.) On "My overview", each block has an icon, and the block with topics of
      the Kunena forum is now called "Forum: new replies".
 
+Changed - PHP 8.6 and Gravatar:
+172.) Dates no longer use a PHP function that is deprecated in PHP 8.6.
+173.) Profile pictures from gravatar.com are loaded with https.
+
 
 Changes in 5.6.3:
 =================
