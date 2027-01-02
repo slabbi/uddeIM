@@ -288,7 +288,7 @@ function uddeDate($ofwhat, $config, $timezone=0) {
 	}
 
 	$monat			= trim($date->format('m'));		// month "05"
-	$monat 			= doubleval($monat);			// month 5
+	$monat 			= (int) $monat;			// month 5
 	$wochentag 		= trim($date->format('w'));		// weekday 0-6 (Su-Sa)
 	$ori_lweekday	= $date->format('l');			// Monday-Sunday
 	$ori_lmonth		= $date->format('F');			// January-December
@@ -326,7 +326,7 @@ function uddeLdate($ofwhat, $config, $timezone=0) {
 	}
 
 	$monat			= trim($date->format('m'));		// month "05"
-	$monat 			= doubleval($monat);			// month 5
+	$monat 			= (int) $monat;			// month 5
 	$wochentag 		= trim($date->format('w'));		// weekday 0-6 (Su-Sa)
 	$ori_lweekday	= $date->format('l');			// Monday-Sunday
 	$ori_lmonth		= $date->format('F');			// January-December
